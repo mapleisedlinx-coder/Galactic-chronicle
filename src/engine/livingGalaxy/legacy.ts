@@ -6,7 +6,7 @@ import type {
   LivingGalaxyEconomyEffect,
   RngFn,
 } from './records';
-import { detectRoleLens, getPlanetName, getRoleLensLabel } from './world';
+import { activeWorldCondition, detectRoleLens, getPlanetName, getRoleLensLabel } from './world';
 import { createStageBeat, canAccessLivingStage } from './encounters';
 import { buildFuneralAccounts, ensureLivingGalaxy5 } from './initialState';
 
@@ -25,9 +25,9 @@ export function getLivingGalaxy5EconomyEffect(state: CharacterState): LivingGala
     };
   }
   const cond =
-    lg.worldConditions[state.currentPlanetId] ??
+    activeWorldCondition(state, state.currentPlanetId) ??
     (state.birthPlanetId === state.currentPlanetId
-      ? lg.worldConditions[lg.contestedPlanetId]
+      ? activeWorldCondition(state, lg.contestedPlanetId)
       : undefined) ??
     null;
 
@@ -119,8 +119,9 @@ export function getLivingGalaxy5DashboardBrief(
 ): LivingGalaxyDashboardBrief {
   const lg = ensureLivingGalaxy5(state, catalog);
   const currentPlanetName = getPlanetName(catalog, state.currentPlanetId, state.homeworld);
-  const currentCondition = lg.worldConditions[state.currentPlanetId] ?? null;
-  const contestedCondition = lg.worldConditions[lg.contestedPlanetId] ?? null;
+  const snapshot = state.livingGalaxy5 ? state : { ...state, livingGalaxy5: lg };
+  const currentCondition = activeWorldCondition(snapshot, state.currentPlanetId) ?? null;
+  const contestedCondition = activeWorldCondition(snapshot, lg.contestedPlanetId) ?? null;
   const roleLens = detectRoleLens(state, catalog);
   const activeBeat = lg.activeBeat && canAccessLivingStage(state,lg.activeBeat.stage) ? lg.activeBeat : null;
 

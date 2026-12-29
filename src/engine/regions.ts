@@ -1,4 +1,5 @@
 import { localShift, shifts } from './pulseModel';
+import { activeWorldCondition } from './livingGalaxy/world';
 import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
@@ -95,8 +96,7 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const base = adjustment(region);
   const controller = planet ? resolvePlanetFactionController(planet, s.eraId, s.galacticState?.planetControlOverrides, s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
   const shift = localShift(s, planetId);
-  const legacy = s.livingGalaxy5?.worldConditions[planetId];
-  const condition = legacy && legacy.expiresYear > s.currentYear ? legacy : undefined;
+  const condition = activeWorldCondition(s, planetId);
   const crisis = (s.galacticState?.activeCrises ?? [])
     .filter(v => v.eraId===s.eraId && v.worldsAtStake.some(w => w.planetId === planetId))
     .sort((a,b) => b.escalation - a.escalation || a.id.localeCompare(b.id))[0];

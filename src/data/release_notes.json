@@ -1,8 +1,8 @@
 {
-  "version": "9.5.5",
-  "codename": "A Life at the Right Age",
-  "releasedLabel": "Version 9.5.5",
-  "summary": "Developmentally appropriate childhood moments, trustworthy age-gated story offers, safer youth arrivals and family activities, and clearer event choices.",
+  "version": "9.5.6",
+  "codename": "A Life in Balance",
+  "releasedLabel": "Version 9.5.6",
+  "summary": "A calmer, more believable galaxy, flowing character novels, user-controlled music shuffle and local playlists, and truthful first-arrival guidance.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v956_galaxy",
+      "title": "Peaceful years and meaningful scarcity",
+      "metric": "Planet-specific events · famine is exceptional",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Local events now follow the conditions of each world, with quiet years, prosperity, scarcity and recovery instead of a mandatory boom-or-famine roll following the player."
+    },
+    {
+      "id": "v956_novel",
+      "title": "Your life, written as a novel",
+      "metric": "Natural transitions · dates reserved for context",
+      "category": "upgrades",
+      "jumpTarget": "chronicle",
+      "summary": "Novel chapters connect actual character memories without stamping each paragraph with the year. Chronological history and source exports remain precise."
+    },
+    {
+      "id": "v956_music",
+      "title": "Music, in your own order",
+      "metric": "Shuffle · local soundtrack library",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Shuffle through the player’s selections, or import your own soundtrack files. No new copyrighted recordings are bundled."
+    },
+    {
+      "id": "v956_arrival",
+      "title": "Truthful first arrivals",
+      "metric": "Age-aware orientation · civic stories at 18",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Teen visitors get free, lawful arrival choices and are told when civic stories unlock, rather than promised a story that cannot yet be started."
+    },
     {
       "id": "v955_ages",
       "title": "Planetary storylines at the right age",

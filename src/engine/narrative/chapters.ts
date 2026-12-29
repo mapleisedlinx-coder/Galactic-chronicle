@@ -26,13 +26,11 @@ export function buildFallbackMainChapter(
   const primaryMaxim = resolveCharacterMaxim(state);
 
   const openingLead =
-    state.age < 16 && !state.currentJobId && state.careerHistory.length === 0
-      ? `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. At age ${state.age} in ${formatGalacticYear(
-          state.currentYear
-        )}, while ${eraTension}, ${state.name} watched the sky above ${planet} as rumors of the ${faction} crossed every spaceport lane.`
-      : `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. At age ${state.age} in ${formatGalacticYear(
-          state.currentYear
-        )}, while ${eraTension}, ${state.name} crossed the docking aprons of ${planet} as ${report.currentCareerTitle} in the orbit of the ${faction}.`;
+    state.age < 3 && !state.currentJobId && state.careerHistory.length === 0
+      ? `Beneath the skies of ${planet}, amid ${sensory}, ${state.name}'s world was still the shelter and care of home. Beyond it, ${eraTension}.`
+      : state.age < 16 && !state.currentJobId && state.careerHistory.length === 0
+        ? `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. While ${eraTension}, ${state.name} grew up beneath the sky of ${planet}.`
+        : `Beneath ${sensory}, the world felt small only to those who had never heard a starship jump. While ${eraTension}, ${state.name} lived on ${planet} as ${report.currentCareerTitle} in the orbit of the ${faction}.`;
 
   const paras: string[] = [
     openingLead,
@@ -62,7 +60,7 @@ export function buildFallbackMainChapter(
     id: 'chapter_1',
     romanNumeral: 'I',
     title: 'The Opening Horizon',
-    spanLabel: `${formatGalacticYear(state.currentYear)} · Age ${state.age}`,
+    spanLabel: formatGalacticYear(state.currentYear),
     eraLabel: report.eraName,
     epigraph: `"${primaryMaxim}" — Opening Marginalia`,
     locationCue: `${planet} · ${report.eraName}`,
@@ -124,7 +122,7 @@ export function buildEpilogue(
     const role = rel.relationTitle || rel.role;
     const status =
       rel.alive === false
-        ? `Deceased${rel.deceasedYear ? `, ${formatGalacticYear(rel.deceasedYear)}` : ''}`
+        ? `Deceased${rel.deceasedYear !== undefined && rel.deceasedYear !== null ? `, ${formatGalacticYear(rel.deceasedYear)}` : ''}`
         : rel.age !== undefined
           ? `Age ${rel.age}`
           : 'Living';

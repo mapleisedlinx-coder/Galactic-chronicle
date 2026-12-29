@@ -60,6 +60,9 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.6 — A Life in Balance
+[Galaxy balance, storytelling and music guide](docs/a-life-in-balance.md). More normal years between local crises, contextual famine, smoother novelisation, and shuffle with a local audio playlist.
+
 ### 9.5.5 — A Life at the Right Age
 [Childhood and prompt audit](docs/age-appropriate-life.md). Guardian-led infant scenes, age-appropriate daily life, adult planetary stories at 18, safe youth travel, and no age-inappropriate branches in event choice lists.
 

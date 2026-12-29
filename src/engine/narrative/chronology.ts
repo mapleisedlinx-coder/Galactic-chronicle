@@ -1,10 +1,10 @@
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
-import { formatGalacticYear } from '../enginePrimitives';
 import {
   capFirst,
   convertSecondPersonToThirdPerson,
   ensureSentenceEnding,
   lowerFirst,
+  stripRedundantNovelDate,
   pickDeterministic,
   stripMarkdownAndNoise,
   stripNovelTelemetry,
@@ -35,71 +35,30 @@ export function isBirthOrPrologueEntry(entry: ChronicleEntry): boolean {
   );
 }
 
-function ordinal(n: number): string {
-  const abs = Math.abs(Math.round(n));
-  const mod100 = abs % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${abs}th`;
-  switch (abs % 10) {
-    case 1:
-      return `${abs}st`;
-    case 2:
-      return `${abs}nd`;
-    case 3:
-      return `${abs}rd`;
-    default:
-      return `${abs}th`;
-  }
-}
-
+/**
+ * A chapter's span is the calendar anchor. Between scenes, signal only
+ * meaningful elapsed time; never invent an exact month or season.
+ */
 function buildTemporalLeadIn(
   entry: ChronicleEntry,
   prevEntry: ChronicleEntry | null,
-  p: PronounSet,
   seed: string,
   isFirstInParagraph: boolean
 ): string {
-  const yearLabel = formatGalacticYear(entry.year);
-  const yearGap = prevEntry ? entry.year - prevEntry.year : null;
-
-  if (!isFirstInParagraph && yearGap !== null) {
-    if (yearGap === 0) {
-      return pickDeterministic(seed, [
-        'That same season',
-        'Before the year had even burned out',
-        `Months later in ${yearLabel}`,
-      ]);
-    }
-    if (yearGap === 1) {
-      return pickDeterministic(seed, [
-        `The following rotation, in ${yearLabel}`,
-        `A single year later in ${yearLabel}`,
-        `When ${yearLabel} broke across the sector`,
-      ]);
-    }
-    if (yearGap > 1 && yearGap <= 4) {
-      return pickDeterministic(seed, [
-        `${yearGap} years later, in ${yearLabel}`,
-        `By ${yearLabel}`,
-        `Not long after, in ${yearLabel}`,
-      ]);
-    }
+  if (!prevEntry) return '';
+  const gap = entry.year - prevEntry.year;
+  if (gap <= 0) return '';
+  if (gap === 1) {
+    return isFirstInParagraph
+      ? pickDeterministic(seed, ['Before long', 'The following year', 'In time'])
+      : '';
   }
-
-  if (isFirstInParagraph) {
-    return pickDeterministic(seed, [
-      `In ${yearLabel}, at age ${entry.age}`,
-      `By ${yearLabel}, in ${p.possessive} ${ordinal(entry.age)} year`,
-      `When ${yearLabel} arrived`,
-      `As ${yearLabel} unfolded`,
-    ]);
-  }
-
-  return pickDeterministic(seed, [
-    `In ${yearLabel}`,
-    `By ${yearLabel}`,
-    `As the hyperlanes shifted in ${yearLabel}`,
-    `History closed in during ${yearLabel}`,
-  ]);
+  if (gap === 2) return 'Two years later';
+  if (gap < 5) return pickDeterministic(seed, ['A few years later', 'As the years passed']);
+  if (gap < 10) return 'Several years later';
+  if (gap === 10) return 'A decade later';
+  if (gap < 20) return 'More than a decade later';
+  return 'Decades later';
 }
 
 function formatTitleClause(title: string): string {
@@ -116,95 +75,79 @@ export function formatChronicleBeatAsProse(
   seedIdx: number,
   isFirstInParagraph: boolean
 ): string {
-  const title = stripMarkdownAndNoise(entry.title).replace(
-    /^(?:Era Shift|Faction Dispatch|Era Event):\s*/i,
-    ''
+  const title = stripRedundantNovelDate(
+    stripMarkdownAndNoise(entry.title).replace(/^(?:Era Shift|Faction Dispatch|Era Event):\s*/i, ''),
+    entry.year
   );
   const rawBody = stripMarkdownAndNoise(entry.body);
-  const body = stripNovelTelemetry(convertSecondPersonToThirdPerson(rawBody, p, state.name));
-
-  const hasDistinctBody =
-    body.length > 0 &&
-    body.toLowerCase() !== title.toLowerCase() &&
-    !body.toLowerCase().startsWith(title.toLowerCase());
-
+  const body = stripRedundantNovelDate(
+    stripNovelTelemetry(convertSecondPersonToThirdPerson(rawBody, p, state.name)),
+    entry.year,
+    entry.age
+  );
   const seed = `${state.id}:${entry.id}:${seedIdx}`;
-  const leadIn = buildTemporalLeadIn(entry, prevEntry, p, seed, isFirstInParagraph);
-  const actorRef = seedIdx % 2 === 0 ? state.name : p.subject;
-  const wovenBody = hasDistinctBody ? ensureSentenceEnding(weaveLogBodyIntoClause(body, actorRef)) : '';
+  const lead = buildTemporalLeadIn(entry, prevEntry, seed, isFirstInParagraph);
+  const actor = isFirstInParagraph || seedIdx === 0 ? state.name : p.subject;
+  const woven = body ? ensureSentenceEnding(weaveLogBodyIntoClause(body, actor)) : '';
   const titleClause = formatTitleClause(title);
+  const withLead = (sentence: string) => {
+    const afterComma = new RegExp(`^(?:${p.subject}|the|that|another|among|there|during)\\b`, 'i').test(sentence)
+      ? lowerFirst(sentence)
+      : sentence;
+    return lead ? `${lead}, ${afterComma}` : capFirst(sentence);
+  };
+
+  // The record remains the source of the action. Avoid adding a second
+  // imagined event (a battle, ceremony, injury, etc.) merely because a title
+  // sounds dramatic. When a title is already expressed in the body, use the
+  // full body rather than restating or discarding it.
+  if (body && (body.toLowerCase() === title.toLowerCase() ||
+      body.toLowerCase().startsWith(title.toLowerCase() + ' ') ||
+      body.toLowerCase().startsWith(title.toLowerCase() + ':') ||
+      body.toLowerCase().startsWith(title.toLowerCase() + '.'))) {
+    return withLead(woven);
+  }
+
+  if (!woven) {
+    return withLead(ensureSentenceEnding(weaveLogBodyIntoClause(titleClause, actor)));
+  }
 
   if (entry.type === 'death') {
-    const bodySentence = wovenBody ? ` ${capFirst(wovenBody)}` : '';
-    return `${leadIn}, at the edge of everything ${p.subject} had fought to preserve, came the ${titleClause}.${bodySentence} When the static cleared, only silence answered on the open channel.`;
+    return `${withLead(`${titleClause} marked the end of ${p.possessive} life.`)} ${capFirst(woven)}`;
   }
 
-  const combinedLower = `${title} ${body}`.toLowerCase();
-
-  if (hasDistinctBody) {
-    if (
-      entry.type === 'career' ||
-      /(commission|promot|graduat|academy|rank|appoint|assigned|youngling|padawan|knight|master)/i.test(
-        combinedLower
-      )
-    ) {
-      return pickDeterministic(`${seed}:career`, [
-        `${leadIn}, ${titleClause} raised the ceiling of ${p.possessive} world. ${capFirst(wovenBody)}`,
-        `${leadIn}, orders came down—${titleClause}. ${capFirst(wovenBody)} The insignia felt heavier on the collar than anyone back home would have guessed.`,
-        `${leadIn}, ${state.name} crossed a new threshold with ${titleClause}. ${capFirst(wovenBody)}`,
-      ]);
+  // Let the lived scene lead. Most log headings are descriptions of what
+  // the body already says, and reading both is like reading a list of
+  // reports. Keep names/places that carry real narrative information.
+  if (entry.type === 'career') {
+    // Some career headings carry an appointment or institution omitted from
+    // the short body. Turn those into an action, not a heading in disguise.
+    const appointment = /^(Commissioned|Promoted|Appointed|Assigned)\s+((?:at|to|as|with)\s+.+)$/i.exec(titleClause);
+    if (appointment && !body.toLowerCase().includes(appointment[2].toLowerCase())) {
+      return `${withLead(woven)} ${capFirst(p.subject)} ${p.isPlural ? 'were' : 'was'} ${appointment[1].toLowerCase()} ${appointment[2]}.`;
     }
-
-    if (
-      entry.type === 'faction' ||
-      /(liberat|siege|battle|skirmish|ambush|blockade|assault|campaign|front|invasion|war)/i.test(
-        combinedLower
-      )
-    ) {
-      return pickDeterministic(`${seed}:war`, [
-        `${leadIn}, fire broke across the void at ${titleClause}. ${capFirst(wovenBody)} Afterward, the air aboard ship never quite lost the smell of ozone.`,
-        `${leadIn}, the war sharpened to a single blade: ${titleClause}. ${capFirst(wovenBody)}`,
-        `${leadIn}, the lines converged on ${titleClause}. ${capFirst(wovenBody)} Nobody walked away the same person who had stepped into the hatch.`,
-      ]);
+    const promotion = /^Promotion:\s*(.+)$/i.exec(titleClause);
+    if (promotion && !body.toLowerCase().includes(promotion[1].toLowerCase())) {
+      return `${withLead(woven)} ${capFirst(p.subject)} ${p.isPlural ? 'were' : 'was'} promoted to ${promotion[1]}.`;
     }
-
-    if (/(jedi|sith|force|kyber|holocron|vision|temple|saber|duel)/i.test(combinedLower)) {
-      return pickDeterministic(`${seed}:force`, [
-        `${leadIn}, the Force drew taut like a struck string around ${titleClause}. ${capFirst(wovenBody)}`,
-        `${leadIn}, ${titleClause} peeled back the surface of things: ${lowerFirst(wovenBody)}`,
-      ]);
-    }
-
-    if (/(senate|chancellor|election|treaty|summit|decree|law|diplom|council)/i.test(combinedLower)) {
-      return pickDeterministic(`${seed}:politics`, [
-        `${leadIn}, the marble halls tested ${p.possessive} nerve just as fiercely as any cockpit during ${titleClause}. ${capFirst(wovenBody)}`,
-        `${leadIn}, power shifted hands beneath polite applause at ${titleClause}—${lowerFirst(wovenBody)}`,
-      ]);
-    }
-
-    if (/(smuggl|bounty|heist|syndicate|espionage|sabotage|undercover|bribe|cantina)/i.test(combinedLower)) {
-      return pickDeterministic(`${seed}:shadow`, [
-        `${leadIn}, in the blind spots of official star-charts, ${titleClause} demanded steady hands and quiet nerves. ${capFirst(wovenBody)}`,
-        `${leadIn}, shadows lengthened around ${titleClause}. ${capFirst(wovenBody)}`,
-      ]);
-    }
-
-    if (/(marriage|wedding|child|born|family|spouse|friend|love|romance|mentor|festival)/i.test(combinedLower)) {
-      return pickDeterministic(`${seed}:bond`, [
-        `${leadIn}, away from the war-rooms, ${titleClause} anchored ${p.object} to something worth surviving for. ${capFirst(wovenBody)}`,
-        `${leadIn}, ${titleClause} drew ${p.possessive} circle closer against the cold dark: ${lowerFirst(wovenBody)}`,
-      ]);
-    }
-
-    return pickDeterministic(`${seed}:gen`, [
-      `${leadIn}, routine broke cleanly in two with ${titleClause}. ${capFirst(wovenBody)}`,
-      `${leadIn}, trouble wore a deceptively ordinary name—${titleClause}. ${capFirst(wovenBody)}`,
-      `${leadIn}, ${titleClause} carved its mark deep into the season. ${capFirst(wovenBody)}`,
-      `${leadIn}, fate caught up under the quiet guise of ${titleClause}—${lowerFirst(wovenBody)}`,
-    ]);
   }
-
-  return `${leadIn}, ${ensureSentenceEnding(weaveLogBodyIntoClause(titleClause, actorRef))}`;
+  if (!/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(entry.title) &&
+      (entry.type === 'event' || entry.type === 'faction' || entry.type === 'milestone')) {
+    const namedIncident = /^(?:the )?(?:Battle|Siege|Defense|Liberation|Invasion|Fall|Treaty|Campaign|Raid|Assault|Blockade|Election|Revolt|Attack) (?:of|at|over|for|on|against|in) /i.test(titleClause);
+    if (namedIncident && !body.toLowerCase().includes(titleClause.toLowerCase())) {
+      const named = /^the /i.test(titleClause) ? titleClause : `the ${titleClause}`;
+      const following = new RegExp(`^(?:${p.subject}|the|that|there)\\b`, 'i').test(woven)
+        ? lowerFirst(woven)
+        : woven;
+      return withLead(`during ${named}, ${following}`);
+    }
+    // A completed action in a faction heading may name its target (e.g.
+    // "Liberated Corellian Shipyards") while the report explains how.
+    if (entry.type === 'faction' && /^(Liberated|Secured|Joined|Defected|Negotiated|Captured|Returned|Departed)\b/i.test(titleClause)) {
+      return `${withLead(ensureSentenceEnding(weaveLogBodyIntoClause(titleClause, actor)))} ${capFirst(woven)}`;
+    }
+  }
+  return withLead(woven);
 }
 
 export interface PhaseBucket {
@@ -234,11 +177,18 @@ export function segmentEntriesIntoChapters(
   if (meaningful.length === 0) return [];
 
   const buckets: PhaseBucket[] = [];
+  const phaseVisits = new Map<string, number>();
+  let activePhase: string | undefined;
   const pushToBucket = (id: string, title: string, eraLabel: string, entry: ChronicleEntry) => {
-    let bucket = buckets.find((b) => b.id === id);
+    // Only append to the current contiguous phase. A return to an earlier
+    // phase after an era transition must not reorder the novel.
+    let bucket = activePhase === id ? buckets[buckets.length - 1] : undefined;
     if (!bucket) {
+      const visit = (phaseVisits.get(id) ?? 0) + 1;
+      phaseVisits.set(id, visit);
+      activePhase = id;
       bucket = {
-        id,
+        id: visit === 1 ? id : `${id}_return${visit}`,
         title,
         eraLabel,
         minYear: entry.year,

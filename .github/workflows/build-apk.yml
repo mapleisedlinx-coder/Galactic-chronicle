@@ -152,6 +152,14 @@ jobs:
             echo "Error: Chrome executable not found."
             exit 1
           fi
+          # Browser regressions are local-only: do not retrieve optional external soundtrack streams.
+          export REAL_CHROME_BIN="$CHROME_BIN"
+          cat > "$RUNNER_TEMP/chrome-local-only" <<'CHROME'
+          #!/bin/bash
+          exec "$REAL_CHROME_BIN" --no-proxy-server '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' "$@"
+          CHROME
+          chmod +x "$RUNNER_TEMP/chrome-local-only"
+          CHROME_BIN="$RUNNER_TEMP/chrome-local-only"
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-chronicle-navigation.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-people-galaxy.mjs
@@ -166,6 +174,7 @@ jobs:
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-player-friction.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-playthrough-polish.mjs
           CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-quality-audit.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-music-shuffle.mjs
 
       - name: Save navigation screenshots
         if: always()

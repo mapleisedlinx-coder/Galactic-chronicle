@@ -17,6 +17,12 @@ try {
     page.setDefaultTimeout(15000);
     page.on('pageerror', e => errors.push(e.message));
     const life = {...initial, age, prison, activeInjury:null, stats:{...initial.stats,health:90}, actionsRemaining:3, pendingEventId:null, pendingTransitionId:null, pendingCareerMilestoneId:null, pendingProceduralEvent:null};
+    if (age === 26 && !prison) life.chronicle = [
+      { id:'novel_date_3', year:0, age:26, type:'event', title:'Return to the Archives', body:'In 0 BBY, you opened a letter recalling a promise made in 6 BBY.' },
+      { id:'novel_date_2', year:-1, age:25, type:'life', title:'An Old Friend', body:'You met an old friend in 1 BBY.' },
+      { id:'novel_date_1', year:-4, age:22, type:'career', title:'Studies Completed (4 BBY)', body:'At age 22 in 4 BBY, you completed a course.' },
+      ...life.chronicle
+    ];
     await page.addInitScript(state => {
       if (!localStorage.getItem('sw_life_sim_save_slots_v2')) localStorage.setItem('sw_life_sim_save_slots_v2', JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     },life);
@@ -35,7 +41,7 @@ try {
     await page.getByTestId('command-sheet-search').fill(text);
     await page.getByTestId('quick-jump-item-jump-'+key).tap();
   }
-  async function historyOnly(page) {
+  async function historyOnly(page, checkNovel = false) {
     const id = key=>page.getByTestId(key);
     await id('mobile-tab-chronicle').tap();
     await id('chronicle-history-only').waitFor();
@@ -47,6 +53,28 @@ try {
     }
     await id('chronicle-download-txt-btn').tap();
     await id('story-reader-close-btn').waitFor();
+    if (checkNovel) {
+      const chapters = page.locator('[data-story-anchor^="chapter_"]');
+      await chapters.first().waitFor();
+      const paragraphs = (await chapters.locator('p').allTextContents()).join(' ');
+      assert.match(paragraphs,/opened a letter recalling/);
+      assert.doesNotMatch(paragraphs,/Return to the Archives|An Old Friend|Studies Completed/);
+      assert.match(paragraphs,/promise made in 6 BBY/);
+      assert.doesNotMatch(paragraphs,/In 0 BBY,|in 1 BBY|at age 22 in 4 BBY/i);
+      for (const [mode, section, split] of [
+        ['raw', 'story-reader-raw-text', 'CHRONICLE & ARCHIVE APPENDIX'],
+        ['markdown', 'story-reader-markdown-text', '## Chronicle & Archive Appendix']
+      ]) {
+        await id('story-reader-mode-'+mode).tap();
+        const text = await id(section).innerText();
+        const narrative = text.split(split)[0];
+        assert.match(narrative,/promise made in 6 BBY/);
+        assert.doesNotMatch(narrative,/In 0 BBY,|in 1 BBY|at age 22 in 4 BBY/i);
+        assert.match(text,/4 BBY · Age 22/);
+        assert.match(text,/Return to the Archives/);
+      }
+      await id('story-reader-mode-book').tap();
+    }
     await id('story-reader-close-btn').tap();
     await tapTab(page,'story-subtab','archive');
     await id('chronicle-story-only').waitFor();
@@ -55,7 +83,7 @@ try {
     await tapTab(page,'story-subtab','feed');
   }
   const page = await newLife(26);
-  await historyOnly(page);
+  await historyOnly(page,true);
   await page.screenshot({path:'ui-checks/chronicle-94-history.png'});
   await find(page,'Year plans','year-plans');
   await page.getByTestId('focus-mode-bar').waitFor();

@@ -7,7 +7,6 @@ import type {
   StoryEngineState,
 } from '../types';
 import { composeApexAscensionSummary } from '../narrative/sagaProse.js';
-import { formatGalacticYear } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import {
   capFirst,
@@ -16,6 +15,7 @@ import {
   sanitizeThirdPerson,
   stripMarkdownAndNoise,
   stripNovelTelemetry,
+  stripRedundantNovelDate,
   toRoman,
   weaveLogBodyIntoClause,
 } from './prose';
@@ -84,27 +84,18 @@ export function buildChapterSupplements(
     if (matchingJobs.length === 1) {
       const j = matchingJobs[0]!;
       const fac = catalog.factions.find((f) => f.id === j.factionId)?.name ?? j.factionId;
-      const span =
-        j.endYear !== null
-          ? `from ${formatGalacticYear(j.startYear)} through ${formatGalacticYear(j.endYear)}`
-          : `from ${formatGalacticYear(j.startYear)} onward`;
       const station = describeRankAsLiteraryStation(j.rankTier, j.title);
+      const duration = j.yearsServed > 1 ? ` for ${j.yearsServed} years` : '';
       extraParagraphs.push(
-        `Duty anchored those seasons: ${span}, ${state.name} served the ${fac} as ${station}, learning how much silence and steady nerve it took to make subordinates follow without flinching.`
+        `${state.name} served the ${fac} as ${station}${duration}.`
       );
     } else {
       const jobSegments = matchingJobs.map((j) => {
         const fac = catalog.factions.find((f) => f.id === j.factionId)?.shortName ?? j.factionId;
-        const span =
-          j.endYear !== null
-            ? `${formatGalacticYear(j.startYear)} to ${formatGalacticYear(j.endYear)}`
-            : `beginning in ${formatGalacticYear(j.startYear)}`;
-        return `${j.title} for the ${fac} (${span})`;
+        return `${j.title} for the ${fac}`;
       });
       extraParagraphs.push(
-        `Merit was written in ink and scar tissue alike. Advancement carried ${state.name} from billet to billet, serving as ${formatNameList(
-          jobSegments
-        )}—each new rank tightening the circle of trust and the margin for error.`
+        `The course of ${p.possessive} working life led through a succession of roles: ${formatNameList(jobSegments)}. Each belonged to a different stage of the story.`
       );
     }
   }
@@ -121,10 +112,10 @@ export function buildChapterSupplements(
     const scarSentences = matchingScars.map((s) => {
       const origin = s.originNote
         ? `—caught the day ${lowerFirst(
-            weaveLogBodyIntoClause(stripNovelTelemetry(sanitizeThirdPerson(s.originNote, p, state.name)), p.subject)
+            weaveLogBodyIntoClause(stripRedundantNovelDate(stripNovelTelemetry(sanitizeThirdPerson(s.originNote, p, state.name)), s.acquiredYear, s.acquiredAge), p.subject)
           )}`
         : '';
-      return `the ${s.name} won on ${s.planetName} in ${formatGalacticYear(s.acquiredYear)}${origin}`;
+      return `the ${s.name} acquired on ${s.planetName}${origin}`;
     });
     extraParagraphs.push(
       `The war wrote its receipts where no uniform could hide them. From that campaign forward, ${state.name} carried ${formatNameList(
@@ -148,9 +139,9 @@ export function buildChapterSupplements(
     for (const m of matchingMemories) tracker.usedMemoryIds.add(m.id);
     const vignetteClauses = picked.map((m, idx) => {
       const npcClause = m.npcName ? ` beside ${m.npcName}` : '';
-      const cleanSummary = stripNovelTelemetry(
+      const cleanSummary = stripRedundantNovelDate(stripNovelTelemetry(
         sanitizeThirdPerson(m.summary, p, state.name).replace(/\.+$/, '')
-      );
+      ), m.year, m.age);
       const woven = weaveLogBodyIntoClause(cleanSummary, p.subject);
       const cleanTitle = stripMarkdownAndNoise(m.title);
       if (m.kind === 'origin' || /^born on /i.test(cleanTitle)) {
@@ -390,9 +381,7 @@ export function buildChapterSupplements(
     if (pendingRipples.length > 0) {
       const rippleList = pendingRipples.slice(0, 3).map((rp) => {
         const origin = stripMarkdownAndNoise(rp.originTitle);
-        return `"${stripMarkdownAndNoise(rp.title)}"—a storm set loose at ${origin}, still hurtling toward ${formatGalacticYear(
-          rp.triggerYear
-        )}`;
+        return `"${stripMarkdownAndNoise(rp.title)}"—a consequence of ${origin} that had yet to arrive`;
       });
       extraParagraphs.push(
         `Even then, the past refused to stay buried; along distant lanes, older choices still gathered momentum as ${formatNameList(
@@ -421,25 +410,23 @@ export function buildChapterSupplements(
     }
 
     if (!state.alive) {
+      const alreadyTold = bucket.entries.some((entry) => entry.type === 'death');
       const deathText = state.causeOfDeath
-        ? stripNovelTelemetry(sanitizeThirdPerson(state.causeOfDeath, p, state.name))
-        : 'the quiet accumulation of years';
+        ? stripRedundantNovelDate(stripNovelTelemetry(sanitizeThirdPerson(state.causeOfDeath, p, state.name)), state.currentYear, state.age).replace(/[.!?]+$/, '')
+        : '';
+      const causeSentence = !alreadyTold && deathText
+        ? ` ${state.name}'s life ended: ${deathText}.`
+        : '';
       extraParagraphs.push(
-        `In ${formatGalacticYear(state.currentYear)}, at age ${state.age}, ${
-          state.name
-        }'s final watch ended through ${deathText}. A fortune of ${state.credits.toLocaleString()} credits lingered behind in the vaults, along with a circle forever altered—and a silence no broadcast could quite fill.`
+        `The final page of ${state.name}'s life had been written.${causeSentence} What remained was a circle forever altered, along with ${state.credits.toLocaleString()} credits in the vaults.`
       );
     } else if (state.age < 16 && !state.currentJobId && state.careerHistory.length === 0) {
       extraParagraphs.push(
-        `By ${formatGalacticYear(state.currentYear)}, at age ${state.age}, the ink remained barely dry upon ${
-          state.name
-        }'s chronicle—a young witness looking out toward whatever storm waited beyond the rim.`
+        `The ink remained barely dry upon ${state.name}'s chronicle. Most of the story was still to be lived.`
       );
     } else {
       extraParagraphs.push(
-        `By ${formatGalacticYear(state.currentYear)}, at age ${state.age}, the ink remained wet upon ${
-          state.name
-        }'s chronicle. Still moving through the galaxy as ${report.currentCareerTitle}, with ${state.credits.toLocaleString()} credits backing the next jump, ${p.subject} looked out toward whatever waited beyond the rim.`
+        `The chronicle was far from finished. Still moving through the galaxy as ${report.currentCareerTitle}, with ${state.credits.toLocaleString()} credits backing the next step, ${state.name} faced whatever came next.`
       );
     }
   }

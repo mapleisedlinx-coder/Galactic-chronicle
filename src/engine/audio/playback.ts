@@ -1,5 +1,7 @@
 import { descriptions, skies } from '../immersion';
 import type { Cue } from '../immersion';
+import { ShuffleBag } from './shuffle';
+import { loadStoredLocalMusic, saveStoredLocalMusic, deleteStoredLocalMusic } from './localLibrary';
 import { ambienceFor, soundscape } from '../sceneAudio';
 import { isSoundMuted, subscribeSoundMute } from '../sound';
 import {
@@ -28,6 +30,8 @@ const MUSIC_TRACK_KEY = 'galactic_chronicle_music_track';
 const MUSIC_VOLUME_KEY = 'galactic_chronicle_music_volume';
 
 const MUSIC_MODE_KEY = 'galactic_chronicle_music_mode';
+const MUSIC_SHUFFLE_KEY = 'galactic_chronicle_music_shuffle';
+const LOCAL_ACTIVE_KEY = 'galactic_chronicle_local_music_active';
 
 const AMBIENCE_ENABLED_KEY = 'galactic_chronicle_ambience_enabled';
 
@@ -43,6 +47,80 @@ let selectedTrackState: StarWarsTrackSelection | null = null;
 let musicVolumeState: number | null = null;
 
 let musicPlaybackModeState: MusicPlaybackMode | null = null;
+let musicShuffleState: boolean | null = null;
+const shuffleBag = new ShuffleBag<StarWarsTrackId>();
+const localShuffleBag = new ShuffleBag<string>();
+
+// User-selected files remain on the device. Never upload these files,
+// request other recordings, or persist ephemeral object URLs.
+export interface LocalMusicTrack {
+  id: string;
+  name: string;
+}
+const localTracks = new Map<string, LocalMusicTrack & { url: string; signature: string }>();
+let activeLocalTrackId: string | null = null;
+function localMusicId(signature: string): string {
+  let hash = 2166136261;
+  for (const char of signature) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return 'local-' + (hash >>> 0).toString(36);
+}
+let localPendingWrites = 0;
+let localStorageState: 'loading' | 'persistent' | 'session' = 'loading';
+let localRestorePromise: Promise<void> | undefined;
+const localRemovedBeforeRestore = new Set<string>();
+
+function persistActiveLocalTrack(id: string | null): void {
+  activeLocalTrackId = id;
+  try {
+    if (id) localStorage.setItem(LOCAL_ACTIVE_KEY, id);
+    else localStorage.removeItem(LOCAL_ACTIVE_KEY);
+  } catch { /* selection still works */ }
+}
+
+export function getLocalMusicStorageStatus() {
+  return localStorageState === 'persistent' && localPendingWrites > 0 ? 'loading' : localStorageState;
+}
+
+function localStorageFailed(): void {
+  localStorageState = 'session';
+  notifyMusicListeners();
+}
+
+/** Hydrate only local files; if the browser denies storage, allow session
+ * playback and inform the user. Calling this twice never duplicates files. */
+export function restoreLocalMusicLibrary(): Promise<void> {
+  return localRestorePromise ??= (async () => {
+    let savedId: string | null = null;
+    try { savedId = localStorage.getItem(LOCAL_ACTIVE_KEY); } catch { /* ignore */ }
+    try {
+      for (const track of await loadStoredLocalMusic()) {
+        if (!track || !(track.file instanceof Blob) || typeof track.id !== 'string' ||
+          typeof track.name !== 'string' || typeof track.signature !== 'string' ||
+          localRemovedBeforeRestore.has(track.id)) continue;
+        if ([...localTracks.values()].some(entry => entry.signature === track.signature)) continue;
+        localTracks.set(track.id, {
+          id: track.id, name: track.name, signature: track.signature, url: URL.createObjectURL(track.file),
+        });
+      }
+      localStorageState = 'persistent';
+    } catch {
+      localStorageState = 'session';
+    }
+    if (!activeLocalTrackId) {
+      persistActiveLocalTrack(savedId && localTracks.has(savedId) ? savedId : localTracks.keys().next().value ?? null);
+    }
+    localShuffleBag.reset();
+    if (getMusicPlaybackMode() === 'local_files' && isMusicEnabled() && !isSoundMuted()) {
+      if (activeLocalTrackId && !isCurrentlyPlaying) startLocalMusicPlayback();
+      else if (!activeLocalTrackId) {
+        setMusicEnabled(false);
+        setMusicPlaybackMode('holo_synth');
+      }
+    }
+    notifyMusicListeners();
+  })();
+}
+
 
 let musicStreamStatusState: MusicStreamStatus = 'idle';
 
@@ -76,7 +154,7 @@ export function getMusicPlaybackMode(): MusicPlaybackMode {
   if (musicPlaybackModeState !== null) return musicPlaybackModeState;
   try {
     const raw = localStorage.getItem(MUSIC_MODE_KEY);
-    musicPlaybackModeState = raw === 'holo_synth' ? 'holo_synth' : 'movie_ost';
+    musicPlaybackModeState = raw === 'local_files' || raw === 'holo_synth' ? raw : 'movie_ost';
   } catch {
     musicPlaybackModeState = 'movie_ost';
   }
@@ -84,17 +162,131 @@ export function getMusicPlaybackMode(): MusicPlaybackMode {
 }
 
 export function setMusicPlaybackMode(mode: MusicPlaybackMode): void {
+  if (mode === 'local_files' && !localTracks.size) return;
+  const changed = getMusicPlaybackMode() !== mode;
   musicPlaybackModeState = mode;
   try {
     localStorage.setItem(MUSIC_MODE_KEY, mode);
   } catch {
     // Ignore storage errors
   }
+  if (mode !== 'local_files') {
+    if (isMusicShuffleEnabled() && getSelectedMusicTrack() === 'auto') {
+      persistMusicTrack(resolveAdaptiveStarWarsTrack(currentContext));
+    }
+    activePlayingTrackId = getActivePlayingTrack().id;
+  }
+  if (changed) {
+    shuffleBag.reset();
+    localShuffleBag.reset();
+  }
   if (isMusicEnabled() && !isSoundMuted()) {
-    restartMusicWithTrack(activePlayingTrackId);
+    if (mode === 'local_files') startLocalMusicPlayback(true);
+    else restartMusicWithTrack(activePlayingTrackId);
   } else {
     stopMusicEngine();
   }
+  notifyMusicListeners();
+}
+
+export function isMusicShuffleEnabled(): boolean {
+  if (musicShuffleState === null) {
+    try { musicShuffleState = localStorage.getItem(MUSIC_SHUFFLE_KEY) === '1'; }
+    catch { musicShuffleState = false; }
+  }
+  return musicShuffleState;
+}
+
+export function setMusicShuffleEnabled(enabled: boolean): void {
+  if (enabled === isMusicShuffleEnabled()) return;
+  musicShuffleState = enabled;
+  try { localStorage.setItem(MUSIC_SHUFFLE_KEY, enabled ? '1' : '0'); }
+  catch { /* preferences still work for this session */ }
+  shuffleBag.reset();
+  localShuffleBag.reset();
+  // Shuffle and adaptive selection are distinct modes. Keep the current
+  // score, then let it finish instead of interrupting it on scene changes.
+  if (enabled && getMusicPlaybackMode() !== 'local_files' && getSelectedMusicTrack() === 'auto') {
+    activePlayingTrackId = resolveAdaptiveStarWarsTrack(currentContext);
+    persistMusicTrack(activePlayingTrackId);
+  }
+  if (movieAudioElement) {
+    movieAudioElement.loop = getMusicPlaybackMode() !== 'local_files' && !enabled;
+  }
+  notifyMusicListeners();
+}
+
+export function getLocalMusicTracks(): LocalMusicTrack[] {
+  return [...localTracks.values()].map(({ id, name }) => ({ id, name }));
+}
+
+export function getActiveLocalMusicTrack(): LocalMusicTrack | null {
+  const track = activeLocalTrackId ? localTracks.get(activeLocalTrackId) : undefined;
+  return track ? { id: track.id, name: track.name } : null;
+}
+
+export function addLocalMusicFiles(files: Iterable<File>): number {
+  let added = 0;
+  for (const file of files) {
+    if (!file.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a|aac|flac|opus|webm)$/i.test(file.name)) continue;
+    const signature = `${file.name}:${file.size}:${file.lastModified}`;
+    if ([...localTracks.values()].some(track => track.signature === signature)) continue;
+    try {
+      const url = URL.createObjectURL(file);
+      let id = localMusicId(signature);
+      while (localTracks.has(id)) id += '-';
+      localRemovedBeforeRestore.delete(id);
+      localTracks.set(id, { id, name: file.name, signature, url });
+      if (!activeLocalTrackId) persistActiveLocalTrack(id);
+      localPendingWrites++;
+      void restoreLocalMusicLibrary().then(() => {
+        if (localTracks.has(id)) return saveStoredLocalMusic({ id, name: file.name, signature, file });
+      }).catch(localStorageFailed).finally(() => { localPendingWrites--; notifyMusicListeners(); });
+      added++;
+    } catch { /* unavailable object URL: leave the current playlist intact */ }
+  }
+  if (added) {
+    localShuffleBag.reset();
+    if (getMusicPlaybackMode() !== 'local_files') setMusicPlaybackMode('local_files');
+    else notifyMusicListeners();
+  }
+  return added;
+}
+
+export function selectLocalMusicTrack(id: string): void {
+  if (!localTracks.has(id)) return;
+  const changed = activeLocalTrackId !== id;
+  persistActiveLocalTrack(id);
+  if (getMusicPlaybackMode() !== 'local_files') setMusicPlaybackMode('local_files');
+  else if (changed && isMusicEnabled() && !isSoundMuted()) startLocalMusicPlayback(true);
+  notifyMusicListeners();
+}
+
+export function removeLocalMusicTrack(id: string): void {
+  const track = localTracks.get(id);
+  if (!track) return;
+  const current = activeLocalTrackId === id;
+  localTracks.delete(id);
+  localRemovedBeforeRestore.add(id);
+  localPendingWrites++;
+  void restoreLocalMusicLibrary().then(() => {
+    if (!localTracks.has(id)) return deleteStoredLocalMusic(id);
+  }).catch(localStorageFailed).finally(() => { localPendingWrites--; notifyMusicListeners(); });
+  localShuffleBag.reset();
+  if (current) {
+    persistActiveLocalTrack(localTracks.keys().next().value ?? null);
+    if (getMusicPlaybackMode() === 'local_files') {
+      if (activeLocalTrackId && isMusicEnabled() && !isSoundMuted()) {
+        startLocalMusicPlayback(true);
+      } else if (!activeLocalTrackId) {
+        // Do not unexpectedly switch to a network stream after removing the
+        // last local recording. Pause, leaving the user to choose another mode.
+        setMusicEnabled(false);
+        setMusicPlaybackMode('holo_synth');
+      }
+    }
+  }
+  URL.revokeObjectURL(track.url);
   notifyMusicListeners();
 }
 
@@ -255,19 +447,21 @@ export function getSelectedMusicTrack(): StarWarsTrackSelection {
   return selectedTrackState;
 }
 
-export function setSelectedMusicTrack(selection: StarWarsTrackSelection): void {
+function persistMusicTrack(selection: StarWarsTrackSelection): void {
   selectedTrackState = selection;
-  try {
-    localStorage.setItem(MUSIC_TRACK_KEY, selection);
-  } catch {
-    // Ignore storage errors
-  }
+  try { localStorage.setItem(MUSIC_TRACK_KEY, selection); }
+  catch { /* Ignore storage errors */ }
+}
+
+export function setSelectedMusicTrack(selection: StarWarsTrackSelection): void {
+  if (selection === 'auto') setMusicShuffleEnabled(false);
+  persistMusicTrack(selection);
   const targetTrackId =
     selection === 'auto' ? resolveAdaptiveStarWarsTrack(currentContext) : selection;
   const trackChanged = targetTrackId !== activePlayingTrackId;
   activePlayingTrackId = targetTrackId;
 
-  if (isMusicEnabled() && !isSoundMuted()) {
+  if (getMusicPlaybackMode() !== 'local_files' && isMusicEnabled() && !isSoundMuted()) {
     if (trackChanged || !isCurrentlyPlaying) {
       restartMusicWithTrack(targetTrackId);
     }
@@ -276,6 +470,26 @@ export function setSelectedMusicTrack(selection: StarWarsTrackSelection): void {
 }
 
 export function stepNextMusicTrack(): StarWarsTrackSelection {
+  if (getMusicPlaybackMode() === 'local_files') {
+    const order = [...localTracks.keys()];
+    const current = activeLocalTrackId;
+    const next = isMusicShuffleEnabled()
+      ? localShuffleBag.next(order, current)
+      : order[(order.indexOf(current ?? '') + 1) % order.length];
+    if (next) {
+      persistActiveLocalTrack(next);
+      if (isMusicEnabled() && !isSoundMuted()) startLocalMusicPlayback(true);
+      notifyMusicListeners();
+    }
+    return getSelectedMusicTrack();
+  }
+  if (isMusicShuffleEnabled()) {
+    const next = shuffleBag.next(STAR_WARS_TRACKS.map(t => t.id), activePlayingTrackId);
+    if (next) {
+      setSelectedMusicTrack(next);
+      return next;
+    }
+  }
   const order: StarWarsTrackSelection[] = [
     'auto',
     ...STAR_WARS_TRACKS.map((t) => t.id),
@@ -360,7 +574,7 @@ function mixContext() {
   currentContext = {...baseContext,scene:baseContext.phase==='playing' ? top?.cue ?? baseContext.scene : undefined};
   const scene=currentContext.scene;
   const changed=prevScene?.stage!==scene?.stage || prevScene?.light!==scene?.light || prevScene?.sky!==scene?.sky;
-  if (getSelectedMusicTrack() === 'auto') {
+  if (getMusicPlaybackMode() !== 'local_files' && !isMusicShuffleEnabled() && getSelectedMusicTrack() === 'auto') {
     const resolved = resolveAdaptiveStarWarsTrack(currentContext);
     if (resolved !== activePlayingTrackId) {
       activePlayingTrackId = resolved;
@@ -385,7 +599,7 @@ function mixContext() {
 // ============================================================================
 let movieAudioElement: HTMLAudioElement | null = null;
 
-let movieAudioTrackId: StarWarsTrackId | null = null;
+let movieAudioTrackId: string | null = null;
 
 let movieAudioCandidateIndex = 0;
 
@@ -436,6 +650,7 @@ function stopMovieAudioElement(): void {
     movieAudioElement.onplaying = null;
     movieAudioElement.oncanplay = null;
     movieAudioElement.onerror = null;
+    movieAudioElement.onended = null;
     movieAudioElement.pause();
   } catch {
     // Ignore pause errors
@@ -479,6 +694,49 @@ function startSynthPlayback(status: 'holo_synth' | 'synth_fallback'): void {
   notifyMusicListeners();
 }
 
+function startLocalMusicPlayback(forceReload = false): void {
+  if (!isMusicEnabled() || isSoundMuted()) return;
+  stopSynthScheduler();
+  const track = activeLocalTrackId ? localTracks.get(activeLocalTrackId) : undefined;
+  const audio = getOrCreateMovieAudioElement();
+  if (!audio || !track) return;
+  const resume = !forceReload && movieAudioTrackId === track.id && audio.src === track.url;
+  const generation = ++movieAudioRequestGeneration;
+  movieAudioTrackId = track.id;
+  movieAudioCandidateIndex = 0;
+  const fail = (error?: unknown) => {
+    if (generation !== movieAudioRequestGeneration) return;
+    const name = (error as { name?: string })?.name;
+    if (name === 'AbortError') return;
+    isCurrentlyPlaying = false;
+    musicStreamStatusState = name === 'NotAllowedError' ? 'idle' : 'local_error';
+    notifyMusicListeners();
+  };
+  audio.onplaying = () => {
+    if (generation !== movieAudioRequestGeneration) return;
+    isCurrentlyPlaying = true;
+    musicStreamStatusState = 'custom_file';
+    notifyMusicListeners();
+  };
+  audio.onerror = () => fail();
+  audio.onended = () => {
+    if (generation === movieAudioRequestGeneration && isMusicEnabled() && !isSoundMuted()) stepNextMusicTrack();
+  };
+  try {
+    audio.loop = false;
+    audio.volume = getMusicVolume();
+    musicStreamStatusState = 'loading';
+    isCurrentlyPlaying = true;
+    if (!resume) {
+      audio.pause();
+      audio.src = track.url;
+      audio.load();
+    }
+    audio.play()?.catch(fail);
+  } catch (error) { fail(error); }
+  notifyMusicListeners();
+}
+
 function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): void {
   stopSynthScheduler();
   const audio = getOrCreateMovieAudioElement();
@@ -509,6 +767,20 @@ function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): v
     audio.src &&
     movieAudioCandidateIndex < candidates.length
   ) {
+    const generation = ++movieAudioRequestGeneration;
+    audio.loop = !isMusicShuffleEnabled();
+    audio.onplaying = () => {
+      if (generation !== movieAudioRequestGeneration) return;
+      isCurrentlyPlaying = true;
+      musicStreamStatusState = candidates[movieAudioCandidateIndex]?.isCustom ? 'custom_file' : 'streaming_ost';
+      notifyMusicListeners();
+    };
+    audio.onerror = () => {
+      if (generation === movieAudioRequestGeneration) startMovieOstPlayback(trackId, true);
+    };
+    audio.onended = () => {
+      if (generation === movieAudioRequestGeneration && isMusicShuffleEnabled() && isMusicEnabled() && !isSoundMuted()) stepNextMusicTrack();
+    };
     audio.volume = isMusicEnabled() && !isSoundMuted() ? getMusicVolume() : 0;
     const activeCand = candidates[movieAudioCandidateIndex];
     const playPromise = audio.play();
@@ -517,11 +789,14 @@ function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): v
     notifyMusicListeners();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch((err: unknown) => {
+        if (generation !== movieAudioRequestGeneration) return;
         const errName = (err as { name?: string })?.name ?? '';
         if (errName === 'NotAllowedError') {
           isCurrentlyPlaying = false;
           musicStreamStatusState = 'idle';
           notifyMusicListeners();
+        } else if (errName !== 'AbortError') {
+          startMovieOstPlayback(trackId, true);
         }
       });
     }
@@ -563,7 +838,10 @@ function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): v
     try {
       audio.pause();
       audio.src = candidate.url;
-      audio.loop = true;
+      audio.loop = !isMusicShuffleEnabled();
+      audio.onended = () => {
+        if (generation === movieAudioRequestGeneration && isMusicShuffleEnabled() && isMusicEnabled() && !isSoundMuted()) stepNextMusicTrack();
+      };
       audio.volume = isMusicEnabled() && !isSoundMuted() ? getMusicVolume() : 0;
       audio.load();
       const playPromise = audio.play();
@@ -1069,7 +1347,8 @@ function scheduleLookaheadNotes(): void {
     harmonyNextNoteTime = now + 0.04;
   }
 
-  while (leadNextNoteTime < now + lookaheadWindowSec) {
+  const shuffle = isMusicShuffleEnabled();
+  while (leadNextNoteTime < now + lookaheadWindowSec && (!shuffle || leadCursorIndex < track.leadNotes.length)) {
     const ev = track.leadNotes[leadCursorIndex % track.leadNotes.length];
     const durSec = ev.beats * secondsPerBeat;
     if (ev.midi !== null) {
@@ -1084,10 +1363,10 @@ function scheduleLookaheadNotes(): void {
       );
     }
     leadNextNoteTime += durSec;
-    leadCursorIndex = (leadCursorIndex + 1) % track.leadNotes.length;
+    leadCursorIndex = shuffle ? leadCursorIndex + 1 : (leadCursorIndex + 1) % track.leadNotes.length;
   }
 
-  while (harmonyNextNoteTime < now + lookaheadWindowSec) {
+  while (harmonyNextNoteTime < now + lookaheadWindowSec && (!shuffle || harmonyCursorIndex < track.harmonyNotes.length)) {
     const ev = track.harmonyNotes[harmonyCursorIndex % track.harmonyNotes.length];
     const durSec = ev.beats * secondsPerBeat;
     if (ev.midi !== null) {
@@ -1102,7 +1381,11 @@ function scheduleLookaheadNotes(): void {
       );
     }
     harmonyNextNoteTime += durSec;
-    harmonyCursorIndex = (harmonyCursorIndex + 1) % track.harmonyNotes.length;
+    harmonyCursorIndex = shuffle ? harmonyCursorIndex + 1 : (harmonyCursorIndex + 1) % track.harmonyNotes.length;
+  }
+  if (shuffle && leadCursorIndex >= track.leadNotes.length && harmonyCursorIndex >= track.harmonyNotes.length
+    && now >= Math.max(leadNextNoteTime, harmonyNextNoteTime) + 0.2) {
+    stepNextMusicTrack();
   }
 }
 
@@ -1110,11 +1393,18 @@ export function startMusicEngine(): void {
   if (typeof window === 'undefined') return;
   if (!isMusicEnabled() || isSoundMuted()) return;
 
-  const sel = getSelectedMusicTrack();
+  let sel = getSelectedMusicTrack();
+  if (getMusicPlaybackMode() !== 'local_files' && isMusicShuffleEnabled() && sel === 'auto') {
+    sel = resolveAdaptiveStarWarsTrack(currentContext);
+    persistMusicTrack(sel);
+  }
   activePlayingTrackId =
     sel === 'auto' ? resolveAdaptiveStarWarsTrack(currentContext) : sel;
 
-  if (getMusicPlaybackMode() === 'movie_ost') {
+  if (getMusicPlaybackMode() === 'local_files') {
+    void restoreLocalMusicLibrary();
+    startLocalMusicPlayback();
+  } else if (getMusicPlaybackMode() === 'movie_ost') {
     startMovieOstPlayback(activePlayingTrackId, false);
   } else {
     startSynthPlayback('holo_synth');
@@ -1139,7 +1429,9 @@ function restartMusicWithTrack(trackId: StarWarsTrackId): void {
   if (typeof window === 'undefined') return;
   if (!isMusicEnabled() || isSoundMuted()) return;
 
-  if (getMusicPlaybackMode() === 'movie_ost') {
+  if (getMusicPlaybackMode() === 'local_files') {
+    startLocalMusicPlayback(true);
+  } else if (getMusicPlaybackMode() === 'movie_ost') {
     startMovieOstPlayback(trackId, true);
   } else {
     leadCursorIndex = 0;
@@ -1160,6 +1452,7 @@ export function installMusicAutoStart(): () => void {
     return () => {};
   }
   autoStartInstalled = true;
+  void restoreLocalMusicLibrary();
 
   const onFirstGesture = () => {
     if (!isSoundMuted()) {

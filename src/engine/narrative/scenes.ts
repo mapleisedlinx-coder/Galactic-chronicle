@@ -1,5 +1,5 @@
 import type { CharacterState, EraData, GameCatalog } from '../types';
-import { formatGalacticYear, getForceAlignmentLabel } from '../enginePrimitives';
+import { getForceAlignmentLabel } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import type { AnimatedSceneKey } from '../animatedEventScenes';
 import {
@@ -272,43 +272,41 @@ export function buildChapterOpeningScene(
   homeworld: string,
   factionName: string
 ): string {
-  const minYearLabel = formatGalacticYear(bucket.minYear);
   const sensory = describeWorldSensoryBackdrop(homeworld);
-  const firstAge = bucket.entries[0]?.age ?? state.age;
   const seed = `${state.id}:open:${bucket.id}`;
   const era = getEraForYear(bucket.minYear, catalog, state.eraId);
   const eraTension = describeEraSensoryTension(era);
 
   const homeRoot = getHomeworldRootTrait(state, catalog);
-  const currentPlanet = resolvePlanetFromCatalog(state.currentPlanetId, catalog);
-  const currentProfile = resolveWorldProfile(currentPlanet, factionName);
-  const currentLandmark = currentProfile.landmarks[0] ?? `${currentPlanet?.name ?? homeworld} Plaza`;
+  const homePlanet = resolvePlanetFromCatalog(homeRoot.homeworldPlanetId, catalog);
+  const homeProfile = resolveWorldProfile(homePlanet, factionName);
+  const homeLandmark = homeProfile.landmarks[0] ?? `${homeworld} Plaza`;
 
   if (bucket.id === 'youth') {
     return pickDeterministic(seed, [
-      `Long before callsigns, warrants, or orbital fire entered the reckoning, ${state.name}'s horizon was drawn in ${sensory}. In ${minYearLabel}, while ${eraTension}, ${p.subject} spent long evenings near ${currentLandmark} listening to freighters climb out past the clouds—carrying the quiet mark of ${homeRoot.trait.name} before the wider galaxy came calling.`,
-      `Childhood during ${bucket.eraLabel} smelled of ${sensory}. By ${minYearLabel}, even as ${eraTension}, ${state.name} watched the evening sky above ${currentLandmark} with restless, sharp-eyed patience, storing away every half-heard dispatch before ${homeworld} gave way to the stars.`,
+      `Long before the obligations of adulthood, ${state.name}'s world was drawn in ${sensory}. Beyond ${homeLandmark}, the wider galaxy was already changing: ${eraTension}.`,
+      `Childhood on ${homeworld} unfolded against a backdrop of ${sensory}. The mark of ${homeRoot.trait.name} would travel with ${p.object} long after those familiar surroundings were gone.`,
     ]);
   }
 
   if (bucket.id.startsWith('early_')) {
     return pickDeterministic(seed, [
-      `At age ${firstAge} in ${minYearLabel}, the shelter of ${homeworld} fell away behind ${p.object} in a wash of blue ion exhaust. While ${eraTension}, ${state.name} stepped onto steel docking aprons and duty rosters where hesitation cost blood—determined to prove ${p.possessive} worth beneath the colors of the ${factionName}.`,
-      `Adulthood arrived not with ceremony, but with the hum of deck plates and cold caf in a briefing alcove. Entering ${bucket.eraLabel} in ${minYearLabel}, ${state.name} traded familiar horizons for encrypted orders, scarred boots, and the unforgiving tempo of the ${factionName}.`,
+      `With childhood behind ${p.object}, the shape of ${state.name}'s future came into focus. Across the wider galaxy, ${eraTension}. The choices ahead would begin to belong to ${p.object} alone.`,
+      `The horizons that had seemed so distant in childhood were now within reach. ${state.name} entered adulthood against the shifting fortunes of ${bucket.eraLabel}.`,
     ]);
   }
 
   if (bucket.id === 'twilight') {
     return pickDeterministic(seed, [
-      `By ${minYearLabel}, decades of campaigning had etched themselves into ${state.name}'s posture and into the hush that followed ${p.object} down any corridor. Across ${bucket.eraLabel}, while ${eraTension}, younger officers watched ${p.possessive} hands for a tremor they never saw—and old rivals began calculating what it would cost to cross ${p.object} one last time.`,
-      `Every long war narrows toward a final reckoning. Stepping into the late years of ${bucket.eraLabel} around ${minYearLabel}, ${state.name} carried a lifetime of vows, scars, and vanished comrades into the closing storm—knowing the bills of half a century were coming due.`,
+      `The life ${state.name} had built could not be measured by a single decision. The years left their traces, and the old choices gave weight to the ones still ahead.`,
+      `Every life carries its past into its final chapters. As ${bucket.eraLabel} unfolded around ${p.object}, ${state.name} faced a world shaped by everything that had come before.`,
     ]);
   }
 
   const eraCue = era?.name ?? bucket.eraLabel;
   return pickDeterministic(seed, [
-    `Across the star lanes of ${eraCue}, rumor gave way to open mobilization. By ${minYearLabel}, while ${eraTension}, the calm between crises had burned down to bare wire, pulling ${state.name} squarely into the furnace that forged ${p.possessive} generation.`,
-    `No corner of Known Space escaped the gravitational pull of ${eraCue}. In ${minYearLabel}, as borders fractured and emergency beacons lit up the dark, ${state.name} stood squarely at the hinge where private choices turned into public history.`,
+    `Across the star lanes of ${eraCue}, ${eraTension}. Against that wider history, ${state.name}'s own course took shape.`,
+    `The forces at work across Known Space reached even the most ordinary lives. For ${state.name}, this period of ${eraCue} would be remembered through the decisions that followed.`,
   ]);
 }
 
@@ -322,7 +320,6 @@ export function buildOpeningCrawl(
   const faction = catalog.factions.find((f) => f.id === state.factionId);
   const factionName = faction?.name ?? state.factionId;
   const homeworld = state.homeworld || 'Coruscant';
-  const birthYearStr = formatGalacticYear(state.currentYear - state.age);
 
   const eraHook = era?.summary
     ? ensureSentenceEnding(sanitizeThirdPerson(era.summary, p, state.name))
@@ -336,8 +333,8 @@ export function buildOpeningCrawl(
 
   const closingLine =
     report.generation > 1
-      ? `Now, as Generation ${report.generation} of House ${report.dynastyName} takes center stage from ${birthYearStr} onward, the chronicle of a single life begins to echo across the stars....`
-      : `From humble beginnings in ${birthYearStr} to the defining trials of ${report.eraName}, the holocron now opens upon a saga forged among the stars....`;
+      ? `Now, as Generation ${report.generation} of House ${report.dynastyName} continues the family story, the chronicle of a single life begins to echo across the stars....`
+      : `From the first steps on ${homeworld} to the defining trials of ${report.eraName}, the holocron now opens upon a saga forged among the stars....`;
 
   return [
     'A long time ago in a galaxy far, far away....',

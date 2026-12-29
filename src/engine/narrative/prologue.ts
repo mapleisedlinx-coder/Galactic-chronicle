@@ -24,6 +24,7 @@ import {
   describeEraSensoryTension,
   describeForceResonance,
   describeRankAsLiteraryStation,
+  getEraForYear,
 } from './scenes';
 
 export function buildPrologue(
@@ -32,11 +33,11 @@ export function buildPrologue(
   report: HoloBiographyReport,
   p: PronounSet
 ): string {
-  const era = catalog.eras.find((e) => e.id === state.eraId);
+  const birthYear = state.currentYear - state.age;
+  const era = getEraForYear(birthYear, catalog, state.eraId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
   const currentPlanet = catalog.planets.find((pl) => pl.id === state.currentPlanetId);
   const homeworld = state.homeworld || 'Coruscant';
-  const birthYear = state.currentYear - state.age;
   const birthYearStr = formatGalacticYear(birthYear);
   const eraTension = describeEraSensoryTension(era);
 
@@ -92,7 +93,7 @@ export function buildPrologue(
       : `first drew breath near ${homeLandmark} beneath the sky of ${homeworld}, amid ${homeProfile.sensoryFlavor}, shaped early by ${homeRoot.trait.name}`;
 
   const introParagraph =
-    `It began in ${birthYearStr}, in the crucible of ${report.eraName}, when ${eraTension}. Into that uneasy world came ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the rim and core alike, who ${worldClause}.${familySentence}`;
+    `It began in ${birthYearStr}, during ${era?.name ?? report.eraName}, when ${eraTension}. Into that uneasy world came ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the rim and core alike, who ${worldClause}.${familySentence}`;
 
   const hasEstablishedStation =
     Boolean(state.currentJobId) || (state.careerHistory ?? []).length > 0 || state.age >= 16;

@@ -6,6 +6,7 @@ import { Compass, ShieldAlert, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { computeWorldChoiceChance, resolveWorldArrivalChoice, ageAppropriateWorldArrival } from '../engine/worldStoryEngine';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
@@ -102,7 +103,13 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
             <div className="text-xs text-[#B6C5D6] leading-relaxed">
               <div className={`font-semibold ${frictionTone}`}>{arrival.checkpointNote}</div>
               <div className="mt-0.5 text-[#8FA0B5]">
-                Your first step shapes local standing and opens this world&apos;s 3-chapter storyline.
+                {state.age < AGE_GATES.SOLO_TRAVEL
+                  ? 'Your guardians help your family get settled.'
+                  : state.age < AGE_GATES.PLANETARY_STORYLINE
+                    ? `Get oriented and make a first impression. Local civic stories unlock at age ${AGE_GATES.PLANETARY_STORYLINE}.`
+                    : arrival.reason === 'first_visit'
+                      ? 'Your first steps shape local standing. Explore the local civic storyline after settling in.'
+                      : 'Your return can reshape local standing and how the community remembers you.'}
               </div>
             </div>
           </div>

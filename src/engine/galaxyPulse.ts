@@ -177,6 +177,71 @@ function setPort(p: Pulse, port: Port) {
   p.ports = [port, ...p.ports.filter((v) => v.id !== port.id)].slice(0, 16);
 }
 const key = (v: Pact) => pairKey(v.a, v.b);
+
+// Avalanche the seeded hash before drawing a probability. The low bit of FNV's
+// recurrence is correlated with the letters of the IDs, so using hash % 2 can
+// give entire groups of worlds the same harvest outcome.
+function economicRoll(seed: number, year: number, id: string, purpose: string) {
+  let n = hash(seed + '/economy/' + year + '/' + id + '/' + purpose);
+  n = Math.imul(n ^ (n >>> 16), 0x85ebca6b);
+  n = Math.imul(n ^ (n >>> 13), 0xc2b2ae35);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+
+function ambientEconomy(s: Life, c: GameCatalog, w: World, p: Pulse, expired: Port[], wire: Wire) {
+  const year = s.currentYear;
+  const volatile = (s.sandboxRules?.instability ?? 1) >= 3;
+  const fixed = s.sandboxRules?.history === 'fixed';
+  const combatWorlds = new Set((s.activeSieges ?? []).map(v => v.planetId));
+  for (const crisis of s.galacticState?.activeCrises ?? [])
+    if (crisis.eraId === s.eraId)
+      for (const world of crisis.worldsAtStake) combatWorlds.add(world.planetId);
+  const conditions = s.livingGalaxy5?.worldConditions ?? {};
+  for (const [id, v] of Object.entries(conditions))
+    if (v.expiresYear > year && ['blockade', 'famine', 'rebellion'].includes(v.kind)) combatWorlds.add(id);
+
+  // Famine is followed by relief/reconstruction, not a fresh coin-flip crisis.
+  // An ongoing conflict is still authoritative and may interrupt recovery.
+  for (const v of expired)
+    if (v.kind === 'Famine' && !combatWorlds.has(v.id)) {
+      setPort(p, { id: v.id, kind: 'Recovery', until: year + 2, source: 'natural-recovery' });
+      if (v.id !== s.currentPlanetId) wire('recovery/' + v.id, worldName(c, v.id) + ' begins to recover', shifts.Recovery.text, v.id, 'economy');
+    }
+
+  const occupied = new Set(p.ports.map(v => v.id));
+  const ended = new Map(expired.map(v => [v.id, v.kind]));
+  const regions = new Map((s.winds?.regions ?? []).map(v => [v.name, v]));
+  const candidates: { port: Port; priority: number }[] = [];
+  for (const planet of c.planets) {
+    const id = planet.id;
+    // Independent per-world draws; moving or changing the player's home does
+    // not move the economy. Reserve at least one quiet year after any episode.
+    if (occupied.has(id) || combatWorlds.has(id)) continue;
+    const past = ended.get(id);
+    const blockadeAftermath = !fixed && past === 'Blockade';
+    if (past && !blockadeAftermath) continue;
+    const region = regions.get(planet.region);
+    const scarce = !!region && region.supply <= 27 && (region.history.at(-2) ?? 50) <= 34;
+    const abundant = !!region && region.supply >= 62 && region.jobs >= 55;
+    // A famine can only come out of real, sustained shortages or a recently
+    // ended blockade. A healthy market is never randomly declared starving.
+    const famineChance = blockadeAftermath ? (volatile ? 0.40 : 0.2)
+      : scarce ? (volatile ? 0.13 : 0.055) : 0;
+    const draw = economicRoll(w.seed, year, id, 'kind');
+    let port: Port | undefined;
+    if (draw < famineChance) {
+      port = { id, kind: 'Famine', until: year + 2, source: blockadeAftermath ? 'blockade-aftermath' : 'regional-scarcity' };
+    } else if (!scarce && !blockadeAftermath && draw < famineChance + (abundant ? (volatile ? 0.05 : 0.032) : 0.009)) {
+      port = { id, kind: 'Boom', until: year + 2 + Number(economicRoll(w.seed, year, id, 'duration') < 0.35), source: 'expanding-trade' };
+    }
+    if (port) candidates.push({ port, priority: economicRoll(w.seed, year, id, 'priority') });
+  }
+  // A large sector can contain several independent stories without overflowing
+  // the port archive or evicting active wars, player relief and treaties.
+  const capacity = Math.max(0, Math.min(4, 10 - p.ports.length));
+  candidates.sort((a, b) => a.priority - b.priority || a.port.id.localeCompare(b.port.id));
+  for (const { port } of candidates.slice(0, capacity)) setPort(p, port);
+}
 function frontiers(s: Life, c: GameCatalog, w: World, p: Pulse, wire: Wire) {
   const year = s.currentYear;
   const roll = (salt: string) => hash(w.seed + '/front/' + year + '/' + salt);
@@ -204,16 +269,7 @@ function frontiers(s: Life, c: GameCatalog, w: World, p: Pulse, wire: Wire) {
         );
       }
     }
-  const ids = new Set(c.planets.map((v) => v.id));
-  const targets = [...new Set([s.currentPlanetId, w.home, 'ryloth', ...ids])].filter((id) =>
-    ids.has(id),
-  );
-  const open = targets.filter((id) => !p.ports.some((v) => v.id === id));
-  if (open.length) {
-    const id = roll('home') % 3 === 0 ? open[roll('port') % open.length] : open[0];
-    const kind = roll('harvest/' + id) % 2 ? 'Boom' : 'Famine';
-    setPort(p, { id, kind, until: year + 3 });
-  }
+  ambientEconomy(s, c, w, p, expiring, wire);
   const g = s.galacticState;
   if (fixed || !g) {
     p.pacts = [];
@@ -357,7 +413,9 @@ function frontiers(s: Life, c: GameCatalog, w: World, p: Pulse, wire: Wire) {
       setPort(p, { id: v.port, kind: 'Treaty', until: v.until, source: key(v) });
   for (const v of crises)
     for (const a of v.worldsAtStake) {
-      if (!p.ports.some((t) => t.id === a.planetId && t.kind === 'Recovery'))
+      // Player-funded relief remains effective in war. Ordinary automatic
+      // recovery is not a shield against a newly authoritative blockade.
+      if (!p.ports.some((t) => t.id === a.planetId && t.kind === 'Recovery' && t.source !== 'natural-recovery'))
         setPort(p, {
           id: a.planetId,
           kind: 'Blockade',
@@ -523,7 +581,11 @@ export function advanceGalaxy(prev: Life, end: Life, c: GameCatalog): Life {
     wire(
       'port/' + local.id,
       local.kind + ' on ' + worldName(c, local.id),
-      shifts[local.kind].text,
+      local.source === 'regional-scarcity'
+        ? 'Regional food stores have remained critically low. ' + shifts.Famine.text
+        : local.source === 'blockade-aftermath'
+          ? 'The blockade has ended, but supply chains are still broken. ' + shifts.Famine.text
+          : shifts[local.kind].text,
       local.id,
       'economy',
     );

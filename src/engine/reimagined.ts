@@ -1,3 +1,4 @@
+import { activeWorldCondition } from './livingGalaxy/world';
 import { namedPlanetVisual } from './loreVisuals';
 import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
@@ -30,7 +31,7 @@ export function landscape(p?: PlanetData) {
 
 export function surroundings(s: CharacterState, c: GameCatalog) {
   const planet = c.planets.find(p => p.id === s.currentPlanetId);
-  const local = s.livingGalaxy5?.worldConditions[s.currentPlanetId];
+  const local = activeWorldCondition(s, s.currentPlanetId);
   const tier = getHousingTierById(s.housingTierId);
   const home = dwellings[tier.id];
   const surface = landscape(planet);

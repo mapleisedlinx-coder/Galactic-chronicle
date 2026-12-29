@@ -251,20 +251,35 @@ export function tickLivingGalaxy5Year(
     lg.worldConditions[contestedId] = blockade;
     newHeadlineCondition = blockade;
   } else if (!existingCondition || nextYear >= existingCondition.expiresYear) {
-    const cyclePool: WorldConditionKind[] =
-      existingCondition?.kind === 'blockade'
-        ? lg.blockadeChoiceId === 'profit_shortage' || lg.blockadeChoiceId === 'follow_orders'
-          ? ['famine', 'shortage']
-          : ['migration', 'boom']
-        : existingCondition?.kind === 'famine' || existingCondition?.kind === 'shortage'
-          ? ['migration', 'boom', 'rebellion']
-          : existingCondition?.kind === 'rebellion'
-            ? ['government_shift', 'boom']
-            : ['shortage', 'boom', 'migration', 'government_shift', 'rebellion'];
-
-    const rolled = cyclePool[Math.floor(rng() * cyclePool.length) % cyclePool.length] ?? 'stable';
-    const pickedKind = nextState.sandboxRules?.history === 'fixed' && rolled === 'government_shift'
-      ? 'migration' : rolled;
+    // Most ordinary periods are uneventful. Retain the authored blockade
+    // consequences, but do not turn its victims into permanent cycles of crisis.
+    const draw = rng();
+    const volatility = nextState.sandboxRules?.instability ?? 1;
+    const fixed = nextState.sandboxRules?.history === 'fixed';
+    let pickedKind: WorldConditionKind = 'stable';
+    if (volatility !== 0) {
+      if (existingCondition?.kind === 'blockade') {
+        if (lg.blockadeChoiceId === 'profit_shortage' || lg.blockadeChoiceId === 'follow_orders')
+          pickedKind = draw < 0.25 ? 'famine' : draw < 0.8 ? 'shortage' : 'stable';
+        else
+          pickedKind = draw < 0.2 ? 'migration' : draw < 0.45 ? 'boom' : 'stable';
+      } else if (existingCondition?.kind === 'famine' || existingCondition?.kind === 'shortage') {
+        pickedKind = draw < 0.2 ? 'boom' : 'stable';
+      } else if (existingCondition?.kind === 'rebellion') {
+        pickedKind = !fixed && draw < 0.25 ? 'government_shift' : draw < 0.4 ? 'boom' : 'stable';
+      } else {
+        const scale = volatility >= 3 ? 1.5 : 1;
+        const region = catalog.planets.find(v => v.id === contestedId)?.region;
+        const supply = nextState.winds?.regions.find(v => v.name === region)?.supply ?? 50;
+        // Actual regional inventory makes shortages more likely; random severe
+        // conflict is rare and never rewrites fixed historical administrations.
+        const shortage = (supply < 35 ? 0.12 : 0.05) * scale;
+        if (draw < shortage) pickedKind = 'shortage';
+        else if (draw < shortage + 0.14 * scale) pickedKind = 'boom';
+        else if (draw < shortage + 0.19 * scale) pickedKind = 'migration';
+        else if (!fixed && draw < shortage + 0.21 * scale) pickedKind = 'rebellion';
+      }
+    }
     const switchesGovernment = pickedKind === 'government_shift';
     const rulingId = switchesGovernment
       ? existingCondition?.rulingFactionId === nextState.factionId
@@ -278,20 +293,22 @@ export function tickLivingGalaxy5Year(
         ? `Direct aftermath of the ${contestedName} blockade (${formatGalacticYear(existingCondition.startedYear)}).`
         : switchesGovernment
           ? `Regional political realignment shifted administration of ${contestedName} to ${rulingName}.`
-          : `Shifting galactic trade routes and sector politics reshaped ${contestedName} in ${formatGalacticYear(nextYear)}.`;
+          : pickedKind === 'stable'
+            ? `Routine sector trade keeps ${contestedName} ports open.`
+            : `Shifting galactic trade routes and sector politics reshaped ${contestedName} in ${formatGalacticYear(nextYear)}.`;
 
     const updatedCondition = makeWorldCondition(
       contestedId,
       contestedName,
       pickedKind,
       nextYear,
-      pickedKind === 'boom' ? 3 : 2,
+      pickedKind === 'stable' ? 4 : pickedKind === 'boom' ? 3 : 2,
       rulingId,
       rulingName,
       cause
     );
     lg.worldConditions[contestedId] = updatedCondition;
-    newHeadlineCondition = updatedCondition;
+    if (existingCondition?.kind !== updatedCondition.kind && (existingCondition || pickedKind !== 'stable')) newHeadlineCondition = updatedCondition;
 
     if (switchesGovernment && nextState.galacticState) {
       nextPlanetControlOverrides = {
@@ -309,8 +326,14 @@ export function tickLivingGalaxy5Year(
       nextYear >= lg.worldConditions[nextState.currentPlanetId].expiresYear)
   ) {
     const curName = getPlanetName(catalog, nextState.currentPlanetId);
-    const localKinds: WorldConditionKind[] = ['stable', 'boom', 'shortage', 'migration'];
-    const kind = localKinds[Math.floor(rng() * localKinds.length) % localKinds.length] ?? 'stable';
+    const market = nextState.sandboxRules?.instability ?? 1;
+    const region = catalog.planets.find(v => v.id === nextState.currentPlanetId)?.region;
+    const supply = nextState.winds?.regions.find(v => v.name === region)?.supply ?? 50;
+    const draw = rng();
+    const kind: WorldConditionKind = market === 0 ? 'stable'
+      : draw < (supply < 35 ? 0.15 : 0.05) ? 'shortage'
+      : draw < 0.20 ? 'boom'
+      : draw < 0.25 ? 'migration' : 'stable';
     const curCond = makeWorldCondition(
       nextState.currentPlanetId,
       curName,
@@ -319,7 +342,7 @@ export function tickLivingGalaxy5Year(
       3,
       nextState.factionId,
       getFactionName(catalog, nextState.factionId),
-      `Local sector traffic and regional supply lines shifted around ${curName}.`
+      kind === 'stable' ? `Routine sector trade keeps ${curName} ports open.` : `Local sector traffic and regional supply lines shifted around ${curName}.`
     );
     lg.worldConditions[nextState.currentPlanetId] = curCond;
   }
