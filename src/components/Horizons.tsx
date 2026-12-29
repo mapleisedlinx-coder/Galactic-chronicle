@@ -5,8 +5,7 @@ import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
 import { formatGalacticYear as date, getQuickTravelSummary } from '../engine/engine';
-import { canTakeFreeRoutine } from '../engine/actionPoints';
-import { computeRouteAdjustedFare, ensureFrontierState } from '../engine/frontier';
+import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import { mailLocked } from '../engine/letters';
 import { album, fieldRank, horizonPriority, landmark, underBlockade } from '../engine/horizonAtlas';
 import { explore, fieldGuide, type FieldAction } from '../engine/horizons';
@@ -141,8 +140,6 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
     return site && (filter==='All'||(filter==='Return'?ready(p.id):filter==='Collected'?collection.has(p.id):filter==='Residence'?settlements.residence.planet===p.id:filter==='Projects'?!!settlements.worlds[p.id]?.project:!collection.has(p.id))) &&
       [p.name,p.region,site.zone,site.place,collection.has(p.id)?site.find:''].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   }).sort((a,b)=>Number(ready(b.planet.id))-Number(ready(a.planet.id))||a.planet.name.localeCompare(b.planet.name));
-  const route=ensureFrontierState(s).selectedRouteId;
-  const ap=canTakeFreeRoutine(s,'travel');
   function reset(){more(12);select('');}
   return <>
     <label className="hz-search"><Search size={18}/><input type="search" placeholder="World, region or landmark" aria-label="Search destinations"
@@ -155,10 +152,9 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
       const local=target===p.id?settlementView(s,c,p.id):undefined;
       const page=h?.[p.id];
       const outlook=conditions(p.id,s.currentYear);
-      const fare=e.isHomeBase?0:computeRouteAdjustedFare(e.fare,s,route,c);
-      const lock=e.isHomeBase?'':!e.reachableByFleet?e.lockReason||'Route unavailable':
-        mailLocked(s) || s.frontier?.pendingTransit?'Finish pending decisions or travel first.':
-        !ap.allowed?ap.message:fare>s.credits?'Need '+(fare-s.credits)+' more credits.':'';
+      const voyage=e.isHomeBase?null:quoteCurrentVoyage(s,p.id,c,e.fare);
+      const fare=voyage?.fare??0;
+      const lock=e.isHomeBase?'':mailLocked(s)?'Finish pending decisions or travel first.':voyage?.reason??'';
       return <div key={p.id}>
         <button data-testid={'hz-dest-'+p.id} className="hz-choice" aria-expanded={target===p.id} onClick={()=>select(target===p.id?'':p.id)}>
           <img src={landscape(p)} alt="" loading="lazy"/><span><b>{p.name}{e.isHomeBase?' · Here':''}</b>
@@ -172,7 +168,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}
           <button data-testid="hz-travel" className="hz-go" disabled={!!lock} onClick={()=>go(p.id)}>
-            {e.isHomeBase?'Explore here':lock || <>Travel · {fare.toLocaleString()} cr · {ap.costAp} AP <ArrowUpRight size={16}/></>}
+            {e.isHomeBase?'Explore here':lock || <>Travel · {fare.toLocaleString()} cr · {voyage?.apCost??0} AP <ArrowUpRight size={16}/></>}
           </button>
         </div>}
       </div>;

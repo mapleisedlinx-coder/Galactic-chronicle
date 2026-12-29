@@ -12,3 +12,6 @@ export function clampInteger(value: number, min: number, max: number): number {
 export function clampStat(value: number, min = 0, max = 100): number {
   return clampInteger(value, min, max);
 }
+
+/** Quantities must be positive, representable whole units; reject rather than silently buying one. */
+export const isPositiveWholeQuantity = (n:number):boolean => Number.isSafeInteger(n) && n>0;

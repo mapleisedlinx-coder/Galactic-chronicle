@@ -41,7 +41,7 @@ import {
   getPromotionGapAnalysis,
   getRequiredPlanetsForJob,
   getSupremacyThronePerks,
-  getTravelCost,
+  quoteCurrentVoyage,
 } from '../../engine/engine';
 import { RISK_LABEL } from './useCareerPanel';
 import type { useCareerPanel } from './useCareerPanel';
@@ -910,6 +910,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                       requiredPromoPlanets.length === 0 ||
                       requiredPromoPlanets.some((p) => p.id === state.currentPlanetId);
                     const primaryPromoPlanet = requiredPromoPlanets[0] ?? null;
+                    const promoTrip=primaryPromoPlanet?quoteCurrentVoyage(state,primaryPromoPlanet.id,catalog):null;
 
                     const checklist = opt.checklist ?? [];
                     const unmetCount = checklist.filter((item) => !item.met).length;
@@ -1207,10 +1208,12 @@ export function AssignmentView({ panel }: { panel: Props }) {
                             <button
                               type="button"
                               onClick={() => onTravelPlanet(primaryPromoPlanet.id)}
-                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap"
+                              disabled={!promoTrip?.allowed}
+                              title={promoTrip?.reason ?? undefined}
+                              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-normal break-words disabled:opacity-50"
                             >
                               <Globe2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              Travel to {primaryPromoPlanet.name} ({getTravelCost(state, primaryPromoPlanet.id, catalog).toLocaleString()} cr)
+                              {promoTrip?.allowed ? `Travel to ${primaryPromoPlanet.name} (${promoTrip.fare.toLocaleString()} cr · ${promoTrip.apCost} AP)` : promoTrip?.reason ?? 'Route unavailable'}
                             </button>
                           )}
                           <button

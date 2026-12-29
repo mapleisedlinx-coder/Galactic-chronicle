@@ -1,3 +1,4 @@
+import { checkSoloTravelAccess } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { spendActionPoint } from './actionPoints';
@@ -232,7 +233,8 @@ export function nextJourney(s: Life) {
   );
 }
 export function voyageLock(s: Life) {
-  if (s.age < 16) return 'Solo travel opens at age 16.';
+  const age=checkSoloTravelAccess(s.age);
+  if(!age.allowed)return age.reason??'Solo travel is not available yet.'
   if (flightBlocked(s) || s.frontier?.pendingTransit)
     return 'Finish pending decisions or leave detention first.';
 }

@@ -13,8 +13,7 @@ import {
   writePostcard,
 } from '../engine/odyssey';
 import { formatGalacticYear, getQuickTravelSummary } from '../engine/engine';
-import { computeRouteAdjustedFare, ensureFrontierState } from '../engine/frontier';
-import { canTakeFreeRoutine } from '../engine/actionPoints';
+import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { Panorama } from './Panorama';
@@ -95,17 +94,9 @@ function Journal({ state: s, catalog: c, commit, travel, close }: Props & { clos
   function passage(id: string) {
     const e = summary.entries.find((e) => e.planet.id === id);
     if (!e || e.isHomeBase) return null;
-    const fare = computeRouteAdjustedFare(e.fare, s, ensureFrontierState(s).selectedRouteId, c);
-    const check = canTakeFreeRoutine(s, 'travel');
-    const block =
-      voyageLock(s) ??
-      (!e.reachableByFleet
-        ? e.lockReason
-        : !check.allowed
-          ? check.message
-          : s.credits < fare
-            ? 'Need ' + (fare - s.credits) + ' more credits.'
-            : null);
+    const quote=quoteCurrentVoyage(s,id,c,e.fare);
+    const fare=quote.fare;
+    const block=voyageLock(s)??quote.reason;
     return (
       <div className="od-pass">
         <button
@@ -117,7 +108,7 @@ function Journal({ state: s, catalog: c, commit, travel, close }: Props & { clos
             travel(id);
           }}
         >
-          Fly to {e.planet.name} · {fare} cr · {check.costAp} AP <ArrowRight size={16} />
+          Fly to {e.planet.name} · {fare} cr · {quote.apCost} AP <ArrowRight size={16} />
         </button>
         <small>{block ?? 'Normal travel rules apply. Reopen Odyssey after landing.'}</small>
       </div>

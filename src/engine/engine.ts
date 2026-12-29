@@ -32,6 +32,8 @@ export { createCharacter } from './simulation/characterCreation';
 export {
   applyForJob,
   checkJobEligibility,
+  createJobEligibilityChecker,
+  buildJobRequirementChecklist,
   getDirectJobBandDilemma,
   getRequiredPlanetsForJob,
   resignFromJob,
@@ -59,6 +61,7 @@ export { applyMinigameOutcome } from './simulation/minigameRewards';
 export { bondWithRelationship, performLifeActivity } from './simulation/lifeActivities';
 export { purchaseAsset, sellAsset } from './simulation/assets';
 export { getQuickTravelSummary, getTravelCost, travelToPlanet } from './simulation/travel';
+export { quoteCurrentVoyage, getVoyageMapSummary } from './simulation/voyageQuote';
 export { checkStarshipEligibility, purchaseStarship } from './simulation/shipPurchases';
 export { checkForcePowerEligibility, trainForcePower } from './simulation/forceTraining';
 export { ageUpYear } from './simulation/advanceYear';

@@ -162,15 +162,16 @@ describe('Tactical feedback, readiness, arbitrage & family check-in', () => {
     assert.ok(summary.effectiveCombat > 0);
   });
 
-  it('finds positive-profit galactic trade arbitrage routes sorted by profit per unit', () => {
+  it('finds positive-spread trade routes sorted by projected net trip margin', () => {
     const richTrader = { ...baseState, credits: 25000 };
     const routes = computeTopArbitrageRoutes(richTrader, catalog, 3);
     assert.ok(routes.length > 0);
     for (let i = 0; i < routes.length; i++) {
       assert.ok(routes[i].profitPerUnit >= 200);
       assert.notEqual(routes[i].sellPlanetId, richTrader.currentPlanetId);
+      assert.equal(routes[i].projectedNet,routes[i].profitPerUnit*routes[i].projectedUnits-routes[i].fare);
       if (i > 0) {
-        assert.ok(routes[i - 1].profitPerUnit >= routes[i].profitPerUnit);
+        assert.ok(routes[i - 1].projectedNet >= routes[i].projectedNet);
       }
     }
   });

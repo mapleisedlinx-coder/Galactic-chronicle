@@ -20,6 +20,7 @@ export interface ProjectedPlanet3D {
   status: QuickTravelPlanetEntry['status'];
   canJumpNow: boolean;
   fare: number;
+  actionCost?: number;
   lockReason: string | null;
 }
 
@@ -112,6 +113,7 @@ export function projectPlanetsTo3D(
       status: entry.status,
       canJumpNow: entry.canJumpNow,
       fare: entry.fare,
+      actionCost:entry.actionCost,
       lockReason: entry.lockReason,
     };
   });

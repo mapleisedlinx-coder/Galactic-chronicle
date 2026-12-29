@@ -60,6 +60,9 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.4 — Precision & Performance
+[Quality and performance audit](docs/precision-performance.md). Shared career prerequisites, faster eligible scans, accurate route-adjusted voyage quotes, net trip projections and safe trading/AP quantities.
+
 ### 9.5.3 — Friction-free Play
 [Playthrough polish guide](docs/friction-free-play.md). Quiet years preserve your current section; available jobs come first; event choice help is separate; promotion reminders can be snoozed without blocking a manual promotion.
 

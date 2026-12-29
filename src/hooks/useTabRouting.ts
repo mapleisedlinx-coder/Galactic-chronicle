@@ -1,3 +1,4 @@
+import { checkSoloTravelAccess } from '../engine/ageAndRoleGates';
 import type { InventoryTarget } from '../engine/inventory';
 import { revealSection } from '../components/wayfinding';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -281,9 +282,10 @@ export function useTabRouting() {
   );
 
   const handleOpenTravel = useCallback(() => {
-    if (state && state.age < 17 && !navPrefs.showAllUnlocked) {
+    const gate=state?checkSoloTravelAccess(state.age):null;
+    if (gate && !gate.allowed) {
       playDatapadTone('alert');
-      showFeedback('Interstellar travel unlocks at Age 17 (or disable Stage Filter in Menu).');
+      showFeedback(gate.reason ?? 'Solo travel is not available yet.');
       return;
     }
     handleSwitchTab('self', { targetSubTab: 'travel' });

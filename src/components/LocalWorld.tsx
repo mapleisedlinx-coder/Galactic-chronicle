@@ -3,9 +3,7 @@ import { Building2,ChevronDown,Globe2,HeartPulse,Home,Landmark,School,Store,MapP
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { actSettlement,settlementView,institutionNames,type SettlementTicket } from '../engine/settlements';
 import { formatGalacticYear } from '../engine/enginePrimitives';
-import { getQuickTravelSummary } from '../engine/engine';
-import { canTakeFreeRoutine } from '../engine/actionPoints';
-import { computeRouteAdjustedFare,ensureFrontierState } from '../engine/frontier';
+import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import { lifeDecisionBusy } from '../engine/lifeAvailability';
 import { landscape } from '../engine/reimagined';
 import type { CharacterState,GameCatalog } from '../engine/types';
@@ -18,7 +16,7 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
  const v=useMemo(()=>settlementView(s,c),[s,c]);
  const [tab,setTab]=useState<'institutions'|'residence'|'history'>('institutions');
  const [selected,setSelected]=useState<SettlementTicket>();
- const homeTrip=useMemo(()=>{if(tab!=='residence'||!v||v.resident||!travel)return;const entry=getQuickTravelSummary(s,c).entries.find(e=>e.planet.id===v.residence.planet);if(!entry)return;const fare=computeRouteAdjustedFare(entry.fare,s,ensureFrontierState(s).selectedRouteId,c);const ap=canTakeFreeRoutine(s,'travel');return {entry,fare,ap:ap.costAp,lock:lifeDecisionBusy(s)?'Finish the current decision first.':!entry.reachableByFleet?entry.lockReason??'Route unavailable':!ap.allowed?ap.message:s.credits<fare?'Need '+fare+' cr.':''};},[s,c,tab,v,travel]);
+ const homeTrip=useMemo(()=>{if(tab!=='residence'||!v||v.resident||!travel)return;const planet=c.planets.find(p=>p.id===v.residence.planet);if(!planet)return;const quote=quoteCurrentVoyage(s,planet.id,c);return {entry:{planet},fare:quote.fare,ap:quote.apCost,lock:lifeDecisionBusy(s)?'Finish the current decision first.':quote.reason??''};},[s,c,tab,v,travel]);
  if(!v||!s.alive||s.prison||s.sandboxRules?.challenge!=null)return null;
  const {record:r,planet:p,residence,impact,quote}=v;
  const options=v.choices.filter(x=>tab==='institutions'?['listen','start','volunteer','fund'].includes(x.ticket.action):tab==='residence'?['settle','household'].includes(x.ticket.action):false);

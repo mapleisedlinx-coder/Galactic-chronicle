@@ -901,9 +901,9 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
                       Current Base
                     </span>
                   ) : selectedPlanet.status === 'locked_ship' ? (
-                    <span className="min-h-[36px] px-3 rounded-lg border border-[#5A2930] bg-[#221216] text-[11px] font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <span className="min-h-[36px] px-3 rounded-lg border border-[#5A2930] bg-[#221216] text-[11px] font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full">
                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      Hyperdrive Locked
+                      {selectedPlanet.lockReason ?? 'Hyperdrive Locked'}
                     </span>
                   ) : (
                     <button
@@ -914,7 +914,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
                         onTravelPlanet(selectedPlanet.id);
                         onClose();
                       }}
-                      className={`min-h-[36px] px-3 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-nowrap ${
+                      className={`min-h-[36px] px-3 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full ${
                         selectedPlanet.canJumpNow
                           ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                           : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
@@ -922,7 +922,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
                     >
                       <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
                       {selectedPlanet.canJumpNow
-                        ? `Travel (${selectedPlanet.fare} cr)`
+                        ? `Travel (${selectedPlanet.fare} cr · ${selectedPlanet.actionCost ?? 0} AP)`
                         : selectedPlanet.lockReason ?? `Need ${selectedPlanet.fare} cr`}
                     </button>
                   )

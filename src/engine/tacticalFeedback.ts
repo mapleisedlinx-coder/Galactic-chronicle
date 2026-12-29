@@ -2,21 +2,18 @@ import { afterInteraction, isParent } from './sharedLife';
 import { clampRange as clamp } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { canTakeFreeRoutine, hasActionPoints, markFreeRoutineUsed } from './actionPoints';
-import { ADULT_AGE } from './enginePrimitives';
 import { MEDBAY_PATCH_COST } from './simulation/medicalCare';
 import {
   evaluateStatCheck,
-  getCharacterCareerTier,
   getFactionById,
-  getPlanetById,
 } from './catalogIndex';
-import { getQuickTravelSummary } from './simulation/travel';
-import { getGalacticMarketQuotes } from './galacticMarket';
+import { getVoyageMapSummary } from './simulation/voyageQuote';
+import { checkGalacticExchangeAccess, checkTradeCargoAccess } from './ageAndRoleGates';
+import { getCargoHoldCapacity, getGalacticMarketQuotes } from './galacticMarket';
 import type {
   CharacterState,
   ChronicleEntry,
   GameCatalog,
-  JobData,
   RelationshipRecord,
 } from './types';
 
@@ -24,181 +21,8 @@ import type {
 // 1. STRUCTURED JOB REQUIREMENT CHECKLIST
 // ============================================================================
 
-export interface RequirementCheckItem {
-  id: string;
-  label: string;
-  currentText: string;
-  requiredText: string;
-  met: boolean;
-  gapText: string | null;
-}
-
-export function buildJobRequirementChecklist(
-  state: CharacterState,
-  job: JobData,
-  catalog: GameCatalog
-): RequirementCheckItem[] {
-  const items: RequirementCheckItem[] = [];
-
-  // 1. Career tier check
-  const playerTier = getCharacterCareerTier(state, catalog);
-  const isDirectJediPadawanEntry =
-    job.faction === 'jedi_order' &&
-    job.rankTier === 2 &&
-    /padawan|journeyer/i.test(job.title) &&
-    state.forceSensitive &&
-    state.age >= 12;
-  const tierMet = job.rankTier <= playerTier || isDirectJediPadawanEntry;
-  if (job.rankTier > 1) {
-    items.push({
-      id: 'tier',
-      label: 'Rank Tier',
-      currentText: `T${playerTier}`,
-      requiredText: `T${job.rankTier}`,
-      met: tierMet,
-      gapText: tierMet ? null : `Need +${job.rankTier - playerTier} tier via promotion`,
-    });
-  }
-
-  // 2. Age check
-  const minAge = job.requirements.minAge ?? job.requirements.min_age ?? ADULT_AGE;
-  const ageMet = state.age >= minAge;
-  if (!ageMet || minAge !== ADULT_AGE) {
-    items.push({
-      id: 'age',
-      label: 'Age',
-      currentText: `${state.age}`,
-      requiredText: `${minAge}+`,
-      met: ageMet,
-      gapText: ageMet ? null : `Unlocks in ${minAge - state.age} yr`,
-    });
-  }
-
-  // 3. Planet check
-  const isJediYouthInduction =
-    job.faction === 'jedi_order' &&
-    job.rankTier <= 2 &&
-    /youngling|padawan|journeyer/i.test(job.title);
-  const reqPlanetIds = Array.isArray(job.requirements.planetIds)
-    ? job.requirements.planetIds.filter(Boolean)
-    : [];
-  if (!isJediYouthInduction && reqPlanetIds.length > 0) {
-    const planetMet = reqPlanetIds.includes(state.currentPlanetId);
-    const reqNames = reqPlanetIds
-      .map((id) => getPlanetById(catalog, id)?.name ?? id)
-      .join(' / ');
-    const curName = getPlanetById(catalog, state.currentPlanetId)?.name ?? state.homeworld;
-    items.push({
-      id: 'planet',
-      label: 'Location',
-      currentText: curName,
-      requiredText: reqNames,
-      met: planetMet,
-      gapText: planetMet ? null : `Travel to ${reqNames}`,
-    });
-  }
-
-  // 4. Faction standing check
-  const faction = getFactionById(catalog, job.faction);
-  const currentRep = Math.round(state.factionRep[job.faction] ?? 0);
-  const minRep = job.requirements.minFactionRep ?? job.requirements.reputation ?? -100;
-  if (minRep > -100) {
-    const repMet = currentRep >= minRep;
-    items.push({
-      id: 'rep',
-      label: `${faction?.shortName ?? job.faction} Rep`,
-      currentText: `${currentRep >= 0 ? '+' : ''}${currentRep}`,
-      requiredText: `${minRep >= 0 ? '+' : ''}${minRep}`,
-      met: repMet,
-      gapText: repMet ? null : `Need +${minRep - currentRep} Rep`,
-    });
-  }
-
-  // 5. Rival faction check
-  if (job.faction !== state.factionId && job.faction !== 'independent_civilian') {
-    const activeFaction = getFactionById(catalog, state.factionId);
-    if (activeFaction?.rivals.includes(job.faction)) {
-      items.push({
-        id: 'rival',
-        label: 'Allegiance',
-        currentText: activeFaction.shortName,
-        requiredText: `Non-rival of ${faction?.shortName ?? job.faction}`,
-        met: false,
-        gapText: `Defect to ${faction?.shortName ?? job.faction} first`,
-      });
-    }
-  }
-
-  // 6. Stat checks
-  const statLabels: Record<string, string> = {
-    health: 'Health',
-    intellect: 'Intellect',
-    combat: 'Combat',
-    charisma: 'Charisma',
-  };
-  for (const [key, reqVal] of Object.entries(job.requirements.minStats)) {
-    if (typeof reqVal !== 'number' || reqVal <= 0) continue;
-    const current =
-      key === 'intellect' || key === 'combat' || key === 'charisma'
-        ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
-        : Math.round(state.stats[key as keyof typeof state.stats] ?? 0);
-    const met = current >= reqVal;
-    items.push({
-      id: `stat_${key}`,
-      label: statLabels[key] ?? key,
-      currentText: `${current}`,
-      requiredText: `${reqVal}`,
-      met,
-      gapText: met ? null : `Need +${reqVal - current}`,
-    });
-  }
-
-  // 7. Force sensitivity & Force level
-  if (job.requirements.force.requiredSensitive) {
-    const sensMet = state.forceSensitive;
-    items.push({
-      id: 'force_sensitive',
-      label: 'Force Sensitive',
-      currentText: sensMet ? 'Yes' : 'No',
-      requiredText: 'Required',
-      met: sensMet,
-      gapText: sensMet ? null : 'Requires Force Sensitivity',
-    });
-    const minFL = job.requirements.force.minForceLevel ?? 0;
-    if (minFL > 0) {
-      const curFL = sensMet
-        ? evaluateStatCheck(state, { stat: 'forceLevel', threshold: minFL }, catalog).current
-        : 0;
-      const flMet = sensMet && curFL >= minFL;
-      items.push({
-        id: 'force_level',
-        label: 'Force Level',
-        currentText: `${curFL}`,
-        requiredText: `${minFL}`,
-        met: flMet,
-        gapText: flMet ? null : `Need +${minFL - curFL} Force`,
-      });
-    }
-  }
-
-  // 8. Species restriction
-  if (Array.isArray(job.requirements.species) && job.requirements.species.length > 0) {
-    const speciesMet = job.requirements.species.includes(state.speciesId);
-    const allowedLabel = job.requirements.species
-      .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-      .join(' / ');
-    items.push({
-      id: 'species',
-      label: 'Species',
-      currentText: state.speciesName,
-      requiredText: allowedLabel,
-      met: speciesMet,
-      gapText: speciesMet ? null : `${allowedLabel} only`,
-    });
-  }
-
-  return items;
-}
+export { buildJobRequirementChecklist } from './simulation/employment';
+export type { JobRequirementItem as RequirementCheckItem } from './simulation/employment';
 
 // ============================================================================
 // 2. COMBAT & FORCE READINESS SUMMARY
@@ -318,6 +142,11 @@ export interface ArbitrageRouteOpportunity {
   fare: number;
   canAffordJump: boolean;
   ownedUnits: number;
+  apCost: number;
+  lockReason: string|null;
+  projectedUnits:number;
+  projectedNet:number;
+  breakEvenUnits:number;
 }
 
 export function computeTopArbitrageRoutes(
@@ -325,10 +154,12 @@ export function computeTopArbitrageRoutes(
   catalog: GameCatalog,
   limit = 3
 ): ArbitrageRouteOpportunity[] {
-  const localQuotes = getGalacticMarketQuotes(state, catalog);
+  if (!state.alive || state.prison || !checkGalacticExchangeAccess(state.age).allowed) return [];
+  const localQuotes = getGalacticMarketQuotes(state, catalog).filter(q=>!q.def.illegal||checkTradeCargoAccess(state.age).allowed);
+  const hold=getCargoHoldCapacity(state);
   if (localQuotes.length === 0) return [];
 
-  const travelSummary = getQuickTravelSummary(state, catalog);
+  const travelSummary = getVoyageMapSummary(state, catalog);
   const reachableDestinations = travelSummary.entries.filter(
     (e) => !e.isHomeBase && e.reachableByFleet
   );
@@ -343,6 +174,8 @@ export function computeTopArbitrageRoutes(
       planetName: string;
       fare: number;
       canAffordJump: boolean;
+      apCost:number;
+      lockReason:string|null;
       priceByCommodity: Map<string, number>;
     }
   >();
@@ -359,7 +192,9 @@ export function computeTopArbitrageRoutes(
     destQuoteMap.set(dest.planet.id, {
       planetName: dest.planet.name,
       fare: dest.fare,
-      canAffordJump: state.credits >= dest.fare,
+      canAffordJump: dest.canJumpNow,
+      apCost:dest.actionCost??0,
+      lockReason:dest.lockReason,
       priceByCommodity,
     });
   }
@@ -371,7 +206,12 @@ export function computeTopArbitrageRoutes(
       if (sellPrice === undefined) continue;
       const profitPerUnit = sellPrice - local.unitPrice;
       if (profitPerUnit < 200) continue;
-      if (!bestForCommodity || profitPerUnit > bestForCommodity.profitPerUnit) {
+      const free=Math.max(0,hold.capacity-hold.used);
+      const affordable=Math.max(0,Math.floor((state.credits-destInfo.fare)/local.unitPrice));
+      const projectedUnits=local.ownedUnits+Math.min(free,affordable);
+      const projectedNet=projectedUnits*profitPerUnit-destInfo.fare;
+      if (!bestForCommodity || projectedNet > bestForCommodity.projectedNet ||
+        (projectedNet === bestForCommodity.projectedNet && profitPerUnit > bestForCommodity.profitPerUnit)) {
         bestForCommodity = {
           commodityId: local.def.id,
           commodityName: local.def.name,
@@ -384,6 +224,8 @@ export function computeTopArbitrageRoutes(
           fare: destInfo.fare,
           canAffordJump: destInfo.canAffordJump,
           ownedUnits: local.ownedUnits,
+          apCost:destInfo.apCost,lockReason:destInfo.lockReason,projectedUnits,projectedNet,
+          breakEvenUnits:Math.ceil(destInfo.fare/profitPerUnit),
         };
       }
     }
@@ -393,7 +235,8 @@ export function computeTopArbitrageRoutes(
   }
 
   candidates.sort((a, b) => {
-    // Prioritize owned cargo routes with strong margins, then highest profit per unit
+    // Rank real capacity- and budget-limited net opportunity, not an unfunded price spread.
+    if(b.projectedNet!==a.projectedNet)return b.projectedNet-a.projectedNet;
     if (b.profitPerUnit !== a.profitPerUnit) return b.profitPerUnit - a.profitPerUnit;
     return a.fare - b.fare;
   });

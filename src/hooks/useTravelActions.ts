@@ -3,12 +3,11 @@ import { useGameState } from '../context/GameStateContext';
 import {
   ensureFrontierState,
   getEffectiveEraData,
-  getQuickTravelSummary,
+  getTravelCost,
   initiateHyperspaceVoyage,
   purchaseAsset,
   purchaseStarship,
   trainForcePower,
-  travelToPlanet,
 } from '../engine/engine';
 import { playDatapadTone } from '../engine/sound';
 import {
@@ -38,45 +37,8 @@ export function useTravelActions(navigation: ReturnType<typeof useTabRouting>) {
   const handleTravelPlanet = useCallback(
     (planetId: string) => {
       if (!state) return;
-      const summary = getQuickTravelSummary(state, catalog);
-      const entry = summary.entries.find((e) => e.planet.id === planetId);
-      if (
-        !entry ||
-        entry.isHomeBase ||
-        !entry.reachableByFleet ||
-        !state.alive ||
-        Boolean(state.prison) ||
-        Boolean(state.pendingEventId) ||
-        Boolean(state.pendingTransitionId) ||
-        Boolean(state.pendingCareerMilestoneId)
-      ) {
-        const fallback = travelToPlanet(state, planetId, catalog);
-        if (fallback.success) {
-          if (fallback.state.currentPlanetId !== state.currentPlanetId) {
-            setActiveCinematicTransition(
-              buildPlanetTravelTransition({
-                prevState: state,
-                nextState: fallback.state,
-                destinationPlanetId: fallback.state.currentPlanetId,
-                farePaid: Math.max(0, state.credits - fallback.state.credits),
-                catalog,
-                eraData: getEffectiveEraData(fallback.state, catalog),
-              })
-            );
-          } else {
-            playDatapadTone('hyperspace');
-          }
-          commitState(fallback.state);
-          setNavPrefs((prev) => recordRecentPlanet(prev, planetId));
-        } else {
-          playDatapadTone('alert');
-        }
-        showFeedback(fallback.message);
-        return;
-      }
-
       const routeId = ensureFrontierState(state).selectedRouteId;
-      const voyage = initiateHyperspaceVoyage(state, planetId, entry.fare, routeId, catalog);
+      const voyage = initiateHyperspaceVoyage(state, planetId, getTravelCost(state, planetId, catalog), routeId, catalog);
       if (voyage.success) {
         if (voyage.triggeredEncounter) {
           playDatapadTone('alert');

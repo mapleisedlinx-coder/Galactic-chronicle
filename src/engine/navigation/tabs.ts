@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../ageAndRoleGates';
 import type { CharacterState } from '../types';
 import { isActiveJediYoungling } from '../jediYounglingRecruitment';
 
@@ -155,8 +156,8 @@ export function getLifeStageProfile(
     label = 'Coming of Age';
     shortLabel = 'Teen';
     ageRangeLabel = 'Ages 13–16';
-    nextUnlockAge = 17;
-    nextUnlockSummary = 'Age 17 unlocks Full Galactic Careers, Starships & Faction Power';
+    nextUnlockAge = age < AGE_GATES.SOLO_TRAVEL ? AGE_GATES.SOLO_TRAVEL : 17;
+    nextUnlockSummary = age < AGE_GATES.SOLO_TRAVEL ? `Age ${AGE_GATES.SOLO_TRAVEL} unlocks solo travel and starship quarters` : 'More career and faction menus open at Age 17; individual age requirements still apply';
   }
 
   const isYouth = age <= 16;
@@ -275,7 +276,7 @@ export function getLifeStageProfile(
     visiblePrimaryTabs,
     visibleSelfSubTabs: isIncarcerated
       ? ['gear_force_crime', 'family_daily']
-      : ['family_daily', 'gear_force_crime', 'trade_market', 'fame_legacy'],
+      : ['family_daily', 'gear_force_crime', 'trade_market', ...(age >= AGE_GATES.SOLO_TRAVEL ? ['travel_fleet' as const] : []), 'fame_legacy'],
     visiblePathModes: ['ops', 'career'],
     visibleGalaxySubTabs: ['factions', 'galaxy_sieges', 'canon_arcs'],
     nextUnlockAge,
