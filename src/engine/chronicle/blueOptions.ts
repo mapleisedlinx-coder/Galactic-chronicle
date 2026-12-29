@@ -455,7 +455,7 @@ export function getBlueOptionsForEvent(
   event: Pick<EventData, 'id' | 'title' | 'prompt' | 'category' | 'min_age' | 'max_age' | 'minAge' | 'maxAge'>,
   catalog: GameCatalog
 ): BlueOptionMatch[] {
-  if (!checkEventAgeAccess(character.age,event).allowed) return [];
+  if (character.age < 6 || !checkEventAgeAccess(character.age,event).allowed) return [];
   const context = classifyBlueEventContext(event);
   if (character.age < (context === 'political_diplomacy' ? AGE_GATES.SENATE_FLOOR_POLITICS : context === 'underworld_commerce' ? AGE_GATES.CONTRABAND_SMUGGLING : context === 'combat_blockade' ? AGE_GATES.FRONT_LINE_OP : 0)) return [];
   const planetName =

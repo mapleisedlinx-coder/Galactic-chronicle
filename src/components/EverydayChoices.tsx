@@ -71,7 +71,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
       {estranged ? <p>Estranged · A deep talk reopens personal mail.</p> :
         latest && <p className="everyday-memory">Age {latest.age} · {latest.text}</p>}
       <div className="everyday-buttons">
-        {conversations.map(a => {
+        {s.age >= 3 && conversations.map(a => {
           const offer = relationshipOffer(s,person,a.id);
           return <button type="button" key={a.id} data-testid={'today-' + a.id}
             disabled={!!offer.lock} onClick={() => {
@@ -86,7 +86,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
           act(takeSmallAction(s,'keepsake',person.id));
         }}>{gift.label}</button>}
       </div>
-      <p>Free · 0 cr · 0 AP · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>
+      {s.age >= 3 && <p>Free · 0 cr · 0 AP · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>}
     </>}
     <div className="everyday-buttons">
       {canCheckIn && <button type="button" data-testid="today-check-in" onClick={() => act(performFamilyCheckIn(s))}>

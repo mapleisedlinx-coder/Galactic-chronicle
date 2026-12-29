@@ -1459,7 +1459,7 @@
     "id": "fo_hist_conscription_sweep",
     "title": "First Order Occupation & Conscription Sweep",
     "category": "faction",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "weight": 16,
     "prompt": "Resurgent-class Star Destroyers enter orbit and white-armored First Order troopers seal the spaceport, enforcing martial curfews and seizing young recruits.",

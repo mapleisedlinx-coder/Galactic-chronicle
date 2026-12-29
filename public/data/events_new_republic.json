@@ -1355,7 +1355,7 @@
     "id": "nr_hist_jakku_salvage",
     "title": "The Jakku Graveyard Salvage Rush",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 17,

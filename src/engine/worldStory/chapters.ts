@@ -1,3 +1,5 @@
+import { AGE_GATES } from '../ageAndRoleGates';
+import { lifeDecisionBusy } from '../lifeAvailability';
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type {
@@ -31,6 +33,7 @@ export interface ActiveWorldStoryStatus {
   chapterNumber: 1 | 2 | 3;
   totalChapters: 3;
   completed: boolean;
+  lockReason: string | null;
   canAdvanceThisYear: boolean;
   chapter: WorldStoryChapterDef | null;
   notableMemories: string[];
@@ -46,23 +49,26 @@ export function getActiveWorldStoryChapter(
   const controllerId = resolvePlanetControllerId(state, planetId, catalog);
   const profile = resolveWorldProfile(planet, resolveFactionDisplayName(controllerId, catalog));
   const record = ws.worldRecords[planetId];
-  const completed = Boolean(record?.storyCompleted);
+  const ageEligible = state.age >= AGE_GATES.PLANETARY_STORYLINE;
+  const completed = ageEligible && Boolean(record?.storyCompleted);
+  const lockReason = !ageEligible ? `Local civic storylines unlock at age ${AGE_GATES.PLANETARY_STORYLINE}.` : lifeDecisionBusy(state) ? 'Resolve current decisions or travel before starting a planetary storyline.' : null;
   const chapterNumber = clamp(record?.storyChapter || 1, 1, 3) as 1 | 2 | 3;
-  const chapter = completed
+  const chapter = completed || !ageEligible
     ? null
     : profile.chapters.find((c) => c.chapter === chapterNumber) ?? profile.chapters[0] ?? null;
-  const canAdvanceThisYear = !completed && ws.lastStoryStepYear !== state.currentYear && !ws.pendingArrival;
+  const canAdvanceThisYear = !completed && !lockReason && ws.lastStoryStepYear !== state.currentYear;
 
   return {
     planetId,
     planetName: planet?.name ?? record?.planetName ?? planetId,
-    storylineTitle: profile.storylineTitle,
+    storylineTitle: ageEligible ? profile.storylineTitle : 'Local civic stories',
+    lockReason,
     chapterNumber,
     totalChapters: 3,
     completed,
     canAdvanceThisYear,
     chapter,
-    notableMemories: record?.notableMemories ?? [],
+    notableMemories: ageEligible ? record?.notableMemories ?? [] : [],
   };
 }
 
@@ -75,20 +81,13 @@ export function advanceWorldStoryChapter(
   const ws = ensureWorldStoryState(state, catalog);
   const status = getActiveWorldStoryChapter(state, catalog);
 
+  if (status.lockReason) return { state, success: false, completedStoryline: false, message: status.lockReason };
   if (status.completed || !status.chapter) {
     return {
       state,
       success: false,
       completedStoryline: true,
       message: `You have already completed ${status.storylineTitle} on ${status.planetName}.`,
-    };
-  }
-  if (ws.pendingArrival) {
-    return {
-      state,
-      success: false,
-      completedStoryline: false,
-      message: 'Resolve your planetary arrival first.',
     };
   }
   if (!status.canAdvanceThisYear) {
@@ -101,7 +100,7 @@ export function advanceWorldStoryChapter(
   }
 
   const choice: WorldStoryChoiceDef | undefined =
-    status.chapter.choices.find((c) => c.id === choiceId) ?? status.chapter.choices[0];
+    status.chapter.choices.find((c) => c.id === choiceId);
   if (!choice) {
     return { state, success: false, completedStoryline: false, message: 'Invalid storyline choice.' };
   }

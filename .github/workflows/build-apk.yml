@@ -110,6 +110,9 @@ jobs:
       - name: Run release smoke checks (versions, catalogs, architecture, types, tests)
         run: npm run smoke
 
+      - name: Audit generated childhood prompts across every era
+        run: node --import tsx scripts/audit-age-prompts.mjs > /tmp/age-prompt-audit.json
+
       - name: Resolve release metadata
         id: meta
         run: |

@@ -1,8 +1,8 @@
 {
-  "version": "9.5.4",
-  "codename": "Precision & Performance",
-  "releasedLabel": "Version 9.5.4",
-  "summary": "Faster career discovery, one accurate source of truth for requirements and travel, safer economic values, and trade advice based on actual cargo, cash and route costs.",
+  "version": "9.5.5",
+  "codename": "A Life at the Right Age",
+  "releasedLabel": "Version 9.5.5",
+  "summary": "Developmentally appropriate childhood moments, trustworthy age-gated story offers, safer youth arrivals and family activities, and clearer event choices.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v955_ages",
+      "title": "Planetary storylines at the right age",
+      "metric": "178 worlds · unlock at 18",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Planetary business, political and civic stories cannot appear or execute for minors. Childhood retains world history and family roots. Adult story choices require their exact ID and an available decision window."
+    },
+    {
+      "id": "v955_childhood",
+      "title": "A real childhood",
+      "metric": "Caregiver-led ages 0–2 · family meals and festivals",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Infant scenes focus on warmth, rest and familiar faces. Older children encounter age-appropriate school and family challenges. Under-18 arrivals, meals and public festivals no longer offer adult drinks, gambling or illicit travel choices."
+    },
+    {
+      "id": "v955_prompts",
+      "title": "Only choices you can make",
+      "metric": "Age-inappropriate branches hidden · safe routes preserved",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Mixed events hide age-restricted branches, keep ordinary costs and skill requirements visible, and use the displayed order for keyboard shortcuts. Adult financial commitments, covert dispatches and family estate deals wait until adulthood."
+    },
     {
       "id": "v954_career",
       "title": "Faster, truthful career discovery",

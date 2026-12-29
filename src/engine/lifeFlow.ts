@@ -86,7 +86,7 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
     const drill = getYearlyYouthDrill(s.age);
     routine.push({title:drill.name,ap:0,run:()=>resolveYouthDrillOutcome(s,drill.id,'standard','After-school practice').state});
   }
-  if (ap && s.world && s.world.role>=0 && s.age>=17) {
+  if (ap && s.world && s.world.role>=0 && s.age>=18) {
     const work = worldMenu(s,c,'Work');
     const shift = work.options.find(o=>o.id==='gig' && !o.locked && !o.cost);
     if (shift) routine.push({title:shift.label,ap:1,run:()=>work.perform(shift.id).state});
@@ -94,8 +94,8 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
   const people = s.relationships.filter(r=>r.alive!==false);
   if (people.length && canTakeFreeRoutine(s,'check_in').allowed) {
     const who = people[s.age%people.length].name;
-    routine.push({title:'Catch up with '+who,ap:0,
-      detail:who+' stayed on the line until the signal faded. Your living contacts gained up to 4 affinity each.',
+    routine.push({title:(s.age < 3 ? 'Family time with ' : 'Catch up with ')+who,ap:0,
+      detail:s.age < 3 ? 'Your caregivers arranged gentle family time. Living contacts gain up to 4 affinity each.' : who+' stayed on the line until the signal faded. Your living contacts gained up to 4 affinity each.',
       run:()=>performFamilyCheckIn(s).state});
   }
   if (ap && s.age>=6) {

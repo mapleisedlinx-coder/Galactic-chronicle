@@ -1,4 +1,5 @@
 import { prependChronicle } from './chronicle/entries';
+import { lifeDecisionBusy } from './lifeAvailability';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import { spendActionPoint } from './actionPoints';
@@ -38,23 +39,23 @@ const OPPORTUNITY_TEMPLATES: readonly OpportunityTemplate[] = [
     id: 'opp_youth_speeder_scrap',
     title: 'Docking Bay Speeder Salvage',
     category: 'youth',
-    minAge: 6,
+    minAge: 10,
     maxAge: 17,
     prompt: (planet) =>
-      `A freighter mechanic at ${planet}'s main landing bay needs nimble hands to strip a damaged repulsor-sled before customs sweeps the hangar.`,
+      `A freighter mechanic at ${planet}'s main landing bay offers supervised work sorting legal spare parts for an allowance.`,
     choices: (planet) => [
       {
         id: 'repair_cleanly',
-        label: 'Study & Tune the Repulsor Coil',
+        label: 'Study Spare Parts with a Mechanic',
         tag: 'Intellect +3 · +450 cr',
-        successText: `You carefully calibrate the repulsor housing on ${planet}, earning praise from the chief mechanic and a crisp 450-credit stipend.`,
+        successText: `You help the mechanic identify spare parts on ${planet}, earning praise from the chief mechanic and a crisp 450-credit stipend.`,
         successEffects: { credits: 450, intellect: 3, morale: 4 },
       },
       {
         id: 'haggle_parts',
-        label: 'Broker Spare Converters at the Market',
+        label: 'Help with the Family Parts Stall',
         tag: 'Charisma +3 · +850 cr',
-        successText: `You talk a Corellian parts trader on ${planet} into paying top credit for the salvaged converters (+850 cr).`,
+        successText: `With adult supervision, you talk a Corellian parts trader on ${planet} into paying top credit for the salvaged converters (+850 cr).`,
         successEffects: { credits: 850, charisma: 3, morale: 3 },
       },
     ],
@@ -301,21 +302,21 @@ const OPPORTUNITY_TEMPLATES: readonly OpportunityTemplate[] = [
   },
   {
     id: 'opp_youth_pitdroid_parts',
-    title: 'Scrapyard Pit-Droid Kit Gamble',
+    title: 'Supervised Pit-Droid Parts Project',
     category: 'youth',
-    minAge: 10,
+    minAge: 14,
     maxAge: 17,
     prompt: (planet) =>
-      `A Jawa trader outside ${planet}'s scrap yard holds up a sealed crate marked "Working Pit-Droid Core" for 200 cr—no peeks inside.`,
+      `A Jawa trader outside ${planet}'s scrap yard offers an inspected but untested used parts kit for 200 cr. A trusted mechanic can help assess it.`,
     choices: (planet) => [
       {
         id: 'buy_mystery_crate',
-        label: 'Pay 200 cr for the Sealed Crate',
+        label: 'Assess and Buy the Used Parts Kit',
         tag: '200 cr · Check INT 42+ · Up to +620 cr or Junk',
         costCredits: 200,
         statCheck: { stat: 'intellect', threshold: 42 },
-        successText: `Inside sits an intact DUM-series servo! A ${planet} pit crew buys it for 620 cr.`,
-        failText: `Nothing inside except rusted hydro-bolts and a cracked casing. Your 200 cr is gone plus 80 cr disposal fee.`,
+        successText: `With supervision, you find a usable DUM-series servo! A ${planet} pit crew buys it for 620 cr.`,
+        failText: `The mechanic confirms the used kit is beyond repair. Your 200 cr is gone plus 80 cr disposal fee.`,
         successEffects: { credits: 620, intellect: 2, morale: 5 },
         failEffects: { credits: -80, morale: -5 },
       },
@@ -394,7 +395,7 @@ export function getYearlyGalacticOpportunity(
   state: CharacterState,
   catalog: GameCatalog
 ): GalacticOpportunity | null {
-  if (!state.alive || state.prison) return null;
+  if (lifeDecisionBusy(state)) return null;
   if (state.lastOpportunityYear === state.currentYear) return null;
 
   const planet = catalog.planets.find((p) => p.id === state.currentPlanetId);

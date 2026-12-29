@@ -22,6 +22,7 @@ import {
   getEventChoiceOutcomePreview,
   getLoreForEvent,
 } from '../../engine/engine';
+import { getVisibleEventChoices } from '../../engine/simulation/eventSelection';
 import { getEventEntranceClasses } from '../../engine/eventAnimations';
 import { resolveGalacticOrCareerEventScene } from '../../engine/animatedEventScenes';
 import { getEventSceneImage } from '../../engine/visualAtmosphere';
@@ -102,6 +103,7 @@ export const EventModal: React.FC<EventModalProps> = ({
   const [loreExpanded, setLoreExpanded] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const lightbox = useOptionalLightbox();
+  const visibleChoices = useMemo(() => getVisibleEventChoices(state,event,catalog), [state,event,catalog]);
 
   const blueOptions = useMemo(
     () => (catalog && onChooseBlueOption ? getBlueOptionsForEvent(state, event, catalog) : []),
@@ -148,8 +150,8 @@ export const EventModal: React.FC<EventModalProps> = ({
         target?.closest('input, textarea, select, [contenteditable="true"]') ||
         document.querySelector('[data-testid="holocron-concept-sheet"], [role="dialog"][aria-modal="true"]:not([data-testid="event-modal"])')) return;
       const idx = ['1', '2', '3', '4'].indexOf(e.key);
-      if (idx === -1 || idx >= event.choices.length) return;
-      const choice = event.choices[idx];
+      if (idx === -1 || idx >= visibleChoices.length) return;
+      const choice = visibleChoices[idx];
       if (!choice) return;
       const check = checkEventChoiceAvailable(state, choice, catalog, event);
       if (check.eligible) {
@@ -159,7 +161,7 @@ export const EventModal: React.FC<EventModalProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [event, state, catalog, onChoose]);
+  }, [visibleChoices, event, state, catalog, onChoose]);
 
   return (
     <div
@@ -374,13 +376,13 @@ export const EventModal: React.FC<EventModalProps> = ({
           {state.age < 18 && !event.choices.some(c => checkEventChoiceAvailable(state,c,catalog,event).eligible) && (
             <button type="button" data-testid="event-age-safe-observe" onClick={()=>onChoose('age_safe_observe')} className="w-full min-h-[54px] rounded-xl border border-sky-300/25 bg-[#102235] p-4 text-left text-sm text-sky-100">Stay safe and let your guardians handle it</button>
           )}
-          {event.choices.some(choice => choice.stat_check) && (
+          {visibleChoices.some(choice => choice.stat_check) && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-1 text-xs text-slate-300">
               <span>Stat checks show your actual odds.</span>
               <ConceptToken termId="fail_forward" label="How Fail-Forward works" className="min-h-[44px] py-2" />
             </div>
           )}
-          {event.choices.map((choice, idx) => {
+          {visibleChoices.map((choice, idx) => {
             const check = checkEventChoiceAvailable(state, choice, catalog, event);
             const preview = getEventChoiceOutcomePreview(state, choice, catalog, event);
             const statCheckResult = preview.statCheck

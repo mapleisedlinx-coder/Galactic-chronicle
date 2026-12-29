@@ -36,6 +36,8 @@ export interface GateCheckResult {
 
 export const AGE_GATES = {
   GENTLE_PET: 4,
+  PLANETARY_STORYLINE: 18,
+  ADULT_LOCAL_LEISURE: 18,
   JEDI_YOUNGLING: 4,
   MEET_NEIGHBOR: 6,
   SCHOOL_STUDY: 6,

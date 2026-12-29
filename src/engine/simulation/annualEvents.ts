@@ -23,12 +23,12 @@ import { getRegisteredProceduralEvent, registerProceduralJobsAndEvents } from '.
 import { buildAge4JediSeekerEvent, shouldTriggerAge4JediSeekerEvent } from '../jediYounglingRecruitment';
 import { evaluateReactiveConsequenceEvent } from '../reactiveConsequences';
 import type { RngFn } from '../enginePrimitives';
-import { RANDOM_EVENT_CHANCE, selectWeightedEvent } from './eventSelection';
+import { RANDOM_EVENT_CHANCE, selectWeightedEvent, getVisibleEventChoices } from './eventSelection';
 import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 
 
-function queueEvent(s: CharacterState, event: EventData | null | undefined): CharacterState {
-  if (!event || !checkEventAgeAccess(s.age,event).allowed) return s;
+function queueEvent(s: CharacterState, event: EventData | null | undefined, catalog: GameCatalog): CharacterState {
+  if (!event || !checkEventAgeAccess(s.age,event).allowed || (s.age < 18 && !getVisibleEventChoices(s,event,catalog).length)) return s;
   registerProceduralJobsAndEvents([], [event]);
   return { ...s, pendingEventId: event.id, pendingProceduralEvent: event };
 }
@@ -39,20 +39,20 @@ function firstEvent(
   age: number, frequency: number,
 ): CharacterState {
   if (shouldTriggerAge4JediSeekerEvent(s, catalog)) {
-    return queueEvent(s, buildAge4JediSeekerEvent(s, catalog));
+    return queueEvent(s, buildAge4JediSeekerEvent(s, catalog), catalog);
   }
   if (crisisId) {
     return { ...s, pendingEventId: crisisId, pendingProceduralEvent: getRegisteredProceduralEvent(crisisId) ?? null };
   }
   const turningPoint = evaluateAutomatedDivergenceTurningPointEvent(s, catalog);
-  if (turningPoint) return queueEvent(turningPoint.stateWithCooldown, turningPoint.event);
+  if (turningPoint) return queueEvent(turningPoint.stateWithCooldown, turningPoint.event, catalog);
   if (age >= 18) {
     const event = evaluateTycoonRivalEvent(s, rng) ??
       evaluateNpcBetrayalEvent(s, rng) ??
       evaluateOrganicCareerEvent(s, catalog, rng) ??
       evaluateRomanticFamilyPulseEvent(s, catalog, rng) ??
       (rng() < 0.18 ? evaluateWildcardLifeEvent(s, catalog, rng) : null);
-    if (event) return queueEvent(s, event);
+    if (event) return queueEvent(s, event, catalog);
   }
   const chance = (age < 4 ? 0.3 : RANDOM_EVENT_CHANCE) * frequency;
   if (rng() < chance) {
@@ -73,11 +73,11 @@ function resolveAftermath(s: CharacterState, catalog: GameCatalog, rng: RngFn, y
   const event = evaluateDivergenceAftermathEvent(s, catalog, rng);
   if (!event) {
     const retaliation = evaluateNemesisRetaliationEvent(s, catalog, rng);
-    return retaliation ? queueEvent(retaliation.state, retaliation.event) : s;
+    return retaliation ? queueEvent(retaliation.state, retaliation.event, catalog) : s;
   }
   const history = s.divergenceEngine;
   return {
-    ...queueEvent(s, event),
+    ...queueEvent(s, event, catalog),
     divergenceEngine: history ? {
       ...history, lastAftermathYear: year, aftermathCount: (history.aftermathCount ?? 0) + 1,
     } : undefined,
@@ -98,20 +98,20 @@ export function resolveAnnualEvents(
 
   const story = tickStoryEngineYear(s, catalog, rng);
   s = story.state;
-  if (available(s) && age >= 4) s = queueEvent(s, story.emergentEvent);
-  if (available(s) && age >= 12) s = queueEvent(s, evaluateReactiveConsequenceEvent(s, catalog, rng));
+  if (available(s) && age >= 4) s = queueEvent(s, story.emergentEvent, catalog);
+  if (available(s) && age >= 12) s = queueEvent(s, evaluateReactiveConsequenceEvent(s, catalog, rng), catalog);
 
   // A living arc may supersede a regular draw, but never a procedural crisis.
   if (!s.pendingTransitionId && age >= 10 && !crisisId &&
       (!s.pendingEventId || (!s.pendingProceduralEvent && rng() < 0.45))) {
-    s = queueEvent(s, evaluateLivingArcEvent(s, catalog, rng));
+    s = queueEvent(s, evaluateLivingArcEvent(s, catalog, rng), catalog);
   }
   s = tickMomentumYear(s);
   s = tickTycoonEmpireYear(s);
   s = tickNpcAutonomyYear(s, rng);
-  if (available(s) && age >= 16) s = queueEvent(s, evaluateLuckyBreakEvent(s, catalog, rng));
+  if (available(s) && age >= 16) s = queueEvent(s, evaluateLuckyBreakEvent(s, catalog, rng), catalog);
   if (available(s) && age >= 5 && age <= 17 && rng() < 0.94) {
-    s = queueEvent(s, evaluateChildhoodPulseEvent(s, catalog, rng));
+    s = queueEvent(s, evaluateChildhoodPulseEvent(s, catalog, rng), catalog);
   }
   if (available(s) && age >= 16) s = resolveAftermath(s, catalog, rng, previous.currentYear + 1);
   s = tickChronicleSystemsOnAgeUp(s, catalog, rng);

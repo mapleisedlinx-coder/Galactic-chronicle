@@ -4,7 +4,7 @@ import { Weather } from './Weather';
 import React, { useMemo } from 'react';
 import { Compass, ShieldAlert, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { computeWorldChoiceChance, resolveWorldArrivalChoice } from '../engine/worldStoryEngine';
+import { computeWorldChoiceChance, resolveWorldArrivalChoice, ageAppropriateWorldArrival } from '../engine/worldStoryEngine';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -34,7 +34,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
   catalog,
   onCommitState,
 }) => {
-  const arrival = state.worldStory?.pendingArrival ?? null;
+  const arrival = useMemo(() => state.worldStory?.pendingArrival ? ageAppropriateWorldArrival(state, state.worldStory.pendingArrival) : null, [state]);
 
   const biomeVisual = useMemo(() => {
     if (!arrival) return null;

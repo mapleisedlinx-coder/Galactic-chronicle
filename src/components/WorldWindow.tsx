@@ -36,7 +36,7 @@ export function WorldWindow({ planet: p, catalog }: { planet: PlanetData; catalo
       tab: 'District',
       title: local.cantinaName,
       src: worldArt(district),
-      description: local.streetSights[0] + ' Try the ' + local.localDish.name + ' here.',
+      description: local.streetSights[0] + ' Local cuisine includes ' + local.localDish.name + '.',
     },
     { tab: 'Landmark', title: place.title, src: sight, description: place.description },
   ];

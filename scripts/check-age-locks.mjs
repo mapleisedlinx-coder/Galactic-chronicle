@@ -49,9 +49,8 @@ try {
     const page=await open({...base,currentYear:-20,pendingTransitionId:null,pendingEventId:event.id,pendingProceduralEvent:event});
     const modal=page.getByTestId('event-modal');await modal.waitFor();
     const pledge=modal.getByRole('button',{name:/Pledge allegiance/});
-    assert.ok(await pledge.isDisabled());
-    assert.match(await pledge.innerText(),/Requires Age 14/);
-    await page.keyboard.press('1');
+    assert.equal(await pledge.count(),0);
+    await page.keyboard.press('2');
     assert.equal((await read(page)).factionId,base.factionId);
     assert.equal((await read(page)).pendingEventId,event.id);
     await page.screenshot({path:'ui-checks/age-two-locked-event-choice.png'});
@@ -61,6 +60,37 @@ try {
     assert.equal(result.factionId,base.factionId);assert.equal(result.credits,base.credits);assert.equal(result.age,2);
     await page.close();
   }
+  // Actual reported location archetype: a newborn must not even see the artisan prompt.
+  for (const age of [0,17,18]) {
+    const state={...base,age,currentYear:-20,factionId:'independent_civilian',homeworld:'Umbara',birthPlanetId:'umbara',currentPlanetId:'umbara',
+      worldStory:undefined,livingGalaxy5:undefined,fleetCommand:null,activeInjury:null,chronicle:[],activeSieges:[],credits:10000,dailyLife:undefined,annualApLedger:undefined};
+    const page=await open(state);
+    await page.getByTestId('mobile-tab-self').click();
+    await page.getByTestId('life-subtab-living').click();
+    const card=page.getByTestId('planetary-living-almanac');await card.waitFor();
+    if(await card.getAttribute('data-collapsed')==='true')await card.locator('button').first().click();
+    const sponsor=card.locator('[data-testid$="_sponsor_pavilion"]');
+    const story=card.getByTestId('world-storyline-card');
+    if(age<18) {
+      assert.equal(await story.count(),0);
+      assert.equal(await sponsor.count(),0);
+      assert.doesNotMatch(await card.innerText(),/Sponsor the local artisans/i);
+      if(age===0){
+        const scene=card.getByTestId('annual-slice-of-life-scene');await scene.waitFor();
+        assert.match(await scene.innerText(),/caregiver|nursery|family droid/i);
+        const before=await read(page);
+        await scene.locator('button[data-testid^="daily-scene-choice-infant_"]').first().click();
+        await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.dailyLife?.resolvedSceneYear===-20);
+        const after=await read(page);assert.equal(after.credits,before.credits);assert.equal(after.actionsRemaining,before.actionsRemaining);
+      }
+    } else {
+      await sponsor.waitFor();assert.ok(await sponsor.isEnabled());
+      const before=await read(page);await sponsor.click();
+      await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.worldStory?.lastStoryStepYear===-20);
+      const after=await read(page);assert.equal(before.credits-after.credits,350);
+    }
+    await page.screenshot({path:'ui-checks/planetary-age-'+age+'.png'});await page.close();
+  }
   assert.deepEqual(errors,[]);
-  console.log('Age-two Galactic Alert: guardian-only transition, old allegiance controls absent. Mixed event: pledge disabled, keyboard cannot bypass, family choice resolves, resources unchanged.');
+  console.log('Age-two Galactic Alert: guardian-only transition, old allegiance controls absent. Mixed event: pledge absent, keyboard cannot bypass, family choice resolves, resources unchanged. Umbara ages 0/17 no artisan offer; 18 sponsor works and charges 350 cr.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

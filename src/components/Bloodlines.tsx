@@ -30,7 +30,7 @@ export function Bloodlines(props: Props) {
         <small>{h ? 'House ' + h.name : 'Family estate · 5.2'}</small>
         <strong>Bloodlines</strong>
         {due?.title ?? (h ? estatePay(s) + ' cr/year · ' + home(s).standing + ' standing' :
-          s.age < 16 ? 'Plan your house · Opens at 16' : 'Make your first promise')}
+          s.age < 18 ? 'Plan your house · Opens at 18' : 'Make your first promise')}
       </span><ChevronRight size={20} />
     </button>
     {open && <HouseBook {...props} close={() => show(false)} />}
@@ -184,7 +184,7 @@ function HouseBook({ state: s, commit, close }: Props & { close: () => void }) {
               if (inscribing) apply(dedicate(s,line));
               else { preview(undefined); inscribe(true); }
             }}
-              disabled={!line.trim() || mailLocked(s,16) || !!s.frontier?.pendingTransit || (!s.sandboxRules?.unlimitedActions && s.actionsRemaining < 1)}>
+              disabled={!line.trim() || mailLocked(s,18) || !!s.frontier?.pendingTransit || (!s.sandboxRules?.unlimitedActions && s.actionsRemaining < 1)}>
               {inscribing ? 'Confirm dedication · 1 AP' : 'Preview inscription'}
             </button>
           </>}

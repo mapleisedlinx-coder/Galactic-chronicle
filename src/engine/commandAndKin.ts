@@ -57,7 +57,7 @@ export function latestPromotion(s:Life) {
 export function commissionLock(s:Life,job?:JobData) {
   const military=job && job.id===s.currentJobId && !s.retirement && classifyMilitaryCareer(job);
   return decisionLock(s) || (s.commission?'Specialty already chosen.':!military?'Join a military career first.':
-    s.age<16?'Requires age 16.':!latestPromotion(s)?'Earn your first promotion to choose a specialty.':'');
+    s.age<18?'Requires age 18.':!latestPromotion(s)?'Earn your first promotion to choose a specialty.':'');
 }
 export function signCommission(s:Life,path:Path,job?:JobData):Life {
   if(!Object.hasOwn(paths,path)||commissionLock(s,job)) return s;
@@ -114,7 +114,7 @@ export function dispatchOffer(s:Life, faction:FactionData) {
   const intelBonus=s.commission==='intelligence'?15:0;
   const score=rep+(last?.answer==='favor'?15:last?-15:0)+intelBonus;
   const kind:Encounter=score>=60?'allied':score>=20?'trusted':score<=-60?'embargoed':score<=-20?'hostile':'neutral';
-  const lock=decisionLock(s) || (s.age<16?'Requires age 16.':
+  const lock=decisionLock(s) || (s.age<18?'Requires age 18.':
     s.dispatches?.some(d=>d.year===s.currentYear)?'One dispatch per year.':
     last && s.currentYear-last.year<2?'This faction will contact you next year.':
     !hasActionPoints(s)?'Requires 1 action.':'');

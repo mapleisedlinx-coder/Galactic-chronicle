@@ -2,18 +2,18 @@
   "activities": [
     {
       "id": "child_play_homestead",
-      "name": "Explore the Homestead & Play",
+      "name": "Caregiver Play & Family Time",
       "category": "wellness",
       "minAge": 0,
       "maxAge": 6,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Climb moisture skiffs, chase loth-cats, and build early resilience under your family's watchful eye.",
+      "description": "Enjoy gentle play and fresh air with your caregivers in a safe family setting.",
       "effects": {
         "health": 4,
         "morale": 6
       },
-      "logText": "Spent a joyful cycle exploring the neighborhood and playing outside."
+      "logText": "Enjoyed gentle family play and care at home."
     },
     {
       "id": "child_holo_stories",
@@ -23,13 +23,13 @@
       "maxAge": 11,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Absorb star-charts, alien dialects, and legends of Old Republic navigators.",
+      "description": "Listen as caregivers share gentle holo-stories and colorful images of the stars.",
       "effects": {
         "intellect": 5,
         "charisma": 3,
         "morale": 3
       },
-      "logText": "Studied children's holo-tales and star-system atlases at home."
+      "logText": "Enjoyed family holo-tales and colorful star images at home."
     },
     {
       "id": "force_meditation_light",
@@ -82,7 +82,7 @@
       "id": "youth_family_errands",
       "name": "Help at the Family Trade Stall",
       "category": "income",
-      "minAge": 8,
+      "minAge": 10,
       "maxAge": 15,
       "cost": 0,
       "requiresForceSensitive": false,
@@ -132,7 +132,7 @@
       "maxAge": 17,
       "cost": 0,
       "requiresForceSensitive": false,
-      "description": "Tune repulsor coils, salvage droid motivators, and race local teens along the canyon rim.",
+      "description": "Study discarded swoop parts and droid components with a trusted mechanic.",
       "effects": {
         "intellect": 5,
         "combat": 3,
@@ -253,20 +253,20 @@
     },
     {
       "id": "teen_podrace_spectate",
-      "name": "Sneak Into the Boonta Podrace Pits",
+      "name": "Watch the Boonta Podrace from the Stands",
       "category": "social",
       "minAge": 11,
       "maxAge": 17,
       "cost": 60,
       "requiresForceSensitive": false,
-      "description": "Rub shoulders with pit mechanics and cheering fans along the canyon starting grid.",
+      "description": "Enjoy the race with other spectators from designated public stands.",
       "effects": {
         "charisma": 5,
         "morale": 8,
         "intellect": 2
       },
       "canMeetCompanion": true,
-      "logText": "Watched screaming turbine podracers launch off the grid and traded banter with pit crews."
+      "logText": "Watched screaming turbine podracers launch off the grid and cheered with fellow spectators."
     },
     {
       "id": "teen_holo_tutoring",
@@ -370,7 +370,7 @@
       "maxAge": 120,
       "cost": 150,
       "requiresForceSensitive": false,
-      "description": "Share starship reviews, cantina food tours, and rimward travel logs on the HoloNet.",
+      "description": "Share starship reviews, local food tours, and rimward travel logs on the HoloNet.",
       "effects": {
         "credits": 950,
         "charisma": 6,
@@ -707,7 +707,7 @@
       "id": "local_jizz_cantina_open_mic",
       "name": "Join a Cantina Jizz-Band Open Jam",
       "category": "social",
-      "minAge": 16,
+      "minAge": 18,
       "maxAge": 120,
       "cost": 110,
       "requiresForceSensitive": false,

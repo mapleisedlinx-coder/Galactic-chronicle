@@ -3198,7 +3198,7 @@
     "id": "cw_hist_christophsis_relief",
     "title": "Blockade of Christophsis Relief Run",
     "category": "galactic",
-    "min_age": 16,
+    "min_age": 18,
     "force_sensitive_only": false,
     "unique": true,
     "weight": 16,

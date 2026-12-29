@@ -1889,7 +1889,7 @@ test('Special events & Galactic Era Transitions: children cannot start age-inapp
   };
   const bluffCheck = checkEventChoiceAvailable(teenChar, bluffChoice);
   assert.equal(bluffCheck.eligible, false);
-  assert.match(bluffCheck.reasons.join(' '), /Requires Age 16\+/);
+  assert.match(bluffCheck.reasons.join(' '), /Requires Age 18\+/);
 
   const blockedChoiceRes = resolveEventChoice(teenChar, 'chk_bluff', cwCatalog, fixedRng(0.5));
   assert.equal(blockedChoiceRes.success, false, 'Engine must refuse resolving age-locked choice for minor');

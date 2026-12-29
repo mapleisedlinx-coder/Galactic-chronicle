@@ -142,7 +142,7 @@ export function checkEventChoiceAvailable(
   }
   // Some old era catalogs use the politics category even though older type enums omit it.
   if (String(pending?.category) === 'politics') ageFloor = Math.max(ageFloor, AGE_GATES.SENATE_FLOOR_POLITICS);
-  if (pending?.category === 'underworld') ageFloor = Math.max(ageFloor, ADULT_AGE);
+  if (pending?.category === 'underworld') ageFloor = Math.max(ageFloor, AGE_GATES.CONTRABAND_SMUGGLING);
   for (const outcome of [choice.success_outcome, choice.fail_outcome]) {
     if (!outcome) continue;
     if (outcome.grant_faction && outcome.grant_faction !== state.factionId && !guardianJediInduction)
@@ -225,4 +225,10 @@ export function checkEventChoiceAvailable(
   }
 
   return { eligible: reasons.length === 0, reasons };
+}
+
+/** Hide age-ineligible branches, but retain ordinary skill and resource locks. */
+export function getVisibleEventChoices(state: CharacterState, event: EventData, catalog?: GameCatalog): EventChoice[] {
+  return event.choices.filter(choice => !checkEventChoiceAvailable(state, choice, catalog, event).reasons.some(reason =>
+    /^Requires Age |^Event is only available at Ages |^Outside event age range/.test(reason)));
 }

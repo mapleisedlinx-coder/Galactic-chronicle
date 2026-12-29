@@ -194,20 +194,20 @@
         },
         {
           "id": "try_diy_fix",
-          "label": "Hide the Dent & Patch the Wiring Yourself",
-          "risk_hint": "Intellect 32+ check · Failure costs more",
+          "label": "Ask a Guardian to Help with the Repair",
+          "risk_hint": "Intellect 32+ check · Guardian handles repairs",
           "stat_check": { "stat": "intellect", "threshold": 32 },
           "success_outcome": {
-            "text": "Surprisingly neat solder work! The droid wobbles slightly, yet finishes dinner service without snitching.",
+            "text": "Your guardian and the repair technician explain what happened. The droid finishes dinner service again.",
             "stat_changes": { "intellect": 3, "morale": 3 },
             "credits_delta": 0,
             "reputation_delta": {},
             "death_chance": 0
           },
           "fail_outcome": {
-            "text": "The droid walks straight into the pantry wall speaking Huttese backward. Emergency repair fees wipe out 260 cr of allowance.",
+            "text": "The technician finds a more serious fault. Your family arranges the repair.",
             "stat_changes": { "morale": -7 },
-            "credits_delta": -260,
+            "credits_delta": 0,
             "reputation_delta": {},
             "death_chance": 0
           }
@@ -218,7 +218,7 @@
       "id": "univ_child_speeder_joyride",
       "title": "Scraped Family Landspeeder Fender",
       "category": "personal",
-      "min_age": 11,
+      "min_age": 16,
       "max_age": 17,
       "force_sensitive_only": false,
       "weight": 4,
@@ -378,12 +378,12 @@
         },
         {
           "id": "pay_cover_and_leave",
-          "label": "Pay the Door Spectator Fee & Bail Early (-95 cr)",
-          "risk_hint": "Costs 95 cr · Safe",
+          "label": "Decline the Bet and Leave",
+          "risk_hint": "No cost · Safe",
           "success_outcome": {
-            "text": "You eat the 95 cr entry fee and slip out before the rigged fight costs you real money.",
+            "text": "You leave the match and keep your savings safely intact.",
             "stat_changes": { "morale": -2 },
-            "credits_delta": -95,
+            "credits_delta": 0,
             "reputation_delta": {},
             "death_chance": 0
           }

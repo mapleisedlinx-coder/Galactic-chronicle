@@ -101,7 +101,7 @@ export const estatePay = (s: Life) =>
 
 export function housePriority(s: Life) {
   const h = s.bloodlines;
-  if (!h || !s.alive || s.prison || s.age < 16 || h.lastYear === s.currentYear) return;
+  if (!h || !s.alive || s.prison || s.age < 18 || h.lastYear === s.currentYear) return;
   const open = h.grants.find(g => g.phase === 'promised');
   if (open && open.year < s.currentYear)
     return { wing: open.wing, title: 'A promise to ' + open.patron, detail: wings[open.wing].name + ' · Settle the deed', urgent: true };
@@ -177,7 +177,7 @@ export function reviewHouse(s: Life, action: HouseAction) {
   if (action.kind === 'promise' && (!contact || !crests.includes(action.crest) ||
       typeof action.name !== 'string' || !action.name.trim() || action.name.trim().length > 28)) return;
   const waiting = h?.grants.some(v => v.phase === 'promised' && v.wing !== action.wing);
-  const lock = mailLocked(s, 16) || s.frontier?.pendingTransit ? 'Age 16+ · Resolve pending events or leave detention first.'
+  const lock = mailLocked(s, 18) || s.frontier?.pendingTransit ? 'Age 18+ · Resolve pending events or leave detention first.'
     : h?.lastYear === s.currentYear ? 'Age up before the next house decision.'
     : action.kind === 'gather' && g?.gatheringYear != null && s.currentYear - g.gatheringYear < 3
       ? 'Gatherings here are three years apart.'
@@ -306,7 +306,7 @@ export function canDedicate(h?: Bloodlines) {
 
 export function dedicate(s: Life, text: string): Life {
   const h = s.bloodlines;
-  if (!h || !canDedicate(h) || mailLocked(s, 16) || s.frontier?.pendingTransit ||
+  if (!h || !canDedicate(h) || mailLocked(s, 18) || s.frontier?.pendingTransit ||
     h.lastYear === s.currentYear || typeof text !== 'string' || !text.trim() || text.trim().length > 90) return s;
   const ap = spendActionPoint(s, 'bloodlines');
   if (!ap.allowed) return s;
