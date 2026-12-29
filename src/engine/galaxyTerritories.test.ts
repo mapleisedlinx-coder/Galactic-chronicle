@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
+import { SMUGGLING_CORRIDORS } from './atlasPresentation';
+import { projectPlanetsTo3D } from './holomap3dUtils';
+import { CORE_CENTER_X, CORE_CENTER_Y } from './galaxyMapViewport';
 import {
   createCharacter,
   getQuickTravelSummary,
@@ -21,6 +24,20 @@ async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
 }
 
 describe('Official Star Wars Galaxy Map & Dynamic Faction Territories', () => {
+  it('shares all eight real smuggling route endpoints and horizontal coordinates across 2D and 3D', async () => {
+    const catalog = await loadFullEraCatalog('clone_wars');
+    const ids=new Set(catalog.planets.map(p=>p.id));
+    assert.equal(SMUGGLING_CORRIDORS.length,8);
+    assert.equal(new Set(SMUGGLING_CORRIDORS.map(r=>r.id)).size,8);
+    for(const route of SMUGGLING_CORRIDORS){assert.ok(ids.has(route.from),route.from);assert.ok(ids.has(route.to),route.to);}
+    const entries=catalog.planets.map(planet=>({planet,controllerId:'republic',controllerName:'Republic',status:'commercial',isHomeBase:false,reachableByFleet:false,canJumpNow:true,fare:100,actionCost:1,travelModeLabel:'Commercial',lockReason:null} as const));
+    const projected=projectPlanetsTo3D(entries,new Set(),'coruscant');
+    assert.equal(projected.length,178);
+    for(let i=0;i<projected.length;i++){
+      assert.equal(projected[i].x,((entries[i].planet.mapX??CORE_CENTER_X)-CORE_CENTER_X)*.024);
+      assert.equal(projected[i].z,((entries[i].planet.mapY??CORE_CENTER_Y)-CORE_CENTER_Y)*.024);
+    }
+  });
   it('validates canonical A-U x 1-20 grid coordinates on all 178 planets with unique in-bounds map positions', async () => {
     const catalog = await loadFullEraCatalog('clone_wars');
     assert.equal(catalog.planets.length, 178);

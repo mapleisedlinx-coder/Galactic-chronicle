@@ -50,7 +50,7 @@ export const SMUGGLING_CORRIDORS = [
   { id: 'route_kessel_run', from: 'kessel', to: 'tatooine', label: 'Kessel Run' },
   { id: 'route_triellus_spice', from: 'nar_shaddaa', to: 'tatooine', label: 'Triellus Spice' },
   { id: 'route_corellian_shadow', from: 'corellia', to: 'coruscant', label: 'Corellian Shadow' },
-  { id: 'route_canto_bight_vault', from: 'cantonica', to: 'ord_mantell', label: 'Canto Vault' },
+  { id: 'route_canto_bight_vault', from: 'canto_bight', to: 'ord_mantell', label: 'Canto Vault' },
   { id: 'route_mandalore_beskar', from: 'mandalore', to: 'dathomir', label: 'Beskar Conduit' },
   { id: 'route_hutt_bootana', from: 'nar_shaddaa', to: 'ryloth', label: 'Bootana Ring' },
   { id: 'route_unknown_kyber', from: 'ilum', to: 'csilla', label: 'Kyber Drift' },
