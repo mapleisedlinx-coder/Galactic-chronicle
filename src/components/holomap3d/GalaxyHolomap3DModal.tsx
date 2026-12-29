@@ -250,6 +250,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: initialQuality === 'high',
+        // A static, on-demand frame must survive compositor swaps and resizing.
+        preserveDrawingBuffer: true,
         powerPreference: initialQuality === 'high' ? 'high-performance' : 'low-power',
       });
     } catch {
@@ -800,7 +802,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
 
       const changed=controls.update();
       const render=animate||transitionActive||changed||needsRender;
-      if(render){renderer.render(scene,camera);drawLabels();needsRender=false;}
+      if(render){renderer.render(scene,camera);drawLabels();needsRender=false;renderer.domElement.dataset.frame=String(Number(renderer.domElement.dataset.frame??'0')+1);renderer.domElement.dataset.frameSize=container.clientWidth+'x'+container.clientHeight;}
       scheduleNext(tick,render);
     };
 

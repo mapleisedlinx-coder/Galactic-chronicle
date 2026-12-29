@@ -57,9 +57,9 @@ try{
  await p.getByText('Map layers & graphics',{exact:true}).click();
  console.log('Map search, focus, travel quote, market colors and filter passed');
  for(const layer of ['territories','grid','hyperlanes','smuggling','frontlines','labels']){
-   const b=id('atlas3d-layer-'+layer);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'false');await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');
+   const b=id('atlas3d-layer-'+layer);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'false');await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');console.log('Layer toggled:',layer);
  }
- await id('holomap-dock-quality-low').click();
+ await id('holomap-dock-quality-low').click();console.log('Low-power graphics selected');
  await p.getByText('Map layers & graphics',{exact:true}).click();
  for(const [width,height] of [[320,512],[360,576],[720,960],[960,720],[1280,844]]){
    await p.setViewportSize({width,height});
@@ -67,8 +67,24 @@ try{
    const bounds=await id('holomap-3d-modal').evaluate(el=>({scroll:el.scrollWidth,width:el.clientWidth,view:el.querySelector('.atlas3d-view').getBoundingClientRect().height}));
    assert.ok(bounds.scroll<=bounds.width+1,JSON.stringify(bounds));
    assert.ok(bounds.view>=150,JSON.stringify(bounds));
-   await id('holomap-preset-top').click();await p.waitForTimeout(300);
-   await p.screenshot({path:'ui-checks/atlas3d-'+width+'.png'});
+   const oldFrame=Number(await canvas.getAttribute('data-frame'));
+   await id('holomap-preset-top').click();
+   await p.waitForFunction(old=>{
+     const c=document.querySelector('canvas[aria-label="Interactive 3D Galaxy Holomap"]');
+     return Number(c?.dataset.frame)>old&&c?.dataset.frameSize===c.parentElement.clientWidth+'x'+c.parentElement.clientHeight;
+   },oldFrame,{timeout:60000});
+   // Static low-power rendering must retain actual colored WebGL pixels, not just HTML labels.
+   await p.waitForTimeout(250);
+   assert.ok(await canvas.evaluate(c=>{
+     const gl=c.getContext('webgl2');if(!gl)return false;
+     const pixel=new Uint8Array(4);
+     for(const [x,y] of [[.5,.5],[.35,.5],[.65,.5],[.5,.35],[.5,.65]]){
+       gl.readPixels(Math.floor(gl.drawingBufferWidth*x),Math.floor(gl.drawingBufferHeight*y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+       if(Math.max(pixel[0],pixel[1],pixel[2])>35)return true;
+     }
+     return false;
+   }),'WebGL scene cleared while stationary');
+   await p.screenshot({path:'ui-checks/atlas3d-'+width+'.png'});console.log('Layout rendered:',width,height);
  }
  await p.getByText('Hyperlane & front-line intelligence',{exact:true}).click();
  const options=await id('atlas3d-hyperlane').locator('option').count();assert.ok(options>5);
