@@ -19,6 +19,7 @@ export type {
   StarWarsTrackSelection,
 } from './audio/tracks';
 export {
+  HOSTED_WEB_LOCAL_AUDIO,
   addLocalMusicFiles,
   clearCustomTrackAudioFile,
   getActiveLocalMusicTrack,

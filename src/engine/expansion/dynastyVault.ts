@@ -158,7 +158,6 @@ export function createHeirFromDynastyVault(
     designatedHeirId: undefined,
     mail: inheritMail(parentState),
     serviceRecord: undefined,
-    afterlight: undefined,
     id: `char_gen${preview.nextGeneration}_${Date.now()}`,
     name: fullName,
     dynastyName: preview.dynastyName,

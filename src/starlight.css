@@ -104,7 +104,7 @@
   cursor: default;
   opacity: 0.75;
 }
-:is(.sl-atlas, .sl-tour, .sl-studio) select {
+:is(.sl-tour, .sl-studio) select {
   color: #edf6ff;
   display: block;
   min-width: 0;
@@ -117,7 +117,6 @@
   font-size: 13px;
   min-height: 44px;
 }
-.sl-atlas,
 .sl-world,
 .sl-tour,
 .sl-fields {
@@ -128,41 +127,6 @@
   font-size: 13px;
   line-height: 1.5;
   color: #dae7f7;
-}
-.sl-atlas {
-  font-size: 12px;
-  color: #acc4da;
-}
-.sl-atlas canvas {
-  display: block;
-  touch-action: none;
-  cursor: grab;
-  width: 100%;
-  height: clamp(275px, 48vw, 480px);
-  background: radial-gradient(ellipse, #0d2540, #030a14);
-  border-radius: 10px;
-  border: 1px solid #97d8ff2b;
-}
-.sl-atlas canvas:active {
-  cursor: grabbing;
-}
-.sl-atlas > p {
-  text-align: center;
-}
-.sl-atlas summary {
-  cursor: pointer;
-  padding-block: 10px;
-}
-.sl-key {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 11px;
-}
-.sl-key button {
-  flex: 1 0 auto;
-  min-height: 40px;
 }
 .sl-tools {
   justify-content: center;

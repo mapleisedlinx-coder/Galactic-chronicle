@@ -10,7 +10,7 @@ import { routes } from '../engine/wayfinder';
 import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation';
 import { classifyMilitaryCareer, getJobById } from '../engine/engine';
 import { contacts } from '../engine/letters';
-import { flightBlocked } from '../engine/afterlight';
+import { adventureBlocked } from '../engine/adventureAvailability';
 import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
 import {
   ALL_GAME_ACTION_IDS,
@@ -63,7 +63,7 @@ export function useDirectory(
     if (!s) return [];
     const profile = getLifeStageProfile(s, all);
     const jedi = isActiveJediYouthApprentice(s, c);
-    const blocked = flightBlocked(s);
+    const blocked = adventureBlocked(s);
     const gates = all ? null : evaluateAllStrategicGates(s, c, false);
     const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
     const items: QuickJumpDestination[] = routes.flatMap(
@@ -96,7 +96,7 @@ export function useDirectory(
           if (
             s.prison &&
             (((tab === 'self' || tab === 'assets') && !['cell','dispatch','codex','year-plans'].includes(key)) ||
-              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'destinies', 'legends', 'letters', 'board', 'auto', 'farshore', 'afterlight', 'world'].includes(key))
+              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'destinies', 'legends', 'letters', 'board', 'auto', 'farshore', 'world'].includes(key))
           )
             return 'In prison';
           if (
@@ -115,7 +115,7 @@ export function useDirectory(
             (s.age < 6 || (!contacts(s).length && !s.mail?.history.length && !s.mail?.album.length))
           )
             return s.age < 6 ? 'Age 6+' : 'No contacts yet';
-          if (['world', 'afterlight', 'board', 'farshore'].includes(key) && blocked)
+          if (['world', 'board', 'farshore'].includes(key) && blocked)
             return 'Resolve the current decision first';
           if (key === 'board' && s.age < 16) return 'Company management opens at age 16';
           if ((key === 'desk' || key === 'farshore') && s.age < 16) return 'Age 16+';
@@ -272,8 +272,7 @@ function openContainers(key: string) {
     document.querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')?.click();
   }
   // Adventures now have their own My Life tile; reveal the exact console, not just its container.
-  const adventureConsole = key === 'afterlight' ? 'afterlight'
-    : key === 'living-galaxy' ? 'living_galaxy'
+  const adventureConsole = key === 'living-galaxy' ? 'living_galaxy'
     : key === 'expansion-packs-desk' ? 'expansion_packs' : null;
   if (adventureConsole) {
     document.querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]')?.click();
@@ -295,7 +294,7 @@ function openContainers(key: string) {
 }
 
 // Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'galaxy-pulse', 'destinies', 'legends', 'farshore', 'letters', 'afterlight', 'living-galaxy', 'trade-winds']);
+const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'galaxy-pulse', 'destinies', 'legends', 'farshore', 'letters', 'living-galaxy', 'trade-winds']);
 export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
   let frame = 0;
   const deadline = performance.now() + 4000;

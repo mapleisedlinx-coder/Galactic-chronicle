@@ -1,4 +1,4 @@
-import { Afterlight, LivingGalaxy } from './LazyConsoles';
+import { LivingGalaxy } from './LazyConsoles';
 import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
@@ -325,11 +325,6 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps & { mode?: 'history' |
                 ),
               });
               storyTabs.push({
-                id: 'afterlight',
-                label: 'Afterlight',
-                content: <Afterlight state={state} commit={onCommitExpansionState} />,
-              });
-              storyTabs.push({
                 id: 'living_galaxy',
                 label: 'Living Galaxy',
                 content: (
@@ -346,7 +341,7 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps & { mode?: 'history' |
                   sectionId="chronicle_story"
                   testIdPrefix="chronicle-story-consoles"
                   title="Story & Horizon Consoles"
-                  subtitle="Expansion Dispatches, Afterlight, and Living Galaxy"
+                  subtitle="Expansion Dispatches and Living Galaxy"
                   tabs={storyTabs}
                 />
               );

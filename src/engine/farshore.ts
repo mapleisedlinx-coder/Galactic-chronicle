@@ -3,7 +3,7 @@ import { getDestinyBonuses } from './destinies';
 import { earned, markObjective } from './legendStories';
 import type { CharacterState as Life } from './types';
 import { hash, seeded } from './livingWorld';
-import { flightBlocked } from './afterlight';
+import { adventureBlocked } from './adventureAvailability';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { cases, farshoreResourceLabel, incidents, teams } from './farshoreStories';
 import modulesLore from '../data/galactic_modules_lore.json';
@@ -257,7 +257,7 @@ export function lockFarshore(s: Life) {
     ? 'Available from age 16.'
     : s.prison
       ? 'Unavailable during detention.'
-      : flightBlocked(s)
+      : adventureBlocked(s)
         ? 'Resolve the pending decision first.'
         : '';
 }

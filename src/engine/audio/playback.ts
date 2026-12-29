@@ -23,6 +23,9 @@ import type {
   StarWarsTrackSelection,
 } from './tracks';
 
+// The newly hosted public browser game accepts user-provided audio only.
+export const HOSTED_WEB_LOCAL_AUDIO = (import.meta as unknown as {env?: Record<string,unknown>}).env?.VITE_HOSTED_WEB === '1';
+
 const MUSIC_ENABLED_KEY = 'galactic_chronicle_music_enabled';
 
 const MUSIC_TRACK_KEY = 'galactic_chronicle_music_track';
@@ -151,6 +154,7 @@ export function subscribeMusicState(listener: () => void): () => void {
 }
 
 export function getMusicPlaybackMode(): MusicPlaybackMode {
+  if (HOSTED_WEB_LOCAL_AUDIO) return 'local_files';
   if (musicPlaybackModeState !== null) return musicPlaybackModeState;
   try {
     const raw = localStorage.getItem(MUSIC_MODE_KEY);
@@ -162,6 +166,7 @@ export function getMusicPlaybackMode(): MusicPlaybackMode {
 }
 
 export function setMusicPlaybackMode(mode: MusicPlaybackMode): void {
+  if (HOSTED_WEB_LOCAL_AUDIO && mode !== 'local_files') return;
   if (mode === 'local_files' && !localTracks.size) return;
   const changed = getMusicPlaybackMode() !== mode;
   musicPlaybackModeState = mode;
@@ -338,9 +343,9 @@ export function isMusicEnabled(): boolean {
   if (musicEnabledState !== null) return musicEnabledState;
   try {
     const raw = localStorage.getItem(MUSIC_ENABLED_KEY);
-    musicEnabledState = raw === null ? true : raw === '1';
+    musicEnabledState = raw === null ? !HOSTED_WEB_LOCAL_AUDIO : raw === '1';
   } catch {
-    musicEnabledState = true;
+    musicEnabledState = !HOSTED_WEB_LOCAL_AUDIO;
   }
   return musicEnabledState;
 }
@@ -672,6 +677,7 @@ function stopSynthScheduler(): void {
 }
 
 function startSynthPlayback(status: 'holo_synth' | 'synth_fallback'): void {
+  if (HOSTED_WEB_LOCAL_AUDIO) return;
   stopMovieAudioElement();
   const ctx = getOrCreateMusicContext();
   if (!ctx) return;
@@ -738,6 +744,7 @@ function startLocalMusicPlayback(forceReload = false): void {
 }
 
 function startMovieOstPlayback(trackId: StarWarsTrackId, forceReload = false): void {
+  if (HOSTED_WEB_LOCAL_AUDIO) return;
   stopSynthScheduler();
   const audio = getOrCreateMovieAudioElement();
   if (!audio) {

@@ -7,7 +7,6 @@ import { planet, resourceLabel, reward, sectorFor } from './farshore';
 import { industries, office, products, tender } from './companies';
 import { advanceMail, answer, contacts, keepsake, letter } from './letters';
 import { commodityLabels, loads, quote } from './freight';
-import { getCourse } from './afterlight';
 import {
   FOCUS_MODE_STORAGE_KEY,
   getFocusMode,
@@ -88,13 +87,7 @@ describe('Pillar 1 — Star Wars JSON Lore Catalog for Extended Modules', () => 
     assert.ok(msg.opening.length > 10);
   });
 
-  it('loads Star Wars chapter stories in Afterlight', () => {
-    const life = makeTestLife('galactic_civil_war');
-    const course = getCourse(life);
-    assert.ok(course.story.title.length > 3);
-    assert.ok(course.story.location.length > 3);
-    assert.ok(course.story.message.length > 15);
-  });
+
 });
 
 describe('Pillar 2 — Cross-System Synergies', () => {

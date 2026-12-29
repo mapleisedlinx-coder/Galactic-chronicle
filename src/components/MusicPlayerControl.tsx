@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  HOSTED_WEB_LOCAL_AUDIO,
   addLocalMusicFiles,
   clearCustomTrackAudioFile,
   getActiveLocalMusicTrack,
@@ -245,6 +246,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
   };
 
   const handleSetPlaybackMode = (mode: MusicPlaybackMode) => {
+    if (HOSTED_WEB_LOCAL_AUDIO && mode !== 'local_files') return;
     playDatapadTone('tap');
     if (isSoundMuted()) {
       setSoundMuted(false);
@@ -425,6 +427,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
         {/* Audio Source Mode Toggle: Original Movie OST vs Datapad Synth */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E2937] bg-[#111823] p-2">
           <div className="inline-flex flex-wrap items-center gap-1">
+              {!HOSTED_WEB_LOCAL_AUDIO && <>
             <button
               type="button"
               data-testid="music-mode-movie-ost-btn"
@@ -452,7 +455,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             >
               <Radio className="w-3 h-3" aria-hidden="true" />
               <span>Holo-Synth</span>
-            </button>
+            </button></>}
             {localTracks.length > 0 && <button type="button" onClick={() => handleSetPlaybackMode('local_files')} aria-pressed={usingLocalFiles} className={`min-h-[44px] min-w-[44px] rounded-md border px-2 text-[11px] font-bold ${usingLocalFiles ? 'border-[#38BDF8]/60 bg-[#38BDF8]/20 text-[#7DD3FC]' : 'border-[#253244] bg-[#0D131B] text-[#94A3B8]'}`}>Local files</button>}
           </div>
 
@@ -706,6 +709,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           {/* Audio Source Mode Toggle inside Popover */}
           <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-[#1E2937] bg-[#121923] p-1.5">
             <div className="inline-flex items-center gap-1">
+              {!HOSTED_WEB_LOCAL_AUDIO && <>
               <button
                 type="button"
                 data-testid="popover-mode-movie-ost-btn"
@@ -731,7 +735,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 }`}
               >
                 Holo-Synth
-              </button>
+              </button></>}
               {localTracks.length > 0 && <button type="button" onClick={() => handleSetPlaybackMode('local_files')} aria-pressed={usingLocalFiles} className={`min-h-[44px] min-w-[44px] rounded px-2 py-1 font-mono-tabular text-[10px] font-bold ${usingLocalFiles ? 'bg-[#38BDF8]/20 text-[#7DD3FC]' : 'text-[#94A3B8] hover:text-white'}`}>Local files</button>}
             </div>
 

@@ -64,7 +64,7 @@ export default defineConfig(() => {
           theme_color: '#0B0F14',
           background_color: '#0B0F14',
           display: 'standalone',
-          orientation: 'portrait-primary',
+          orientation: 'any',
           start_url: './',
           scope: './',
           icons: [
@@ -111,9 +111,10 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /\/data\/.*\.json$/i,
-              handler: 'CacheFirst',
+              handler: 'NetworkFirst',
               options: {
-                cacheName: 'galactic-chronicle-data-cache',
+                cacheName: 'galactic-chronicle-data-cache-v2',
+                networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 365,

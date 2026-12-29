@@ -488,7 +488,7 @@ export function buildTodayPriorityDeck(
       detail: 'Earn a mentor reference that grants +10 merit in your first matching Tier 1–2 career.',
       meta: `${apprenticeships.length} tracks open`,
       ctaLabel: 'Pick Track',
-      target: { tab: 'self', subTab: 'year', scrollToId: 'field-notes' },
+      target: { tab: 'self', subTab: 'living', scrollToId: 'life-youth-study' },
     });
   }
 

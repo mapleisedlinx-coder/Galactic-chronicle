@@ -6,6 +6,7 @@ import { inventoryItems, itemTypes } from './inventory';
 import { searchEntries, routes } from './wayfinder';
 import { computeNextTurnDirective } from './navigation';
 import { actionLocations } from './locations';
+import { journey } from './destinies';
 
 const assets = BASE_CATALOG.life.assets;
 const state = {
@@ -75,7 +76,6 @@ test('existing shortcuts have a single destination after moving sections', () =>
     bacta: 'self/living',
     winds: 'assets/wealth',
     rackets: 'assets/wealth',
-    afterlight: 'self/adventures',
     adventures: 'self/adventures',
     auto: 'self/year',
     dispatch: 'galaxy/news',
@@ -88,3 +88,13 @@ test('existing shortcuts have a single destination after moving sections', () =>
     assert.equal(targets.get(key), view);
   for (const [key, [, view]] of Object.entries(actionLocations)) assert(!targets.has(key) && view);
 });
+
+ test('retired flight campaign leaves no finder shortcut and the pilot destiny uses genuine travel', () => {
+  assert.equal(routes.some(([id])=>id==='afterlight'), false);
+  const visited={...state,birthPlanetId:'coruscant',currentPlanetId:'coruscant'};
+  const before=journey(visited,'wing')[1];
+  assert.equal(before.route,'odyssey');
+  assert.equal(before.done,false);
+  const after=journey({...visited,currentPlanetId:'naboo'},'wing')[1];
+  assert.equal(after.done,true);
+ });

@@ -2,7 +2,7 @@
   "version": "9.5.7",
   "codename": "Galactic Atlas",
   "releasedLabel": "Version 9.5.7",
-  "summary": "Explore the detailed, live galaxy in 3D with every world, political and economic layers, route intelligence, travel and world history.",
+  "summary": "Explore the detailed, live galaxy in 3D with every world, political and economic layers, route intelligence, travel and world history. Retires the standalone Afterlight campaign and simplifies optional activity navigation.",
   "roadmap": [
     {
       "version": "9.6",
@@ -26,6 +26,14 @@
       "category": "upgrades",
       "jumpTarget": "galaxy",
       "summary": "Shared map data powers the 3D view, editable map layers, world dossiers, true fares and AP, and age-appropriate route operations."
+    },
+    {
+      "id": "v957_cleanup",
+      "title": "Fewer disconnected activities",
+      "metric": "Afterlight retired · one 2D and one 3D map · clear apprenticeship path",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "The optional Afterlight flight campaign and obsolete pseudo-3D map are removed. Beacon of the Rim recognizes real travel, while apprenticeship choices lead directly to the detailed youth panel. Dynasty and Force Ghost legacy remain intact."
     },
     {
       "id": "v956_galaxy",

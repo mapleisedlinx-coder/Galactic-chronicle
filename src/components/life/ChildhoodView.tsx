@@ -118,6 +118,7 @@ export function ChildhoodView({ panel }: { panel: Props }) {
             {/* Ages 12-15 Career Apprenticeships & Age 16 Interview Reference */}
             {state.age >= 12 && state.age <= 17 && onCommitExpansionState && (
               <div
+                id="youth-apprenticeship-panel"
                 data-testid="youth-apprenticeship-panel"
                 className="rounded-xl border border-[#2B3E57] bg-[#0D141F] p-3.5 space-y-2.5"
               >
