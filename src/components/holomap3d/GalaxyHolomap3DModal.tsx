@@ -340,6 +340,9 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     controls.update();
 
     let transitionActive = false;
+    let needsRender=true;
+    const requestRender=()=>{needsRender=true;};
+    controls.addEventListener('change',requestRender);
     const goalPos = new THREE.Vector3();
     const goalTarget = new THREE.Vector3();
     const cancelTransition = () => {
@@ -433,6 +436,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       nextProjectedById: Map<string, ProjectedPlanet3D>,
       nextHome: ProjectedPlanet3D | null
     ) => {
+      needsRender=true;
       if (nextProjected.length > instancedCapacity) {
         scene.remove(instancedPlanets);
         instancedPlanets.dispose();
@@ -518,6 +522,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
 
     const setShipHull = (nextHull: ShipHullKind) => {
       if (handlesRef.current && handlesRef.current.shipHullKind === nextHull) return;
+      needsRender=true;
       shipOrbitAnchor.remove(shipMesh);
       disposeObject3D(shipMesh);
       shipMesh = buildPlayerStarshipGroup(nextHull);
@@ -530,6 +535,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     };
 
     const applyQuality = (next: GraphicsHolomap3dQuality) => {
+      needsRender=true;
       const high = next === 'high' && !isSoftwareGl;
       renderer.setPixelRatio(
         isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, high ? 2 : 1)
@@ -655,7 +661,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         goalTarget.set(0, 1.3, 0);
         goalPos.set(0, 34, 1.6);
       }
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.reduceMotion==='true') {camera.position.copy(goalPos);controls.target.copy(goalTarget);controls.update();transitionActive=false;}
+      needsRender=true;
+      if (isSoftwareGl||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.reduceMotion==='true') {camera.position.copy(goalPos);controls.target.copy(goalTarget);controls.update();transitionActive=false;}
       else transitionActive = true;
     };
     presetTriggerRef.current = moveToPreset;
@@ -669,7 +676,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
       controls.update();
-      renderer.render(scene, camera);
+      needsRender=true;
     };
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(container);
@@ -683,8 +690,9 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     let pendingFence:WebGLSync|null=null;
     const releaseFence=()=>{if(pendingFence&&gl2){gl2.deleteSync(pendingFence);pendingFence=null;}};
 
-    const scheduleNext = (cb: () => void) => {
+    const scheduleNext = (cb: () => void, rendered=true) => {
       if (disposed || paused) return;
+      if(!rendered){timeoutId=window.setTimeout(()=>{if(!disposed&&!paused)rafId=requestAnimationFrame(cb);},70);return;}
       if (!isSoftwareGl || !gl2 || !gl2.fenceSync) {
         rafId = requestAnimationFrame(cb);
         return;
@@ -720,7 +728,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       const project=(p:THREE.Vector3)=>{screenPoint.copy(p).project(camera);return {x:(screenPoint.x+1)*w/2,y:(1-screenPoint.y)*h/2,visible:screenPoint.z>=-1&&screenPoint.z<=1&&Math.abs(screenPoint.x)<=1&&Math.abs(screenPoint.y)<=1}};
       const text=(name:string,x:number,y:number,color:string,important=false,hit?:{id:string,kind:'lane'|'front'})=>{
         ctx.font=(important?'bold ':'')+'11px system-ui';const tw=ctx.measureText(name).width+8;
-        const rect={x:x+5,y:y-14,w:tw,h:15};
+        const rect={x:Math.max(0,Math.min(w-tw,x+5)),y:Math.max(0,y-14),w:tw,h:15};
         if(rect.x+tw>w||rect.y<0||(!important&&occupied.some(b=>b.x<rect.x+rect.w&&b.x+b.w>rect.x&&b.y<rect.y+rect.h&&b.y+b.h>rect.y)))return;
         ctx.fillStyle='rgba(3,9,18,.83)';ctx.fillRect(rect.x,rect.y,rect.w,rect.h);
         ctx.fillStyle=color;ctx.fillText(name,rect.x+4,rect.y+11);occupied.push(rect);if(hit)labelHits.push({...rect,...hit});
@@ -754,7 +762,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       prevMs = nowMs;
       const t = (nowMs - startMs) / 1000;
 
-      const animate=!reducedMotion.matches && document.documentElement.dataset.reduceMotion!=='true';
+      const animate=!isSoftwareGl&&qualityRef.current==='high'&&!reducedMotion.matches && document.documentElement.dataset.reduceMotion!=='true';
       const shipAngle = animate?t * 0.62:0;
       shipMesh.position.set(
         Math.cos(shipAngle) * orbitRadius,
@@ -765,16 +773,17 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       shipMesh.rotation.z = 0.14;
 
       starfield.rotation.y = animate?t * 0.008:0;
-      if(lastLayerRef!==presentationRef.current.layers)updateAtlasVisibility();
+      if(lastLayerRef!==presentationRef.current.layers){updateAtlasVisibility();needsRender=true;}
       shipOrbitAnchor.visible=!!presentationRef.current.activeShip;
       const arcId=selectedIdRef.current;
       if(lastArcId!==arcId){
+        needsRender=true;
         if(travelArc){scene.remove(travelArc);disposeObject3D(travelArc);travelArc=null;}
         const a=currentPlanetRef.current,b=projectedByIdRef.current.get(arcId);
         if(a&&b&&a.id!==b.id){travelArc=buildTravelArc(a,b);scene.add(travelArc);}
         lastArcId=arcId;
       }
-      if(travelArc)travelArc.visible=presentationRef.current.colorMode==='reachability' && presentationRef.current.visibleIds.has(arcId);
+      if(travelArc){const visible=presentationRef.current.colorMode==='reachability' && presentationRef.current.visibleIds.has(arcId);if(visible!==travelArc.visible)needsRender=true;travelArc.visible=visible;}
       updateSelectionRing(selectedIdRef.current);
 
       if (transitionActive) {
@@ -789,10 +798,10 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         }
       }
 
-      controls.update();
-      renderer.render(scene, camera);
-      drawLabels();
-      scheduleNext(tick);
+      const changed=controls.update();
+      const render=animate||transitionActive||changed||needsRender;
+      if(render){renderer.render(scene,camera);drawLabels();needsRender=false;}
+      scheduleNext(tick,render);
     };
 
     const onVisibilityChange = () => {
@@ -803,8 +812,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         cancelAnimationFrame(rafId);
         clearTimeout(timeoutId);releaseFence();
       } else {
-        prevMs = performance.now();
-        scheduleNext(tick);
+        prevMs = performance.now();needsRender=true;
+        scheduleNext(tick,false);
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -821,6 +830,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       clearTimeout(timeoutId);releaseFence();
       resizeObserver.disconnect();
       controls.removeEventListener('start', cancelTransition);
+      controls.removeEventListener('change',requestRender);
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);

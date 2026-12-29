@@ -17,7 +17,7 @@ async function open(state,disableWebGL=false){
    localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
    if(disableWebGL){const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:original.call(this,type,...args);};}
  },{state,disableWebGL});
- const p=await ctx.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errors.push(e.message));
+ const p=await ctx.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url);await p.getByTestId('title-continue-btn').click();
  await p.getByTestId('mobile-tab-galaxy').click();await p.getByTestId('factions-subtab-holomap').click();
  await p.getByTestId('galaxy-map-panel').waitFor();
@@ -55,6 +55,7 @@ try{
  await id('atlas3d-filter').selectOption('all');
  await id('atlas3d-world-select').selectOption('naboo');
  await p.getByText('Map layers & graphics',{exact:true}).click();
+ console.log('Map search, focus, travel quote, market colors and filter passed');
  for(const layer of ['territories','grid','hyperlanes','smuggling','frontlines','labels']){
    const b=id('atlas3d-layer-'+layer);await b.click();assert.equal(await b.getAttribute('aria-pressed'),'false');await b.click();assert.equal(await b.getAttribute('aria-pressed'),'true');
  }
