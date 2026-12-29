@@ -2,7 +2,7 @@ import { checkSoloTravelAccess } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { spendActionPoint } from './actionPoints';
-import { flightBlocked } from './afterlight';
+import { adventureBlocked } from './adventureAvailability';
 import { makeUniqueChronicleId } from './chronicleIds';
 
 type Pair<T> = readonly [T, T];
@@ -235,7 +235,7 @@ export function nextJourney(s: Life) {
 export function voyageLock(s: Life) {
   const age=checkSoloTravelAccess(s.age);
   if(!age.allowed)return age.reason??'Solo travel is not available yet.'
-  if (flightBlocked(s) || s.frontier?.pendingTransit)
+  if (adventureBlocked(s) || s.frontier?.pendingTransit)
     return 'Finish pending decisions or leave detention first.';
 }
 export function postcardLock(s: Life) {

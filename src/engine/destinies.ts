@@ -116,7 +116,7 @@ export function journey(s: Life, id: Destiny) {
     case 'wing':
       return [
         ship,
-        task('Complete a flight in Afterlight', 'afterlight', s.afterlight?.flights),
+        task('Visit two distinct worlds', 'odyssey', new Set([s.birthPlanetId,s.currentPlanetId,...(s.expansionState?.visitedPlanetIds??[])].filter(Boolean)).size, 2),
         task('Complete three Trade Winds deliveries', 'winds', s.winds?.completed, 3),
       ];
     case 'guard':

@@ -422,14 +422,6 @@ export const routes: Route[] = [
     'farshore',
   ],
   [
-    'afterlight',
-    'Story',
-    'Afterlight',
-    'self', 'adventures',
-    'Fly the rescue campaign and practice missions',
-    'afterlight',
-  ],
-  [
     'world',
     'Story',
     'Living Galaxy activities',

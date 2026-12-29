@@ -2,7 +2,6 @@ import React, { Suspense, lazy } from 'react';
 import type { Farshore as FarshoreType } from './Farshore';
 import type { Letters as LettersType } from './Letters';
 import type { TradeWinds as TradeWindsType } from './TradeWinds';
-import type { Afterlight as AfterlightType } from './Afterlight';
 import type { LivingGalaxy as LivingGalaxyType } from './LivingGalaxy';
 
 const LazyFarshoreInner = lazy(() =>
@@ -13,9 +12,6 @@ const LazyLettersInner = lazy(() =>
 );
 const LazyTradeWindsInner = lazy(() =>
   import('./TradeWinds').then((m) => ({ default: m.TradeWinds }))
-);
-const LazyAfterlightInner = lazy(() =>
-  import('./Afterlight').then((m) => ({ default: m.Afterlight }))
 );
 const LazyLivingGalaxyInner = lazy(() =>
   import('./LivingGalaxy').then((m) => ({ default: m.LivingGalaxy }))
@@ -36,12 +32,6 @@ export const Letters: React.FC<React.ComponentProps<typeof LettersType>> = (prop
 export const TradeWinds: React.FC<React.ComponentProps<typeof TradeWindsType>> = (props) => (
   <Suspense fallback={null}>
     <LazyTradeWindsInner {...props} />
-  </Suspense>
-);
-
-export const Afterlight: React.FC<React.ComponentProps<typeof AfterlightType>> = (props) => (
-  <Suspense fallback={null}>
-    <LazyAfterlightInner {...props} />
   </Suspense>
 );
 

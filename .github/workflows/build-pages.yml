@@ -1,0 +1,148 @@
+name: Publish Galactic Chronicle Web Game
+
+# The browser build follows only the exact main commit that has passed the
+# Android release workflow. A manual retry also requires a green main push.
+on:
+  workflow_run:
+    workflows: ["Build Android APK & Publish OTA Update"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: galactic-chronicle-pages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pages: read
+    outputs:
+      eligible: ${{ steps.gate.outputs.eligible }}
+      sha: ${{ steps.gate.outputs.sha }}
+    steps:
+      - name: Verify successful current-main release
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          current="$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$EXPECTED_SHA" != "$current" ]; then
+            echo "Skipped superseded release $EXPECTED_SHA"
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          run="$(gh api --method GET "repos/$REPO/actions/workflows/build-apk.yml/runs" \
+            -f branch=main -f event=push -f status=success -f head_sha="$EXPECTED_SHA" -f per_page=30 \
+            --jq '.workflow_runs[] | select(.conclusion == "success") | .run_number' | head -n1)"
+          if [ -z "$run" ]; then
+            echo "No successful main push release for $EXPECTED_SHA. Refusing web deployment."
+            exit 1
+          fi
+          echo "sha=$EXPECTED_SHA" >> "$GITHUB_OUTPUT"
+          echo "build=$run" >> "$GITHUB_OUTPUT"
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout verified release
+        if: steps.gate.outputs.eligible == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.gate.outputs.sha }}
+          persist-credentials: false
+
+      - name: Configure Pages
+        if: steps.gate.outputs.eligible == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Set up Node.js
+        if: steps.gate.outputs.eligible == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        if: steps.gate.outputs.eligible == 'true'
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Build browser game
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          VITE_BUILD_NUMBER: ${{ steps.gate.outputs.build }}
+          VITE_UPDATE_REPO: ""
+          VITE_HOSTED_WEB: "1"
+          VITE_COMMIT_SHA: ${{ steps.gate.outputs.sha }}
+        run: |
+          npm run build
+          test -s dist/index.html
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+
+      - name: Verify anonymous desktop gameplay with local-only audio
+        if: steps.gate.outputs.eligible == 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/web-browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          REAL_CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          export REAL_CHROME_BIN
+          cat > "$RUNNER_TEMP/web-chrome-local" <<'CHROME'
+          #!/bin/bash
+          exec "$REAL_CHROME_BIN" --no-proxy-server '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' "$@"
+          CHROME
+          chmod +x "$RUNNER_TEMP/web-chrome-local"
+          CHROME_BIN="$RUNNER_TEMP/web-chrome-local" BROWSER_DEPS="$RUNNER_TEMP/web-browser/package.json" node scripts/check-hosted-web.mjs
+
+      - name: Upload Pages artifact
+        if: steps.gate.outputs.eligible == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: needs.build.outputs.eligible == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Reconfirm main has not advanced
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          main="$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')"
+          if [ "$main" = "$EXPECTED_SHA" ]; then
+            echo "eligible=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped superseded web build; next successful release will deploy."
+          fi
+
+      - name: Deploy verified browser game
+        id: deployment
+        if: steps.current.outputs.eligible == 'true'
+        uses: actions/deploy-pages@v4

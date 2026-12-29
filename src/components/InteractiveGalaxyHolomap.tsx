@@ -22,7 +22,6 @@ import type {
   CharacterState,
   GameCatalog,
   QuickTravelPlanetEntry,
-  QuickTravelReachStatus,
 } from '../engine/types';
 import {
   computeAllPlanetsMarketDemand,
@@ -56,6 +55,9 @@ import {
   GALACTIC_CARTOGRAPHY,
   svgPointToGridCoord,
 } from '../engine/galaxyTerritories';
+import { checkHyperlaneConvoyAccess, checkFrontLineOpAccess, checkProxyEspionageAccess } from '../engine/ageAndRoleGates';
+import { getReachabilityColors, SMUGGLING_CORRIDORS } from '../engine/atlasPresentation';
+export { getReachabilityColors } from '../engine/atlasPresentation';
 import { playDatapadTone } from '../engine/sound';
 
 export interface InteractiveGalaxyHolomapProps {
@@ -79,52 +81,6 @@ export interface InteractiveGalaxyHolomapProps {
     action: 'blockade_run' | 'proxy_coup' | 'combat_clash',
     planetId: string
   ) => void;
-}
-
-export function getReachabilityColors(status: QuickTravelReachStatus): {
-  dotFill: string;
-  dotStroke: string;
-  arcStroke: string;
-  statusText: string;
-} {
-  switch (status) {
-    case 'home_base':
-      return {
-        dotFill: '#E0A43E',
-        dotStroke: '#FFF3D6',
-        arcStroke: '#E0A43E',
-        statusText: 'Current location',
-      };
-    case 'ship_direct':
-      return {
-        dotFill: '#4EA8DE',
-        dotStroke: '#B8E4FF',
-        arcStroke: '#4EA8DE',
-        statusText: 'Ship Jump',
-      };
-    case 'commercial':
-      return {
-        dotFill: '#4EBA87',
-        dotStroke: '#B7F0D3',
-        arcStroke: '#4EBA87',
-        statusText: 'Commercial',
-      };
-    case 'insufficient_credits':
-      return {
-        dotFill: '#7B8BA0',
-        dotStroke: '#CBD5E1',
-        arcStroke: '#64748B',
-        statusText: 'Low Credits',
-      };
-    case 'locked_ship':
-    default:
-      return {
-        dotFill: '#A84252',
-        dotStroke: '#F09AA7',
-        arcStroke: '#6E2A35',
-        statusText: 'Ship-Locked',
-      };
-  }
 }
 
 const MAJOR_OVERVIEW_LABEL_IDS = new Set([
@@ -1306,18 +1262,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
         {/* Layer 4B: Dynamic Underworld Smuggling Corridors colored by live Control Tier */}
         {showSmugglingLanes && (
           <g data-testid="holomap-smuggling-lanes-layer">
-            {(
-              [
-                { id: 'route_kessel_run', from: 'kessel', to: 'tatooine', label: 'Kessel Run' },
-                { id: 'route_triellus_spice', from: 'nar_shaddaa', to: 'tatooine', label: 'Triellus Spice' },
-                { id: 'route_corellian_shadow', from: 'corellia', to: 'coruscant', label: 'Corellian Shadow' },
-                { id: 'route_canto_bight_vault', from: 'cantonica', to: 'ord_mantell', label: 'Canto Vault' },
-                { id: 'route_mandalore_beskar', from: 'mandalore', to: 'dathomir', label: 'Beskar Conduit' },
-                { id: 'route_hutt_bootana', from: 'nar_shaddaa', to: 'ryloth', label: 'Bootana Ring' },
-                { id: 'route_unknown_kyber', from: 'ilum', to: 'csilla', label: 'Kyber Drift' },
-                { id: 'route_lothal_black_rail', from: 'lothal', to: 'mon_cala', label: 'Lothal Rail' },
-              ] as const
-            ).map((lane) => {
+            {SMUGGLING_CORRIDORS.map((lane) => {
               const a = entryById.get(lane.from);
               const b = entryById.get(lane.to);
               if (!a?.planet.mapX || !a.planet.mapY || !b?.planet.mapX || !b.planet.mapY) {
@@ -1976,7 +1921,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            {onLaunchFrontLineOp && (
+            {onLaunchFrontLineOp && checkFrontLineOpAccess(state).allowed && (
               <>
                 <button
                   type="button"
@@ -1991,6 +1936,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 </button>
                 <button
                   type="button"
+                  hidden={!checkProxyEspionageAccess(state).allowed}
                   data-testid="frontline-op-coup"
                   onClick={() => {
                     setIsFullscreen(false);
@@ -2044,7 +1990,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            {onLaunchHyperlaneConvoy && (
+            {onLaunchHyperlaneConvoy && checkHyperlaneConvoyAccess(state).allowed && (
               <button
                 type="button"
                 data-testid="hyperlane-launch-convoy-btn"

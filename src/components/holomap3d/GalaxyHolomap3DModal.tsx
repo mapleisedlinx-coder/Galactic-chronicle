@@ -3,7 +3,15 @@ import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ChevronDown, ChevronUp, Compass, Home, Lock, Navigation, Rocket, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Compass, Home, Navigation, Rocket, X, Search, Focus } from 'lucide-react';
+import { computeAllPlanetsMarketDemand, formatMarketMultiplierPct, formatPlanetServiceLabel, getLoreForPlanet, ensureGalacticTimelineState, ADULT_AGE } from '../../engine/engine';
+import { computeGalacticCartographySnapshot, GALACTIC_CARTOGRAPHY } from '../../engine/galaxyTerritories';
+import { getReachabilityColors } from '../../engine/atlasPresentation';
+import { checkHyperlaneConvoyAccess, checkFrontLineOpAccess, checkProxyEspionageAccess } from '../../engine/ageAndRoleGates';
+import { matchesGalaxyMapFilter, type GalaxyMapFilter, type GalaxyMapColorMode } from '../../engine/galaxyMapViewport';
+import { buildAtlasChart, buildTravelArc, DEFAULT_ATLAS_LAYERS, type AtlasLayer, type AtlasLayers } from './atlasLayers';
+import './atlas.css';
+import { WorldWindow } from '../WorldWindow';
 import {
   applyGraphicsPrefsToDocument,
   loadGraphicsPrefs,
@@ -18,7 +26,6 @@ import {
 import type { CharacterState, GameCatalog, QuickTravelPlanetEntry, StarshipData } from '../../engine/types';
 import {
   buildHolotableBaseGroup,
-  buildHyperlanesGroup,
   buildPlayerStarshipGroup,
   buildStarfieldPoints,
   disposeObject3D,
@@ -26,7 +33,7 @@ import {
   STARFIELD_LOW_COUNT,
 } from './galaxy3dModels';
 
-type CameraPreset = 'galaxy' | 'ship' | 'core' | 'top';
+type CameraPreset = 'galaxy' | 'ship' | 'core' | 'top' | 'focus';
 type ShipHullKind = 'starfighter' | 'freighter' | 'capital';
 
 export interface GalaxyHolomap3DModalProps {
@@ -37,6 +44,13 @@ export interface GalaxyHolomap3DModalProps {
   siegePlanetIds: ReadonlySet<string>;
   initialSelectedPlanetId: string;
   onClose: () => void;
+  onReturnTo2D: () => void;
+  onSelectPlanet: (id: string) => void;
+  filter: GalaxyMapFilter;
+  onFilterChange: (filter: GalaxyMapFilter) => void;
+  onLaunchHyperlaneConvoy?: (id:string)=>void;
+  onLaunchFrontLineOp?: (action:'blockade_run'|'proxy_coup'|'combat_clash',id:string)=>void;
+  onLaunchPlanetaryConquest?: (id:string)=>void;
   onTravelPlanet?: (planetId: string) => void;
 }
 
@@ -93,9 +107,26 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
   activeShip,
   siegePlanetIds,
   initialSelectedPlanetId,
-  onClose,
-  onTravelPlanet,
+  onClose, onReturnTo2D, onSelectPlanet, filter, onFilterChange,
+  onTravelPlanet, onLaunchHyperlaneConvoy, onLaunchFrontLineOp, onLaunchPlanetaryConquest,
 }) => {
+  const labelsRef = useRef<HTMLCanvasElement | null>(null);
+  const [layers,setLayers] = useState<AtlasLayers>(DEFAULT_ATLAS_LAYERS);
+  const [colorMode,setColorMode] = useState<GalaxyMapColorMode>('faction');
+  const [query,setQuery] = useState('');
+  const [route,setRoute] = useState('');
+  const [front,setFront] = useState('');
+  const [details,setDetails] = useState(false);
+  const snapshot = useMemo(()=>computeGalacticCartographySnapshot(state,catalog,entries),[state,catalog,entries]);
+  const market = useMemo(()=>computeAllPlanetsMarketDemand(state,catalog),[state,catalog]);
+  const flipped = useMemo(()=>ensureGalacticTimelineState(state,catalog).planetControlOverrides??{},[state,catalog]);
+  const factions = useMemo(()=>new Map(catalog.factions.map(f=>[f.id,f.accentColor])),[catalog]);
+  const siegeSet=useMemo(()=>new Set(siegePlanetIds),[siegePlanetIds]);
+  const filteredEntries = useMemo(()=>entries.filter(e=>matchesGalaxyMapFilter(e,filter,flipped,siegeSet)),[entries,filter,flipped,siegeSet]);
+  const results = useMemo(()=>filteredEntries.filter(e=>[e.planet.name,e.planet.gridCoord,e.planet.region,e.controllerName].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase()))),[filteredEntries,query]);
+  const visibleIds = useMemo(()=>new Set(filteredEntries.map(e=>e.planet.id)),[filteredEntries]);
+  const presentationRef = useRef({layers,colorMode,visibleIds,query, snapshot,state,activeShip});
+  presentationRef.current={layers,colorMode,visibleIds,query,snapshot,state,activeShip};
   const mountRef = useRef<HTMLDivElement | null>(null);
   const handlesRef = useRef<SceneHandles | null>(null);
   const presetTriggerRef = useRef<((p: CameraPreset) => void) | null>(null);
@@ -107,6 +138,11 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
   const [selectedId, setSelectedId] = useState<string>(
     initialSelectedPlanetId || state.currentPlanetId || 'coruscant'
   );
+  const select = (id:string,focus=false) => {
+    selectedIdRef.current=id; setSelectedId(id); onSelectPlanet(id);
+    if(focus){setPreset('focus');presetTriggerRef.current?.('focus');}
+  };
+  const selectRef = useRef(select); selectRef.current=select;
   const [preset, setPreset] = useState<CameraPreset>('galaxy');
   const [webglError, setWebglError] = useState<string | null>(null);
   const [hoverLabel, setHoverLabel] = useState<string | null>(null);
@@ -131,8 +167,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         siegePlanetIds,
         state.currentPlanetId || 'coruscant',
         ownedPropertyPlanetIds
-      ),
-    [entries, siegePlanetIds, state.currentPlanetId, ownedPropertyPlanetIds]
+      ).map(p=>({...p,colorHex:colorMode==='market'?(market.get(p.id)?.colorHex??'#E0A43E'):colorMode==='reachability'?getReachabilityColors(p.status).dotFill:(factions.get(p.controllerId)??'#94A3B8')})),
+    [entries, siegePlanetIds, state.currentPlanetId, ownedPropertyPlanetIds,colorMode,market,factions]
   );
 
   const projectedById = useMemo(() => {
@@ -155,6 +191,11 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     [projectedById, projected, selectedId]
   );
 
+  const selectedEntry=entries.find(e=>e.planet.id===selectedPlanet?.id);
+  const selectedMarket=selectedPlanet?market.get(selectedPlanet.id):undefined;
+  const selectedSiege=state.activeSieges?.find(s=>s.planetId===selectedPlanet?.id);
+  const selectedFront=snapshot.frontLines.find(f=>f.id===front);
+  const selectedLane=GALACTIC_CARTOGRAPHY.namedHyperlanes.find(l=>l.id===route);
   const currentPlanet = useMemo(
     () => projected.find((p) => p.isCurrent) ?? projected[0] ?? null,
     [projected]
@@ -177,13 +218,14 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();e.stopPropagation();
         onClose();
-      } else if (e.key.toLowerCase() === 'h' && !(e.target instanceof HTMLInputElement)) {
+      } else if (e.key.toLowerCase() === 'h' && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLSelectElement)) {
         setDockOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown,true);
+    return () => window.removeEventListener('keydown', onKeyDown,true);
   }, [onClose]);
 
   const handleQualityChange = (next: GraphicsHolomap3dQuality) => {
@@ -208,6 +250,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: initialQuality === 'high',
+        // A static, on-demand frame must survive compositor swaps and resizing.
+        preserveDrawingBuffer: true,
         powerPreference: initialQuality === 'high' ? 'high-performance' : 'low-power',
       });
     } catch {
@@ -243,11 +287,14 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#050911');
-    scene.fog = new THREE.FogExp2('#050911', 0.012);
+    scene.fog = new THREE.FogExp2('#050911', 0.006);
 
     // RoomEnvironment lighting on every device (including software GL)
     const pmrem = new THREE.PMREMGenerator(renderer);
-    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const room = new RoomEnvironment();
+    const envTarget = pmrem.fromScene(room, 0.04);
+    disposeObject3D(room);
+    const envTex = envTarget.texture;
     scene.environment = envTex;
 
     const hemi = new THREE.HemisphereLight('#8DC8F8', '#1A1814', 0.65);
@@ -280,21 +327,24 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       computeResponsiveFov(width, height),
       width / Math.max(1, height),
       0.1,
-      160
+      200
     );
-    camera.position.set(0, 12.5, 22.5);
+    camera.position.set(0, 20, 29);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.065;
     controls.target.set(0, 1.4, 0);
     controls.minDistance = 2.4;
-    controls.maxDistance = 38;
-    controls.minPolarAngle = 0.14;
+    controls.maxDistance = 65;
+    controls.minPolarAngle = 0.035;
     controls.maxPolarAngle = Math.PI * 0.48;
     controls.update();
 
     let transitionActive = false;
+    let needsRender=true;
+    const requestRender=()=>{needsRender=true;};
+    controls.addEventListener('change',requestRender);
     const goalPos = new THREE.Vector3();
     const goalTarget = new THREE.Vector3();
     const cancelTransition = () => {
@@ -309,17 +359,28 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     const starfield = buildStarfieldPoints(effectiveQuality);
     scene.add(starfield);
 
-    let hyperlanesGroup = buildHyperlanesGroup(projectedByIdRef.current);
-    scene.add(hyperlanesGroup);
+    let atlas=buildAtlasChart(presentationRef.current.snapshot,projectedByIdRef.current,presentationRef.current.state);
+    scene.add(atlas.group);
+    let hyperlanesGroup = atlas.group;
+    let travelArc: THREE.Line | null = null;
+    let lastArcId = '';
+    let lastLayerRef:AtlasLayers|null=null;
+    const updateAtlasVisibility=()=>{
+      const {layers,activeShip}=presentationRef.current;
+      for (const key of Object.keys(atlas.layers) as Array<keyof typeof atlas.layers>) {atlas.layers[key].visible=layers[key];renderer.domElement.dataset[key+'Visible']=String(atlas.layers[key].visible);}
+      shipOrbitAnchor.visible=!!activeShip;
+      lastLayerRef=layers;
+    };
 
     const sphereSegs = effectiveHigh ? 14 : 9;
     const planetGeo = new THREE.SphereGeometry(1, sphereSegs, Math.max(7, sphereSegs - 2));
-    const planetMat = new THREE.MeshStandardMaterial({
-      roughness: 0.36,
-      metalness: 0.25,
-      emissive: '#0B1928',
-      emissiveIntensity: 0.45,
-    });
+    // Preserve the map palette under all lighting conditions. A baked directional
+    // shading gradient retains the spherical appearance without bleaching market colors.
+    const normals=planetGeo.getAttribute('normal');
+    const shades=new Float32Array(normals.count*3);
+    for(let i=0;i<normals.count;i++){const shade=.48+.52*Math.max(0,normals.getX(i)*.25+normals.getY(i)*.65+normals.getZ(i)*.7);shades.fill(shade,i*3,i*3+3);}
+    planetGeo.setAttribute('color',new THREE.BufferAttribute(shades,3));
+    const planetMat = new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 
     const initialList = projectedRef.current;
     let instancedCapacity = Math.max(1, initialList.length);
@@ -367,7 +428,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         selectionRing.visible = false;
         return;
       }
-      selectionRing.visible = true;
+      selectionRing.visible = presentationRef.current.visibleIds.has(target.id);
       selectionRing.position.set(target.x, target.y, target.z);
       selectionRing.scale.setScalar(target.radius * 1.75);
     };
@@ -377,6 +438,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       nextProjectedById: Map<string, ProjectedPlanet3D>,
       nextHome: ProjectedPlanet3D | null
     ) => {
+      needsRender=true;
       if (nextProjected.length > instancedCapacity) {
         scene.remove(instancedPlanets);
         instancedPlanets.dispose();
@@ -387,9 +449,12 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         if (handlesRef.current) handlesRef.current.instancedPlanets = instancedPlanets;
       }
       instancedPlanets.count = nextProjected.length;
+      renderer.domElement.dataset.worldCount=String(nextProjected.length);
+      renderer.domElement.dataset.visibleWorlds=String(nextProjected.filter(p=>presentationRef.current.visibleIds.has(p.id)).length);
+      renderer.domElement.dataset.colorMode=presentationRef.current.colorMode;
       nextProjected.forEach((p, idx) => {
         _vec3A.set(p.x, p.y, p.z);
-        _scale.setScalar(p.radius);
+        _scale.setScalar(presentationRef.current.visibleIds.has(p.id)?p.radius:0);
         _quat.identity();
         _mat4.compose(_vec3A, _quat, _scale);
         instancedPlanets.setMatrixAt(idx, _mat4);
@@ -403,7 +468,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       // Update pins
       const pinPositions: number[] = [];
       for (const p of nextProjected) {
-        if (p.isCurrent || p.isHome || p.isUnderSiege || p.isForceNexus) {
+        if (presentationRef.current.visibleIds.has(p.id) && (p.isCurrent || p.isHome || p.isUnderSiege || p.isForceNexus)) {
           pinPositions.push(p.x, 0.72, p.z, p.x, p.y, p.z);
         }
       }
@@ -417,14 +482,14 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         if (child.material instanceof THREE.Material) child.material.dispose();
       }
       for (const p of nextProjected) {
-        if (!p.isCurrent && !p.isUnderSiege && !p.isForceNexus && !p.isHome) continue;
+        if (!presentationRef.current.visibleIds.has(p.id) || (!p.isCurrent && !p.isUnderSiege && !p.isForceNexus && !p.isHome && !presentationRef.current.snapshot.frontLinePlanetIds.has(p.id))) continue;
         const color = p.isCurrent
           ? '#F6C453'
           : p.isUnderSiege
             ? '#F87171'
             : p.isHome
               ? '#5EEAD4'
-              : '#67E8F9';
+              : presentationRef.current.snapshot.frontLinePlanetIds.has(p.id) ? '#FBBF24' : '#67E8F9';
         const rMat = new THREE.MeshBasicMaterial({
           color,
           side: THREE.DoubleSide,
@@ -441,8 +506,14 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       // Refresh hyperlane curves for current planet set
       scene.remove(hyperlanesGroup);
       disposeObject3D(hyperlanesGroup);
-      hyperlanesGroup = buildHyperlanesGroup(nextProjectedById);
+      atlas=buildAtlasChart(presentationRef.current.snapshot,nextProjectedById,presentationRef.current.state);
+      hyperlanesGroup = atlas.group;
       scene.add(hyperlanesGroup);
+      renderer.domElement.dataset.territories=String(presentationRef.current.snapshot.territories.length);
+      renderer.domElement.dataset.frontlines=String(presentationRef.current.snapshot.frontLines.length);
+      renderer.domElement.dataset.hyperlaneSegments=String(atlas.layers.hyperlanes.children.length);
+      renderer.domElement.dataset.smugglingSegments=String(atlas.layers.smuggling.children.length);
+      lastLayerRef=null; lastArcId='';
       if (handlesRef.current) handlesRef.current.hyperlanesGroup = hyperlanesGroup;
 
       const hp = nextHome ?? { x: 0, y: 1.8, z: 0, radius: 0.28 };
@@ -453,6 +524,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
 
     const setShipHull = (nextHull: ShipHullKind) => {
       if (handlesRef.current && handlesRef.current.shipHullKind === nextHull) return;
+      needsRender=true;
       shipOrbitAnchor.remove(shipMesh);
       disposeObject3D(shipMesh);
       shipMesh = buildPlayerStarshipGroup(nextHull);
@@ -465,6 +537,7 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     };
 
     const applyQuality = (next: GraphicsHolomap3dQuality) => {
+      needsRender=true;
       const high = next === 'high' && !isSoftwareGl;
       renderer.setPixelRatio(
         isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, high ? 2 : 1)
@@ -511,6 +584,10 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     let downX = 0;
+    let pointerCount=0; let multiTouch=false;
+    const screenPoint = new THREE.Vector3();
+    const pointsOnScreen: {id:string,x:number,y:number,r:number}[]=[];
+    const labelHits:{id:string,kind:'lane'|'front',x:number,y:number,w:number,h:number}[]=[];
     let downY = 0;
     let lastHoverId: string | null = null;
 
@@ -522,20 +599,30 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       raycaster.setFromCamera(pointerNdc, camera);
       const mesh = handlesRef.current?.instancedPlanets ?? instancedPlanets;
       const hits = raycaster.intersectObject(mesh, false);
-      if (hits.length === 0 || hits[0].instanceId === undefined) return null;
-      return projectedRef.current[hits[0].instanceId] ?? null;
+      const hit=hits.find(h=>h.instanceId!==undefined&&presentationRef.current.visibleIds.has(projectedRef.current[h.instanceId]?.id));
+      if(hit?.instanceId!==undefined)return projectedRef.current[hit.instanceId]??null;
+      // A small screen-space hit radius makes tiny stars usable on touch screens.
+      const nearest=pointsOnScreen.map(p=>({...p,d:Math.hypot(p.x-(clientX-rect.left),p.y-(clientY-rect.top))})).filter(p=>p.d<=Math.max(14,p.r)).sort((a,b)=>a.d-b.d)[0];
+      return nearest?projectedByIdRef.current.get(nearest.id)??null:null;
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      if (pointerCount===0) multiTouch=false;
+      pointerCount++;if(pointerCount>1)multiTouch=true;
       downX = e.clientX;
       downY = e.clientY;
     };
     const onPointerUp = (e: PointerEvent) => {
+      pointerCount=Math.max(0,pointerCount-1);if(multiTouch)return;
       const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (moved > 8) return;
+      const rect=renderer.domElement.getBoundingClientRect();
+      const lx=e.clientX-rect.left,ly=e.clientY-rect.top;
+      const contextual=labelHits.find(p=>lx>=p.x&&lx<=p.x+p.w&&ly>=p.y&&ly<=p.y+p.h);
+      if(contextual){if(contextual.kind==='lane')setRoute(contextual.id);else setFront(contextual.id);setDockOpen(true);window.setTimeout(()=>{const el=document.querySelector<HTMLDetailsElement>('[data-testid="atlas3d-route-intel"]');if(el){el.open=true;el.scrollIntoView({block:"nearest"});}},0);return;}
       const hit = pickPlanetAt(e.clientX, e.clientY);
       if (hit) {
-        setSelectedId(hit.id);
+        selectRef.current(hit.id);
         updateSelectionRing(hit.id);
       }
     };
@@ -551,6 +638,8 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       }
     };
 
+    const clearPointers=()=>{pointerCount=0;multiTouch=false;};
+    renderer.domElement.addEventListener('pointercancel',clearPointers);
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointermove', onPointerMove);
@@ -559,7 +648,11 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       const hp = currentPlanetRef.current ?? { x: 0, y: 1.8, z: 0 };
       if (p === 'galaxy') {
         goalTarget.set(0, 1.4, 0);
-        goalPos.set(0, 12.5, 22.5);
+        goalPos.set(0, 20, 29);
+      } else if (p === 'focus') {
+        const target=projectedByIdRef.current.get(selectedIdRef.current)??hp;
+        goalTarget.set(target.x,target.y,target.z);
+        goalPos.set(target.x+2.8,target.y+4.2,target.z+5.3);
       } else if (p === 'ship') {
         goalTarget.set(hp.x, hp.y + 0.25, hp.z);
         goalPos.set(hp.x + 2.6, hp.y + 1.85, hp.z + 3.1);
@@ -568,14 +661,16 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         goalPos.set(4.8, 5.2, 7.6);
       } else {
         goalTarget.set(0, 1.3, 0);
-        goalPos.set(0, 26.5, 1.6);
+        goalPos.set(0, 34, 1.6);
       }
-      transitionActive = true;
+      needsRender=true;
+      if (isSoftwareGl||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.reduceMotion==='true') {camera.position.copy(goalPos);controls.target.copy(goalTarget);controls.update();transitionActive=false;}
+      else transitionActive = true;
     };
     presetTriggerRef.current = moveToPreset;
 
     const onResize = () => {
-      if (!container || disposed) return;
+      if (!container || disposed || contextLost) return;
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       camera.aspect = w / Math.max(1, h);
@@ -583,35 +678,39 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
       controls.update();
-      renderer.render(scene, camera);
+      needsRender=true;
     };
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(container);
 
     let disposed = false;
+    let contextLost=false;
     let paused = typeof document !== 'undefined' && document.hidden;
     let rafId = 0;
     let timeoutId = 0;
     const gl2 = gl instanceof WebGL2RenderingContext ? gl : null;
+    let pendingFence:WebGLSync|null=null;
+    const releaseFence=()=>{if(pendingFence&&gl2){gl2.deleteSync(pendingFence);pendingFence=null;}};
 
-    const scheduleNext = (cb: () => void) => {
+    const scheduleNext = (cb: () => void, rendered=true) => {
       if (disposed || paused) return;
+      if(!rendered){timeoutId=window.setTimeout(()=>{if(!disposed&&!paused)rafId=requestAnimationFrame(cb);},70);return;}
       if (!isSoftwareGl || !gl2 || !gl2.fenceSync) {
         rafId = requestAnimationFrame(cb);
         return;
       }
-      const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      const sync = gl2.fenceSync(gl2.SYNC_GPU_COMMANDS_COMPLETE, 0);pendingFence=sync;
       gl2.flush();
       const poll = () => {
         if (disposed || paused) {
-          if (sync) gl2.deleteSync(sync);
+          releaseFence();
           return;
         }
         if (sync && gl2.getSyncParameter(sync, gl2.SYNC_STATUS) === gl2.UNSIGNALED) {
           timeoutId = window.setTimeout(poll, 32);
           return;
         }
-        if (sync) gl2.deleteSync(sync);
+        releaseFence();
         // Yield briefly on software WebGL so CPU thread never starves UI or browser events
         timeoutId = window.setTimeout(() => {
           if (!disposed && !paused) rafId = requestAnimationFrame(cb);
@@ -620,6 +719,41 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       poll();
     };
 
+    const drawLabels=()=>{
+      const canvas=labelsRef.current,ctx=canvas?.getContext('2d');if(!canvas||!ctx)return;
+      const w=container.clientWidth,h=container.clientHeight;if(!w||!h)return;
+      const dpr=Math.min(window.devicePixelRatio||1,1.5);
+      const aw=Math.round(w*dpr),ah=Math.round(h*dpr);if(canvas.width!==aw||canvas.height!==ah){canvas.width=aw;canvas.height=ah;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+      pointsOnScreen.length=0;labelHits.length=0;
+      const occupied:{x:number,y:number,w:number,h:number}[]=[];
+      const project=(p:THREE.Vector3)=>{screenPoint.copy(p).project(camera);return {x:(screenPoint.x+1)*w/2,y:(1-screenPoint.y)*h/2,visible:screenPoint.z>=-1&&screenPoint.z<=1&&Math.abs(screenPoint.x)<=1&&Math.abs(screenPoint.y)<=1}};
+      const text=(name:string,x:number,y:number,color:string,important=false,hit?:{id:string,kind:'lane'|'front'})=>{
+        ctx.font=(important?'bold ':'')+'11px system-ui';const tw=ctx.measureText(name).width+8;
+        const rect={x:Math.max(0,Math.min(w-tw,x+5)),y:Math.max(0,y-14),w:tw,h:15};
+        if(rect.x+tw>w||rect.y<0||(!important&&occupied.some(b=>b.x<rect.x+rect.w&&b.x+b.w>rect.x&&b.y<rect.y+rect.h&&b.y+b.h>rect.y)))return;
+        ctx.fillStyle='rgba(3,9,18,.83)';ctx.fillRect(rect.x,rect.y,rect.w,rect.h);
+        ctx.fillStyle=color;ctx.fillText(name,rect.x+4,rect.y+11);occupied.push(rect);if(hit)labelHits.push({...rect,...hit});
+      };
+      const prefs=presentationRef.current;
+      const ordered=[...projectedRef.current].sort((a,b)=>Number(b.id===selectedIdRef.current)-Number(a.id===selectedIdRef.current)||Number(b.isCurrent)-Number(a.isCurrent)||b.radius-a.radius||a.id.localeCompare(b.id));
+      for(const p of ordered){
+        if(!prefs.visibleIds.has(p.id))continue;
+        const pos=project(new THREE.Vector3(p.x,p.y,p.z));if(!pos.visible)continue;
+        pointsOnScreen.push({id:p.id,x:pos.x,y:pos.y,r:14});
+        const important=p.id===selectedIdRef.current||p.isCurrent;
+        if(important)text(p.name,pos.x,pos.y,'#fff2c6',true);
+      }
+      if(prefs.layers.labels){
+        // Prioritize strategic labels over ordinary worlds, then fill remaining space.
+        for(const l of atlas.labels.filter(l=>l.layer!=='grid')){if(!prefs.layers[l.layer])continue;const pos=project(l.position);if(pos.visible)text(l.name,pos.x,pos.y,l.color,false,l.id&&l.kind?{id:l.id,kind:l.kind}:undefined);}
+        for(const p of ordered){if(p.id===selectedIdRef.current||p.isCurrent||!prefs.visibleIds.has(p.id))continue;const pos=project(new THREE.Vector3(p.x,p.y,p.z));if(pos.visible)text(p.name,pos.x,pos.y,'#d6e8f7');}
+        for(const l of atlas.labels.filter(l=>l.layer==='grid')){if(!prefs.layers.grid)continue;const pos=project(l.position);if(pos.visible)text(l.name,pos.x,pos.y,l.color);}
+      }
+    };
+    const onContextLost=(e:Event)=>{e.preventDefault();setWebglError('3D graphics were interrupted. Switch to the 2D chart to continue.');contextLost=true;paused=true;cancelAnimationFrame(rafId);clearTimeout(timeoutId);releaseFence();};
+    renderer.domElement.addEventListener('webglcontextlost',onContextLost);
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     const startMs = performance.now();
     let prevMs = startMs;
 
@@ -630,16 +764,28 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       prevMs = nowMs;
       const t = (nowMs - startMs) / 1000;
 
-      const shipAngle = t * 0.62;
+      const animate=!isSoftwareGl&&qualityRef.current==='high'&&!reducedMotion.matches && document.documentElement.dataset.reduceMotion!=='true';
+      const shipAngle = animate?t * 0.62:0;
       shipMesh.position.set(
         Math.cos(shipAngle) * orbitRadius,
-        Math.sin(t * 1.4) * 0.08,
+        animate?Math.sin(t * 1.4) * 0.08:0,
         Math.sin(shipAngle) * orbitRadius
       );
       shipMesh.rotation.y = -shipAngle;
       shipMesh.rotation.z = 0.14;
 
-      starfield.rotation.y = t * 0.008;
+      starfield.rotation.y = animate?t * 0.008:0;
+      if(lastLayerRef!==presentationRef.current.layers){updateAtlasVisibility();needsRender=true;}
+      shipOrbitAnchor.visible=!!presentationRef.current.activeShip;
+      const arcId=selectedIdRef.current;
+      if(lastArcId!==arcId){
+        needsRender=true;
+        if(travelArc){scene.remove(travelArc);disposeObject3D(travelArc);travelArc=null;}
+        const a=currentPlanetRef.current,b=projectedByIdRef.current.get(arcId);
+        if(a&&b&&a.id!==b.id){travelArc=buildTravelArc(a,b);scene.add(travelArc);}
+        lastArcId=arcId;
+      }
+      if(travelArc){const visible=presentationRef.current.colorMode==='reachability' && presentationRef.current.visibleIds.has(arcId);if(visible!==travelArc.visible)needsRender=true;travelArc.visible=visible;}
       updateSelectionRing(selectedIdRef.current);
 
       if (transitionActive) {
@@ -654,21 +800,22 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
         }
       }
 
-      controls.update();
-      renderer.render(scene, camera);
-      scheduleNext(tick);
+      const changed=controls.update();
+      const render=animate||transitionActive||changed||needsRender;
+      if(render){renderer.render(scene,camera);drawLabels();needsRender=false;renderer.domElement.dataset.frame=String(Number(renderer.domElement.dataset.frame??'0')+1);renderer.domElement.dataset.frameSize=container.clientWidth+'x'+container.clientHeight;}
+      scheduleNext(tick,render);
     };
 
     const onVisibilityChange = () => {
-      const nextPaused = document.hidden;
+      const nextPaused = document.hidden||contextLost;
       if (nextPaused === paused) return;
       paused = nextPaused;
       if (paused) {
         cancelAnimationFrame(rafId);
-        clearTimeout(timeoutId);
+        clearTimeout(timeoutId);releaseFence();
       } else {
-        prevMs = performance.now();
-        scheduleNext(tick);
+        prevMs = performance.now();needsRender=true;
+        scheduleNext(tick,false);
       }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
@@ -682,9 +829,10 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       presetTriggerRef.current = null;
       document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(rafId);
-      clearTimeout(timeoutId);
+      clearTimeout(timeoutId);releaseFence();
       resizeObserver.disconnect();
       controls.removeEventListener('start', cancelTransition);
+      controls.removeEventListener('change',requestRender);
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -701,16 +849,21 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
       ringGeo.dispose();
       selRingGeo.dispose();
       selRingMat.dispose();
-      envTex.dispose();
+      if(travelArc)disposeObject3D(travelArc);
+      renderer.domElement.removeEventListener('webglcontextlost',onContextLost);
+      renderer.domElement.removeEventListener('pointercancel',clearPointers);
+      envTarget.dispose();
       pmrem.dispose();
+      instancedPlanets.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 
   // Lightweight live sync updates (no WebGL context teardown)
   useEffect(() => {
     handlesRef.current?.syncData(projected, projectedById, currentPlanet);
-  }, [projected, projectedById, currentPlanet]);
+  }, [projected, projectedById, currentPlanet,visibleIds,snapshot]);
 
   useEffect(() => {
     handlesRef.current?.setShipHull(hullKind);
@@ -720,222 +873,73 @@ export const GalaxyHolomap3DModal: React.FC<GalaxyHolomap3DModalProps> = ({
     handlesRef.current?.updateSelectionRing(selectedId);
   }, [selectedId]);
 
-  const modalUi = (
-    <div
-      data-testid="holomap-3d-modal"
-      className="fixed inset-0 z-[120] overflow-hidden bg-[#050911] text-[#E6EDF5]"
-      role="dialog"
-      aria-modal="true"
-      aria-label="3D Galaxy Holomap"
-    >
-      {/* Isolated WebGL mount container */}
-      <div ref={mountRef} className="absolute inset-0" />
-
-      {webglError && (
-        <div className="absolute inset-0 flex items-center justify-center p-6 text-center">
-          <div className="max-w-sm rounded-xl border border-[#2C3B50] bg-[#0B111A] p-5 space-y-3">
-            <p className="text-sm font-semibold text-white">{webglError}</p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[40px] px-4 rounded-lg bg-[#E0A43E] text-[#0B0F14] text-xs font-bold"
-            >
-              Return to Map
-            </button>
+  const filterOptions: [GalaxyMapFilter,string][]=[['all','All worlds'],['core','Core & Colonies'],['mid','Mid & Expansion'],['outer','Outer & Wild'],['unknown','Unknown Regions'],['force_nexus','Force Nexus'],['besieged','Sieges'],['flipped','Annexed']];
+  const layerNames:Record<AtlasLayer,string>={territories:'Territories',grid:'Regions & grid',hyperlanes:'Hyperlanes & spurs',smuggling:'Smuggling routes',frontlines:'Front lines',labels:'World & route labels'};
+  const backTo2D=()=>{onReturnTo2D();};
+  const modalUi=(
+    <div data-testid="holomap-3d-modal" data-no-swipe="true" role="dialog" aria-modal="true" aria-label="3D Galaxy Holomap" className="atlas3d">
+      <header className="atlas3d-header">
+        <div className="min-w-0"><strong>Galactic Atlas · 3D</strong><small>{selectedPlanet?.name} · {eraName} · {entries.length} worlds · {snapshot.contestedBordersCount} fronts</small></div>
+        <button type="button" onClick={backTo2D} data-testid="holomap-3d-return-2d">2D map</button>
+        <button type="button" data-testid="holomap-3d-close-btn" onClick={onClose} aria-label="Close 3D holomap"><X size={18}/></button>
+      </header>
+      <div className="atlas3d-body">
+        <div className="atlas3d-view">
+          <div ref={mountRef} className="absolute inset-0" />
+          <canvas ref={labelsRef} className="atlas3d-labels" aria-hidden="true"/>
+          <div className="atlas3d-hint">{hoverLabel??'Drag to orbit · pinch to zoom · two fingers to pan'}</div>
+          <div className="atlas3d-camera" role="group" aria-label="Camera presets">
+            {([{id:'galaxy',label:'Galaxy',icon:Compass},{id:'ship',label:'Current',icon:Rocket},{id:'core',label:'Core',icon:Home},{id:'top',label:'Top',icon:Navigation},{id:'focus',label:'Focus',icon:Focus}] as const).map(({id,label,icon:Icon})=><button type="button" key={id} aria-pressed={preset===id} data-testid={'holomap-preset-'+id} onClick={()=>handlePreset(id)}><Icon size={14}/>{label}</button>)}
           </div>
+          {webglError&&<div className="atlas3d-fallback"><p>{webglError}</p><button type="button" onClick={backTo2D}>Return to Map</button></div>}
         </div>
-      )}
-
-      {/* Minimal top-left title badge */}
-      <div
-        className="pointer-events-none absolute top-3 left-3 max-w-[75vw] rounded-lg border border-[#223144] px-3 py-2"
-        style={{ backgroundColor: 'rgba(10, 14, 21, 0.88)' }}
-      >
-        <div className="font-display text-sm font-bold tracking-wide text-white truncate">
-          Galactic Holotable · {eraName}
-        </div>
-        <div className="font-mono-tabular text-[11px] text-[#9EB0C5] truncate">
-          {state.currentYear} ABY/BBY · {activeShip ? activeShip.name : 'Commercial Passage'} ·{' '}
-          {currentPlanet?.name ?? 'Unknown Sector'}
-        </div>
-      </div>
-
-      {/* Top-right close button */}
-      <button
-        type="button"
-        data-testid="holomap-3d-close-btn"
-        onClick={onClose}
-        aria-label="Close 3D holomap"
-        className="absolute top-3 right-3 h-10 w-10 rounded-lg border border-[#2A3B50] text-[#E6EDF5] hover:border-[#E0A43E] hover:text-white flex items-center justify-center"
-        style={{ backgroundColor: 'rgba(10, 14, 21, 0.9)' }}
-      >
-        <X className="w-4 h-4" aria-hidden="true" />
-      </button>
-
-      {/* Mouse hover readout */}
-      {hoverLabel && (
-        <div
-          className="pointer-events-none absolute top-16 left-3 rounded-md border border-[#2A3B50] px-2.5 py-1 font-mono-tabular text-[11px] text-[#DCE6F2]"
-          style={{ backgroundColor: 'rgba(10, 14, 21, 0.9)' }}
-        >
-          {hoverLabel}
-        </div>
-      )}
-
-      {/* Collapsible bottom-center dock */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-2xl flex flex-col items-center gap-1.5">
-        <button
-          type="button"
-          data-testid="holomap-3d-dock-toggle"
-          onClick={() => setDockOpen((v) => !v)}
-          className="min-h-[30px] px-3 rounded-md border border-[#2A3B50] text-[11px] font-semibold text-[#C8D6E5] hover:text-white inline-flex items-center gap-1.5"
-          style={{ backgroundColor: 'rgba(10, 14, 21, 0.92)' }}
-        >
-          {dockOpen ? (
-            <>
-              <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-              Hide Controls
-            </>
-          ) : (
-            <>
-              <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-              Show Controls
-            </>
-          )}
-        </button>
-
-        {dockOpen && (
-          <div
-            data-testid="holomap-3d-dock"
-            className="w-full rounded-xl border border-[#253549] px-2.5 py-2 space-y-1.5"
-            style={{ backgroundColor: 'rgba(10, 14, 21, 0.94)' }}
-          >
-            {/* Row 1: Camera Presets + Quality Toggle */}
-            <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1 min-w-0" role="group" aria-label="Camera presets">
-                {(
-                  [
-                    { id: 'galaxy', label: 'Galaxy', icon: Compass },
-                    { id: 'ship', label: 'Ship', icon: Rocket },
-                    { id: 'core', label: 'Core', icon: Home },
-                    { id: 'top', label: 'Top', icon: Navigation },
-                  ] as const
-                ).map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    data-testid={`holomap-preset-${id}`}
-                    aria-pressed={preset === id}
-                    onClick={() => handlePreset(id)}
-                    className={`min-h-[30px] px-1.5 sm:px-2.5 rounded-lg border text-[10px] sm:text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap ${
-                      preset === id
-                        ? 'border-[#E0A43E] bg-[#261D0F] text-[#FDE68A]'
-                        : 'border-[#253549] bg-[#111926] text-[#B8C7D9] hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className="inline-flex rounded-lg border border-[#253549] overflow-hidden shrink-0"
-                role="group"
-                aria-label="3D graphics quality"
-              >
-                {(['low', 'high'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    data-testid={`holomap-dock-quality-${mode}`}
-                    aria-pressed={quality === mode}
-                    onClick={() => handleQualityChange(mode)}
-                    className={`min-h-[30px] px-2 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider ${
-                      quality === mode
-                        ? 'bg-[#38BDF8] text-[#071019]'
-                        : 'bg-[#111926] text-[#9EB0C5] hover:text-white'
-                    }`}
-                  >
-                    {mode}
-                  </button>
-                ))}
-              </div>
+        <aside className="atlas3d-dock" data-testid="holomap-3d-dock">
+          <button type="button" data-testid="holomap-3d-dock-toggle" aria-expanded={dockOpen} className="atlas3d-toggle" onClick={()=>setDockOpen(v=>!v)}>{dockOpen?<ChevronDown size={16}/>:<ChevronUp size={16}/>} {dockOpen?'Hide controls':'Show controls'} · {selectedPlanet?.name}</button>
+          {dockOpen&&<div className="atlas3d-controls">
+            <div className="atlas3d-search">
+              <label><Search size={15}/> <input placeholder="Search world, sector or faction" aria-label="Search 3D galaxy" data-testid="atlas3d-search" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&results[0]){select(results[0].planet.id,true);setQuery('');}}}/></label>
+              <select aria-label="Locate a world in 3D" data-testid="atlas3d-world-select" value={results.some(e=>e.planet.id===selectedId)?selectedId:''} onChange={e=>{if(e.target.value)select(e.target.value,true);}}>
+                <option value="">Select a world ({results.length})</option>{results.map(e=><option key={e.planet.id} value={e.planet.id}>{e.planet.name} · {e.planet.gridCoord} · {e.planet.region}</option>)}
+              </select>
+              {results.length===0&&<p className="atlas3d-note">No worlds match the active search and filter.</p>}
+              {query.trim()&&results.length>0&&<div className="atlas3d-results">{results.slice(0,5).map(e=><button key={e.planet.id} type="button" data-testid={'atlas3d-result-'+e.planet.id} onClick={()=>{select(e.planet.id,true);setQuery('');}}>{e.planet.name} <small>{e.planet.gridCoord}</small></button>)}</div>}
             </div>
-
-            {/* Row 2: Selected world readout + Travel action */}
-            {selectedPlanet && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#1D2A3A] pt-2">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-sm font-bold text-white truncate">
-                      {selectedPlanet.name}
-                    </span>
-                    <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                      {selectedPlanet.region}
-                    </span>
-                    <span
-                      className="font-mono-tabular text-[11px] font-semibold"
-                      style={{ color: selectedPlanet.colorHex }}
-                    >
-                      {selectedPlanet.controllerName}
-                    </span>
-                  </div>
-                  <div className="font-mono-tabular text-[10px] text-[#8FA2B7]">
-                    {selectedPlanet.isCurrent
-                      ? 'Current Location'
-                      : selectedPlanet.isUnderSiege
-                        ? 'Orbital Siege Active'
-                        : selectedPlanet.isHome
-                          ? 'Owned Property'
-                          : selectedPlanet.isForceNexus
-                            ? 'Force Nexus'
-                            : 'Tap any world to inspect'}
-                  </div>
-                </div>
-
-                {onTravelPlanet && (
-                  selectedPlanet.isCurrent ? (
-                    <span className="min-h-[36px] px-3 rounded-lg border border-[#E0A43E]/40 bg-[#231B0E] text-[11px] font-semibold text-[#F5C96B] inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <Home className="w-3.5 h-3.5" aria-hidden="true" />
-                      Current Base
-                    </span>
-                  ) : selectedPlanet.status === 'locked_ship' ? (
-                    <span className="min-h-[36px] px-3 rounded-lg border border-[#5A2930] bg-[#221216] text-[11px] font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full">
-                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                      {selectedPlanet.lockReason ?? 'Hyperdrive Locked'}
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      data-testid="holomap-3d-travel-btn"
-                      disabled={!selectedPlanet.canJumpNow}
-                      onClick={() => {
-                        onTravelPlanet(selectedPlanet.id);
-                        onClose();
-                      }}
-                      className={`min-h-[36px] px-3 rounded-lg text-[11px] font-bold inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full ${
-                        selectedPlanet.canJumpNow
-                          ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
-                          : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
-                      }`}
-                    >
-                      <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
-                      {selectedPlanet.canJumpNow
-                        ? `Travel (${selectedPlanet.fare} cr · ${selectedPlanet.actionCost ?? 0} AP)`
-                        : selectedPlanet.lockReason ?? `Need ${selectedPlanet.fare} cr`}
-                    </button>
-                  )
-                )}
-              </div>
-            )}
-          </div>
-        )}
+            <div className="atlas3d-row">
+              <select aria-label="Map filter" data-testid="atlas3d-filter" value={filter} onChange={e=>{const next=e.target.value as GalaxyMapFilter;onFilterChange(next);const match=entries.find(e=>e.planet.id===selectedId&&matchesGalaxyMapFilter(e,next,flipped,siegeSet))??entries.find(e=>matchesGalaxyMapFilter(e,next,flipped,siegeSet));if(match)select(match.planet.id);}}>
+                {filterOptions.map(([id,label])=><option key={id} value={id}>{label}</option>)}
+              </select>
+              <select aria-label="Map colour mode" data-testid="atlas3d-mode" value={colorMode} onChange={e=>setColorMode(e.target.value as GalaxyMapColorMode)}><option value="faction">Faction control</option><option value="reachability">Travel reach</option><option value="market">Market demand</option></select>
+            </div>
+            <details className="atlas3d-details"><summary>Map layers & graphics</summary><div className="atlas3d-layers">{(Object.keys(layers) as AtlasLayer[]).map(id=><button type="button" key={id} data-testid={'atlas3d-layer-'+id} aria-pressed={layers[id]} onClick={()=>setLayers(old=>({...old,[id]:!old[id]}))}>{layerNames[id]}</button>)}</div><div className="atlas3d-row">{(['low','high'] as const).map(mode=><button type="button" key={mode} data-testid={'holomap-dock-quality-'+mode} aria-pressed={quality===mode} onClick={()=>handleQualityChange(mode)}>{mode==='low'?'Battery saver':'High quality'}</button>)}</div><p className="atlas3d-note">Positions use the existing galactic grid; vertical separation is illustrative, not measured distances.</p></details>
+            <button type="button" onClick={()=>document.querySelector('[data-testid="atlas3d-world-detail"]')?.scrollIntoView({block:'nearest'})}>Inspect {selectedPlanet?.name} · {selectedPlanet?.canJumpNow?`${selectedPlanet.fare} cr / ${selectedPlanet.actionCost??0} AP`:selectedPlanet?.isCurrent?'Current location':'Travel locked'}</button>
+            <details className="atlas3d-details"><summary>Legend · {filteredEntries.length} visible worlds</summary>
+              <div className="atlas3d-legend">{(colorMode==='market'?[['#4EBA87','Booming'],['#38BDF8','High demand'],['#E0A43E','Steady'],['#E07A3E','Strained'],['#D65A5A','Depressed']]:colorMode==='reachability'?(['home_base','ship_direct','commercial','insufficient_credits','locked_ship'] as const).map(status=>{const c=getReachabilityColors(status);return [c.dotFill,c.statusText];}):Array.from(new Map(entries.map(e=>[e.controllerId,[factions.get(e.controllerId)??'#94A3B8',e.controllerName]])).values())).map(([color,label])=><span key={label}><i style={{background:color}}/>{label}</span>)}
+              <span><i style={{background:'#F6C453'}}/>Current world</span><span><i style={{background:'#5EEAD4'}}/>Property</span><span><i style={{background:'#67E8F9'}}/>Force nexus</span><span><i style={{background:'#F87171'}}/>Siege / warfront</span><span><i style={{background:'#FBBF24'}}/>Contested</span></div>
+            </details>
+            {selectedPlanet&&selectedEntry&&<section className="atlas3d-world" data-testid="atlas3d-world-detail">
+              <h3>{selectedPlanet.name} <small>[{selectedEntry.planet.gridCoord}]</small></h3>
+              <p>{selectedPlanet.region} · {selectedPlanet.controllerName}{snapshot.enclaveNameByPlanetId.has(selectedId)?' · '+snapshot.enclaveNameByPlanetId.get(selectedId):''}</p>
+              <p>{selectedPlanet.isCurrent?'Current location · ':selectedPlanet.isHome?'Owned property · ':''}{flipped[selectedId]?'Annexed · ':''}{selectedPlanet.isForceNexus?'Force nexus · ':''}{selectedPlanet.isUnderSiege?'Orbital siege · ':''}{snapshot.frontLinePlanetIds.has(selectedId)?'Front line · ':''}{getReachabilityColors(selectedPlanet.status).statusText}</p>
+              {selectedMarket&&<p style={{color:selectedMarket.colorHex}}>Market {selectedMarket.tierLabel} ({formatMarketMultiplierPct(selectedMarket.overallMultiplier)}) · {selectedMarket.bestVenueLabel}</p>}
+              <p>Living {selectedEntry.planet.cost_of_living.toLocaleString()} cr/yr · Crime {selectedEntry.planet.crime_rate}%</p>
+              {selectedSiege&&<p className="text-red-300">Siege: {catalog.factions.find(f=>f.id===selectedSiege.attackerFactionId)?.shortName??selectedSiege.attackerFactionId} ({selectedSiege.warfrontProgress}%) vs {catalog.factions.find(f=>f.id===selectedSiege.defenderFactionId)?.shortName??selectedSiege.defenderFactionId}{selectedSiege.blockadeActive?' · Trade blockade':''}</p>}
+              {onTravelPlanet&&!selectedPlanet.isCurrent&&<button type="button" data-testid="holomap-3d-travel-btn" disabled={!selectedPlanet.canJumpNow} className="atlas3d-primary" onClick={()=>{onTravelPlanet(selectedId);onClose();}}>{selectedPlanet.canJumpNow?`Travel (${selectedPlanet.fare} cr · ${selectedPlanet.actionCost??0} AP)`:selectedPlanet.lockReason??'Travel unavailable'}</button>}
+              <button type="button" aria-expanded={details} onClick={()=>setDetails(v=>!v)}>{details?'Hide world intelligence':'World intelligence & archive'}</button>
+              {details&&<div className="atlas3d-lore"><WorldWindow key={selectedId} planet={selectedEntry.planet} catalog={catalog}/><p>Facilities: {selectedEntry.planet.available_services.map(formatPlanetServiceLabel).join(' · ')}</p>{selectedMarket&&<p>Market drivers: {selectedMarket.drivers.join(' · ')}</p>}{getLoreForPlanet(selectedId,catalog).map(l=><article key={l.id}><strong>{l.title}</strong><p>{l.body}</p></article>)}
+                {onLaunchPlanetaryConquest&&state.age>=ADULT_AGE&&selectedPlanet.controllerId!==state.factionId&&<button type="button" onClick={()=>{onClose();onLaunchPlanetaryConquest(selectedId);}}>Launch Planetary Conquest</button>}</div>}
+            </section>}
+            <details data-testid="atlas3d-route-intel" className="atlas3d-details"><summary>Hyperlane & front-line intelligence</summary>
+              <select aria-label="Named hyperlane" data-testid="atlas3d-hyperlane" value={route} onChange={e=>{setRoute(e.target.value);const lane=GALACTIC_CARTOGRAPHY.namedHyperlanes.find(l=>l.id===e.target.value);const id=lane?.planets.find(id=>visibleIds.has(id));if(id)select(id,true);}}><option value="">Choose a hyperlane</option>{GALACTIC_CARTOGRAPHY.namedHyperlanes.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>
+              {selectedLane&&<p style={{color:selectedLane.color}}>{selectedLane.planets.map(id=>entries.find(e=>e.planet.id===id)?.planet.name??id).join(' → ')}</p>}
+              {selectedLane&&onLaunchHyperlaneConvoy&&checkHyperlaneConvoyAccess(state).allowed&&<button type="button" onClick={()=>{onClose();onLaunchHyperlaneConvoy(route);}}>Launch trade convoy</button>}
+              <select aria-label="Contested front line" data-testid="atlas3d-frontline" value={front} onChange={e=>{setFront(e.target.value);const f=snapshot.frontLines.find(f=>f.id===e.target.value);if(f&&visibleIds.has(f.planetAId))select(f.planetAId,true);}}><option value="">Front lines ({snapshot.frontLines.length})</option>{snapshot.frontLines.map(f=><option key={f.id} value={f.id}>{f.label}</option>)}</select>
+              {selectedFront&&onLaunchFrontLineOp&&checkFrontLineOpAccess(state).allowed&&<div className="atlas3d-row">{([['blockade_run','Run blockade'],['proxy_coup','Proxy coup'],['combat_clash','Engage forces']] as const).filter(([id])=>id!=='proxy_coup'||checkProxyEspionageAccess(state).allowed).map(([id,label])=><button key={id} type="button" onClick={()=>{onClose();onLaunchFrontLineOp(id,selectedFront.planetAId);}}>{label}</button>)}</div>}
+            </details>
+          </div>}
+        </aside>
       </div>
     </div>
   );
-
-  return typeof document !== 'undefined' ? createPortal(modalUi, document.body) : modalUi;
+  return typeof document!=='undefined'?createPortal(modalUi,document.body):modalUi;
 };
-
 export default GalaxyHolomap3DModal;

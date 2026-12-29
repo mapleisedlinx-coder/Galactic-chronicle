@@ -1,8 +1,8 @@
 {
-  "version": "9.5.6",
-  "codename": "A Life in Balance",
-  "releasedLabel": "Version 9.5.6",
-  "summary": "A calmer, more believable galaxy, flowing character novels, user-controlled music shuffle and local playlists, and truthful first-arrival guidance.",
+  "version": "9.5.7",
+  "codename": "Galactic Atlas",
+  "releasedLabel": "Version 9.5.7",
+  "summary": "Explore the detailed, live galaxy in 3D with every world, political and economic layers, route intelligence, travel and world history. Retires the standalone Afterlight campaign and simplifies optional activity navigation.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v957_atlas",
+      "title": "A galaxy you can explore in three dimensions",
+      "metric": "178 worlds · live territories, market and travel layers",
+      "category": "upgrades",
+      "jumpTarget": "galaxy",
+      "summary": "Orbit, zoom, search and focus every planet, inspect faction control, regional boundaries, front lines and trading corridors, and carry the selected world back into the 2D map."
+    },
+    {
+      "id": "v957_routes",
+      "title": "Strategic intelligence at your fingertips",
+      "metric": "Named hyperlanes · regional spurs · smuggling corridors",
+      "category": "upgrades",
+      "jumpTarget": "galaxy",
+      "summary": "Shared map data powers the 3D view, editable map layers, world dossiers, true fares and AP, and age-appropriate route operations."
+    },
+    {
+      "id": "v957_cleanup",
+      "title": "Fewer disconnected activities",
+      "metric": "Afterlight retired · one 2D and one 3D map · clear apprenticeship path",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "The optional Afterlight flight campaign and obsolete pseudo-3D map are removed. Beacon of the Rim recognizes real travel, while apprenticeship choices lead directly to the detailed youth panel. Dynasty and Force Ghost legacy remain intact."
+    },
     {
       "id": "v956_galaxy",
       "title": "Peaceful years and meaningful scarcity",

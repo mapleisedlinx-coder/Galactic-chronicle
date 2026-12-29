@@ -132,7 +132,6 @@ export interface CharacterState {
   frontlines?: import('../frontlines').Frontlines;
   mail?: import('../letters').Mail;
   serviceRecord?: import('../serviceRecord').ServiceRecord;
-  afterlight?: import('../afterlight').FlightLog;
   world?: import('../livingWorld').World;
   livingGalaxy5?: import('../livingGalaxy5').LivingGalaxy5State;
   lastingScars?: LastingScarRecord[];

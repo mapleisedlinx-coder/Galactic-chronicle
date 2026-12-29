@@ -90,9 +90,9 @@ try {
   await page.screenshot({path:'ui-checks/chronicle-94-year.png'});
   await find(page,'Sector dispatches','adventures');
   await page.getByTestId('chronicle-story-consoles-deck').waitFor();
-  await find(page,'Afterlight','afterlight');
-  await page.getByTestId('al-room').waitFor();
-  await page.getByTestId('al-room').getByRole('button', {name:'Close',exact:false}).first().tap();
+  // The retired arcade campaign must not appear in adventures or command search.
+  assert.equal(await page.getByTestId('afterlight').count(),0);
+  assert.equal(await page.getByTestId('chronicle-story-consoles-tab-afterlight').count(),0);
   await find(page,'News & dispatches','dispatch');
   await page.getByTestId('holonet-news-feed').waitFor();
   await find(page,'Lore codex','codex');
