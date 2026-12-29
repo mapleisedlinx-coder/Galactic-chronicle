@@ -328,3 +328,8 @@ Implemented a continuous story archive: eleven profession families with juvenile
 ## 9.5.3 — Friction-free Play
 - [Playthrough polish guide](docs/friction-free-play.md): closes the usability recommendations from 9.5.2; preserves real urgent events, career filtering and robust touch/keyboard choices, with fewer repetitive promotion prompts.
 - Next: 9.6, Unwritten Paths, extend long-term consequences across institutions, careers and family decisions.
+
+
+## 9.5.4 — Precision & Performance
+- [Quality and performance audit](docs/precision-performance.md): canonical career requirements, batch scans, actual route-adjusted fares and AP, realistic cargo-trip forecasting and transaction validation.
+- Next: 9.6, Unwritten Paths.

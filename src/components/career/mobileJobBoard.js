@@ -14,7 +14,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import {
-  checkJobEligibility,
+  createJobEligibilityChecker,
   classifyCareerAuthorityTrack,
   getActiveFactionsForEra,
   getCharacterCareerTier,
@@ -24,7 +24,7 @@ import {
   getJobById,
   getJobsForEra,
   getRequiredPlanetsForJob,
-  getTravelCost,
+  quoteCurrentVoyage,
   loadJobsForEra,
 } from '../../engine/engine';
 import { FactionCrestSvg } from '../FactionAndRankSvg';
@@ -199,6 +199,7 @@ export function MobileJobBoardView({
     [effectiveCatalog, selectedEraId]
   );
 
+  const checkEligibility = useMemo(()=>createJobEligibilityChecker(state,effectiveCatalog),[state,effectiveCatalog]);
   const serviceJobs = useMemo(() => service === 'all' ? rawEraJobs : rawEraJobs.filter(job => classifyMilitaryCareer(job) === service), [rawEraJobs, service]);
   const filteredJobs = useMemo(
     () =>
@@ -212,6 +213,7 @@ export function MobileJobBoardView({
         tierBand: selectedTierBand,
         searchQuery: jobSearch,
         eligibleOnly: eligibleJobsOnly && selectedEraId === state.eraId,
+        checkEligibility,
       }),
     [
       serviceJobs,
@@ -223,6 +225,7 @@ export function MobileJobBoardView({
       selectedTierBand,
       jobSearch,
       eligibleJobsOnly,
+      checkEligibility,
     ]
   );
 
@@ -567,13 +570,14 @@ export function MobileJobBoardView({
           'data-testid': 'job-cards-list',
         },
         displayedJobs.map((job) => {
-          const check = checkJobEligibility(state, job, effectiveCatalog);
+          const check = checkEligibility(job);
           const fac = getFactionById(effectiveCatalog, job.faction);
           const requiredPlanets = getRequiredPlanetsForJob(job, effectiveCatalog);
           const isOnRequiredPlanet =
             requiredPlanets.length === 0 ||
             requiredPlanets.some((p) => p.id === state.currentPlanetId);
           const primaryPlanet = requiredPlanets[0] ?? null;
+          const journey=primaryPlanet&&!isOnRequiredPlanet?quoteCurrentVoyage(state,primaryPlanet.id,effectiveCatalog):null;
           const branchTargets = (
             job.promotionPath?.branchJobIds ??
             job.promotion_paths ??
@@ -681,6 +685,7 @@ export function MobileJobBoardView({
                     )}%`
                   )
                 ),
+                job.requirements.education && job.requirements.education !== 'None' && h('p',{className:'text-xs text-[#94A3B8]'},'Recommended background: '+job.requirements.education),
                 h(
                   'ul',
                   { className: 'space-y-1 text-xs' },
@@ -689,6 +694,7 @@ export function MobileJobBoardView({
                       'li',
                       {
                         key: req.id,
+                        'data-requirement-met': String(req.met),
                         className: `flex items-start gap-2 ${
                           req.met ? 'text-[#A7F3D0]' : 'text-[#CBD5E1]'
                         }`,
@@ -761,7 +767,7 @@ export function MobileJobBoardView({
                     isPinnedGoal ? 'Pinned Goal' : 'Pin Goal'
                   ),
                 isViewingCurrentEra &&
-                  !isOnRequiredPlanet &&
+                  !isOnRequiredPlanet && check.reasons.some(reason=>reason.startsWith('Requires traveling to')) &&
                   !isCurrent &&
                   primaryPlanet &&
                   onTravelPlanet &&
@@ -770,15 +776,13 @@ export function MobileJobBoardView({
                     {
                       type: 'button',
                       onClick: () => onTravelPlanet(primaryPlanet.id),
+                      disabled: !journey?.allowed,
+                      title: journey?.reason ?? undefined,
                       className:
-                        'inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3.5 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-nowrap',
+                        'inline-flex items-center justify-center gap-1.5 min-h-[44px] w-full sm:w-auto rounded-lg border border-[#4EA8DE]/60 bg-[#0F2233] px-3.5 text-xs font-semibold text-[#7DD3FC] hover:bg-[#152F45] transition-colors whitespace-normal break-words disabled:opacity-50',
                     },
                     h(Globe2, { className: 'w-3.5 h-3.5 shrink-0', 'aria-hidden': 'true' }),
-                    `Travel to ${primaryPlanet.name} (${getTravelCost(
-                      state,
-                      primaryPlanet.id,
-                      effectiveCatalog
-                    ).toLocaleString()} cr)`
+                    journey?.allowed ? `Travel to ${primaryPlanet.name} (${journey.fare.toLocaleString()} cr · ${journey.apCost} AP)` : journey?.reason ?? 'Route unavailable'
                   ),
                 h(
                   'button',
@@ -801,7 +805,7 @@ export function MobileJobBoardView({
                     ? 'Active Role'
                     : !isViewingCurrentEra
                       ? `${getEraDisplayLabel(selectedEraId, effectiveCatalog)} Only`
-                      : job.rankTier > playerTier
+                      : !check.eligible && job.rankTier > playerTier
                         ? 'Promotion Only'
                         : 'Apply for Role'
                 )

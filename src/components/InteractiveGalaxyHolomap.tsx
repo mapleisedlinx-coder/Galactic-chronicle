@@ -2171,10 +2171,10 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                     setIsFullscreen(false);
                     onScrollToShipyard?.();
                   }}
-                  className="min-h-[44px] px-4 rounded-lg border border-[#A84252] bg-[#2A1419] text-xs font-semibold text-[#F6B3BD] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                  className="min-h-[44px] px-4 rounded-lg border border-[#A84252] bg-[#2A1419] text-xs font-semibold text-[#F6B3BD] inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full"
                 >
                   <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Needs Class ≤ {UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship
+                  {activeEntry.lockReason ?? `Needs Class ≤ ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship`}
                 </button>
               ) : (
                 <button
@@ -2185,7 +2185,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                     onTravelPlanet(activeEntry.planet.id);
                     setIsFullscreen(false);
                   }}
-                  className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full transition-colors ${
                     activeEntry.canJumpNow
                       ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                       : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
@@ -2193,7 +2193,7 @@ export const InteractiveGalaxyHolomap: React.FC<InteractiveGalaxyHolomapProps> =
                 >
                   <Navigation className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   {activeEntry.canJumpNow
-                    ? `Jump Here (${activeEntry.fare} cr)`
+                    ? `Jump Here (${activeEntry.fare} cr · ${activeEntry.actionCost ?? 0} AP)`
                     : activeEntry.lockReason ?? `Need ${activeEntry.fare} cr`}
                 </button>
               )

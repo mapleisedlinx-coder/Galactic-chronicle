@@ -15,6 +15,9 @@ import type {
 } from '../types';
 import { getActiveRoommate } from '../dailyLife';
 import { checkSoloTravelAccess } from '../ageAndRoleGates';
+import { getBestHyperdriveShip, getPlanetById } from '../catalogIndex';
+import { getEffectiveShipStats } from '../sandbox/starships';
+import { UNKNOWN_REGIONS_MAX_HYPERDRIVE } from '../enginePrimitives';
 import { getLoadoutCheckBonuses } from '../sandbox/loadouts';
 import { applyScaledStatMods } from '../statGrowth';
 import {
@@ -38,6 +41,9 @@ export function computeRouteAdjustedFare(
   routeId: HyperlaneRouteId,
   catalog?: GameCatalog
 ): number {
+  return prepareRouteFare(state,routeId,catalog)(baseFare);
+}
+function prepareRouteFare(state:CharacterState,routeId:HyperlaneRouteId,catalog?:GameCatalog) {
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
   const amenity = getActiveCabinAmenity(state, catalog);
   const formationBonuses = getActiveFleetFormationBonuses(state, catalog);
@@ -51,7 +57,7 @@ export function computeRouteAdjustedFare(
     (state.ownedStarshipIds ?? []).length > 0 && ensureFrontierState(state).reactorFocus === 'engines'
       ? 0.9
       : 1;
-  return Math.max(
+  return (baseFare:number)=>Math.max(
     0,
     Math.round(
       baseFare *
@@ -81,6 +87,37 @@ export interface ResolvedHyperspaceEncounterView {
   >;
 }
 
+/** Same route, affordability, age and AP rules for UI previews and the actual voyage. */
+export function createVoyageQuoter(state:CharacterState,routeId:HyperlaneRouteId,catalog:GameCatalog) {
+  const fareFor=prepareRouteFare(state,routeId,catalog);
+  const travelCheck=canTakeFreeRoutine(state,'travel');
+  const age=checkSoloTravelAccess(state.age);
+  const ship=getBestHyperdriveShip(state,catalog);
+  const hyperdrive=ship?getEffectiveShipStats(state,ship).hyperdriveRating:null;
+  const pending=Boolean(state.pendingEventId||state.pendingTransitionId||state.pendingCareerMilestoneId||state.pendingPromotionOffer||
+    state.electionState?.pendingResolution||state.frontier?.pendingTransit);
+  const bad=(reason:string,fare=0,apCost=0)=>({allowed:false,fare,apCost,reason});
+  return (destinationPlanetId:string,baseFare:number):{allowed:boolean;fare:number;apCost:number;reason:string|null}=>{
+    if(!Number.isSafeInteger(baseFare)||baseFare<0)return bad('Invalid passage fare.');
+    const dest=getPlanetById(catalog,destinationPlanetId);
+    if(!dest)return bad('Destination world not found.');
+    if(dest.id===state.currentPlanetId)return bad(`Already stationed on ${dest.name}.`);
+    const fare=fareFor(baseFare);
+    if(!state.alive||state.prison)return bad('Cannot enter hyperspace right now.',fare,travelCheck.costAp);
+    if(!age.allowed)return bad(age.reason!,fare,travelCheck.costAp);
+    if(pending)return bad('Finish the current decision or voyage first.',fare,travelCheck.costAp);
+    if(dest.region.toLowerCase().includes('unknown')&&(hyperdrive===null||hyperdrive>UNKNOWN_REGIONS_MAX_HYPERDRIVE))
+      return bad(`Requires Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} or faster hyperdrive for the Unknown Regions.`,fare,travelCheck.costAp);
+    if(state.credits<fare)return bad(`Need ${fare.toLocaleString()} credits for ${dest.name} passage.`,fare,travelCheck.costAp);
+    if(!travelCheck.allowed)return bad(travelCheck.message??'Need 1 AP for an additional voyage this year.',fare,travelCheck.costAp);
+    return {allowed:true,fare,apCost:travelCheck.costAp,reason:null};
+  };
+}
+
+export function quoteHyperspaceVoyage(state:CharacterState,destinationPlanetId:string,baseFare:number,routeId:HyperlaneRouteId,catalog:GameCatalog) {
+  return createVoyageQuoter(state,routeId,catalog)(destinationPlanetId,baseFare);
+}
+
 export function initiateHyperspaceVoyage(
   state: CharacterState,
   destinationPlanetId: string,
@@ -94,41 +131,11 @@ export function initiateHyperspaceVoyage(
   triggeredEncounter: boolean;
   message: string;
 } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, triggeredEncounter: false, message: 'Cannot enter hyperspace right now.' };
-  }
-  const travelGate = checkSoloTravelAccess(state.age);
-  if (!travelGate.allowed) {
-    return { state, success: false, triggeredEncounter: false, message: travelGate.reason! };
-  }
-  const dest = catalog.planets.find((p) => p.id === destinationPlanetId);
-  if (!dest) {
-    return { state, success: false, triggeredEncounter: false, message: 'Destination world not found.' };
-  }
-  if (state.currentPlanetId === dest.id) {
-    return { state, success: false, triggeredEncounter: false, message: `Already stationed on ${dest.name}.` };
-  }
-
-  const fare = computeRouteAdjustedFare(baseFare, state, routeId, catalog);
-  if (state.credits < fare) {
-    return {
-      state,
-      success: false,
-      triggeredEncounter: false,
-      message: `Need ${fare.toLocaleString()} credits for ${dest.name} passage.`,
-    };
-  }
-
-  const travelCheck = canTakeFreeRoutine(state, 'travel');
-  if (!travelCheck.allowed) {
-    return {
-      state,
-      success: false,
-      triggeredEncounter: false,
-      message: travelCheck.message ?? 'Need 1 AP for an additional voyage this year.',
-    };
-  }
-  const travelApCost = travelCheck.costAp;
+  const quote=quoteHyperspaceVoyage(state,destinationPlanetId,baseFare,routeId,catalog);
+  if(!quote.allowed) return {state,success:false,triggeredEncounter:false,message:quote.reason!};
+  const dest=getPlanetById(catalog,destinationPlanetId)!;
+  const fare=quote.fare;
+  const travelApCost=quote.apCost;
   const postApState =
     travelApCost > 0
       ? spendActionPoint(state, 'hyperspace_voyage', travelApCost).state

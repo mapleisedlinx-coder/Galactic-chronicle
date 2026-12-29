@@ -363,6 +363,8 @@ export interface QuickTravelPlanetEntry {
   reachableByFleet: boolean;
   canJumpNow: boolean;
   fare: number;
+  /** Present on interactive route-adjusted map entries. */
+  actionCost?: number;
   controllerId: string;
   controllerName: string;
   travelModeLabel: string;

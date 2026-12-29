@@ -1,5 +1,5 @@
 import { prependChronicle } from './chronicle/entries';
-import { clampRange as clamp } from './limits';
+import { clampRange as clamp, isPositiveWholeQuantity } from './limits';
 import { underBlockade } from './horizonAtlas';
 import { localShift, shifts } from './pulseModel';
 import { adjustment, percent, regionAt } from './regions';
@@ -118,6 +118,8 @@ export function getGalacticMarketQuotes(
     (state.militaryCombat?.deploymentsUsedThisYear ?? 0) > 0;
 
   const embargo = underBlockade(state);
+  const climate = state.world ? market(state) : null;
+  const condition = localShift(state);
   const borderImpact = catalog ? evaluateBorderShiftImpact(state, catalog, state.currentPlanetId) : null;
   return COMMODITIES.map((def) => {
     let mult = 1.0;
@@ -143,11 +145,10 @@ export function getGalacticMarketQuotes(
       mult *= 1.08;
     }
 
-    if (state.world && market(state).price !== 1) {
-      mult *= market(state).price;
-      reason = market(state).name + ' · ' + reason;
+    if (climate && climate.price !== 1) {
+      mult *= climate.price;
+      reason = climate.name + ' · ' + reason;
     }
-    const condition = localShift(state);
     if (condition && !def.illegal) {
       const delta = shifts[condition].cargo;
       mult *= 1 + delta / 100;
@@ -218,7 +219,8 @@ export function buyGalacticCommodity(
       message: exchangeGate.reason ?? 'Requires Age 16+ to trade on the Galactic Exchange.',
     };
   }
-  const qty = Math.max(1, Math.round(quantity));
+  if (!isPositiveWholeQuantity(quantity)) return {state,success:false,message:'Enter a positive whole number of crates.'};
+  const qty = quantity;
   const quotes = getGalacticMarketQuotes(state, catalog);
   const quote = quotes.find((q) => q.def.id === commodityId);
   if (!quote) {
@@ -317,7 +319,8 @@ export function sellGalacticCommodity(
   if (!holding || holding.units <= 0) {
     return { state, success: false, message: 'You do not hold any crates of this commodity.', profit: 0 };
   }
-  const qty = clamp(Math.round(quantity), 1, holding.units);
+  if (!isPositiveWholeQuantity(quantity)) return {state,success:false,message:'Enter a positive whole number of crates.',profit:0};
+  const qty = Math.min(quantity, holding.units);
   const quotes = getGalacticMarketQuotes(state, catalog);
   const quote = quotes.find((q) => q.def.id === commodityId);
   if (!quote) {

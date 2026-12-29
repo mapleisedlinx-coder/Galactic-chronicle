@@ -57,7 +57,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
     () => computeTopArbitrageRoutes(state, catalog, 16),
     [state, catalog]
   );
-  const topRoutes = useMemo(() => allRoutes.slice(0, 3), [allRoutes]);
+  const topRoutes = useMemo(() => allRoutes.filter(r=>r.projectedNet>0).slice(0, 3), [allRoutes]);
   const bestRouteByCommodity = useMemo(() => {
     const map = new Map<string, (typeof allRoutes)[number]>();
     for (const r of allRoutes) {
@@ -77,8 +77,8 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
     });
     if (sortMode === 'margin') {
       return [...filtered].sort((a, b) => {
-        const aMargin = bestRouteByCommodity.get(a.def.id)?.profitPerUnit ?? -9999;
-        const bMargin = bestRouteByCommodity.get(b.def.id)?.profitPerUnit ?? -9999;
+        const aMargin = bestRouteByCommodity.get(a.def.id)?.projectedNet ?? -9999;
+        const bMargin = bestRouteByCommodity.get(b.def.id)?.projectedNet ?? -9999;
         return bMargin - aMargin;
       });
     }
@@ -228,7 +228,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
               className="rounded-xl border border-[#22384F] bg-[#0D1623] p-3 space-y-2"
             >
               <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7DD3FC]">
-                Top Profitable Trade Routes From {planet?.name ?? state.homeworld}
+                Best projected trade trips from {planet?.name ?? state.homeworld}
               </div>
               <div className="divide-y divide-[#1A293B]">
                 {topRoutes.map((route) => (
@@ -249,9 +249,12 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                         Buy {route.buyPrice.toLocaleString()} cr → Sell on{' '}
                         <strong className="text-[#E6EDF5]">{route.sellPlanetName}</strong> ({route.sellPrice.toLocaleString()} cr) ·{' '}
                         <span className="text-[#6EE7B7] font-semibold">
-                          +{route.profitPerUnit.toLocaleString()} cr/crate
+                          +{route.profitPerUnit.toLocaleString()} cr/crate gross
                         </span>
                       </div>
+                      <p className="text-[11px] text-[#B8C7D5]" data-testid={`route-net-${route.commodityId}`}>
+                        {route.projectedUnits} crates · +{route.projectedNet.toLocaleString()} cr vs local sale after {route.fare.toLocaleString()} cr one-way fare · {route.apCost} AP. Prices may change after an encounter.
+                      </p>
                     </div>
                     {onTravelPlanet && (
                       <button
@@ -263,11 +266,11 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                           Boolean(state.prison)
                         }
                         onClick={() => onTravelPlanet(route.sellPlanetId)}
-                        className="min-h-[38px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-nowrap shrink-0"
+                        className="min-h-[44px] px-3 rounded-lg border border-[#2B4360] bg-[#101C2C] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#4EA8DE] disabled:opacity-40 whitespace-normal break-words max-w-full"
                       >
                         {route.canAffordJump
-                          ? `Jump (${route.fare} cr)`
-                          : `Need ${route.fare} cr`}
+                          ? `Jump (${route.fare} cr · ${route.apCost} AP)`
+                          : route.lockReason ?? 'Travel unavailable'}
                       </button>
                     )}
                   </div>
@@ -396,9 +399,9 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                       <div className="font-mono-tabular text-[11px] text-[#7DD3FC] pt-0.5">
                         Best Route: Sell on <strong className="text-white">{bestRoute.sellPlanetName}</strong> ({bestRoute.sellPrice.toLocaleString()} cr ·{' '}
                         <span className="text-[#6EE7B7] font-semibold">
-                          +{bestRoute.profitPerUnit.toLocaleString()} cr/crate
+                          +{bestRoute.profitPerUnit.toLocaleString()} cr/crate gross
                         </span>
-                        )
+                        ) · {bestRoute.breakEvenUnits} crates to cover {bestRoute.fare.toLocaleString()} cr fare
                       </div>
                     )}
 

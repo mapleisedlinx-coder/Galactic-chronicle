@@ -120,132 +120,134 @@ export function getRequiredPlanetsForJob(
   return planets;
 }
 
-export function checkJobEligibility(
+/** Canonical eligibility report, used by the registry, pinned goals and the resolver. */
+export interface JobRequirementItem {
+  id: string;
+  label: string;
+  currentText: string;
+  requiredText: string;
+  met: boolean;
+  gapText: string | null;
+}
+type EffectiveJobStat = 'intellect' | 'charisma' | 'combat' | 'forceLevel';
+type StatReader = (stat: EffectiveJobStat) => number;
+interface JobEligibilityReport extends EligibilityResult { items: JobRequirementItem[] }
+
+function inspectJobEligibility(
   state: CharacterState,
   job: JobData,
-  catalog: GameCatalog
-): EligibilityResult {
+  catalog: GameCatalog,
+  readStat: StatReader,
+  playerTier: number,
+  includeItems = false,
+): JobEligibilityReport {
   const reasons: string[] = [];
-
-  if (!state.alive) reasons.push('Character is no longer living');
-  if (state.prison) reasons.push('Cannot apply while incarcerated');
-  if (state.world?.collapsed.includes(job.faction)) reasons.push('This government has dissolved');
-  if (!job.era.includes(state.eraId)) reasons.push('Unavailable in the current galactic era');
-  if (state.currentJobId === job.id) reasons.push('Current active assignment');
+  const items: JobRequirementItem[] = [];
+  const add = (id: string, label: string, currentText: string, requiredText: string,
+    met: boolean, reason: string, gapText = reason) => {
+    if (!met) reasons.push(reason);
+    if (includeItems) items.push({id,label,currentText,requiredText,met,gapText:met?null:gapText});
+  };
+  if (!state.alive) add('alive','Life status','Deceased','Living',false,'Character is no longer living');
+  if (state.prison) add('prison','Legal status','Incarcerated','Free',false,'Cannot apply while incarcerated');
+  if (state.world?.collapsed.includes(job.faction)) add('government','Government','Dissolved','Active',false,'This government has dissolved');
+  if (!job.era.includes(state.eraId)) add('era','Era','Other era','Current era',false,'Unavailable in the current galactic era');
+  if (state.currentJobId === job.id) add('active','Assignment','Current role','Different assignment',false,'Current active assignment');
   const companyTier=getBusinessTierFromJobId(job.id);
-  if (companyTier > Math.max(1,state.businessEmpire?.peakTier??0,getBusinessTierFromJobId(state.currentJobId))) {
-    reasons.push('Grow this company through its own promotion ladder; a new company starts at Tier 1.');
+  const companyCap=Math.max(1,state.businessEmpire?.peakTier??0,getBusinessTierFromJobId(state.currentJobId));
+  if (companyTier > companyCap) {
+    add('company','Company tier','T'+companyCap,'T'+companyTier,false,'Grow this company through its own promotion ladder; a new company starts at Tier 1.');
   }
-
-  const isJediYouthInduction =
-    job.faction === 'jedi_order' &&
-    job.rankTier <= 2 &&
+  const isJediYouthInduction = job.faction === 'jedi_order' && job.rankTier <= 2 &&
     /youngling|padawan|journeyer/i.test(job.title);
   const requiredPlanets = getRequiredPlanetsForJob(job, catalog);
-  if (
-    !isJediYouthInduction &&
-    requiredPlanets.length > 0 &&
-    !requiredPlanets.some((p) => p.id === state.currentPlanetId)
-  ) {
+  if (!isJediYouthInduction && requiredPlanets.length > 0) {
     const currentPlanet = getPlanetById(catalog, state.currentPlanetId);
-    const requiredLabel = requiredPlanets.map((p) => p.name).join(' or ');
-    reasons.push(
-      `Requires traveling to ${requiredLabel} (currently on ${currentPlanet?.name ?? state.currentPlanetId})`
-    );
+    const requiredLabel = requiredPlanets.map(p=>p.name).join(' or ');
+    const currentLabel = currentPlanet?.name ?? state.currentPlanetId;
+    add('planet','Location',currentLabel,requiredLabel,requiredPlanets.some(p=>p.id===state.currentPlanetId),
+      `Requires traveling to ${requiredLabel} (currently on ${currentLabel})`,`Travel to ${requiredLabel}`);
   }
 
-  const playerTier = getCharacterCareerTier(state, catalog);
-  const isDirectJediPadawanEntry =
-    job.faction === 'jedi_order' &&
-    job.rankTier === 2 &&
-    /padawan|journeyer/i.test(job.title) &&
-    state.forceSensitive &&
-    state.age >= 12;
-  if (job.rankTier > playerTier && !isDirectJediPadawanEntry) {
-    reasons.push(
-      `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`
-    );
-  }
-
+  const isDirectJediPadawanEntry = job.faction === 'jedi_order' && job.rankTier === 2 &&
+    /padawan|journeyer/i.test(job.title) && state.forceSensitive && state.age >= 12;
+  if(job.rankTier > 1 || job.rankTier > playerTier) add('tier','Rank Tier',`T${playerTier}`,`T${job.rankTier}`,
+    job.rankTier <= playerTier || isDirectJediPadawanEntry,
+    `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
   const minAge = getJobMinimumAge(job);
-  if (state.age < minAge) reasons.push(`Requires Age ${minAge}+`);
-
-  if (
-    Array.isArray(job.requirements.species) &&
-    job.requirements.species.length > 0 &&
-    !job.requirements.species.includes(state.speciesId)
-  ) {
-    const allowedLabel = job.requirements.species
-      .map((s) => s[0].toUpperCase() + s.slice(1))
-      .join(' / ');
-    reasons.push(`Restricted to ${allowedLabel} species`);
+  add('age','Age',String(state.age),`${minAge}+`,state.age>=minAge,`Requires Age ${minAge}+`,`Unlocks in ${minAge-state.age} yr`);
+  if (Array.isArray(job.requirements.species) && job.requirements.species.length > 0) {
+    const allowedLabel = job.requirements.species.map(s=>s[0].toUpperCase()+s.slice(1)).join(' / ');
+    add('species','Species',state.speciesName,allowedLabel,job.requirements.species.includes(state.speciesId),
+      `Restricted to ${allowedLabel} species`,`${allowedLabel} only`);
   }
 
   const faction = getFactionById(catalog, job.faction);
   const currentRep = state.factionRep[job.faction] ?? 0;
   const minRep = job.requirements.minFactionRep ?? job.requirements.reputation ?? -100;
-  const effectiveMinRep =
-    job.rankTier === 1 && job.faction === state.factionId && minRep <= 0
-      ? Math.min(minRep, -25)
-      : minRep;
-  if (currentRep < effectiveMinRep) {
-    reasons.push(`Requires ${effectiveMinRep}+ standing with ${faction?.shortName ?? job.faction}`);
-  }
+  const effectiveMinRep = job.rankTier === 1 && job.faction === state.factionId && minRep <= 0 ? Math.min(minRep,-25) : minRep;
+  if (effectiveMinRep > -100 || currentRep < effectiveMinRep) add('rep',`${faction?.shortName ?? job.faction} Rep`,
+    String(currentRep),String(effectiveMinRep),currentRep>=effectiveMinRep,
+    `Requires ${effectiveMinRep}+ standing with ${faction?.shortName ?? job.faction}`,`Need +${effectiveMinRep-currentRep} Rep`);
 
   if (job.faction !== state.factionId && job.faction !== 'independent_civilian') {
     const activeFaction = getFactionById(catalog, state.factionId);
-    const isRival = activeFaction?.rivals.includes(job.faction);
-    if (isRival) {
-      reasons.push(`Rival faction — defect to ${faction?.shortName ?? job.faction} first`);
-    }
+    if (activeFaction?.rivals.includes(job.faction)) add('rival','Allegiance',activeFaction.shortName,
+      `Non-rival of ${faction?.shortName ?? job.faction}`,false,`Rival faction — defect to ${faction?.shortName ?? job.faction} first`,
+      `Defect to ${faction?.shortName ?? job.faction} first`);
   }
 
-  const statLabels: Record<string, string> = {
-    health: 'Health',
-    intellect: 'Intellect',
-    combat: 'Combat',
-    charisma: 'Charisma',
-  };
+  const statLabels: Record<string,string> = {health:'Health',intellect:'Intellect',combat:'Combat',charisma:'Charisma'};
   for (const [key, reqVal] of Object.entries(job.requirements.minStats)) {
-    if (typeof reqVal === 'number') {
-      const statVal =
-        key === 'intellect' || key === 'combat' || key === 'charisma'
-          ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
-          : (state.stats[key as keyof typeof state.stats] ?? 0);
-      if (statVal < reqVal) {
-        reasons.push(`Requires ${statLabels[key] ?? key} ${reqVal}+`);
-      }
-    }
+    if (typeof reqVal !== 'number') continue;
+    const current = key==='intellect'||key==='combat'||key==='charisma' ? readStat(key) : (state.stats[key as keyof typeof state.stats]??0);
+    add(`stat_${key}`,statLabels[key]??key,String(current),String(reqVal),current>=reqVal,
+      `Requires ${statLabels[key]??key} ${reqVal}+`,`Need +${reqVal-current}`);
   }
 
   if (job.requirements.force.requiredSensitive) {
-    if (!state.forceSensitive) {
-      reasons.push('Requires Force Sensitivity');
-    } else {
-      const minFL = job.requirements.force.minForceLevel ?? 0;
-      const effForce = evaluateStatCheck(
-        state,
-        { stat: 'forceLevel', threshold: minFL },
-        catalog
-      ).current;
-      if (effForce < minFL) {
-        reasons.push(`Requires Force Attunement ${minFL}+`);
-      }
-      if (
-        job.requirements.force.allowedAlignment &&
-        job.requirements.force.allowedAlignment.length > 0
-      ) {
-        const tag = getForceAlignmentTag(state.forceAlignment);
-        if (!job.requirements.force.allowedAlignment.includes(tag)) {
-          reasons.push(
-            `Requires ${job.requirements.force.allowedAlignment.join(' or ')} Force alignment`
-          );
-        }
+    add('force_sensitive','Force Sensitive',state.forceSensitive?'Yes':'No','Required',state.forceSensitive,'Requires Force Sensitivity');
+    if (state.forceSensitive) {
+      const minFL=job.requirements.force.minForceLevel??0;
+      const effForce=readStat('forceLevel');
+      add('force_level','Force Level',String(effForce),String(minFL),effForce>=minFL,`Requires Force Attunement ${minFL}+`,`Need +${minFL-effForce} Force`);
+      const allowed=job.requirements.force.allowedAlignment;
+      if (allowed && allowed.length>0) {
+        const tag=getForceAlignmentTag(state.forceAlignment);
+        add('force_alignment','Force alignment',tag,allowed.join(' or '),allowed.includes(tag),
+          `Requires ${allowed.join(' or ')} Force alignment`);
       }
     }
   }
+  // The catalog's education text is descriptive, not an enforced prerequisite.
+  return {eligible:reasons.length===0,reasons,items};
+}
 
-  return { eligible: reasons.length === 0, reasons };
+function jobStatReader(state: CharacterState, catalog: GameCatalog): StatReader {
+  const values=new Map<EffectiveJobStat,number>();
+  return stat=>{
+    if (!values.has(stat)) values.set(stat,evaluateStatCheck(state,{stat,threshold:0},catalog).current);
+    return values.get(stat)!;
+  };
+}
+
+/** Use only for a single immutable character/catalog snapshot. A new state gets a new checker. */
+export function createJobEligibilityChecker(state: CharacterState, catalog: GameCatalog) {
+  const read=jobStatReader(state,catalog);
+  const playerTier=getCharacterCareerTier(state,catalog);
+  return (job: JobData): EligibilityResult => {
+    const {eligible,reasons}=inspectJobEligibility(state,job,catalog,read,playerTier);
+    return {eligible,reasons};
+  };
+}
+
+export function checkJobEligibility(state: CharacterState, job: JobData, catalog: GameCatalog): EligibilityResult {
+  const {eligible,reasons}=inspectJobEligibility(state,job,catalog,stat=>evaluateStatCheck(state,{stat,threshold:0},catalog).current,getCharacterCareerTier(state,catalog));
+  return {eligible,reasons};
+}
+
+export function buildJobRequirementChecklist(state: CharacterState, job: JobData, catalog: GameCatalog): JobRequirementItem[] {
+  return inspectJobEligibility(state,job,catalog,jobStatReader(state,catalog),getCharacterCareerTier(state,catalog),true).items;
 }
 
 export interface DirectJobBandDilemmaContext {

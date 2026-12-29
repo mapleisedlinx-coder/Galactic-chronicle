@@ -5,7 +5,7 @@ import type { RngFn } from '../../enginePrimitives';
 import { getJobById } from '../../catalogIndex';
 import type { CharacterState, EventData, GameCatalog, JobData } from '../../types';
 import { pick, makePulseChoice } from './choices';
-import { checkJobEligibility } from '../employment';
+import { createJobEligibilityChecker } from '../employment';
 
 function declaredPromotionTargets(job: JobData): string[] {
   return [...new Set([
@@ -47,9 +47,10 @@ export function evaluateOrganicCareerEvent(
   if (!state.currentJobId) {
     if (state.age > 38) return null;
     if (rng() > 0.36) return null;
+    const checkEligibility=createJobEligibilityChecker(state,catalog);
     const entryPool = catalog.jobs.filter(
       (j) =>
-        j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkJobEligibility(state,j,catalog).eligible &&
+        j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkEligibility(j).eligible &&
         j.faction === state.factionId &&
         (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
         (!j.era.length || j.era.includes(state.eraId))
@@ -59,7 +60,7 @@ export function evaluateOrganicCareerEvent(
         ? entryPool
         : catalog.jobs.filter(
             (j) =>
-              j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkJobEligibility(state,j,catalog).eligible &&
+              j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkEligibility(j).eligible &&
               (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
               (!j.era.length || j.era.includes(state.eraId))
           );

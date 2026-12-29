@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { ArrowUpRight, Building2, Compass, Rocket } from 'lucide-react';
 import { LifeOverview } from './LifeOverview';
@@ -179,7 +180,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
     }
   };
 
-  const travelUnlocked = state.age >= 17 || showAllUnlocked;
+  const travelUnlocked = state.age >= AGE_GATES.SOLO_TRAVEL && !state.prison;
 
   return (
     <div className="datapad-stack" data-testid="life-hub">
@@ -610,7 +611,7 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
                 className="min-h-[44px] px-4 rounded-lg border border-[#38BDF8]/50 bg-[#15283C] text-xs font-bold text-[#E0F2FE] hover:bg-[#1C3650] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-45"
               >
                 <Compass className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{travelUnlocked ? 'Open Galaxy Map & Travel' : 'Travel unlocks at Age 17'}</span>
+                <span>{travelUnlocked ? 'Open Galaxy Map & Travel' : `Travel unlocks at Age ${AGE_GATES.SOLO_TRAVEL}`}</span>
               </button>
             </section>
           )}

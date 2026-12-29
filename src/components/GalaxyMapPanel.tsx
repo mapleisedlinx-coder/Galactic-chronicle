@@ -9,7 +9,7 @@ import {
   formatPlanetServiceLabel,
   getFactionById,
   getLoreForPlanet,
-  getQuickTravelSummary,
+  getVoyageMapSummary,
   UNKNOWN_REGIONS_MAX_HYPERDRIVE,
 } from '../engine/engine';
 import type { GalaxyMapFilter } from '../engine/galaxyMapViewport';
@@ -50,7 +50,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
   onLaunchPlanetaryConquest,
 }) => {
   const summary = useMemo(
-    () => getQuickTravelSummary(state, catalog),
+    () => getVoyageMapSummary(state, catalog),
     [state, catalog]
   );
   const galacticState = ensureGalacticTimelineState(state, catalog);
@@ -233,9 +233,9 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                   Current location
                 </span>
               ) : activeEntry.status === 'locked_ship' ? (
-                <span className="min-h-[44px] px-3.5 rounded-lg border border-[#5A2930] bg-[#221216] text-xs font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <span className="min-h-[44px] px-3.5 rounded-lg border border-[#5A2930] bg-[#221216] text-xs font-semibold text-[#F29BA7] inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full">
                   <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  Needs Class ≤ {UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship
+                  {activeEntry.lockReason ?? `Needs Class ≤ ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} Ship`}
                 </span>
               ) : (
                 <button
@@ -243,7 +243,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                   data-testid="galaxy-map-travel-btn"
                   disabled={!activeEntry.canJumpNow}
                   onClick={() => onTravelPlanet(activeEntry.planet.id)}
-                  className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[44px] px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-normal break-words max-w-full transition-colors ${
                     activeEntry.canJumpNow
                       ? 'bg-[#E0A43E] text-[#0B0F14] hover:bg-[#EBBA61]'
                       : 'bg-[#192330] text-[#64748B] cursor-not-allowed'
@@ -251,7 +251,7 @@ export const GalaxyMapPanel: React.FC<GalaxyMapPanelProps> = ({
                 >
                   <Navigation className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   {activeEntry.canJumpNow
-                    ? `Travel Here (${activeEntry.fare} cr)`
+                    ? `Travel Here (${activeEntry.fare} cr · ${activeEntry.actionCost ?? 0} AP)`
                     : activeEntry.lockReason ?? `Need ${activeEntry.fare} cr`}
                 </button>
               )

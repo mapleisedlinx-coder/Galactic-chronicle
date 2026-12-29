@@ -1,12 +1,9 @@
 import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import {
-  ADULT_AGE,
-  checkJobEligibility,
-  getCharacterCareerTier,
+  buildJobRequirementChecklist,
+  createJobEligibilityChecker,
   getEraById,
-  getFactionById,
   getJobArchetype,
-  getRequiredPlanetsForJob,
 } from '../../engine/engine';
 
 export const CLONE_WARS_ERA_ID = 'clone_wars';
@@ -64,19 +61,6 @@ export const TRACK_SHORT_LABEL = {
   corporate_science: 'Commerce & Science Track',
 };
 
-const STAT_LABEL = {
-  health: 'Health',
-  intellect: 'Intellect',
-  combat: 'Combat',
-  charisma: 'Charisma',
-};
-
-function getForceAlignmentTag(value) {
-  if (value >= 25) return 'light';
-  if (value <= -25) return 'dark';
-  return 'neutral';
-}
-
 export function getEraDisplayLabel(eraId, catalog) {
   if (eraId === CLONE_WARS_ERA_ID) return 'Clone Wars';
   if (eraId === GALACTIC_CIVIL_WAR_ERA_ID) return 'Galactic Civil War';
@@ -118,121 +102,10 @@ export function formatJobSalary(job, eraData) {
   return amount+" "+currency+"/yr"+(isBusinessOwnerJob(job?.id)?" target draw":"");
 }
 
-export function buildJobRequirements(job, state, catalog) {
-  const reqs = [];
-  const fac = getFactionById(catalog, job.faction);
-  const requiredPlanets = getRequiredPlanetsForJob(job, catalog);
-  const playerTier = getCharacterCareerTier(state, catalog);
-
-  if (requiredPlanets.length > 0) {
-    const met = requiredPlanets.some((p) => p.id === state.currentPlanetId);
-    reqs.push({
-      id: 'planet',
-      label: `Planet: ${requiredPlanets.map((p) => p.name).join(' / ')}`,
-      met,
-    });
-  }
-
-  if (job.rankTier > playerTier) {
-    reqs.push({
-      id: 'tier',
-      label: `Rank Tier ${job.rankTier} (promotion track from Tier ${playerTier})`,
-      met: false,
-    });
-  }
-
-  const minAge = job.requirements?.minAge ?? job.requirements?.min_age ?? ADULT_AGE;
-  if (minAge > 0) {
-    const ageMet = state.age >= minAge;
-    reqs.push({
-      id: 'age',
-      label: ageMet
-        ? `Age ${minAge}+`
-        : `Age ${state.age}/${minAge} (${minAge - state.age} yr left)`,
-      met: ageMet,
-    });
-  }
-
-  if (Array.isArray(job.requirements?.species) && job.requirements.species.length > 0) {
-    const allowed = job.requirements.species
-      .map((s) => s[0].toUpperCase() + s.slice(1))
-      .join(' / ');
-    reqs.push({
-      id: 'species',
-      label: `Species: ${allowed}`,
-      met: job.requirements.species.includes(state.speciesId),
-    });
-  }
-
-  if (job.requirements?.education && job.requirements.education !== 'None') {
-    reqs.push({
-      id: 'education',
-      label: job.requirements.education,
-      met: true,
-    });
-  }
-
-  const minRep = job.requirements?.minFactionRep ?? job.requirements?.reputation ?? 0;
-  if (minRep > 0) {
-    const currentRep = Math.round(state.factionRep?.[job.faction] ?? 0);
-    const repMet = currentRep >= minRep;
-    reqs.push({
-      id: 'rep',
-      label: repMet
-        ? `${fac?.shortName ?? job.faction} Standing ${currentRep}/${minRep}`
-        : `${fac?.shortName ?? job.faction} Standing ${currentRep}/${minRep} (Need +${minRep - currentRep})`,
-      met: repMet,
-    });
-  }
-
-  const minStats = job.requirements?.minStats ?? {};
-  for (const [statKey, threshold] of Object.entries(minStats)) {
-    if (typeof threshold === 'number') {
-      const currentVal = Math.round(state.stats?.[statKey] ?? 0);
-      const statMet = currentVal >= threshold;
-      reqs.push({
-        id: `stat_${statKey}`,
-        label: statMet
-          ? `${STAT_LABEL[statKey] ?? statKey} ${currentVal}/${threshold}`
-          : `${STAT_LABEL[statKey] ?? statKey} ${currentVal}/${threshold} (Need +${threshold - currentVal})`,
-        met: statMet,
-      });
-    }
-  }
-
-  if (job.requirements?.force?.requiredSensitive) {
-    const minFL = job.requirements.force.minForceLevel ?? 1;
-    const curFL = Math.round(state.forceLevel ?? 0);
-    const alignList = job.requirements.force.allowedAlignment;
-    const alignSuffix =
-      Array.isArray(alignList) && alignList.length > 0
-        ? ` (${alignList.join('/')})`
-        : '';
-    const alignMet =
-      !Array.isArray(alignList) ||
-      alignList.length === 0 ||
-      alignList.includes(getForceAlignmentTag(state.forceAlignment ?? 0));
-    const flMet = Boolean(state.forceSensitive) && curFL >= minFL && alignMet;
-    reqs.push({
-      id: 'force',
-      label: !state.forceSensitive
-        ? `Force Sensitivity Required · Lv ${minFL}+${alignSuffix}`
-        : curFL < minFL
-          ? `Force Lv ${curFL}/${minFL} (Need +${minFL - curFL})${alignSuffix}`
-          : `Force Lv ${curFL}/${minFL}${alignSuffix}`,
-      met: flMet,
-    });
-  }
-
-  if (reqs.length === 0) {
-    reqs.push({
-      id: 'open',
-      label: 'Open entry · No special prerequisites',
-      met: true,
-    });
-  }
-
-  return reqs;
+export function buildJobRequirements(job,state,catalog) {
+  return buildJobRequirementChecklist(state,job,catalog).map(item=>({
+    id:item.id,met:item.met,label:`${item.label}: ${item.currentText} / ${item.requiredText}${item.gapText?' · '+item.gapText:''}`
+  }));
 }
 
 /**
@@ -257,8 +130,10 @@ export function filterAndSortJobs({
   tierBand = 'all',
   searchQuery = '',
   eligibleOnly = false,
+  checkEligibility,
 }) {
   const q = String(searchQuery ?? '').trim().toLowerCase();
+  const check=checkEligibility??createJobEligibilityChecker(state,catalog);
   const baseJobs = Array.isArray(jobs) ? jobs : [];
   const filtered = baseJobs.filter((job) => {
     if (selectedEraId && Array.isArray(job.era) && !job.era.includes(selectedEraId)) {
@@ -282,7 +157,7 @@ export function filterAndSortJobs({
     ) {
       return false;
     }
-    if (eligibleOnly && !checkJobEligibility(state, job, catalog).eligible) {
+    if (eligibleOnly && !check(job).eligible) {
       return false;
     }
     return true;

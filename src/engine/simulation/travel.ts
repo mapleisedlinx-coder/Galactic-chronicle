@@ -73,6 +73,7 @@ export function getQuickTravelSummary(
   let lockedCount = 0;
 
   const quote = passageQuote(state, catalog, hasHyperdrive);
+  const soloTravelGate=checkSoloTravelAccess(state.age);
   const entries: QuickTravelPlanetEntry[] = (catalog.planets ?? []).map((planet) => {
     const isHomeBase = homeBasePlanet?.id === planet.id;
     const controllerId = getEffectivePlanetController(state, planet.id, catalog);
@@ -84,8 +85,6 @@ export function getQuickTravelSummary(
     let reachableByFleet = true;
     let travelModeLabel = 'Current location';
     let lockReason: string | null = null;
-
-    const soloTravelGate = checkSoloTravelAccess(state.age);
 
     if (isHomeBase) {
       status = 'home_base';
@@ -180,11 +179,12 @@ function passageQuote(state: CharacterState, catalog: GameCatalog, hyperdrive: b
   const { travelDiscountPct } = getCombinedWorldCostDiscounts(state, state.currentPlanetId, catalog);
   const base = eraFare * (1 + travelFarePct / 100) * (1 - travelDiscountPct / 100)
     * (1 - fareDiscount(state.odyssey) / 100) * passage(state) * lanternFare(state);
+  const originPort=settlementEconomy(state,state.currentPlanetId).cargo;
   return (id: string) => {
     const regime = assessWorldRegime(state, id, catalog);
     // Completed local market/port infrastructure lowers actual passenger fares too.
     // Count origin and destination once and cap the public improvement discount.
-    const portDiscount=Math.max(-6,settlementEconomy(state,state.currentPlanetId).cargo+settlementEconomy(state,id).cargo);
+    const portDiscount=Math.max(-6,originPort+settlementEconomy(state,id).cargo);
     return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100) * (1 + portDiscount/100)));
   };
 }

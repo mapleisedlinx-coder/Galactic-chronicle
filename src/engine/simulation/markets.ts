@@ -1,3 +1,4 @@
+import { isPositiveWholeQuantity } from '../limits';
 import type { CharacterState, GalacticMarketSecurity, GameCatalog, PortfolioHolding } from '../types';
 import { checkGalacticExchangeAccess } from '../ageAndRoleGates';
 import { evaluateLifeRibbons } from '../legacyAndCharity';
@@ -12,7 +13,7 @@ export function buyMarketAsset(
   shares: number,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison || shares <= 0) {
+  if (!state.alive || state.prison || !isPositiveWholeQuantity(shares)) {
     return { state, success: false, message: 'Trade unavailable.' };
   }
   const marketGate = checkGalacticExchangeAccess(state.age);
@@ -55,7 +56,7 @@ export function sellMarketAsset(
   shares: number,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison || shares <= 0) {
+  if (!state.alive || state.prison || !isPositiveWholeQuantity(shares)) {
     return { state, success: false, message: 'Trade unavailable.' };
   }
   const marketGate = checkGalacticExchangeAccess(state.age);

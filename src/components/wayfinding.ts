@@ -1,3 +1,4 @@
+import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { contactAmbition } from '../engine/contactLives';
 import { socialLock } from '../engine/closeTies';
 import type { InventoryTarget } from '../engine/inventory';
@@ -229,7 +230,7 @@ export function useDirectory(
           getActionLockTag(id, s) ??
           (['planet_travel', 'ship_quarters'].includes(id) &&
           !profile.visibleSelfSubTabs.includes('travel_fleet')
-            ? 'Age 17+'
+            ? `Age ${AGE_GATES.SOLO_TRAVEL}+`
             : ['black_market_auction', 'smuggling_runs', 'galactic_exchange'].includes(id)
               ? shopLock
               : id === 'personal_stories' && s.prison
@@ -247,7 +248,8 @@ export function useDirectory(
       keywords: 'version changelog updates',
       action: notes,
     });
-    return items.filter((item,i)=>items.findIndex(other=>other.id===item.id)===i);
+    const seen=new Set<string>();
+    return items.filter(item=>{if(seen.has(item.id))return false;seen.add(item.id);return true;});
   }, [s, c, all, select, visit, notes]);
 }
 
@@ -280,7 +282,7 @@ function openContainers(key: string) {
   const tab = consoles.get(key);
   const family = ['bloodlines','family-album','letters'].includes(key);
   const drawer = family ? 'life-more-family'
-    : ['trade-winds','life-credit-sinks','life-exchange','life-trade-section','recovery-and-alias-panel'].includes(key) ? 'life-advanced-finance'
+    : ['trade-winds','life-credit-sinks','life-exchange','life-galactic-exchange','life-trade-section','recovery-and-alias-panel'].includes(key) ? 'life-advanced-finance'
     : ['life-stronghold-section'].includes(key) ? 'life-more-gear'
     : ['everyday-life-hub','deep-life-wellness','deep-life-adult','deep-life-family','deep-life-identity','life-minigames'].includes(key) ? 'life-more-living'
     : null;

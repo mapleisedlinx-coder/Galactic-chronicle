@@ -1,8 +1,8 @@
 {
-  "version": "9.5.3",
-  "codename": "Friction-free Play",
-  "releasedLabel": "Version 9.5.3",
-  "summary": "Stay in the activity you chose, discover jobs you can actually take, and make event decisions without accidental detours. Clear filters, compare future roles, and keep urgent story decisions front and center.",
+  "version": "9.5.4",
+  "codename": "Precision & Performance",
+  "releasedLabel": "Version 9.5.4",
+  "summary": "Faster career discovery, one accurate source of truth for requirements and travel, safer economic values, and trade advice based on actual cargo, cash and route costs.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v954_career",
+      "title": "Faster, truthful career discovery",
+      "metric": "775-job benchmark · identical eligibility",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "A batch evaluator reuses effective stats and career tier for the same character snapshot. Registry and pinned goals share actual requirements, standing, location, Force alignment and company restrictions instead of contradictory badges."
+    },
+    {
+      "id": "v954_travel",
+      "title": "Exact price and AP before departure",
+      "metric": "One quote across maps, career, journal and home",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Interactive travel uses the selected route and your actual resources. Quotes disclose age, first free-AP voyage, repeat AP and unreachable destinations; mandatory decisions and duplicate voyages cannot be bypassed. Choosing a destination no longer scans the entire atlas."
+    },
+    {
+      "id": "v954_market",
+      "title": "Real net trip margins",
+      "metric": "Cargo space · reserve fare · affordable units",
+      "category": "life",
+      "jumpTarget": "assets",
+      "summary": "The commodities exchange ranks projected incremental profit after the one-way fare, shows break-even cargo and gross price spreads separately, and excludes age-ineligible trade suggestions."
+    },
+    {
+      "id": "v954_integrity",
+      "title": "Economy and AP integrity",
+      "metric": "Reject invalid transactions before state changes",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "All three trade ledgers reject malformed quantities without spending credits or mutating inventory. The annual AP ledger rejects unsafe costs and non-finite grants. Duplicate Finder entries are removed in one pass."
+    },
     {
       "id": "v953_stay",
       "title": "Your section, your year",

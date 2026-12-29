@@ -1,5 +1,5 @@
 import { prependChronicle } from '../chronicle/entries';
-import { clampInteger as clamp } from '../limits';
+import { clampInteger as clamp, isPositiveWholeQuantity } from '../limits';
 import { checkTradeCargoAccess } from '../ageAndRoleGates';
 import { getWarAndDiplomacyEconomyModifiers } from '../economyModifiers';
 import type {
@@ -187,7 +187,7 @@ export function buyTradeCargo(
       message: tradeGate.reason ?? 'Interstellar commodity trading requires Age 18+.',
     };
   }
-  if (qty <= 0) return { state, success: false, message: 'Quantity must be positive.' };
+  if (!isPositiveWholeQuantity(qty)) return { state, success: false, message: 'Quantity must be a positive whole number.' };
 
   const def = TRADE_COMMODITIES.find((c) => c.id === commodityId);
   if (!def) return { state, success: false, message: 'Commodity not found.' };
@@ -259,7 +259,7 @@ export function sellTradeCargo(
       message: tradeGate.reason ?? 'Interstellar commodity trading requires Age 18+.',
     };
   }
-  if (qty <= 0) return { state, success: false, message: 'Quantity must be positive.' };
+  if (!isPositiveWholeQuantity(qty)) return { state, success: false, message: 'Quantity must be a positive whole number.' };
 
   const def = TRADE_COMMODITIES.find((c) => c.id === commodityId);
   if (!def) return { state, success: false, message: 'Commodity not found.' };

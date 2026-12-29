@@ -336,7 +336,11 @@ export function spendActionPoint(
   actionKey: string,
   cost = 1
 ): SpendActionResult {
-  const safeCost = Math.max(0, Math.floor(cost));
+  if (!Number.isSafeInteger(cost)||cost<0) return {
+    allowed:false,state,multiplier:0,priorUses:0,nextUseNumber:0,overtimePenaltyApplied:false,spentCost:0,
+    message:'Invalid action-point cost.',
+  };
+  const safeCost = cost;
   if (!state.alive) {
     return {
       allowed: false,
@@ -525,7 +529,7 @@ export function grantBonusActionPoints(
   amount: number,
   sourceLabel = 'Bonus favor'
 ): GrantBonusApResult {
-  const requested = Math.max(0, Math.floor(amount));
+  const requested = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
   if (!state.alive || requested <= 0) {
     return {
       granted: 0,
