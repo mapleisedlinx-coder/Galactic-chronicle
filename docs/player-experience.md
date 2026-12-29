@@ -18,6 +18,8 @@ The next broader improvements should be chosen from the playthrough audit recomm
 
 ## Follow-up usability recommendations
 
+Implemented in [9.5.3 — Friction-free Play](friction-free-play.md). These were the original observations:
+
 - **P2, recurring navigation:** aging up while in Company HQ always redirects to My Life, even when no immediate event is waiting. Preserve the user's current hub/subtab via an optional setting when no mandatory choice is queued; still route real alerts directly.
 - **P2, career discoverability:** a new adult sees the full 782-job registry for the tested era. Default to eligible entry roles, expose the existing search and aspirational All Roles view clearly. This is a discoverability change, not a failed eligibility check.
 - **P3, event choice affordance:** a tall event option contains a second help chip; a tap near the center can open that explanation instead of choosing the action. Keep educational details separately accessible without intercepting the main selection.

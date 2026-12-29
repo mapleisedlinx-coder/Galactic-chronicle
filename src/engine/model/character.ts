@@ -197,6 +197,8 @@ export interface CharacterState {
   pendingEventId: string | null;
   /** Queued promotion offer computed during Age Up when the character qualifies for the next rank tier */
   pendingPromotionOffer?: PendingPromotionOffer | null;
+  /** Defer the same assignment's automatic promotion reminder without changing eligibility. */
+  deferredPromotionOffer?: { characterId: string; fromJobId: string; eligibleJobIds: string[]; untilAge: number; assignmentStartAge: number };
   /** Persisted payload for dynamically generated procedural events so page reloads never soft-lock */
   pendingProceduralEvent?: EventData | null;
   prison: PrisonState | null;

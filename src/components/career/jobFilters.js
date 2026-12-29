@@ -289,6 +289,7 @@ export function filterAndSortJobs({
   });
 
   return [...filtered].sort((a, b) => {
+    if (eligibleOnly && a.rankTier !== b.rankTier) return a.rankTier - b.rankTier;
     if (a.faction === state.factionId && b.faction !== state.factionId) return -1;
     if (b.faction === state.factionId && a.faction !== state.factionId) return 1;
     if (a.rankTier !== b.rankTier) return a.rankTier - b.rankTier;

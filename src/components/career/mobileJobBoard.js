@@ -97,7 +97,7 @@ export function MobileJobBoardView({
   const [selectedBranch, setSelectedBranch] = useState('all');
   const [selectedTierBand, setSelectedTierBand] = useState('all');
   const [jobSearch, setJobSearch] = useState('');
-  const [eligibleJobsOnly, setEligibleJobsOnly] = useState(false);
+  const [eligibleJobsOnly, setEligibleJobsOnly] = useState(defaultEraId === state.eraId);
   const [visibleJobsCount, setVisibleJobsCount] = useState(12);
   const [eraJobsByEra, setEraJobsByEra] = useState(() =>
     catalog.jobs?.length > 0 ? { [state.eraId]: catalog.jobs } : {}
@@ -125,12 +125,16 @@ export function MobileJobBoardView({
 
   useEffect(() => {
     setSelectedFaction('all');
+    setService('all');
+    setSelectedBranch('all');
+    setSelectedTierBand('all');
     setVisibleJobsCount(12);
-  }, [selectedEraId]);
+    setEligibleJobsOnly(selectedEraId === state.eraId);
+  }, [selectedEraId, state.eraId]);
 
   useEffect(() => {
     setVisibleJobsCount(12);
-  }, [selectedFaction, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
+  }, [selectedFaction, service, selectedBranch, selectedTierBand, jobSearch, eligibleJobsOnly]);
 
   useEffect(() => {
     if (!selectedEraId) return;
@@ -207,7 +211,7 @@ export function MobileJobBoardView({
         branchFilter: selectedBranch,
         tierBand: selectedTierBand,
         searchQuery: jobSearch,
-        eligibleOnly: eligibleJobsOnly,
+        eligibleOnly: eligibleJobsOnly && selectedEraId === state.eraId,
       }),
     [
       serviceJobs,
@@ -241,7 +245,13 @@ export function MobileJobBoardView({
     setSelectedBranch('all');
     setSelectedTierBand('all');
     setJobSearch('');
-    setEligibleJobsOnly(false);
+    setEligibleJobsOnly(selectedEraId === state.eraId);
+    setVisibleJobsCount(12);
+  };
+  const clearToCurrentEra = () => {
+    resetAllFilters();
+    setSelectedEraId(state.eraId);
+    setEligibleJobsOnly(true);
   };
 
   return h(
@@ -273,20 +283,20 @@ export function MobileJobBoardView({
               'w-full min-h-[44px] rounded-lg border border-[#253142] bg-[#0D131B] pl-9 pr-3 py-2 text-sm text-white placeholder-[#64748B] focus:border-[#E0A43E] focus:outline-none',
           })
         ),
-        h(
-          'button',
-          {
-            type: 'button',
-            onClick: () => setEligibleJobsOnly((v) => !v),
-            'aria-pressed': eligibleJobsOnly,
-            className: `min-h-[44px] rounded-lg px-3.5 text-xs font-mono-tabular font-semibold transition-colors whitespace-nowrap shrink-0 ${
-              eligibleJobsOnly
-                ? 'bg-[#4EBA87] text-[#0B0F14]'
-                : 'border border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:text-white'
-            }`,
-          },
-          eligibleJobsOnly ? 'Showing Eligible Only' : 'Eligible Only'
-        )),
+        jobSearch && h('button', {
+          type:'button', 'aria-label':'Clear career search', className:'min-h-[44px] px-3 rounded-lg border border-[#253142] text-xs text-white',
+          onClick:()=>setJobSearch('')
+        }, 'Clear')
+      ),
+      h('div',{className:'grid grid-cols-2 gap-2',role:'group','aria-label':'Career availability'},
+        ...[[true,'Available now'],[false,'All roles']].map(([only,label]) =>
+          h('button',{key:label,type:'button','data-testid':only?'job-scope-available':'job-scope-all',
+            'aria-pressed':only===eligibleJobsOnly,
+            disabled:only&&!isViewingCurrentEra,
+            onClick:()=>setEligibleJobsOnly(only),
+            className:'min-h-[44px] rounded-lg px-2 text-xs font-semibold border '+(only===eligibleJobsOnly?'bg-[#4EBA87] text-[#0B0F14] border-transparent':'bg-[#0D131B] border-[#253142] text-[#CBD5E1] disabled:opacity-50')},label))),
+      h('p',{'data-testid':'job-results-summary',role:'status',className:'text-xs text-[#94A3B8]'},
+        isLoadingSelectedEra ? 'Loading careers…' : `${filteredJobs.length} of ${rawEraJobs.length} roles · ${!isViewingCurrentEra?'Era preview (cannot apply)':eligibleJobsOnly?'Eligible to apply now':'Including future careers and requirements'}`),
     h('details',{className:'wf-filters'},
       h('summary',null, 'Era, faction, branch & tier',h('span',null, filteredJobs.length+' jobs')),
     // Top Era Filter Control (Clone Wars <-> Galactic Civil War)
@@ -477,8 +487,8 @@ export function MobileJobBoardView({
       ),
 
     )),
-    (selectedFaction!=='all'||selectedTierBand!=='all'||selectedBranch!=='all'||!isViewingCurrentEra)&&
-      h('button',{type:'button',className:'wf-wide',onClick:()=>{setSelectedEraId(state.eraId);resetAllFilters()}},'Clear filters and return to current era'),
+    (selectedFaction!=='all'||selectedTierBand!=='all'||selectedBranch!=='all'||service!=='all'||jobSearch||!isViewingCurrentEra)&&
+      h('button',{type:'button',className:'wf-wide',onClick:clearToCurrentEra},'Clear filters and return to current era'),
     // Loading / Error / Empty States
     isLoadingSelectedEra &&
       h(
@@ -540,8 +550,10 @@ export function MobileJobBoardView({
             className:
               'min-h-[44px] px-4 rounded-lg border border-[#253142] bg-[#141D29] text-xs font-semibold text-[#E0A43E] hover:border-[#E0A43E] whitespace-nowrap shrink-0',
           },
-          'Reset Filters'
-        )
+          'Reset filters'
+        ),
+        eligibleJobsOnly && isViewingCurrentEra && h('button',{type:'button','data-testid':'job-empty-show-all',
+          onClick:()=>setEligibleJobsOnly(false),className:'min-h-[44px] px-4 rounded-lg border border-[#253142] text-xs text-[#E0A43E]'},'Show matching future roles')
       ),
 
     // Mobile-First Card Grid

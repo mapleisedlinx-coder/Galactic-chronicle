@@ -39,6 +39,8 @@ interface PauseModalProps {
   showAllUnlocked?: boolean;
   onToggleShowAllUnlocked?: () => void;
   disableTabSwipe?: boolean;
+  returnToLifeAfterAgeUp?: boolean;
+  onToggleReturnToLife?: () => void;
   onToggleDisableTabSwipe?: () => void;
   onOpenCommandSheet?: () => void;
   onOpenGuide?: () => void;
@@ -65,6 +67,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   showAllUnlocked = false,
   onToggleShowAllUnlocked,
   disableTabSwipe = false,
+  returnToLifeAfterAgeUp = false,
+  onToggleReturnToLife,
   onToggleDisableTabSwipe,
   onOpenCommandSheet,
   onOpenGuide,
@@ -228,6 +232,14 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               </span>
             </button>
           </div>
+
+          {onToggleReturnToLife && (
+            <button type="button" data-testid="menu-ageup-return-toggle" aria-pressed={returnToLifeAfterAgeUp}
+              onClick={onToggleReturnToLife} className="w-full min-h-[48px] rounded-md border border-white/15 bg-[#11151B] text-left px-3 py-2 text-xs text-[#ECEFF4]">
+              <span className="block font-semibold">After Age Up: {returnToLifeAfterAgeUp ? 'Return to My Life' : 'Stay in current section'}</span>
+              <span className="block text-[#94A3B8]">Urgent decisions always take you to My Life.</span>
+            </button>
+          )}
 
           {/* Collapsible Quick Commands & Datapad Shortcuts */}
           <CollapsibleSection

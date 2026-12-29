@@ -1,3 +1,4 @@
+import { deferPromotionReminder } from '../engine/simulation/promotionOffer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { businessExitMessage, quoteBusinessExit, type BusinessExitQuote, type BusinessExitReason } from '../engine/businessExit';
 import { useGameState } from '../context/GameStateContext';
@@ -142,11 +143,9 @@ export function useCareerActions() {
   const handleDismissPromotionOffer = useCallback(() => {
     if (!state || !state.pendingPromotionOffer) return;
     playDatapadTone('nav');
-    commitState({
-      ...state,
-      pendingPromotionOffer: null,
-    });
-  }, [state, commitState]);
+    commitState(deferPromotionReminder(state));
+    showFeedback('Promotion reminder snoozed for three years. You can still promote in Current Role.');
+  }, [state, commitState, showFeedback]);
 
   const handleResign = useCallback(() => {
     if (!state) return;

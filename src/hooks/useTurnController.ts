@@ -23,6 +23,7 @@ export interface UseTurnControllerParams {
   catalog: GameCatalog;
   activeTab: string;
   commitState: (next: CharacterState) => void;
+  onYearAdvanced: (next: CharacterState, surprise?: boolean) => void;
   setActiveEventSignal: (signal: EventImpactSignal | null) => void;
   setUnreadEventNotice: (notice: 'galactic' | 'character' | null) => void;
   setPendingSurpriseBattle: (surprise: WartimeSurpriseEngagement | null) => void;
@@ -58,6 +59,7 @@ export function useTurnController({
   catalog,
   activeTab,
   commitState,
+  onYearAdvanced,
   setActiveEventSignal,
   setUnreadEventNotice,
   setPendingSurpriseBattle,
@@ -175,12 +177,14 @@ export function useTurnController({
     }
 
     commitState(next);
+    onYearAdvanced(next, Boolean(surpriseAlert));
   }, [
     state,
     catalog,
     activeTab,
     announceLive,
     commitState,
+    onYearAdvanced,
     setActiveEventSignal,
     setFeedback,
     setPendingSurpriseBattle,
@@ -256,12 +260,14 @@ export function useTurnController({
     );
     showFeedback(sim.stopReason);
     commitState(next);
+    onYearAdvanced(next, Boolean(surpriseAlert));
   }, [
     state,
     catalog,
     activeTab,
     announceLive,
     commitState,
+    onYearAdvanced,
     setActiveEventSignal,
     showFeedback,
     setPendingSurpriseBattle,
@@ -308,6 +314,7 @@ export function useTurnController({
       );
       showFeedback(sim.stopReason);
       commitState(sim.state);
+      if (sim.state.age !== state.age) onYearAdvanced(sim.state);
     },
     [
       state,
@@ -315,6 +322,7 @@ export function useTurnController({
       activeTab,
       announceLive,
       commitState,
+      onYearAdvanced,
       handleRunAnnualRoutineAndAdvance,
       setActiveEventSignal,
       setUnreadEventNotice,
@@ -357,6 +365,7 @@ export function useTurnController({
       );
       showFeedback(ff.stopReason);
       commitState(ff.state);
+      if (ff.state.age !== state.age) onYearAdvanced(ff.state);
     },
     [
       state,
@@ -364,6 +373,7 @@ export function useTurnController({
       activeTab,
       announceLive,
       commitState,
+      onYearAdvanced,
       setActiveEventSignal,
       setUnreadEventNotice,
       showFeedback,

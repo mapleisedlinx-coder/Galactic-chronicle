@@ -1,8 +1,8 @@
 {
-  "version": "9.5.2",
-  "codename": "Player Experience",
-  "releasedLabel": "Version 9.5.2",
-  "summary": "A playthrough should make sense from first action to retirement: accurate minigame objectives and controls, real company-funded compensation, honest repeat rewards, eligible job offers, and clearer travel and risk.",
+  "version": "9.5.3",
+  "codename": "Friction-free Play",
+  "releasedLabel": "Version 9.5.3",
+  "summary": "Stay in the activity you chose, discover jobs you can actually take, and make event decisions without accidental detours. Clear filters, compare future roles, and keep urgent story decisions front and center.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v953_stay",
+      "title": "Your section, your year",
+      "metric": "Stay put · urgent decisions still come first",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Quiet years keep the current menu and subtab rather than forcing My Life. Change the behavior in Game menu; real story decisions and unavailable menus still route to My Life."
+    },
+    {
+      "id": "v953_promotions",
+      "title": "Promotion reminders respect your decision",
+      "metric": "Three-year snooze · manual promotion preserved",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "Declining a promotion snoozes the same assignment and same eligible next roles for three years. Newly available branches still notify you, and you can promote manually anytime you qualify."
+    },
+    {
+      "id": "v953_jobs",
+      "title": "Careers you can actually start",
+      "metric": "Available now · All roles · clear filters",
+      "category": "life",
+      "jumpTarget": "career",
+      "summary": "The registry opens with eligible roles ordered by entry tier. All roles remains available for planning, and other eras explicitly preview rather than offering impossible applications. Search scope and counts are visible."
+    },
+    {
+      "id": "v953_choices",
+      "title": "Decisions without accidental taps",
+      "metric": "Full-width choices · separate help · safer keyboard",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Fail-Forward remains explained in a separate help control. The whole choice selects the action; shortcuts cannot select choices behind help or open Find over an unresolved mandatory decision."
+    },
     {
       "id": "v952_games",
       "title": "Minigames play like their title",

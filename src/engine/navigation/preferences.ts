@@ -7,6 +7,7 @@ export interface NavigationPrefs {
   showAllUnlocked?: boolean;
   simpleMode?: boolean;
   disableTabSwipe?: boolean;
+  returnToLifeAfterAgeUp?: boolean;
   recentPlanetIds?: string[];
   bookmarkedPlanetIds?: string[];
 }
@@ -89,6 +90,7 @@ export function createDefaultNavigationPrefs(): NavigationPrefs {
     showAllUnlocked: false,
     simpleMode: true,
     disableTabSwipe: false,
+    returnToLifeAfterAgeUp: false,
     recentPlanetIds: [],
     bookmarkedPlanetIds: [],
   };
@@ -111,6 +113,7 @@ export function loadNavigationPrefs(): NavigationPrefs {
       showAllUnlocked: Boolean(parsed.showAllUnlocked),
       simpleMode: typeof parsed.simpleMode === 'boolean' ? parsed.simpleMode : true,
       disableTabSwipe: Boolean(parsed.disableTabSwipe),
+      returnToLifeAfterAgeUp: Boolean(parsed.returnToLifeAfterAgeUp),
       recentPlanetIds: sanitizeIdList(parsed.recentPlanetIds, 6),
       bookmarkedPlanetIds: sanitizeIdList(parsed.bookmarkedPlanetIds, 8),
     };
@@ -128,6 +131,7 @@ export function saveNavigationPrefs(prefs: NavigationPrefs): void {
       showAllUnlocked: Boolean(prefs.showAllUnlocked),
       simpleMode: typeof prefs.simpleMode === 'boolean' ? prefs.simpleMode : true,
       disableTabSwipe: Boolean(prefs.disableTabSwipe),
+      returnToLifeAfterAgeUp: Boolean(prefs.returnToLifeAfterAgeUp),
       recentPlanetIds: sanitizeIdList(prefs.recentPlanetIds, 6),
       bookmarkedPlanetIds: sanitizeIdList(prefs.bookmarkedPlanetIds, 8),
     };

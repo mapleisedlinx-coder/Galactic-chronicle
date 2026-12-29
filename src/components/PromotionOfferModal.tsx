@@ -216,7 +216,7 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
               </div>
               <button
                 type="button"
-                aria-label="Defer promotion offer"
+                aria-label="Remind me about this promotion in three years"
                 onClick={onDismiss}
                 className="min-h-[44px] min-w-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-[#CBD5E1] hover:bg-black/40 hover:text-white transition-colors"
               >
@@ -494,7 +494,7 @@ export const PromotionOfferModal: React.FC<PromotionOfferModalProps> = ({
               onClick={onDismiss}
               className="w-full min-h-[44px] rounded-xl border border-[#253142] bg-transparent px-4 py-2.5 text-xs font-semibold text-[#94A3B8] hover:border-[#475569] hover:text-white transition-colors"
             >
-              Not Now — Remain {offer.fromTitle}
+              Remind me in 3 years — remain {offer.fromTitle}
             </button>
           </div>
         </div>
