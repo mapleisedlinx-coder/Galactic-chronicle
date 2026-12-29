@@ -74,7 +74,7 @@ export const StoryExportReaderModal: React.FC<StoryExportReaderModalProps> = ({
       chapterId: ch.id,
       src: resolveAnimatedSceneImageUrl(ch.sceneKey ?? 'era_transition_dawn'),
       title: `Chapter ${ch.romanNumeral}: ${ch.title}`,
-      subtitle: [ch.spanLabel, ch.locationCue || ch.eraLabel].filter(Boolean).join(' · '),
+      subtitle: ch.locationCue || ch.eraLabel,
     }));
   }, [story]);
 

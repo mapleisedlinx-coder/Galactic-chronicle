@@ -337,3 +337,7 @@ Implemented a continuous story archive: eleven profession families with juvenile
 ## 9.5.5 — A Life at the Right Age
 - [Childhood and prompt audit](docs/age-appropriate-life.md): generation, display and execution all protect underage characters; adult planetary stories unlock at 18; safe youth activities and clearer prompts.
 - Next: 9.6, Unwritten Paths.
+
+## 9.5.6 — A Life in Balance
+- [World balance, novelisation and music](docs/a-life-in-balance.md): more varied, contextual local conditions; natural novel pacing; shuffle and importable local soundtrack files; first-arrival age messaging.
+- Next: 9.6, Unwritten Paths.

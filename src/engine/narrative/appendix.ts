@@ -3,7 +3,6 @@ import { formatGalacticYear, getForceAlignmentLabel } from '../enginePrimitives'
 import type { HoloBiographyReport } from '../expansion/state';
 import { capFirst, sanitizeThirdPerson, stripMarkdownAndNoise } from './prose';
 import type { AuthoredAppendixSection, PronounSet } from './prose';
-import { isBirthOrPrologueEntry } from './chronology';
 
 export function buildChronicleAppendix(
   state: CharacterState,
@@ -21,6 +20,7 @@ export function buildChronicleAppendix(
   const dossierLines: string[] = [
     `Subject: ${report.characterName} (House ${report.dynastyName}, Generation ${report.generation})`,
     `Species & Origin: ${report.speciesName} from ${state.homeworld || 'Coruscant'}${state.originName ? ` · ${state.originName}` : ''}`,
+    `Birth: ${formatGalacticYear(state.currentYear - state.age)}`,
     `Era & Current Standing: ${report.eraName} · ${formatGalacticYear(state.currentYear)} (Age ${state.age}, ${state.alive ? 'Active' : 'Deceased'})`,
     `Allegiance & Title: ${factionName} — ${report.currentCareerTitle} · Stationed on ${currentPlanet}`,
     `Force Profile: ${state.forceSensitive ? `${getForceAlignmentLabel(state.forceAlignment)} (Level ${state.forceLevel}/100)` : 'Non-Force Sensitive'}`,
@@ -31,6 +31,20 @@ export function buildChronicleAppendix(
     title: 'Character Dossier',
     lines: dossierLines,
   });
+
+  // Keep exact career dates in the archive rather than repeating them in every scene.
+  const careerLines = [...state.careerHistory]
+    .sort((a, b) => a.startYear - b.startYear)
+    .map((job) => {
+      const faction = catalog.factions.find((f) => f.id === job.factionId)?.name ?? job.factionId;
+      const range = job.endYear != null
+        ? `${formatGalacticYear(job.startYear)} – ${formatGalacticYear(job.endYear)}`
+        : `${formatGalacticYear(job.startYear)} onward`;
+      return `[${range}] ${job.title} · ${faction} · ${job.yearsServed} year${job.yearsServed === 1 ? '' : 's'} served`;
+    });
+  if (careerLines.length) {
+    sections.push({ id: 'appendix_careers', title: 'Career Ledger', lines: careerLines });
+  }
 
   // 2. Battle Scars & Marks
   const scarLines: string[] = [];
@@ -132,23 +146,35 @@ export function buildChronicleAppendix(
     });
   }
 
-  // 6. Chronological Milestone Index (major non-ambient beats, deduplicated)
-  const seenMilestoneTitles = new Set<string>();
+  // 6. The full retained event index keeps labels and exact dates out of
+  // the continuous prose. Repeated ambient notices share a line, including
+  // every recorded occurrence, rather than repeating the same heading.
   const milestoneLines: string[] = [];
+  const ambient = new Map<string, { title: string; stamps: string[]; index: number }>();
   for (const entry of chronologicalEntries) {
     const rawTitle = stripMarkdownAndNoise(entry.title);
-    if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(rawTitle)) continue;
-    if (entry.type === 'life' && !isBirthOrPrologueEntry(entry)) continue;
-    const normKey = `${entry.year}:${rawTitle.toLowerCase()}`;
-    if (seenMilestoneTitles.has(normKey)) continue;
-    seenMilestoneTitles.add(normKey);
-    milestoneLines.push(`[${formatGalacticYear(entry.year)} · Age ${entry.age}] ${rawTitle}`);
+    const stamp = `${formatGalacticYear(entry.year)} · Age ${entry.age}`;
+    if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(rawTitle)) {
+      const key = rawTitle.toLowerCase();
+      const prev = ambient.get(key);
+      if (prev) {
+        if (!prev.stamps.includes(stamp)) prev.stamps.push(stamp);
+      } else {
+        ambient.set(key, { title: rawTitle, stamps: [stamp], index: milestoneLines.length });
+        milestoneLines.push('');
+      }
+    } else {
+      milestoneLines.push(`[${stamp}] ${rawTitle}`);
+    }
+  }
+  for (const item of ambient.values()) {
+    milestoneLines[item.index] = `[${item.stamps.join(' / ')}] ${item.title}`;
   }
   if (milestoneLines.length > 0) {
     sections.push({
       id: 'appendix_milestones',
-      title: 'Chronological Milestone Index',
-      lines: milestoneLines.slice(0, 25),
+      title: 'Chronological Event Index',
+      lines: milestoneLines,
     });
   }
 

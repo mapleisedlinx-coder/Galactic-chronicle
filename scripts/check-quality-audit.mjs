@@ -75,6 +75,37 @@ try{
  // Solo travel age is exactly the canonical age 16, never the old age-17 UI affordance.
  const teen=await open({...base,age:16});const allowed=await map(teen,'naboo');await allowed.waitFor();
  assert.ok(await allowed.isEnabled());await teen.close();
+ // A first visit by a teenager promises orientation, not immediate adult stories.
+ const visitor=await open({...base,age:17,birthPlanetId:'coruscant',worldStory:undefined,livingGalaxy5:undefined});
+ const visit=await map(visitor,'naboo');await visit.click();
+ await visitor.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentPlanetId==='naboo');
+ const transition=id(visitor,'jedi-transition-enter-btn');
+ const arrival=id(visitor,'world-arrival-vignette-modal');
+ await Promise.race([transition.waitFor(),arrival.waitFor()]);
+ if(await transition.isVisible())await transition.click();
+ await arrival.waitFor();
+ assert.match(await arrival.innerText(),/Local civic stories unlock at age 18/);
+ assert.doesNotMatch(await arrival.innerText(),/opens this world.s 3-chapter storyline/);
+ assert.equal(await arrival.locator('button[data-testid^="world-arrival-choice-"]').count(),2);
+ const beforeOrientation=await read(visitor);
+ await arrival.getByTestId('world-arrival-choice-arrival_youth_guide').click();
+ await arrival.waitFor({state:'hidden'});
+ await visitor.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.worldStory?.pendingArrival===null);
+ const afterOrientation=await read(visitor);
+ assert.equal(afterOrientation.credits,beforeOrientation.credits);
+ assert.equal(afterOrientation.actionsRemaining,beforeOrientation.actionsRemaining);
+ await visitor.getByTestId('mobile-tab-self').click();
+ await visitor.getByTestId('life-subtab-living').click();
+ const almanac=visitor.getByTestId('planetary-living-almanac');await almanac.waitFor();
+ if(await almanac.getAttribute('data-collapsed')==='true')await almanac.locator('button').first().click();
+ assert.equal(await almanac.getByTestId('world-storyline-card').count(),0);
+ await visitor.close();
+ const adult=await open({...afterOrientation,age:18});
+ await adult.getByTestId('mobile-tab-self').click();await adult.getByTestId('life-subtab-living').click();
+ const adultAlmanac=adult.getByTestId('planetary-living-almanac');await adultAlmanac.waitFor();
+ if(await adultAlmanac.getAttribute('data-collapsed')==='true')await adultAlmanac.locator('button').first().click();
+ await adultAlmanac.getByTestId('world-storyline-card').waitFor();
+ await adult.close();
  assert.deepEqual(errors,[]);
- console.log('9.5.4 quality: actual eligible card checks agree, trade tips show net/crates/fare, adjusted map fare equals debit, free first voyage, exhausted AP blocks, age-16 travel works.');
+ console.log('9.5.4 quality: actual eligible card checks agree, trade tips show net/crates/fare, adjusted map fare equals debit, free first voyage, exhausted AP blocks, age-16 travel works, age-17 first landing is truthful and free, civic story appears at 18.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

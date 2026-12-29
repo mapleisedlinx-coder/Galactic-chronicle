@@ -19,7 +19,17 @@ export type {
   StarWarsTrackSelection,
 } from './audio/tracks';
 export {
+  addLocalMusicFiles,
   clearCustomTrackAudioFile,
+  getActiveLocalMusicTrack,
+  getLocalMusicTracks,
+  getLocalMusicStorageStatus,
+  restoreLocalMusicLibrary,
+  isMusicShuffleEnabled,
+  removeLocalMusicTrack,
+  selectLocalMusicTrack,
+  setMusicShuffleEnabled,
+  type LocalMusicTrack,
   getActiveAmbienceDef,
   getActivePlayingTrack,
   getCustomTrackAudioName,

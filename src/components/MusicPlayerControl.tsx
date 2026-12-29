@@ -8,6 +8,7 @@ import {
   Play,
   Radio,
   SkipForward,
+  Shuffle,
   Sparkles,
   Upload,
   Volume2,
@@ -15,7 +16,16 @@ import {
   X,
 } from 'lucide-react';
 import {
+  addLocalMusicFiles,
   clearCustomTrackAudioFile,
+  getActiveLocalMusicTrack,
+  getLocalMusicTracks,
+  getLocalMusicStorageStatus,
+  restoreLocalMusicLibrary,
+  isMusicShuffleEnabled,
+  removeLocalMusicTrack,
+  selectLocalMusicTrack,
+  setMusicShuffleEnabled,
   getActiveAmbienceDef,
   getActivePlayingTrack,
   getCustomTrackAudioName,
@@ -57,9 +67,12 @@ function formatStreamStatusLabel(
   enabled: boolean,
   playing: boolean
 ): { label: string; colorClass: string } {
+  if (mode === 'local_files' && status === 'local_error') {
+    return { label: 'Cannot play this file', colorClass: 'border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C]' };
+  }
   if (!enabled || !playing) {
     return {
-      label: mode === 'movie_ost' ? 'Original Movie OST Ready' : 'Holo-Synth Ready',
+      label: mode === 'local_files' ? 'Local Playlist Ready' : mode === 'movie_ost' ? 'Original Movie OST Ready' : 'Holo-Synth Ready',
       colorClass: 'border-[#2B3B4E] bg-[#141D28] text-[#94A3B8]',
     };
   }
@@ -77,7 +90,7 @@ function formatStreamStatusLabel(
   }
   if (status === 'loading') {
     return {
-      label: 'Buffering Movie OST...',
+      label: mode === 'local_files' ? 'Loading Local File...' : 'Buffering Movie OST...',
       colorClass: 'border-[#E0A43E]/60 bg-[#E0A43E]/15 text-[#F4D18C]',
     };
   }
@@ -102,6 +115,12 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
     getSelectedMusicTrack()
   );
   const [activeTrack, setActiveTrack] = useState(() => getActivePlayingTrack());
+  const [shuffle, setShuffle] = useState(() => isMusicShuffleEnabled());
+  const [localTracks, setLocalTracks] = useState(() => getLocalMusicTracks());
+  const [localStorageStatus, setLocalStorageStatus] = useState(() => getLocalMusicStorageStatus());
+  const [localTrack, setLocalTrack] = useState(() => getActiveLocalMusicTrack());
+  const [localUploadNotice, setLocalUploadNotice] = useState('');
+  const localInputRef = useRef<HTMLInputElement | null>(null);
   const [volume, setVolume] = useState<number>(() => getMusicVolume());
   const [playbackMode, setPlaybackMode] = useState<MusicPlaybackMode>(() =>
     getMusicPlaybackMode()
@@ -132,6 +151,10 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
       setPlaying(isMusicActivelyPlaying());
       setSelection(getSelectedMusicTrack());
       setActiveTrack(currentTrack);
+      setShuffle(isMusicShuffleEnabled());
+      setLocalTracks(getLocalMusicTracks());
+      setLocalStorageStatus(getLocalMusicStorageStatus());
+      setLocalTrack(getActiveLocalMusicTrack());
       setVolume(getMusicVolume());
       setPlaybackMode(getMusicPlaybackMode());
       setStreamStatus(getMusicStreamStatus());
@@ -141,6 +164,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
       setActiveAmbience(getActiveAmbienceDef());
     };
     sync();
+    void restoreLocalMusicLibrary();
     return subscribeMusicState(sync);
   }, []);
 
@@ -196,6 +220,30 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
     startMusicEngine();
   };
 
+  const handleToggleShuffle = () => {
+    // A preference toggle must not unmute or start paused music.
+    setMusicShuffleEnabled(!shuffle);
+  };
+
+  const handleLocalFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    if (!files.length) return;
+    // Import first, so enabling music will play the local file rather than
+    // briefly starting the previously selected recording.
+    const count = addLocalMusicFiles(files);
+    setLocalUploadNotice(count ? `Added ${count} file${count === 1 ? '' : 's'}.` : 'No new supported audio files selected.');
+    if (count && isSoundMuted()) setSoundMuted(false);
+    if (count && !enabled) setMusicEnabled(true);
+    e.target.value = '';
+  };
+
+  const handleLocalTrackSelect = (id: string) => {
+    selectLocalMusicTrack(id);
+    if (isSoundMuted()) setSoundMuted(false);
+    if (!enabled) setMusicEnabled(true);
+    startMusicEngine();
+  };
+
   const handleSetPlaybackMode = (mode: MusicPlaybackMode) => {
     playDatapadTone('tap');
     if (isSoundMuted()) {
@@ -248,6 +296,55 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
     setSelectedAmbienceBiome(nextBiome);
   };
 
+  const usingLocalFiles = playbackMode === 'local_files';
+  const displayTitle = usingLocalFiles ? localTrack?.name ?? 'Local Playlist' : activeTrack.title;
+  const displaySubtitle = usingLocalFiles ? 'Local audio file · not uploaded' : activeTrack.composer;
+
+  const shuffleButton = (testId: string) => (
+    <button
+      type="button"
+      data-testid={testId}
+      onClick={handleToggleShuffle}
+      aria-label={shuffle ? 'Turn shuffle off' : 'Turn shuffle on'}
+      aria-pressed={shuffle}
+      title={shuffle ? 'Shuffle on · no repeats until the playlist cycles' : 'Shuffle tracks'}
+      className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border transition-colors ${shuffle
+        ? 'border-[#E0A43E]/70 bg-[#E0A43E]/20 text-[#F4D18C]'
+        : 'border-[#2B3B4E] bg-[#16202C] text-[#94A3B8] hover:text-white'}`}
+    >
+      <Shuffle className="w-4 h-4" aria-hidden="true" />
+    </button>
+  );
+
+  const localLibrary = () => (
+    <section className="space-y-2 rounded-lg border border-[#1E2937] bg-[#121A24] p-2.5">
+      <input ref={localInputRef} type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple onChange={handleLocalFileUpload} className="hidden" data-testid="music-local-file-input" />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-[#38BDF8]">My Soundtrack · {localTracks.length} file{localTracks.length === 1 ? '' : 's'}</span>
+        <button type="button" onClick={() => localInputRef.current?.click()} className="min-h-[44px] min-w-[44px] inline-flex items-center gap-1 rounded border border-[#283548] bg-[#16202C] px-2 text-[11px] font-semibold text-[#CBD5E1] hover:text-white" data-testid="music-import-local-btn">
+          <Upload className="w-3 h-3" aria-hidden="true" /> Add audio files
+        </button>
+      </div>
+      <p className="text-[10px] text-[#8FA0B5]">Add your own recordings. No uploads. {localStorageStatus === 'persistent' ? 'Saved on this device.' : localStorageStatus === 'loading' ? 'Checking device storage…' : 'Storage unavailable; some files may need to be imported again.'}</p>
+      {localUploadNotice && <p role="status" className="text-[10px] text-[#7DD3FC]">{localUploadNotice}</p>}
+      {localTracks.length > 0 && (
+        <div className="space-y-1 max-h-36 overflow-y-auto overscroll-y-contain">
+          {localTracks.map(track => (
+            <div key={track.id} className="flex items-center gap-1">
+              <button type="button" onClick={() => handleLocalTrackSelect(track.id)} aria-pressed={usingLocalFiles && localTrack?.id === track.id} data-testid={`music-local-${track.id}`} className={`min-w-0 min-h-[44px] flex-1 truncate rounded border px-2 py-2 text-left text-[11px] ${usingLocalFiles && localTrack?.id === track.id ? 'border-[#E0A43E]/60 bg-[#1B2432] text-[#F4D18C]' : 'border-[#253244] bg-[#0D131B] text-[#CBD5E1]'}`} title={track.name}>
+                {usingLocalFiles && localTrack?.id === track.id ? '▶ ' : '♫ '}{track.name}
+              </button>
+              <button type="button" onClick={() => removeLocalMusicTrack(track.id)} aria-label={`Remove ${track.name}`} className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded border border-[#253244] text-[#94A3B8] hover:text-white">
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      {shuffle && <p className="text-[10px] text-[#F4D18C]">Shuffle plays each track before repeating. {usingLocalFiles ? 'Tap Shuffle to return to sequential play.' : 'Choose Adaptive Score to turn it off.'}</p>}
+    </section>
+  );
+
   const statusBadge = formatStreamStatusLabel(
     playbackMode,
     streamStatus,
@@ -269,11 +366,11 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           className="hidden"
         />
 
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E0A43E]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0 max-w-full">
+            <div className="inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#E0A43E]">
               <Disc3 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Star Wars Original Movie Soundtrack</span>
+              <span>{usingLocalFiles ? 'My Soundtrack' : 'Star Wars Original Movie Soundtrack'}</span>
               <span
                 className={`rounded border px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold ${statusBadge.colorClass}`}
               >
@@ -281,11 +378,10 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
               </span>
             </div>
             <div className="text-xs font-semibold text-white truncate mt-0.5">
-              {activeTrack.title}
+              {displayTitle}
             </div>
             <div className="font-mono-tabular text-[11px] text-[#94A3B8] truncate">
-              {selection === 'auto' ? 'Auto Adaptive Score · ' : ''}
-              {activeTrack.filmSource}
+              {usingLocalFiles ? displaySubtitle : <>{selection === 'auto' ? 'Auto Adaptive Score · ' : ''}{activeTrack.filmSource}</>}
             </div>
           </div>
 
@@ -312,8 +408,10 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 </>
               )}
             </button>
+            {shuffleButton('music-panel-shuffle-btn')}
             <button
               type="button"
+              aria-label="Next track"
               data-testid="music-panel-next-btn"
               onClick={handleNextTrack}
               title="Next Star Wars Theme"
@@ -326,10 +424,11 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
 
         {/* Audio Source Mode Toggle: Original Movie OST vs Datapad Synth */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1E2937] bg-[#111823] p-2">
-          <div className="inline-flex items-center gap-1">
+          <div className="inline-flex flex-wrap items-center gap-1">
             <button
               type="button"
               data-testid="music-mode-movie-ost-btn"
+              aria-pressed={playbackMode === 'movie_ost'}
               onClick={() => handleSetPlaybackMode('movie_ost')}
               className={`min-h-[30px] inline-flex items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-bold transition-colors ${
                 playbackMode === 'movie_ost'
@@ -343,6 +442,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
             <button
               type="button"
               data-testid="music-mode-holo-synth-btn"
+              aria-pressed={playbackMode === 'holo_synth'}
               onClick={() => handleSetPlaybackMode('holo_synth')}
               className={`min-h-[30px] inline-flex items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-bold transition-colors ${
                 playbackMode === 'holo_synth'
@@ -353,9 +453,10 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
               <Radio className="w-3 h-3" aria-hidden="true" />
               <span>Holo-Synth</span>
             </button>
+            {localTracks.length > 0 && <button type="button" onClick={() => handleSetPlaybackMode('local_files')} aria-pressed={usingLocalFiles} className={`min-h-[44px] min-w-[44px] rounded-md border px-2 text-[11px] font-bold ${usingLocalFiles ? 'border-[#38BDF8]/60 bg-[#38BDF8]/20 text-[#7DD3FC]' : 'border-[#253244] bg-[#0D131B] text-[#94A3B8]'}`}>Local files</button>}
           </div>
 
-          <div className="inline-flex items-center gap-1.5">
+          {!usingLocalFiles && <div className="inline-flex items-center gap-1.5">
             {customFileName ? (
               <div className="inline-flex items-center gap-1 rounded border border-[#38BDF8]/50 bg-[#38BDF8]/10 px-2 py-0.5 text-[10px] text-[#7DD3FC]">
                 <span className="max-w-[120px] truncate">{customFileName}</span>
@@ -379,11 +480,13 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 <span>Custom MP3</span>
               </button>
             )}
-          </div>
+          </div>}
         </div>
 
+        {localLibrary()}
+
         {/* Track Selector List */}
-        <div className="space-y-1.5">
+        {!usingLocalFiles && <div className="space-y-1.5">
           <label
             htmlFor="datapad-music-track-select"
             className="block font-mono-tabular text-[11px] text-[#8FA0B5]"
@@ -408,7 +511,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
               </option>
             ))}
           </select>
-        </div>
+        </div>}
 
         {/* Ambient Planet Soundscape Layer */}
         <div className="rounded-lg border border-[#1E2937] bg-[#121A24] p-2.5 space-y-2">
@@ -499,8 +602,8 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           }
           title={
             enabled && playing
-              ? `Playing: ${activeTrack.title} — ${activeTrack.composer} (Click to pause)`
-              : `Play Star Wars Movie Music (${activeTrack.title})`
+              ? `Playing: ${displayTitle} — ${displaySubtitle} (Click to pause)`
+              : `Play music (${displayTitle})`
           }
           className={`min-h-[36px] inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold transition-colors ${
             enabled && playing
@@ -515,7 +618,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           )}
           <span className="hidden md:inline max-w-[185px] xl:max-w-[235px] truncate font-mono-tabular text-[11px]">
             {enabled
-              ? activeTrack.title
+              ? displayTitle
                   .replace(' (Darth Vader’s Theme)', '')
                   .replace(' (The Force Theme)', '')
                   .replace(' (Mad About Me)', '')
@@ -541,19 +644,19 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
       {popoverOpen && (
         <div
           data-testid="music-jukebox-popover"
-          className="absolute right-0 top-full mt-2 z-50 w-72 sm:w-80 max-h-[80dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-xl border border-[#2C3C52] bg-[#0F151E] p-3.5 shadow-2xl space-y-3 text-[#E6EDF5]"
+          className="absolute right-0 top-full mt-2 z-50 w-72 sm:w-80 max-w-[calc(100vw-16px)] max-h-[80dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-xl border border-[#2C3C52] bg-[#0F151E] p-3.5 shadow-2xl space-y-3 text-[#E6EDF5]"
         >
-          <div className="flex items-start justify-between gap-2 border-b border-[#1E2937] pb-2.5">
-            <div className="min-w-0">
+          <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#1E2937] pb-2.5">
+            <div className="min-w-0 max-w-full">
               <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#E0A43E]">
                 <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>Star Wars Movie OST Jukebox</span>
+                <span>{usingLocalFiles ? 'My Soundtrack Jukebox' : 'Star Wars Movie OST Jukebox'}</span>
               </div>
               <div className="text-xs font-bold text-white truncate mt-0.5">
-                {activeTrack.title}
+                {displayTitle}
               </div>
               <div className="font-mono-tabular text-[10px] text-[#8FA0B5] truncate">
-                {activeTrack.composer}
+                {displaySubtitle}
               </div>
               <div className="mt-1">
                 <span
@@ -586,8 +689,11 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                   </>
                 )}
               </button>
+              {shuffleButton('music-popover-shuffle-btn')}
               <button
                 type="button"
+                aria-label="Next track"
+                data-testid="music-popover-next-btn"
                 onClick={handleNextTrack}
                 title="Next Theme"
                 className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg border border-[#2B3B4E] bg-[#16202C] text-[#CBD5E1] hover:text-white"
@@ -598,11 +704,12 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           </div>
 
           {/* Audio Source Mode Toggle inside Popover */}
-          <div className="flex items-center justify-between gap-1.5 rounded-lg border border-[#1E2937] bg-[#121923] p-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-[#1E2937] bg-[#121923] p-1.5">
             <div className="inline-flex items-center gap-1">
               <button
                 type="button"
                 data-testid="popover-mode-movie-ost-btn"
+                aria-pressed={playbackMode === 'movie_ost'}
                 onClick={() => handleSetPlaybackMode('movie_ost')}
                 className={`rounded px-2 py-1 font-mono-tabular text-[10px] font-bold transition-colors ${
                   playbackMode === 'movie_ost'
@@ -615,6 +722,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
               <button
                 type="button"
                 data-testid="popover-mode-holo-synth-btn"
+                aria-pressed={playbackMode === 'holo_synth'}
                 onClick={() => handleSetPlaybackMode('holo_synth')}
                 className={`rounded px-2 py-1 font-mono-tabular text-[10px] font-bold transition-colors ${
                   playbackMode === 'holo_synth'
@@ -624,9 +732,10 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
               >
                 Holo-Synth
               </button>
+              {localTracks.length > 0 && <button type="button" onClick={() => handleSetPlaybackMode('local_files')} aria-pressed={usingLocalFiles} className={`min-h-[44px] min-w-[44px] rounded px-2 py-1 font-mono-tabular text-[10px] font-bold ${usingLocalFiles ? 'bg-[#38BDF8]/20 text-[#7DD3FC]' : 'text-[#94A3B8] hover:text-white'}`}>Local files</button>}
             </div>
 
-            {customFileName ? (
+            {!usingLocalFiles && (customFileName ? (
               <button
                 type="button"
                 onClick={handleClearCustomFile}
@@ -646,10 +755,11 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 <Upload className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>Custom MP3</span>
               </button>
-            )}
+            ))}
           </div>
 
-          <div className="space-y-1 max-h-52 overflow-y-auto overscroll-y-contain touch-pan-y pr-0.5">
+          {localLibrary()}
+          {!usingLocalFiles && <div className="space-y-1 max-h-52 overflow-y-auto overscroll-y-contain touch-pan-y pr-0.5">
             <button
               type="button"
               data-testid="music-track-option-auto"
@@ -706,7 +816,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 </button>
               );
             })}
-          </div>
+          </div>}
 
           {/* Planet Ambience Soundscape Controls */}
           <div className="rounded-lg border border-[#1E2937] bg-[#121923] p-2.5 space-y-1.5">

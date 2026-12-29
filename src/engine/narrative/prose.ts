@@ -1,5 +1,6 @@
 import type { CharacterGender } from '../types';
 import type { AnimatedSceneKey } from '../animatedEventScenes';
+import { formatGalacticYear } from '../enginePrimitives';
 
 export interface AuthoredChapter {
   id: string;
@@ -189,6 +190,27 @@ export function stripNovelTelemetry(text: string): string {
     .replace(/\s*\(Mark\s+(\d+)\)/gi, (_m, mk: string) => (Number(mk) > 1 ? `, Refit ${toRoman(Number(mk))}` : ''))
     .replace(/\s{2,}/g, ' ')
     .trim();
+}
+
+/**
+ * Remove calendar/age labels that merely restate the chronicle entry's own
+ * date. A different year mentioned in the account (an earlier choice or
+ * a promise due in the future) is evidence, and must remain intact.
+ * The dated source and appendix are never passed through this function.
+ */
+export function stripRedundantNovelDate(text: string, year: number, age?: number): string {
+  const date = formatGalacticYear(year);
+  const agePart = age == null ? '' : `(?:at age ${age}|at ${age})`;
+  let out = text;
+  if (agePart) {
+    out = out.replace(new RegExp(`\\b${agePart}\\b[ ,]+(?:in|during) ${date}\\b`, 'gi'), '')
+      .replace(new RegExp(`^(?:in|during) ${date}\\b,?\\s+${agePart}\\b[,]?\\s*`, 'i'), '');
+  }
+  out = out
+    .replace(new RegExp(`\\s*\\(\\s*${date}\\s*\\)`, 'gi'), '')
+    .replace(new RegExp(`^(?:in|during) ${date}\\b[,]?\\s+`, 'i'), '')
+    .replace(new RegExp(`\\b(?:in|during) ${date}\\b(?=[.,;:!?)]|$)`, 'gi'), '');
+  return out.replace(/^\s*[,;:]\s*/, '').replace(/\s+([.,;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
 /**

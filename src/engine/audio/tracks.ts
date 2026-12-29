@@ -86,13 +86,14 @@ export interface MusicNoteEvent {
   gate?: number;
 }
 
-export type MusicPlaybackMode = 'movie_ost' | 'holo_synth';
+export type MusicPlaybackMode = 'movie_ost' | 'holo_synth' | 'local_files';
 
 export type MusicStreamStatus =
   | 'idle'
   | 'loading'
   | 'streaming_ost'
   | 'custom_file'
+  | 'local_error'
   | 'synth_fallback'
   | 'holo_synth';
 

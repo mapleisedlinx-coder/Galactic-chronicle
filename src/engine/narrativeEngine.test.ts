@@ -302,17 +302,13 @@ test('composeLifeStory structures saga into prologue, life-phase/war chapters, a
   assert.ok(/\bher\b/i.test(story.prologue));
   assert.ok(/\bshe\b/i.test(story.prologue));
 
-  // Chronological order preserved
-  assert.ok(
-    story.text.indexOf('First Hyperdrive Repair') <
-      story.text.indexOf('Commissioned at Anaxes Academy')
-  );
-  assert.ok(
-    story.text.indexOf('Commissioned at Anaxes Academy') < story.text.indexOf('Siege of Geonosis')
-  );
-  assert.ok(
-    story.text.indexOf('Siege of Geonosis') < story.text.indexOf('Liberated Corellian Shipyards')
-  );
+  // Chronological order preserved, comparing actions rather than headings.
+  const narrative = story.chapters.flatMap(c => c.paragraphs).join(' ');
+  assert.match(narrative, /commissioned at Anaxes Academy/);
+  assert.match(narrative, /Siege of Geonosis/);
+  assert.ok(narrative.toLowerCase().indexOf('rebuilt a crippled freighter motivator') < narrative.toLowerCase().indexOf('graduated near'));
+  assert.ok(narrative.toLowerCase().indexOf('graduated near') < narrative.indexOf('Siege of Geonosis'));
+  assert.ok(narrative.indexOf('Siege of Geonosis') < narrative.toLowerCase().indexOf('hoisted alliance banners'));
 
   // Zero raw markdown or placeholder leakage
   assert.ok(!story.text.includes('**'));
@@ -610,4 +606,65 @@ test('compileSagaHolocron uses atmospheric literary prose without tier telemetry
   assert.ok(!/\(Tier\s+\d+\)/i.test(allCrawlAndProse));
   assert.ok(!/navigated sector politics/i.test(allCrawlAndProse));
   assert.ok(allCrawlAndProse.includes(state.name));
+});
+
+test('novelization anchors the calendar in chapters instead of repeating it for every beat', () => {
+  const base = makeRichTestCharacter();
+  const state: CharacterState = {
+    ...base,
+    age: 44,
+    currentYear: 12,
+    alive: true,
+    causeOfDeath: null,
+    chronicle: [
+      { id: 'new_5', year: 12, age: 44, type: 'event', title: 'A Long-Awaited Letter', body: 'In 12 ABY, you opened a sealed letter recalling the promise made in 4 ABY.' },
+      { id: 'new_4', year: 6, age: 38, type: 'life', title: 'A Quiet Return', body: 'Returned home with your friend in 6 ABY.' },
+      { id: 'new_3', year: 5, age: 37, type: 'career', title: 'A New Post (5 ABY)', body: 'At age 37 in 5 ABY, you accepted a new posting.' },
+      { id: 'new_2', year: 4, age: 36, type: 'event', title: 'First Promise', body: 'In 4 ABY, you signed the agreement.' },
+      { id: 'new_1', year: 4, age: 36, type: 'life', title: 'Shared Supper', body: 'You ate with a school friend.' },
+    ],
+  };
+  const story = composeLifeStory(state, BASE_CATALOG);
+  const scenes = story.chapters.flatMap(c => c.paragraphs).join('\n\n');
+  // Only historically relevant callbacks retain an absolute year in narrative.
+  assert.match(scenes, /the promise made in 4 ABY/);
+  assert.doesNotMatch(scenes, /in 12 ABY|in 6 ABY|5 ABY|In 4 ABY,|at age 37/i);
+  assert.equal((scenes.match(/4 ABY/g) ?? []).length, 1);
+  assert.match(scenes, /Several years later/);
+  assert.doesNotMatch(scenes, /months later|same season|age 44|\. ,/i);
+  const flow = scenes.toLowerCase();
+  assert.ok(flow.indexOf('ate with a school friend') < flow.indexOf('signed the agreement'));
+  assert.ok(flow.indexOf('signed the agreement') < flow.indexOf('accepted a new posting'));
+  assert.ok(flow.indexOf('accepted a new posting') < flow.indexOf('returned home with her friend'));
+  assert.ok(flow.indexOf('returned home with her friend') < flow.indexOf('opened a sealed letter'));
+  assert.match(scenes, /She ate with a school friend\. She signed the agreement\./);
+  assert.doesNotMatch(scenes, /\b(?:Shared Supper|First Promise|A New Post|A Quiet Return|A Long-Awaited Letter|the story turned to|among the memories was)\b/i);
+  const index = story.appendixSections.find(s => s.id === 'appendix_milestones')?.lines ?? [];
+  for (const entry of state.chronicle) {
+    assert.ok(index.some(line => line.includes(entry.title)), `Missing archived title ${entry.title}`);
+  }
+  assert.ok(story.chapters.every(c => !c.locationCue?.includes(c.spanLabel)));
+  assert.ok(story.appendixSections.find(s => s.id === 'appendix_milestones')?.lines.some(l => l.includes('[5 ABY · Age 37]')));
+  assert.ok(story.appendixSections.find(s => s.id === 'appendix_careers')?.lines.some(l => l.includes('22 BBY – 19 BBY')));
+  assert.ok(story.markdownText.includes(scenes.split('\n\n').find(s => s.includes('opened a sealed letter'))!));
+  assert.equal(exportLifeStoryText(state, BASE_CATALOG), story.text);
+  assert.equal(state.chronicle[2].title, 'A New Post (5 ABY)', 'Do not rewrite the actual record');
+});
+
+test('a chronological chapter never moves a later event before an earlier era-transition beat', () => {
+  const base = makeRichTestCharacter();
+  const state: CharacterState = {
+    ...base, age: 26, currentYear: -19, alive: true, causeOfDeath: null,
+    chronicle: [
+      { id: 'after', year: -20, age: 25, type: 'career', title: 'Training Completed', body: 'Completed the course.' },
+      { id: 'transition', year: -21, age: 24, type: 'event', title: 'Era Transition Remembered', body: 'Witnessed the change.' },
+      { id: 'before', year: -22, age: 23, type: 'career', title: 'Training Began', body: 'Began the course.' },
+    ],
+  };
+  const story = composeLifeStory(state, BASE_CATALOG);
+  const prose = story.chapters.flatMap(ch => ch.paragraphs).join(' ');
+  const flow = prose.toLowerCase();
+  assert.ok(flow.indexOf('began the course') < flow.indexOf('witnessed the change'));
+  assert.ok(flow.indexOf('witnessed the change') < flow.indexOf('completed the course'));
+  assert.equal(new Set(story.chapters.map(ch => ch.id)).size, story.chapters.length);
 });

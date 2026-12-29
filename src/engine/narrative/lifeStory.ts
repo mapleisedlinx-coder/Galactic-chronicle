@@ -55,28 +55,28 @@ export function composeLifeStory(
       // Atmospheric opening scene-setter for every chapter
       paragraphs.push(buildChapterOpeningScene(bucket, state, catalog, p, homeworld, factionName));
 
-      // Group every 2-3 chronicle beats into cohesive narrative scenes with smooth temporal flow
-      const chunkSize = 3;
+      // Keep neighboring moments together. A real gap in the record is
+      // a natural place for a scene break, not an arbitrary every-six rule.
       let prevBeat: ChronicleEntry | null = null;
-      for (let i = 0; i < bucket.entries.length; i += chunkSize) {
-        if (i > 0 && bucket.entries.length >= 6 && i % 6 === 0) {
-          paragraphs.push('* * *');
+      let scene: string[] = [];
+      for (const [entryIndex, entry] of bucket.entries.entries()) {
+        const gap = prevBeat ? entry.year - prevBeat.year : 0;
+        if (scene.length > 0 && (scene.length >= 3 || gap > 1)) {
+          paragraphs.push(scene.join(' '));
+          scene = [];
         }
-        const chunk = bucket.entries.slice(i, i + chunkSize);
-        const sentences = chunk.map((entry, idxInChunk) => {
-          const prose = formatChronicleBeatAsProse(
-            entry,
-            prevBeat,
-            state,
-            p,
-            i + idxInChunk,
-            idxInChunk === 0
-          );
-          prevBeat = entry;
-          return prose;
-        });
-        paragraphs.push(sentences.join(' '));
+        if (gap >= 5) paragraphs.push('* * *');
+        scene.push(formatChronicleBeatAsProse(
+          entry,
+          prevBeat,
+          state,
+          p,
+          entryIndex,
+          scene.length === 0
+        ));
+        prevBeat = entry;
       }
+      if (scene.length) paragraphs.push(scene.join(' '));
 
       const isFirstAdultChapter =
         bucket.id !== 'youth' &&
@@ -131,7 +131,7 @@ export function composeLifeStory(
         spanLabel,
         eraLabel: bucket.eraLabel,
         epigraph,
-        locationCue: `${bucket.eraLabel} · ${spanLabel}`,
+        locationCue: bucket.eraLabel,
         sceneKey,
         paragraphs,
         wordCount: countWords(bodyText),
@@ -216,7 +216,7 @@ export function composeLifeStory(
   lines.push(
     '',
     rulerLine,
-    `END OF SAGA — ${report.characterName} · ${formatGalacticYear(state.currentYear)}`,
+    `END OF SAGA — ${report.characterName}`,
     rulerLine
   );
 
@@ -275,7 +275,7 @@ export function composeLifeStory(
     }
   }
 
-  mdLines.push('---', '', `*End of Saga — ${report.characterName} · ${formatGalacticYear(state.currentYear)}*`);
+  mdLines.push('---', '', `*End of Saga — ${report.characterName}*`);
 
   const markdownText = mdLines.join('\n');
   const wordCount = countWords(fullText);

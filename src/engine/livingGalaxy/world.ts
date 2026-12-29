@@ -136,6 +136,14 @@ export function getRoleLensLabel(lens: LivingGalaxyRoleLens): string {
   }
 }
 
+// Conditions describe a finite episode. Keep the historical record in state,
+// but do not show a finished famine to someone returning to an old world.
+export function activeWorldCondition(state: CharacterState, planetId: string): WorldConditionRecord | undefined {
+  const condition = state.livingGalaxy5?.worldConditions[planetId];
+  return condition && condition.startedYear <= state.currentYear && state.currentYear < condition.expiresYear
+    ? condition : undefined;
+}
+
 export function makeWorldCondition(
   planetId: string,
   planetName: string,
