@@ -25,6 +25,9 @@ try {
   const a=p.getByTestId('arena');await a.waitFor();
   assert.equal(await a.getAttribute('data-game'),type);
   assert.equal(await a.getAttribute('data-scenario'),scenario);
+  // Since 9.5.9 the arena shell renders before its lazy game module. Wait for
+  // a real playable control, not the title/briefing or loading placeholder.
+  await a.locator('.gc-playfield button').first().waitFor({state:'visible'});
   return a;
  }
  async function cancel(p){await p.getByTestId('arena-exit').click();await p.getByTestId('arena').waitFor({state:'hidden'});}
@@ -41,6 +44,7 @@ try {
  assert.match(await circuit.innerText(),/Med-droid support/i);assert.doesNotMatch(await circuit.innerText(),/Hyperdrive Relay/i);await cancel(clinic);
  const regulator=await launch(clinic,2,'hyperdrive_calib','equipment_calibration');
  assert.match(await regulator.innerText(),/Bacta regulator/i);
+ await regulator.getByLabel('Bacta regulator calibration gauge').waitFor({state:'visible'});
  assert.ok(await regulator.getByLabel('Bacta regulator calibration gauge').isVisible());
  assert.doesNotMatch(await regulator.innerText(),/hyperdrive|Venator/i);
  await cancel(clinic);
