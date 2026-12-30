@@ -184,6 +184,9 @@ try {
       const prefix = width < 1024 ? 'mobile' : 'desktop';
       if (prefix === 'mobile') {
         const dock = byId('mobile-bottom-dock');
+        // Resume now waits for complete era hydration before entering gameplay.
+        // Await the actual navigation UI, then retain the exact five-tab assertion.
+        await dock.getByTestId('mobile-tab-self').waitFor({state:'visible'});
         assert.equal(await dock.locator('.ri-dock button').count(),5);
         assert.ok(await dock.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight+1 && [...el.querySelectorAll('.ri-dock button,.hc-turn-dock button')].every(b=>{const box=b.getBoundingClientRect();return box.top>=0 && box.bottom<=innerHeight+1;});}), 'Dock stays entirely within viewport');
         assert.ok(await dock.locator('.hc-turn-dock').getByTestId('mobile-ageup-btn').isVisible());
