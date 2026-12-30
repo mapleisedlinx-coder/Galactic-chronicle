@@ -1,4 +1,4 @@
-// Disposable local test: movie-reference assets only; no external media.
+// Disposable local test: approved cinematic helmet assets only; no external media.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
@@ -43,5 +43,5 @@ try{
    console.log('Verified actual '+art+' role portrait'+(fullHelmet?' and player helmet':' (identity retained)')+' at five widths');
   }finally{await context.close();}
  }
- assert.deepEqual(errors,[]);console.log('All six credited reference-art bitmaps decoded through real game roles, verified hashes, no overflow or JS errors.');
+ assert.deepEqual(errors,[]);console.log('All six approved original concept bitmaps decoded through real game roles, verified hashes, no overflow or JS errors.');
 }finally{await browser?.close();await new Promise(r=>server.httpServer.close(r));}

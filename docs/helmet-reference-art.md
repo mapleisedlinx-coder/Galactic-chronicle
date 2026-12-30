@@ -1,6 +1,21 @@
-# 10.0.3 — six screen-reference helmet portraits
+# 10.0.4 — Six original cinematic helmet portraits
 
-At the user’s direction, six role thumbnail mappings were updated using credited crops of official StarWars.com movie-era imagery. These are not AI-generated artwork and are not a representation of the player's individual face. The open-face Rebel pilot remains the representative job card only; a player's own face continues to render from their species and age atlas in pilot clothing. The Rebel Alliance has its own new role image, leaving the existing shared Resistance/New Republic flight portrait untouched. All other portrait assets, garment layers, helmet selection rules and game mechanics are unchanged. Source artwork remains the property of its respective rights holders; this fan project is unofficial and not endorsed by Lucasfilm or Disney.
+The approved six-cell concept sheet is original AI-generated art in the game’s established cinematic visual style, not a reproduction of the movie costumes. It replaces the six credited reference crops introduced in 10.0.3. Each equal square cell was converted to a 300 × 300 WebP, in row-major order, with no other art changed. The existing role IDs and helmet eligibility rules are unchanged; the open-face Rebel role card does not replace the player’s individual face.
+
+| Cell | Role asset |
+|---|---|
+| 1 | clone_phase1.webp |
+| 2 | clone_phase2.webp |
+| 3 | imperial.webp |
+| 4 | first_order.webp |
+| 5 | imperial_pilot.webp |
+| 6 | rebel_pilot_reference.webp |
+
+The source sheet SHA-256 is `90d1aa6d177392739cae89b6588b08b5d03b209072b73a517ec059657fddec4b`. Refer to the [current asset manifest](job-portrait-assets.json) for the exact output hashes.
+
+## Historical record (10.0.3, superseded)
+
+The following sources were used for the previous release, not the current six illustrations.
 
 | Role portrait | Source | Reference context |
 |---|---|---|
@@ -11,4 +26,4 @@ At the user’s direction, six role thumbnail mappings were updated using credit
 | `imperial_pilot.webp` | [Imperial Pilots](https://www.starwars.com/databank/imperial-pilots) · [source image](https://lumiere-a.akamaihd.net/v1/images/CLA_IA_3533_R_copy_5bf5ddfb.jpeg) | Original-trilogy Imperial TIE pilot costume |
 | `rebel_pilot_reference.webp` | [Garven Dreis](https://www.starwars.com/databank/garven-dreis) · [source image](https://lumiere-a.akamaihd.net/v1/images/garven-dreis_efe9195b.jpeg) | Star Wars: A New Hope, X-wing Red Leader; representative role card only, never player identity |
 
-All images are square crops and standard WebP thumbnail conversions (300 × 300), not reconstructed or relabeled generated images. See [asset manifest](job-portrait-assets.json) for exact source URLs, crop geometry, file sizes and SHA-256.
+The historical images were square crops and WebP conversions; the current asset manifest reflects the original 10.0.4 illustrations instead.

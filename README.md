@@ -4,7 +4,7 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
-- [10.0.3 · Six screen-reference helmets](docs/helmet-reference-art.md) credits the six replacement role thumbnails; all other art remains unchanged.
+- [10.0.4 · Cinematic Helmets](docs/helmet-reference-art.md) documents the six approved original helmet thumbnails replacing the 10.0.3 movie stills; all other art remains unchanged.
 
 - [10.0.2 · Faces of the Galaxy](docs/species-portrait-expansion.md) expands cinematic species and profession portraits, including military uniforms and persistent droid chassis.
 

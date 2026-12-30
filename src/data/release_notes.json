@@ -1,8 +1,8 @@
 {
-  "version": "10.0.3",
-  "codename": "Screen-Accurate Helmets",
-  "releasedLabel": "Version 10.0.3",
-  "summary": "Six soldier and pilot portrait corrections, using credited screen-reference artwork. All other species, jobs and graphics remain unchanged.",
+  "version": "10.0.4",
+  "codename": "Cinematic Helmets",
+  "releasedLabel": "Version 10.0.4",
+  "summary": "Six approved original military and pilot helmet illustrations return the role portraits to a cohesive cinematic style. All other species, jobs and artwork remain unchanged.",
   "roadmap": [
     {
       "version": "9.6",
@@ -32,12 +32,12 @@
   ],
   "highlights": [
     {
-      "id": "v1003_helmets",
-      "title": "Six movie-era helmet corrections",
+      "id": "v1004_helmets",
+      "title": "Six cohesive cinematic helmet illustrations",
       "metric": "Phase I & II · Empire · First Order · TIE · Rebel",
       "category": "careers",
       "jumpTarget": "career",
-      "summary": "Six representative role portraits now use credited official StarWars.com source crops. Source imagery © Lucasfilm Ltd. and respective rights holders; Galactic Chronicle is an unofficial fan project. The remaining cinematic art is unchanged."
+      "summary": "Six approved original concept illustrations replace the movie-still crops in the existing role mappings. These are original interpretations rather than exact screen replicas; the other artwork and player identity remain unchanged."
     },
     {
       "id": "v1002_professions",

@@ -149,13 +149,11 @@ test('All occupational WebPs are distinct credited offline files within mobile b
  assert.ok(manifest.assets.reduce((n,a)=>n+a.bytes,0)<2.5*1024*1024);
 });
 
-test('Only the six requested helmet role images reference credited movie-era imagery',()=>{
- const manifest=JSON.parse(readFileSync('docs/job-portrait-assets.json','utf8')) as { assets: {file:string;source_kind?:string;source_url?:string;source_image_url?:string;credit?:string}[] };
- const refs=manifest.assets.filter(a=>a.source_kind==='credited_movie_reference');
- assert.deepEqual(refs.map(a=>a.file.split('/').at(-1)).sort(),['clone_phase1.webp','clone_phase2.webp','first_order.webp','imperial.webp','imperial_pilot.webp','rebel_pilot_reference.webp']);
- for(const a of refs){
-   assert.match(a.source_url??'',/^https:\/\/www\.starwars\.com\//);
-   assert.match(a.source_image_url??'',/^https:\/\/lumiere-a\.akamaihd\.net\/v1\/images\//);
-   assert.match(a.credit??'',/Lucasfilm/);
- }
+test('Only the six approved helmet role images use original 10.0.4 concepts',()=>{
+ const manifest=JSON.parse(readFileSync('docs/job-portrait-assets.json','utf8')) as { assets: {file:string;source_kind?:string;sheet_cell?:number;source_url?:string;source_image_url?:string}[] };
+ const refs=manifest.assets.filter(a=>a.source_kind==='original_helmet_concept').sort((a,b)=>(a.sheet_cell??0)-(b.sheet_cell??0));
+ assert.deepEqual(refs.map(a=>a.file.split('/').at(-1)),['clone_phase1.webp','clone_phase2.webp','imperial.webp','first_order.webp','imperial_pilot.webp','rebel_pilot_reference.webp']);
+ assert.deepEqual(refs.map(a=>a.sheet_cell),[1,2,3,4,5,6]);
+ assert.ok(refs.every(a=>!a.source_url&&!a.source_image_url));
+ assert.ok(manifest.assets.every(a=>a.source_kind!=='credited_movie_reference'));
 });

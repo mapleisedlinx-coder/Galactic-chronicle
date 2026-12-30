@@ -35,6 +35,6 @@ The images themselves are original generated cinematic interpretations inspired 
 
 Era-specific refinements include a separate silver-armored interpretation for the Jedi Civil War Sith infantry and old Imperial costume selection for the New Republic-era Imperial Remnant posting (while preserving its in-game First Order affiliation).
 
-## 10.0.3 — Six screen-reference helmet portraits
+## 10.0.4 — Cinematic Helmets
 
-Six existing role portraits have been replaced with credited crops of official movie-era imagery, not generated images. See [the source and credit record](helmet-reference-art.md). All other art and identity rules remain unchanged.
+Six role portraits now use the approved original concept illustrations in the cinematic art direction, replacing the prior 10.0.3 reference crops. See [the provenance record](helmet-reference-art.md). All other art and identity rules remain unchanged.

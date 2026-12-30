@@ -1,5 +1,5 @@
 {
-  "source": "Original ImageGen occupational concept art; six 10.0.3 movie-reference portrait crops from StarWars.com are individually credited below. Existing generated outfit layers, species atlases and all other role art remain unchanged.",
+  "source": "Original ImageGen occupational concept art, including six approved 10.0.4 helmet illustrations. Existing outfit layers, species atlases and other role art remain unchanged.",
   "assets": [
     {
       "file": "public/art/job-costumes/archive.webp",
@@ -360,31 +360,23 @@
     },
     {
       "file": "public/art/job-portraits/clone_phase1.webp",
-      "bytes": 12588,
-      "sha256": "551c17ece22e422b89ac79f713b80b3cd3b6fb27ee4091e35ba150e5c168c791",
+      "bytes": 17168,
+      "sha256": "f53b622895572c0801409eb725f72d2dcf63a34b2cd334514c5b177759c65d13",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "Clone Trooper Armor History Gallery",
-      "source_url": "https://www.starwars.com/databank/clone-trooper-armor-history-gallery",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/clone-armor-bio-1_31c84680.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "Star Wars: Attack of the Clones; Phase I clone officer armor",
-      "crop_geometry": "355x355+145+87"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "Early infantry concept, off-white segmented helmet with bronze sensor band",
+      "sheet_cell": 1
     },
     {
       "file": "public/art/job-portraits/clone_phase2.webp",
-      "bytes": 9456,
-      "sha256": "a74c650c22289797eef04232caf9518ffd920bfff872204847ef6eae1cad531f",
+      "bytes": 16016,
+      "sha256": "d7e46477a700ba9a1dadd6a8c5d55ee721eab6dd8c484cb0d0baa944d16568b1",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "Clone Trooper Armor",
-      "source_url": "https://www.starwars.com/databank/clone-trooper-armor",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/clone-armor-3-retina_5885dd12.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "Blue-accented Phase II armor of the 501st",
-      "crop_geometry": "310x310+0+0"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "Later infantry concept, pale helmet with cobalt marks",
+      "sheet_cell": 2
     },
     {
       "file": "public/art/job-portraits/clone_pilot.webp",
@@ -458,17 +450,13 @@
     },
     {
       "file": "public/art/job-portraits/first_order.webp",
-      "bytes": 10152,
-      "sha256": "fd211ef095a18cb68a87e38fa468e2d2f7df512de2019495b1123bfbf560bc5c",
+      "bytes": 13680,
+      "sha256": "674f1d58fee4bbaef84eb3452aca7c1d6b500b2ff6f0425ebe669d65f34afe8a",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "The First Order",
-      "source_url": "https://www.starwars.com/databank/the-first-order",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/the-first-order-tros-main-a_9e90c9fe.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "First Order stormtroopers, live-action sequel-era costume",
-      "crop_geometry": "270x270+290+2"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "Pearl-gray security helmet with broad smoke visor",
+      "sheet_cell": 4
     },
     {
       "file": "public/art/job-portraits/first_order_navy.webp",
@@ -549,17 +537,13 @@
     },
     {
       "file": "public/art/job-portraits/imperial.webp",
-      "bytes": 12318,
-      "sha256": "cfc4d62e4cc7cb56828df8652e3f8265fc36b3ec93b597ba64db69104fe46704",
+      "bytes": 13462,
+      "sha256": "523d54b7ca0dc03a5293af9f2d0b3c943bb503cc61d78529e3cfc0882d7f10e9",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "9 of the Best Helmets in Star Wars",
-      "source_url": "https://www.starwars.com/news/9-of-the-best-helmets-in-star-wars",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/image_2b32c116.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "Original-trilogy Imperial stormtrooper",
-      "crop_geometry": "385x385+450+13"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "White armored service concept with recessed sensors",
+      "sheet_cell": 3
     },
     {
       "file": "public/art/job-portraits/imperial_clone.webp",
@@ -591,17 +575,13 @@
     },
     {
       "file": "public/art/job-portraits/imperial_pilot.webp",
-      "bytes": 17284,
-      "sha256": "8179e285aca3c4cdf2d9561d5c0e25104a0c6672dd29baac4a52b20c2c745a09",
+      "bytes": 13488,
+      "sha256": "e356398b98e5d854b4d2d50ca959837d7d1091db1f733943dfb693ffdd3704bc",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "Imperial Pilots",
-      "source_url": "https://www.starwars.com/databank/imperial-pilots",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/CLA_IA_3533_R_copy_5bf5ddfb.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "Original-trilogy Imperial TIE pilot costume",
-      "crop_geometry": "605x605+1330+280"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "Graphite pressure helmet with amber indicators and breathing system",
+      "sheet_cell": 5
     },
     {
       "file": "public/art/job-portraits/imperial_scout.webp",
@@ -766,17 +746,13 @@
     },
     {
       "file": "public/art/job-portraits/rebel_pilot_reference.webp",
-      "bytes": 29226,
-      "sha256": "d69df13a1ac09ff087ed494a5dddd37534c7dda38d98a3e3ccb588b3aeb7b25d",
+      "bytes": 15826,
+      "sha256": "2a2366bc3ecd2b43d7286f937f45d143c7d3ba86238ba78e73362541f9a7a27b",
       "width": 300,
       "height": 300,
-      "source_kind": "credited_movie_reference",
-      "source_page": "Garven Dreis",
-      "source_url": "https://www.starwars.com/databank/garven-dreis",
-      "source_image_url": "https://lumiere-a.akamaihd.net/v1/images/garven-dreis_efe9195b.jpeg",
-      "credit": "Lucasfilm Ltd. / StarWars.com; underlying rights retained by respective owners",
-      "reference_context": "Star Wars: A New Hope, X-wing Red Leader; representative role card only, never player identity",
-      "crop_geometry": "480x480+172+0"
+      "source_kind": "original_helmet_concept",
+      "reference_context": "Anonymous open-faced pilot in orange flight gear; role card only, not player identity",
+      "sheet_cell": 6
     },
     {
       "file": "public/art/job-portraits/recon_pilot.webp",
