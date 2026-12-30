@@ -27,6 +27,7 @@ suites=(
   check-unwritten-paths
   check-family-realism
   check-career-network
+  check-career-ops-routing
   check-power-accountability
   check-landlord-accountability
 )

@@ -1,5 +1,5 @@
 import { isOutOfActions } from '../../engine/actionPoints';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Briefcase, Building2, Crown, Landmark, Rocket, Route } from 'lucide-react';
 import type { SubTabItem } from '../SubTabBar';
 import type { SovereignLensId } from '../SovereignCommandRoom';
@@ -66,6 +66,10 @@ export type CareerSubTabId =
   | 'syndicate'
   | 'fleet_covert'
   | 'jobs';
+
+function isOpsDesk(tab: CareerSubTabId | undefined): tab is PathOpsDeskId {
+  return tab === 'syndicate' || tab === 'fleet_covert' || tab === 'sovereignty' || tab === 'supremacy';
+}
 
 export interface CareerPanelProps {
   state: CharacterState;
@@ -139,18 +143,19 @@ export function useCareerPanel({
   onCallElectionVote,
   rallyCelebration = null,
 }: CareerPanelProps) {
-  const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>('duty');
+  const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>(() =>
+    controlledSubTab ?? requestedSubTab?.tab ?? 'duty'
+  );
+  const firstOpsDesk = initialOpsDesk ??
+    (controlledSubTab === undefined && isOpsDesk(requestedSubTab?.tab) ? requestedSubTab.tab : undefined);
   const [sovereignLens, setSovereignLens] = useState<SovereignLensId>(() =>
-    initialOpsDesk === 'sovereignty' ? 'staff' : 'reign'
+    firstOpsDesk === 'sovereignty' ? 'staff' : 'reign'
   );
   const availableOps = useMemo<PathOpsDeskId[]>(
-    () =>
-      unlockedOps && unlockedOps.length > 0
-        ? unlockedOps
-        : ['syndicate', 'fleet_covert', 'sovereignty', 'supremacy'],
+    () => unlockedOps ?? ['syndicate', 'fleet_covert', 'sovereignty', 'supremacy'],
     [unlockedOps]
   );
-  // Collapse separate 'sovereignty' + 'supremacy' desks into ONE unified Sovereign Command Room desk
+  // Collapse separate 'sovereignty' + 'supremacy' desks into ONE unified Sovereign Command Room desk.
   const visibleOpsDesks = useMemo<PathOpsDeskId[]>(() => {
     const out: PathOpsDeskId[] = [];
     let hasSovereignRoom = false;
@@ -169,63 +174,69 @@ export function useCareerPanel({
 
   const normalizeOpsDesk = (desk: PathOpsDeskId | undefined): PathOpsDeskId => {
     if (desk === 'sovereignty' || desk === 'supremacy') {
-      return visibleOpsDesks.includes('supremacy')
-        ? 'supremacy'
-        : visibleOpsDesks.includes('sovereignty')
-          ? 'sovereignty'
-          : visibleOpsDesks[0];
+      if (visibleOpsDesks.includes('supremacy')) return 'supremacy';
+      if (visibleOpsDesks.includes('sovereignty')) return 'sovereignty';
     }
     if (desk && visibleOpsDesks.includes(desk)) return desk;
-    return visibleOpsDesks[0];
+    // An empty set cannot open Operations in PathHubPanel; keep a stable internal default.
+    return visibleOpsDesks[0] ?? 'syndicate';
   };
 
-  const [selectedOpsDesk, setSelectedOpsDesk] = useState<PathOpsDeskId>(() =>
-    normalizeOpsDesk(initialOpsDesk)
-  );
+  const [opsDeskPreference, setOpsDeskPreference] = useState<PathOpsDeskId | undefined>(firstOpsDesk);
+  const selectedOpsDesk = normalizeOpsDesk(opsDeskPreference);
+  const lastEntryDesk = useRef(initialOpsDesk);
   useEffect(() => {
-    if (initialOpsDesk === 'sovereignty') {
-      setSovereignLens('staff');
-    } else if (initialOpsDesk === 'supremacy') {
-      setSovereignLens('reign');
-    }
+    // The parent preference is an entry hint, not an instruction to replay on every
+    // game state update. Staff orders recalculate unlockedOps and used to reset the lens.
+    if (lastEntryDesk.current === initialOpsDesk) return;
+    lastEntryDesk.current = initialOpsDesk;
     if (initialOpsDesk && availableOps.includes(initialOpsDesk)) {
-      setSelectedOpsDesk(normalizeOpsDesk(initialOpsDesk));
-    } else if (!visibleOpsDesks.includes(selectedOpsDesk)) {
-      setSelectedOpsDesk(visibleOpsDesks[0]);
+      setOpsDeskPreference(initialOpsDesk);
     }
-  }, [initialOpsDesk, availableOps, visibleOpsDesks, selectedOpsDesk]);
+  }, [initialOpsDesk, availableOps]);
 
   const rawSubTab = controlledSubTab ?? localSubTab;
   const activeSubTab: Exclude<CareerSubTabId, 'ops'> =
     rawSubTab === 'ops' ? selectedOpsDesk : rawSubTab;
+
+  const setSelectedOpsDesk = (desk: PathOpsDeskId) => {
+    if (!availableOps.includes(desk) || normalizeOpsDesk(desk) === selectedOpsDesk) return;
+    setOpsDeskPreference(desk);
+    // Save the concrete desk so leaving and returning to Career restores it.
+    onSubTabChange?.(desk);
+  };
+
   const setActiveSubTab = (tab: CareerSubTabId) => {
-    if (tab === 'sovereignty') {
-      setSovereignLens('staff');
-    } else if (tab === 'supremacy') {
-      setSovereignLens('reign');
-    }
-    if (tab === 'syndicate' || tab === 'fleet_covert' || tab === 'sovereignty' || tab === 'supremacy') {
-      if (availableOps.includes(tab)) {
-        setSelectedOpsDesk(normalizeOpsDesk(tab));
-      }
+    if (isOpsDesk(tab)) {
+      if (!availableOps.includes(tab)) return;
+      if (tab === 'sovereignty') setSovereignLens('staff');
+      if (tab === 'supremacy') setSovereignLens('reign');
+      setOpsDeskPreference(tab);
       if (controlledSubTab === 'ops') {
-        onSubTabChange?.('ops');
+        onSubTabChange?.(tab);
         return;
       }
     }
     setLocalSubTab(tab);
     onSubTabChange?.(tab);
   };
+
+  // PathHubPanel handles the initial route on mount. Only a new navigation
+  // request should change the currently selected lens/desk, not stale requests
+  // retained by the app or changes in available operations.
+  const lastRequestNonce = useRef(requestedSubTab?.nonce);
   useEffect(() => {
-    if (requestedSubTab?.tab) {
-      if (requestedSubTab.tab === 'sovereignty') {
-        setSovereignLens('staff');
-      } else if (requestedSubTab.tab === 'supremacy') {
-        setSovereignLens('reign');
-      }
-      setLocalSubTab(requestedSubTab.tab);
+    if (!requestedSubTab || requestedSubTab.nonce === lastRequestNonce.current) return;
+    lastRequestNonce.current = requestedSubTab.nonce;
+    const tab = requestedSubTab.tab;
+    if (isOpsDesk(tab)) {
+      if (!availableOps.includes(tab)) return;
+      if (tab === 'sovereignty') setSovereignLens('staff');
+      if (tab === 'supremacy') setSovereignLens('reign');
+      setOpsDeskPreference(tab);
     }
-  }, [requestedSubTab]);
+    if (controlledSubTab === undefined) setLocalSubTab(tab);
+  }, [requestedSubTab, availableOps, controlledSubTab]);
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>('');
   const [legislationDocketOpen, setLegislationDocketOpen] = useState<boolean>(false);
   const [selectedBillId, setSelectedBillId] = useState<string>('');

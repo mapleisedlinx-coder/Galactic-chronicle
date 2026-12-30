@@ -304,7 +304,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
     if (tile === 'missions') {
       props.onActivitiesSubTabChange?.('missions');
     } else {
-      props.onCareerSubTabChange?.(tile);
+      props.onCareerSubTabChange?.(tile === 'ops' && preferredOpsDesk && unlockedOps.includes(preferredOpsDesk) ? preferredOpsDesk : tile);
     }
   };
 
@@ -440,7 +440,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                   if (desk) setPreferredOpsDesk(desk);
                   setActiveTile(resolved);
                   if (resolved !== 'missions') {
-                    props.onCareerSubTabChange?.(resolved);
+                    props.onCareerSubTabChange?.(desk ?? resolved);
                   }
                 }}
                 jobsLoading={props.jobsLoading}

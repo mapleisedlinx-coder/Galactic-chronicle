@@ -1,8 +1,8 @@
 {
-  "version": "10.0.4",
-  "codename": "Cinematic Helmets",
-  "releasedLabel": "Version 10.0.4",
-  "summary": "Six approved original military and pilot helmet illustrations return the role portraits to a cohesive cinematic style. All other species, jobs and artwork remain unchanged.",
+  "version": "10.0.5",
+  "codename": "Command Navigation",
+  "releasedLabel": "Version 10.0.5",
+  "summary": "Career Operations remembers the selected desk and Sovereign Room lens during staff orders and character updates. Syndicate and Fleet can be selected normally without changing any unlock requirements.",
   "roadmap": [
     {
       "version": "9.6",
@@ -31,6 +31,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1005_command_navigation",
+      "title": "Stay in the right command desk",
+      "metric": "Staff · Sovereign Room · Syndicate · Fleet",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Commission staff, change delegations, issue orders and switch unlocked Operations desks without automatic page jumps. Career restores the last selected Operations desk when reopened."
+    },
     {
       "id": "v1004_helmets",
       "title": "Six cohesive cinematic helmet illustrations",
