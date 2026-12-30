@@ -1,4 +1,5 @@
 import { DeckTour } from './DeckTour';
+import { deckArt } from '../engine/starlight';
 import React, { useMemo, useState } from 'react';
 import {
   Compass,
@@ -69,6 +70,15 @@ import {
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { ShipModuleAndGearSvg, StarshipBlueprintSvg } from './StarshipBlueprintSvg';
+
+// Existing illustrations show the corresponding ship room, not a claim that
+// every outfitting option has an exact bespoke physical render.
+const amenityDeck: Partial<Record<string,ShipRoomId>> = {
+  dejarik_lounge:'holotable',smuggler_hold:'cargo_hold',bacta_bunk:'medbay',
+  tinker_bench:'engineering',tactical_war_holotable:'holotable',
+  droid_cyber_workbench:'engineering',armored_dynasty_vault:'quarters',
+  hydroponic_med_garden:'medbay',
+};
 
 interface StarshipQuartersSectionProps {
   state: CharacterState;
@@ -765,12 +775,12 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                           id={mod.id}
                           name={mod.name}
                           slot={moduleTab === 'weapon' ? 'weapon_bay' : 'shield_bay'}
-                          size={32}
+                          size={52}
                           className="mt-0.5"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-2">
-                            <span className="text-xs font-bold text-white truncate">{mod.name}</span>
+                          <div className="flex flex-wrap items-baseline justify-between gap-1">
+                            <span className="text-xs font-bold text-white break-words">{mod.name}</span>
                             <span
                               className={`font-mono-tabular text-[11px] whitespace-nowrap shrink-0 ${
                                 mountedHere
@@ -1340,19 +1350,26 @@ export const StarshipQuartersSection: React.FC<StarshipQuartersSectionProps> = (
                       : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B] disabled:opacity-45'
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-bold text-white truncate">{am.name}</span>
-                    <span
-                      className={`font-mono-tabular text-[11px] whitespace-nowrap ${
-                        installed ? 'text-[#86EFAC] font-semibold' : 'text-[#D98A2B]'
-                      }`}
-                    >
-                      {installed ? 'Installed' : `${am.cost.toLocaleString()} cr`}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">{am.subtitle}</p>
-                  <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
-                    {am.effectSummary}
+                  <div className="flex items-start gap-2.5">
+                    {amenityDeck[am.id] && <img src={deckArt(amenityDeck[am.id]!)} alt=""
+                      data-testid={'cabin-art-'+am.id} data-room={amenityDeck[am.id]}
+                      loading="lazy" decoding="async" className="w-20 h-14 object-cover rounded-md border border-white/10 shrink-0"/>}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-1">
+                        <span className="text-xs font-bold text-white break-words">{am.name}</span>
+                        <span
+                          className={`font-mono-tabular text-[11px] whitespace-nowrap ${
+                            installed ? 'text-[#86EFAC] font-semibold' : 'text-[#D98A2B]'
+                          }`}
+                        >
+                          {installed ? 'Installed' : `${am.cost.toLocaleString()} cr`}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">{am.subtitle}</p>
+                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC] mt-1">
+                        {am.effectSummary}
+                      </div>
+                    </div>
                   </div>
                 </button>
               );

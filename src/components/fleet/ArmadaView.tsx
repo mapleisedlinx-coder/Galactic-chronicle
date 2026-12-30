@@ -1,4 +1,5 @@
 import { Anchor, Crown } from 'lucide-react';
+import { StarshipBlueprintSvg } from '../StarshipBlueprintSvg';
 import { CollapsibleSection } from '../CollapsibleSection';
 import {
   acquireTaskForceShip,
@@ -78,7 +79,8 @@ export function ArmadaView({ panel }: { panel: Props }) {
                               data-testid={`escort-row-${ship.id}`}
                               className="py-2.5 first:pt-1 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                             >
-                              <div className="min-w-0">
+                              <StarshipBlueprintSvg shipName={ship.hullName} shipId={ship.hullId} shipClass={hullDef?.shipClass} compact className="w-full sm:w-36 shrink-0" />
+                              <div className="min-w-0 flex-1">
                                 <div className="text-sm font-semibold text-[#ECEFF4] truncate">
                                   {ship.name}
                                 </div>
@@ -224,6 +226,7 @@ export function ArmadaView({ panel }: { panel: Props }) {
                               className="rounded-lg border border-white/[0.08] bg-[#0A0F16] p-3 flex flex-col justify-between gap-2.5"
                             >
                               <div className="space-y-1">
+                                <StarshipBlueprintSvg shipName={hull.name} shipId={hull.id} shipClass={hull.shipClass} compact className="w-full" />
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="text-sm font-semibold text-[#ECEFF4]">
                                     {hull.name}

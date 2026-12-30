@@ -4,6 +4,7 @@ import { VENUE_EMPIRE_CATALOG, acquireVenueBusiness, getVenuePurchaseOffer } fro
 import { getPlanetMarketDemandByIdOrName } from '../engine/localMarketDemand';
 import { openBusinessBranch } from '../engine/businessEmpire';
 import { actionCostLabel } from '../engine/actionCostLabel';
+import { VenueArt } from './InventoryItemArt';
 
 type Props={
   state:CharacterState; catalog:GameCatalog;
@@ -43,11 +44,16 @@ export function VenueDeedMarket({state,catalog,commit,onCompanyHQ}:Props){
         const projected=Math.round(def.baseAnnualProfit*mult*(discounted?1.25:1));
         return <article key={def.id} data-testid={'venue-deed-'+def.id} className={'rounded-xl border p-3 space-y-2 flex flex-col justify-between '+(offer.owned?'border-[#426354] bg-[#10251F]':'border-[#293B4D] bg-[#0D151F]')}>
           <div className="space-y-1">
-            <div className="flex items-start justify-between gap-2">
-              <h5 className="text-sm font-semibold text-white">{def.name}</h5>
-              <span className="text-[11px] text-[#F4D18C] shrink-0">T{def.minCompanyTier}+</span>
+            <div className="flex items-start gap-3">
+              <VenueArt typeId={def.id} name={def.name} className="w-24 aspect-[3/2] shrink-0 rounded-lg border border-white/10 object-cover"/>
+              <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex flex-wrap items-start justify-between gap-1">
+                  <h5 className="text-sm font-semibold text-white break-words">{def.name}</h5>
+                  <span className="text-[11px] text-[#F4D18C] shrink-0">T{def.minCompanyTier}+</span>
+                </div>
+                <p className="text-xs text-[#9FB0C3] leading-snug">{def.description}</p>
+              </div>
             </div>
-            <p className="text-xs text-[#9FB0C3] leading-snug">{def.description}</p>
             <p className="font-mono-tabular text-xs text-[#82CBAA]">Projected site net receipts +{projected.toLocaleString()} cr/yr · local ×{mult.toFixed(2)}</p>
             {offer.owned?<p className="text-xs font-bold text-[#A8E9BF]" data-testid={'venue-owned-'+def.id}><Check size={14} className="inline"/> Owned on {offer.planetName} · {offer.owned.companyOwned?'Company deed':'Personal deed'}</p>:
             !offer.allowed?<p className="text-xs text-[#E0B47A]" data-testid={'venue-lock-'+def.id}><Lock size={12} className="inline mr-1"/>{offer.reason}</p>:<p className="text-xs text-[#D3DDE8]">Ready to register · {actionCostLabel(state,0,offer.cost)}{discounted?' · 15% proprietor discount':''}</p>}

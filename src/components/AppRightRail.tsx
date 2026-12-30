@@ -12,6 +12,7 @@ import { getNearMissGoals } from '../engine/simulation/addictiveLoops';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 import { EraBackdropImage } from './DatapadEmblem';
+import { HousingIllustration } from './HousingIllustration';
 import { LightboxCueBadge, type LightboxEntry } from './ImageLightbox';
 
 export interface AppRightRailProps {
@@ -59,6 +60,7 @@ export const AppRightRail: React.FC<AppRightRailProps> = ({
   onOpenLoreInCodex,
   onNextDispatch,
 }) => {
+  const primaryHome = state.realEstate?.properties.find(p => p.id === state.realEstate?.primaryPropertyId);
   return (
     <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-20 datapad-stack">
       {currentEra && (
@@ -183,9 +185,10 @@ export const AppRightRail: React.FC<AppRightRailProps> = ({
       >
         <div className="p-4 space-y-1.5 text-xs text-[#9FB0C3]">
           <div>
+            <HousingIllustration listingId={primaryHome?.listingId} tierId={state.housingTierId} label={primaryHome?.name ?? getHousingTierById(state.housingTierId).name} compact />
             Quarters:{' '}
             <span className="text-white font-medium">
-              {getHousingTierById(state.housingTierId).name}
+              {primaryHome?.name ?? getHousingTierById(state.housingTierId).name}
             </span>
           </div>
           <div>

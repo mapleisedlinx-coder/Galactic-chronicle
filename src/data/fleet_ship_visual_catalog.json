@@ -1,0 +1,156 @@
+[
+  {
+    "id": "aurek_striker_wing",
+    "name": "Aurek-Class Tactical Striker Wing",
+    "model": "aurek",
+    "status": "concept",
+    "art": "./art/fleet-ships/aurek_striker_wing.svg"
+  },
+  {
+    "id": "thranta_republic_corvette",
+    "name": "Thranta-Class Republic Corvette",
+    "model": "thranta_republic_corvette",
+    "status": "concept",
+    "art": "./art/fleet-ships/thranta_republic_corvette.svg"
+  },
+  {
+    "id": "n1_royal_flight",
+    "name": "Naboo N-1 Royal Starfighter Flight",
+    "model": "n1",
+    "status": "concept",
+    "art": "./art/fleet-ships/n1_royal_flight.svg"
+  },
+  {
+    "id": "arc170_clone_wing",
+    "name": "ARC-170 Heavy Reconnaissance Squadron",
+    "model": "arc170",
+    "status": "concept",
+    "art": "./art/fleet-ships/arc170_clone_wing.svg"
+  },
+  {
+    "id": "xwing_rogue_squadron",
+    "name": "T-65B / T-70 X-Wing Starfighter Squadron",
+    "model": "xwing",
+    "status": "concept",
+    "art": "./art/fleet-ships/xwing_rogue_squadron.svg"
+  },
+  {
+    "id": "tie_interceptor_wing",
+    "name": "TIE/IN Interceptor Elite Wing",
+    "model": "tieinterceptor",
+    "status": "concept",
+    "art": "./art/fleet-ships/tie_interceptor_wing.svg"
+  },
+  {
+    "id": "cr90_corellian_corvette",
+    "name": "CR90 Corellian Blockade Runner",
+    "model": "cr90_corellian_corvette",
+    "status": "concept",
+    "art": "./art/fleet-ships/cr90_corellian_corvette.svg"
+  },
+  {
+    "id": "raider_ii_corvette",
+    "name": "Raider-II Class Anti-Fighter Corvette",
+    "model": "raider_ii_corvette",
+    "status": "concept",
+    "art": "./art/fleet-ships/raider_ii_corvette.svg"
+  },
+  {
+    "id": "munificent_frigate",
+    "name": "Munificent-Class Star Frigate",
+    "model": "munificent_frigate",
+    "status": "concept",
+    "art": "./art/fleet-ships/munificent_frigate.svg"
+  },
+  {
+    "id": "nebulon_b_frigate",
+    "name": "EF76 Nebulon-B Escort Frigate",
+    "model": "nebulon_b_frigate",
+    "status": "concept",
+    "art": "./art/fleet-ships/nebulon_b_frigate.svg"
+  },
+  {
+    "id": "arquitens_light_cruiser",
+    "name": "Arquitens-Class Command Light Cruiser",
+    "model": "arquitens_light_cruiser",
+    "status": "concept",
+    "art": "./art/fleet-ships/arquitens_light_cruiser.svg"
+  },
+  {
+    "id": "quasar_fire_carrier",
+    "name": "Quasar Fire-Class Cruiser-Carrier",
+    "model": "quasar_fire_carrier",
+    "status": "concept",
+    "art": "./art/fleet-ships/quasar_fire_carrier.svg"
+  },
+  {
+    "id": "acclamator_assault_ship",
+    "name": "Acclamator-Class Assault Ship",
+    "model": "acclamator_assault_ship",
+    "status": "concept",
+    "art": "./art/fleet-ships/acclamator_assault_ship.svg"
+  },
+  {
+    "id": "hammerhead_dreadnaught",
+    "name": "Hammerhead-Class Capital Cruiser",
+    "model": "hammerhead_dreadnaught",
+    "status": "concept",
+    "art": "./art/fleet-ships/hammerhead_dreadnaught.svg"
+  },
+  {
+    "id": "venator_flagship",
+    "name": "Venator-Class Star Destroyer",
+    "model": "venator",
+    "status": "concept",
+    "art": "./art/fleet-ships/venator_flagship.svg"
+  },
+  {
+    "id": "mc80_mon_cal_cruiser",
+    "name": "MC80 Mon Calamari Star Cruiser",
+    "model": "mc80",
+    "status": "concept",
+    "art": "./art/fleet-ships/mc80_mon_cal_cruiser.svg"
+  },
+  {
+    "id": "imperial_star_destroyer",
+    "name": "Imperial-II Class Star Destroyer",
+    "model": "imperial_star_destroyer",
+    "status": "concept",
+    "art": "./art/fleet-ships/imperial_star_destroyer.svg"
+  },
+  {
+    "id": "resurgent_battlecruiser",
+    "name": "Resurgent-Class Star Battlecruiser",
+    "model": "resurgent_battlecruiser",
+    "status": "concept",
+    "art": "./art/fleet-ships/resurgent_battlecruiser.svg"
+  },
+  {
+    "id": "arc170_heavy_wing",
+    "name": "ARC-170 Heavy Reconnaissance Wing",
+    "model": "arc170",
+    "status": "concept",
+    "art": "./art/fleet-ships/arc170_heavy_wing.svg"
+  },
+  {
+    "id": "bwing_assault_squadron",
+    "name": "B-Wing Heavy Assault Squadron",
+    "model": "bwing",
+    "status": "concept",
+    "art": "./art/fleet-ships/bwing_assault_squadron.svg"
+  },
+  {
+    "id": "dreadnought_heavy_cruiser_hull",
+    "name": "Rendili Dreadnought-Class Heavy Cruiser",
+    "model": "dreadnought",
+    "status": "concept",
+    "art": "./art/fleet-ships/dreadnought_heavy_cruiser_hull.svg"
+  },
+  {
+    "id": "interdictor_gravity_cruiser",
+    "name": "Immobilizer-418 Interdictor Cruiser",
+    "model": "interdictor_gravity_cruiser",
+    "status": "concept",
+    "art": "./art/fleet-ships/interdictor_gravity_cruiser.svg"
+  }
+]

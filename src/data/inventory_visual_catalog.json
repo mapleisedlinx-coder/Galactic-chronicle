@@ -1,0 +1,940 @@
+{
+  "spaceport_bunk": {
+    "art": "./art/inventory/spaceport_bunk.svg",
+    "fallback": "./art/inventory/spaceport_bunk.svg",
+    "family": "bunk",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "landspeeder_x34": {
+    "art": "./art/ship-renders/ship_x34_landspeeder.webp",
+    "fallback": "./art/inventory/landspeeder_x34.svg",
+    "family": "speeder",
+    "source": "existing-art",
+    "category": "vehicle"
+  },
+  "lower_level_apt": {
+    "art": "./art/inventory/lower_level_apt.svg",
+    "fallback": "./art/inventory/lower_level_apt.svg",
+    "family": "apartment",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "yt_light_freighter": {
+    "art": "./art/ship-renders/ship_yt1300_freighter.webp",
+    "fallback": "./art/inventory/yt_light_freighter.svg",
+    "family": "freighter",
+    "source": "existing-art",
+    "category": "starship"
+  },
+  "core_lake_estate": {
+    "art": "./art/inventory/core_lake_estate.svg",
+    "fallback": "./art/inventory/core_lake_estate.svg",
+    "family": "villa",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "tatooine_moisture_farm": {
+    "art": "./art/inventory/tatooine_moisture_farm.svg",
+    "fallback": "./art/inventory/tatooine_moisture_farm.svg",
+    "family": "farm",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "corellian_harbor_loft": {
+    "art": "./art/inventory/corellian_harbor_loft.svg",
+    "fallback": "./art/inventory/corellian_harbor_loft.svg",
+    "family": "harbor",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "coruscant_senate_penthouse": {
+    "art": "./art/inventory/coruscant_senate_penthouse.svg",
+    "fallback": "./art/inventory/coruscant_senate_penthouse.svg",
+    "family": "spire",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "bespin_cloud_suite": {
+    "art": "./art/inventory/bespin_cloud_suite.svg",
+    "fallback": "./art/inventory/bespin_cloud_suite.svg",
+    "family": "cloud",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "alderaan_mountain_chateau": {
+    "art": "./art/inventory/alderaan_mountain_chateau.svg",
+    "fallback": "./art/inventory/alderaan_mountain_chateau.svg",
+    "family": "chateau",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "cantina_franchise": {
+    "art": "./art/inventory/cantina_franchise.svg",
+    "fallback": "./art/inventory/cantina_franchise.svg",
+    "family": "cantina",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "outer_rim_mining_claim": {
+    "art": "./art/inventory/outer_rim_mining_claim.svg",
+    "fallback": "./art/inventory/outer_rim_mining_claim.svg",
+    "family": "refinery",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "barc_speeder_bike": {
+    "art": "./art/ship-renders/ship_74z_speeder_bike.webp",
+    "fallback": "./art/inventory/barc_speeder_bike.svg",
+    "family": "bike",
+    "source": "existing-art",
+    "category": "vehicle"
+  },
+  "custom_podracer": {
+    "art": "./art/inventory/custom_podracer.svg",
+    "fallback": "./art/inventory/custom_podracer.svg",
+    "family": "podracer",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "coruscant_air_limo": {
+    "art": "./art/inventory/coruscant_air_limo.svg",
+    "fallback": "./art/inventory/coruscant_air_limo.svg",
+    "family": "limousine",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "at_rt_walker_surplus": {
+    "art": "./art/inventory/at_rt_walker_surplus.svg",
+    "fallback": "./art/inventory/at_rt_walker_surplus.svg",
+    "family": "walker",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "droid_astromech_r2": {
+    "art": "./art/job-portraits/astromech_droid.webp",
+    "fallback": "./art/inventory/droid_astromech_r2.svg",
+    "family": "astromech",
+    "source": "existing-art",
+    "category": "droid"
+  },
+  "droid_protocol_3po": {
+    "art": "./art/job-portraits/protocol_droid.webp",
+    "fallback": "./art/inventory/droid_protocol_3po.svg",
+    "family": "protocol",
+    "source": "existing-art",
+    "category": "droid"
+  },
+  "droid_med_21b": {
+    "art": "./art/inventory/droid_med_21b.svg",
+    "fallback": "./art/inventory/droid_med_21b.svg",
+    "family": "medic",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_assassin_ig": {
+    "art": "./art/inventory/droid_assassin_ig.svg",
+    "fallback": "./art/inventory/droid_assassin_ig.svg",
+    "family": "sentinel",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_gonk_power": {
+    "art": "./art/inventory/droid_gonk_power.svg",
+    "fallback": "./art/inventory/droid_gonk_power.svg",
+    "family": "gonk",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "gear_beskar_cuirass": {
+    "art": "./art/inventory/gear_beskar_cuirass.svg",
+    "fallback": "./art/inventory/gear_beskar_cuirass.svg",
+    "family": "cuirass",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_ocular_implant": {
+    "art": "./art/inventory/cyber_ocular_implant.svg",
+    "fallback": "./art/inventory/cyber_ocular_implant.svg",
+    "family": "eye",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_neural_deck": {
+    "art": "./art/inventory/cyber_neural_deck.svg",
+    "fallback": "./art/inventory/cyber_neural_deck.svg",
+    "family": "neural",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_mandalorian_jetpack": {
+    "art": "./art/inventory/gear_mandalorian_jetpack.svg",
+    "fallback": "./art/inventory/gear_mandalorian_jetpack.svg",
+    "family": "jetpack",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_stealth_field_belt": {
+    "art": "./art/inventory/gear_stealth_field_belt.svg",
+    "fallback": "./art/inventory/gear_stealth_field_belt.svg",
+    "family": "belt",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_cardio_regulator": {
+    "art": "./art/inventory/cyber_cardio_regulator.svg",
+    "fallback": "./art/inventory/cyber_cardio_regulator.svg",
+    "family": "cardio",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "collect_ancient_holocron": {
+    "art": "./art/inventory/collect_ancient_holocron.svg",
+    "fallback": "./art/inventory/collect_ancient_holocron.svg",
+    "family": "holocron",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_corellian_cellar": {
+    "art": "./art/inventory/collect_corellian_cellar.svg",
+    "fallback": "./art/inventory/collect_corellian_cellar.svg",
+    "family": "cellar",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_gold_sabacc_deck": {
+    "art": "./art/inventory/collect_gold_sabacc_deck.svg",
+    "fallback": "./art/inventory/collect_gold_sabacc_deck.svg",
+    "family": "gameboard",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_kyber_sculpture": {
+    "art": "./art/inventory/collect_kyber_sculpture.svg",
+    "fallback": "./art/inventory/collect_kyber_sculpture.svg",
+    "family": "crystal",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_krayt_pearl": {
+    "art": "./art/inventory/collect_krayt_pearl.svg",
+    "fallback": "./art/inventory/collect_krayt_pearl.svg",
+    "family": "pearl",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_star_yacht_berth": {
+    "art": "./art/inventory/collect_star_yacht_berth.svg",
+    "fallback": "./art/inventory/collect_star_yacht_berth.svg",
+    "family": "yacht",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "asset_freight_convoy": {
+    "art": "./art/inventory/asset_freight_convoy.svg",
+    "fallback": "./art/inventory/asset_freight_convoy.svg",
+    "family": "convoy",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "asset_private_cantina_band": {
+    "art": "./art/inventory/asset_private_cantina_band.svg",
+    "fallback": "./art/inventory/asset_private_cantina_band.svg",
+    "family": "orchestra",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "asset_holo_art_gallery": {
+    "art": "./art/inventory/asset_holo_art_gallery.svg",
+    "fallback": "./art/inventory/asset_holo_art_gallery.svg",
+    "family": "gallery",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "housing_mustafar_bastion": {
+    "art": "./art/inventory/housing_mustafar_bastion.svg",
+    "fallback": "./art/inventory/housing_mustafar_bastion.svg",
+    "family": "bastion",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_csilla_citadel": {
+    "art": "./art/inventory/housing_csilla_citadel.svg",
+    "fallback": "./art/inventory/housing_csilla_citadel.svg",
+    "family": "cave",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_etti_skyhook": {
+    "art": "./art/inventory/housing_etti_skyhook.svg",
+    "fallback": "./art/inventory/housing_etti_skyhook.svg",
+    "family": "orbital",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_odessen_sanctuary": {
+    "art": "./art/inventory/housing_odessen_sanctuary.svg",
+    "fallback": "./art/inventory/housing_odessen_sanctuary.svg",
+    "family": "sanctuary",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_kuat_orbital_penthouse": {
+    "art": "./art/inventory/housing_kuat_orbital_penthouse.svg",
+    "fallback": "./art/inventory/housing_kuat_orbital_penthouse.svg",
+    "family": "dock",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_cantonica_palazzo": {
+    "art": "./art/inventory/housing_cantonica_palazzo.svg",
+    "fallback": "./art/inventory/housing_cantonica_palazzo.svg",
+    "family": "villa",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "veh_basilisk_war_droid": {
+    "art": "./art/inventory/veh_basilisk_war_droid.svg",
+    "fallback": "./art/inventory/veh_basilisk_war_droid.svg",
+    "family": "mount",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "veh_barc_speeder_custom": {
+    "art": "./art/inventory/veh_barc_speeder_custom.svg",
+    "fallback": "./art/inventory/veh_barc_speeder_custom.svg",
+    "family": "bike",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "veh_jawa_sandcrawler_mobile": {
+    "art": "./art/inventory/veh_jawa_sandcrawler_mobile.svg",
+    "fallback": "./art/inventory/veh_jawa_sandcrawler_mobile.svg",
+    "family": "crawler",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "veh_coruscant_senate_limo": {
+    "art": "./art/inventory/veh_coruscant_senate_limo.svg",
+    "fallback": "./art/inventory/veh_coruscant_senate_limo.svg",
+    "family": "limousine",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "ship_lambda_shuttle": {
+    "art": "./art/inventory/ship_lambda_shuttle.svg",
+    "fallback": "./art/inventory/ship_lambda_shuttle.svg",
+    "family": "shuttle",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "ship_firespray_patrol": {
+    "art": "./art/ship-renders/ship_firespray_31.webp",
+    "fallback": "./art/inventory/ship_firespray_patrol.svg",
+    "family": "patrol",
+    "source": "existing-art",
+    "category": "starship"
+  },
+  "ship_ebon_hawk_replica": {
+    "art": "./art/ship-renders/ship_ebon_hawk_dynamic.webp",
+    "fallback": "./art/inventory/ship_ebon_hawk_replica.svg",
+    "family": "hawk",
+    "source": "existing-art",
+    "category": "starship"
+  },
+  "ship_mon_cala_liner": {
+    "art": "./art/inventory/ship_mon_cala_liner.svg",
+    "fallback": "./art/inventory/ship_mon_cala_liner.svg",
+    "family": "liner",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "droid_hk_assassin": {
+    "art": "./art/inventory/droid_hk_assassin.svg",
+    "fallback": "./art/inventory/droid_hk_assassin.svg",
+    "family": "hunter",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_magnaguard_bodyguard": {
+    "art": "./art/inventory/droid_magnaguard_bodyguard.svg",
+    "fallback": "./art/inventory/droid_magnaguard_bodyguard.svg",
+    "family": "guard",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_t3_utility_astromech": {
+    "art": "./art/inventory/droid_t3_utility_astromech.svg",
+    "fallback": "./art/inventory/droid_t3_utility_astromech.svg",
+    "family": "utility",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_medical_21b_suite": {
+    "art": "./art/inventory/droid_medical_21b_suite.svg",
+    "fallback": "./art/inventory/droid_medical_21b_suite.svg",
+    "family": "medsuite",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "cyber_beskar_vambraces": {
+    "art": "./art/inventory/cyber_beskar_vambraces.svg",
+    "fallback": "./art/inventory/cyber_beskar_vambraces.svg",
+    "family": "vambrace",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_cortosis_mesh": {
+    "art": "./art/inventory/cyber_cortosis_mesh.svg",
+    "fallback": "./art/inventory/cyber_cortosis_mesh.svg",
+    "family": "mesh",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_chiss_ocular_implant": {
+    "art": "./art/inventory/cyber_chiss_ocular_implant.svg",
+    "fallback": "./art/inventory/cyber_chiss_ocular_implant.svg",
+    "family": "eye",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "collect_sith_wayfinder": {
+    "art": "./art/inventory/collect_sith_wayfinder.svg",
+    "fallback": "./art/inventory/collect_sith_wayfinder.svg",
+    "family": "pyramid",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_rakatan_mind_vault": {
+    "art": "./art/inventory/collect_rakatan_mind_vault.svg",
+    "fallback": "./art/inventory/collect_rakatan_mind_vault.svg",
+    "family": "star-map",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_thyferra_bacta_stake": {
+    "art": "./art/inventory/collect_thyferra_bacta_stake.svg",
+    "fallback": "./art/inventory/collect_thyferra_bacta_stake.svg",
+    "family": "certificate",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "housing_jedha_sanctuary_quarters": {
+    "art": "./art/inventory/housing_jedha_sanctuary_quarters.svg",
+    "fallback": "./art/inventory/housing_jedha_sanctuary_quarters.svg",
+    "family": "courtyard",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_nevarro_magistrate_manor": {
+    "art": "./art/inventory/housing_nevarro_magistrate_manor.svg",
+    "fallback": "./art/inventory/housing_nevarro_magistrate_manor.svg",
+    "family": "manor",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_yavin_jungle_bastion": {
+    "art": "./art/inventory/housing_yavin_jungle_bastion.svg",
+    "fallback": "./art/inventory/housing_yavin_jungle_bastion.svg",
+    "family": "temple",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "housing_manaan_floating_villa": {
+    "art": "./art/inventory/housing_manaan_floating_villa.svg",
+    "fallback": "./art/inventory/housing_manaan_floating_villa.svg",
+    "family": "aquatic",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "veh_v35_courier_speeder": {
+    "art": "./art/inventory/veh_v35_courier_speeder.svg",
+    "fallback": "./art/inventory/veh_v35_courier_speeder.svg",
+    "family": "speeder",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "veh_atrt_scout_walker": {
+    "art": "./art/inventory/veh_atrt_scout_walker.svg",
+    "fallback": "./art/inventory/veh_atrt_scout_walker.svg",
+    "family": "walker",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "veh_ubrikkian_luxury_skiff": {
+    "art": "./art/inventory/veh_ubrikkian_luxury_skiff.svg",
+    "fallback": "./art/inventory/veh_ubrikkian_luxury_skiff.svg",
+    "family": "skiff",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "ship_n1_naboo_starfighter": {
+    "art": "./art/ship-renders/ship_naboo_n1_starfighter.webp",
+    "fallback": "./art/inventory/ship_n1_naboo_starfighter.svg",
+    "family": "fighter",
+    "source": "existing-art",
+    "category": "starship"
+  },
+  "ship_delta7_aethersprite": {
+    "art": "./art/ship-renders/ship_delta7_aethersprite.webp",
+    "fallback": "./art/inventory/ship_delta7_aethersprite.svg",
+    "family": "delta",
+    "source": "existing-art",
+    "category": "starship"
+  },
+  "ship_sorosuub_luxury_yacht": {
+    "art": "./art/inventory/ship_sorosuub_luxury_yacht.svg",
+    "fallback": "./art/inventory/ship_sorosuub_luxury_yacht.svg",
+    "family": "yacht",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "droid_bd1_explorer": {
+    "art": "./art/inventory/droid_bd1_explorer.svg",
+    "fallback": "./art/inventory/droid_bd1_explorer.svg",
+    "family": "explorer",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_kx_security_enforcer": {
+    "art": "./art/inventory/droid_kx_security_enforcer.svg",
+    "fallback": "./art/inventory/droid_kx_security_enforcer.svg",
+    "family": "enforcer",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_gnk_fusion_companion": {
+    "art": "./art/inventory/droid_gnk_fusion_companion.svg",
+    "fallback": "./art/inventory/droid_gnk_fusion_companion.svg",
+    "family": "gonk",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "cyber_slicer_neural_jack": {
+    "art": "./art/inventory/cyber_slicer_neural_jack.svg",
+    "fallback": "./art/inventory/cyber_slicer_neural_jack.svg",
+    "family": "neural",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_combat_reflex_boosters": {
+    "art": "./art/inventory/cyber_combat_reflex_boosters.svg",
+    "fallback": "./art/inventory/cyber_combat_reflex_boosters.svg",
+    "family": "reflex",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_rebreather_synth_lungs": {
+    "art": "./art/inventory/cyber_rebreather_synth_lungs.svg",
+    "fallback": "./art/inventory/cyber_rebreather_synth_lungs.svg",
+    "family": "lungs",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "collect_beskar_spear_relic": {
+    "art": "./art/inventory/collect_beskar_spear_relic.svg",
+    "fallback": "./art/inventory/collect_beskar_spear_relic.svg",
+    "family": "spear",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_boonta_trophy": {
+    "art": "./art/inventory/collect_boonta_trophy.svg",
+    "fallback": "./art/inventory/collect_boonta_trophy.svg",
+    "family": "trophy",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_jedi_astrolabe": {
+    "art": "./art/inventory/collect_jedi_astrolabe.svg",
+    "fallback": "./art/inventory/collect_jedi_astrolabe.svg",
+    "family": "astrolabe",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_manaan_kolto_bond": {
+    "art": "./art/inventory/collect_manaan_kolto_bond.svg",
+    "fallback": "./art/inventory/collect_manaan_kolto_bond.svg",
+    "family": "certificate",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_sith_lanvarok": {
+    "art": "./art/inventory/collect_sith_lanvarok.svg",
+    "fallback": "./art/inventory/collect_sith_lanvarok.svg",
+    "family": "disc",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "gear_massassi_warplate": {
+    "art": "./art/inventory/gear_massassi_warplate.svg",
+    "fallback": "./art/inventory/gear_massassi_warplate.svg",
+    "family": "cuirass",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "estate_cinnagar_foundry": {
+    "art": "./art/inventory/estate_cinnagar_foundry.svg",
+    "fallback": "./art/inventory/estate_cinnagar_foundry.svg",
+    "family": "foundry",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "collect_odan_urr_scroll": {
+    "art": "./art/inventory/collect_odan_urr_scroll.svg",
+    "fallback": "./art/inventory/collect_odan_urr_scroll.svg",
+    "family": "scroll",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_revanite_saber_hilt": {
+    "art": "./art/inventory/collect_revanite_saber_hilt.svg",
+    "fallback": "./art/inventory/collect_revanite_saber_hilt.svg",
+    "family": "hilt",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "vehicle_manaan_submersible": {
+    "art": "./art/inventory/vehicle_manaan_submersible.svg",
+    "fallback": "./art/inventory/vehicle_manaan_submersible.svg",
+    "family": "submersible",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "cyber_genoharadan_visor": {
+    "art": "./art/inventory/cyber_genoharadan_visor.svg",
+    "fallback": "./art/inventory/cyber_genoharadan_visor.svg",
+    "family": "visor",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "droid_t3_utility_slicer": {
+    "art": "./art/inventory/droid_t3_utility_slicer.svg",
+    "fallback": "./art/inventory/droid_t3_utility_slicer.svg",
+    "family": "utility",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "collect_pazaak_champion_deck": {
+    "art": "./art/inventory/collect_pazaak_champion_deck.svg",
+    "fallback": "./art/inventory/collect_pazaak_champion_deck.svg",
+    "family": "deck",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "gear_apatros_cortosis_weave": {
+    "art": "./art/inventory/gear_apatros_cortosis_weave.svg",
+    "fallback": "./art/inventory/gear_apatros_cortosis_weave.svg",
+    "family": "cuirass",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_dxun_orbalisk_carapace": {
+    "art": "./art/inventory/gear_dxun_orbalisk_carapace.svg",
+    "fallback": "./art/inventory/gear_dxun_orbalisk_carapace.svg",
+    "family": "carapace",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "estate_ruusan_sanctuary": {
+    "art": "./art/inventory/estate_ruusan_sanctuary.svg",
+    "fallback": "./art/inventory/estate_ruusan_sanctuary.svg",
+    "family": "sanctuary",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "collect_bane_rule_holocron": {
+    "art": "./art/inventory/collect_bane_rule_holocron.svg",
+    "fallback": "./art/inventory/collect_bane_rule_holocron.svg",
+    "family": "holocron",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "gear_imperial_knight_panoply": {
+    "art": "./art/inventory/gear_imperial_knight_panoply.svg",
+    "fallback": "./art/inventory/gear_imperial_knight_panoply.svg",
+    "family": "panoply",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "collect_rawk_special_blaster": {
+    "art": "./art/inventory/collect_rawk_special_blaster.svg",
+    "fallback": "./art/inventory/collect_rawk_special_blaster.svg",
+    "family": "reliccase",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "estate_dac_orbital_penthouse": {
+    "art": "./art/inventory/estate_dac_orbital_penthouse.svg",
+    "fallback": "./art/inventory/estate_dac_orbital_penthouse.svg",
+    "family": "orbital",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_socorro_pirate_berth": {
+    "art": "./art/inventory/estate_socorro_pirate_berth.svg",
+    "fallback": "./art/inventory/estate_socorro_pirate_berth.svg",
+    "family": "bunker",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "droid_j9_counselor": {
+    "art": "./art/inventory/droid_j9_counselor.svg",
+    "fallback": "./art/inventory/droid_j9_counselor.svg",
+    "family": "insectoid",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_war_behemoth_m1": {
+    "art": "./art/inventory/droid_war_behemoth_m1.svg",
+    "fallback": "./art/inventory/droid_war_behemoth_m1.svg",
+    "family": "behemoth",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "vehicle_canderous_skiff": {
+    "art": "./art/inventory/vehicle_canderous_skiff.svg",
+    "fallback": "./art/inventory/vehicle_canderous_skiff.svg",
+    "family": "mount",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "vehicle_fel_diplomatic_barge": {
+    "art": "./art/inventory/vehicle_fel_diplomatic_barge.svg",
+    "fallback": "./art/inventory/vehicle_fel_diplomatic_barge.svg",
+    "family": "barge",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "collect_naga_sadow_talisman": {
+    "art": "./art/inventory/collect_naga_sadow_talisman.svg",
+    "fallback": "./art/inventory/collect_naga_sadow_talisman.svg",
+    "family": "talisman",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "collect_rakatan_mind_box": {
+    "art": "./art/inventory/collect_rakatan_mind_box.svg",
+    "fallback": "./art/inventory/collect_rakatan_mind_box.svg",
+    "family": "mind-vault",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "cyber_yuuzhan_vong_biograft": {
+    "art": "./art/inventory/cyber_yuuzhan_vong_biograft.svg",
+    "fallback": "./art/inventory/cyber_yuuzhan_vong_biograft.svg",
+    "family": "bioguard",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "estate_ahto_hydro_palace": {
+    "art": "./art/inventory/estate_ahto_hydro_palace.svg",
+    "fallback": "./art/inventory/estate_ahto_hydro_palace.svg",
+    "family": "aquatic",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "cyber_neural_tac_processor": {
+    "art": "./art/inventory/cyber_neural_tac_processor.svg",
+    "fallback": "./art/inventory/cyber_neural_tac_processor.svg",
+    "family": "processor",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_ocular_targeting_suite": {
+    "art": "./art/inventory/cyber_ocular_targeting_suite.svg",
+    "fallback": "./art/inventory/cyber_ocular_targeting_suite.svg",
+    "family": "eye",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_adrenal_reflex_reg": {
+    "art": "./art/inventory/cyber_adrenal_reflex_reg.svg",
+    "fallback": "./art/inventory/cyber_adrenal_reflex_reg.svg",
+    "family": "reflex",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_cortical_slicer_jack": {
+    "art": "./art/inventory/cyber_cortical_slicer_jack.svg",
+    "fallback": "./art/inventory/cyber_cortical_slicer_jack.svg",
+    "family": "neural",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_cortosis_officer_coat": {
+    "art": "./art/inventory/gear_cortosis_officer_coat.svg",
+    "fallback": "./art/inventory/gear_cortosis_officer_coat.svg",
+    "family": "coat",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_jet_thruster_harness": {
+    "art": "./art/inventory/gear_jet_thruster_harness.svg",
+    "fallback": "./art/inventory/gear_jet_thruster_harness.svg",
+    "family": "jetpack",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "cyber_subdermal_armor_weave": {
+    "art": "./art/inventory/cyber_subdermal_armor_weave.svg",
+    "fallback": "./art/inventory/cyber_subdermal_armor_weave.svg",
+    "family": "mesh",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "gear_commando_carbine_kit": {
+    "art": "./art/inventory/gear_commando_carbine_kit.svg",
+    "fallback": "./art/inventory/gear_commando_carbine_kit.svg",
+    "family": "gearcase",
+    "source": "original-vector",
+    "category": "cybernetic"
+  },
+  "estate_orbital_drydock_penthouse": {
+    "art": "./art/inventory/estate_orbital_drydock_penthouse.svg",
+    "fallback": "./art/inventory/estate_orbital_drydock_penthouse.svg",
+    "family": "dock",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_beskar_citadel_vault": {
+    "art": "./art/inventory/estate_beskar_citadel_vault.svg",
+    "fallback": "./art/inventory/estate_beskar_citadel_vault.svg",
+    "family": "citadel",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_senatorial_spire_suite": {
+    "art": "./art/inventory/estate_senatorial_spire_suite.svg",
+    "fallback": "./art/inventory/estate_senatorial_spire_suite.svg",
+    "family": "spire",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_underground_starfighter_hangar": {
+    "art": "./art/inventory/estate_underground_starfighter_hangar.svg",
+    "fallback": "./art/inventory/estate_underground_starfighter_hangar.svg",
+    "family": "bunker",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_holocron_sanctum_archive": {
+    "art": "./art/inventory/estate_holocron_sanctum_archive.svg",
+    "fallback": "./art/inventory/estate_holocron_sanctum_archive.svg",
+    "family": "temple",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "estate_cloud_sky_pavilion": {
+    "art": "./art/inventory/estate_cloud_sky_pavilion.svg",
+    "fallback": "./art/inventory/estate_cloud_sky_pavilion.svg",
+    "family": "cloud",
+    "source": "original-vector",
+    "category": "housing"
+  },
+  "droid_bd_explorer_unit": {
+    "art": "./art/inventory/droid_bd_explorer_unit.svg",
+    "fallback": "./art/inventory/droid_bd_explorer_unit.svg",
+    "family": "explorer",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_k2_security_enforcer": {
+    "art": "./art/inventory/droid_k2_security_enforcer.svg",
+    "fallback": "./art/inventory/droid_k2_security_enforcer.svg",
+    "family": "enforcer",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_bx_commando_escort": {
+    "art": "./art/inventory/droid_bx_commando_escort.svg",
+    "fallback": "./art/inventory/droid_bx_commando_escort.svg",
+    "family": "commando",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_21b_surgical_suite": {
+    "art": "./art/inventory/droid_21b_surgical_suite.svg",
+    "fallback": "./art/inventory/droid_21b_surgical_suite.svg",
+    "family": "medsuite",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_c1_rebel_astromech": {
+    "art": "./art/inventory/droid_c1_rebel_astromech.svg",
+    "fallback": "./art/inventory/droid_c1_rebel_astromech.svg",
+    "family": "chopper",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "droid_l3_protocol_navigator": {
+    "art": "./art/inventory/droid_l3_protocol_navigator.svg",
+    "fallback": "./art/inventory/droid_l3_protocol_navigator.svg",
+    "family": "navigator",
+    "source": "original-vector",
+    "category": "droid"
+  },
+  "biz_armored_convoy_wing": {
+    "art": "./art/inventory/biz_armored_convoy_wing.svg",
+    "fallback": "./art/inventory/biz_armored_convoy_wing.svg",
+    "family": "convoy",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "biz_luxury_starliner_franchise": {
+    "art": "./art/inventory/biz_luxury_starliner_franchise.svg",
+    "fallback": "./art/inventory/biz_luxury_starliner_franchise.svg",
+    "family": "liner",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "biz_kuat_subcontract_tugs": {
+    "art": "./art/inventory/biz_kuat_subcontract_tugs.svg",
+    "fallback": "./art/inventory/biz_kuat_subcontract_tugs.svg",
+    "family": "tugs",
+    "source": "original-vector",
+    "category": "starship"
+  },
+  "biz_cantina_franchise_barge": {
+    "art": "./art/inventory/biz_cantina_franchise_barge.svg",
+    "fallback": "./art/inventory/biz_cantina_franchise_barge.svg",
+    "family": "barge",
+    "source": "original-vector",
+    "category": "vehicle"
+  },
+  "biz_droid_foundry_charter": {
+    "art": "./art/inventory/biz_droid_foundry_charter.svg",
+    "fallback": "./art/inventory/biz_droid_foundry_charter.svg",
+    "family": "certificate",
+    "source": "original-vector",
+    "category": "collectible"
+  },
+  "spaceport_cantina": {
+    "art": "./art/inventory/spaceport_cantina.svg",
+    "fallback": "./art/inventory/spaceport_cantina.svg",
+    "family": "cantina",
+    "source": "original-vector",
+    "category": "venue"
+  },
+  "nar_shaddaa_casino": {
+    "art": "./art/inventory/nar_shaddaa_casino.svg",
+    "fallback": "./art/inventory/nar_shaddaa_casino.svg",
+    "family": "casino",
+    "source": "original-vector",
+    "category": "venue"
+  },
+  "corellian_drydock": {
+    "art": "./art/inventory/corellian_drydock.svg",
+    "fallback": "./art/inventory/corellian_drydock.svg",
+    "family": "dock",
+    "source": "original-vector",
+    "category": "venue"
+  },
+  "spice_bacta_refinery": {
+    "art": "./art/inventory/spice_bacta_refinery.svg",
+    "fallback": "./art/inventory/spice_bacta_refinery.svg",
+    "family": "refinery",
+    "source": "original-vector",
+    "category": "venue"
+  }
+}
