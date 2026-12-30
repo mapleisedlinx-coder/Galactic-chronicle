@@ -1,3 +1,6 @@
+import { activeEmployer } from './careerNetwork';
+import { recordPersonInteraction } from './people/personality';
+import { custodySupportQuote, familyRealismStories } from './familyRealism';
 import type { CharacterState as Life, GameCatalog, JobData, RelationshipRecord, StatModifiers } from './types';
 import type { Story } from './lifeStories';
 import { getJobArchetype, getJobById } from './catalogIndex';
@@ -5,6 +8,7 @@ import { isJobAgeEligible } from './ageAndRoleGates';
 import { makeChronicle, prependChronicle } from './chronicle/entries';
 import { clamp, isChildRelationship } from './enginePrimitives';
 import { lifeDecisionBusy } from './lifeAvailability';
+import { localSchoolFocus, planetIdentity } from './planetIdentity';
 import { schoolOptions, study } from './fieldNotes';
 import { applyScaledStatMods } from './statGrowth';
 import { hasActionPoints } from './actionPoints';
@@ -65,7 +69,7 @@ const path=(s:Life)=>s.lifePath??{};
 const enabled=(s:Life)=>!lifeDecisionBusy(s)&&s.sandboxRules?.challenge==null;
 const log=(s:Life,title:string,body:string,type:'life'|'career'='life'):Life=>({...s,chronicle:prependChronicle(makeChronicle(s,'lifePath',type,title,body),s.chronicle)});
 function stats(s:Life,mods:StatModifiers):Life {
-  const v=applyScaledStatMods(s,mods); return {...s,stats:v.stats,statProgress:v.statProgress,forceLevel:v.forceLevel};
+  const v=applyScaledStatMods(s,mods); return {...s,stats:v.stats,statProgress:v.statProgress,annualStatGains:v.annualStatGains,forceLevel:v.forceLevel};
 }
 function addPerson(s:Life,r:RelationshipRecord):Life {
   return s.relationships.some(x=>x.id===r.id)?s:{...s,relationships:[...s.relationships,r]};
@@ -77,13 +81,14 @@ function canChooseOwnSchool(s:Life):boolean {
   const p=path(s);
   return !p.focus||!!(p.inherited&&p.schoolProjectYear==null&&!s.relationships.some(r=>r.id.startsWith('school-focus/')&&r.id.endsWith('/'+s.id)));
 }
-export function chooseSchoolFocus(s:Life,focus:SchoolFocus):Life {
+export function chooseSchoolFocus(s:Life,focus:SchoolFocus,c?:GameCatalog):Life {
   if(!enabled(s)||s.age<6||s.age>15||!canChooseOwnSchool(s)||!Object.hasOwn(schoolFocuses,focus)) return s;
   const def=schoolFocuses[focus], id=schoolContact(s,focus);
-  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear,schoolProjectYear:s.currentYear}},{[def.stat]:3});
-  next=addPerson(next,{id,name:def.friend,role:'School friend',species:s.speciesName,age:s.age,affinity:62,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Student'});
+  const planet=c?.planets.find(p=>p.id===s.currentPlanetId),match=localSchoolFocus(planet)===focus;
+  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear,schoolProjectYear:s.currentYear}},{[def.stat]:match?5:3});
+  next=addPerson(next,recordPersonInteraction(s,{id,name:def.friend,role:'School friend',lifePathFocus:focus,species:s.speciesName,speciesId:s.speciesId,age:s.age,affinity:62,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Student'},'school_project','You chose '+def.label+' and worked on the school project with '+def.friend+'.'));
   next=addPerson(next,{id:id+'/teacher',name:def.teacher,role:'School mentor',species:'Human',age:34,affinity:55,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Teacher'});
-  return log(next,'First school project: '+def.label,def.friend+' joined my project, and '+def.teacher+' encouraged us. This focus can later support education or a matching first job.');
+  return log(next,'First school project: '+def.label,def.friend+' joined my project, and '+def.teacher+' encouraged us. This focus can later support education or a matching first job.'+(match&&planet?' Local school specialism: '+planetIdentity(planet).school+' (+2 additional effort toward the chosen attribute).':''));
 }
 export function chooseGraduation(s:Life,choice:'scholarship'|'reference'):Life {
   if(!enabled(s)||s.age<16||s.age>17||!path(s).focus||path(s).graduation||!['scholarship','reference'].includes(choice)) return s;
@@ -109,9 +114,10 @@ function availableCase(s:Life,c:GameCatalog) {
 export function decideProfession(s:Life,c:GameCatalog,jobId:string,choice:CareerChoice):Life {
   const job=availableCase(s,c);
   if(!job||job.id!==jobId||!['quality','team','balance'].includes(choice))return s;
-  const profession=professionFor(job), def=professions[profession], id='profession/'+job.id+'/'+s.id;
+  const employer=activeEmployer(s,c);
+  const profession=professionFor(job), def=professions[profession], id='profession/'+job.id+'/'+s.id+'/'+(employer?.id??'local');
   const existing=s.relationships.find(r=>r.id===id);
-  let next=addPerson(s,{id,name:['Neri Varo','Talen Senn','Kaia Pell','Jori Venn'][Math.abs(s.currentYear)%4],role:'Coworker',species:s.speciesName,age:Math.max(s.age,16),affinity:54,alive:true,occupation:job.title,currentPlanetId:s.currentPlanetId});
+  let next=addPerson(s,{id,name:['Neri Varo','Talen Senn','Kaia Pell','Jori Venn'][Math.abs(s.currentYear)%4],role:'Coworker',species:s.speciesName,age:Math.max(s.age,16),affinity:54,alive:true,occupation:job.title,currentPlanetId:employer?.planetId??s.currentPlanetId,workplaceEmployer:employer?.id});
   const gain=choice==='quality'?8:choice==='team'?5:2;
   next=stats(next,choice==='quality'?{[def.stat]:2,morale:-2}:choice==='team'?{charisma:2}:{morale:3});
   const bond=choice==='team'?8:choice==='quality'?3:1;
@@ -127,12 +133,19 @@ export function familyBudgetQuote(s:Life,age=s.age+1) {
   const children=dependentChildren(s), plan=path(s).budget;
   const amount=s.alive&&!s.prison&&s.age>=18&&age>=18&&s.sandboxRules?.challenge==null&&plan&&Object.hasOwn(householdPlans,plan)
     ?householdPlans[plan].perChild*children.length:0;
-  return {children,plan,amount};
+  const custody=custodySupportQuote(s);
+  const perChild=children.length?amount/children.length:0;
+  // Primary custody care is the household's own child-care spending, so the
+  // existing plan counts toward that floor. Payments to a separate co-parent
+  // are transfers and do not substitute for your personal household budget.
+  const custodyOverlap=custody.children.filter(r=>r.custody?.plan==='primary').reduce(n=>n+Math.min(480,perChild),0);
+  return {children,plan,amount,support:custody.amount-custodyOverlap,custodyGross:custody.amount,custodyOverlap};
 }
 export function setHouseholdPlan(s:Life,plan:Budget):Life {
   if(!enabled(s)||s.age<18||!dependentChildren(s).length||path(s).budgetYear===s.currentYear||!Object.hasOwn(householdPlans,plan))return s;
-  const amount=householdPlans[plan].perChild*dependentChildren(s).length;
-  return log({...s,lifePath:{...path(s),budget:plan,budgetYear:s.currentYear}},'Household plan: '+householdPlans[plan].label,'Next annual budget: '+amount.toLocaleString()+' cr for '+dependentChildren(s).length+' dependent children. The plan continues until you change it.');
+  const next={...s,lifePath:{...path(s),budget:plan,budgetYear:s.currentYear}};
+  const q=familyBudgetQuote(next);
+  return log(next,'Household plan: '+householdPlans[plan].label,'Next annual family spending including custody: '+(q.amount+q.support).toLocaleString()+' cr for '+q.children.length+' dependent children. The plan continues until you change it.');
 }
 export function pauseHouseholdPlan(s:Life):Life {
   if(!enabled(s)||s.age<18||!path(s).budget||path(s).budgetYear===s.currentYear)return s;
@@ -179,18 +192,18 @@ export function tickLifePath(before:Life,end:Life):Life {
 }
 export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(!enabled(s))return [];
-  const out:Story[]=[], p=path(s);
-  if(s.age>=6&&s.age<=15&&canChooseOwnSchool(s))out.push({id:'school-focus',title:'Your first school project',text:(p.inherited?'You inherited an interest, but this is your own school year. Keep that interest or discover another without losing your inherited aptitude. ':'')+'A tutor asks which project you and a classmate want to work on. Your choice opens a future recommendation.',priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'Free · Meet '+d.friend+' and '+d.teacher,run:()=>chooseSchoolFocus(s,id as SchoolFocus)}))});
+  const out:Story[]=[], p=path(s), planet=c.planets.find(p=>p.id===s.currentPlanetId),localFocus=localSchoolFocus(planet);
+  if(s.age>=6&&s.age<=15&&canChooseOwnSchool(s))out.push({id:'school-focus',title:'Your first school project',text:(p.inherited?'You inherited an interest, but this is your own school year. Keep that interest or discover another without losing your inherited aptitude. ':'')+'A tutor asks which project you and a classmate want to work on. Your choice opens a future recommendation.'+(planet&&localFocus?' '+planet.name+' schools specialize in '+planetIdentity(planet).school.toLowerCase()+'.':''),priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'Free · Meet '+d.friend+' and '+d.teacher+(id===localFocus?' · Local specialty, +2 extra aptitude effort':''),run:()=>chooseSchoolFocus(s,id as SchoolFocus,c)}))});
   const schools=schoolOptions(s,c);
   if(schools.length)out.push({id:'school-apprentice',title:'Choose an apprenticeship',text:'Spend a school term learning from a real mentor. It may help when applying for your first job.',priority:2,choices:schools.map(d=>({id:d.id,label:d.title,detail:'1 AP · '+d.trade,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>study(s,c,d.id)}))});
   if(s.age>=16&&s.age<=17&&p.focus&&!p.graduation)out.push({id:'school-graduation',title:'Your graduation recommendation',text:'Choose one advantage for the next stage of your life. No job or education requirements are bypassed.',priority:2,choices:[{id:'scholarship',label:'Reserve a scholarship',detail:'300 cr off one eligible program',run:()=>chooseGraduation(s,'scholarship')},{id:'reference',label:'Ask for a work reference',detail:'Up to +8 merit on first matching entry-level job',run:()=>chooseGraduation(s,'reference')}]});
   const job=availableCase(s,c);
   if(job){const def=professions[professionFor(job)];out.push({id:'profession-case',title:def.title,text:job.title+' · '+def.situation,priority:2,choices:[{id:'quality',label:def.quality,detail:'Free · up to +8 merit · −2 morale',run:()=>decideProfession(s,c,job.id,'quality')},{id:'team',label:def.team,detail:'Free · up to +5 merit · coworker bond',run:()=>decideProfession(s,c,job.id,'team')},{id:'balance',label:'Set a sustainable workload',detail:'Free · up to +2 merit · +3 morale',run:()=>decideProfession(s,c,job.id,'balance')}]});}
   const kids=dependentChildren(s);
-  if(s.age>=18&&kids.length&&p.budgetYear!==s.currentYear)out.push({id:'household-budget',title:'Plan the household year',text:kids.map(r=>r.name).join(', ')+' depend on you. Pick a recurring budget, or leave your current plan unchanged.',priority:3,choices:[...Object.entries(householdPlans).map(([id,d])=>({id,label:d.label,detail:(d.perChild*kids.length).toLocaleString()+' cr/year · '+d.summary,run:()=>setHouseholdPlan(s,id as Budget)})),...(p.budget?[{id:'pause',label:'Pause the extra allocation',detail:'0 additional cr/year · standard expenses remain',run:()=>pauseHouseholdPlan(s)}]:[])]});
+  if(s.age>=18&&kids.length&&p.budgetYear!==s.currentYear)out.push({id:'household-budget',title:'Plan the household year',text:kids.map(r=>r.name).join(', ')+' depend on you. Pick a recurring budget, or leave your current plan unchanged.',priority:3,choices:[...Object.entries(householdPlans).map(([id,d])=>({id,label:d.label,detail:(()=>{const q=familyBudgetQuote({...s,lifePath:{...p,budget:id as Budget}});return (q.amount+q.support).toLocaleString()+' cr/year total with custody · '+d.summary;})(),run:()=>setHouseholdPlan(s,id as Budget)})),...(p.budget?[{id:'pause',label:'Pause the extra allocation',detail:'0 optional allocation · '+custodySupportQuote(s).amount.toLocaleString()+' cr/year custody obligation remains',run:()=>pauseHouseholdPlan(s)}]:[])]});
   const child=kids.find(r=>(r.age??0)>=6&&r.lastMentoredYear!==s.currentYear);
   if(s.age>=18&&child)out.push({id:'household-mentor-'+child.id,title:'Teach '+child.name+' a life lesson',text:'Share an interest and develop their potential. It carries into succession if you play as this child.',priority:3,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'1 AP · +12 affinity · inherited aptitude',lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>mentorChildPath(s,c,child.id,id as SchoolFocus)}))});
-  return out.filter(story=>story.choices.some(choice=>!choice.lock));
+  return [...out,...familyRealismStories(s,c)].filter(story=>story.choices.some(choice=>!choice.lock));
 }
 
 export function readLifePath(raw:LifePath|undefined,age:number,year:number):LifePath|undefined {

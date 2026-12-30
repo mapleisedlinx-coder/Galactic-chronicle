@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+import { activeEmployer } from '../engine/careerNetwork';
 import { hasActionPoints } from '../engine/actionPoints';
 import { playDatapadTone } from '../engine/sound';
 import {
@@ -110,6 +111,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   }
 
   const activeArc = wp.activeArc;
+  const formerArc=activeArc&&(activeArc.employerId?activeEmployer(state,catalog)?.id!==activeArc.employerId:state.currentJobId!==activeArc.jobId);
   const activeArcDef = activeArc ? WORKPLACE_ARCS[activeArc.id] : null;
   const nextArcDef = !activeArc && nextArcId ? WORKPLACE_ARCS[nextArcId] : null;
   const teamRaisedThisYear = wp.lastSupportYear === state.currentYear;
@@ -163,6 +165,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             )}
           </div>
           <h3 className="text-base font-bold text-white truncate">{review.currentJob.title}</h3>
+          {activeEmployer(state,catalog)&&<p data-testid="workplace-employer" className="text-xs leading-snug text-[#CBD5E1]">{activeEmployer(state,catalog)?.name}</p>}
         </div>
 
         <div className="text-right font-mono-tabular">
@@ -316,7 +319,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                       className="min-h-[44px] rounded-lg border border-[#37516F] bg-[#132236] hover:border-[#9ADEEE] px-3 py-2 text-left transition-colors disabled:opacity-45"
                     >
                       <div className="text-xs font-bold text-white">{spec.label}</div>
-                      <div className="text-[11px] text-[#A8C2DA] mt-0.5">{spec.detail}</div>
+                      <div className="text-[11px] text-[#A8C2DA] mt-0.5">{formerArc?'Former workplace · personal consequence only; no current-role merit or raise.':spec.detail}</div>
                     </button>
                   );
                 })}
@@ -325,7 +328,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
           ) : consequenceReady ? (
             <div className="space-y-2">
               <p className="text-xs text-[#F5E6C8] leading-relaxed">
-                {activeArcDef.followUpLead}
+                {activeArcDef.followUpLead}{formerArc?' It concerns your former employer: any settlement is retained, but no raise or merit affects your current role.':''}
               </p>
               <button
                 type="button"

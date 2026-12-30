@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCatalogForEra} from './testCatalog';
+import {createCharacter,applyForJob,getJobsForEra,getAvailableJobOperations,executeJobOperation,getMinigamesForJob,applyMinigameOutcome,getAnnualEconomyBreakdown} from './engine';
+import {getProfessionMastery,resolveProfessionMastery,masteryMeritBonus} from './professionMastery';
+import {localIndustryPremium} from './planetIdentity';
+
+test('a moisture farmer has an actual local livelihood, profession-specific masterwork and transferable credential without jumping ranks',()=>{
+ const c=buildCatalogForEra('clone_wars');
+ const job=getJobsForEra(c,'clone_wars','independent_civilian').find(j=>/moisture farm/i.test(j.title)&&j.rankTier===1)!;assert.ok(job);
+ const start=createCharacter(c,{name:'Ria Farmer',eraId:'clone_wars',speciesId:'human',factionId:'independent_civilian',startingAge:30},()=>.6);
+ const seeded={...start,age:30,currentPlanetId:'tatooine',credits:1000,actionsRemaining:12,stats:{...start.stats,health:100,intellect:100,charisma:100,combat:100,morale:100},pendingEventId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingTransitionId:null,pendingTurningPoint:undefined};
+ const hired=applyForJob(seeded,job.id,c);assert.ok(hired.success,hired.message);
+ let s=hired.state;
+ assert.equal(localIndustryPremium(s,c,job),4);
+ assert.equal(localIndustryPremium({...s,currentPlanetId:'coruscant'},c,job),4,'visit does not change employer wage station');
+ assert.equal(localIndustryPremium({...s,currentPlanetId:'coruscant',careerNetwork:undefined},c,job),0,'a job genuinely based in an unrelated sector receives no premium');
+ const initial=getProfessionMastery(s,c)!;assert.match(initial.title,/Agriculture/);assert.match(initial.situation,/grower|crop|harvest/i);
+ const op=getAvailableJobOperations(s,c).find(x=>x.riskTier==='routine')!;assert.ok(op);
+ const performed=executeJobOperation(s,op.id,c,()=>0);assert.ok(performed.passed);s=performed.state;
+ const duty=getMinigamesForJob(job,c)[0];assert.ok(duty);
+ s=applyMinigameOutcome(s,{mode:'job',id:duty.id,title:duty.title,won:true,score:96},c,()=>0).state;
+ const ready=getProfessionMastery(s,c)!;assert.equal(ready.proofCount,2);
+ assert.equal(ready.missing.length,0,ready.missing.join('; '));
+ const balance=getAnnualEconomyBreakdown(s,c,true);
+ const passed=resolveProfessionMastery(s,c,job.id,s.currentYear,'review');assert.ok(passed.passed&&passed.success);
+ assert.equal(passed.state.currentJobId,job.id);assert.equal(passed.state.credits,s.credits);
+ assert.equal(passed.state.actionsRemaining,s.actionsRemaining-1);assert.equal(masteryMeritBonus(passed.state,job),10);
+ assert.equal(getAnnualEconomyBreakdown(passed.state,c,true).salary,balance.salary,'certification affects real merit rather than secretly changing wages');
+});

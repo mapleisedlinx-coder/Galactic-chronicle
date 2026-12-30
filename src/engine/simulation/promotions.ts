@@ -1,3 +1,4 @@
+import { authorityReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -76,6 +77,7 @@ function evaluateSinglePromotionTarget(
 
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Unavailable while incarcerated');
+  if (catalog) { const lock=authorityReappointmentLock(state,catalog,targetJob,true); if(lock)reasons.push(lock); }
   if (!targetJob.era.includes(state.eraId)) {
     reasons.push('Rank unavailable in current era');
     checklist.push({

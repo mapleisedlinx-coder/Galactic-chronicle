@@ -1,3 +1,4 @@
+import { custodyAfterDivorce, divorceSettlementQuote } from '../familyRealism';
 import { romanceReady } from '../people/personality';
 import { afterInteraction, remember } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
@@ -9,7 +10,7 @@ import {
   isLivingSpouseRelationship,
   isAdultCompanion,
   isKinIneligibleForRomance,
-  getActiveLivingSpouse,
+  getActiveLivingSpouse, physicalMeetingLock,
 } from './relationships';
 
 /** Deep Romance & Family Actions */
@@ -33,6 +34,8 @@ export function proposeWithVows(
   if (isKinIneligibleForRomance(partner)) {
     return { state, ok: false, message: 'Cannot propose marriage to immediate family or in-laws.' };
   }
+  const meetingLock = physicalMeetingLock(state,partner);
+  if (meetingLock) return {state,ok:false,message:meetingLock};
   if (!romanceReady(state,partner)) return {state,ok:false,message:partner.name+' is not available for a proposal.'};
   if (isLivingSpouseRelationship(partner)) {
     return { state, ok: false, message: `You are already married to ${partner.name}.` };
@@ -77,6 +80,8 @@ export function proposeWithVows(
   let updated: CharacterState = {
     ...state,
     credits: state.credits - ringCost,
+    spouseCareer: null,
+    familyFinance: undefined,
     stats: {
       ...state.stats,
       morale: clamp(state.stats.morale + 10, 0, 100),
@@ -113,8 +118,7 @@ export function divorceSpouse(
   );
   if (!spouse) return { state, ok: false, message: 'No active spouse found.' };
 
-  const settlementPct = dl.prenupSigned ? 0.1 : 0.35;
-  const settlement = Math.round(state.credits * settlementPct);
+  const settlement = divorceSettlementQuote(state);
   const nextRels = state.relationships.map((r) =>
     r.id === spouseId
       ? afterInteraction(state, { ...r, role: 'Former Spouse', married: false, alive: true,
@@ -124,13 +128,15 @@ export function divorceSpouse(
 
   let updated: CharacterState = {
     ...state,
-    credits: Math.max(0, state.credits - settlement),
+    credits: state.credits - settlement,
     spouseCareer: null,
+    familyFinance: undefined,
+    dailyLife: state.dailyLife?.roommateRelationshipId===spouseId?{...state.dailyLife,roommateRelationshipId:null}:state.dailyLife,
     stats: {
       ...state.stats,
       morale: clamp(state.stats.morale - 12, 0, 100),
     },
-    relationships: nextRels,
+    relationships: custodyAfterDivorce(state,nextRels,spouseId),
     deepLife: {
       ...dl,
       prenupSigned: false,
@@ -148,7 +154,7 @@ export function divorceSpouse(
   return {
     state: updated,
     ok: true,
-    message: `Divorced ${spouse.name}. Settlement: ${settlement.toLocaleString()} cr.`,
+    message: `Divorced ${spouse.name}. Settlement: ${settlement.toLocaleString()} cr. ${updated.relationships.some(r=>r.custody?.coParentId===spouseId)? "Shared custody begins; review arrangements in Life journey.":""}`,
   };
 }
 

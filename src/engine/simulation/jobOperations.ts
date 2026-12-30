@@ -1,3 +1,4 @@
+import { lifeDecisionBusy } from '../lifeAvailability';
 import { getCompanyVenues } from '../venuePortfolio';
 import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -18,13 +19,14 @@ import type { RngFn } from '../enginePrimitives';
 import { evaluateStatCheck, getJobArchetype, getJobById } from '../catalogIndex';
 
 import { getMeritAssignments, meritRoleContext } from './jobMeritProfiles';
+import { recordMasteryFieldProof, withMasteryMerit } from '../professionMastery';
 
 export function getAvailableJobOperations(
   state: CharacterState,
   catalog: GameCatalog
 ): JobOperationDef[] {
   const job = getJobById(catalog, state.currentJobId);
-  if (!job || !state.alive || state.prison || !isJobAgeEligible(state.age, job)) return [];
+  if (!job || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
   if (isJediYounglingJob(job)) {
     return buildTempleYounglingDrills(job, state).map((drill, index) => {
       const coruscant = /^(cw_|lr_)/.test(job.id);
@@ -39,7 +41,7 @@ export function getAvailableJobOperations(
         'Practice controlled concentration in the presence of a mentor.',
         'Recite the order’s teachings and review star charts with a keeper.',
       ][index];
-      return { ...drill, title: `${title} — ${job.title}`, subtitle: `${subtitle} Role brief: ${meritRoleContext(job)}`, loreTag: coruscant ? drill.loreTag : `${job.title} · Instructor-supervised` };
+      return withMasteryMerit(state,job,{ ...drill, title: `${title} — ${job.title}`, subtitle: `${subtitle} Role brief: ${meritRoleContext(job)}`, loreTag: coruscant ? drill.loreTag : `${job.title} · Instructor-supervised` });
     });
   }
   const tier = clamp(job.rankTier, 1, 20);
@@ -144,7 +146,7 @@ export function getAvailableJobOperations(
             loreTag: `Executive Deal Desk · ${marketTag}`,
           },
     ];
-    return ops.map(op => ({
+    return ops.map(op => withMasteryMerit(state,job,{
       ...op, title: `${op.title} — ${job.title}`,
       trainingStat: op.trainingStat ?? op.statCheck?.stat as JobOperationDef['trainingStat'],
       setback: { detail: 'The company review did not meet its target.', healthLoss: 0, moraleLoss: op.riskTier === 'high_stakes' ? -8 : -5, repLoss: 3 },
@@ -177,7 +179,7 @@ export function getAvailableJobOperations(
         ? `+6 ${statLabel}, +9 Morale`
         : `+4 ${statLabel}, +6 Morale`;
 
-    return {
+    return withMasteryMerit(state,job,{
       id: `${job.id}__op_${tpl.specialty}_${riskTier}`,
       title: `${tpl.title} — ${job.title}`,
       subtitle: `${tpl.subtitle} Role brief: ${meritRoleContext(job)}`,
@@ -190,7 +192,7 @@ export function getAvailableJobOperations(
       repReward,
       statDeltaSummary,
       loreTag: tpl.loreTag,
-    };
+    });
   });
 }
 
@@ -202,13 +204,13 @@ export function executeJobOperation(
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) return { state, success: false, passed: false, message: 'Resolve active alert first.' };
+  if (lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement) return { state, success: false, passed: false, message: 'Resolve active alert first.' };
   const apJobOp = spendActionPoint(state, `job_op:${operationId}`);
   if (!apJobOp.allowed) {
     return { state, success: false, passed: false, message: apJobOp.message };
   }
   const job = getJobById(catalog, state.currentJobId);
-  if (!job) return { state, success: false, passed: false, message: 'No active career assignment.' };
+  if (!job || !job.era.includes(state.eraId)) return { state, success: false, passed: false, message: 'No active career assignment in this era.' };
   if (!isJobAgeEligible(state.age, job)) return { state, success: false, passed: false, message: `Requires Age ${getJobMinimumAge(job)}+ for this assignment.` };
 
   const ops = getAvailableJobOperations(state, catalog);
@@ -332,6 +334,8 @@ export function executeJobOperation(
         catalog
       );
     }
+
+    nextState = recordMasteryFieldProof(nextState,job,op);
 
     return {
       success: true,

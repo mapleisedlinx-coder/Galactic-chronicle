@@ -15,6 +15,7 @@ export interface PersonalBond {
   confidenceKnown:boolean; goalSupport:number;
   lastConversationYear?:number;
   memory:{year:number;kind:string;text:string}[];
+  anchors?: import("./decisionAnchors").DecisionAnchor[];
 }
 export type ConnectionKind='friendship'|'rivalry'|'mentorship'|'family'|'romance'|'former';
 export type ConnectionMomentKind='met'|'support'|'conflict'|'repair'|'growth'|'romance'|'separation'|'family'|'loss'|'distance';

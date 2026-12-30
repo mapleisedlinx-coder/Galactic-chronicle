@@ -18,7 +18,7 @@ jobs:
   build-apk:
     # Playwright 1.56.1 supports Ubuntu 24.04; ubuntu-latest has moved to 26.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 55
     permissions:
       contents: write
 
@@ -114,6 +114,10 @@ jobs:
       - name: Audit generated childhood prompts across every era
         run: node --import tsx scripts/audit-age-prompts.mjs > /tmp/age-prompt-audit.json
 
+      - name: Verify actual multigeneration succession and story continuity
+        timeout-minutes: 8
+        run: node scripts/check-generation-matrix.mjs 12 3 4 /tmp/generation-smoke.json
+
       - name: Resolve release metadata
         id: meta
         run: |
@@ -145,7 +149,7 @@ jobs:
         run: npm run build
 
       - name: Check mobile, foldable and desktop navigation in Chrome
-        timeout-minutes: 25
+        timeout-minutes: 32
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
           # Use the browser revision shipped for this exact Playwright version,

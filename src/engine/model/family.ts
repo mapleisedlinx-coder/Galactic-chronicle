@@ -4,7 +4,10 @@ import type { EstateWillPlanId } from './divergence';
 import type { WillDirectiveId } from './world';
 
 export interface RelationshipRecord {
-  serviceIdentity?: {owner:string;slot:string;replacement:number;tours:number;trust?:number;status:import("./combat").MilitarySquadmateRecord["status"];lastPost:string};
+  coParentId?: string;
+  custody?: import("../familyRealism").ChildCustody;
+  serviceIdentity?: {owner:string;slot:string;replacement:number;tours:number;trust?:number;status:import("./combat").MilitarySquadmateRecord["status"];lastPost:string;metYear?:number;factionId?:string};
+  workplaceEmployer?: string;
   lifePathFocus?: import("../lifePath").SchoolFocus;
   sharedLife?: import("../sharedLife").SharedLife;
   autonomousLife?: import("../contactLives").ContactLife;

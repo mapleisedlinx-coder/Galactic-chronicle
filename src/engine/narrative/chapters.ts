@@ -91,7 +91,7 @@ export function buildEpilogue(
 
   if (combinedRelics.length > 0) {
     paragraphs.push(
-      `Long after the last engines cooled and the briefing tables went dark, physical relics kept ${state.name}'s handprint alive in metal and kyber: ${formatNameList(
+      `The record of ${state.name}'s possessions also held physical reminders of the life behind them: ${formatNameList(
         combinedRelics
       )}.`
     );
@@ -103,9 +103,9 @@ export function buildEpilogue(
       (anc) => `${anc.name} of the ${anc.eraName}, who walked as ${anc.careerTitle}`
     );
     paragraphs.push(
-      `Down in the quiet stone of House ${report.dynastyName}'s vault, ${state.name}'s holocron now rests beside ${formatNameList(
+      `The history of House ${report.dynastyName} links ${state.name}'s record with ${formatNameList(
         ancestorNotes
-      )}—different centuries, one unbroken starfaring bloodline.`
+      )}—distinct lives joined by family choices and memories.`
     );
   } else {
     paragraphs.push(
@@ -141,7 +141,7 @@ export function buildEpilogue(
     .filter((x): x is string => Boolean(x));
   if (ribbons.length > 0) {
     paragraphs.push(
-      `Years afterward, historians still cited the honors etched beneath ${state.name}'s seal: ${formatNameList(
+      `The honours recorded under ${state.name}'s name included: ${formatNameList(
         ribbons
       )}.`
     );
@@ -152,7 +152,9 @@ export function buildEpilogue(
     ...(state.careerHistory ?? []).map((h) => h.rankTier ?? 1)
   );
   const epitaphLine =
-    peakTier >= 20
+    state.alive
+      ? (peakTier>=20 ? `${state.name} has reached Tier XX Eternal Cosmic Sovereignty, but the record remains open: what follows remains a matter of choices, responsibilities and loss.` : `The record of ${state.name} remains open; achievements and losses stand as part of a life still unfolding.`)
+      : peakTier >= 20
       ? `Archivists across the Core and Unknown Regions closed the record with a single verdict: ${state.name} reached Tier XX Eternal Cosmic Sovereignty, leaving an age forever measured by their name.`
       : peakTier >= 18
         ? `In the quiet marble halls of the high capitals, chroniclers closed the final page with reverence: ${state.name} stood among the rare sovereign regents whose word altered the course of galactic succession.`

@@ -82,6 +82,7 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
           id: a.id as WorkplaceArcId,
           jobId: a.jobId,
           jobTitle: typeof a.jobTitle === 'string' && a.jobTitle ? a.jobTitle : 'Current Role',
+          employerId: typeof a.employerId==='string'?a.employerId:undefined,
           startedYear: a.startedYear,
           startedAge: a.startedAge,
           ...(typeof a.decidedYear === 'number' && Number.isSafeInteger(a.decidedYear)

@@ -1,3 +1,5 @@
+import { getConsortiumValuation } from '../simulation/tycoon/valuation';
+import { VENUE_EMPIRE_CATALOG } from '../venuePortfolio';
 import { prependChronicle } from '../chronicle/entries';
 import { hasActionPoints } from '../actionPoints';
 import { getCurrentPlanet, getEraById, getPlanetById } from '../catalogIndex';
@@ -162,6 +164,7 @@ export function designateDynastyHeir(
   state: CharacterState,
   childId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  if(!state.alive||state.prison||state.age<18)return {state,success:false,message:'An adult, living parent must designate the heir.'};
   const children = getPlayableChildren(state);
   const target = children.find((c) => c.id === childId);
   if (!target) {
@@ -204,6 +207,39 @@ export function distributeEstateItems<T>(
     return items.filter((_, i) => i % divisor === idx);
   }
   return isPrimaryCustodian ? [...items] : [];
+}
+
+/** A going concern follows one legal successor: premises cannot be split away
+ * from the company. Voluntary transfers require an explicit heir designation. */
+export function companySuccession(parent:CharacterState,target:string|undefined,isPosthumous:boolean){
+  const company=parent.businessEmpire;
+  const children=getPlayableChildren(parent);
+  const designated=children.find(r=>r.id===parent.designatedHeirId);
+  const beneficiary=designated??(parent.designatedHeirId?[...children].sort((a,b)=>(b.age??0)-(a.age??0))[0]:children[0]);
+  const charitable=reconcileWillDirectives(parent).directive==='galactic_charity';
+  const transfers=Boolean(company&&beneficiary&&!charitable&&(isPosthumous||designated));
+  // Value the founder's stake using the latest closed trading year's valuation,
+  // not peak value or speculative future income. Physical premises have a
+  // conservative secondhand-value floor when a firm never completed a full year.
+  const trailing=company?.history?.filter(h=>h.year<=parent.currentYear).sort((a,b)=>b.year-a.year)[0]?.valuation??0;
+  const liquidation=(parent.ownedVenues??[]).filter(v=>v.companyOwned).reduce((n,v)=>n+Math.round((VENUE_EMPIRE_CATALOG.find(d=>d.id===v.typeId)?.purchaseCost??0)*.5),0);
+  const market=Math.max(trailing,liquidation);
+  const stake=company?Math.round(Math.max(0,market)*Math.max(0,Math.min(100,company.founderEquityPct??100))/100):0;
+  return {name:company?.companyName,beneficiary:beneficiary?.id,beneficiaryName:beneficiary?.name,transfers,receives:Boolean(transfers&&beneficiary?.id===target),stake};
+}
+
+/** Income-bearing consortium property follows the same single authorized
+ * successor as the family company, independently of a real inherited home. */
+export function consortiumSuccession(parent:CharacterState,target:string|undefined,isPosthumous:boolean){
+  const firm=parent.tycoonEmpire;
+  const children=getPlayableChildren(parent);
+  const designated=children.find(r=>r.id===parent.designatedHeirId);
+  const beneficiary=designated??(parent.designatedHeirId?[...children].sort((a,b)=>(b.age??0)-(a.age??0))[0]:children[0]);
+  const charitable=reconcileWillDirectives(parent).directive==='galactic_charity';
+  const transfers=Boolean(firm&&beneficiary&&!charitable&&(isPosthumous||designated));
+  const stake=firm?getConsortiumValuation(parent).subsidiariesValue:0;
+  return {name:firm?.consortiumName,beneficiary:beneficiary?.id,beneficiaryName:beneficiary?.name,
+    transfers,receives:Boolean(transfers&&beneficiary?.id===target),stake};
 }
 
 export function calculateChildInheritance(
@@ -263,7 +299,9 @@ export function calculateChildInheritance(
   const ownedRealEstateIds = (parent.realEstate?.properties ?? [])
     .filter((p) => p.ownership === 'owned')
     .map((p) => p.id);
-  const ownedVenueIds = (parent.ownedVenues ?? []).map((v) => v.id);
+  const ownedVenueIds = (parent.ownedVenues ?? []).filter(v=>!v.companyOwned).map((v) => v.id);
+  const company=companySuccession(parent,target,isPosthumous);
+  const corporateVenues=company.receives?(parent.ownedVenues??[]).filter(v=>v.companyOwned).map(v=>v.id):[];
 
   const starshipIds = isPosthumous
     ? distributeEstateItems(uniqueStarships, orderedChildIds, target, splitEqually, custodian)
@@ -313,7 +351,7 @@ export function calculateChildInheritance(
     starshipIds,
     assetIds,
     realEstatePropertyIds,
-    venueIds,
+    venueIds:[...venueIds,...corporateVenues],
     isPosthumous,
     childrenCount: children.length,
     trustBonus,

@@ -44,7 +44,7 @@ try{
  const registry=id(p,'career-registry-section');await registry.waitFor();
  if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
  const card=p.locator('[data-testid^="job-card-"]:has(button[aria-label^="Apply for "]:enabled)').first();await card.waitFor();
- if(!await card.evaluate(el=>el.open))await card.locator('summary').click();
+ if(!await card.evaluate(el=>el.open))await card.locator(':scope > summary').click();
  assert.ok(await card.locator('[data-requirement-met="true"]').count()>0);
  assert.equal(await card.locator('[data-requirement-met="false"]').count(),0);
  // Actual exchange: a positive forecast reserves the real fare and shows gross vs net, not guaranteed profit.

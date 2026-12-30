@@ -5,6 +5,10 @@ import { prependChronicle } from './chronicle/entries';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { identityFor, recordPersonInteraction } from './people/personality';
 import { clampRange as clamp } from './limits';
+import { lifeDecisionBusy } from './lifeAvailability';
+import { activeServiceComrade } from './lifeSaga/service';
+import { chooseAutonomousPosting, type AutonomousPosting } from './people/autonomousPosting';
+import { planetIdentity } from './planetIdentity';
 
 const tracks = {
   trade: { ambition:'Build a secure livelihood', careers:['Freight apprentice','Dock clerk','Cargo broker','Independent freight captain','Trade cooperative director'], salary:1900 },
@@ -24,6 +28,7 @@ export interface ContactLife {
   contactId:string; track:ContactTrack; careerStep:number; yearsInRole:number;
   income:number; lastIncome:number; savings:number;
   factionId:string; loyalty:number; controller:string;
+  posting?: AutonomousPosting;
   lastYear:number; partner?:string; partnerContactId?:string; externalPartner?:{id:string;age:number;sinceYear:number;lastYear:number}; lastPartnerChangeYear?:number; children:number;
   pressure?:string; lastInvitationYear?:number; lastCrisisInvitationYear?:number; invitation?:ContactInvitation;
   history:ContactMoment[];
@@ -50,12 +55,24 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
   const inferred=/clinic|medic|doctor|care/.test(occupation)?'care':/engineer|repair|tech|droid/.test(occupation)?'technical':/council|senate|politic|administrator/.test(occupation)?'civic':/naval|military|trooper|security|officer/.test(occupation)?'service':/artist|studio|holo|film/.test(occupation)?'creative':/cargo|trade|freight|merchant/.test(occupation)?'trade':undefined;
   const identity=identityFor(r);
   const goalTrack:Partial<Record<typeof identity.goal,ContactTrack>>={mastery:'technical',stability:'trade',service:'care',discovery:'service',independence:'trade',creativity:'creative'};
-  const track:ContactTrack=inferred??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(trackKeys,r.id,0,'ambition')??'trade';
+  const schoolTrack:Partial<Record<NonNullable<Person['lifePathFocus']>,ContactTrack>>={discovery:'service',science:'technical',craft:'trade',service:'civic'};
+  // A contact's original career reflects local opportunities, not the player's
+  // profession. Named school choices and established occupations take precedence.
+  const world=c.planets.find(p=>p.id===planetId);
+  const local=world?planetIdentity(world):undefined;
+  const sector=local?.industry.toLowerCase()??'';
+  const localTracks:ContactTrack[]=/medical|medicine|biotech|health|medicinal|healing/.test(sector)?['care','technical']:
+    /ship|fabricat|repair|engineer|technolog|mineral|industrial|metal/.test(sector)?['technical','trade']:
+    /agricult|farm|crop|cultivat|water extraction/.test(sector)?['trade','technical']:
+    /art|creative|heritage|preservation|culture/.test(sector)?['creative','civic']:
+    /administrat|civic|diplomat|public service/.test(sector)?['civic','technical']:
+    /shipping|commerce|port|freight|trade|market/.test(sector)?['trade','service']:trackKeys;
+  const track:ContactTrack=r.serviceIdentity?'service':inferred??(r.lifePathFocus&&roll(r.id,0,'school-direction')<.8?schoolTrack[r.lifePathFocus]:undefined)??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(localTracks,r.id,0,'ambition')??'trade';
   const step=age<16?0:age<18?0:r.occupation?Math.min(4,1+Math.floor(Math.max(0,age-20)/13)):1;
   const controller=planetEconomy(s,c,planetId).controller;
   const income=age<18?0:spouse(r)&&s.spouseCareer?.spouseName===r.name?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
   return {contactId:r.id,track,careerStep:step,yearsInRole:0,income,lastIncome:income,savings:Math.max(0,Math.round(income*(age>30?1.5:.2))),
-    factionId:eraFaction(s,c,controller)?controller:'independent_civilian',controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
+    factionId:r.serviceIdentity?(r.serviceIdentity.factionId&&eraFaction(s,c,r.serviceIdentity.factionId)&&!['deserted','defected'].includes(r.serviceIdentity.status)?r.serviceIdentity.factionId:'independent_civilian'):(eraFaction(s,c,controller)?controller:'independent_civilian'),controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
     lastYear:s.currentYear-1,children:0,history:[]};
 }
 
@@ -85,6 +102,24 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
     const news:ContactMoment[]=[];
     const add=(kind:ContactMomentKind,text:string)=>news.push({year,kind,text});
     const eligible=age>=18&&!r.detained;
+    const activeService=activeServiceComrade(s,c,r);
+    const originalServiceFaction=r.serviceIdentity?.factionId;
+    // Roster membership is authoritative; never invent a government affiliation
+    // for someone still in uniform. On release the person's actual affiliation
+    // persists and can change only through their own future political events.
+    if(r.serviceIdentity){
+      profile.track='service';
+      if(activeService){
+        if(originalServiceFaction&&eraFaction(s,c,originalServiceFaction))profile.factionId=originalServiceFaction;
+        if(profile.posting){
+          const slot=s.militaryCombat?.squadmates?.find(m=>m.id===r.serviceIdentity!.slot&&(m.replacementNumber??0)===r.serviceIdentity!.replacement);
+          if(slot)person.occupation=slot.role;
+        }
+        profile.posting=undefined;
+      }else if(['deserted','defected'].includes(r.serviceIdentity.status)&&profile.factionId===originalServiceFaction){
+        profile.factionId='independent_civilian';profile.posting=undefined;
+      }
+    }
     const lifespan=c.eras.find(e=>e.id===s.eraId)?.speciesPool.find(sp=>sp.id===(r.speciesId??s.speciesId))?.lifespanMax??88;
     if(!droid&&!isParent(r)&&age>=lifespan+8){
       person={...person,alive:false,deceasedYear:year,causeOfDeath:'Passed peacefully of old age'};
@@ -103,13 +138,19 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
       if(!r.occupation){person.occupation=tracks[profile.track].careers[0];}
       profile={...profile,careerStep:0,income:0,lastIncome:0};
     }else if(eligible){
-      if(!droid&&age>=Math.max(60,Math.round(lifespan*.77))&&profile.careerStep!==-1){
-        profile={...profile,careerStep:-1,yearsInRole:0,income:Math.round(profile.income*.4)};
+      if(activeService){
+        // Continue actual assignment and rank; no fabricated autonomous promotion, discharge,
+        // or mandatory retirement while the actual roster says they are serving.
+        if(profile.careerStep<=0)profile.careerStep=1;
+      }else if(!droid&&age>=Math.max(60,Math.round(lifespan*.77))&&profile.careerStep!==-1){
+        profile={...profile,careerStep:-1,yearsInRole:0,income:Math.round(profile.income*.4),posting:undefined};
         person.occupation='Retired · '+(person.occupation??tracks[profile.track].careers[1]);
         add('retirement',r.name+' retired after years of work. '+contactAmbition({...r,autonomousLife:profile})+' still matters to them.');
       }else if(profile.careerStep>=0){
         const oldPerson=previousPeople.get(r.id);
-        if(!person.occupation||profile.careerStep===0){
+        if(profile.track==='service'&&profile.posting){
+          // A real active-era posting is advanced after territorial changes below.
+        }else if(!person.occupation||profile.careerStep===0){
           profile={...profile,careerStep:1,yearsInRole:0,income:tracks[profile.track].salary};
           person.occupation=tracks[profile.track].careers[1];
           add('career',r.name+' began work as '+person.occupation+'.');
@@ -157,7 +198,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
         if(children>profile.children){profile.children=children;add('family',r.name+' welcomed another child into your wider family.');}
       }
       // A company or regime may be changed by the galaxy, not by player proximity.
-      const independent=!spouse(r)&&!(isParent(r)&&s.age<18);
+      const independent=!activeService&&!spouse(r)&&!(isParent(r)&&s.age<18);
       if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<.18+identity.traits.caution*.002){
         const here=c.planets.find(p=>p.id===planetId);
         const candidates=c.planets.filter(p=>p.id!==planetId&&p.region===here?.region&&quote(p.id).business>=-3);
@@ -166,7 +207,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
           add('move',r.name+' relocated from '+label(c,planetId)+' to '+target.name+' in search of stability and work.');}
       }
       const nextController=quote(person.currentPlanetId).controller;
-      if(nextController!==original.controller||!eraFaction(s,c,profile.factionId)){
+      if(!activeService&&(nextController!==original.controller||!eraFaction(s,c,profile.factionId))){
         profile.controller=nextController;
         if(eraFaction(s,c,nextController)&&(profile.loyalty<65+(100-identity.traits.loyalty)*.2||identity.values.includes('community')||profile.track==='care'||!eraFaction(s,c,profile.factionId))){
           if(profile.factionId!==nextController){
@@ -177,6 +218,12 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
             add('allegiance',r.name+' pledged support to '+factionLabel(c,nextController)+' after authority changed on '+person.currentHomeworld+'.');
           }
         }else profile.loyalty=clamp(profile.loyalty+4,0,100);
+      }
+      if(profile.track==='service'&&profile.careerStep>=0&&!activeService){
+        const posting=chooseAutonomousPosting(s,c,{...person,autonomousLife:profile},profile.factionId,profile.posting);
+        if(posting){profile.posting=posting.posting;profile.careerStep=posting.posting.training?0:Math.min(4,posting.job.rankTier);profile.income=posting.posting.training?600:clamp(posting.job.salary,0,100000);person.occupation=posting.posting.training?'Training · '+posting.posting.training:posting.job.title;
+          if(posting.changed)add('career',posting.posting.training?r.name+' began '+posting.posting.training+' in pursuit of '+posting.job.title+'.':r.name+' earned '+posting.job.title+' in '+factionLabel(c,profile.factionId)+'. Their service record and allegiance now reflect their own career.');
+        }else if(profile.posting){profile.posting=undefined;profile.careerStep=1;profile.income=tracks.service.salary;person.occupation=tracks.service.careers[1];add('career',r.name+' left their former posting when it was no longer available.');}
       }
       const incomeMarket=quote(person.currentPlanetId);
       profile.lastIncome=Math.max(0,Math.round(profile.income*(1+incomeMarket.pay/100)));
@@ -211,7 +258,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
   return {...s,relationships,stats:morale?{...s.stats,morale:clamp(s.stats.morale+morale,0,100)}:s.stats,chronicle:entries.length?prependChronicle(entries,s.chronicle):s.chronicle};
 }
 export function contactInvitations(s:Life) {
-  if(!s.alive||s.prison||s.age<6||s.sandboxRules?.challenge!=null)return [];
+  if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
   return s.relationships.flatMap(person=>{
     const invitation=person.autonomousLife?.invitation;
     return invitation&&invitation.owner===s.id&&invitation.year<=s.currentYear&&s.currentYear-invitation.year<=2&&reachable(s,person)?[{person,invitation}]:[];
@@ -219,8 +266,7 @@ export function contactInvitations(s:Life) {
 }
 export type ContactReply='support'|'listen'|'pass';
 export function contactReplyLocked(s:Life):boolean {
-  return !s.alive||!!s.prison||!!(s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.electionState?.pendingResolution||
-    s.worldStory?.pendingArrival||s.pendingPromotionOffer||s.frontier?.pendingTransit||(s.fleetCommand?.activeBattle&&s.fleetCommand.activeBattle.phase<=3));
+  return lifeDecisionBusy(s);
 }
 export function replyToContact(s:Life,id:string,reply:ContactReply):Life {
   if(!['support','listen','pass'].includes(reply)||contactReplyLocked(s))return s;
@@ -253,7 +299,7 @@ export function readContactLife(raw:ContactLife|undefined,contactId:string,owner
   const kinds=['career','family','move','crisis','allegiance','catchup','retirement'];
   const invitation=i&&i.owner===owner&&typeof i.id==='string'&&Number.isInteger(i.year)&&i.year<=year&&year-i.year<=2&&
     kinds.includes(i.kind)&&typeof i.title==='string'&&typeof i.text==='string'?{...i,title:i.title.slice(0,150),text:i.text.slice(0,360)}:undefined;
-  return {...raw,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
+  return {...raw,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
     savings:n(raw.savings,1000000),loyalty:n(raw.loyalty,100),children:n(raw.children,12),
     partner:typeof raw.partner==='string'?raw.partner.slice(0,70):undefined,
     partnerContactId:typeof raw.partnerContactId==='string'?raw.partnerContactId.slice(0,220):undefined,

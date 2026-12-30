@@ -1,3 +1,5 @@
+import { authorityReappointmentLock } from '../reappointment';
+import { clearCareerAppointment, recordCareerHire, savePreparedInterview, type InterviewApproach } from '../careerNetwork';
 import { quoteServiceExit, serviceExitText, settleServiceExit } from '../serviceObligations';
 import { isGarCloneJob } from '../serviceJobCatalog';
 import { useInheritedCareerReference } from '../lifeSaga/inherit';
@@ -13,7 +15,7 @@ import {
   recordSwornBandCharter,
 } from '../bandThresholdDilemmas';
 import { redeemReference } from '../fieldNotes';
-import { ensureElectionState, isElectedOfficeJobId } from '../elections';
+import { ensureElectionState } from '../elections';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { applyScaledStatMods } from '../statGrowth';
@@ -106,6 +108,8 @@ function inspectJobEligibility(
   if(job.rankTier > 1 || job.rankTier > playerTier) add('tier','Rank Tier',`T${playerTier}`,`T${job.rankTier}`,
     job.rankTier <= playerTier || isDirectJediPadawanEntry,
     `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
+  const reappointment=authorityReappointmentLock(state,catalog,job);
+  if(reappointment)add('authority_reappointment','Institutional review','Restricted','Eligible',false,reappointment);
   const minAge = getJobMinimumAge(job);
   add('age','Age',String(state.age),`${minAge}+`,state.age>=minAge,`Requires Age ${minAge}+`,`Unlocks in ${minAge-state.age} yr`);
   const requiredSpecies=isGarCloneJob(job)?['clone']:job.requirements.species;
@@ -222,6 +226,11 @@ export function getDirectJobBandDilemma(
   const baseSigningBonus = getTrackSigningBonus(trackId, job);
   const salaryDelta = Math.max(0, job.salary - (currentJob?.salary ?? 0));
   return { job, dilemma, baseSigningBonus, salaryDelta };
+}
+
+export function prepareCareerInterview(state:CharacterState,jobId:string,catalog:GameCatalog,approach:InterviewApproach):CharacterState {
+ const job=getJobById(catalog,jobId);
+ return job&&checkJobEligibility(state,job,catalog).eligible&&!getBusinessTierFromJobId(job.id)?savePreparedInterview(state,catalog,job,approach):state;
 }
 
 // closeCurrentCareerEntry is re-exported from ./enginePrimitives.
@@ -440,6 +449,7 @@ export function applyForJob(
     nextState.pendingCareerMilestoneId = triggeredMilestone.id;
   }
 
+  nextState=recordCareerHire(state,nextState,catalog,job);
   return {
     success: true,
     message: sale && !nextState.businessEmpire ? `Assigned as ${job.title}. ${businessExitMessage(sale)}` : triggeredMilestone
@@ -462,10 +472,7 @@ export function resignFromJob(
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   const prevHeldOffice = state.electionState?.heldOffice ?? null;
   const resigningElectedOffice = Boolean(
-    prevHeldOffice &&
-      (!prevHeldOffice.linkedJobId ||
-        prevHeldOffice.linkedJobId === state.currentJobId ||
-        isElectedOfficeJobId(state.currentJobId))
+    prevHeldOffice?.inductedAsJob && prevHeldOffice.linkedJobId === state.currentJobId
   );
 
   const entry: ChronicleEntry = {
@@ -488,7 +495,7 @@ export function resignFromJob(
       }
     : state.electionState;
 
-  return settleServiceExit(state,settleBusinessCareerExit(state,{
+  return clearCareerAppointment(settleServiceExit(state,settleBusinessCareerExit(state,{
     ...state,
     currentJobId: null,
     yearsInCurrentJob: 0,
@@ -498,5 +505,5 @@ export function resignFromJob(
     electionState: nextElectionState,
     careerHistory: updatedHistory,
     chronicle: prependChronicle(entry, state.chronicle),
-  },catalog,'resignation'),catalog);
+  },catalog,'resignation'),catalog));
 }

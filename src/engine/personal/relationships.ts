@@ -26,3 +26,12 @@ export function isKinIneligibleForRomance(rel: RelationshipRecord): boolean {
 export function getActiveLivingSpouse(state: CharacterState): RelationshipRecord | null {
   return (state.relationships ?? []).find(isLivingSpouseRelationship) ?? null;
 }
+
+/** Known off-world contacts can communicate; physical scenes require a shared world.
+ * Unknown legacy locations are not treated as proof of a different planet. */
+export function isRemoteContact(state: CharacterState, contact: RelationshipRecord): boolean {
+  return Boolean(state.currentPlanetId && contact.currentPlanetId && state.currentPlanetId !== contact.currentPlanetId);
+}
+export function physicalMeetingLock(state: CharacterState, contact: RelationshipRecord): string {
+  return isRemoteContact(state,contact) ? contact.name+' is on '+(contact.currentHomeworld??contact.currentPlanetId)+'. Meet on the same world first.' : '';
+}

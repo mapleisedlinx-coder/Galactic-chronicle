@@ -105,6 +105,9 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  unwrittenPaths?: import("../unwritten/model").UnwrittenBook;
+  powerAccountability?: import("../powerAccountability").AuthorityAccountability;
+  authorityDismissals?: import("../reappointment").AuthorityDismissal[];
   serviceObligation?: { group: string; factionId: string; entryJobId: string; status: 'pending' | 'active' | 'released'; assignedYear?: number; } ;
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
@@ -181,6 +184,8 @@ export interface CharacterState {
   /** Active retirement record & annual pension when the character has retired */
   retirement?: RetirementState | null;
   careerHistory: CareerHistoryEntry[];
+  /** Earned professional evidence and qualifications, bound to this character. */
+  professionMastery?: import('../professionMastery').ProfessionMasteryState;
   ownedAssetIds: string[];
   ownedStarshipIds: string[];
   unlockedMilestoneIds: string[];
@@ -450,8 +455,11 @@ export interface CharacterState {
   tycoonEmpire?: TycoonEmpireState;
   /** Tier 1-20 Business Career Company HQ: custom firm, staff, planetary branches, IPO & dividends */
   businessEmpire?: BusinessEmpireState;
+  familyFinance?: import("../familyRealism").FamilyFinance;
+  familyLastSettledYear?: number;
   /** v8.0 Line of Work: recurring workplace arcs, negotiated salary bonus, and promotion reviews */
   workplace?: import('../workplaceStories').WorkplaceState;
+  careerNetwork?: import('../careerNetwork').CareerNetwork;
   chronicle: ChronicleEntry[];
 }
 
@@ -486,6 +494,8 @@ export interface BusinessHistoryPoint {
 }
 
 export interface BusinessEmpireState {
+  /** Permanent charter identity, independent of company name and ticker. */
+  charterId?: string;
   companyName: string;
   ticker: string;
   industryId: BusinessIndustryId;

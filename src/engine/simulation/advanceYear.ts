@@ -329,7 +329,7 @@ export function ageUpYear(
   const housingRent = getEffectiveAnnualHousingCost(state);
   if (isNowAdult && !nextPrison) {
     const property = annualPropertyQuote(state);
-    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount;
+    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount + familyBudgetQuote(state).support;
     if (property) {
       if (property.net>0) assetIncome+=property.net;
       else assetUpkeep-=property.net;
@@ -899,7 +899,7 @@ export function ageUpYear(
     }
   }
 
-  const { agedRelationships, inheritance } = ageRelationships(state, era, alive, chronicle, rng);
+  const { agedRelationships, inheritance } = ageRelationships(state, era, alive, chronicle, rng, catalog);
   credits += inheritance;
 
   // Persistent Rivals & Bounty Contracts pressure + spontaneous spawn

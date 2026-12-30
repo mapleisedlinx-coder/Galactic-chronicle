@@ -1,3 +1,4 @@
+import { planetIdentity } from '../planetIdentity';
 import type { CharacterState as Life, PlanetData } from '../types';
 
 export const institutionKinds=['clinic','school','market','housing'] as const;
@@ -7,7 +8,7 @@ export type LocalProject={kind:InstitutionKind;started:number;progress:number;la
 export type SettlementReport={year:number;planet:string;kind:'authority'|'strain'|'started'|'completed'|'arrival'|'residence';text:string};
 export type Settlement={planet:string;lastYear:number;lastSeen:number;visits:number;metrics:Metrics;improvements:Metrics;controller:string;project?:LocalProject;lastNoticeYear?:number;lastReadYear?:number;migration?:{year:number;arrivals:number;departures:number};history: {year:number;metrics:Metrics}[]};
 export type Residence={planet:string;since:number;years:number;former:string[];lastMoveYear?:number};
-export type SettlementBook={owner:string;year:number;residence:Residence;moves?:{year:number;keys:string[]};worlds:Record<string,Settlement>;reports:SettlementReport[]};
+export type SettlementBook={owner:string;year:number;identityExperienceYear?:number;residence:Residence;moves?:{year:number;keys:string[]};worlds:Record<string,Settlement>;reports:SettlementReport[]};
 export const limit=(v:number,min=0,max=100)=>Math.max(min,Math.min(max,Math.round(v)));
 export const MAX_WORLDS=48;
 const idOk=(v:unknown):v is string=>typeof v==='string'&&/^[a-z0-9_\-]+$/i.test(v)&&v.length<=100&&!['__proto__','constructor','prototype'].includes(v);
@@ -26,7 +27,7 @@ export function readSettlementBook(raw?:SettlementBook):SettlementBook|undefined
  }
  const rr=raw.residence;
  const reports=Array.isArray(raw.reports)?raw.reports.filter(r=>r&&idOk(r.planet)&&yearOk(r.year)&&r.year<=raw.year&&['authority','strain','started','completed','arrival','residence'].includes(r.kind)&&typeof r.text==='string'&&r.text.length<=350).slice(0,24):[];
- return {owner:raw.owner,year:raw.year,moves:raw.moves&&yearOk(raw.moves.year)&&raw.moves.year<=raw.year&&Array.isArray(raw.moves.keys)?{year:raw.moves.year,keys:raw.moves.keys.filter(k=>typeof k==='string'&&k.length<=350).slice(0,96)}:undefined,residence:{planet:rr.planet,since:rr.since,years:num(rr.years,0,0,10000),former:Array.isArray(rr.former)?[...new Set(rr.former.filter(idOk))].slice(0,12):[],lastMoveYear:yearOk(rr.lastMoveYear)&&rr.lastMoveYear<=raw.year?rr.lastMoveYear:undefined},worlds,reports};
+ return {owner:raw.owner,year:raw.year,identityExperienceYear:yearOk(raw.identityExperienceYear)&&raw.identityExperienceYear<=raw.year?raw.identityExperienceYear:undefined,moves:raw.moves&&yearOk(raw.moves.year)&&raw.moves.year<=raw.year&&Array.isArray(raw.moves.keys)?{year:raw.moves.year,keys:raw.moves.keys.filter(k=>typeof k==='string'&&k.length<=350).slice(0,96)}:undefined,residence:{planet:rr.planet,since:rr.since,years:num(rr.years,0,0,10000),former:Array.isArray(rr.former)?[...new Set(rr.former.filter(idOk))].slice(0,12):[],lastMoveYear:yearOk(rr.lastMoveYear)&&rr.lastMoveYear<=raw.year?rr.lastMoveYear:undefined},worlds,reports};
 }
 /** Only completed durable local infrastructure affects the common market quote.
  * Active crises already enter planetEconomy, so raw shortage/metrics do not add another shock. */
@@ -37,7 +38,8 @@ export function settlementEconomy(s:Life,id:string) {
 }
 export function baseline(p:PlanetData):Metrics {
  const services=new Set(p.available_services??[]),density=limit(p.cost_of_living/60,8,40),crime=limit(p.crime_rate,0,100);
- return {clinic:limit(42+(services.has('medical_bay')?19:0)+density/3-crime/9,25,85),school:limit(43+(services.has('jedi_temple')?10:0)+(services.has('senate_hall')?5:0)+density/3-crime/10,25,85),market:limit(44+(services.has('shipyard')?13:0)+(services.has('cantina')?7:0)+density/3-crime/8,25,85),housing:limit(74-density*.6-crime/8,25,85)};
+ const identity=planetIdentity(p);const remote=identity.isolated?10:0;const education=identity.kind==='scholarly'?9:identity.kind==='urban'?6:identity.kind==='frontier'?-4:0;const livelihoods=identity.kind==='industrial'||identity.kind==='trade'?7:identity.kind==='cold'?-4:0;
+ return {clinic:limit(42+(services.has('medical_bay')?19:0)+density/3-crime/9,25,85),school:limit(43+education-remote+(services.has('jedi_temple')?10:0)+(services.has('senate_hall')?5:0)+density/3-crime/10,25,85),market:limit(44+livelihoods-remote+(services.has('shipyard')?13:0)+(services.has('cantina')?7:0)+density/3-crime/8,25,85),housing:limit(74-remote-density*.6-crime/8,25,85)};
 }
 
 /** A deliberately registered address affects the household budget while the player travels.

@@ -86,6 +86,7 @@ export function settleBusinessCareerExit(before: CharacterState, after: Characte
     t.source==='business' && t.link===before.businessEmpire?.ticker ? {...t,link:'sold/'+t.link+'/'+after.currentYear} : t)};
   return {...after,credits,peakCredits:Math.max(after.peakCredits,credits),businessEmpire:undefined,promotionMerit:0,
     storySaga,
+    powerAccountability:after.powerAccountability && {...after.powerAccountability,board_confidence:undefined},
     ownedVenues:(after.ownedVenues??[]).filter(v=>!v.companyOwned),
     chronicle:prependChronicle({
       id:makeLogId('biz_exit',after.currentYear,after.age,after.chronicle.length+1),

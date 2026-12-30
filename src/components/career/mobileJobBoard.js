@@ -1,3 +1,4 @@
+import { careerNetwork, interviewBrief } from '../../engine/careerNetwork';
 import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import { classifyMilitaryCareer } from '../../engine/militaryCombat';
 import React from 'react';
@@ -72,6 +73,7 @@ function buildEffectiveCatalog(baseCatalog, selectedEraId, extraJobs) {
  * @param {import('../../engine/types').GameCatalog} props.catalog
  * @param {boolean} [props.jobsLoading]
  * @param {(jobId: string) => void} props.onApplyJob
+ * @param {(job: import('../../engine/types').JobData, approach: import('../../engine/careerNetwork').InterviewApproach) => void} [props.onPrepareInterview]
  * @param {(planetId: string) => void} [props.onTravelPlanet]
  * @param {(job: import('../../engine/types').JobData) => void} [props.onTogglePinGoal]
  * @param {string} [props.initialEraId]
@@ -83,6 +85,7 @@ export function MobileJobBoardView({
   onApplyJob,
   onTravelPlanet,
   onTogglePinGoal,
+  onPrepareInterview,
   initialEraId,
 }) {
   const defaultEraId =
@@ -738,6 +741,19 @@ export function MobileJobBoardView({
             h(
               'div',
               { className: 'border-t border-[#1E2937] pt-3 space-y-2' },
+              state.age >= 18 && !isCurrent && check.eligible && isViewingCurrentEra && !isBusinessOwnerJob(job.id) && onPrepareInterview &&
+                h('details',{className:'rounded-lg border border-[#253142] bg-[#101925] p-2 text-xs','data-testid':`job-interview-${job.id}`},
+                  h('summary',{className:'cursor-pointer min-h-[44px] flex items-center font-semibold text-[#D6E4F2]'},'Interview · '+interviewBrief(state,effectiveCatalog,job,'practical').employer.name),
+                  h('div',{className:'grid gap-2 pb-1'},
+                    careerNetwork(state).interview?.year===state.currentYear?
+                      h('p',{className:'text-[#A6B9CC]'},careerNetwork(state).interview?.jobId===job.id&&!careerNetwork(state).interview?.used?'Your interview is prepared for this post; the merit bonus follows acceptance.':'Interview preparation used this year. You can still apply as usual.'):
+                      ['practical','references'].map(approach=>{
+                        const briefing=interviewBrief(state,effectiveCatalog,job,approach);
+                        return h('button',{type:'button',key:approach,className:'min-h-[44px] text-left rounded-lg border border-[#34475C] bg-[#142234] px-2 py-2','data-testid':`job-interview-${approach}-${job.id}`,onClick:()=>onPrepareInterview(job,approach)},
+                          h('strong',{className:'block text-[#F2D7A0]'},approach==='practical'?'Prepare a practical case':'Prepare references & motivation'),
+                          h('span',{className:'block leading-relaxed text-[#CBD5E1]'},briefing.detail+' · Free · Up to '+briefing.merit+' starting merit if hired.'));
+                      })
+                  )),
               !check.eligible &&
                 !isCurrent &&
                 h(

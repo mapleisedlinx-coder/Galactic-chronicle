@@ -22,6 +22,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { CollapsibleSection } from '../CollapsibleSection';
+import { ProfessionMasteryCard } from './ProfessionMasteryCard';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
 import { BandAscensionModal } from '../BandAscensionModal';
@@ -56,6 +57,7 @@ type Props = Pick<ReturnType<typeof useCareerPanel>,
   | 'onEndRetirement'
   | 'onLaunchJobMinigame'
   | 'onExecuteJobOperation'
+  | 'onCommitExpansionState'
   | 'onPoliticalAction'
   | 'onTravelPlanet'
   | 'setActiveSubTab'
@@ -97,6 +99,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
     onEndRetirement,
     onLaunchJobMinigame,
     onExecuteJobOperation,
+    onCommitExpansionState,
     onPoliticalAction,
     onTravelPlanet,
     setActiveSubTab,
@@ -647,6 +650,8 @@ export function AssignmentView({ panel }: { panel: Props }) {
             )}
 
             {/* Subordinate Council & Delegation Desk moved to Leadership (Command & Cabinet) tab */}
+
+            {onCommitExpansionState && <ProfessionMasteryCard state={state} catalog={catalog} commit={onCommitExpansionState}/> }
 
             {/* Active Career Operations & Field Missions (Archetype-Specific Interactive Missions) */}
             {jobOperations.length > 0 && (

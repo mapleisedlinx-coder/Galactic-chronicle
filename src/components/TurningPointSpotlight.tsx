@@ -18,6 +18,10 @@ const SCENE_ART_BY_KIND: Record<DramaticTurningPointKind, string> = {
   friend_betrayal: 'art/hangar.webp',
   hostile_takeover: 'art/coruscant.webp',
   force_trial: 'art/starlight.webp',
+  board_confidence: 'art/moments/credits.webp',
+  consortium_confidence: 'art/moments/trade.webp',
+  public_confidence: 'art/moments/diplomacy.webp',
+  command_confidence: 'art/moments/archive.webp',
 };
 
 const KIND_ICON_LABEL: Record<DramaticTurningPointKind, { icon: React.ReactNode; label: string }> = {
@@ -33,6 +37,10 @@ const KIND_ICON_LABEL: Record<DramaticTurningPointKind, { icon: React.ReactNode;
     icon: <Scale className="w-4 h-4" aria-hidden="true" />,
     label: 'Corporate Siege',
   },
+  consortium_confidence: {icon:<Scale className="w-4 h-4" aria-hidden="true"/>,label:'Consortium Confidence'},
+  board_confidence: {icon:<Scale className="w-4 h-4" aria-hidden="true"/>,label:'Board Confidence'},
+  public_confidence: {icon:<Scale className="w-4 h-4" aria-hidden="true"/>,label:'Public Confidence'},
+  command_confidence: {icon:<ShieldAlert className="w-4 h-4" aria-hidden="true"/>,label:'Command Confidence'},
   force_trial: {
     icon: <Sparkles className="w-4 h-4" aria-hidden="true" />,
     label: 'Force Crucible',

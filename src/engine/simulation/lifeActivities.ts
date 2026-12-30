@@ -1,16 +1,12 @@
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
-import {
-  getActiveLivingSpouse,
-  isAdultCompanion,
-  isKinIneligibleForRomance,
-  syncDeepLifeMilestones,
-} from '../deepLifeEngine';
+import { isRemoteContact } from '../personal/relationships';
+import { socialLock } from '../closeTies';
+import { isParent } from '../sharedLife';
 import type { CharacterState, ChronicleEntry, GameCatalog, LifeActivity, StatModifiers } from '../types';
 import { applyScaledStatMods, enforceAttributeHardCaps } from '../statGrowth';
-import { generateInLawsForSpouse } from '../livingGalaxyOverhaul';
-import { MIN_MARRIAGE_AGE, clamp, makeLogId } from '../enginePrimitives';
+import { clamp, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import { checkActivityEligibility, getEraById } from '../catalogIndex';
 import { CHILD_FIRST_NAMES } from '../dynastySuccession';
@@ -159,69 +155,30 @@ export function bondWithRelationship(
   state: CharacterState,
   relationshipId: string
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  const apBond = spendActionPoint(state, `relationship:bond:${relationshipId}`);
-  if (!apBond.allowed) {
-    return { state, success: false, message: apBond.message };
-  }
+  const lock = socialLock(state);
+  if (lock) return { state, success: false, message: lock };
   const idx = state.relationships.findIndex((r) => r.id === relationshipId);
   if (idx === -1) return { state, success: false, message: 'Companion not found.' };
-
   const rel = state.relationships[idx];
-  if (rel.alive === false || rel.detained) {
-    return { state, success: false, message: 'This companion is unavailable.' };
-  }
-  const nextAffinity = clamp(rel.affinity + 12, 0, 100);
-  const existingSpouse = getActiveLivingSpouse(state);
-  const canMarryNow =
-    state.age >= MIN_MARRIAGE_AGE &&
-    rel.role === 'Partner' &&
-    !rel.married &&
-    !existingSpouse &&
-    isAdultCompanion(rel) &&
-    !isKinIneligibleForRomance(rel) &&
-    nextAffinity >= 88;
-
-  const updatedRel = {
-    ...rel,
-    affinity: nextAffinity,
-    role: canMarryNow ? 'Spouse' : rel.role,
-    married: canMarryNow ? true : rel.married,
-    alive: canMarryNow ? true : rel.alive,
-  };
-
+  if (rel.alive === false || rel.detained) return { state, success: false, message: 'This companion is unavailable.' };
+  if (state.age < 3 && !isParent(rel)) return { state, success: false, message: 'Caregiver-led family time only at this age.' };
+  const apBond = spendActionPoint(state, `relationship:bond:${relationshipId}`);
+  if (!apBond.allowed) return { state, success: false, message: apBond.message };
+  const remote = isRemoteContact(state,rel);
+  const affinity = clamp(rel.affinity + (remote ? 8 : 12), 0, 100);
+  const body = state.age < 3 ? 'Your caregivers helped you share a comforting moment with '+rel.name+'.' :
+    remote ? 'You caught up with '+rel.name+' by HoloNet. Their home remains '+(rel.currentHomeworld??rel.currentPlanetId)+'.' :
+      'Shared a quiet evening with '+rel.name+' ('+rel.role+'), strengthening your bond.';
   const relationships = [...state.relationships];
-  relationships[idx] = afterInteraction(state, updatedRel, 'bond',
-    canMarryNow ? 'You exchanged vows under the stars.' : 'You spent a quiet evening together.');
-  if (canMarryNow) {
-    const inLaws = generateInLawsForSpouse(state, updatedRel);
-    if (inLaws.length > 0) {
-      relationships.push(...inLaws);
-    }
-  }
-
+  relationships[idx] = afterInteraction(state,{...rel,affinity},'bond',body);
+  // Time together never signs a marriage contract; use the explicit vows action.
   const entry: ChronicleEntry = {
-    id: makeLogId('bond', state.currentYear, state.age, state.chronicle.length + 1),
-    year: state.currentYear,
-    age: state.age,
-    type: 'life',
-    title: canMarryNow ? `Married ${rel.name}` : `Time with ${rel.name}`,
-    body: canMarryNow
-      ? `You and ${rel.name} exchanged vows under the stars, building a home amidst an uncertain galaxy.`
-      : `Shared a quiet evening with ${rel.name} (${rel.role}), strengthening your bond.`,
+    id: makeLogId('bond',state.currentYear,state.age,state.chronicle.length+1),
+    year:state.currentYear, age:state.age, type:'life',
+    title:(remote ? 'HoloNet call with ' : 'Time with ')+rel.name, body,
   };
-
-  const nextState: CharacterState = {
-    ...apBond.state,
-    relationships,
-    stats: { ...apBond.state.stats, morale: clamp(apBond.state.stats.morale + (canMarryNow ? 15 : 6), 0, 100) },
-    chronicle: prependChronicle(entry, state.chronicle),
-  };
-
-  return {
-    success: true,
-    message: canMarryNow ? `You married ${rel.name}!` : `Bond with ${rel.name} strengthened.`,
-    state: canMarryNow ? syncDeepLifeMilestones(nextState) : nextState,
-  };
+  return { success:true, message:(remote ? 'HoloNet call: ' : 'Bond with ')+rel.name+' strengthened. +'+(affinity-rel.affinity)+' affinity.',
+    state:{...apBond.state,relationships,
+      stats:{...apBond.state.stats,morale:clamp(apBond.state.stats.morale+(remote?4:6),0,100)},
+      chronicle:prependChronicle(entry,state.chronicle)}};
 }

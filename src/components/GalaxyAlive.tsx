@@ -1,3 +1,4 @@
+import { institutionPosts, unwrittenBook } from '../engine/unwritten';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Globe2, Heart, Users, Network, MessageCircle } from 'lucide-react';
 import { circlePressure, contactAmbition, contactInvitations, contactReplyLocked, replyToContact } from '../engine/contactLives';
@@ -26,6 +27,8 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
   const affected=s.relationships.filter(r=>r.alive!==false&&r.autonomousLife?.pressure);
   const link=(key:string)=>links.find(d=>d.id==='jump-'+key&&!d.locked);
   const canReply=!contactReplyLocked(s);
+  const civicPosts=institutionPosts(s);
+  const publicRecords=unwrittenBook(s).reports;
   if(!s.alive||s.prison||s.sandboxRules?.challenge!=null)return null;
   return <section className="lc-panel lc-body" id="galaxy-alive" data-testid="galaxy-alive" data-wf-section="A Galaxy Alive" aria-label="A Galaxy Alive">
     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -46,6 +49,12 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
     <div className="flex flex-wrap gap-2">
       {([['local-world','Local institutions'],['crises','See conflicts'],['board','Company HQ'],['residence','Household']] as const).flatMap(([key,title])=>{const dest=link(key);return dest?[<button type="button" key={key} className="min-h-[44px] rounded border border-[#344359] px-3 text-xs" onClick={dest.action}>{title} <ArrowUpRight className="inline" size={13}/></button>]:[];})}
     </div>
+    {civicPosts.length>0&&<details className="rounded-lg border border-[#344359] p-2" data-testid="unwritten-institutions">
+      <summary className="min-h-[44px] flex items-center cursor-pointer gap-2 text-sm font-semibold">People shaping their communities · {civicPosts.length}</summary>
+      <p className="text-xs text-[#CBD5E1]">Contacts take real roles in local institutions. Their projects continue and affect the economy without your help.</p>
+      <ul className="space-y-1 text-xs list-disc pl-4">{civicPosts.map(({post,person})=><li key={post.planet+'/'+post.kind}>{person.name} · {post.kind} coordinator · {c.planets.find(p=>p.id===post.planet)?.name??post.planet}</li>)}</ul>
+      {publicRecords.length>0&&<p className="text-xs mt-2 text-[#9FB0C3]">{publicRecords[0].text}</p>}
+    </details>}
     {affected.length>0&&<p className="text-xs text-[#F4D18C]">{affected.slice(0,4).map(r=>r.name).join(', ')}{affected.length>4?' and '+(affected.length-4)+' others':''} affected by local disruption.</p>}
     {invitations.length>0&&<div className="space-y-2 border-t border-[#344359] pt-2" data-testid="circle-inbox">
       <span className="lc-kicker"><Heart size={15}/> Messages from your circle · {invitations.length}</span>

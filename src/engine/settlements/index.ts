@@ -1,3 +1,4 @@
+import { stewardProjectBonus } from '../unwritten/institutions';
 import type { CharacterState as Life, GameCatalog, PlanetData, RelationshipRecord } from '../types';
 import type { Story } from '../lifeStories';
 import { institutionKinds,limit,baseline,blankMetrics,MAX_WORLDS,readSettlementBook,settlementEconomy,type InstitutionKind,type Settlement,type SettlementBook,type SettlementReport,type Residence } from './model';
@@ -7,13 +8,17 @@ import { hasActionPoints,spendActionPoint } from '../actionPoints';
 import { actionCostLabel } from '../actionCostLabel';
 import { makeChronicle,prependChronicle } from '../chronicle/entries';
 import { landmark } from '../horizonAtlas';
-import { isPartner } from '../sharedLife';
+import { historyFor, isPartner } from '../sharedLife';
+import { applyScaledStatMods } from '../statGrowth';
+import { canOpenCivicProject, localIdentityPolicy } from '../planetIdentity';
 import { recordPersonInteraction } from '../people/personality';
 
 const names:Record<InstitutionKind,{label:string;project:string;role:string;track:string}>={clinic:{label:'Health services',project:'Clinic capacity',role:'community clinic',track:'care'},school:{label:'Education',project:'Learning space',role:'learning cooperative',track:'technical'},market:{label:'Local livelihoods',project:'Market and workshops',role:'market association',track:'trade'},housing:{label:'Housing access',project:'Affordable housing',role:'housing cooperative',track:'civic'}};
 export { names as institutionNames };
 const planet=(c:GameCatalog,id:string)=>c.planets.find(p=>p.id===id);
 const label=(c:GameCatalog,id:string)=>planet(c,id)?.name??id;
+const vulnerableProgram=(kind:string)=>kind==='urban'||kind==='trade'||kind==='scholarly';
+const experienceTrack:Record<string,string>={urban:'civic',scholarly:'civic',industrial:'technical',trade:'trade',frontier:'trade',desert:'technical',forest:'care',ocean:'technical',farming:'trade',cold:'technical'};
 const rank=(n:number)=>n<35?'Critical':n<50?'Under pressure':n<70?'Stable':'Strong';
 const initial=(s:Life,p:PlanetData,c:GameCatalog):Settlement=>{const base=baseline(p),q=planetEconomy(s,c,p.id),stress=Math.min(12,Math.max(0,q.severity*.15));return {planet:p.id,lastYear:s.currentYear,lastSeen:s.currentYear,visits:0,metrics:{clinic:limit(base.clinic-stress*.5),school:limit(base.school-stress*.35),market:limit(base.market+q.business*.2),housing:limit(base.housing-Math.max(0,q.cost)*.2)},improvements:blankMetrics(),controller:q.controller,history:[]};};
 function freshResidence(s:Life,c:GameCatalog):Residence {const id=s.birthPlanetId&&planet(c,s.birthPlanetId)?s.birthPlanetId:s.currentPlanetId;return {planet:id,since:s.currentYear-s.age,years:0,former:[]};}
@@ -39,7 +44,8 @@ function localPeople(s:Life,id:string):RelationshipRecord[]{return s.relationshi
 export function tickSettlements(before:Life,s:Life,c:GameCatalog):Life {
  if(!s.alive||before.id!==s.id||s.currentYear<=before.currentYear||s.sandboxRules?.challenge!=null)return s;
  let b=settlementBook(s,c);if(b.year===s.currentYear&&Object.keys(b.worlds).length)return s;
- const worldIds=[...new Set([...Object.keys(b.worlds),s.currentPlanetId,b.residence.planet,before.currentPlanetId])];
+ const remote=[...new Set(s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.autonomousLife&&(r.age??0)>=18).map(r=>r.currentPlanetId).filter((id):id is string=>!!id))].sort().slice(0,6);
+ const worldIds=[...new Set([...Object.keys(b.worlds),s.currentPlanetId,b.residence.planet,before.currentPlanetId,...remote])];
  const worlds:Record<string,Settlement>={...b.worlds};const reports:SettlementReport[]=[];const year=s.currentYear;
  for(const id of worldIds){const p=planet(c,id);if(!p)continue;const prior=b.worlds[id]??initial(before,p,c);const q=planetEconomy(s,c,id),base=baseline(p);const here=id===s.currentPlanetId;
   const pressure=Math.max(0,q.severity);const instability=s.sandboxRules?.instability===0;const stress=instability?0:Math.min(12,Math.round(pressure*.2));
@@ -49,12 +55,13 @@ export function tickSettlements(before:Life,s:Life,c:GameCatalog):Life {
   let notice=prior.lastNoticeYear;
   if(prior.controller!==q.controller)reports.push({year,planet:id,kind:'authority',text:label(c,id)+' changed administration. The local institutions and household records remain.'});
   if(Math.min(...Object.values(metrics))<40&&(prior.lastNoticeYear===undefined||year-prior.lastNoticeYear>=4)){reports.push({year,planet:id,kind:'strain',text:label(c,id)+' reports '+names[projectKind({...prior,metrics})].label.toLowerCase()+' under strain'+(q.label?' during '+q.label:'')+'.'});notice=year;}
-  if(project&&project.started<year){const count=localPeople(s,id).filter(r=>r.autonomousLife?.track===names[project!.kind].track).length;
-   const advance=Math.max(4,Math.min(22,12+Math.min(4,count*2)+Math.round(q.business*.12)-stress));
+  const identity=localIdentityPolicy(s,p,q.controller);
+  if(project&&project.started<year&&(!identity.siege||project.kind==='clinic')){const count=localPeople(s,id).filter(r=>r.autonomousLife?.track===names[project!.kind].track).length;
+   const advance=Math.max(4,Math.min(22,12+Math.min(4,count*2)+Math.round(q.business*.12)-stress+stewardProjectBonus(s,id,project.kind)));
    project={...project,progress:Math.min(100,project.progress+advance)};
    if(project.progress>=100){const k=project.kind;improvements[k]=Math.min(3,improvements[k]+1);metrics={...metrics,[k]:limit(metrics[k]+18)};reports.push({year,planet:id,kind:'completed',text:label(c,id)+' opened its '+names[k].project.toLowerCase()+' after '+(year-project.started)+' years. Local support and funding: '+project.labor+' player shifts, '+project.funds.toLocaleString()+' player credits.'});project=undefined;}
   }
-  if(!project&&Math.min(...Object.values(metrics))<48&&((year+id.length)%3===0)){const k=projectKind({...prior,metrics,improvements});if(improvements[k]<3){project={kind:k,started:year,progress:0,labor:0,funds:0};reports.push({year,planet:id,kind:'started',text:label(c,id)+' began a community '+names[k].project.toLowerCase()+' project.'});}}
+  if(canOpenCivicProject(s,p)&&!project&&Math.min(...Object.values(metrics))<48&&((year+id.length)%3===0)){const k=projectKind({...prior,metrics,improvements});if(improvements[k]<3){project={kind:k,started:year,progress:0,labor:0,funds:0};reports.push({year,planet:id,kind:'started',text:label(c,id)+' began a community '+names[k].project.toLowerCase()+' project.'});}}
   worlds[id]={...prior,planet:id,lastYear:year,lastSeen:here?year:prior.lastSeen,metrics,improvements,controller:q.controller,project,lastNoticeYear:notice,migration:{year,arrivals:0,departures:0},history:[...prior.history,{year,metrics:{...metrics}}].slice(-6)};
  }
  b=trim(report({...b,year,moves:{year,keys:[]},residence:{...b.residence,years:b.residence.years+Number(s.currentPlanetId===b.residence.planet)},worlds},...reports),s.currentPlanetId);
@@ -68,11 +75,11 @@ export function inheritSettlements(parent:Life,heir:Life,c:GameCatalog):Life {
  const old=readSettlementBook(parent.settlements);if(!old)return heir;
  const residence={planet:planet(c,heir.currentPlanetId)?heir.currentPlanetId:old.residence.planet,since:heir.currentYear,years:0,former:[]};
  const worlds=Object.fromEntries(Object.entries(old.worlds).filter(([id,r])=>planet(c,id)&&r.lastYear<=heir.currentYear).map(([id,r])=>[id,{...r,project:r.project?{...r.project,lastContribution:undefined}:undefined,lastReadYear:undefined}]));
- return {...heir,settlements:trim({...old,owner:heir.id,year:heir.currentYear,residence,moves:undefined,reports:old.reports.filter(r=>r.year<=heir.currentYear),worlds},heir.currentPlanetId)};
+ return {...heir,settlements:trim({...old,owner:heir.id,year:heir.currentYear,residence,moves:undefined,reports:old.reports.filter(r=>r.year<=heir.currentYear),worlds,identityExperienceYear:undefined},heir.currentPlanetId)};
 }
-export type SettlementAction='listen'|'start'|'volunteer'|'fund'|'settle'|'household';
+export type SettlementAction='listen'|'start'|'volunteer'|'fund'|'settle'|'household'|'experience';
 export type SettlementTicket={planet:string;year:number;owner:string;action:SettlementAction;kind?:InstitutionKind};
-function householdMembers(s:Life,b:SettlementBook){return s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===b.residence.planet&&(isPartner(r)||r.isChild&&(r.age??99)<18));}
+function householdMembers(s:Life,b:SettlementBook){return s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===b.residence.planet&&(isPartner(r)&&!historyFor(s,r).estranged||r.isChild&&(r.age??99)<18&&(!r.custody||r.custody.plan==='primary')));}
 export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const p=planet(c,id);if(!p)return;const b=settlementBook(s,c),r=recordAt(s,c,id,b)!;const q=planetEconomy(s,c,id);const local=localPeople(s,id);
  const institutions=institutionKinds.map(k=>({kind:k,...names[k],districtName:(landmark(p.id)?.place??p.name)+' · '+names[k].role,score:r.metrics[k],status:rank(r.metrics[k]),completed:r.improvements[k],contact:local.find(x=>x.autonomousLife?.track===names[k].track)}));
@@ -82,15 +89,20 @@ export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const familyFare=Math.max(75,Math.round((distance*.45+(oldWorld?.region!==p.region?90:30))*(1+q.cost/100))); 
  const busy=lifeDecisionBusy(s)||s.sandboxRules?.challenge!=null?'Finish current decisions or travel first.':id!==s.currentPlanetId?'Visit this world first.':'';
  const holdAP=!hasActionPoints(s)?'Need 1 AP.':'';
- const current=r.project;
+ const current=r.project;const identity=localIdentityPolicy(s,p,q.controller);const experienceContact=s.age>=18?local.find(x=>!x.isChild&&!historyFor(s,x).estranged&&x.autonomousLife?.track===experienceTrack[identity.profile.kind]):undefined;
  const choices:{ticket:SettlementTicket;label:string;detail:string;ap:number;credits:number;lock:string}[]=[];
  function add(action:SettlementAction,label:string,detail:string,ap:number,credits:number,lock:string,kind?:InstitutionKind){choices.push({ticket:{planet:id,owner:s.id,year:s.currentYear,action,kind},label,detail,ap,credits,lock:busy||lock||(ap?holdAP:'')||(s.credits<credits?'Need '+credits+' cr.':'')});}
  const age=(n:number)=>s.age<n?'Age '+n+'+.':'';
  if(r.lastReadYear!==s.currentYear)add('listen','Read the local bulletin','See what residents are dealing with. No resource change.',0,0,age(6));
- if(!current){const k=projectKind(r);if(r.improvements[k]<3)add('start','Propose '+names[k].project.toLowerCase(),'Start a local improvement; it still takes years and actual community work.',1,0,age(18),k);}
- else {const used=current.progress>=99?'Ready for completion at next annual settlement.':current.lastContribution===s.currentYear?'Already contributed this year.':'';const volunteer=Math.min(16,99-current.progress),fund=Math.min(22,99-current.progress),fee=Math.ceil(180*fund/22);add('volunteer','Help with '+names[current.kind].project.toLowerCase(),'Contribute '+volunteer+' progress. The community continues work in later years.',1,0,age(16)||used,current.kind);add('fund','Contribute to '+names[current.kind].project.toLowerCase(),'Donate '+fee+' cr for '+fund+' progress. No ownership or personal cash reward.',0,fee,age(18)||used,current.kind);}
- if(id!==b.residence.planet){const used=b.residence.lastMoveYear===s.currentYear?'One residential move per year.':'';add('settle','Establish residence here','Register your own household address. Existing property and employment do not transfer.',1,moveCost,age(16)||used);if(members.length)add('household','Relocate household here','Arrange transport for '+members.map(x=>x.name).join(', ')+' ('+familyFare+' cr/person); unrelated contacts remain where they live.',1,moveCost+members.length*familyFare,age(18)||used);}
- return {planet:p,site:landmark(id),record:r,book:b,quote:q,impact:settlementEconomy(s,id),institutions,previous,choices,residence:b.residence,members,here:id===s.currentPlanetId,resident:id===b.residence.planet,local,migration:r.migration?.year===s.currentYear?r.migration:{year:s.currentYear,arrivals:0,departures:0}};
+ if(!current){const k=projectKind(r);if(r.improvements[k]<3)add('start','Propose '+names[k].project.toLowerCase(),'Start a local improvement; it still takes years and actual community work.',1,0,age(18)||(!canOpenCivicProject(s,p)?identity.siege?'New projects are paused during siege.':'No independent civic project authority at this remote location.':'')||identity.permitLock,k);}
+ else {const workLock=identity.profile.isolated?'No public civic project authority here.':identity.siege&&current.kind!=='clinic'?'Only clinic relief work is open during siege.':current.kind!=='clinic'?identity.permitLock:'';const used=workLock|| (current.progress>=99?'Ready for completion at next annual settlement.':current.lastContribution===s.currentYear?'Already contributed this year.':'');const volunteer=Math.min(16,99-current.progress),fund=Math.min(22,99-current.progress),fee=Math.ceil(180*fund/22);add('volunteer','Help with '+names[current.kind].project.toLowerCase(),'Contribute '+volunteer+' progress. The community continues work in later years.',1,0,age(16)||used,current.kind);add('fund','Contribute to '+names[current.kind].project.toLowerCase(),'Donate '+fee+' cr for '+fund+' progress. No ownership or personal cash reward.',0,fee,age(18)||used,current.kind);}
+ // A single annual locally grounded activity rather than parallel repeatable reward systems.
+ const youth=s.age<18, experienceLabel=youth?identity.profile.lesson:identity.profile.work;
+ const mentor=s.age>=6&&s.age<18?'A local educator guides this school visit.':'A local association offers a practical community shift.';
+ const access=identity.profile.isolated?'No open community programme at this isolated station.':identity.siege?'Public programmes are suspended during the siege.':identity.permitLock|| (identity.restricted&&vulnerableProgram(identity.profile.kind)&&q.severity>=10?'The local administration has suspended public gatherings.':'');
+ add('experience',experienceLabel,mentor+' '+identity.profile.custom+' +2 '+identity.profile.skill+' training effort (subject to growth and cap).'+(experienceContact?' '+experienceContact.name+' joins you: up to +2 bond.':''),1,0,age(6)||(b.identityExperienceYear===s.currentYear?'You already took part in a local experience this year.':'')||access);
+ if(id!==b.residence.planet){const used=identity.profile.isolated?'No independent household residence available at this remote location.':identity.siege?'New residence registrations are paused during siege.':b.residence.lastMoveYear===s.currentYear?'One residential move per year.':'';add('settle','Establish residence here','Register your own household address. Existing property and employment do not transfer.',1,moveCost,age(16)||used);if(members.length)add('household','Relocate household here','Arrange transport for '+members.map(x=>x.name).join(', ')+' ('+familyFare+' cr/person); unrelated contacts remain where they live.',1,moveCost+members.length*familyFare,age(18)||used);}
+ return {planet:p,identity,experienceContact,site:landmark(id),record:r,book:b,quote:q,impact:settlementEconomy(s,id),institutions,previous,choices,residence:b.residence,members,here:id===s.currentPlanetId,resident:id===b.residence.planet,local,migration:r.migration?.year===s.currentYear?r.migration:{year:s.currentYear,arrivals:0,departures:0}};
 }
 export function actSettlement(s:Life,c:GameCatalog,t: SettlementTicket):Life {
  if(t.owner!==s.id||t.year!==s.currentYear||t.planet!==s.currentPlanetId||lifeDecisionBusy(s))return s;
@@ -100,6 +112,7 @@ export function actSettlement(s:Life,c:GameCatalog,t: SettlementTicket):Life {
  if(t.action==='listen'){r.lastReadYear=s.currentYear;text='You read the local bulletin on '+v.planet.name+'. No personal commitment was made.';}
  else if(t.action==='start'){if(!t.kind||r.project)return s;r.project={kind:t.kind,started:s.currentYear,progress:0,labor:0,funds:0};text='You proposed '+names[t.kind].project.toLowerCase()+' for '+v.planet.name+'. The public project now needs actual work and time.';}
  else if(t.action==='volunteer'||t.action==='fund'){if(!r.project)return s;const p=r.project;const amount=Math.min(t.action==='volunteer'?16:22,99-p.progress);r.project={...p,progress:Math.min(99,p.progress+amount),labor:p.labor+Number(t.action==='volunteer'),funds:p.funds+o.credits,lastContribution:s.currentYear};text=(t.action==='volunteer'?'You volunteered a shift':'You donated '+o.credits+' cr')+' for '+names[p.kind].project.toLowerCase()+'. Progress '+r.project.progress+'/100; opening can occur in a future year.';const contact=v.institutions.find(i=>i.kind===p.kind)?.contact;if(contact){relationships=relationships.map(x=>x.id===contact.id?recordPersonInteraction(s,{...x,affinity:limit(x.affinity+2)},'listen','You worked toward the same local community improvement.'):x);text+=' '+contact.name+' appreciated your support.';}}
+ else if(t.action==='experience'){const identity=v.identity.profile; b.identityExperienceYear=s.currentYear;const growth=applyScaledStatMods(next,{[identity.skill]:2}); next={...next,stats:growth.stats,statProgress:growth.statProgress,annualStatGains:growth.annualStatGains,forceLevel:growth.forceLevel}; const contact=v.experienceContact;if(contact&&s.age>=18){relationships=relationships.map(x=>x.id===contact.id?recordPersonInteraction(s,{...x,affinity:limit(x.affinity+2)},'listen','You shared a local community experience.'):x);}text='You completed a locally guided '+(s.age<18?'school project':'community shift')+' on '+v.planet.name+': '+o.label+'. '+identity.custom+' Local livelihoods: '+identity.industry+'.'+(contact?' '+contact.name+' shared the experience with you.':'');}
  else {const from=b.residence.planet;residence={planet:t.planet,since:s.currentYear,years:0,former:[...new Set([from,...b.residence.former])].slice(0,12),lastMoveYear:s.currentYear};if(t.action==='household'){const ids=new Set(v.members.map(x=>x.id));relationships=relationships.map(x=>ids.has(x.id)?{...x,currentPlanetId:t.planet,currentHomeworld:v.planet.name}:x);}text='You registered residence on '+v.planet.name+' after leaving '+label(c,from)+(t.action==='household'?' with '+v.members.map(x=>x.name).join(', '):' independently')+'. Birthplace, owned property and job history are unchanged.';}
  b={...b,residence,worlds:{...b.worlds,[r.planet]:r}};if(t.action==='start'||t.action==='settle'||t.action==='household')b=report(b,{year:s.currentYear,planet:r.planet,kind:t.action==='start'?'started':'residence',text});
  next={...next,credits:next.credits-o.credits,relationships,settlements:trim(b,s.currentPlanetId)};
@@ -127,7 +140,11 @@ export function recordSettlementMigration(before:Life,s:Life,c:GameCatalog):Life
 export function settlementStories(s:Life,c:GameCatalog):Story[]{
  if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
  const v=settlementView(s,c);if(!v)return[];const {record:r,planet:p}=v;
- if(r.lastReadYear===s.currentYear||(!r.project&&!v.institutions.some(i=>i.score<45)))return[];
+ if(r.lastReadYear===s.currentYear||(!r.project&&!v.institutions.some(i=>i.score<45))){
+ const experience=v.choices.find(o=>o.ticket.action==='experience'&&!o.lock);
+ const cadence=(Math.abs(s.currentYear)+p.id.length)%4===0;
+ return cadence&&experience?[{id:'identity-'+p.id+'-'+s.currentYear,title:p.name+' · '+v.identity.profile.culture,text:v.identity.profile.custom+' '+v.identity.law,priority:2,locationId:p.id,choices:[{id:'experience',label:experience.label,detail:actionCostLabel(s,experience.ap,experience.credits)+' · '+experience.detail,run:()=>actSettlement(s,c,experience.ticket)}]}]:[];
+ }
  const options=v.choices.filter(o=>['listen','volunteer','fund','start'].includes(o.ticket.action)&&(!o.lock||o.ticket.action==='listen'));
  return options.length?[{id:'settlement-'+p.id+'-'+s.currentYear,title:p.name+' · '+(r.project?names[r.project.kind].project:'News from your district'),text:r.project?'Residents are working on '+names[r.project.kind].project.toLowerCase()+' ('+r.project.progress+'/100). You can help or simply stay informed.':'Local services are struggling; your choices stay within your life stage.',priority:3,locationId:p.id,choices:options.map(o=>({id:o.ticket.action,label:o.label,detail:actionCostLabel(s,o.ap,o.credits)+' · '+o.detail,lock:o.lock,run:()=>actSettlement(s,c,o.ticket)}))}]:[];
 }

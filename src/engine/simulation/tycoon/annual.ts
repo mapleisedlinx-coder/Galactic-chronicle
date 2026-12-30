@@ -26,7 +26,8 @@ export function tickTycoonEmpireYear(state: CharacterState): CharacterState {
 
 export function inheritTycoonEmpireForHeir(
   parent: CharacterState,
-  heir: CharacterState
+  heir: CharacterState,
+  authorized = true
 ): CharacterState {
   if (!parent.tycoonEmpire) return heir;
   const p = ensureTycoonEmpireState(parent);
@@ -36,10 +37,14 @@ export function inheritTycoonEmpireForHeir(
       ? p.ancestralSeatPropertyId
       : null;
 
+  // A real inherited seat may carry its family name and status without
+  // copying income-producing subsidiaries or public equity to another heir.
+  if (!authorized && !inheritedSeatId) return heir;
   return {
     ...heir,
     tycoonEmpire: {
       ...p,
+      ...(!authorized ? {acquiredSubsidiaryIds:[],enactedCharterIds:[],alliedHouseIds:[],ipoPublic:false,ipoYear:undefined,ipoValuation:undefined,totalAcquisitions:0,backedCandidatesCount:0,lastCandidateBackedYear:undefined,lastGalaYear:undefined}:{}),
       ancestralSeatPropertyId: inheritedSeatId,
       ancestralSeatTier: inheritedSeatId ? p.ancestralSeatTier : 0,
       houseClout: Math.round(p.houseClout * 0.65),

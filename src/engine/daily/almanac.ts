@@ -1,3 +1,5 @@
+import { generatedLocalFestival, planetIdentity, localIdentityPolicy } from '../planetIdentity';
+import { planetEconomy } from '../regions';
 import { registeredResidenceId } from '../settlements/model';
 import { clampInteger as clamp } from '../limits';
 import type {
@@ -110,6 +112,7 @@ export interface PlanetaryLivingAlmanac {
   dateSpot: PlanetLivingProfileData['dateSpot'];
   weddingTradition: PlanetLivingProfileData['weddingTradition'];
   activeFestival: PlanetaryFestivalDef | null;
+  festivalLockReason?: string;
   roommate: RelationshipRecord | null;
   effectiveAnnualRent: number;
   rentSavings: number;
@@ -286,13 +289,21 @@ export function getActivePlanetFestival(
   catalog?: GameCatalog
 ): PlanetaryFestivalDef | null {
   const data = getDailyLifeData(catalog);
-  if (!data || !planet) return null;
-  const absYear = Math.abs(state.currentYear);
+  if (!data || !planet || (state.activeSieges ?? []).some(siege=>siege.planetId===planet.id)) return null;
+  // Market availability is a world-level question; individual clearance is
+  // checked separately so one traveler never cancels everyone else's festival.
+  const quote=catalog?planetEconomy(state,catalog,planet.id):undefined;
+  const policy=quote?localIdentityPolicy(state,planet,quote.controller):undefined;
+  if(policy?.restricted&&['urban','trade','scholarly'].includes(policy.profile.kind)&&(quote?.severity??0)>=10)return null;
 
   // Prefer planet-specific or era-specific festivals before broad regional festivals
   const matching = data.festivals.filter((fest) => {
+    if (fest.id==='coruscant_night_market'&&planet.id!=='coruscant')return false;
+    if (fest.id==='empire_day'&&quote&&!/imperial|empire/.test(quote.controller))return false;
+    if (fest.id==='republic_fair'&&quote&&!/republic/.test(quote.controller))return false;
+    if (planetIdentity(planet).isolated && !fest.planetIds?.includes(planet.id)) return false;
     const mod = Math.max(1, fest.yearMod);
-    if (absYear % mod !== fest.yearOffset % mod) return false;
+    if ((state.currentYear-fest.yearOffset)%mod!==0) return false;
     if (fest.eraIds && fest.eraIds.length > 0 && !fest.eraIds.includes(state.eraId)) {
       return false;
     }
@@ -305,7 +316,9 @@ export function getActivePlanetFestival(
     return true;
   });
 
-  if (matching.length === 0) return null;
+  const local=generatedLocalFestival(planet,state);
+  if (local?.id==='pasaana_festival_ancestors'&&!matching.some(fest=>fest.planetIds?.includes(planet.id))) return local;
+  if (matching.length === 0) return local;
   matching.sort((a, b) => {
     const aSpecific = (a.planetIds?.length ? 2 : 0) + (a.eraIds?.length ? 1 : 0);
     const bSpecific = (b.planetIds?.length ? 2 : 0) + (b.eraIds?.length ? 1 : 0);
@@ -333,7 +346,8 @@ export function getEffectiveAnnualHousingCost(
   hasRoommateSplit: boolean;
 } {
   const tier = getHousingTierById(state.housingTierId);
-  const roommate = getActiveRoommate(state);
+  const home=registeredResidenceId(state);
+  const roommate = getActiveRoommate(home&&home!==state.currentPlanetId?{...state,currentPlanetId:home}:state);
   const eligible =
     Boolean(roommate) &&
     ROOMMATE_ELIGIBLE_HOUSING.has(tier.id) &&
@@ -368,7 +382,11 @@ export function getPlanetaryLivingAlmanac(
   const housing = getHousingTierById(state.housingTierId);
   const rentInfo = getEffectiveAnnualHousingCost(state, catalog);
   const roommate = getActiveRoommate(state);
-  const rawFestival = getActivePlanetFestival(planet, state, catalog);
+  const globalFestival = getActivePlanetFestival(planet, state, catalog);
+  const feeQuote=planet&&catalog?planetEconomy(state,catalog,planet.id):undefined;
+  const permission=planet&&feeQuote?localIdentityPolicy(state,planet,feeQuote.controller):undefined;
+  const festivalLockReason=globalFestival&&permission?.permitLock?permission.permitLock:undefined;
+  const rawFestival=festivalLockReason?null:globalFestival;
   const young = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const activeFestival = young && rawFestival ? {
     ...rawFestival,
@@ -430,6 +448,7 @@ export function getPlanetaryLivingAlmanac(
     dateSpot: profile.dateSpot,
     weddingTradition: profile.weddingTradition,
     activeFestival,
+    festivalLockReason,
     roommate,
     effectiveAnnualRent: rentInfo.effectiveCost,
     rentSavings: rentInfo.rentSavings,

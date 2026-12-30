@@ -458,7 +458,9 @@ export function computePlanetMarketDemand(
     mods.spaceport_cantina += activeFestival.marketCantinaBoost;
     mods.nar_shaddaa_casino += activeFestival.marketCasinoBoost;
     mods.corellian_drydock += activeFestival.marketDrydockBoost;
-    drivers.unshift(`Festival Surge: ${activeFestival.name}`);
+    // Keep the era context visible first; a regular local celebration is a
+    // secondary demand driver, unlike a genuine emergency.
+    drivers.splice(1,0,`Festival Surge: ${activeFestival.name}`);
   }
 
   // 6. Deterministic Annual Market Wave per Planet (smoothly fluctuates year-to-year)

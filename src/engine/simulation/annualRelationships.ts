@@ -1,10 +1,10 @@
-import type { CharacterState, ChronicleEntry, EraData, RelationshipRecord } from '../types';
+import type { CharacterState, ChronicleEntry, EraData, GameCatalog, RelationshipRecord } from '../types';
 import { formatGalacticYear, isChildRelationship, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 
 /** Log bereavements in contact order, before rivals and the final yearly tally. */
 export function ageRelationships(
-  state: CharacterState, era: EraData, alive: boolean, chronicle: ChronicleEntry[], rng: RngFn
+  state: CharacterState, era: EraData, alive: boolean, chronicle: ChronicleEntry[], rng: RngFn, catalog?: GameCatalog
 ) {
   const nextYear = state.currentYear + 1;
   const nextAge = state.age + 1;
@@ -15,6 +15,21 @@ export function ageRelationships(
     }
     if (typeof rel.age === 'number') {
       const nextRelAge = rel.age + 1;
+      // A child is a living independent person, not an immortal successor.
+      // Check their actual species (including eras that have since ended).
+      if (isChildRelationship(rel)) {
+        const allSpecies = catalog ? [era,...catalog.eras].flatMap(e=>e.speciesPool) : era.speciesPool;
+        const species = allSpecies.find(s=>s.id===rel.speciesId) ??
+          allSpecies.find(s=>s.name.toLowerCase()===rel.species?.toLowerCase());
+        if (species && nextRelAge >= species.lifespanMax) {
+          chronicle.unshift({
+            id:makeLogId('child_pass',nextYear,nextAge,chronicle.length+1),
+            year:nextYear,age:nextAge,type:'life',title:rel.name+' Passed Away',
+            body:rel.name+' reached the end of their species’ lifespan, aged '+nextRelAge+'. Their family record remains.'
+          });
+          return {...rel,age:nextRelAge,alive:false,deceasedYear:nextYear,causeOfDeath:'Passed peacefully of old age'};
+        }
+      }
       const isParentOrGuardian = rel.role === 'Parent' || rel.role === 'Guardian';
       if (isParentOrGuardian && alive) {
         const parentSpeciesSpan =

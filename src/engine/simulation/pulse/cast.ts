@@ -1,3 +1,5 @@
+import { activeEmployer } from '../../careerNetwork';
+import { isJobAgeEligible } from '../../ageAndRoleGates';
 import { prependChronicle } from '../../chronicle/entries';
 import { ADULT_AGE, makeLogId } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
@@ -64,21 +66,24 @@ export function tickLivingCastYear(
   // Company staff belong to the business system; an owner is not employed by a fictional supervisor.
   if (state.age >= ADULT_AGE && state.currentJobId && !isBusinessOwnerJob(state.currentJobId)) {
     const job = getJobById(catalog, state.currentJobId);
-    const hasBoss = living.some((r) => r.role === 'Boss');
-    if (job && !hasBoss && rng() < 0.65) {
+    const employer=activeEmployer(state,catalog);
+    const roster=living.filter(r=>!r.workplaceEmployer||r.workplaceEmployer===employer?.id);
+    const hasBoss = roster.some((r) => r.role === 'Boss');
+    if (job && isJobAgeEligible(state.age,job) && !hasBoss && rng() < 0.65) {
       const sp = pickSpecies();
       const name = makeUniqueNpcName(rels, rng);
       const newBoss: RelationshipRecord = {
         id: `rel_boss_${state.currentYear}_${rels.length}`,
         name,
         role: 'Boss',
+        workplaceEmployer:employer?.id,
         species: sp.name,
         speciesId: sp.id,
         age: Math.max(state.age + 7, 31 + Math.floor(rng() * 14)),
         affinity: 52 + Math.floor(rng() * 16),
         alive: true,
-        currentPlanetId: state.currentPlanetId,
-        currentHomeworld: world,
+        currentPlanetId: employer?.planetId??state.currentPlanetId,
+        currentHomeworld: catalog.planets.find(p=>p.id===employer?.planetId)?.name??world,
         occupation: `Senior Director · ${job.title}`,
         loreBio: `Your supervising director during your ${job.title} posting.`,
       };
@@ -96,21 +101,22 @@ export function tickLivingCastYear(
       };
     }
 
-    const coworkers = living.filter((r) => r.role === 'Coworker');
-    if (job && coworkers.length < 2 && rng() < 0.44) {
+    const coworkers = roster.filter((r) => r.role === 'Coworker');
+    if (job && isJobAgeEligible(state.age,job) && coworkers.length < 2 && rng() < 0.44) {
       const sp = pickSpecies();
       const name = makeUniqueNpcName(rels, rng);
       const newCoworker: RelationshipRecord = {
         id: `rel_coworker_${state.currentYear}_${rels.length}`,
         name,
         role: 'Coworker',
+        workplaceEmployer:employer?.id,
         species: sp.name,
         speciesId: sp.id,
         age: Math.max(18, state.age + Math.floor(rng() * 9) - 3),
         affinity: 55 + Math.floor(rng() * 20),
         alive: true,
-        currentPlanetId: state.currentPlanetId,
-        currentHomeworld: world,
+        currentPlanetId: employer?.planetId??state.currentPlanetId,
+        currentHomeworld: catalog.planets.find(p=>p.id===employer?.planetId)?.name??world,
         occupation: `${job.title} Desk`,
         loreBio: `Worked alongside you on the ${job.title} roster.`,
       };

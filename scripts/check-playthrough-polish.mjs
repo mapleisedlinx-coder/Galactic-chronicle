@@ -40,7 +40,7 @@ try {
  let summary=await id(p,'job-results-summary').innerText();
  const counts=summary.match(/(\d+) of (\d+) roles/);assert.ok(counts&&Number(counts[1])<Number(counts[2]),summary);
  assert.ok(await p.locator('[data-testid^="job-card-"]').count()>0);
- for(const card of await p.locator('[data-testid^="job-card-"]').all())assert.match(await card.locator('summary').innerText(),/Eligible/);
+ for(const card of await p.locator('[data-testid^="job-card-"]').all())assert.match(await card.locator(':scope > summary').innerText(),/Eligible/);
  await id(p,'job-scope-all').click();assert.equal(await id(p,'job-scope-all').getAttribute('aria-pressed'),'true');
  assert.match(await id(p,'job-results-summary').innerText(),/Including future careers/);
  const search=p.getByRole('searchbox',{name:'Search career registry'});

@@ -15,6 +15,7 @@ export interface ActiveWorkplaceArc {
   id: WorkplaceArcId;
   jobId: string;
   jobTitle: string;
+  employerId?: string;
   startedYear: number;
   startedAge: number;
   decidedYear?: number;

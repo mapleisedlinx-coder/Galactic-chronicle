@@ -1,6 +1,7 @@
+import { divorceSpouse } from '../personal/family';
+import { divorceSettlementQuote } from '../familyRealism';
 import { romanceReady } from '../people/personality';
 import { prependChronicle } from '../chronicle/entries';
-import { afterInteraction } from '../sharedLife';
 import { clampInteger as clamp } from '../limits';
 import {
   MIN_MARRIAGE_AGE,
@@ -350,9 +351,9 @@ export function evaluateLivingArcEvent(
         ),
         makeChoice(
           'arc_divorce_split',
-          'File for Amicable Separation (40% Asset Split)',
+          'File for Divorce ('+divorceSettlementQuote(state).toLocaleString()+' cr settlement)',
           `You sign the dissolution papers calmly and divide household reserves equitably. Both of you walk free to start anew.`,
-          { stat_changes: { morale: -10 }, risk_hint: 'Ends marriage (-40% credits)' }
+          { risk_hint: 'Ends marriage with the disclosed settlement, -12 morale and shared custody if needed' }
         ),
       ],
     };
@@ -686,6 +687,7 @@ export function applyLivingArcPostChoice(
           alive: true,
           birthYear: state.currentYear,
           isChild: true,
+          coParentId: state.relationships.find(r=>r.alive!==false&&(r.role==="Spouse"||r.role==="Partner"))?.id,
         },
       ],
     };
@@ -703,14 +705,7 @@ export function applyLivingArcPostChoice(
       };
     }
     if (choiceId === 'arc_divorce_split') {
-      const splitLoss = state.credits > 0 ? Math.round(state.credits * 0.4) : 0;
-      return {
-        ...state,
-        credits: state.credits - splitLoss,
-        relationships: state.relationships.map((r) =>
-          r.id === targetId ? afterInteraction(state, { ...r, role: 'Ex-Spouse', married: false, affinity: 22 }, 'breakup', 'Your marriage ended.') : r
-        ),
-      };
+      return divorceSpouse(state,targetId).state;
     }
   }
 

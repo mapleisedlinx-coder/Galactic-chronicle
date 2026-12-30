@@ -1,6 +1,6 @@
 import { arcade } from '../engine/arcade';
 import { checkCrimeEligibility, checkFunMinigameEligibility, checkJobMinigameEligibility, getMinigamesForJob, getJobById } from '../engine/catalogIndex';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
   applyMinigameOutcome,
@@ -13,8 +13,10 @@ import type { CrimeSidegig, FunMinigameDef, JobMinigameDef } from '../engine/typ
 import type { ActiveMinigameConfig } from '../components/MinigameModal';
 
 export function useMinigameActions() {
-  const { state, catalog, showFeedback, commitState } = useGameState();
+  const { state, catalog, showFeedback, commitState, latestStateRef } = useGameState();
 
+  const nonce=useRef(0);
+  const completedNonce=useRef(0);
   const [activeMinigame, setActiveMinigame] = useState<ActiveMinigameConfig | null>(null);
 
   const handleLaunchFunMinigame = useCallback(
@@ -34,6 +36,7 @@ export function useMinigameActions() {
             : 'confirm'
       );
       setActiveMinigame({
+        launch:{owner:state.id,year:state.currentYear,nonce:++nonce.current},
         mode: 'fun',
         id: mg.id,
         type: mg.type,
@@ -58,6 +61,7 @@ export function useMinigameActions() {
       if (!canonical) return;
       playDatapadTone('confirm');
       setActiveMinigame({
+        launch:{owner:state.id,year:state.currentYear,jobId:state.currentJobId,nonce:++nonce.current},
         mode: 'job',
         id: canonical.id,
         type: canonical.type,
@@ -79,6 +83,7 @@ export function useMinigameActions() {
     }
     playDatapadTone('crime');
     setActiveMinigame({
+      launch:{owner:state.id,year:state.currentYear,nonce:++nonce.current},
       mode: 'crime',
       id: crime.id,
       type: crime.minigameType,
@@ -91,23 +96,31 @@ export function useMinigameActions() {
     if (!state?.prison) return;
     playDatapadTone('crime');
     setActiveMinigame({
+      launch:{owner:state.id,year:state.currentYear,nonce:++nonce.current},
       mode: 'escape',
       id: 'escape_slice',
       type: 'slicer_override',
       title: `Breakout: ${state.prison.facilityName}`,
       subtitle: 'Repeat the two security light sequences in the correct order to drop the ray shields.',
     });
-  }, [state?.prison]);
+  }, [state]);
 
   const handleCompleteMinigame = useCallback(
     (result: { won: boolean; score: number }) => {
-      if (!state || !activeMinigame) {
+      const live=latestStateRef.current;
+      if (!live || !activeMinigame) {
         setActiveMinigame(null);
         return;
       }
+      const token=activeMinigame.launch;
+      if(!token || token.owner!==live.id || token.year!==live.currentYear || (activeMinigame.mode==='job'&&token.jobId!==live.currentJobId) || (token.nonce??0)<=completedNonce.current){
+        setActiveMinigame(null);showFeedback('This minigame no longer belongs to your current assignment or year.');return;
+      }
+      completedNonce.current=token.nonce??0;
       const res = applyMinigameOutcome(
-        state,
+        live,
         {
+          launch:token,
           mode: activeMinigame.mode,
           id: activeMinigame.id,
           title: activeMinigame.title,
@@ -116,12 +129,12 @@ export function useMinigameActions() {
         },
         catalog
       );
-      playDatapadTone(result.won ? 'victory' : !res.state.alive ? 'hazard' : 'alert');
+      playDatapadTone(result.won && res.success ? 'victory' : !res.state.alive ? 'hazard' : 'alert');
       setActiveMinigame(null);
       commitState(res.state);
       showFeedback(res.message);
     },
-    [state, activeMinigame, catalog, commitState, showFeedback]
+    [latestStateRef, activeMinigame, catalog, commitState, showFeedback]
   );
 
   // Crime & Prison Direct Handlers

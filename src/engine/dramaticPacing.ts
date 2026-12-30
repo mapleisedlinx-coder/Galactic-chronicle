@@ -1,3 +1,5 @@
+import { computeBusinessEmpireSnapshot, getBusinessStageMeta, getBusinessTierFromJobId, companyAuthorityKey } from './businessEmpire';
+import { buildAuthorityReview, isAuthorityReview, pendingAuthorityReview, resolveAuthorityReview, tickAuthorityAccountability } from './powerAccountability';
 import { clamp, formatGalacticYear, makeLogId, type RngFn } from './enginePrimitives';
 import { getCurrentPlanet, getEraById, getJobById } from './catalogIndex';
 import { applyScaledStatMods } from './statGrowth';
@@ -8,7 +10,8 @@ export type DramaticTurningPointKind =
   | 'war_homeworld'
   | 'friend_betrayal'
   | 'hostile_takeover'
-  | 'force_trial';
+  | 'force_trial'
+  | 'board_confidence' | 'public_confidence' | 'command_confidence' | 'consortium_confidence';
 
 export type YearCadenceMode = 'quiet' | 'active' | 'turning_point';
 export type EventDramaLevel = 'standard' | 'major' | 'crucible';
@@ -59,6 +62,7 @@ const VALID_KINDS = new Set<DramaticTurningPointKind>([
   'friend_betrayal',
   'hostile_takeover',
   'force_trial',
+  'board_confidence', 'public_confidence', 'command_confidence', 'consortium_confidence',
 ]);
 
 const WARTIME_ERA_IDS = new Set([
@@ -228,19 +232,19 @@ function findLongtimeFriendForBetrayal(state: CharacterState): RelationshipRecor
   return candidates[0] ?? null;
 }
 
-function hasCorporateTarget(state: CharacterState): { name: string; valuation: number } | null {
+function hasCorporateTarget(state: CharacterState, catalog?:GameCatalog): { name: string; valuation: number } | null {
   if (state.businessEmpire) {
-    const val = Math.max(25_000, state.businessEmpire.peakValuation || state.businessEmpire.sharePrice * 1_200 || 60_000);
+    const val = catalog?computeBusinessEmpireSnapshot(state,catalog).valuation:Math.max(0,state.businessEmpire.peakValuation||0);
     return { name: state.businessEmpire.companyName, valuation: val };
   }
-  if ((state.ownedVenues?.length ?? 0) > 0) {
-    const top = state.ownedVenues![0];
-    return { name: top.name, valuation: 45_000 };
-  }
-  if (state.tycoonEmpire && state.tycoonEmpire.acquiredSubsidiaryIds.length > 0) {
-    return { name: state.tycoonEmpire.consortiumName, valuation: 90_000 };
-  }
   return null;
+}
+
+function canFaceTakeover(s: CharacterState,c: GameCatalog): boolean {
+  const job = getJobById(c,s.currentJobId);
+  return Boolean(s.alive && !s.prison && !s.retirement && s.sandboxRules?.challenge == null && s.age>=20 &&
+    s.businessEmpire?.isPublic && s.businessEmpire.founderEquityPct>1 && job?.era.includes(s.eraId) &&
+    getBusinessTierFromJobId(job?.id)>=4 && hasCorporateTarget(s));
 }
 
 function isHomeworldWarEligible(state: CharacterState, catalog: GameCatalog): boolean {
@@ -258,6 +262,11 @@ export function buildTurningPointRecord(
   state: CharacterState,
   catalog: GameCatalog
 ): DramaticTurningPointRecord {
+  if (isAuthorityReview(kind)) {
+    const review = buildAuthorityReview(kind,state,catalog);
+    if (review) return review;
+    throw new Error("No matching institution for the confidence review");
+  }
   const year = state.currentYear;
   const age = state.age;
   const planet = getCurrentPlanet(state, catalog);
@@ -355,7 +364,15 @@ export function buildTurningPointRecord(
   }
 
   if (kind === 'hostile_takeover') {
-    const corp = hasCorporateTarget(state) ?? { name: 'Your Enterprise', valuation: 60_000 };
+    const corp = hasCorporateTarget(state,catalog) ?? { name: 'Your Enterprise', valuation: 60_000 };
+    const firm=state.businessEmpire;
+    const defenseCost=Math.min(25000,Math.max(1000,Math.round(corp.valuation*.03)));
+    const raidCost=12000;
+    const vacantStaff=Math.max(0,getBusinessStageMeta(getBusinessTierFromJobId(state.currentJobId)||firm?.peakTier||1).maxStaff-(firm?.staffCount??0));
+    const newStaff=Math.min(25,vacantStaff);
+    const stockSale=Math.min(14,Math.max(0,(firm?.founderEquityPct??0)-1));
+    const payout=Math.max(0,Math.min(85000,Math.round(corp.valuation*stockSale/100*.85)));
+
     return {
       id,
       kind,
@@ -368,30 +385,39 @@ export function buildTurningPointRecord(
       sceneKey: 'hostile_takeover',
       accentColor: '#38BDF8',
       subjectName: corp.name,
+      subjectId: firm?companyAuthorityKey(firm):undefined,
       choices: [
-        {
+        ...(firm&&state.credits>=defenseCost?[{
           id: 'poison_pill',
           label: 'Trigger the Poison Pill Defense',
           stance: 'Defend Control',
           description: `Deploy liquid reserves to dilute the raiders, lock down founder voting shares, and rally loyal managers.`,
-          consequenceHint: 'Protects Equity, +Valuation Multiplier, +Intellect · Costs liquid reserves',
-          tone: 'measured',
-        },
-        {
+          consequenceHint: 'Protects Equity, +Valuation Multiplier, +Intellect · −'+defenseCost.toLocaleString()+' cr',
+          tone: 'measured' as const,
+        }]:[]),
+        ...(firm&&state.credits>=raidCost&&newStaff>0?[{
           id: 'counter_acquire',
           label: 'Launch a Counter-Raid on the Raider',
           stance: 'Pac-Man Counterplay',
           description: `Leverage aggressive financing to buy out their regional logistics arm while they are overextended.`,
-          consequenceHint: '+Branches & Staff, +Charisma, +Morale · High cash outlay & +6 Heat',
-          tone: 'bold',
-        },
-        {
+          consequenceHint: '+'+newStaff+' staff · −'+raidCost.toLocaleString()+' cr · +6 Heat, +Charisma, +Morale',
+          tone: 'bold' as const,
+        }]:[]),
+        ...(stockSale>0?[{
           id: 'golden_parachute',
-          label: 'Sell a Minority Block at a Premium',
+          label: 'Sell founder shares',
           stance: 'Lock In Cash',
-          description: `Force the raiders to pay top-of-cycle credits for a non-controlling stake and pocket the windfall.`,
-          consequenceHint: 'Major immediate credit payout · Reduces founder equity',
-          tone: 'ruthless',
+          description: 'Accept a discounted offer for existing shares rather than risk cash reserves.',
+          consequenceHint: '+'+payout.toLocaleString()+' cr; founder equity −'+stockSale+' percentage points.',
+          tone: 'ruthless' as const,
+        }]:[]),
+        {
+          id: 'decline_bid',
+          label: 'Decline and weather the market reaction',
+          stance: 'Keep ownership',
+          description: 'Avoid spending or selling shares, but accept the market rebuke.',
+          consequenceHint: 'No credit charge; valuation multiplier −0.15 and −6 morale.',
+          tone: 'measured',
         },
       ],
     };
@@ -455,6 +481,7 @@ export function evaluateDramaticPacingOnAgeUp(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): CharacterState {
+  next = tickAuthorityAccountability(next,catalog);
   const pacing = sanitizeDramaticPacingState(next.dramaticPacing ?? previous.dramaticPacing);
 
   // If dead, detained, or another blocking modal already took this year, reset streak cleanly if major
@@ -483,6 +510,10 @@ export function evaluateDramaticPacingOnAgeUp(
     };
   }
 
+  const reviewKind = pendingAuthorityReview(next,catalog);
+  if (reviewKind && !next.pendingPromotionOffer && !next.worldStory?.pendingArrival && !next.frontier?.pendingTransit && !next.pendingCourtMartial && !(next.fleetCommand?.activeBattle && next.fleetCommand.activeBattle.phase <= 3) && (pacing.lastTurningPointYear == null || next.currentYear - pacing.lastTurningPointYear >= 2)) {
+    return {...next,pendingTurningPoint:buildAuthorityReview(reviewKind,next,catalog),dramaticPacing:{...pacing,quietYearStreak:0,lastTurningPointYear:next.currentYear}};
+  }
   const yearsSinceLast =
     pacing.lastTurningPointYear == null
       ? 99
@@ -510,7 +541,7 @@ export function evaluateDramaticPacingOnAgeUp(
   if (next.age >= 18 && findLongtimeFriendForBetrayal(next)) {
     eligible.push({ kind: 'friend_betrayal', weight: seen.has('friend_betrayal') ? 0.25 : 1.25 });
   }
-  if (next.age >= 20 && hasCorporateTarget(next)) {
+  if (canFaceTakeover(next,catalog)) {
     eligible.push({ kind: 'hostile_takeover', weight: seen.has('hostile_takeover') ? 0.35 : 1.4 });
   }
   if (next.forceSensitive && next.age >= 14 && (next.forceLevel >= 18 || next.age >= 18)) {
@@ -570,8 +601,15 @@ export function resolveTurningPointChoice(
 ): { state: CharacterState; summary: string } {
   const tp = state.pendingTurningPoint;
   if (!tp) return { state, summary: 'No active turning point.' };
+  if (isAuthorityReview(tp.kind)) {
+    const result = resolveAuthorityReview(state,choiceId,catalog);
+    if (!result.resolved) return {state:result.state,summary:result.summary};
+    const pacing = sanitizeDramaticPacingState(state.dramaticPacing);
+    return {...result,state:{...result.state,dramaticPacing:{...pacing,quietYearStreak:0,lastTurningPointYear:state.currentYear,resolvedTurningPointKinds:[...new Set([...pacing.resolvedTurningPointKinds,tp.kind])],resolvedCount:pacing.resolvedCount+1,lastResolvedSummary:result.summary}}};
+  }
 
-  const choice = tp.choices.find((c) => c.id === choiceId) ?? tp.choices[0];
+  const choice = tp.choices.find((c) => c.id === choiceId);
+  if(!choice) return {state,summary:'That choice is not available.'};
   let credits = state.credits;
   let health = state.stats.health;
   let morale = state.stats.morale;
@@ -696,9 +734,13 @@ export function resolveTurningPointChoice(
       summary = `Sprung a counter-trap on ${friendName}'s backers. +Intellect, +5,000 cr, +8 Heat.`;
     }
   } else if (tp.kind === 'hostile_takeover') {
-    const corpName = tp.subjectName ?? businessEmpire?.companyName ?? 'your enterprise';
+    if(!businessEmpire||!canFaceTakeover(state,catalog)||tp.triggeredYear!==state.currentYear||tp.triggeredAge!==state.age||tp.subjectId!==companyAuthorityKey(businessEmpire))return {state:{...state,pendingTurningPoint:null},summary:'That company review no longer applies.'};
+    const corp = hasCorporateTarget(state,catalog)!;
+    const corpName = corp.name;
+    const current = buildTurningPointRecord('hostile_takeover',state,catalog);
+    if(!current.choices.some(c=>c.id===choiceId))return {state,summary:'That option is no longer affordable or available.'};
     if (choice.id === 'poison_pill') {
-      const defenseCost = Math.min(Math.max(0, Math.round(credits * 0.15)), 25_000);
+      const defenseCost = Math.min(25000,Math.max(1000,Math.round(corp.valuation*.03)));
       credits -= defenseCost;
       applyMods({ intellect: 3, morale: 8 });
       if (businessEmpire) {
@@ -711,33 +753,37 @@ export function resolveTurningPointChoice(
       }
       summary = `Repelled the hostile raid on ${corpName} (-${defenseCost.toLocaleString()} cr). Founder control secured & valuation strengthened.`;
     } else if (choice.id === 'counter_acquire') {
-      const raidCost = Math.min(Math.max(0, credits), 12_000);
+      const raidCost = 12_000;
+      const staffGain=Math.max(0,Math.min(25,getBusinessStageMeta(getBusinessTierFromJobId(state.currentJobId)||businessEmpire.peakTier).maxStaff-businessEmpire.staffCount));
       credits -= raidCost;
       galacticHeat = clamp(galacticHeat + 6, 0, 100);
       applyMods({ charisma: 4, morale: 12 });
       if (businessEmpire) {
         businessEmpire = {
           ...businessEmpire,
-          staffCount: businessEmpire.staffCount + 25,
+          staffCount: businessEmpire.staffCount + staffGain,
           valuationMultiplier: Number(
             Math.min(3.5, (businessEmpire.valuationMultiplier ?? 1) + 0.24).toFixed(2)
           ),
         };
       }
-      summary = `Turned the tables and raided the predator's assets! ${corpName} gained +25 staff and surging market respect.`;
+      summary = `${corpName} acquired ${staffGain} staff places for ${raidCost.toLocaleString()} cr.`;
+    } else if(choice.id==='decline_bid') {
+      businessEmpire={...businessEmpire,valuationMultiplier:Number(Math.max(.85,(businessEmpire.valuationMultiplier??1)-.15).toFixed(2))};
+      applyMods({morale:-6});
+      summary='Retained ownership without spending cash; company valuation and morale fell.';
     } else {
-      const payout = businessEmpire
-        ? clamp(Math.round((businessEmpire.peakValuation || 150_000) * 0.08), 18_000, 85_000)
-        : 22_000;
+      const stockSale=Math.min(14,Math.max(0,businessEmpire.founderEquityPct-1));
+      const payout=Math.max(0,Math.min(85000,Math.round(corp.valuation*stockSale/100*.85)));
       credits += payout;
       applyMods({ morale: -4 });
       if (businessEmpire) {
         businessEmpire = {
           ...businessEmpire,
-          founderEquityPct: Math.max(25, (businessEmpire.founderEquityPct ?? 100) - 14),
+          founderEquityPct: Math.max(1, businessEmpire.founderEquityPct - stockSale),
         };
       }
-      summary = `Sold a minority block in ${corpName} at peak tension for +${payout.toLocaleString()} cr.`;
+      summary = `Sold ${stockSale} percentage points of founder equity in ${corpName} for +${payout.toLocaleString()} cr.`;
     }
   } else {
     // force_trial

@@ -1,4 +1,5 @@
-import { isLivingSpouseRelationship } from './personal/relationships';
+import { financeQuote } from './familyRealism';
+import { isLivingSpouseRelationship, isAdultCompanion } from './personal/relationships';
 import { planetEconomy } from './regions';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -252,7 +253,7 @@ export function selectYouthTrack(
  * Deterministic per spouse name so existing saves with a spouse gain a realistic occupation immediately.
  */
 export function getSpouseCareerInfo(state: CharacterState, catalog?: GameCatalog): SpouseCareerInfo | null {
-  const spouse = state.relationships.find(r=>!r.detained&&isLivingSpouseRelationship(r));
+  const spouse = state.relationships.find(r=>isAdultCompanion(r)&&isLivingSpouseRelationship(r));
   if (!spouse || (spouse.age ?? state.age) < 18) return null;
   const idx=hashString(`${spouse.id}:${spouse.name}`)%SPOUSE_OCCUPATION_POOL.length;
   const tpl=SPOUSE_OCCUPATION_POOL[idx];
@@ -269,7 +270,7 @@ export function getSpouseCareerInfo(state: CharacterState, catalog?: GameCatalog
 
 export function getSpouseHouseholdIncome(state: CharacterState, catalog?: GameCatalog): number {
   if (state.prison || !state.alive || state.age<18) return 0;
-  return getSpouseCareerInfo(state,catalog)?.annualIncome ?? 0;
+  return Math.round((getSpouseCareerInfo(state,catalog)?.annualIncome ?? 0)*(financeQuote(state)?.fraction??1));
 }
 
 export function createInjuryForCharacter(

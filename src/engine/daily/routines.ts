@@ -162,7 +162,7 @@ export function celebrateActiveFestival(
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const festival = almanac.activeFestival;
   if (!festival) {
-    return { state, success: false, message: 'No major planetary festival is active this cycle.' };
+    return { state, success: false, message: almanac.festivalLockReason??'No major planetary festival is active this cycle.' };
   }
   const isChildFamilyOuting = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const cost = festival.cost;
@@ -172,7 +172,7 @@ export function celebrateActiveFestival(
   }
 
   const nextRelationships = state.relationships.map((rel) =>
-    !rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId
+    rel.alive!==false&&!rel.detained&&rel.currentPlanetId === state.currentPlanetId
       ? { ...rel, affinity: clamp(rel.affinity + festival.affinityDelta, 0, 100) }
       : rel
   );

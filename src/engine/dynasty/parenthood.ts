@@ -1,3 +1,4 @@
+import { physicalMeetingLock, isAdultCompanion } from '../personal/relationships';
 import { romanceReady } from '../people/personality';
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
@@ -164,6 +165,9 @@ export function haveChildWithPartner(
       message: `Both partners must be at least Age ${MIN_PARENT_AGE} to start a family.`,
     };
   }
+  const meetingLock = physicalMeetingLock(state,partner);
+  if (meetingLock) return {state,success:false,message:meetingLock};
+  if (!isAdultCompanion(partner) || isKinIneligibleForRomance(partner)) return {state,success:false,message:'Choose an eligible adult partner.'};
   if (partner.affinity < 60) {
     return {
       state,
@@ -220,6 +224,7 @@ export function haveChildWithPartner(
     speciesId: childSpecies?.id ?? state.speciesId,
     affinity: 86,
     isChild: true,
+    coParentId: partner.id,
     age: 0,
     birthYear: state.currentYear,
     birthPlanetId,
@@ -322,6 +327,7 @@ export function adoptFoundling(
     speciesId: childSpecies?.id ?? state.speciesId,
     affinity: 78,
     isChild: true,
+    coParentId: state.relationships.find(r=>r.alive!==false&&(r.role==="Spouse"||r.role==="Partner"))?.id??"",
     age: childAge,
     birthYear: state.currentYear - childAge,
     birthPlanetId,

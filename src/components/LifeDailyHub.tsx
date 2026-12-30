@@ -1,3 +1,4 @@
+import { authorityAccountabilityStatus } from '../engine/powerAccountability';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -232,6 +233,16 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
       className="col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/95 p-3 sm:p-3.5 space-y-3"
       style={{ gridColumn: '1 / -1' }}
     >
+      {authorityAccountabilityStatus(state,catalog).map(review=>(
+        <div key={review.kind} data-testid={'authority-status-'+review.kind} className="rounded-xl border border-white/10 bg-[#101b2a] p-3 space-y-1.5">
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">
+            <span className="text-[#DFBC83]">{review.name} · Responsibility</span>
+            <span className={review.pressure>=40?'text-[#F5B789]':'text-[#A4D4C3]'}>Opposition {review.pressure}/100</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden" aria-hidden="true"><div className="h-full bg-[#D99A65]" style={{width:review.pressure+'%'}} /></div>
+          <p className="text-xs leading-relaxed text-[#B8C7D9]">{review.institution}: {review.reason}. Formal confidence review at 65. Record {review.performance}/100{review.qualification>0?' (includes specialist credential)':''}. {review.recovery}</p>
+        </div>
+      ))}
       {/* Crisp 1–2 Beat Quiet Routine Year Cadence */}
       {cadence === 'quiet' && quietBeats.length > 0 && (onRunRoutineAndAdvance || onAgeUp) && (
         <div

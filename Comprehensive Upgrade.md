@@ -327,21 +327,31 @@ Implemented a continuous story archive: eleven profession families with juvenile
 
 ## 9.5.3 — Friction-free Play
 - [Playthrough polish guide](docs/friction-free-play.md): closes the usability recommendations from 9.5.2; preserves real urgent events, career filtering and robust touch/keyboard choices, with fewer repetitive promotion prompts.
-- Next: 9.6, Unwritten Paths, extend long-term consequences across institutions, careers and family decisions.
+- Completed in the 9.6–10.0 release sequence below.
 
 
 ## 9.5.4 — Precision & Performance
 - [Quality and performance audit](docs/precision-performance.md): canonical career requirements, batch scans, actual route-adjusted fares and AP, realistic cargo-trip forecasting and transaction validation.
-- Next: 9.6, Unwritten Paths.
+- Completed in the 9.6–10.0 release sequence below.
 
 ## 9.5.5 — A Life at the Right Age
 - [Childhood and prompt audit](docs/age-appropriate-life.md): generation, display and execution all protect underage characters; adult planetary stories unlock at 18; safe youth activities and clearer prompts.
-- Next: 9.6, Unwritten Paths.
+- Completed in the 9.6–10.0 release sequence below.
 
 ## 9.5.6 — A Life in Balance
 - [World balance, novelisation and music](docs/a-life-in-balance.md): more varied, contextual local conditions; natural novel pacing; shuffle and importable local soundtrack files; first-arrival age messaging.
-- Next: 9.6, Unwritten Paths.
+- Completed in the 9.6–10.0 release sequence below.
 
 ## 9.5.7 — Galactic Atlas
 
 The full 3D holotable now shares the 2D political, economic and travel model. It supports all 178 charted planets, independent cartography layers, live conflicts, accessible planet search, precise travel quotes, age-gated operations and adaptive cover/unfolded layouts. See [Galactic Atlas](docs/galactic-atlas.md).
+
+
+## Road to 10.0 — Completed development milestones
+The milestones were developed in order, locally tested, and combined in the single 10.0 release.
+
+- **9.6 — Unwritten Paths:** [personal consequences, autonomous institutions and employers](docs/unwritten-paths-9.6.md); [joint finances, custody and real company succession](docs/family-realism-9.6.md).
+- **9.7 — Worlds with Identity:** [all named worlds, local culture, education, industry and law](docs/world-identity.md).
+- **9.8 — Masters of Their Craft:** [150 specialty/rank cases and actual qualification portfolios](docs/masters-of-their-craft.md).
+- **9.9 — The Weight of Power:** [actual civic, corporate and service accountability](docs/weight-of-power.md); [rental obligations](docs/landlord-accountability-9.9.md).
+- **10.0 — The Ultimate Galactic Life:** integrated narrative, diverse life experiences, and multi-generation regression across Android-sized and desktop browser layouts. No separate interim updates were published.

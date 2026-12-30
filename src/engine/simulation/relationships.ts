@@ -1,3 +1,5 @@
+import { custodyAfterDivorce } from '../familyRealism';
+import { isRemoteContact } from '../personal/relationships';
 import { bondFor } from '../people/personality';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
@@ -76,9 +78,9 @@ export function interactWithRelationship(
       state: {
         ...apRel.state,
         relationships: rel.role === 'Partner'
-          ? state.relationships.map(r => r !== rel ? r : afterInteraction(state,
+          ? custodyAfterDivorce(state,state.relationships.map(r => r !== rel ? r : afterInteraction(state,
               { ...r, role: 'Former Partner', married: false, affinity: Math.max(0, r.affinity - 25) },
-              'breakup', entry.body))
+              'breakup', entry.body)),rel.id,true)
           : state.relationships.filter((r) => r.id !== relId),
         stats: { ...apRel.state.stats, morale: clamp(apRel.state.stats.morale - 6, 0, 100) },
         chronicle: prependChronicle(entry, state.chronicle),
@@ -113,7 +115,7 @@ export function interactWithRelationship(
     affinityDelta = 11;
     moraleDelta = 4;
     intellectDelta = 1;
-    msg = `Had a deep conversation over caf with ${rel.name} (+11 Affinity).`;
+    msg = isRemoteContact(state,rel) ? `Had a deep HoloNet conversation with ${rel.name} (+11 Affinity).` : `Had a deep conversation over caf with ${rel.name} (+11 Affinity).`;
   } else if (action === 'argue') {
     affinityDelta = -18;
     moraleDelta = -4;

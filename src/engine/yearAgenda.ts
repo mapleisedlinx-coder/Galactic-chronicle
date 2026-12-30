@@ -22,7 +22,7 @@ export function yearAgenda(s: CharacterState, c: GameCatalog, answered: readonly
   const moments: YearMoment[] = [];
   function add(story: Story) {
     moments.push({ id: 'story/' + story.id, title: story.title, story,
-      label: story.id.startsWith('settlement-') ? 'Your local world' : story.id.startsWith('people-') ? 'People of the Galaxy' : story.id.startsWith('director-') ? (story.cause?'Living history':'Galaxy of Stories') : story.id.startsWith('saga-') ? 'Your story' : story.id.startsWith('school-') ? 'School & education' : story.id.startsWith('profession-') ? 'Your profession' : story.id.startsWith('household-') ? 'Family & home' : story.id.startsWith('contact-') ? 'Your circle' : story.cause ? 'The Butterfly Effect' : story.priority === 0 ? 'Before the year ends' : 'Your choice' });
+      label: story.id.startsWith('unwritten-') ? 'Living consequences' : story.id.startsWith('settlement-') ? 'Your local world' : story.id.startsWith('people-') ? 'People of the Galaxy' : story.id.startsWith('director-') ? (story.cause?'Living history':'Galaxy of Stories') : story.id.startsWith('saga-') ? 'Your story' : story.id.startsWith('school-') ? 'School & education' : story.id.startsWith('profession-') ? 'Your profession' : story.id.startsWith('household-') ? 'Family & home' : story.id.startsWith('contact-') ? 'Your circle' : story.cause ? 'The Butterfly Effect' : story.priority === 0 ? 'Before the year ends' : 'Your choice' });
   }
   const deadline = (v: Story) => v.priority === 0;
   const addWork = () => moments.push({ id: 'work', title: work[0].title, label: 'Work mail · ' + work.length });

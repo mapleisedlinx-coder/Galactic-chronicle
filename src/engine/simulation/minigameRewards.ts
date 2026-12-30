@@ -1,3 +1,4 @@
+import { recordMasteryDutyProof } from '../professionMastery';
 import { prependChronicle } from '../chronicle/entries';
 import { getActionRepeatPreview, scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import type {
@@ -70,7 +71,13 @@ export function applyMinigameOutcome(
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-
+  if(!['fun','job','crime','escape'].includes(payload.mode) || typeof payload.won!=='boolean' ||
+      !Number.isFinite(payload.score)||payload.score<0) return {state,success:false,message:'Invalid minigame result.'};
+  if(payload.launch && (payload.launch.owner!==state.id || payload.launch.year!==state.currentYear ||
+    (payload.mode==='job'&&payload.launch.jobId!==state.currentJobId)))
+    return {state,success:false,message:'This minigame belongs to another character, year or assignment.'};
+  if(payload.mode==='escape'&&!state.prison) return {state,success:false,message:'No active prison escape.'};
+  payload={...payload,score:Math.min(100,payload.score)};
   const isMastery = payload.won && payload.score >= 90;
 
   if (payload.mode === 'crime') {
@@ -229,7 +236,7 @@ export function applyMinigameOutcome(
     message: payload.won
       ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}${repeatNote}.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit)${repeatNote}.`,
-    state: {
+    state: (payload.won ? recordMasteryDutyProof : (s: CharacterState) => s)({
       ...apMg.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -241,6 +248,6 @@ export function applyMinigameOutcome(
       forceAlignment: updated.forceAlignment,
       minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
       chronicle: prependChronicle(entry, state.chronicle),
-    },
+    }, job, mg, payload.score),
   };
 }

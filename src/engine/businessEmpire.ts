@@ -246,6 +246,10 @@ function clampFloat(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+export function companyAuthorityKey(emp: BusinessEmpireState): string {
+  return emp.charterId ?? `legacy-company:${emp.foundedYear}`;
+}
+
 export function buildDefaultBusinessEmpireState(
   state: CharacterState,
   catalog: GameCatalog
@@ -259,6 +263,7 @@ export function buildDefaultBusinessEmpireState(
   const currentTier = Math.max(1,activeJob&&isJobAgeEligible(state.age,activeJob)?getBusinessTierFromJobId(activeJob.id):0);
 
   return {
+    charterId: `company:${state.id}:${state.currentYear}:${state.chronicle[0]?.id??"first"}`.slice(0,250),
     companyName,
     ticker: deriveCompanyTicker(companyName),
     industryId: 'logistics',
@@ -300,7 +305,7 @@ export function ensureBusinessEmpireState(
       ...state.businessEmpire,
       peakTier,
       staffCount: Math.max(1, Math.round(state.businessEmpire.staffCount || 1)),
-      founderEquityPct: clamp(Math.round(state.businessEmpire.founderEquityPct ?? 100), 10, 100),
+      founderEquityPct: clamp(Math.round(state.businessEmpire.founderEquityPct ?? 100), 1, 100),
       valuationMultiplier: Math.max(0.5, Number(state.businessEmpire.valuationMultiplier || 1)),
       dividendPolicy: state.businessEmpire.dividendPolicy ?? 'balanced',
       unlockedPerkIds: state.businessEmpire.unlockedPerkIds ?? [],
@@ -774,6 +779,7 @@ export function renameBusinessEmpire(
     state: {
       ...state,
       businessEmpire: nextEmp,
+      storySaga: state.storySaga && {...state.storySaga,threads:state.storySaga.threads.map(thread=>thread.source==='business' && thread.link===emp.ticker ? {...thread,link:ticker}:thread)},
       chronicle: prependChronicle(entry, state.chronicle),
     },
   };
@@ -1803,6 +1809,7 @@ export function sanitizeBusinessEmpireState(
     : [];
 
   return {
+    charterId: typeof obj.charterId==='string' && obj.charterId.length>0 && obj.charterId.length<=250 ? obj.charterId : undefined,
     companyName,
     ticker:
       typeof obj.ticker === 'string' && obj.ticker.trim().length > 0
@@ -1817,7 +1824,7 @@ export function sanitizeBusinessEmpireState(
     ipoYear: typeof obj.ipoYear === 'number' && Number.isFinite(obj.ipoYear) ? obj.ipoYear : undefined,
     founderEquityPct:
       typeof obj.founderEquityPct === 'number' && Number.isFinite(obj.founderEquityPct)
-        ? clamp(Math.round(obj.founderEquityPct), 10, 100)
+        ? clamp(Math.round(obj.founderEquityPct), 1, 100)
         : 100,
     valuationMultiplier:
       typeof obj.valuationMultiplier === 'number' && Number.isFinite(obj.valuationMultiplier)

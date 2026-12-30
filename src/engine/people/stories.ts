@@ -1,6 +1,6 @@
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { Story } from '../lifeStories';
-import { identityFor,bondFor,confidenceText,goalNames,recordPersonInteraction,styleNames,valueNames } from './personality';
+import { identityFor,bondFor,confidenceText,goalNames,recordPersonInteraction,styleNames,valueNames,socialRoll } from './personality';
 import { activeCircleNotices,circleResponseInfo,resolveCircleNotice,connectionsFor,socialBook,type CircleResponse } from './network';
 import { clampRange as clamp } from '../limits';
 import { lifeDecisionBusy } from '../lifeAvailability';
@@ -63,6 +63,28 @@ export function talkToPerson(s:Life,personId:string,year:number,choice:PersonCon
  n={...n,relationships:n.relationships.map(x=>x.id===r.id?changed:x),socialGalaxy:{...socialBook(n),lastFeaturedConversationYear:n.currentYear}};
  return {...n,chronicle:prependChronicle(makeChronicle(n,'person-conversation','life',r.name+' · '+option.label,basic+' '+(privateText?'A private confidence is now known to you. ':'')+body.slice(basic.length+privateText.length)),n.chronicle)};
 }
+/** Dialogue reflects a real contact's own values, current goals and remembered
+ * relationship. It proposes no invented appointments, promises or outcomes. */
+export function personalConversationText(s:Life,r:Person):string {
+ const i=identityFor(r),b=bondFor(s,r);
+ const goal=goalNames[i.goal].toLowerCase().replace(/\btheir\b/g,'my');
+ const value=valueNames[i.values[0]].toLowerCase();
+ const young=(r.age??s.age)<12;
+ const tension=b.grievance>=8||b.trust<45;
+ const callbacks=b.memory.some(m=>m.year<s.currentYear&&['argue','betray','breach','back_other','breakup'].includes(m.kind))||b.anchors?.some(a=>a.kind==='conflict'&&a.year<s.currentYear);
+ const intro=r.currentPlanetId&&r.currentPlanetId!==s.currentPlanetId?'A message arrives from '+r.name+'. ':r.name+' says, ';
+ const variants=young
+   ? tension?['“Can we talk about what happened?”','“I’m still upset. Can we just talk for a bit?”']:['“I want to learn more about things I like. What do you like doing?”','“Do you have time to talk? I have things I want to try.”']
+   : tension
+      ? callbacks?['“What happened between us still matters. I don’t expect it to disappear, but we can talk.”','“I remember how we left things. I’d rather hear you out than guess.”']
+        : ['“I’m not ready to pretend everything is fine. I can listen, though.”','“There are things I haven’t been able to say. Can we talk without making promises?”']
+      : i.traits.sociability>=60
+        ? ['“I’ve been thinking about what comes next. I want to '+goal+'. What matters most to me is '+value+'.”','“Do you have a little time? I want to '+goal+', and I don’t want to leave '+value+' behind.”']
+        : ['“I don’t usually talk about this. I want to '+goal+'. '+value.charAt(0).toUpperCase()+value.slice(1)+' matters to me.”','“I’m trying to '+goal+'. I’d like to know what you think, if you have time.”'];
+ const index=Math.floor(socialRoll(i.key,s.currentYear,'conversation:'+b.memory.length)*variants.length);
+ return intro+variants[index];
+}
+
 export function peopleStories(s:Life,_c:GameCatalog):Story[]{
  if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
  const notices=activeCircleNotices(s);
@@ -80,11 +102,10 @@ export function peopleStories(s:Life,_c:GameCatalog):Story[]{
   .sort((a,b)=>Number(bondFor(s,b).grievance>=12)-Number(bondFor(s,a).grievance>=12)||
    bondFor(s,a).lastMeaningfulYear-bondFor(s,b).lastMeaningfulYear||b.affinity-a.affinity||a.id.localeCompare(b.id))[0];
  if(person){
-  const i=identityFor(person),b=bondFor(s,person),tension=b.grievance>=8||b.trust<45;
+  const b=bondFor(s,person),tension=b.grievance>=8||b.trust<45;
   const opts=conversationOptions(s,person);
   story.push({id:'people-talk-'+person.id,title:person.name+' · '+(tension?'Something left unsaid':'A moment to talk'),
-   text:tension?person.name+' has not forgotten the tension between you. You can acknowledge the hurt without forcing reconciliation.':
-    person.name+' is making their own way. Their current ambition is to '+goalNames[i.goal].toLowerCase()+'. They value '+valueNames[i.values[0]].toLowerCase()+'.',
+   text:personalConversationText(s,person),
    priority:3,locationId:person.currentPlanetId,choices:opts.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>talkToPerson(s,person.id,s.currentYear,o.id)}))});
  }
  return story;

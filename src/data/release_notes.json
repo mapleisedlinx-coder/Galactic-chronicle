@@ -1,16 +1,100 @@
 {
-  "version": "9.5.10",
-  "codename": "Cinematic Polish",
-  "releasedLabel": "Version 9.5.10",
-  "summary": "Restore faction-themed presentation, readable artwork framing and clearly labelled My Life lenses while preserving the cadence, performance and navigation improvements of 9.5.9.",
+  "version": "10.0.0",
+  "codename": "The Ultimate Galactic Life",
+  "releasedLabel": "Version 10.0",
+  "summary": "One complete life, an independent galaxy, and generations of consequences. Galactic Chronicle 10.0 brings five integrated development milestones to one release, from a first childhood friend to a lifelong profession or inherited family enterprise.",
   "roadmap": [
     {
       "version": "9.6",
       "title": "Unwritten Paths",
-      "goal": "Extend long-term consequences across institutions, careers, and family decisions."
+      "goal": "Decades of personal consequences, independent careers and public institutions, meaningful family finances and custody, and real company succession."
+    },
+    {
+      "version": "9.7",
+      "title": "Worlds with Identity",
+      "goal": "Distinct cultures, schools, industries, laws and local stories for all 178 named worlds; real community and economic effects."
+    },
+    {
+      "version": "9.8",
+      "title": "Masters of Their Craft",
+      "goal": "Professional portfolios, 150 specialty and rank cases, earned qualifications, mentors and actual duties."
+    },
+    {
+      "version": "9.9",
+      "title": "The Weight of Power",
+      "goal": "Real corporate, civic, command, consortium and landlord obligations, loss of power and recoveries."
+    },
+    {
+      "version": "10.0",
+      "title": "The Ultimate Galactic Life",
+      "goal": "One interconnected life across childhood, profession, relationships, galactic events and generations, with refined writing and pacing."
     }
   ],
   "highlights": [
+    {
+      "id": "v100_story",
+      "title": "A life that reads like a story",
+      "metric": "Character-driven prose and dialogue",
+      "category": "events",
+      "jumpTarget": "chronicle",
+      "summary": "A smoother personal chronicle follows actual relationships, decisions and scenes, not a repetitive annual checklist."
+    },
+    {
+      "id": "v96_echo",
+      "title": "Your decisions outlive you",
+      "metric": "Childhood bonds · decade-spanning consequences",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Named people remember real choices, revisit them years later, and may leave a consequence for your heir to decide independently."
+    },
+    {
+      "id": "v96_career",
+      "title": "An independent professional life",
+      "metric": "30 specialties · persistent employers and colleagues",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Interviews, mentors, workplace rivals, work reviews, layoffs and named former service comrades all follow the same people and actual career."
+    },
+    {
+      "id": "v96_family",
+      "title": "A household with real responsibilities",
+      "metric": "Shared finances · custody · inheritance",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Cash flow follows the actual household, co-parents share care and expenses, and a designated heir can inherit a real company and its stakes rather than a fictional duplicate."
+    },
+    {
+      "id": "v97_world",
+      "title": "Every world has its own identity",
+      "metric": "178 unique local profiles",
+      "category": "events",
+      "jumpTarget": "atlas",
+      "summary": "Distinct schools, industries, traditions, laws and festivals influence real local choices, matching careers and institutions."
+    },
+    {
+      "id": "v98_mastery",
+      "title": "Earn mastery through your actual profession",
+      "metric": "150 cases across 30 specialties and five rank bands",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Win real duty minigames and field operations, build a portfolio, then earn a qualification aligned with your profession and experience."
+    },
+    {
+      "id": "v99_power",
+      "title": "Power is never an entitlement",
+      "metric": "Four independent confidence hearings",
+      "category": "careers",
+      "jumpTarget": "life",
+      "summary": "Company boards, creditor trustees, political constituencies and service oversight respond to your record, actual opposition and earned credibility. Failures can remove your mandate, rank, company or equity."
+    },
+    {
+      "id": "v99_tenants",
+      "title": "Wealth brings obligations",
+      "metric": "Tenant confidence · vacant rentals",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Neglected rentals can lose their tenants, income and value. Fund actual maintenance to restore them, or sell for disclosed proceeds."
+    },
     {
       "id": "v9510_visual_polish",
       "title": "The datapad looks cinematic again",
@@ -2075,5 +2159,6 @@
       "summary": "Use the same start code from the title screen and compare results in Legacy. For solo games, customize your starting age, economy, history and survival rules.",
       "jumpTarget": "chronicle"
     }
-  ]
+  ],
+  "roadmapCompleted": true
 }

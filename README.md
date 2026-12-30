@@ -60,6 +60,16 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 10.0 — The Ultimate Galactic Life
+
+One release contains the complete 9.6–10.0 development sequence.
+
+- **9.6 · Unwritten Paths:** [careers, consequences and institutions](docs/unwritten-paths-9.6.md) and [family realism](docs/family-realism-9.6.md). Actual choices return across decades, employers and named coworkers persist, custody and joint finances affect the annual budget, and company succession transfers existing equity and branches.
+- **9.7 · Worlds with Identity:** [all 178 world profiles](docs/world-identity.md), including cultures, industries, schools, laws and local traditions that influence actual gameplay.
+- **9.8 · Masters of Their Craft:** [profession mastery](docs/masters-of-their-craft.md), earned qualifications through actual fieldwork and duties, 30 specialties and five rank bands.
+- **9.9 · The Weight of Power:** [authority reviews](docs/weight-of-power.md) and [rental obligations](docs/landlord-accountability-9.9.md). Institutions hold actual power accountable; business, office, rank or income can be lost.
+- **10.0 · The Ultimate Galactic Life:** [connected life and audit guide](docs/ultimate-galactic-life.md), harmonized storytelling, dialogue, pacing and multigenerational verification. The existing My Life, Career, Galaxy and Chronicle routes remain.
+
 ### 9.5.10 — Cinematic Polish
 
 - Restore the shared flight-deck theme to its original global cascade order. The lazy flight-deck JavaScript and lean offline cache remain.

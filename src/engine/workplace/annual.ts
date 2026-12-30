@@ -1,3 +1,4 @@
+import { syncCareerNetwork } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -9,6 +10,7 @@ import { sanitizeWorkplaceState } from './state';
 
 export function tickWorkplaceYear(state: CharacterState, catalog: GameCatalog): CharacterState {
   if (state.age < ADULT_AGE || !state.alive || state.prison) return state;
+  state=syncCareerNetwork(state,catalog);
   const wp = sanitizeWorkplaceState(state.workplace);
   if (!wp) return state;
 

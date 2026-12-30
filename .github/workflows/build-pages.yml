@@ -24,7 +24,7 @@ jobs:
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       actions: read
@@ -98,7 +98,13 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/web-browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
-          REAL_CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/web-playwright"
+          node "$RUNNER_TEMP/web-browser/node_modules/playwright-core/cli.js" install chromium --only-shell
+          REAL_CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) -print -quit)"
+          if [ -z "$REAL_CHROME_BIN" ] || [ ! -x "$REAL_CHROME_BIN" ]; then
+            echo "Pinned Chromium headless shell executable not found."
+            exit 1
+          fi
           export REAL_CHROME_BIN
           cat > "$RUNNER_TEMP/web-chrome-local" <<'CHROME'
           #!/bin/bash
@@ -116,7 +122,7 @@ jobs:
   deploy:
     if: needs.build.outputs.eligible == 'true'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read

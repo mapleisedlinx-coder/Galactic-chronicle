@@ -163,6 +163,7 @@ export function applyLivingPulsePostChoice(
       age: 0,
       birthYear: state.currentYear,
       isChild: true,
+      coParentId: state.relationships.find(isLivingSpouseRelationship)?.id,
       alive: true,
       forceSensitive: Boolean(state.forceSensitive && rng() < 0.65),
       birthPlanetId: state.currentPlanetId,

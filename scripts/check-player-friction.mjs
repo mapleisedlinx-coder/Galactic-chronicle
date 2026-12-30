@@ -35,6 +35,25 @@ try{
  assert.equal(contact.currentPlanetId,'coruscant');assert.equal(contact.closeTie,undefined);assert.equal(called.currentPlanetId,'naboo');assert.equal(called.actionsRemaining,3);
  assert.match(called.chronicle[0].body,/HoloNet.*Coruscant/);
  assert.ok(contact.affinity>50);await remote.screenshot({path:'ui-checks/player-friction-holocall.png'});await remote.close();
+ const partnerPage=await browser.newPage({viewport:{width:360,height:780},hasTouch:true,reducedMotion:'reduce'});
+ partnerPage.on('pageerror',e=>errors.push(e.message));
+ const partnerState={...state,relationships:[{...state.relationships[0],role:'Partner',affinity:94}]};
+ await partnerPage.addInitScript(s=>{if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},partnerState);
+ await partnerPage.goto('http://127.0.0.1:4205/');await partnerPage.getByTestId('title-continue-btn').tap();
+ await partnerPage.getByTestId('mobile-command-sheet-btn').tap();
+ await partnerPage.getByTestId('command-sheet-search').fill('Relationships');
+ await partnerPage.getByTestId('quick-jump-item-jump-people').tap();
+ const call=partnerPage.getByTestId('bond-contact-remote');
+ await call.waitFor();assert.match(await call.innerText(),/HoloNet Call/);
+ assert.ok(await partnerPage.getByTestId('planet-date-remote').isDisabled());
+ assert.ok(await partnerPage.getByTestId('open-wedding-planner-remote').isDisabled());
+ assert.ok(await partnerPage.getByTestId('have-child-btn-remote').isDisabled());
+ const prior=await getSave(partnerPage);await call.tap();
+ await partnerPage.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.chronicle[0]?.title==='HoloNet call with Lyra');
+ const next=await getSave(partnerPage);
+ assert.equal(next.actionsRemaining,prior.actionsRemaining-1);assert.equal(next.relationships[0].role,'Partner');assert.ok(!next.relationships[0].married);
+ assert.equal(next.relationships[0].currentPlanetId,'coruscant');
+ await partnerPage.close();
  assert.deepEqual(errors,[]);
- console.log('Player friction: fresh adult sees actual hustle risk before AP, and a known offworld relationship gets a HoloNet call, no fabricated physical meeting.');
+ console.log('Player friction: fresh adult sees actual hustle risk before AP, and a known offworld relationship gets honest HoloNet calls in both surfaces, no phantom date, wedding or child.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

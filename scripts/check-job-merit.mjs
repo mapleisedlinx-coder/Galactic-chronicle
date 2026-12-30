@@ -13,7 +13,7 @@ try {
  async function open(currentJobId,factionId,age=35){
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
-  const state={...fixture,eraId:'clone_wars',currentYear:-20,age,currentJobId,factionId,highestRankTier:8,yearsInCurrentJob:1,credits:10000,promotionMerit:0,actionsRemaining:4,maxActionsPerYear:4,activeInjury:null,fleetCommand:null,activeSieges:[],livingGalaxy5:undefined,galacticState:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,stats:{health:90,morale:80,intellect:45,combat:45,charisma:45}};
+  const state={...fixture,eraId:'clone_wars',currentYear:-20,age,currentJobId,factionId,highestRankTier:8,yearsInCurrentJob:1,credits:10000,promotionMerit:0,actionsRemaining:6,maxActionsPerYear:6,activeInjury:null,fleetCommand:null,activeSieges:[],livingGalaxy5:undefined,galacticState:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,stats:{health:90,morale:80,intellect:80,combat:80,charisma:80}};
   await p.addInitScript(s=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},state);
   await p.goto('http://127.0.0.1:4202/');await p.getByTestId('title-continue-btn').click();
   await p.getByTestId('mobile-tab-path').click();
@@ -26,6 +26,9 @@ try {
  const ops=clinic.getByTestId('career-operations-section');
  assert.match(await ops.innerText(),/patient triage/i);
  assert.equal(await clinic.getByTestId('job-duty-minigame').count(),4);
+ const mastery=clinic.getByTestId('profession-mastery-card');await mastery.waitFor();
+ assert.match(await mastery.innerText(),/Clinical care.*Specialist qualification/);
+ assert.ok(await mastery.getByTestId('mastery-review-review').isDisabled());
  const before=await read(clinic);
  await ops.getByTestId('job-op-btn-routine').click();
  await clinic.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.promotionMerit>0);
@@ -48,6 +51,24 @@ try {
  assert.ok(completed.promotionMerit>=36);
  assert.equal(completed.minigameStats.bestScoreByType.bacta_surgery>=90,true);
  assert.equal(completed.currentJobId,'cw_ind_bacta_surgeon');
+ assert.match(await mastery.getByTestId('mastery-proof-count').innerText(),/2\/3 distinct/);
+ await ops.getByTestId('job-op-btn-tactical').click();
+ await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.fieldProofs.length===2&&r.dutyProofs.length===1));
+ await clinic.waitForFunction(()=>document.querySelector('[data-testid="mastery-proof-count"]')?.textContent?.includes('3/3 distinct'));
+ const assessed=await read(clinic);assert.equal(assessed.actionsRemaining,completed.actionsRemaining-1);
+ const review=mastery.getByTestId('mastery-review-demonstration');
+ assert.ok(await review.isEnabled());assert.match(await review.innerText(),/20% matching field merit/);
+ await review.click();await mastery.getByRole('status').waitFor();
+ await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.grade==='distinguished'));
+ const qualified=await read(clinic);
+ assert.equal(qualified.actionsRemaining,assessed.actionsRemaining-1);
+ assert.match(await mastery.getByRole('status').innerText(),/Distinguished.*20% base merit/);
+ assert.match(await ops.innerText(),/Qualified \+20% merit/);
+ await clinic.reload();await clinic.getByTestId('title-continue-btn').click();
+ await clinic.getByTestId('mobile-tab-path').click();await clinic.getByTestId('path-subtab-duty').click();
+ await mastery.getByRole('status').waitFor();
+ assert.match(await mastery.getByRole('status').innerText(),/Distinguished/);
+
  for(const width of [320,390,1280]){await clinic.setViewportSize({width,height:844});assert.ok(await clinic.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
  await clinic.close();
  const senate=await open('cw_rep_senate_aide','galactic_republic');
@@ -59,5 +80,5 @@ try {
  assert.match(await senateArena.getByRole('heading').first().innerText(),/Diplomatic Aide.*Delegation negotiation/);
  await senate.getByTestId('arena-exit').click();
  await senate.close();assert.deepEqual(errors,[]);
- console.log('Career duty: surgeon exercises and actual Bacta game award correct AP/merit; senator uses diplomacy mechanics, Tier 1 = 3 and Tier 4 = 4; no overflow or JS errors.');
+ console.log('Career duty + specialist review: surgeon exercises and actual Bacta game award correct AP/merit; senator uses diplomacy mechanics, Tier 1 = 3 and Tier 4 = 4; no overflow or JS errors.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

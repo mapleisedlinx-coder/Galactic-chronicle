@@ -29,9 +29,11 @@ export function LifePathCard({state:s,catalog:c,commit}:{state:CharacterState;ca
         {t.id==='profession'&&p?.cases?.length&&<div className="text-xs space-y-1 mt-2">{p.cases.slice(-3).reverse().map(x=><p key={x.year}>{x.job} · {professions[x.profession].title} · {x.closed?'Recorded':'Follow-up next year'}</p>)}</div>}
         {t.id==='household'&&<div className="space-y-1 text-xs mt-2">
           <div>Dependent budget: <b>{q.amount.toLocaleString()} cr/year</b></div>
-          <div>Spouse income: <b>{getSpouseHouseholdIncome(s,c).toLocaleString()} cr/year</b></div>
+          <div>Additional custody care/support: <b>{q.support.toLocaleString()} cr/year</b>{q.custodyOverlap>0?' · ' + q.custodyOverlap.toLocaleString()+' cr already covered by dependent budget':''}</div>
+          <div>Total family allocation: <b>{(q.amount+q.support).toLocaleString()} cr/year</b></div>
+          <div>Spouse contribution: <b>{getSpouseHouseholdIncome(s,c).toLocaleString()} cr/year</b></div>
           {property&&<div>Property net: <b>{property.net.toLocaleString()} cr/year</b>{property.localHome?' · replaces standard housing rent':''}</div>}
-          {q.children.map(r=><div key={r.id}>{r.name} · age {r.age??'—'}{r.lifePathFocus?' · '+schoolFocuses[r.lifePathFocus].label:''}</div>)}
+          {q.children.map(r=><div key={r.id}>{r.name} · age {r.age??'—'}{r.custody?' · '+r.custody.plan+' custody':''}{r.lifePathFocus?' · '+schoolFocuses[r.lifePathFocus].label:''}</div>)}
         </div>}
         {stories.filter(x=>x.id.startsWith(t.id+'-')).map(x=><article className="mt-3 border-t border-[#344359] pt-2" key={x.id}>
           <h4 className="text-sm font-semibold">{x.title}</h4><p className="text-xs">{x.text}</p>

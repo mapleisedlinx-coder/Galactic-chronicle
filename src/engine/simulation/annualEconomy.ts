@@ -1,3 +1,4 @@
+import { employerWagePlanetId, localIndustryPremium } from '../planetIdentity';
 import { careerCredentialMultiplier } from '../lifeSaga/career';
 import { annualPropertyQuote } from '../realEstateHousehold';
 import { familyBudgetQuote } from '../lifePath';
@@ -73,17 +74,19 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const regional=localEconomy(state,catalog);
   const challengeEco=state.sandboxRules?.challenge!=null?getLivingGalaxy5EconomyEffect(state):undefined;
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
-  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+regional.pay/100)*(challengeEco?.salaryMultiplier??1);
   const payJob=getJobById(catalog,payJobId);
+  const wagePlanet=employerWagePlanetId(state,catalog,payJob);
+  const wageRegion=wagePlanet===state.currentPlanetId?regional:planetEconomy(state,catalog,wagePlanet);
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+wageRegion.pay/100)*(challengeEco?.salaryMultiplier??1);
   const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const salary=detained || !basePay ? 0 : companyPay?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog).annualOwnerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
-    factor * (1+senateLawFx.salaryPct)));
+    factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100)));
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
   const residence=registeredResidenceId(state);
   const home=residence&&residence!==state.currentPlanetId?catalog.planets.find(p=>p.id===residence):undefined;
   // A retained address still incurs household groceries/utilities while away.
-  // The station remains the wage quote; do not charge two full annual budgets.
+  // Household and travel expenses are separate from the employer's wage station; do not charge two full annual budgets.
   const stationExpenses=getEraAdjustedLivingCost(cost,eraId)*(1+regional.cost/100);
   const householdExpenses=home?getEraAdjustedLivingCost(home.cost_of_living,eraId)*(1+planetEconomy(state,catalog,home.id).cost/100):stationExpenses;
   const basicExpenses=home?householdExpenses*.7+stationExpenses*.3:stationExpenses;
@@ -161,7 +164,7 @@ export function getAnnualEconomyBreakdown(
   const housingRent = getEffectiveAnnualHousingCost(state);
   if (age >= ADULT_AGE && !state.prison) {
     const property = annualPropertyQuote(state);
-    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount;
+    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount + familyBudgetQuote(state).support;
     if (property) {
       if (property.net>0) assetIncome+=property.net;
       else assetUpkeep-=property.net;

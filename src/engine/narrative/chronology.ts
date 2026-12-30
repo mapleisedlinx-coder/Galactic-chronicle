@@ -28,8 +28,9 @@ export function normalizeChronologicalEntries(state: CharacterState): ChronicleE
 export function isBirthOrPrologueEntry(entry: ChronicleEntry): boolean {
   const titleLower = entry.title.toLowerCase();
   return (
-    entry.age <= 0 ||
-    titleLower.includes('born on') ||
+    titleLower.startsWith('born on ') ||
+    titleLower.startsWith('chronicle opened') ||
+    /^generation \d+ — .+ takes up the chronicle/.test(titleLower) ||
     titleLower.includes('a new chronicle begins') ||
     titleLower.includes('dynasty continues')
   );
@@ -113,7 +114,9 @@ export function formatChronicleBeatAsProse(
   }
 
   if (entry.type === 'death') {
-    return `${withLead(`${titleClause} marked the end of ${p.possessive} life.`)} ${capFirst(woven)}`;
+    // The source describes the death; don't turn a UI headline into an
+    // additional event or repeat a death already expressed by the body.
+    return withLead(woven);
   }
 
   // Let the lived scene lead. Most log headings are descriptions of what
@@ -169,8 +172,11 @@ export function segmentEntriesIntoChapters(
     if (isBirthOrPrologueEntry(e)) return false;
     const titleTrim = e.title.trim();
     if (/^(?:Era Shift|Faction Dispatch|Era Event):/i.test(titleTrim)) {
-      if (seenAmbientTitles.has(titleTrim.toLowerCase())) return false;
-      seenAmbientTitles.add(titleTrim.toLowerCase());
+      // Identical dispatches are routine; a changed report with the same
+      // title may carry a different historical outcome and must stay.
+      const key = titleTrim.toLowerCase() + ':' + stripMarkdownAndNoise(e.body).toLowerCase();
+      if (seenAmbientTitles.has(key)) return false;
+      seenAmbientTitles.add(key);
     }
     return true;
   });
@@ -207,7 +213,7 @@ export function segmentEntriesIntoChapters(
     const eraName = era?.name ?? state.eraId;
 
     if (entry.age < 18) {
-      pushToBucket('youth', 'Shadows of Youth', eraName, entry);
+      pushToBucket('youth', state.age===0?'The Opening Horizon':'Shadows of Youth', eraName, entry);
       continue;
     }
 

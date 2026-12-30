@@ -35,6 +35,21 @@ try{
  await card.waitFor();assert.match(await card.innerText(),/Mira Vale and Tovan Pell/);
  await id('answer-'+value.slice(6)+'-mediate').tap();
  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;return s.socialGalaxy.edges[0].tension===20&&s.socialGalaxy.notices.length===0;});
+ // 10.0: the same contact now speaks in a grounded, deterministic voice.
+ const dialogueOption=picker.locator('option[value^="story/people-talk-"]');
+ await dialogueOption.waitFor({state:'attached'});
+ const dialogueId=(await dialogueOption.getAttribute('value')).slice(6);
+ await picker.selectOption('story/'+dialogueId);
+ const conversation=id('story-'+dialogueId);await conversation.waitFor();
+ assert.match(await conversation.innerText(),/Mira Vale|Tovan Pell/);
+ assert.match(await conversation.innerText(),/“[^”]+”/);
+ for(const width of [320,390,960]){
+   await page.setViewportSize({width,height:844});
+   await conversation.scrollIntoViewIfNeeded();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.ok(await conversation.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ }
+ await page.setViewportSize({width:390,height:844});
  await tap('mobile-command-sheet-btn');await id('command-sheet-search').fill('People of the Galaxy');
  await tap('quick-jump-item-jump-people-of-the-galaxy');
  const circle=id('galaxy-alive-people');await circle.waitFor();

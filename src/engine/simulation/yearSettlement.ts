@@ -1,3 +1,5 @@
+import { tickUnwrittenPaths } from '../unwritten';
+import { tickFamilyRealism } from '../familyRealism';
 import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { tickSocialGalaxy } from '../people/network';
@@ -55,7 +57,9 @@ export function finishYear(
   end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
   end = syncLegacyScenarioBadges(end, catalog);
   end = dockYear(end);
+  const beforeWorkplaceCredits=end.credits;
   end = tickWorkplaceYear(end, catalog);
+  totals.events += end.credits-beforeWorkplaceCredits;
   const beforeExitCredits=end.credits;
   end=settleBusinessCareerExit(state,end,catalog,'forced exit');
   totals.events += end.credits-beforeExitCredits;
@@ -66,8 +70,10 @@ export function finishYear(
   end = tickSettlements(state,end,catalog);
   end = tickContactLives(state,end,catalog);
   end = tickSocialGalaxy(state,end,catalog);
+  end = tickUnwrittenPaths(state,end,catalog);
   end = recordSettlementMigration(state,end,catalog);
   end = tickLifePath(state,end);
+  end = tickFamilyRealism(state,end,catalog);
   end = tickStoryDirector(end,catalog);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;

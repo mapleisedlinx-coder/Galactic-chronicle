@@ -1,3 +1,4 @@
+import { divorceSettlementQuote } from '../engine/familyRealism';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import React, { useMemo, useState } from 'react';
 import {
@@ -781,7 +782,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                       }}
                       className="min-h-[44px] px-3 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-semibold text-[#FCA5A5] disabled:opacity-45 whitespace-nowrap"
                     >
-                      File for Divorce
+                      Divorce · {divorceSettlementQuote(state).toLocaleString()} cr
                     </button>
                   </div>
                 </div>

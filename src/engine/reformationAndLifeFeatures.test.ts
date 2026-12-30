@@ -1143,7 +1143,7 @@ test('Personal Droid Workshop, Exotic Creatures, Cantina & Syndicate Venue Empir
   assert.equal(ghostAttuned.state.holocronLegacy?.attunedForceGhost, true);
 
   // 5. Continue as Child: Heir inherits unwiped family droid, cantina venue, parent's Holocron, and parent's Force Ghost spirit!
-  const heirRes = continueAsChild(ghostAttuned.state, 'rel_heir_holocron', catalog, () => 0.5);
+  const heirRes = continueAsChild({ ...ghostAttuned.state, designatedHeirId: 'rel_heir_holocron' }, 'rel_heir_holocron', catalog, () => 0.5);
   assert.equal(heirRes.success, true);
   const heir = heirRes.state;
   assert.equal(heir.customDroids?.length, 1, 'Heir inherits family droid intact');

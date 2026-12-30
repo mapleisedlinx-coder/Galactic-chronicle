@@ -20,6 +20,7 @@ import {
   applyScaledStatMods,
   attemptPrisonEscape,
   bondWithRelationship,
+  proposeWithVows,
   calculateChildInheritance,
   canDefectToFaction,
   checkActivityEligibility,
@@ -558,10 +559,12 @@ test('strict age barriers, promotion ladder, species gating, and formatGalacticY
   officer.stats.combat = 55;
   officer.factionRep.rebel_alliance = 40;
   officer.relationships.push({ id: 'p1', name: 'Maren', role: 'Partner', species: 'Human', affinity: 90 });
-  assert.equal(
-    bondWithRelationship(officer, 'p1').state.relationships.find((r) => r.id === 'p1')?.married,
-    true
-  );
+  const together=bondWithRelationship(officer,'p1');
+  assert.ok(together.success);
+  assert.equal(Boolean(together.state.relationships.find(r=>r.id==='p1')?.married),false,'Spending time never silently signs a marriage contract');
+  const vows=proposeWithVows({...together.state, credits:10000},'p1',false);
+  assert.ok(vows.ok,vows.message);
+  assert.equal(vows.state.relationships.find(r=>r.id==='p1')?.married,true);
 
   officer = applyForJob(officer, 'gcw_reb_cell_courier', rebCatalog).state;
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));

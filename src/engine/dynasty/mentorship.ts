@@ -117,14 +117,16 @@ export function relocateChildToParentPlanet(
   childId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  if(state.age<18)return {state,success:false,message:'Relocating a child requires adulthood.'};
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
 
   const child = state.relationships.find((r) => r.id === childId);
-  if (!child || !isChildRelationship(child)) {
+  if (!child || child.alive===false || !isChildRelationship(child)) {
     return { state, success: false, message: 'Child record not found.' };
   }
 
+  if(child.custody?.plan==="other"&&(child.age??18)<18)return {state,success:false,message:"Review the custody agreement before moving this child."};
   const targetPlanet = getCurrentPlanet(state, catalog);
   if (!targetPlanet) {
     return { state, success: false, message: 'Current parent planet unavailable.' };

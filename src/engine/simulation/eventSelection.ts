@@ -73,21 +73,32 @@ export function selectWeightedEvent(
     return true;
   });
 
-  const poolAfterRecent = freshPool(candidates, state.lifeLine?.recent);
+  // A catalog can contain equivalent dispatches with separate era IDs. Use
+  // normalized titles for recent memory as well as IDs (aliases are not fresh).
+  const titleKey = (title: string) => title.trim().toLowerCase().replace(/\s+/g, ' ');
+  const recentYears = (state.chronicle ?? []).filter(c => c.type === 'event' || c.type === 'milestone');
+  const recentTitles = new Set<string>();
+  const titleCounts = new Map<string,number>();
+  for (const e of recentYears) {
+    const title=titleKey(e.title);
+    if(e.year>=state.currentYear-4)recentTitles.add(title);
+    titleCounts.set(title,(titleCounts.get(title)??0)+1);
+  }
+  const freshTitles = candidates.filter(ev => !recentTitles.has(titleKey(ev.title)));
+  const poolAfterRecent = freshPool(freshTitles.length ? freshTitles : candidates, state.lifeLine?.recent);
   if (poolAfterRecent.length === 0) return null;
   const seenIds = new Set(state.triggeredUniqueEvents ?? []);
-  const seenTitles = new Set(
-    (state.chronicle ?? [])
-      .filter((c) => c.type === 'event' || c.type === 'milestone')
-      .map((c) => c.title)
-  );
+  const seenTitles = titleCounts;
   const unseenThisLife = poolAfterRecent.filter(
-    (ev) => !seenIds.has(`seen:${ev.id}`) && !seenTitles.has(ev.title)
+    (ev) => !seenIds.has(`seen:${ev.id}`) && !seenTitles.has(titleKey(ev.title))
   );
   const eligible = unseenThisLife.length > 0 ? unseenThisLife : poolAfterRecent;
 
   const getEffectiveWeight = (ev: EventData): number => {
-    const base = Math.max(1, ev.weight);
+    // Once a small pool has been exhausted, favour the episodes the player
+    // experienced least often, without starving its original weighted risks.
+    const repeatCount = titleCounts.get(titleKey(ev.title))??0;
+    const base = Math.max(1, ev.weight) / (1 + Math.min(repeatCount, 8) * 0.65);
     if (!ev.id.startsWith('univ_')) return base;
     if (isMinor && state.credits < 250) {
       return Math.max(0.4, base * 0.25);

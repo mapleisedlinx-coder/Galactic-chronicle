@@ -1,3 +1,4 @@
+import { activeEmployer, careerNetwork } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -13,7 +14,8 @@ export interface WorkplaceRoster {
 }
 
 export function getWorkplaceRoster(state: CharacterState): WorkplaceRoster {
-  const living = (state.relationships ?? []).filter((r) => r.alive !== false && !r.detained);
+  const employer=careerNetwork(state).active?.id;
+  const living = (state.relationships ?? []).filter((r) => r.alive !== false && !r.detained && (!r.workplaceEmployer||!employer||r.workplaceEmployer===employer));
   const byAff = (a: RelationshipRecord, b: RelationshipRecord) => b.affinity - a.affinity;
   const boss = living.filter((r) => r.role === 'Boss').sort(byAff)[0];
   const coworker = living.filter((r) => r.role === 'Coworker').sort(byAff)[0];
@@ -52,6 +54,7 @@ export function meetWorkplaceTeam(
   if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Take a job first to meet your workplace team.' };
   }
+  const employer=activeEmployer(state,catalog);
   const roster = getWorkplaceRoster(state);
   if (roster.teamCount >= 3) {
     return { success: false, state, message: 'Your supervisor, teammate, and rival are already on your roster.' };
@@ -73,6 +76,8 @@ export function meetWorkplaceTeam(
       age: Math.max(26, state.age + 9),
       occupation: `${job.title} Lead`,
       alive: true,
+      workplaceEmployer: employer?.id,
+      currentPlanetId: employer?.planetId??state.currentPlanetId,
     });
     added.push(`${name} (Boss)`);
   }
@@ -88,6 +93,8 @@ export function meetWorkplaceTeam(
       age: Math.max(18, state.age + 1),
       occupation: job.title,
       alive: true,
+      workplaceEmployer: employer?.id,
+      currentPlanetId: employer?.planetId??state.currentPlanetId,
     });
     added.push(`${name} (Coworker)`);
   }
@@ -103,6 +110,8 @@ export function meetWorkplaceTeam(
       age: Math.max(18, state.age + 2),
       occupation: job.title,
       alive: true,
+      workplaceEmployer: employer?.id,
+      currentPlanetId: employer?.planetId??state.currentPlanetId,
     });
     added.push(`${name} (Rival)`);
   }
@@ -113,7 +122,7 @@ export function meetWorkplaceTeam(
     age: state.age,
     type: 'career' as const,
     title: `Joined the Floor · ${job.title}`,
-    body: `You got to know your unit on deck: ${added.join(', ')}.`,
+    body: `You got to know the team at ${employer?.name??job.title}: ${added.join(', ')}.`,
   };
 
   return {

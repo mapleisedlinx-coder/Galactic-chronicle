@@ -92,7 +92,7 @@ try {
  if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
  assert.equal(await first.getByTestId('job-scope-available').getAttribute('aria-pressed'),'true');
  const card=first.locator('[data-testid^="job-card-"]:not([data-testid*="civ_business_owner"]):has(button[aria-label^="Apply for "]:enabled)').first();
- await card.waitFor();if(!await card.evaluate(el=>el.open))await card.locator('summary').click();
+ await card.waitFor();if(!await card.evaluate(el=>el.open))await card.locator(':scope > summary').click();
  const target=card.locator('button[aria-label^="Apply for "]:enabled');
  await target.waitFor();await target.click();
  const review=first.getByTestId('company-exit-review');await review.waitFor();

@@ -1,6 +1,7 @@
 import type { CharacterState as Life, RelationshipRecord as Person } from '../types';
 import type { AffectionStyle, PersonalBond, PersonalGoal, PersonalityValue, PersonIdentity, PersonTrait } from './model';
 import { clampRange as clamp } from '../limits';
+import { anchorDecision, readDecisionAnchors } from './decisionAnchors';
 
 export const valueNames:Record<PersonalityValue,string>={family:'Family',freedom:'Personal freedom',duty:'Duty',knowledge:'Knowledge',security:'Security',community:'Community',recognition:'Recognition',fairness:'Fairness'};
 export const styleNames:Record<AffectionStyle,string>={conversation:'Meaningful conversation',practical_help:'Practical help',appreciation:'Sincere appreciation',shared_experiences:'Shared experiences'};
@@ -109,7 +110,8 @@ export function recordPersonInteraction(s:Life,r:Person,action:string,text:strin
  return {...r,personality:profile,personalBond:{...b,trust:nextTrust,grievance:nextGrievance,
    confidenceKnown:b.confidenceKnown||reveal,lastMeaningfulYear:s.currentYear,
    goalSupport:action==='encourage'?clamp(b.goalSupport+10,0,100):b.goalSupport,
-   memory:[{year:s.currentYear,kind:action,text:msg},...b.memory].slice(0,12)}};
+   memory:[{year:s.currentYear,kind:action,text:msg},...b.memory].slice(0,12),
+   anchors:anchorDecision(s,r,action,text,b.anchors)}};
 }
 
 export function readPersonIdentity(raw:PersonIdentity|undefined):PersonIdentity|undefined{
@@ -123,6 +125,7 @@ export function readPersonalBond(raw:PersonalBond|undefined,owner:string,year:nu
  if(!raw||raw.owner!==owner||!Number.isInteger(raw.lastMeaningfulYear)||raw.lastMeaningfulYear>year)return;
  const number=(n:number)=>Number.isFinite(n)?clamp(Math.round(n),0,100):0;
  return {owner,trust:number(raw.trust),grievance:number(raw.grievance),goalSupport:number(raw.goalSupport),lastMeaningfulYear:raw.lastMeaningfulYear,
+  anchors:readDecisionAnchors(raw.anchors,year),
   confidenceKnown:raw.confidenceKnown===true,lastConversationYear:Number.isInteger(raw.lastConversationYear)&&raw.lastConversationYear!<=year?raw.lastConversationYear:undefined,
   memory:Array.isArray(raw.memory)?raw.memory.filter(m=>m&&Number.isInteger(m.year)&&m.year<=year&&typeof m.text==='string'&&typeof m.kind==='string').slice(0,12).map(m=>({...m,text:m.text.slice(0,500),kind:m.kind.slice(0,60)})):[]};
 }

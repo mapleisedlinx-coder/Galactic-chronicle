@@ -61,7 +61,7 @@ export function buildPrologue(
     const parentDesc = parents
       .map((par) => `${par.name}${par.occupation ? `, ${par.occupation.toLowerCase()}` : ''}`)
       .join(' and ');
-    familySentence = ` Beneath the roof of ${parentDesc}, ${report.characterName} learned before ten seasons had passed how thin the veneer of peace truly was along the skylines.`;
+    familySentence = ` The household of ${parentDesc} formed the first circle of care around ${report.characterName}.`;
   }
 
   const originClause = state.originName ? `Whispered of early as a ${state.originName}, ` : '';
@@ -74,13 +74,13 @@ export function buildPrologue(
       latest.name !== founder.name ? ` and ${latest.name}` : ''
     }, whose triumphs and compromises still slept inside sealed family vaults.`;
   } else if (state.parentSummary) {
-    dynastySentence = ` Carrying the shadow of ${state.parentSummary.name}—remembered as ${state.parentSummary.highestTitle}—${report.characterName} stepped onto a board where every faction already remembered the family surname.`;
+    dynastySentence = ` Carrying the shadow of ${state.parentSummary.name}—remembered as ${state.parentSummary.highestTitle}—${report.characterName} stepped onto a world where the family carried a history of its own.`;
   }
 
   const forceSparkSentence = state.forceSensitive
-    ? ` Even before language came cleanly, a quiet pressure lived behind ${p.possessive} ribs—a current in the Force that would deepen across the years until ${p.subject} ${describeForceResonance(
-        state
-      )}.`
+    ? state.age < 4
+      ? ' Force sensitivity already formed part of the earliest record, though its meaning for the years ahead was still unknown.'
+      : ` The record of ${p.possessive} Force sensitivity had since taken shape: ${p.subject} ${describeForceResonance(state)}.`
     : '';
 
   const homeRoot = getHomeworldRootTrait(state, catalog);
@@ -96,9 +96,9 @@ export function buildPrologue(
     `It began in ${birthYearStr}, during ${era?.name ?? report.eraName}, when ${eraTension}. Into that uneasy world came ${report.characterName} of House ${report.dynastyName}, a ${report.speciesName} ${p.kinTerm} of the rim and core alike, who ${worldClause}.${familySentence}`;
 
   const hasEstablishedStation =
-    Boolean(state.currentJobId) || (state.careerHistory ?? []).length > 0 || state.age >= 16;
+    Boolean(state.currentJobId) || (state.careerHistory ?? []).length > 0;
   const stationDesc = describeRankAsLiteraryStation(
-    Math.max(state.highestRankTier ?? 1, ...(state.careerHistory ?? []).map((h) => h.rankTier ?? 1)),
+    catalog.jobs.find(job=>job.id===state.currentJobId)?.rankTier ?? 1,
     report.currentCareerTitle
   );
   const deepLife = ensureDeepLifeState(state);
@@ -120,7 +120,7 @@ export function buildPrologue(
   const destinyParagraph = hasEstablishedStation
     ? `${originClause}${originClause ? p.subject : capFirst(p.subject)} grew into a name woven through the fortunes of the ${
         currentFaction?.name ?? state.factionId
-      }, rising at last to walk as ${stationDesc}.${epithetClause}${languageClause}${dynastySentence}${forceSparkSentence}`
+      }, with a record that includes service and work. The latest station in the record was ${stationDesc}.${epithetClause}${languageClause}${dynastySentence}${forceSparkSentence}`
     : `${originClause}${originClause ? p.subject : capFirst(p.subject)} stood only at the edge of the ${
         currentFaction?.name ?? state.factionId
       }, with every vow still unwritten and the whole sky waiting ahead.${epithetClause}${languageClause}${dynastySentence}${forceSparkSentence}`;

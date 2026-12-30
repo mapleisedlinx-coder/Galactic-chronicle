@@ -1,3 +1,4 @@
+import { isRemoteContact } from './personal/relationships';
 import { prependChronicle } from './chronicle/entries';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
@@ -95,7 +96,7 @@ export function projectStage(s: Life, p: Project) {
 
 export function canPlan(s: Life, r: Person) {
   return !s.lifeLine?.project && s.sandboxRules?.challenge == null && s.age >= 12 &&
-    canVisit(r) && (r.age ?? 0) >= 12 && (r.affinity >= 70 || memory(s,r)?.finished != null);
+    canVisit(r) && !isRemoteContact(s,r) && (r.age ?? 0) >= 12 && (r.affinity >= 70 || memory(s,r)?.finished != null);
 }
 
 function note(s: Life, title: string, body: string, project?: Project): Life {
@@ -123,7 +124,7 @@ export function planProject(s: Life, c: GameCatalog, id: string, kind: Site): Li
 
 export function shiftTitle(s: Life): string | undefined {
   const p = s.lifeLine?.project;
-  if (!p || p.owner !== s.id || s.age < 12 || p.started > s.age || locked(s) || !hasActionPoints(s)) return;
+  if (!p || p.owner !== s.id || s.age < 12 || p.started > s.age || p.planet !== s.currentPlanetId || locked(s) || !hasActionPoints(s)) return;
   switch (projectStage(s,p)) {
     case 'start': return sites[p.kind].build;
     case 'finish': return 'Open the ' + sites[p.kind].name.toLowerCase();
@@ -136,7 +137,7 @@ export function projectShift(s: Life): Life {
   const spend = spendActionPoint(s, 'ground:shift');
   if (!spend.allowed) return s;
   const r = s.relationships.find(v => v.id === p.partnerId);
-  const works = r && canVisit(r);
+  const works = r && canVisit(r) && !isRemoteContact(s,r);
   const state = spend.state;
   const next = works ? { ...state, relationships:state.relationships.map(v =>
     v.id === p.partnerId ? { ...v, affinity:Math.min(100,v.affinity + 5) } : v) } : state;

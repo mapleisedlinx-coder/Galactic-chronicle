@@ -17,6 +17,7 @@ import {
   buyOrLeaseProperty,
   ensureRealEstateState,
   getPropertyAnnualYieldAndBonuses,
+  propertyAnnualGrossRent, propertySaleProceeds, rentalCondition, rentalRepairQuote, restoreRentalProperty, estateStewardAnnualFee,
   hostHouseholdActivity,
   installHomeFurnishing,
   sellOrTerminateProperty,
@@ -90,7 +91,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/[0.08]">
           <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>
-              Net Yield:{' '}
+              Yield before steward:{' '}
               <strong className={yieldInfo.netAnnualRent >= 0 ? 'text-[#4EBA87]' : 'text-[#F07171]'}>
                 {yieldInfo.netAnnualRent >= 0 ? '+' : ''}
                 {yieldInfo.netAnnualRent.toLocaleString()} cr/yr
@@ -122,19 +123,19 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                 onCommitState(
                   next,
                   next.realEstate?.stewardAutoCollect
-                    ? 'Estate Steward enabled: auto-maintains property condition each year (220 cr/yr).'
+                    ? `Estate Steward enabled: maintains property condition each year (${estateStewardAnnualFee(re).toLocaleString()} cr/yr for current portfolio).`
                     : 'Estate Steward disabled.',
                   'confirm'
                 );
               }}
-              className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors ${
                 re.stewardAutoCollect
                   ? 'border-[#4EBA87] bg-[#0F2119] text-[#A7F3D0]'
                   : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#D98A2B]'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Steward: {re.stewardAutoCollect ? 'Active' : 'Off'}</span>
+              <span>Steward: {re.stewardAutoCollect ? 'Active' : 'Off'} · {estateStewardAnnualFee(re).toLocaleString()} cr/yr</span>
             </button>
           )}
         </div>
@@ -200,6 +201,8 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
               re.properties.map((prop) => {
                 const isPrimary = re.primaryPropertyId === prop.id;
                 const showFurnish = furnishTargetId === prop.id;
+                const tenantStatus = rentalCondition(prop);
+                const repair = rentalRepairQuote(state, prop.id);
                 return (
                   <article
                     key={prop.id}
@@ -217,7 +220,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                           {isPrimary
                             ? 'Primary Residence'
                             : prop.mode === 'rental'
-                              ? `Rented Out · Tenant Mood ${prop.tenantHappiness}%`
+                              ? `${tenantStatus === 'vacant' ? 'Vacant' : tenantStatus === 'at-risk' ? 'Tenants at risk' : 'Rented Out'} · Tenant Mood ${prop.tenantHappiness}%`
                               : 'Private Quarters'}{' '}
                           · {prop.ownership === 'owned' ? 'Owned Deed' : 'Annual Lease'} · Condition{' '}
                           <span className={prop.condition < 65 ? 'text-[#F07171]' : 'text-[#4EBA87]'}>
@@ -229,14 +232,25 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                         <div className="text-[#E0A43E] font-semibold">
                           Upkeep {prop.annualUpkeep.toLocaleString()} cr/yr
                         </div>
-                        {prop.ownership === 'owned' && (
-                          <div className="text-[#4EBA87]">
-                            Est. Rent {prop.baseAnnualRent.toLocaleString()} cr/yr
+                        {prop.mode === 'rental' && prop.ownership === 'owned' && (
+                          <div className={tenantStatus === 'vacant' ? 'text-[#F07171]' : 'text-[#4EBA87]'}>
+                            Gross Rent {propertyAnnualGrossRent(prop).toLocaleString()} cr/yr
                           </div>
                         )}
                       </div>
                     </div>
 
+                    {repair && housingGate.allowed && (
+                      <div className="rounded-lg border border-[#D98A2B]/50 p-3 text-xs space-y-2">
+                        <p>{tenantStatus === 'vacant' ? 'No rent: tenants have left. Upkeep still applies.' : 'The tenants are considering leaving. Repair the property before income stops.'}</p>
+                        <button type="button" data-testid={`restore-rental-${prop.listingId}`} disabled={Boolean(repair.reason)}
+                          onClick={() => onRunExpansion(restoreRentalProperty(state, repair), 'confirm')}
+                          className="min-h-[44px] px-3 rounded-lg border border-[#D98A2B]/55 text-[#F4D18C] disabled:opacity-45">
+                          Repair &amp; tenant relief · {repair.cost.toLocaleString()} cr · 1 AP
+                        </button>
+                        {repair.reason && <p className="text-[#94A3B8]">{repair.reason}</p>}
+                      </div>
+                    )}
                     {prop.installedFurnishings.length > 0 && (
                       <div className="text-[11px] text-[#7DD3FC]">
                         Upgrades:{' '}
@@ -288,7 +302,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                         }
                         className="min-h-[44px] px-3 rounded-lg border border-[#4A252C] bg-[#1A1014] text-xs font-semibold text-[#FCA5A5] hover:border-[#EF4444] disabled:opacity-45 whitespace-nowrap"
                       >
-                        {prop.ownership === 'owned' ? 'Sell Deed' : 'End Lease'}
+                        {prop.ownership === 'owned' ? `Sell Deed · ${propertySaleProceeds(prop).toLocaleString()} cr` : 'End Lease'}
                       </button>
                     </div>
 

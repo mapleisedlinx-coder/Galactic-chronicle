@@ -60,14 +60,20 @@ export function describeWorldSensoryBackdrop(homeworld: string): string {
   if (w.includes('corellia') || w.includes('kuat') || w.includes('fondor')) {
     return 'the sharp ozone tang of orbital drydocks, arc-welder flashes across dry-dock scaffolding, and sublight hulls shuddering on test-beds at dusk';
   }
-  if (w.includes('tatooine') || w.includes('jakku') || w.includes('geonosis') || w.includes('jedha')) {
+  if (w.includes('tatooine')) {
     return 'alkali wind whistling across blistered limestone canyons, twin-sun glare, and moisture vaporators ticking through the dry twilight';
+  }
+  if (w.includes('jakku') || w.includes('geonosis') || w.includes('jedha')) {
+    return 'windblown ridges, pale dust gathering beside worn landing pads, and deep shadows at the end of the day';
   }
   if (w.includes('naboo') || w.includes('alderaan') || w.includes('chandrila') || w.includes('lothal')) {
     return 'copper-roofed terraces veiled in morning lake mist, wind-combed meadowland, and quiet skies scored by diplomatic courier contrails';
   }
-  if (w.includes('kamino') || w.includes('mon cala') || w.includes('hoth') || w.includes('ilum')) {
+  if (w.includes('kamino') || w.includes('mon cala')) {
     return 'salt-stung gale spray, black-glass swells hammering stilt pilings, and horizons bruised blue by endless storm fronts';
+  }
+  if (w.includes('hoth') || w.includes('ilum')) {
+    return 'wind-carved ice, muted blue light over distant ridges, and frost gathering along the edges of sheltered doors';
   }
   if (w.includes('korriban') || w.includes('mustafar') || w.includes('dathomir') || w.includes('exegol')) {
     return 'basalt ridges stained with furnace ash, static-heavy storm clouds, and tombs that hummed against the soles of a boot';
@@ -184,9 +190,9 @@ export function resolveChapterSceneKey(
   bucket: PhaseBucket,
   state: CharacterState
 ): AnimatedSceneKey {
-  const text = `${bucket.id} ${bucket.title} ${bucket.eraLabel} ${bucket.entries.map((e) => e.title).join(' ')}`.toLowerCase();
+  const text = bucket.entries.map((e) => e.title).join(' ').toLowerCase();
   if (bucket.id === 'youth') {
-    if (/(jedi|youngling|temple|coruscant)/i.test(text)) return 'career_force_sanctum';
+    if (/(jedi|youngling|temple)/i.test(text)) return 'career_force_sanctum';
     return 'frontier_homestead';
   }
   if (bucket.id.startsWith('early_')) {
@@ -214,7 +220,9 @@ export function resolveChapterSceneKey(
   if (/(bounty|cantina|smuggl|cartel|syndicate)/i.test(text)) {
     return 'cantina_bazaar';
   }
-  return 'war_fleet_clash';
+  if (/(battle|siege|campaign|orbital clash|war fleet)/i.test(text)) return 'war_fleet_clash';
+  if (/(farm|harvest|garden|household|family|home)/i.test(text)) return 'frontier_homestead';
+  return 'biome_core';
 }
 
 export function buildChapterEpigraph(
@@ -326,10 +334,10 @@ export function buildOpeningCrawl(
     : `Across the star systems of ${report.eraName}, rival powers test the fragile balance of the hyperlanes.`;
 
   const conflictLine = state.forceSensitive
-    ? `Amid shifting alliances and ancient mysteries, a Force-sensitive ${report.speciesName} named ${report.characterName} rises from ${homeworld}—destined to walk the path of the ${getForceAlignmentLabel(
+    ? `Amid shifting alliances and ancient mysteries, a Force-sensitive ${report.speciesName} named ${report.characterName} rises from ${homeworld}—with an affinity for the ${getForceAlignmentLabel(
         state.forceAlignment
-      )} and test the fate of the ${factionName}.`
-    : `Amid shifting alliances and galactic upheaval, a ${report.speciesName} of House ${report.dynastyName} named ${report.characterName} steps forth from ${homeworld}—bound for service, peril, and legacy under the banner of the ${factionName}.`;
+      )} and a future still unwritten among the ${factionName}.`
+    : `Amid shifting alliances and galactic upheaval, a ${report.speciesName} of House ${report.dynastyName} named ${report.characterName} steps forth from ${homeworld}—whose own choices unfold amid the fortunes of the ${factionName}.`;
 
   const closingLine =
     report.generation > 1

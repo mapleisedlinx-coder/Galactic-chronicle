@@ -59,7 +59,7 @@ describe('livingArcs (BitLife-surpassing family, career, medical, and dynasty sy
     assert.equal(kids[0].isChild, true);
   });
 
-  it('handles amicable divorce with 40% asset split and strained spouse reconciliation', () => {
+  it('handles amicable divorce with consistent 35% credit settlement and strained spouse reconciliation', () => {
     const strained = makeChar({
       age: 35,
       credits: 10000,
@@ -71,8 +71,8 @@ describe('livingArcs (BitLife-surpassing family, career, medical, and dynasty sy
     assert.ok(ev && ev.id.startsWith('arc_divorce__'));
 
     const divorced = applyLivingArcPostChoice(strained, ev.id, 'arc_divorce_split');
-    assert.equal(divorced.credits, 6000);
-    assert.equal(divorced.relationships[0].role, 'Ex-Spouse');
+    assert.equal(divorced.credits, 6500);
+    assert.equal(divorced.relationships[0].role, 'Former Spouse');
 
     const reconciled = applyLivingArcPostChoice(strained, ev.id, 'arc_divorce_reconcile');
     assert.ok(reconciled.relationships[0].affinity > strained.relationships[0].affinity);

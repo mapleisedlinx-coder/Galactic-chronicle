@@ -1,3 +1,4 @@
+import { inheritUnwritten } from '../unwritten';
 import { inheritSocialGalaxy } from '../people/network';
 import { inheritDirector } from '../storyDirector';
 import { inheritStorySaga } from '../lifeSaga/inherit';
@@ -80,6 +81,7 @@ import {
   getOrderedDistributionChildIds,
   distributeEstateItems,
   calculateChildInheritance,
+  companySuccession, consortiumSuccession,
 } from './estate';
 
 /**
@@ -122,6 +124,9 @@ export function continueAsChild(
     validFactions[0];
 
   const childAge = Math.max(0, child.age ?? 0);
+  if (childAge >= species.lifespanMax) {
+    return {state:parentState,success:false,message:'This child has already reached the end of their species’ lifespan.',inheritedCredits:0};
+  }
   const isYouth = childAge < ADULT_AGE;
   const isPosthumous = !parentState.alive;
   const inheritance = calculateChildInheritance(parentState, isPosthumous, child.id);
@@ -198,9 +203,9 @@ export function continueAsChild(
       forceSensitive: parentState.forceSensitive,
     });
   }
-  const coParent = parentState.relationships.find(
-    (r) => r.role === 'Spouse' || r.role === 'Partner'
-  );
+  const coParent = child.coParentId!==undefined
+    ? parentState.relationships.find(r=>r.id===child.coParentId)
+    : parentState.relationships.find(r => r.role === 'Spouse' || r.role === 'Partner');
   if (coParent) {
     const coParentPronouns = getGenderPronouns(coParent.gender);
     childRelationships.push({
@@ -764,6 +769,8 @@ export function continueAsChild(
     emotionalWeight: 9,
   });
 
+  const company = companySuccession(parentState,child.id,isPosthumous);
+  const consortium=consortiumSuccession(parentState,child.id,isPosthumous);
   const otherSiblings = children.filter((sib) => sib.id !== child.id);
   const dispute =
     isPosthumous && otherSiblings.length > 0
@@ -771,10 +778,10 @@ export function continueAsChild(
           const lowestSib = otherSiblings
             .map((sib) => ({
               sib,
-              credits: calculateChildInheritance(parentState, true, sib.id).creditsShare,
+              credits: calculateChildInheritance(parentState, true, sib.id).creditsShare + (companySuccession(parentState,sib.id,true).receives?company.stake:0) + (consortiumSuccession(parentState,sib.id,true).receives?consortium.stake:0),
             }))
             .sort((a, b) => a.credits - b.credits)[0];
-          const share = Math.floor((inheritance.creditsShare - lowestSib.credits) / 2);
+          const share = Math.floor((inheritance.creditsShare + (company.receives?company.stake:0) + (consortium.receives?consortium.stake:0) - lowestSib.credits) / 2);
           return share > 0 ? { sibling: `sibling_${lowestSib.sib.id}`, share } : undefined;
         })()
       : undefined;
@@ -782,12 +789,21 @@ export function continueAsChild(
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
   hydratedChildState = inheritSettlements(parentState, hydratedChildState, catalog);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
-  hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState);
-  hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
+  hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState,consortium.receives);
+  if(company.receives){
+    hydratedChildState = inheritBusinessEmpireForHeir(parentState, hydratedChildState);
+    hydratedChildState = {...hydratedChildState,chronicle:[{
+      id:makeLogId('company_handover',hydratedChildState.currentYear,hydratedChildState.age,hydratedChildState.chronicle.length+1),
+      year:hydratedChildState.currentYear,age:hydratedChildState.age,type:'career' as const,
+      title:'Family company transferred: '+company.name,
+      body:parentState.name+' transferred the founder stake and corporate venues as a single going concern. '+(isYouth?'A trustee holds the company until you reach management age.':'You inherit ownership, not your parent’s job or rank.'),
+    },...hydratedChildState.chronicle].slice(0,120)};
+  }
   hydratedChildState = inheritLine(parentState, hydratedChildState);
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
   hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   hydratedChildState = inheritDirector(parentState,hydratedChildState);
+  hydratedChildState = inheritUnwritten(parentState,hydratedChildState,child.id);
   hydratedChildState = inheritSocialGalaxy(parentState,hydratedChildState);
   hydratedChildState = inheritDynastyLegacyForHeir(parentState, hydratedChildState, catalog);
   hydratedChildState = syncDynastyFamilyTree(hydratedChildState, catalog);

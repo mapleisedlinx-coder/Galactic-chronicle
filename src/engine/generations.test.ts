@@ -6,10 +6,16 @@ import { ageUpYear, applyForJob, checkEventChoiceAvailable, createCharacter, exe
 import { adoptFoundling, continueAsChild } from './dynastySuccession';
 import { getPlayableChildren } from './enginePrimitives';
 import { test } from 'node:test';
+import { resolveTurningPointChoice } from './dramaticPacing';
+import { dismissPendingElectionResolution } from './elections';
 import { acceptGrant, chooseGoal, settle, takeRest } from './infiniteLives';
 import type { SandboxRulesConfig } from './types';
 
 function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['difficulty'], generations:number) {
+  const savedNow=Date.now;
+  let logicalTime=1700000000000+seed*1000000;
+  Date.now=()=>logicalTime++;
+  try {
   const rng = makeSeededRng(seed);
   let catalog = buildCatalogForEra(eraId);
   let s = createCharacter(catalog,{name:'Ari Vale',speciesId:'human',eraId,startingAge:0},rng);
@@ -43,6 +49,20 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
         assert.ok(result.success,result.message);
         s=result.state;
         catalog=buildCatalogForEra(s.eraId);
+        continue;
+      }
+      if(s.electionState?.pendingResolution) {
+        s=dismissPendingElectionResolution(s);
+        assert.equal(Boolean(s.electionState?.pendingResolution),false);
+        continue;
+      }
+      if(s.pendingTurningPoint) {
+        const point=s.pendingTurningPoint, before=s;
+        const choice=point.choices[0];
+        assert.ok(choice,point.title);
+        s=resolveTurningPointChoice(s,choice.id,catalog).state;
+        assert.equal(s.pendingTurningPoint,null,point.title+' actually resolved');
+        assert.equal(s.currentYear,before.currentYear,point.title+' decision does not age the character');
         continue;
       }
       if(s.pendingCareerMilestoneId) {
@@ -121,6 +141,7 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
   const p95=times.sort((a,b)=>a-b)[Math.floor(times.length*.95)];
   console.log({seed,eraId,difficulty,lives,years,decisions,grants,repeated,maxBytes,p95ms:+p95.toFixed(2),endings:[...endings]});
   return {lives,years,grants,decisions,repeated};
+  } finally { Date.now=savedNow; }
 }
 
 test('complete lives survive decisions, death, reload and succession across eras',()=>{

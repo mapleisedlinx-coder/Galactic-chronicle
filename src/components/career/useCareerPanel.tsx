@@ -407,7 +407,8 @@ export function useCareerPanel({
     isOutOfActions(state) ||
     Boolean(state.pendingEventId) ||
     Boolean(state.pendingTransitionId) ||
-    Boolean(state.pendingCareerMilestoneId);
+    Boolean(state.pendingCareerMilestoneId) ||
+    Boolean(state.pendingTurningPoint);
 
   const unlockedDirectivesCount = galacticDirectives.filter((d) => d.unlocked).length;
   const currentMerit = state.promotionMerit ?? 0;

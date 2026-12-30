@@ -53,8 +53,10 @@ export function performWorkplaceAction(
       const met = meetWorkplaceTeam(working, catalog);
       if (met.success) working = met.state;
     }
+    const scoped=getWorkplaceRoster(working);
+    const ids=new Set([scoped.boss?.id,scoped.coworker?.id]);
     const nextRels = working.relationships.map((r) =>
-      r.alive !== false && (r.role === 'Boss' || r.role === 'Coworker')
+      r.alive !== false && ids.has(r.id)
         ? { ...r, affinity: clampInteger(r.affinity + 8, 0, 100) }
         : r
     );

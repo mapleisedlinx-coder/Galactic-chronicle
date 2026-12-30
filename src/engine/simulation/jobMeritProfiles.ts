@@ -85,11 +85,13 @@ export function getMeritAssignments(job: JobData, age: number, arch: string) {
   const scope = tier <= 2 ? 'Qualification' : tier <= 5 ? 'Specialist' : tier <= 9 ? 'Department' : tier <= 13 ? 'Regional' : 'Strategic';
   const remit = tier <= 2 ? 'Complete the work under appropriate supervision; report to your senior.' : tier <= 5 ? 'Own this assignment within your individual remit and document the outcome.' : tier <= 9 ? 'Coordinate your team and review delivery without exceeding your authority.' : tier <= 13 ? 'Allocate departmental resources and report measurable outcomes to senior leadership.' : 'Set policy within your authorized jurisdiction and review the work of appointed leaders.';
   return p.tasks.map(([task, brief, stat], index) => {
-    const youth = age < 16;
+    const youth = age < 18;
     // Even age-eligible youth roles perform supervised exercises rather than adult missions.
     const action = tier <= 2 ? ['Practice','Assist with','Complete a supervised assessment of'][index] : tier <= 5 ? ['Complete','Lead','Take responsibility for'][index] : tier <= 9 ? ['Review','Coordinate','Direct a team assessment of'][index] : tier <= 13 ? ['Inspect','Allocate resources for','Chair a regional review of'][index] : ['Commission','Review strategic readiness for','Set institutional standards for'][index];
-    const title = youth ? `Supervised practice: ${task}` : `${action} — ${task}`;
-    const subtitle = youth ? `With an instructor, rehearse the safe elements of this assignment. ${brief} No independent deployment.` : `${brief} ${remit}`;
+    const safePractice = youth && ['bounty','smuggling','syndicate'].includes(specialty);
+    const schoolTask = safePractice ? ['Check practice records','Resolve a supervised delivery exercise','Present a role-specific review'][index] : task;
+    const title = youth ? `Supervised practice: ${schoolTask}` : `${action} — ${task}`;
+    const subtitle = youth ? `With an instructor, rehearse the safe elements of this assignment. ${safePractice ? 'Use fictional training records and discuss safe, lawful choices with the instructor.' : brief} No independent deployment.` : `${brief} ${remit}`;
     return { specialty, title, subtitle, stat: (tier >= 10 && index === 0 && stat === 'combat' ? 'intellect' : tier >= 14 && index === 2 && stat !== 'forceLevel' ? 'charisma' : stat) as DutyStat, loreTag: `${p.label} · ${scope}`, setback: youth ? 'Your instructor requested more practice.' : p.setback, field: Boolean(p.field && !youth), youth };
   });
 }
@@ -144,6 +146,11 @@ const SLATES: Record<MeritSpecialty, GameObjective[]> = {
  mandalorian:[combat('tactical_skirmish','Clan squad tactics simulation'),fo('Clan metal forging trial'),sh('Clan escort shield defense'),combat('turret_defense','Clan turret guard qualification'),b('Clan contact beacon radar search'),a('Clan equipment power circuit'),d('Clan obligation negotiation')],
  service:[h('Decrypt protected service records'),d('Customer request discussion'),a('Service equipment power circuit'),c('Resource crate packing'),w('Service packet reception'),t('Equipment and service supply trading'),f('Equipment calibration')],
 };
+
+export function masteryDutyTypes(specialty: MeritSpecialty): string[] {
+  const variants = specialty==='smuggling' ? ['astromech_circuit','slicer_override','hyperdrive_calib'] : [];
+  return [...new Set([...SLATES[specialty].map(([type])=>type),...variants])];
+}
 
 export function getMeritMinigameAssignments(job: JobData, arch: string): GameObjective[] {
   const specialty = getMeritSpecialty(job, arch);

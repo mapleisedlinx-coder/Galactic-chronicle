@@ -128,6 +128,7 @@ const TrenchTorpedoRunGame = lazy(() =>
 );
 
 export interface ActiveMinigameConfig {
+  launch?: import('../engine/types').MinigameLaunchToken;
   mode: 'fun' | 'job' | 'crime' | 'escape';
   id: string;
   type: MinigameType;
@@ -215,7 +216,7 @@ const games = {
 }>>;
 
 export const MinigameModal: React.FC<MinigameModalProps> = (props) => (
-  <Arena key={props.config.mode + '/' + props.config.id + '/' + props.config.type} {...props} />
+  <Arena key={props.config.mode + '/' + props.config.id + '/' + props.config.type + '/' + (props.config.launch?.owner??'practice') + '/' + (props.config.launch?.year??'') + '/' + (props.config.launch?.nonce??'')} {...props} />
 );
 
 const Arena: React.FC<MinigameModalProps> = ({

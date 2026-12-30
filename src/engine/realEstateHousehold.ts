@@ -3,7 +3,8 @@ import { beginThread } from './turningPoints/record';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import realEstateJson from '../data/real_estate.json';
-import { spendActionPoint } from './actionPoints';
+import { spendActionPoint, isOutOfActions } from './actionPoints';
+import { lifeDecisionBusy } from './lifeAvailability';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
 import { applyScaledStatMods, enforceAttributeHardCaps } from './statGrowth';
@@ -109,6 +110,56 @@ export function ensureRealEstateState(state: CharacterState): RealEstateState {
   };
 }
 
+/** Neglected rentals must be habitable before tenants return. No rent is
+ * collected on a vacant property; upkeep remains payable. */
+export function rentalCondition(p: OwnedPropertyRecord): 'occupied' | 'at-risk' | 'vacant' | 'private' {
+  if (p.mode !== 'rental' || p.ownership !== 'owned') return 'private';
+  if (p.condition < 45 || p.tenantHappiness < 35) return 'vacant';
+  if (p.condition < 65 || p.tenantHappiness < 55) return 'at-risk';
+  return 'occupied';
+}
+
+export function propertyAnnualGrossRent(p: OwnedPropertyRecord): number {
+  const status = rentalCondition(p);
+  if (status === 'private' || status === 'vacant') return 0;
+  const rentBoostPct = p.installedFurnishings.reduce(
+    (sum, fid) => sum + (HOME_FURNISHINGS.find(f => f.id === fid)?.rentBoostPct ?? 0), 0);
+  return Math.round(p.baseAnnualRent * (1 + rentBoostPct / 100) *
+    Math.max(0.45, p.condition / 100) * (0.85 + p.tenantHappiness / 100 * 0.25));
+}
+
+export function propertySaleProceeds(p: OwnedPropertyRecord): number {
+  if (p.ownership !== 'owned') return 0;
+  const conditionDiscount = 0.72 + p.condition / 100 * 0.28;
+  // A neglected building needs repairs whether it is listed for tenants or private.
+  const remediationDiscount = p.condition < 45 ? 0.7 : p.condition < 65 ? 0.88 : 1;
+  return Math.round(p.purchaseValue * conditionDiscount * remediationDiscount);
+}
+
+export function rentalRepairQuote(state: CharacterState, id: string) {
+  const p = state.realEstate?.properties.find(prop => prop.id === id);
+  if (!p || rentalCondition(p) === 'private' || rentalCondition(p) === 'occupied') return null;
+  const cost = Math.max(120, Math.round(p.annualUpkeep * 0.75 + p.purchaseValue * (Math.max(0, 85 - p.condition) / 100) * 0.12));
+  const reason = propertyManagementLock(state) || (lifeDecisionBusy(state) || state.sandboxRules?.challenge != null ? 'Finish current decisions first.' :
+    isOutOfActions(state) ? 'Requires 1 AP.' : state.credits < cost ? 'Insufficient credits.' : '');
+  return { cost, reason, owner: state.id, year: state.currentYear, propertyId: p.id };
+}
+
+export function restoreRentalProperty(state: CharacterState, quote: NonNullable<ReturnType<typeof rentalRepairQuote>>) {
+  const current = rentalRepairQuote(state, quote.propertyId);
+  if (!current || current.reason || quote.owner !== current.owner || quote.year !== current.year || quote.cost !== current.cost)
+    return { state, success: false, message: current?.reason || 'This repair quote is no longer available.' };
+  const spent = spendActionPoint(state, 'rental-restoration', 1);
+  if (!spent.allowed) return { state, success: false, message: spent.message };
+  const p = state.realEstate!.properties.find(prop => prop.id === quote.propertyId)!;
+  const next = { ...spent.state, credits: spent.state.credits - current.cost,
+    realEstate: { ...state.realEstate!, properties: state.realEstate!.properties.map(prop =>
+      prop.id === p.id ? { ...prop, condition: Math.max(prop.condition, 85), tenantHappiness: Math.max(prop.tenantHappiness, 75) } : prop) },
+    chronicle: appendPropertyChronicle(spent.state, 're_restore', 'Tenants returned to ' + p.name,
+      'Paid ' + current.cost.toLocaleString() + ' cr for repairs and tenant relief. The home is habitable and available for rent again.') };
+  return { state: next, success: true, message: 'Restored ' + p.name + ': rent can resume next year.' };
+}
+
 export function getPropertyAnnualYieldAndBonuses(
   state: CharacterState
 ): {
@@ -125,7 +176,7 @@ export function getPropertyAnnualYieldAndBonuses(
 } {
   const re = ensureRealEstateState(state);
   const primaryHome =
-    re.properties.find((p) => p.id === re.primaryPropertyId) ??
+    re.properties.find((p) => p.id === re.primaryPropertyId && p.mode === 'residence') ??
     re.properties.find((p) => p.mode === 'residence') ??
     null;
 
@@ -146,15 +197,10 @@ export function getPropertyAnnualYieldAndBonuses(
       .filter((f): f is HomeFurnishingDef => Boolean(f));
 
     const furnishingUpkeep = installed.reduce((sum, f) => sum + f.annualUpkeep, 0);
-    const rentBoostPct = installed.reduce((sum, f) => sum + f.rentBoostPct, 0);
     annualUpkeepTotal += prop.annualUpkeep + furnishingUpkeep;
 
     if (prop.mode === 'rental' && prop.ownership === 'owned') {
-      const conditionFactor = Math.max(0.45, prop.condition / 100);
-      const moodFactor = 0.85 + (prop.tenantHappiness / 100) * 0.25;
-      grossRent += Math.round(
-        prop.baseAnnualRent * (1 + rentBoostPct / 100) * conditionFactor * moodFactor
-      );
+      grossRent += propertyAnnualGrossRent(prop);
     } else if (primaryHome && prop.id === primaryHome.id) {
       moraleBonus += def?.moraleBonus ?? 0;
       charismaBonus += def?.charismaBonus ?? 0;
@@ -240,8 +286,10 @@ export function buyOrLeaseProperty(
   const planetName = formatPlanetName(state.currentPlanetId);
   const cost = ownership === 'owned' ? listing.purchasePrice : listing.leaseCostAnnual;
 
+  let serial = re.properties.length + 1;
+  while (re.properties.some(p => p.id === `prop_${state.currentYear}_${serial}_${listing.id}`)) serial++;
   const newProp: OwnedPropertyRecord = {
-    id: `prop_${state.currentYear}_${re.properties.length + 1}_${listing.id}`,
+    id: `prop_${state.currentYear}_${serial}_${listing.id}`,
     listingId: listing.id,
     name: `${listing.name} (${planetName})`,
     planetId: state.currentPlanetId,
@@ -366,10 +414,11 @@ export function togglePropertyRentalMode(
     success: true,
     message:
       nextMode === 'rental'
-        ? `${target.name} listed for tenants (~${target.baseAnnualRent.toLocaleString()} cr/yr gross rent).`
+        ? `${target.name} listed for tenants (${propertyAnnualGrossRent({...target, mode:'rental'}).toLocaleString()} cr/yr gross rent at current condition).`
         : `${target.name} switched back to private personal quarters.`,
     state: {
       ...state,
+      housingTierId: nextPrimary ? mapTierToLegacyHousingId(re.properties.find(p=>p.id===nextPrimary)!.tier) : 'spacer_berth',
       realEstate: {
         ...re,
         primaryPropertyId: nextPrimary,
@@ -447,14 +496,11 @@ export function sellOrTerminateProperty(
   const prop = re.properties.find((p) => p.id === propertyId);
   if (!prop) return { state, success: false, message: 'Property not found.' };
 
-  const saleProceeds =
-    prop.ownership === 'owned'
-      ? Math.round(prop.purchaseValue * (0.72 + (prop.condition / 100) * 0.28))
-      : 0;
+  const saleProceeds = propertySaleProceeds(prop);
 
   const remaining = re.properties.filter((p) => p.id !== propertyId);
   const nextPrimary =
-    re.primaryPropertyId === propertyId ? (remaining[0]?.id ?? null) : re.primaryPropertyId;
+    re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence')?.id ?? null) : re.primaryPropertyId;
   const primaryObj = remaining.find((p) => p.id === nextPrimary);
 
   return {
@@ -583,27 +629,30 @@ export function toggleRealEstateSteward(state: CharacterState): CharacterState {
   };
 }
 
+export const estateStewardAnnualFee = (estate: RealEstateState) => 220 * estate.properties.length;
+
 // Use the same immutable start-of-year quote for the ledger and the actual settlement.
 export function annualPropertyQuote(state:CharacterState) {
   if(!state.alive||state.age<16||state.prison||state.sandboxRules?.challenge!=null||!state.realEstate?.properties.length)return undefined;
   const info=getPropertyAnnualYieldAndBonuses(state);
-  const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=220;
+  const fee = estateStewardAnnualFee(state.realEstate);
+  const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=fee;
   const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===(registeredResidenceId(state)??state.currentPlanetId);
-  return {net:info.netAnnualRent-(steward?220:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
+  return {net:info.netAnnualRent-(steward?fee:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
 }
 
 export function tickAnnualRealEstate(
   state: CharacterState,
   rng: RngFn = Math.random,
-  settled?: ReturnType<typeof annualPropertyQuote>
+  settled?: ReturnType<typeof annualPropertyQuote> | null
 ): CharacterState {
-  if (!state.alive || !state.realEstate || state.realEstate.properties.length === 0) {
+  if (!state.alive || state.age < 16 || state.prison || state.sandboxRules?.challenge != null || settled === null || !state.realEstate || state.realEstate.properties.length === 0) {
     return state;
   }
 
   const re = ensureRealEstateState(state);
   const yieldInfo = getPropertyAnnualYieldAndBonuses(state);
-  const stewardMaintFee = re.stewardAutoCollect ? 220 : 0;
+  const stewardMaintFee = re.stewardAutoCollect ? estateStewardAnnualFee(re) : 0;
   const canPaySteward = state.credits + yieldInfo.netAnnualRent >= stewardMaintFee;
   const effectiveSteward = settled?.steward ?? (re.stewardAutoCollect && canPaySteward);
 
@@ -645,5 +694,17 @@ export function tickAnnualRealEstate(
       properties: updatedProps,
       totalRentCollected: re.totalRentCollected + rentEarnedThisYear,
     },
+    chronicle: updatedProps.reduce((entries, prop, index) => {
+      const previous = rentalCondition(re.properties[index]);
+      const current = rentalCondition(prop);
+      if (propertyManagementLock(state) || state.sandboxRules?.challenge != null) return entries;
+      if (current === 'vacant' && previous !== 'vacant')
+        return appendPropertyChronicle({ ...state, chronicle: entries }, 're_vacant',
+          'Tenants left ' + prop.name, 'Neglected maintenance or tenant concerns have left the rental vacant. No rent will be collected until the property recovers; upkeep still applies.');
+      if (current === 'at-risk' && previous === 'occupied')
+        return appendPropertyChronicle({ ...state, chronicle: entries }, 're_warning',
+          'Tenant complaints at ' + prop.name, 'The tenants are considering leaving. Arrange repairs or hire an estate steward before rental income stops.');
+      return entries;
+    }, state.chronicle),
   });
 }

@@ -83,7 +83,7 @@ export function tickAnnualSystems(
     nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
     nextState = advanceLivingCompanionsOnAgeUp(nextState);
     nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
-    nextState = tickAnnualRealEstate(nextState, rng, nextPrison ? undefined : annualPropertyQuote(state));
+    nextState = tickAnnualRealEstate(nextState, rng, nextPrison ? null : annualPropertyQuote(state) ?? null);
     nextState = tickAnnualShipOperations(nextState);
     nextState = tickAnnualRacketsAndCantina(nextState, rng);
     nextState = tickAnnualWorldStory(nextState, catalog).state;

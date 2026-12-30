@@ -5,6 +5,8 @@ import { BandAscensionModal } from '../BandAscensionModal';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { MobileJobBoardView } from '../../ui.js';
 import { clearCareerGoal, pinCareerGoal } from '../../engine/careerGoalPlanner';
+import { prepareCareerInterview } from '../../engine/simulation/employment';
+import type { InterviewApproach } from '../../engine/careerNetwork';
 import type { JobData } from '../../engine/types';
 import {
   ADULT_AGE,
@@ -101,6 +103,11 @@ export function JobBoardView({ panel }: { panel: Props }) {
           catalog={catalog}
           jobsLoading={jobsLoading}
           onApplyJob={handleApplyWithBandCheck}
+          onPrepareInterview={(job:JobData,approach:InterviewApproach) => {
+            if(!onCommitExpansionState)return;
+            const next=prepareCareerInterview(state,job.id,catalog,approach);
+            if(next!==state)onCommitExpansionState(next,'Interview prepared for '+job.title+'.','confirm');
+          }}
           onTravelPlanet={onTravelPlanet}
           onTogglePinGoal={(job: JobData) => {
             if (!onCommitExpansionState) return;

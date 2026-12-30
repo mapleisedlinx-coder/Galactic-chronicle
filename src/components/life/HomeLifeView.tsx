@@ -1,9 +1,12 @@
+import { custodySupportQuote, financeQuote, financePlans } from '../../engine/familyRealism';
+import { familyBudgetQuote } from '../../engine/lifePath';
 import { FamilySupport } from '../LifeOverview';
 import {
   ADULT_AGE,
   HOUSING_TIERS,
   getHousingTierById,
   getSpouseCareerInfo,
+  getSpouseHouseholdIncome,
   selectHousingTier,
 } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -78,12 +81,18 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                       <span className="text-[#94A3B8]"> · {spouseInfo.occupation} ({spouseInfo.sector})</span>
                     </div>
                     <span className="font-mono-tabular text-xs font-semibold text-[#4EBA87]">
-                      +{spouseInfo.annualIncome.toLocaleString()} cr/yr Shared Income
+                      +{getSpouseHouseholdIncome(state,catalog).toLocaleString()} cr/yr Shared Income
+                      <span className="block text-[#94A3B8] font-normal">{spouseInfo.annualIncome.toLocaleString()} cr/yr gross · {financePlans[financeQuote(state)?.plan??'pooled'].label}</span>
                     </span>
                   </div>
                 );
               })()}
 
+              {custodySupportQuote(state).children.length>0&&<div data-testid="custody-household-summary" className="rounded-lg border border-white/10 bg-[#0D131B] p-3 text-xs">
+                <b>Co-parenting · {custodySupportQuote(state).amount.toLocaleString()} cr/year care and support</b>
+                {familyBudgetQuote(state).custodyOverlap>0&&<p>{familyBudgetQuote(state).custodyOverlap.toLocaleString()} cr already included in your dependent budget.</p>}
+                <p className="text-[#B8C6D8]">Review each child's arrangement in My Life → Story &amp; Path → Life journey.</p>
+              </div>}
               {/* Adult Housing & Residence Tiers */}
               {state.age >= ADULT_AGE && (
                 <div className="rounded-xl border border-[#243449] bg-[#0D131B] p-3.5 space-y-2.5">

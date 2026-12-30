@@ -1,3 +1,5 @@
+import { unwrittenStories } from './unwritten';
+import { rentalCondition, rentalRepairQuote, restoreRentalProperty } from './realEstateHousehold';
 import { settlementStories } from './settlements';
 import { actionCostLabel } from './actionCostLabel';
 import { peopleStories } from './people/stories';
@@ -278,6 +280,16 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
         run:()=>planProject(s,c,founder.id,kind),
       })),1);
   }
+  if (s.age >= 18) {
+    const p = s.realEstate?.properties.find(p => rentalCondition(p) === 'vacant') ??
+      s.realEstate?.properties.find(p => rentalCondition(p) === 'at-risk');
+    const quote = p && rentalRepairQuote(s,p.id);
+    if (p && quote) tell('rental:'+p.id,'A message from '+p.name,
+      rentalCondition(p)==='vacant' ? 'The tenants have left. Rent has stopped, but upkeep continues.' :
+        'The tenants are asking for repairs before leaving. Your property income is at risk.',
+      [{id:'restore',label:'Fund repairs and tenant relief',detail:price(s,1,quote.cost)+' · Restore the rental for next year',
+        lock:quote.reason,run:()=>restoreRentalProperty(s,quote).state}],1,p.planetId);
+  }
   personalStories(s,tell);
   dockStories(s,tell);
   workStories(s,c,tell);
@@ -307,6 +319,7 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
     // A contextual source is not a deadline: preserve established commitments
     // (workshop, ongoing projects, and existing Butterfly callbacks) before the
     // director's optional new or returning chapters. All remain in the year list.
+    if (v.id.startsWith('unwritten-')) return 1.7;
     if (v.id.startsWith('settlement-')) return 3.7;
     if (v.id.startsWith('people-')) return v.priority===1?1.35:3.5;
     if (v.id.startsWith('director-')) return v.priority === 1 ? 1.25 : v.cause ? 1.5 : 3;
@@ -327,5 +340,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

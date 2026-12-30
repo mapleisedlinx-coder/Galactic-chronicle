@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra } from './testCatalog';
-import { createCharacter, ageUpYear } from './engine';
+import { createCharacter, ageUpYear, getBusinessTierFromJobId } from './engine';
 import {
   buildQuietYearBeats,
   buildTurningPointRecord,
@@ -149,7 +149,9 @@ describe('dramaticPacing', () => {
 
   it('resolves Hostile Corporate Takeover with real company equity/valuation changes', () => {
     const catalog = createCatalog();
-    const state = makeAdultState();
+    const ownerJob=catalog.jobs.find(j=>getBusinessTierFromJobId(j.id)===10)!;
+    const base=makeAdultState();
+    const state={...base,currentJobId:ownerJob.id,factionId:ownerJob.faction,businessEmpire:{...base.businessEmpire!,isPublic:true}};
     const tp = buildTurningPointRecord('hostile_takeover', state, catalog);
     assert.match(tp.title, /Vos Starfreight/);
 

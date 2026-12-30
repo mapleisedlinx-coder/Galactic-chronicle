@@ -119,7 +119,9 @@ export function stripMarkdownAndNoise(text: string): string {
 
 export function convertSecondPersonToThirdPerson(text: string, p: PronounSet, name: string): string {
   if (!text) return '';
-  let out = text;
+  // Catalog prose mixes straight and curly apostrophes. Normalise only
+  // second-person contractions so names and quotations stay intact.
+  let out = text.replace(/\byou[’](re|ve|ll|d)\b/gi, (_m, suffix) => _m.slice(0,3) + "'" + suffix);
   // Convert possessives and reflexives first
   out = out.replace(/\bYourself\b/g, capFirst(p.reflexive)).replace(/\byourself\b/g, p.reflexive);
   out = out.replace(/\bYour\b/g, capFirst(p.possessive)).replace(/\byour\b/g, p.possessive);
@@ -144,7 +146,7 @@ export function convertSecondPersonToThirdPerson(text: string, p: PronounSet, na
   }
   // Object positions after prepositions or transitive verbs
   out = out.replace(
-    /\b(to|for|on|with|around|at|from|of|before|against|off|behind|past|toward|towards|beside|upon|about|knocks?|costs?|hits?|pushes?|pulls?|calls?|leaves?|offers?|hands?|tells?|asks?|gives?|shows?|warns?|catches?|pins?|strikes?|watches?|follows?|traps?|alerts?|helps?|saves?|pays?|hunts?|targets?|tracks?|fines?|rewards?|promotes?|assigns?|invites?|challenges?)\s+you\b/gi,
+    /\b(to|for|on|with|around|at|from|of|before|against|off|behind|past|toward|towards|beside|upon|about|knocks?|costs?|hits?|pushes?|pulls?|calls?|leaves?|offers?|hands?|tells?|asks?|gives?|shows?|warns?|catches?|pins?|strikes?|watches?|follows?|traps?|alerts?|helps?|saves?|pays?|hunts?|targets?|tracks?|fines?|rewards?|promotes?|assigns?|invites?|challenges?|(?:spoke|talked|met|saw|gave|told|offered|helped|contacted))\s+you\b/gi,
     (_m, lead: string) => `${lead} ${p.object}`
   );
   // Remaining subject "You" / "you" -> convert pronoun
@@ -154,13 +156,14 @@ export function convertSecondPersonToThirdPerson(text: string, p: PronounSet, na
   if (!p.isPlural) {
     out = out.replace(
       new RegExp(
-        `\\b(${p.subject}|${capFirst(p.subject)})\\s+(reach|patch|hold|step|carve|choose|keep|find|lose|earn|stand|face|pay|walk|fly|fight|lead|guard|seek|take|make|see|feel|win|survive|escape|carry|watch|try|bluff|ride|treat|eat|slip|pivot|spend|grab|duck|dodge|strike|trust|turn|push|pull|talk|play|work|study|train|accept|refuse|sign)\\b`,
+        `\\b(${p.subject}|${capFirst(p.subject)})\\s+(reach|patch|hold|step|carve|choose|keep|find|lose|earn|stand|face|pay|walk|fly|fight|lead|guard|seek|take|make|see|feel|win|survive|escape|carry|watch|try|bluff|ride|treat|eat|slip|pivot|spend|grab|duck|dodge|strike|trust|turn|push|pull|talk|play|work|study|train|accept|refuse|sign|go|do|fly|leave|live|remember|learn|travel|hope|miss)\\b`,
         'g'
       ),
       (_m, subj: string, baseVerb: string) => {
-        if (baseVerb === 'carry' || baseVerb === 'try' || baseVerb === 'study') {
+        if (baseVerb === 'carry' || baseVerb === 'try' || baseVerb === 'study' || baseVerb === 'fly') {
           return `${subj} ${baseVerb.slice(0, -1)}ies`;
         }
+        if (baseVerb === 'go' || baseVerb === 'do') return `${subj} ${baseVerb}es`;
         if (/(ch|sh|s|x|z)$/.test(baseVerb)) return `${subj} ${baseVerb}es`;
         return `${subj} ${baseVerb}s`;
       }

@@ -1,3 +1,7 @@
+import { sanitizeAuthorityDismissals } from '../reappointment';
+import { sanitizeAuthorityAccountability } from '../powerAccountability';
+import { readUnwrittenBook } from '../unwritten/model';
+import { readFamilyFinance, readChildCustody } from '../familyRealism';
 import { readPersonIdentity,readPersonalBond } from '../people/personality';
 import { readSocialGalaxy } from '../people/network';
 import { readDirector } from '../storyDirector';
@@ -194,7 +198,10 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
     storyDirector: parsed.id ? readDirector(parsed.storyDirector,parsed.id,parsed.currentYear??0) : undefined,
+    unwrittenPaths: parsed.id ? readUnwrittenBook(parsed.unwrittenPaths,parsed.id,parsed.currentYear??0) : undefined,
     storySaga: parsed.id ? readStorySaga(parsed.storySaga,parsed.id,parsed.currentYear??0) : undefined,
+    familyFinance: readFamilyFinance(parsed.familyFinance,parsed.currentYear??0),
+    familyLastSettledYear: typeof parsed.familyLastSettledYear==="number"&&Number.isSafeInteger(parsed.familyLastSettledYear)&&parsed.familyLastSettledYear<=(parsed.currentYear??0)?parsed.familyLastSettledYear:undefined,
     lifePath: readLifePath(parsed.lifePath,parsed.age??0,parsed.currentYear??0),
     turningPoints: parsed.id && parsed.age != null ? readBook(parsed.turningPoints, parsed.id, parsed.age) : undefined,
     lifeLine: readLine(parsed.lifeLine, parsed.id, parsed.age),
@@ -239,6 +246,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
     pendingTurningPoint: sanitizePendingTurningPoint(parsed.pendingTurningPoint),
     dramaticPacing: sanitizeDramaticPacingState(parsed.dramaticPacing),
+    powerAccountability: sanitizeAuthorityAccountability(parsed.powerAccountability, parsed.id!, parsed.currentYear!),
+    authorityDismissals: sanitizeAuthorityDismissals(parsed.authorityDismissals, parsed.id!, parsed.currentYear!),
     pendingPromotionOffer: parsed.pendingPromotionOffer ?? null,
     prison: parsed.prison ?? null,
     criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
@@ -351,6 +360,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')
           .map((r, idx) => ({
             ...r,
+            coParentId: typeof r.coParentId==="string"?r.coParentId:undefined,
+            custody: readChildCustody(r.custody,parsed.currentYear??0),
             lifePathFocus: r.lifePathFocus && Object.hasOwn(schoolFocuses,r.lifePathFocus) ? r.lifePathFocus : undefined,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
             personality:readPersonIdentity(r.personality),

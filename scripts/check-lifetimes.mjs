@@ -9,6 +9,16 @@ import { ensureReactiveDivergenceState } from '../src/engine/divergenceEngine.ts
 // Run with node --import tsx scripts/check-lifetimes.mjs [count] [start index].
 // Exercise real year transitions and reply to one personal message per year.
 import assert from 'node:assert/strict';
+import { resolveTurningPointChoice } from '../src/engine/dramaticPacing.ts';
+import { adoptFoundling, ADOPTION_COST } from '../src/engine/dynasty/parenthood.ts';
+import { unwrittenStories } from '../src/engine/unwritten/index.ts';
+import { careerNetworkStories, savePreparedInterview, careerNetwork } from '../src/engine/careerNetwork.ts';
+import { familyRealismStories } from '../src/engine/familyRealism.ts';
+import { getProfessionMastery, resolveProfessionMastery } from '../src/engine/professionMastery.ts';
+import { getAvailableJobOperations, executeJobOperation, getMinigamesForJob, applyMinigameOutcome } from '../src/engine/engine.ts';
+import { lifeDecisionBusy } from '../src/engine/lifeAvailability.ts';
+import { designateDynastyHeir } from '../src/engine/dynasty/estate.ts';
+import { composeLifeStory } from '../src/engine/narrative/lifeStory.ts';
 import { BASE_CATALOG } from '../src/engine/catalog.ts';
 import { buildCatalogForEra, makeSeededRng, jobsForEra, TRANSITIONS, MILESTONES } from '../src/engine/testCatalog.ts';
 import {
@@ -51,12 +61,22 @@ function candidates(c,era,path) {
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
-const definitive=process.argv.includes('--definitive');
+const generationLimit=Number(process.argv.find(a=>a.startsWith('--generations='))?.split('=')[1]??1);
+assert.ok(Number.isSafeInteger(generationLimit)&&generationLimit>=1&&generationLimit<=10,'generation count 1–10');
+const multi=generationLimit>1;
+const definitive=multi||process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0 };
+const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0 };
 for (let i = start; i < start + count; i++) {
+  // Persisted identities are part of deterministic story seeds. Wall-clock
+  // character IDs previously made identical founder indices diverge across
+  // parallel shards. Use a per-founder monotonic clock only in this test.
+  if(multi){
+    let logicalTime=1700000000000+i*1000000;
+    Date.now=()=>logicalTime++;
+  }
   const era = BASE_CATALOG.eras[(definitive?Math.floor(i/profiles.length):i) % BASE_CATALOG.eras.length];
   const path=profiles[i%profiles.length], startCatalog=catalogs.get(era.id);
   const initialJobs=definitive?candidates(startCatalog,era.id,path):[];
@@ -70,6 +90,9 @@ for (let i = start; i < start + count; i++) {
     name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: definitive?path==='force':i % 2 === 0,
     ...(definitive?{factionId:chosen?.faction??(path==='political'?era.defaultFactionId:undefined),homeworld:targetWorld}:{}),
   }, rng);
+  for(let gen=1;gen<=generationLimit;gen++){
+  if(gen>1){cell.started++;entered=false;interrupted=0;}
+  assert.equal(s.generation??1,gen,'generation number matches actual handoff');
   while (s.alive) {
     const label = 'case ' + i + ' age ' + s.age + ' era ' + s.eraId;
     if (s.pendingTransitionId) {
@@ -90,6 +113,16 @@ for (let i = start; i < start + count; i++) {
     }
     const c = catalogs.get(s.eraId);
     if(s.electionState?.pendingResolution)s=dismissPendingElectionResolution(s);
+    if(s.pendingTurningPoint){
+      const point=s.pendingTurningPoint;
+      const option=point.choices[(i+gen+s.age)%point.choices.length];
+      const before=s;
+      s=resolveTurningPointChoice(s,option.id,c).state;
+      assert.ok(!s.pendingTurningPoint,label+' resolved major decision');
+      assert.equal(s.currentYear,before.currentYear,label+' turning point does not advance time');
+      results.majorDecisions++;
+      if(point.kind.endsWith('_confidence'))results.authorityReviews++;
+    }
     if (s.pendingCareerMilestoneId) {
       const ms = MILESTONES.find(m => m.id === s.pendingCareerMilestoneId);
       s = resolveCareerMilestone(s,ms.choices[0].id,c).state;
@@ -138,6 +171,22 @@ for (let i = start; i < start + count; i++) {
       assert.ok(resolved, label + ' blocked ' + event.id);
     }
     if (!s.alive) break;
+    // A dynasty test uses actual adoption/family mechanics rather than
+    // injecting synthetic child records. Start early enough that the child
+    // can live independently by the end of the parent's career.
+    if(multi&&s.age>=22&&s.age<50&&!s.prison&&!socialLock(s)&&!s.relationships.some(r=>r.isChild&&r.alive!==false)&&s.credits>=ADOPTION_COST&&s.actionsRemaining>0){
+      const before=s, adoption=adoptFoundling(s,c,'Heir '+gen,rng);
+      if(adoption.success){
+        s=adoption.state;
+        assert.equal(s.credits,before.credits-ADOPTION_COST,label+' adoption cost');
+        assert.equal(s.actionsRemaining,before.actionsRemaining-1,label+' adoption AP');
+        assert.ok(s.relationships.some(r=>r.id===adoption.child.id&&r.isChild),label+' adopted actual child');
+        results.adoptedHeirs++;
+        const designated=designateDynastyHeir(s,adoption.child.id);
+        assert.ok(designated.success,label+' designate living heir');
+        s=designated.state;results.designatedHeirs++;
+      }
+    }
     if (!socialLock(s)) {
       if (s.age % 5 === 1 && s.age >= 6 && interrupted===0) {
         const person = s.relationships.find(r=>canVisit(r)&&!relationshipOffer(s,r,'deep_talk').lock);
@@ -215,6 +264,10 @@ for (let i = start; i < start + count; i++) {
         if((!current||track(current)!==path)&&s.age>=(path==='force'?4:16)){
           const list=target.length?target:path==='political'?candidates(c,s.eraId,'civilian'):[];
           for(const job of list.slice().sort((a,b)=>Number(b.faction===s.factionId)-Number(a.faction===s.factionId))){
+            if(multi&&s.age>=18&&!lifeDecisionBusy(s)&&checkJobEligibility(s,job,c).eligible){
+              const prepared=savePreparedInterview(s,c,job,(i+gen)%2?'references':'practical');
+              if(prepared!==s){assert.equal(prepared.credits,s.credits,label+' no interview fee');s=prepared;results.interviews++;}
+            }
             const hired=applyForJob(s,job.id,c);
             if(hired.success){s=hired.state;assert.ok(s.age>=getJobMinimumAge(job),label+' hiring age');break;}
           }
@@ -274,7 +327,7 @@ for (let i = start; i < start + count; i++) {
         const choice=scene?.choices.find(x=>!x.lock);
         if(choice)s=choice.run();
       }
-      const offered=sagaStories(s,c).map(x=>x.id);
+      const offered=sagaStories(s,c).filter(x=>!x.id.startsWith('career-network-')&&!x.id.startsWith('service-reunion-')).map(x=>x.id);
       for(const id of offered){
         const scene=sagaStories(s,c).find(x=>x.id===id);
         const choices=scene?.choices.filter(x=>!x.lock)??[];
@@ -308,7 +361,7 @@ for (let i = start; i < start + count; i++) {
           results.directorOutcomes[chapter.outcome]=(results.directorOutcomes[chapter.outcome]??0)+1;
           if(arc.closed)results.directorCompleted++;
           if(arc.origin?.threadId)results.directorHistory++;
-          if(s.age<18){results.directorMinor++;assert.equal(s.promotionMerit,prior.promotionMerit,label+' age-locked merit');assert.deepEqual(s.factionRep,prior.factionRep,label+' age-locked political standing');}
+          if(s.age<18){results.directorMinor++;assert.equal(s.promotionMerit??0,prior.promotionMerit??0,label+' age-locked merit');assert.deepEqual(s.factionRep,prior.factionRep,label+' age-locked political standing');}
         }
         assert.ok(b.arcs.length<=48&&b.seen.length<=256&&b.arcs.every(a=>a.chapters.length<=3),label+' bounded director archive');
       }
@@ -324,7 +377,62 @@ for (let i = start; i < start + count; i++) {
         if(id.startsWith('people-circle-'))assert.equal(resolveCircleNotice(s,id.slice('people-circle-'.length),selected.id),s,label+' one reply per notice');
         if(id.startsWith('people-talk-'))assert.equal(talkToPerson(s,id.slice('people-talk-'.length),s.currentYear,selected.id),s,label+' one conversation per person per year');
         results.peopleReplies++;results.peopleChoices[selected.id]=(results.peopleChoices[selected.id]??0)+1;
-        if(s.age<18){results.peopleMinorReplies++;assert.equal(s.promotionMerit,before.promotionMerit,label+' no professional advancement for minor');assert.deepEqual(s.factionRep,before.factionRep,label+' no political rewards for minor');}
+        if(s.age<18){results.peopleMinorReplies++;assert.equal(s.promotionMerit??0,before.promotionMerit??0,label+' no professional advancement for minor');assert.deepEqual(s.factionRep,before.factionRep,label+' no political rewards for minor');}
+      }
+      if(multi) {
+        // Exercise each new 9.6 system using the same displayed choice callbacks
+        // used by My Life, not a fabricated contact or a direct state mutation.
+        for(const [provider,counter] of [[unwrittenStories,'livingEchoes'],[careerNetworkStories,'careerStories'],[familyRealismStories,'familyAgreements']]){
+          const ids=provider(s,c).map(story=>story.id);
+          for(const id of ids){
+            const story=provider(s,c).find(st=>st.id===id);
+            const options=story?.choices.filter(ch=>!ch.lock)??[];
+            if(!options.length)continue;
+            const choice=options[(i+gen+s.age)%options.length],before=s;
+            const next=choice.run();
+            assert.notEqual(next,before,label+' actual new story response '+id);
+            assert.equal(next.currentYear,before.currentYear,label+' decision does not advance year');
+            assert.ok(Number.isFinite(next.credits)&&next.actionsRemaining>=0,label+' finite costs');
+            if(counter!=='careerStories')assert.equal(next.credits,before.credits,label+' free family/living consequence decision');
+            if(id.startsWith('service-reunion'))results.serviceReunions++;
+            if(counter==='livingEchoes'&&story.title.includes('family record'))results.inheritedEchoes++;
+            results[counter]++;
+            s=next;
+            assert.ok(!provider(s,c).some(st=>st.id===id),label+' one response per annual story');
+          }
+        }
+        // Profession certificates require real field work and duty proof;
+        // simulate duty scores using engine outcome entry point, not pretend
+        // that this is a human browser minigame playthrough.
+        if(s.currentJobId&&s.age>=18&&s.age%3===0&&!lifeDecisionBusy(s)){
+          const job=getJobById(c,s.currentJobId);
+          const panel=getProfessionMastery(s,c);
+          if(job&&panel&&panel.grade!=='distinguished'){
+            const op=getAvailableJobOperations(s,c).find(o=>o.riskTier==='routine');
+            if(op&&s.actionsRemaining>0&&(!panel.fieldProofs.length||panel.grade==='certified')){
+              const r=executeJobOperation(s,op.id,c,rng);
+              if(r.success){s=r.state;if(r.passed)results.fieldProofs++;}
+            }
+            const game=getMinigamesForJob(job,c).find(g=>!panel.dutyProofs.includes(g.type))??getMinigamesForJob(job,c)[0];
+            if(s.alive&&game&&s.actionsRemaining>0&&!lifeDecisionBusy(s)){
+              const r=applyMinigameOutcome(s,{mode:'job',id:game.id,title:game.title,won:true,score:90+Math.floor(rng()*10)},c,rng);
+              if(r.success){s=r.state;results.dutyProofs++;}
+            }
+            const now=getProfessionMastery(s,c);
+            if(now&&now.missing.length===0&&now.cases.length){
+              const before=s;const choice=now.cases.find(ch=>ch.check.passed)??now.cases[0];
+              const r=resolveProfessionMastery(s,c,job.id,s.currentYear,choice.id);
+              assert.ok(r.success,label+' actual qualified review');s=r.state;results.professionalReviews++;
+              assert.equal(s.credits,before.credits,label+' professional review never changes credits');
+              assert.equal(s.actionsRemaining,before.actionsRemaining-1,label+' review exactly one AP');
+              assert.equal(s.currentJobId,before.currentJobId,label+' credential never grants promotion');
+              assert.equal(resolveProfessionMastery(s,c,job.id,s.currentYear,choice.id).state,s,label+' no duplicate review');
+              if(r.passed)results.qualifications++;
+            }
+          }
+        }
+        assert.equal(careerNetwork(s).owner,s.id,label+' employer record owner');
+        if(s.unwrittenPaths)assert.equal(s.unwrittenPaths.owner,s.id,label+' living consequence book owner');
       }
       // The local institutions are independent of story RNG and keep developing across years.
       if(s.age>=16&&s.age%4===0){
@@ -372,11 +480,11 @@ for (let i = start; i < start + count; i++) {
       results.restores++;
     }
     if(!s.alive)break;
-    if(definitive&&(s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.electionState?.pendingResolution)){assert.ok(++interrupted<20,label+' repeated interruption');continue;}
+    if(definitive&&(s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.electionState?.pendingResolution||s.pendingTurningPoint)){assert.ok(++interrupted<20,label+' repeated interruption');continue;}
     interrupted=0;
     const next = ageUpYear(s,c,rng);
     assert.equal(next.age,s.age+1,label);
-    assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label);
+    assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label+' '+JSON.stringify({generation:s.generation,age:next.age,lifeSpan:next.lifespanMax,species:s.speciesId,alive:next.alive,stats:next.stats}));
     s = next;
     results.years++;cell.years++;
   }
@@ -384,12 +492,29 @@ for (let i = start; i < start + count; i++) {
   results.autoForks+=ensureReactiveDivergenceState(s).autoResolvedCount??0;
   for(const e of socialBook(s).edges){results.peopleEdges[e.kind]=(results.peopleEdges[e.kind]??0)+1;results.peopleMemories+=e.history.length;if(e.kind==='romance')results.peopleRomances++;}
   for(const p of s.relationships){const b=bondFor(s,p);assert.ok(b.trust>=0&&b.trust<=100&&b.grievance>=0&&b.grievance<=100,'case '+i+' valid social trust');}
-  if(ownStory&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
-    const child=s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
+  if(multi){
+    const narrative=composeLifeStory(s,catalogs.get(s.eraId));
+    assert.ok(narrative.wordCount>0&&narrative.chapters.length>0,'nonempty generation novel');
+    assert.ok(narrative.chapters.every(c=>c.paragraphs.length>0),'no empty chapters');
+    if(gen>1)assert.ok(narrative.subtitle.includes('Generation '+gen),'novel records generation');
+    results.dynastyNarratives++;
+  }
+  let nextHeir;
+  if(ownStory&&(!multi||gen<generationLimit)&&s.relationships.some(r=>r.isChild&&r.alive!==false)){
+    const child=s.relationships.find(r=>r.id===s.designatedHeirId&&r.isChild&&r.alive!==false)??s.relationships.find(r=>r.isChild&&r.alive!==false&&r.age>=6)??s.relationships.find(r=>r.isChild&&r.alive!==false);
     const eraCatalog=catalogs.get(s.eraId);
     const inherited=continueAsChild(s,child.id,eraCatalog,rng);
     assert.ok(inherited.success,'case '+i+' succession');
     let heir=inherited.state;
+    assert.notEqual(heir.id,s.id,'heir is separate identity');
+    assert.equal(heir.parentEntryId,s.id,'heir linked to actual parent');
+    assert.equal(heir.age,child.age??0,'heir keeps actual age');
+    assert.equal(heir.currentYear,s.currentYear,'no calendar reset');
+    assert.equal(heir.generation,(s.generation??1)+1,'generation advances exactly once');
+    assert.equal(heir.parentSummary.name,s.name,'heir preserves parent name');
+    assert.equal(heir.parentSummary.diedYear,s.currentYear,'posthumous record retains actual death year');
+    assert.ok(heir.alive&&!heir.pendingEventId&&!heir.pendingTransitionId&&!heir.pendingTurningPoint,'heir receives fresh decisions');
+    assert.ok(Number.isFinite(heir.credits),'finite inheritance');
     assert.equal(sagaBook(heir).owner,heir.id);
     assert.equal(Object.keys(sagaBook(heir).careers).length,0,'parent career not inherited');
     assert.ok(sagaBook(heir).inheritance.length<=4);
@@ -402,8 +527,29 @@ for (let i = start; i < start + count; i++) {
       const story=sagaStories(heir,eraCatalog).find(t=>t.id===id);
       if(story){const before=heir;heir=story.choices[0].run();assert.notEqual(heir,before);results.inheritedDecisions++;}
     }
+    if(multi){
+      // A real handoff never passes on a previous year's action tickets.
+      assert.ok(!heir.careerNetwork?.interview,'heir has no pending parent interview');
+      assert.ok(!heir.familyFinance,'household agreement is not inherited from the parent');
+      if(heir.unwrittenPaths){
+        assert.equal(heir.unwrittenPaths.owner,heir.id);
+        assert.ok(heir.unwrittenPaths.echoes.every(e=>e.owner===heir.id&&e.inheritedFrom),'inherited paths retain provenance');
+      }
+      const restored=migrateCharacterState(JSON.parse(JSON.stringify(heir)));
+      assert.equal(restored.id,heir.id,'roundtrip actual heir identity');
+      assert.equal(restored.currentYear,heir.currentYear,'roundtrip heir year');
+      heir=restored;results.restores++;
+    }
+    nextHeir=heir;
   }
   results.lives++;cell.completed++;if(entered)cell.entered++;
-  if (results.lives % 25 === 0) console.log(JSON.stringify(results));
+  results.generationLives[gen]=(results.generationLives[gen]??0)+1;
+  if(multi&&gen===generationLimit)results.fullGenerationChains++;
+  else if(multi&&!nextHeir){results.endedWithoutHeir++;break;}
+  if(!nextHeir||gen===generationLimit)break;
+  s=nextHeir;
+  }
+  results.dynasties++;
+  if (results.dynasties % 25 === 0) console.log(JSON.stringify(results));
 }
-if (results.lives % 25) console.log(JSON.stringify(results));
+if (results.dynasties % 25) console.log(JSON.stringify(results));

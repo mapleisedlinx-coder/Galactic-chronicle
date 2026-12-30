@@ -1,3 +1,4 @@
+import { isRemoteContact } from '../engine/personal/relationships';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { ProjectPlans } from './CommonGround';
 import { canPlan } from '../engine/commonGround';
@@ -52,7 +53,7 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
   const paid = !!lock || !hasActionPoints(s);
   const maxBonus = getBonusApStatus(s).capped;
   const price = actionCostLabel(s,1,0);
-  const remote=Boolean(r.currentPlanetId && s.currentPlanetId && r.currentPlanetId!==s.currentPlanetId);
+  const remote=isRemoteContact(s,r);
   const progress = !t ? 0 : stage === 'finished' ? 3 : t.path ? 2 : 1;
   const romance = canInvite(s,r) && canCourtRelationship(s,r) && r.friendsOnlyWith !== s.id;
   function reply(action: TieAction) {

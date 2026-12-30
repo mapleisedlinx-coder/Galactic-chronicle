@@ -1,3 +1,6 @@
+import { actionCostLabel } from '../../engine/actionCostLabel';
+import { isRemoteContact, physicalMeetingLock } from '../../engine/personal/relationships';
+import { divorceSettlementQuote, custodyPlans } from '../../engine/familyRealism';
 import { relationshipOffer } from '../../engine/yearChoices';
 import { FreeAlternative } from '../FreeAlternative';
 import { historyFor, temperament } from '../../engine/sharedLife';
@@ -318,7 +321,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                   const isPartnerOrSpouse = rel.role === 'Partner' || isThisSpouse;
                   const canHaveChild =
                     !actionsLocked &&
-                    !romanceUnavailable && isPartnerOrSpouse &&
+                    !romanceUnavailable && !isRemoteContact(state,rel) && isPartnerOrSpouse &&
                     state.age >= MIN_PARENT_AGE &&
                     rel.affinity >= 60 &&
                     children.length < MAX_CHILDREN;
@@ -351,7 +354,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                   const canRelocateHere =
                     Boolean(currentPlanet) &&
                     !Boolean(state.prison) &&
-                    state.alive &&
+                    state.alive && state.age>=18 && rel.custody?.plan!=='other' &&
                     childLocationId !== currentPlanet?.id;
 
                   return (
@@ -362,6 +365,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                           <div className="font-mono-tabular text-xs text-[#94A3B8]">
                             {rel.relationTitle ? `${rel.relationTitle} (${rel.role})` : rel.role} · {rel.species}
                             {rel.gender ? ` · ${getGenderLabel(rel.gender)}` : ''}
+                            {rel.custody&&rel.age!==undefined&&rel.age<18&&<span className="block text-[#B5DDE8]">{custodyPlans[rel.custody.plan].label} · {custodyPlans[rel.custody.plan].support} cr/year care/support</span>}
                             {isDeceased
                               ? ` · Deceased${rel.deceasedYear ? ` (${formatGalacticYear(rel.deceasedYear)})` : ''}`
                               : typeof rel.age === 'number'
@@ -436,11 +440,12 @@ export function FamilyView({ panel }: { panel: Props }) {
                         <div className="flex flex-wrap items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            disabled={actionsLocked}
+                            data-testid={`bond-contact-${rel.id}`}
+                            disabled={actionsLocked || Boolean(rel.detained) || (state.age < 3 && !isParent)}
                             onClick={() => onBondRelationship(rel.id)}
                             className="min-h-[44px] px-3 rounded-lg border border-[#2C3A4F] bg-[#161F2B] text-xs font-medium text-[#E6EDF5] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
                           >
-                            Spend Time
+                            {isRemoteContact(state,rel) ? 'HoloNet Call' : 'Spend Time'} · {actionCostLabel(state,1,0)}
                           </button>
 
                           {isParent && onCommitExpansionState && (
@@ -468,7 +473,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                               className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#3B2E42] bg-[#1D1624] text-xs font-semibold text-[#F0C6E8] hover:border-[#E0A43E] hover:text-[#E0A43E] disabled:opacity-40 whitespace-nowrap"
                             >
                               <Heart className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>Date</span>
+                              <span>Begin Romance · {actionCostLabel(state,1,0)}</span>
                             </button>
                           )}
 
@@ -481,7 +486,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                               className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#2D4539] bg-[#13221C] text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
                             >
                               <Baby className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>Have Child</span>
+                              <span>{isRemoteContact(state,rel) ? 'Have Child · meet first' : 'Have Child'}</span>
                             </button>
                           )}
 
@@ -654,7 +659,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                       : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
                                   }`}
                                 >
-                                  {act.label}{!isFormalDivorce && ' · ' + offer.label}
+                                  {act.label}{isFormalDivorce ? ' · '+divorceSettlementQuote(state).toLocaleString()+' cr settlement' : ' · ' + offer.label}
                                 </button>
                               );
                             })}
@@ -690,6 +695,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                     disabled={
                                       !state.alive ||
                                       Boolean(state.prison) ||
+                                      Boolean(physicalMeetingLock(state,rel)) ||
                                       dailyLifeState.lastDateYear === state.currentYear ||
                                       state.credits < livingAlmanac.dateSpot.cost
                                     }
@@ -700,7 +706,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   >
                                     {dailyLifeState.lastDateYear === state.currentYear
                                       ? 'Date Done This Year'
-                                      : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
+                                      : isRemoteContact(state,rel) ? 'Date · meet on the same world first' : `Date: ${livingAlmanac.dateSpot.title} (${livingAlmanac.dateSpot.cost} cr)`}
                                   </button>
                                 )}
 
@@ -708,7 +714,8 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   <button
                                     type="button"
                                     data-testid={`open-wedding-planner-${rel.id}`}
-                                    disabled={!state.alive || Boolean(state.prison)}
+                                    disabled={!state.alive || Boolean(state.prison) || isRemoteContact(state,rel)}
+                                    title={physicalMeetingLock(state,rel)}
                                     onClick={() =>
                                       setOpenWeddingRelId((prev) => (prev === rel.id ? null : rel.id))
                                     }
@@ -728,7 +735,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                           {/* Expandable Unified Marriage Proposal & Cultural Wedding Planner */}
                           {state.age >= 18 &&
                             !isDeceased &&
-                            !romanceUnavailable &&
+                            !romanceUnavailable && !isRemoteContact(state,rel) &&
                             (isThisSpouse || !isMarriedToSomeoneElse) &&
                             openWeddingRelId === rel.id && (
                               <div

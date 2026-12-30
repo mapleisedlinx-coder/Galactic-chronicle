@@ -1,3 +1,4 @@
+import { lifeDecisionBusy } from './lifeAvailability';
 import { getJobArchetype as classifyCareerCategory } from './careerCategories';
 export function getJobArchetype(job: JobData): string { return classifyCareerCategory(job); }
 import { getDutyMinigameScenario, getScenarioBriefing } from './minigameScenarios';
@@ -770,7 +771,7 @@ export function getMinigamesForJob(job: JobData, catalog: GameCatalog): JobMinig
   const assignments = getMeritMinigameAssignments(job, archetype).filter(([type]) => playableTypes.has(type));
   const baseBonus = Math.max(250, Math.round(job.salary * 0.14));
   return assignments.map(([type, goal, primaryStat], idx) => {
-    const rankContext = getJobMinimumAge(job) < 16 ? 'Supervised training simulation' : job.rankTier <= 2 ? 'Qualification' : job.rankTier <= 5 ? 'Specialist assignment' : job.rankTier <= 9 ? 'Team assessment' : job.rankTier <= 13 ? 'Division review' : 'Executive assessment';
+    const rankContext = getJobMinimumAge(job) < 18 ? 'Supervised training simulation' : job.rankTier <= 2 ? 'Qualification' : job.rankTier <= 5 ? 'Specialist assignment' : job.rankTier <= 9 ? 'Team assessment' : job.rankTier <= 13 ? 'Division review' : 'Executive assessment';
     const scenario = getDutyMinigameScenario(type, specialty, goal);
     const briefing = scenario ? getScenarioBriefing(scenario) : arcade[type];
     return {
@@ -793,7 +794,7 @@ export function checkFunMinigameEligibility(
   const reasons: string[] = [];
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Unavailable while incarcerated');
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+  if (lifeDecisionBusy(state) || state.pendingProceduralEvent) {
     reasons.push('Resolve active alert first');
   }
   if ((mg.requiresForceSensitive || mg.type === 'lightsaber_duel') && !state.forceSensitive) {
@@ -811,7 +812,8 @@ export function checkJobMinigameEligibility(state: CharacterState, mg: JobMiniga
   const job = getJobById(catalog, state.currentJobId);
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Unavailable while incarcerated');
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) reasons.push('Resolve active alert first');
+  if (lifeDecisionBusy(state) || state.pendingProceduralEvent) reasons.push('Resolve active alert first');
+  if(state.retirement || (job && !job.era.includes(state.eraId))) reasons.push('No active assignment in this era');
   const canonical = job && mg.jobId === job.id ? getMinigamesForJob(job, catalog).find(v => v.id === mg.id && v.type === mg.type) : undefined;
   if (!job || !canonical) {
     reasons.push('Duty minigame is not part of your active assignment');
@@ -836,7 +838,7 @@ export function checkCrimeEligibility(
   const reasons: string[] = [];
   if (!state.alive) reasons.push('Character is deceased');
   if (state.prison) reasons.push('Already serving a sentence');
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+  if (lifeDecisionBusy(state) || state.pendingProceduralEvent) {
     reasons.push('Resolve active alert first');
   }
   const adultOperation = ['crime_spice_run','crime_contraband_pack','crime_carbonite_smuggle_drop','crime_cantina_skim','crime_podrace_fix'].includes(crime.id);

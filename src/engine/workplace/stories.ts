@@ -1,3 +1,4 @@
+import { activeEmployer } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
@@ -63,6 +64,7 @@ export function startWorkplaceArc(
     id: nextId,
     jobId: job.id,
     jobTitle: job.title,
+    employerId: activeEmployer(working,catalog)?.id,
     startedYear: working.currentYear,
     startedAge: working.age,
     stage: 'decide',
@@ -130,7 +132,8 @@ export function resolveWorkplaceArcChoice(
   );
   const nextStress = clampInteger((state.deepLife?.stress ?? 10) + spec.stressDelta, 0, 100);
   const vitals = applyScaledStatMods(state, { morale: spec.moraleDelta });
-  const nextMerit = clampInteger((state.promotionMerit ?? 0) + spec.meritImmediate, 0, 100);
+  const onAssignment=job&&isJobAgeEligible(state.age,job)&&(arc.employerId?activeEmployer(state,catalog)?.id===arc.employerId:job.id===arc.jobId);
+  const nextMerit = clampInteger((state.promotionMerit ?? 0) + (onAssignment?spec.meritImmediate:0), 0, 100);
 
   const updatedArc: ActiveWorkplaceArc = {
     ...arc,
@@ -145,7 +148,7 @@ export function resolveWorkplaceArcChoice(
     age: state.age,
     type: 'career' as const,
     title: `${def.title} · ${job?.title ?? arc.jobTitle}`,
-    body: `${spec.immediateSummary} (+${spec.meritImmediate} merit). Fallout arrives next year.`,
+    body: `${spec.immediateSummary} ${onAssignment?'(+'+spec.meritImmediate+' merit).':'(Former workplace; no active-role merit).'} Fallout arrives next year.`,
   };
 
   return {
@@ -198,15 +201,17 @@ export function claimWorkplaceConsequence(
   const def = WORKPLACE_ARCS[arc.id];
   const spec = def.choices[arc.choice];
   const job = getJobById(catalog, state.currentJobId);
+  const onAssignment=job&&isJobAgeEligible(state.age,job)&&(arc.employerId?activeEmployer(state,catalog)?.id===arc.employerId:job.id===arc.jobId);
+  const outcome=onAssignment?spec.followUpOutcome:('Former employer resolved '+def.title+'. '+(spec.creditsFollowUp>=0?'+':'')+spec.creditsFollowUp+' cr settlement; no merit or raise carries into your current role.');
   const nextCredits = state.credits + spec.creditsFollowUp;
-  const nextMerit = clampInteger((state.promotionMerit ?? 0) + spec.meritFollowUp, 0, 100);
-  const nextSalaryPct = clampInteger(wp.salaryBonusPct + spec.salaryPctFollowUp, 0, 30);
+  const nextMerit = clampInteger((state.promotionMerit ?? 0) + (onAssignment?spec.meritFollowUp:0), 0, 100);
+  const nextSalaryPct = clampInteger(wp.salaryBonusPct + (onAssignment?spec.salaryPctFollowUp:0), 0, 30);
   const nextRels = adjustCounterpartBond(
     state.relationships,
     arc,
     spec.bondDelta - Math.round(spec.bondDelta / 2)
   );
-  const factionKey = job?.faction ?? state.factionId ?? 'independent_civilian';
+  const factionKey = getJobById(catalog,arc.jobId)?.faction ?? state.factionId ?? 'independent_civilian';
   const nextRep = spec.repDelta
     ? {
         ...state.factionRep,
@@ -225,7 +230,7 @@ export function claimWorkplaceConsequence(
     year: state.currentYear,
     age: state.age,
     jobTitle: arc.jobTitle,
-    outcome: spec.followUpOutcome,
+    outcome,
     reputationTag: spec.reputationTag,
   };
 
@@ -235,12 +240,12 @@ export function claimWorkplaceConsequence(
     age: state.age,
     type: 'career' as const,
     title: `Workplace Resolution · ${def.title}`,
-    body: `${def.followUpLead} ${spec.followUpOutcome}`,
+    body: `${def.followUpLead} ${outcome}`,
   };
 
   return {
     success: true,
-    message: spec.followUpOutcome,
+    message: outcome,
     state: {
       ...state,
       credits: nextCredits,

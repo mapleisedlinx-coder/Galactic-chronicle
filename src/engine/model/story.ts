@@ -173,7 +173,10 @@ export interface EligibilityResult {
   reasons: string[];
 }
 
+export interface MinigameLaunchToken { owner:string; year:number; jobId?:string|null; nonce?:number }
+
 export interface MinigameOutcomePayload {
+  launch?: MinigameLaunchToken;
   mode: 'fun' | 'job' | 'crime' | 'escape';
   id: string;
   title: string;

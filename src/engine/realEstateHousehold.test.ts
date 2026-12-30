@@ -95,3 +95,63 @@ describe('realEstateHousehold engine', () => {
     assert.equal(second.success, false);
   });
 });
+
+describe('landlord accountability', () => {
+  it('loses rent and deed value with neglect, keeps upkeep, and recovers only by paying for repairs', async () => {
+    const { annualPropertyQuote, propertyAnnualGrossRent, propertySaleProceeds, rentalCondition, rentalRepairQuote, restoreRentalProperty } = await import('./realEstateHousehold');
+    let s = buyOrLeaseProperty(makeAdult(100000),'moisture_homestead','owned').state;
+    s = buyOrLeaseProperty(s,'sector_sky_apartment','owned').state;
+    const id = s.realEstate!.properties[1].id;
+    const initial = s.realEstate!.properties[1];
+    const initialRent = propertyAnnualGrossRent(initial), initialProceeds = propertySaleProceeds(initial);
+    s.realEstate!.properties[1] = {...initial,condition:46,tenantHappiness:40};
+    assert.equal(rentalCondition(s.realEstate!.properties[1]),'at-risk');
+    s = tickAnnualRealEstate(s,()=>0.5);
+    const vacant = s.realEstate!.properties[1];
+    assert.equal(rentalCondition(vacant),'vacant');
+    assert.equal(propertyAnnualGrossRent(vacant),0);
+    assert.ok(propertySaleProceeds(vacant)<initialProceeds);
+    assert.ok(s.chronicle.some(e=>e.title.startsWith('Tenants left')));
+    const q=annualPropertyQuote(s)!;
+    assert.equal(q.net,-getPropertyAnnualYieldAndBonuses(s).annualUpkeepTotal);
+    assert.equal(tickAnnualRealEstate(s,()=>0.5,q).credits,s.credits);
+    const repair=rentalRepairQuote(s,id)!;
+    assert.equal(restoreRentalProperty({...s,age:2},repair).success,false);
+    assert.equal(restoreRentalProperty({...s,credits:0},repair).success,false);
+    assert.equal(restoreRentalProperty({...s,currentYear:s.currentYear+1},repair).success,false);
+    assert.equal(restoreRentalProperty(s,{...repair,cost:0}).success,false);
+    const restored=restoreRentalProperty(s,repair);
+    assert.ok(restored.success,restored.message);
+    assert.equal(restored.state.credits,s.credits-repair.cost);
+    assert.equal(restored.state.actionsRemaining,s.actionsRemaining-1);
+    assert.equal(rentalCondition(restored.state.realEstate!.properties[1]),'occupied');
+    assert.ok(propertyAnnualGrossRent(restored.state.realEstate!.properties[1])>initialRent/2);
+    assert.equal(restoreRentalProperty(restored.state,repair).success,false);
+    const sold=sellOrTerminateProperty(s,id);
+    assert.equal(sold.state.credits,s.credits+propertySaleProceeds(vacant));
+  });
+  it('never designates an occupied rental as the primary home on selling a residence',()=>{
+    let s=buyOrLeaseProperty(makeAdult(100000),'moisture_homestead','owned').state;
+    s=buyOrLeaseProperty(s,'sector_sky_apartment','owned').state;
+    s=sellOrTerminateProperty(s,s.realEstate!.primaryPropertyId!).state;
+    assert.equal(s.realEstate!.primaryPropertyId,null);
+    assert.equal(getPropertyAnnualYieldAndBonuses(s).primaryHome,null);
+    assert.equal(s.realEstate!.properties[0].mode,'rental');
+  });
+});
+
+it('quotes steward fees per managed property and has no unquoted rental payment for a child', async()=>{
+  const {annualPropertyQuote, estateStewardAnnualFee}=await import('./realEstateHousehold');
+  let s=buyOrLeaseProperty(makeAdult(100000),'moisture_homestead','owned').state;
+  s=buyOrLeaseProperty(s,'sector_sky_apartment','owned').state;
+  const before=annualPropertyQuote(s)!;
+  s=toggleRealEstateSteward(s);
+  const fee=estateStewardAnnualFee(s.realEstate!);
+  assert.equal(fee,440);
+  assert.equal(annualPropertyQuote(s)!.net,before.net-fee);
+  assert.equal(tickAnnualRealEstate(s,()=>0.5).credits,s.credits+before.net-fee);
+  const child={...s,age:2};
+  assert.equal(annualPropertyQuote(child),undefined);
+  assert.equal(tickAnnualRealEstate(child,()=>0.5),child);
+  assert.equal(tickAnnualRealEstate(s,()=>0.5,null),s);
+});

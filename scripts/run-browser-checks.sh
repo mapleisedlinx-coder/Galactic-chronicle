@@ -24,6 +24,11 @@ suites=(
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations
+  check-unwritten-paths
+  check-family-realism
+  check-career-network
+  check-power-accountability
+  check-landlord-accountability
 )
 # Optional suite names support targeted local reproduction, not release skips.
 if (( $# > 0 )); then suites=("$@"); fi
@@ -37,7 +42,7 @@ for suite in "${suites[@]}"; do
     exit 2
   fi
   limit=4m
-  [[ "$suite" == check-reimagined ]] && limit=8m
+  [[ "$suite" == check-reimagined ]] && limit=16m # comprehensive multi-version UI playthrough; do not skip assertions
   log="$logs/$suite.log"
   echo "=== $suite ==="
   if timeout --kill-after=10s "$limit" node "scripts/$suite.mjs" 2>&1 | tee "$log"; then

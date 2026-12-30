@@ -1,3 +1,4 @@
+import { companySuccession, consortiumSuccession } from '../engine/dynasty/estate';
 import { previewStoryBequests } from '../engine/lifeSaga/inherit';
 import React, { useMemo, useState } from 'react';
 import {
@@ -201,7 +202,17 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
           <p className="text-xs text-[#CBD5E1] leading-relaxed">
             {preview.reconciledWill.summary}
           </p>
+          {state.businessEmpire&&<p data-testid="estate-company-successor" className="text-xs text-[#C5D5E4]">
+            {(() => {const company=companySuccession(state,preview.primaryHeirId,true);return company.transfers?
+              company.name+' and all corporate venues transfer together to '+company.beneficiaryName+' (conservative stake value '+company.stake.toLocaleString()+' cr). Siblings may contest an unequal bequest.':
+              company.name+' will not transfer to a playable heir under this directive.';})()}
+          </p>}
 
+          {state.tycoonEmpire && <p data-testid="estate-consortium-successor" className="text-xs text-[#C5D5E4]">
+            {(() => {const consortium=consortiumSuccession(state,preview.primaryHeirId,true);return consortium.transfers?
+              consortium.name+' transfers its actual subsidiaries to '+consortium.beneficiaryName+' (subsidiary value '+consortium.stake.toLocaleString()+' cr).':
+              consortium.name+' does not transfer its subsidiaries to a playable heir under this directive.';})()}
+          </p>}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs pt-1">
             <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5">
               <div className="text-[10px] text-[#94A3B8]">Gross Credits</div>

@@ -391,7 +391,11 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
       ],
     };
 
-    const heirRes = continueAsChild(state, 'child_1', CAT, () => 0.5);
+    // Living transfer of a going concern must be expressly designated.
+    const undesignated = continueAsChild(state, 'child_1', CAT, () => 0.5);
+    assert.equal(undesignated.success, true);
+    assert.equal(undesignated.state.businessEmpire, undefined);
+    const heirRes = continueAsChild({ ...state, designatedHeirId: 'child_1' }, 'child_1', CAT, () => 0.5);
     assert.equal(heirRes.success, true);
     assert.equal(heirRes.state.businessEmpire?.companyName, 'Veyr Interstellar Corp');
     assert.equal(heirRes.state.businessEmpire?.dividendPolicy, 'reinvest');
