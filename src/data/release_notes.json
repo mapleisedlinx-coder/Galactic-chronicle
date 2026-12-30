@@ -1,8 +1,8 @@
 {
-  "version": "10.1.0",
-  "codename": "A Life Worth Remembering",
-  "releasedLabel": "Version 10.1.0",
-  "summary": "A focused annual life timeline, evolving optional personal ambitions, returning relationship decisions, and a preserved history of defining life moments connect the existing systems into a more personal galactic life.",
+  "version": "10.2.0",
+  "codename": "Lives of Consequence",
+  "releasedLabel": "Version 10.2.0",
+  "summary": "Twenty-two adult career story arcs across eleven professions connect actual appointments, specialties, colleagues and rank-appropriate decisions to later returns and recorded consequences.",
   "roadmap": [
     {
       "version": "9.6",
@@ -38,9 +38,38 @@
       "version": "10.2",
       "title": "Lives of Consequence",
       "goal": "Distinct profession-specific narratives across 11 career families, progression stages, meaningful choices, consequences, returns and legacy."
+    },
+    {
+      "version": "10.3",
+      "title": "Legacy",
+      "goal": "A truthful family album, transparent estate handoff, memory bequests, inherited relationships and places, independent heirs and meaningful reflections across generations."
     }
   ],
   "highlights": [
+    {
+      "id": "v102_profession_arcs",
+      "title": "Your profession has its own story",
+      "metric": "22 career arcs · 11 profession families",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Career conversations use your actual assignment and employer, with distinct professional dilemmas and skill, colleague or evidence approaches."
+    },
+    {
+      "id": "v102_career_returns",
+      "title": "Professional choices return years later",
+      "metric": "Decisions · consequences · archive",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Real successes, setbacks and declined opportunities leave a recorded outcome. Career follow-ups revisit what actually happened without inventing authority or new qualifications."
+    },
+    {
+      "id": "v102_role_boundaries",
+      "title": "Make decisions appropriate to your real role",
+      "metric": "5 rank bands · appointment-aware choices",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Choices disclose actions, locks and consequences, and use the existing appointment, role and progression systems. Advanced rank is not a blanket right to commit someone else’s resources."
+    },
     {
       "id": "v101_living_timeline",
       "title": "Your year, focused on what matters",

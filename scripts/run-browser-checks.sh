@@ -23,6 +23,7 @@ suites=(
   check-quality-audit
   check-catalog-recovery
   check-living-timeline
+  check-career-arcs
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations

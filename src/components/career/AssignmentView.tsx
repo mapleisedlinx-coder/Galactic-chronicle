@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { ProfessionMasteryCard } from './ProfessionMasteryCard';
+import { CareerArcCard } from './CareerArcCard';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
 import { CharacterAvatar } from '../CharacterAvatar';
@@ -180,6 +181,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
         onToggle={toggleAssignment}
       >
         <div className="p-4 sm:p-5 space-y-4">
+        {onCommitExpansionState && <CareerArcCard state={state} catalog={catalog} commit={onCommitExpansionState}/>}
 
         {state.prison ? (
           <div className="rounded-xl border border-[#6E292E] bg-[#211115] p-3.5 text-sm text-[#F4B0B0]">

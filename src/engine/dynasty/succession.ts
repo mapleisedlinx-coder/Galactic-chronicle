@@ -1,3 +1,4 @@
+import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { inheritUnwritten } from '../unwritten';
 import { inheritSocialGalaxy } from '../people/network';
@@ -804,6 +805,7 @@ export function continueAsChild(
   hydratedChildState = inheritLifePath(parentState, hydratedChildState, child);
   hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   hydratedChildState = inheritDirector(parentState,hydratedChildState);
+  hydratedChildState = inheritCareerArcs(parentState,hydratedChildState);
   hydratedChildState = inheritUnwritten(parentState,hydratedChildState,child.id);
   hydratedChildState = inheritSocialGalaxy(parentState,hydratedChildState);
   hydratedChildState = inheritDynastyLegacyForHeir(parentState, hydratedChildState, catalog);

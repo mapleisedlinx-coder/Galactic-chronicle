@@ -1,3 +1,4 @@
+import { readCareerArcs } from '../careerArcs/state';
 import { sanitizeAuthorityDismissals } from '../reappointment';
 import { sanitizeAuthorityAccountability } from '../powerAccountability';
 import { readUnwrittenBook } from '../unwritten/model';
@@ -214,6 +215,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     sovereignHorizon: readSovereignHorizon(parsed.sovereignHorizon),
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
+    careerArcs: parsed.id ? readCareerArcs(parsed.careerArcs,parsed.id,parsed.currentYear??0,parsed.age??0) : undefined,
     storyDirector: parsed.id ? readDirector(parsed.storyDirector,parsed.id,parsed.currentYear??0) : undefined,
     unwrittenPaths: parsed.id ? readUnwrittenBook(parsed.unwrittenPaths,parsed.id,parsed.currentYear??0) : undefined,
     storySaga: parsed.id ? readStorySaga(parsed.storySaga,parsed.id,parsed.currentYear??0) : undefined,
