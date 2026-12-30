@@ -44,15 +44,29 @@ async function inventoryImages(shop,assets,label){
 }
 async function housing(loc,label){const art=loc.locator('[data-housing-art], [data-furnishing-art]');assert.equal(await art.count(),1,label+' scene count');await art.scrollIntoViewIfNeeded();const data=await art.evaluate(el=>({key:el.getAttribute('data-housing-art')||el.getAttribute('data-furnishing-art'),width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,geometry:el.querySelectorAll('path,rect,polygon,circle,ellipse,line,polyline').length}));assert.ok(data.key&&data.width>0&&data.height>0&&data.geometry>=4,label+' valid scene '+JSON.stringify(data));return data.key;}
 async function viewport(p){assert.ok(await p.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');}
+// The mode change resets pagination in a React effect. Wait for the first
+// rendered page and each subsequent page; a transient absence of the Load
+// button is not evidence that every item is already visible.
+async function loadInventory(shop,rows,page,total){
+ const first=Math.min(8,total);
+ const waitCount=async n=>{await page.waitForFunction(({expected})=>document.querySelectorAll('[data-testid="life-shop-section"] [data-testid^="inventory-item-"]').length===expected,{expected:n});assert.equal(await rows.count(),n);};
+ if(first<total)await shop.getByText('Showing '+first+' of '+total+' items',{exact:true}).waitFor();
+ await waitCount(first);
+ for(let count=first;count<total;count+=8){
+  const next=Math.min(count+8,total);
+  await shop.getByRole('button',{name:'Load '+(next-count)+' More Items',exact:true}).click();
+  await waitCount(next);
+ }
+}
 async function shopAndHousing(width){
  console.log('Opening shop and housing at '+width+'px');const p=await open(adult('age_of_rebellion',true),width);
  try{
   await tab(p,'assets','wealth');const shop=p.id('life-shop-section');await expand(shop);const rows=shop.locator('[data-testid^="inventory-item-"]');await rows.first().waitFor();
-  for(let i=0;i<Math.ceil(life.assets.length/8);i++){const more=shop.getByRole('button',{name:/Load .* More Items/});if(!await more.count())break;await more.click();}
+  await loadInventory(shop,rows,p.page,life.assets.length);
   assert.deepEqual((await rows.evaluateAll(els=>els.map(el=>el.dataset.testid.slice(15)).sort())),expectedIds(life.assets),'all static inventory IDs rendered');
   await inventoryImages(shop,life.assets,'all shop items');console.log(width+'px: all '+life.assets.length+' shop images decoded');
   await shop.getByRole('button',{name:'Owned',exact:true}).click();const owned=life.assets.filter((_,i)=>i%11===0);
-  while(await shop.getByRole('button',{name:/Load .* More Items/}).count())await shop.getByRole('button',{name:/Load .* More Items/}).click();
+  await loadInventory(shop,rows,p.page,owned.length);
   assert.deepEqual(await rows.evaluateAll(els=>els.map(el=>el.dataset.testid.slice(15)).sort()),expectedIds(owned));await inventoryImages(shop,owned,'owned shop items');console.log(width+'px: owned items decoded');
   await shop.getByRole('button',{name:'All',exact:true}).click();
   const venues=p.id('life-venues');await expand(venues);await p.id('venue-deed-market').waitFor();for(const v of VENUE_EMPIRE_CATALOG)await image(p.id('venue-deed-'+v.id).getByTestId('venue-art-'+v.id),'venue '+v.id);await viewport(p);
