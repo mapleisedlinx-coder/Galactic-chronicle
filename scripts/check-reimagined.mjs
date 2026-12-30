@@ -23,10 +23,25 @@ try {
     return tab;
   }
   const byId = name => page.getByTestId(name);
+  const selectOverviewLens = async lens => {
+    const selector = byId('overview-lens-' + lens);
+    await selector.waitFor({state:'visible'});
+    if (await selector.getAttribute('aria-selected') !== 'true') await selector.tap();
+    await page.waitForFunction(lens =>
+      document.querySelector('[data-testid="life-overview"]')?.getAttribute('data-active-lens') === lens,
+      lens);
+  };
   const openTools = async () => {
-    const summary = byId('life-tools');
-    await summary.waitFor({state:'attached'});
-    if (!await summary.evaluate(el=>el.parentElement.open)) await summary.tap();
+    await selectOverviewLens('archives');
+    await byId('subsystem-drawer').waitFor({state:'visible'});
+    if (await byId('drawer-filter-all').getAttribute('aria-pressed') !== 'true') {
+      await byId('drawer-filter-all').tap();
+    }
+  };
+  const assertToolsClosed = async () => {
+    await byId('overview-lens-archives').waitFor({state:'visible'});
+    assert.equal(await byId('overview-lens-archives').getAttribute('aria-selected'), 'false');
+    assert.equal(await byId('subsystem-drawer').count(), 0);
   };
   const openFamilyConsoles = async () => {
     const drawer = byId('life-more-family-drawer');
@@ -419,7 +434,7 @@ try {
       .slot_1.state.relationships.find(r => r.id === 'home').sharedLife.mail.argue.answered === 26);
     await page.reload();
     await tap('title-continue-btn');
-    await byId('life-tools').waitFor({state:'attached'});
+    await assertToolsClosed();
     assert.equal(await mail.count(), 0);
     await page.close();
     console.log('8.2 Personal mail works at three widths. Free reply persisted after closing and reloading.');
@@ -903,6 +918,7 @@ try {
   page=await newTouchPage();
   await seedSave({age:9,currentJobId:null,relationships:[],lifePath:undefined});
   await tap('mobile-tab-self');
+  await selectOverviewLens('story');
   await byId('life-path').waitFor();
   await tap('journey-school-focus-science');
   assert.match(await byId('journey-receipt').innerText(),/Mira Pell/);
@@ -912,10 +928,13 @@ try {
   assert.match(await byId('saga-receipt').innerText(),/Mira Pell/);
   await byId('saga-archive').locator('summary').tap();
   assert.match(await byId('saga-archive').innerText(),/Age 9/);
+  await selectOverviewLens('daily');
+  assert.equal(await byId('story-saga').count(), 0);
   await tap('mobile-command-sheet-btn');
   await byId('command-sheet-search').fill('Your own story');
   await tap('quick-jump-item-jump-story-saga');
   await byId('story-saga').waitFor();
+  assert.equal(await byId('overview-lens-story').getAttribute('aria-selected'), 'true');
   for(const width of [320,390,1280]){
     await page.setViewportSize({width,height:844});
     assert.ok(await byId('story-saga').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
@@ -941,6 +960,7 @@ try {
     invitation:{id:'circle-test-news',owner:circleSeed.id,year:circleYear,kind:'career',title:'Ira Solari · Career news',text:'Ira earned a new posting.'}}};
   await seedSave({currentPlanetId:'taris',relationships:[contact],currentJobId:null});
   await tap('mobile-tab-self');
+  await selectOverviewLens('world');
   await byId('galaxy-alive').waitFor();
   await byId('circle-message-circle_test_friend').waitFor();
   for(const width of [320,390,1280]){
@@ -1276,7 +1296,7 @@ try {
   assert.match(await byId('story-result').innerText(), /Elected/);
   await tap('answer-orders-order-clinic');
   assert.match(await byId('story-result').innerText(), /night clinics/);
-  assert.equal(await byId('life-tools').evaluate(el => el.parentElement.open), false);
+  await assertToolsClosed();
   console.log('6.3 finished the campaign, counted votes and funded clinics directly on My Life.');
   // Found a Tier 1 solo shop in Company HQ, inspect tabs and verify persistence across reload.
   await page.close();
@@ -1514,7 +1534,7 @@ try {
   const story=byId('life-story');
   await story.waitFor();
   assert.equal(await byId('story-auto').getAttribute('aria-checked'),'true');
-  assert.equal(await byId('life-tools').evaluate(el=>el.parentElement.open),false);
+  await assertToolsClosed();
   assert.match(await byId('story-plan').innerText(),/recover/i);
   await byId('story-port').waitFor();
   for(const width of [320,390,1280]) {
@@ -1630,7 +1650,7 @@ try {
   await tap('answer-workshop-quay');
   await bench.waitFor({state:'detached'});
   assert.match(await byId('story-result').innerText(),/700 cr/);
-  assert.equal(await byId('life-tools').evaluate(el=>el.parentElement.open),false);
+  await assertToolsClosed();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.dock.workshop?.stage==='quay');
   await page.reload();
   await tap('title-continue-btn');

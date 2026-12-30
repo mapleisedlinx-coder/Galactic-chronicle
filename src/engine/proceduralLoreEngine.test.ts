@@ -1064,6 +1064,7 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
   const jediChar = {
     ...createCharacter(cwCatalog, {
       name: 'Master Kael Vos',
+      speciesId: 'human',
       eraId: 'clone_wars',
       factionId: 'jedi_order',
       startingAge: 38,
@@ -1086,6 +1087,7 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
   const impChar = {
     ...createCharacter(gcwCatalog, {
       name: 'Moff Cassian Bren',
+      speciesId: 'human',
       eraId: 'age_of_rebellion',
       factionId: 'galactic_empire',
       startingAge: 42,
@@ -1129,6 +1131,7 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
   const tier7Char = {
     ...createCharacter(cwCatalog, {
       name: 'Admiral Orson Vale',
+      speciesId: 'human',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
       startingAge: 36,
@@ -1238,6 +1241,7 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
   const chancellor = {
     ...createCharacter(cwCatalog, {
       name: 'Chancellor Vex',
+      speciesId: 'human',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
       startingAge: 30,

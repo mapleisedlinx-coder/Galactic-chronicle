@@ -50,7 +50,10 @@ try{
  // Actual exchange: a positive forecast reserves the real fare and shows gross vs net, not guaranteed profit.
  await find(p,'Galactic Commodities Exchange','galactic_exchange');
  const section=p.locator('#life-galactic-exchange');await section.waitFor();
- await p.waitForFunction(()=>document.getElementById('life-galactic-exchange')?.dataset.collapsed==='false');
+ await id(p,'wealth-advanced-drawer').waitFor({state:'visible'});
+ assert.equal(await id(p,'wealth-advanced-drawer').getAttribute('data-collapsed'),'false');
+ await id(p,'wealth-finance-consoles-panel-commodities').waitFor({state:'visible'});
+ assert.equal(await id(p,'wealth-finance-consoles-tab-commodities').getAttribute('aria-selected'),'true');
  const exchange=id(p,'exchange-arbitrage-routes');try{await exchange.waitFor();}catch(e){console.error((await p.locator('body').innerText()).slice(-9000));await p.screenshot({path:'ui-checks/quality-exchange-debug.png'});throw e;}
  const line=exchange.locator('[data-testid^="route-net-"]').first();await line.waitFor();
  const net=await line.innerText();assert.match(net,/crates.*vs local sale after.*cr one-way fare · 0 AP/);
