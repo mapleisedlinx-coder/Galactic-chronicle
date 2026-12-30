@@ -59,6 +59,8 @@ interface LifeDailyHubProps {
   onAgeUp?: () => void;
   onMedbayTreat?: () => void;
   onSwitchPrimaryTab?: (tab: 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle', subTab?: string) => void;
+  storyFocusMode?: boolean;
+  onSwitchToFullDatapad?: () => void;
 }
 
 /**
@@ -76,6 +78,8 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   onAgeUp,
   onMedbayTreat,
   onSwitchPrimaryTab,
+  storyFocusMode = false,
+  onSwitchToFullDatapad,
 }) => {
   const [spinning, setSpinning] = useState(false);
 
@@ -300,7 +304,8 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
           </div>
         </div>
       )}
-      {/* Compact Momentum & Holo-Spin Header Strip */}
+      {/* Compact Momentum & Holo-Spin Header Strip (hidden in Story Focus mode) */}
+      {!storyFocusMode && (
       <div
         data-testid="momentum-hook-card"
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-white/[0.08]"
@@ -384,6 +389,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
           </button>
         )}
       </div>
+      )}
 
       {/* Promotion review still uses the full checklist on Career. */}
       {!state.prison && promoSummary.eligible && openCareer && (
@@ -408,8 +414,8 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         </div>
       )}
 
-      {/* Compact Divergence Hub Quick-Launch Strip (shown on active years or when alert is live) */}
-      {!state.prison && divergenceSummary && openDivergence && (cadence !== 'quiet' || divergenceSummary.hasAlert) && (
+      {/* Compact Divergence Hub Quick-Launch Strip (hidden in Story Focus mode) */}
+      {!storyFocusMode && !state.prison && divergenceSummary && openDivergence && (cadence !== 'quiet' || divergenceSummary.hasAlert) && (
         <div
           data-testid="daily-hub-divergence-strip"
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.11] bg-[#0F1722] px-3 py-2"
@@ -458,49 +464,73 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         embedded
       />
 
-      {/* Unified Collapsible Year Brief (Priorities, Dispatches, Ripples, Ledger, Testament) */}
-      <div className="border-t border-white/[0.08] pt-2.5 space-y-2.5">
-        <button
-          type="button"
-          data-testid="daily-hub-brief-toggle"
-          aria-expanded={briefOpen}
-          onClick={() => setBriefOpen((v) => !v)}
-          className="w-full min-h-[44px] rounded-xl border border-white/10 bg-[#101927] hover:border-[#38BDF8]/50 px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+      {/* Unified Collapsible Year Brief (in Story Focus mode, only show if urgent alerts exist or offer 1-tap switch to Full Datapad) */}
+      {storyFocusMode && urgentAlerts === 0 ? (
+        <div
+          data-testid="story-focus-footer"
+          className="border-t border-white/[0.08] pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]"
         >
-          <div className="min-w-0">
-            <div className="text-xs font-bold text-[#EDF3FA]">
-              Year Brief · Priorities, Ledger &amp; Ripples
-            </div>
-            <div className="text-[11px] text-[#96A6BA] truncate">
-              {urgentAlerts > 0
-                ? `${urgentAlerts} urgent alert${urgentAlerts > 1 ? 's' : ''} · `
-                : ''}
-              {openDispatches > 0
-                ? `${openDispatches} dispatch${openDispatches > 1 ? 'es' : ''}`
-                : 'No open dispatches'}
-              {readyRipples > 0 ? ` · ${readyRipples} favor${readyRipples > 1 ? 's' : ''} ready` : ''}
-              {priorities.length > 0 ? ` · ${priorities.length} priorities` : ''}
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] shrink-0">
-            <span>{briefOpen ? 'Hide' : 'Open'}</span>
-            {briefOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          <span>
+            Story Focus active · Year net{' '}
+            <strong className={`font-mono-tabular ${ledger.projectedNet >= 0 ? 'text-[#4EBA87]' : 'text-[#FCA5A5]'}`}>
+              {netSigned}
+            </strong>
           </span>
-        </button>
+          {onSwitchToFullDatapad && (
+            <button
+              type="button"
+              data-testid="story-focus-open-full-btn"
+              onClick={onSwitchToFullDatapad}
+              className="min-h-[40px] px-3 rounded-lg border border-white/[0.12] bg-[#101927] hover:border-[#38BDF8]/60 text-xs font-semibold text-[#CBD5E1] hover:text-white transition-colors"
+            >
+              Open Full Datapad
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="border-t border-white/[0.08] pt-2.5 space-y-2.5">
+          <button
+            type="button"
+            data-testid="daily-hub-brief-toggle"
+            aria-expanded={briefOpen}
+            onClick={() => setBriefOpen((v) => !v)}
+            className="w-full min-h-[44px] rounded-xl border border-white/10 bg-[#101927] hover:border-[#38BDF8]/50 px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+          >
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[#EDF3FA]">
+                Year Brief · Priorities, Ledger &amp; Ripples
+              </div>
+              <div className="text-[11px] text-[#96A6BA] truncate">
+                {urgentAlerts > 0
+                  ? `${urgentAlerts} urgent alert${urgentAlerts > 1 ? 's' : ''} · `
+                  : ''}
+                {openDispatches > 0
+                  ? `${openDispatches} dispatch${openDispatches > 1 ? 'es' : ''}`
+                  : 'No open dispatches'}
+                {readyRipples > 0 ? ` · ${readyRipples} favor${readyRipples > 1 ? 's' : ''} ready` : ''}
+                {priorities.length > 0 ? ` · ${priorities.length} priorities` : ''}
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#7DD3FC] shrink-0">
+              <span>{briefOpen ? 'Hide' : 'Open'}</span>
+              {briefOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </span>
+          </button>
 
-        {briefOpen && (
-          <div data-testid="daily-hub-brief-pane">
-            <UnifiedYearBrief
-              state={state}
-              catalog={catalog}
-              title={title}
-              priorities={priorities}
-              links={links}
-              commit={commit}
-            />
-          </div>
-        )}
-      </div>
+          {briefOpen && (
+            <div data-testid="daily-hub-brief-pane">
+              <UnifiedYearBrief
+                state={state}
+                catalog={catalog}
+                title={title}
+                priorities={priorities}
+                links={links}
+                commit={commit}
+              />
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 };

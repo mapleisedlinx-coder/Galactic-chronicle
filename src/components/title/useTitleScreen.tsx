@@ -40,6 +40,7 @@ import {
 } from '../../engine/characterRandomizer';
 import type { ForceSensitivityMode, NameGenerationStyle } from '../../engine/characterRandomizer';
 import { playDatapadTone } from '../../engine/sound';
+import { buildScenarioLaunchOptions } from '../../engine/curatedScenarios';
 import { useOptionalLightbox } from '../ImageLightbox';
 import type { LightboxEntry } from '../ImageLightbox';
 
@@ -595,6 +596,13 @@ export function useTitleScreen({
     });
   };
 
+  const handleLaunchScenario = (scenarioId: string) => {
+    const options = buildScenarioLaunchOptions(scenarioId, catalog);
+    if (!options) return;
+    playDatapadTone('confirm');
+    onStartNew(options);
+  };
+
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     if (viewMode === 'step1') {
@@ -722,6 +730,7 @@ export function useTitleScreen({
     handleRandomizeCharacter,
     handleQuickRandomStart,
     handleQuickAdultStart,
+    handleLaunchScenario,
     handleSubmit,
     focus,
     savedWorld,

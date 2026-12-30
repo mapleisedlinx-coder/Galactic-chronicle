@@ -17,8 +17,23 @@ import {
   Flame,
   Globe2,
   HeartPulse,
+  LayoutGrid,
+  MessageSquare,
+  Sparkles,
 } from 'lucide-react';
 import { getSuccessionLegacyPreview } from '../engine/dynastyLegacy';
+import {
+  getPlayModeVisibility,
+  loadLifePlayMode,
+  saveLifePlayMode,
+  subscribeLifePlayMode,
+  type LifePlayMode,
+} from '../engine/storyFocusMode';
+import { getFeaturedDramaContact } from '../engine/characterDrama';
+import { contactPortrait } from '../engine/contactPortrait';
+import { playDatapadTone } from '../engine/sound';
+import { CharacterAvatar } from './CharacterAvatar';
+import { ScenarioTrackerBanner } from './ScenarioTrackerBanner';
 import { DirectoryContext } from './wayfinding';
 import {
   buildOverviewWorkspaceLenses,
@@ -48,6 +63,9 @@ const Horizons = lazy(() => import('./Horizons').then((m) => ({ default: m.Horiz
 const LifeChaptersCard = lazy(() => import('./LifeChaptersCard').then((m) => ({ default: m.LifeChaptersCard })));
 const Butterfly = lazy(() => import('./Butterfly').then((m) => ({ default: m.Butterfly })));
 const LivingGalaxy5Card = lazy(() => import('./LivingGalaxy5Card').then((m) => ({ default: m.LivingGalaxy5Card })));
+const CharacterDramaModal = lazy(() =>
+  import('./CharacterDramaModal').then((m) => ({ default: m.CharacterDramaModal }))
+);
 
 type DrawerCategory = 'all' | 'world' | 'family' | 'timelines';
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
@@ -408,10 +426,17 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const { state: s, catalog: c } = props;
   const [drawerCategory, setDrawerCategory] = useState<DrawerCategory>('all');
   const [requestedLens, setRequestedLens] = useState<OverviewLensId>('daily');
+  const [playMode, setPlayMode] = useState<LifePlayMode>(() => loadLifePlayMode());
+  const [dramaContactId, setDramaContactId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeLifePlayMode(setPlayMode);
+  }, []);
 
   useEffect(() => {
     setRequestedLens('daily');
     setDrawerCategory('all');
+    setDramaContactId(null);
   }, [s.id]);
 
   useEffect(() => {
@@ -424,10 +449,22 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         setDrawerCategory(detail.category);
       }
     };
+    const onOpenDrama = (event: Event) => {
+      const detail = (event as CustomEvent<{ contactId?: string }>).detail;
+      if (detail?.contactId) {
+        setDramaContactId(detail.contactId);
+      }
+    };
     document.addEventListener('overview-select-lens', onSelectLens);
-    return () => document.removeEventListener('overview-select-lens', onSelectLens);
+    document.addEventListener('open-character-drama', onOpenDrama);
+    return () => {
+      document.removeEventListener('overview-select-lens', onSelectLens);
+      document.removeEventListener('open-character-drama', onOpenDrama);
+    };
   }, []);
 
+  const visibility = useMemo(() => getPlayModeVisibility(playMode), [playMode]);
+  const featuredDramaContact = useMemo(() => getFeaturedDramaContact(s), [s]);
   const lenses = useMemo(() => buildOverviewWorkspaceLenses(s, c), [s, c]);
   const visibleLenses = useMemo(() => lenses.filter((l) => l.visible), [lenses]);
   const activeLens = useMemo(
@@ -456,13 +493,123 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const showFamily = drawerCategory === 'all' || drawerCategory === 'family';
   const showTimelines = drawerCategory === 'all' || drawerCategory === 'timelines';
 
+  const handleSwitchPlayMode = (nextMode: LifePlayMode) => {
+    playDatapadTone('nav');
+    saveLifePlayMode(nextMode);
+    setPlayMode(nextMode);
+  };
+
   return (
-    <div className="lc" data-testid="life-overview" data-active-lens={activeLens}>
+    <div
+      className="lc"
+      data-testid="life-overview"
+      data-active-lens={activeLens}
+      data-play-mode={playMode}
+    >
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
 
-      {/* Unified Overview Workspace Switcher: 1 focused console below LifeScene at a time */}
+      {/* Play Mode Segmented Control: Story Focus vs Full Datapad */}
+      <div
+        data-testid="play-mode-toggle"
+        className="col-span-full flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-[#0B121D] px-3 py-2"
+        style={{ gridColumn: '1 / -1' }}
+      >
+        <div className="min-w-0 text-xs text-[#94A3B8]">
+          <span className="font-semibold text-[#E2EAF4]">
+            {playMode === 'story' ? 'Story Focus' : 'Full Datapad'}
+          </span>
+          <span aria-hidden="true"> · </span>
+          <span>
+            {playMode === 'story'
+              ? 'Clean stage centered on scenes, milestones, and one-tap cadence'
+              : 'All 4 workspace lenses, ledgers, and deep systems unlocked'}
+          </span>
+        </div>
+        <div
+          className="inline-flex items-center rounded-lg border border-white/[0.1] bg-[#070C14] p-0.5 shrink-0"
+          role="group"
+          aria-label="Play layout mode"
+        >
+          <button
+            type="button"
+            data-testid="play-mode-story"
+            aria-pressed={playMode === 'story'}
+            onClick={() => handleSwitchPlayMode('story')}
+            className={`min-h-[38px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              playMode === 'story'
+                ? 'bg-[#D98A2B] text-[#090B0E]'
+                : 'text-[#A3B2C5] hover:text-white'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Story Focus</span>
+          </button>
+          <button
+            type="button"
+            data-testid="play-mode-full"
+            aria-pressed={playMode === 'full'}
+            onClick={() => handleSwitchPlayMode('full')}
+            className={`min-h-[38px] px-3 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap ${
+              playMode === 'full'
+                ? 'bg-[#D98A2B] text-[#090B0E]'
+                : 'text-[#A3B2C5] hover:text-white'
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Full Datapad</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Active Curated Scenario Tracker */}
+      {s.activeScenario && <ScenarioTrackerBanner state={s} />}
+
+      {/* Contextual Portrait-to-Portrait Character Drama Callout */}
+      {featuredDramaContact && !s.prison && (
+        <section
+          data-testid="character-drama-callout"
+          aria-label="Face-to-face character scene"
+          className="col-span-full flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.12] bg-[#0E1725] px-3.5 py-2.5"
+          style={{ gridColumn: '1 / -1' }}
+        >
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <CharacterAvatar size="sm" {...contactPortrait(s, c, featuredDramaContact)} />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-mono-tabular text-[#E2A138]">
+                <span className="inline-flex items-center gap-1">
+                  <MessageSquare className="w-3 h-3" aria-hidden="true" />
+                  CHARACTER SCENE
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#94A3B8]">Free · 0 AP · 2 Beats</span>
+              </div>
+              <div className="text-sm font-bold text-white truncate">
+                {featuredDramaContact.name}{' '}
+                <span className="font-normal text-xs text-[#94A3B8]">
+                  · {featuredDramaContact.role} · {featuredDramaContact.affinity}/100 bond
+                </span>
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-testid="open-character-drama-btn"
+            onClick={() => {
+              playDatapadTone('confirm');
+              setDramaContactId(featuredDramaContact.id);
+            }}
+            className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] hover:bg-[#EBBA61] text-[#090B0E] text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+          >
+            <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Start Scene</span>
+          </button>
+        </section>
+      )}
+
+      {/* Unified Overview Workspace Switcher (shown in Full Datapad mode) */}
+      {visibility.showLensBar && (
       <nav
         role="tablist"
         aria-label="My Life workspace lenses"
@@ -524,8 +671,9 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
           );
         })}
       </nav>
+      )}
 
-      {activeLens === 'daily' && (
+      {(playMode === 'story' || activeLens === 'daily') && (
         <LifeDailyHub
           state={s}
           catalog={c}
@@ -537,10 +685,12 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
           onAgeUp={props.onAgeUp}
           onMedbayTreat={props.onMedbayTreat}
           onSwitchPrimaryTab={props.onSwitchPrimaryTab}
+          storyFocusMode={playMode === 'story'}
+          onSwitchToFullDatapad={() => handleSwitchPlayMode('full')}
         />
       )}
 
-      {activeLens === 'world' && (
+      {playMode === 'full' && activeLens === 'world' && (
         <div
           role="tabpanel"
           aria-label="World and Circle"
@@ -553,7 +703,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         </div>
       )}
 
-      {activeLens === 'story' && (
+      {playMode === 'full' && activeLens === 'story' && (
         <div
           role="tabpanel"
           aria-label="Story and Path"
@@ -571,7 +721,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         </div>
       )}
 
-      {activeLens === 'archives' && (
+      {playMode === 'full' && activeLens === 'archives' && (
         <section
           role="tabpanel"
           aria-label="Archives and Systems"
@@ -624,6 +774,19 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
             </Suspense>
           </div>
         </section>
+      )}
+
+      {dramaContactId && (
+        <Suspense fallback={null}>
+          <CharacterDramaModal
+            open={Boolean(dramaContactId)}
+            state={s}
+            catalog={c}
+            contactId={dramaContactId}
+            onCommit={(nextState, toastMsg) => props.commit(nextState, toastMsg, 'confirm')}
+            onClose={() => setDramaContactId(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -19,6 +19,7 @@ import type {
 } from '../types';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { getWeeklyChallengeByScenarioId } from '../weeklyChallenge';
+import { getExtraCuratedScenarioById } from '../curatedScenarios';
 
 interface DeepLifeCatalog {
   speciesHeritages: SpeciesHeritageDef[];
@@ -94,6 +95,8 @@ export function getScenarioById(scenarioId: string | null | undefined): Scenario
   if (!scenarioId) return null;
   const curated = CATALOG.scenarios.find((s) => s.id === scenarioId);
   if (curated) return curated;
+  const extra = getExtraCuratedScenarioById(scenarioId);
+  if (extra) return extra;
   return getWeeklyChallengeByScenarioId(scenarioId)?.scenarioDef ?? null;
 }
 

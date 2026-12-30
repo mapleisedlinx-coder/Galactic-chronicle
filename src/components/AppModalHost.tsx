@@ -541,6 +541,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
         {activeMinigame && phase === 'playing' && (
           <MinigameModal
             config={activeMinigame}
+            characterState={state}
             eraId={state.eraId}
             factionId={state.factionId}
             bestScore={state.minigameStats?.bestScoreByType?.[activeMinigame.type]}

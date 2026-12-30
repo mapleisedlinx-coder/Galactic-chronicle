@@ -1,8 +1,8 @@
 # 10.0.4 — Six original cinematic helmet portraits
 
-The approved six-cell concept sheet is original AI-generated art in the game’s established cinematic visual style, not a reproduction of the movie costumes. It replaces the six credited reference crops introduced in 10.0.3. Each equal square cell was converted to a 300 × 300 WebP, in row-major order, with no other art changed. The existing role IDs and helmet eligibility rules are unchanged; the open-face Rebel role card does not replace the player’s individual face.
+The six military and pilot helmet portraits are individually generated 35mm cinematic illustrations matching the game’s established visual style, replacing the earlier reference crops and initial concept-sheet batch. Each portrait was converted to a crisp 300 × 300 WebP with no other art changed. The existing role IDs and helmet eligibility rules are unchanged; the open-face Rebel role card does not replace the player’s individual face.
 
-| Cell | Role asset |
+| Slot | Role asset |
 |---|---|
 | 1 | clone_phase1.webp |
 | 2 | clone_phase2.webp |
@@ -11,7 +11,7 @@ The approved six-cell concept sheet is original AI-generated art in the game’s
 | 5 | imperial_pilot.webp |
 | 6 | rebel_pilot_reference.webp |
 
-The source sheet SHA-256 is `90d1aa6d177392739cae89b6588b08b5d03b209072b73a517ec059657fddec4b`. Refer to the [current asset manifest](job-portrait-assets.json) for the exact output hashes.
+Refer to the [current asset manifest](job-portrait-assets.json) for the exact output byte counts and SHA-256 hashes.
 
 ## Historical record (10.0.3, superseded)
 

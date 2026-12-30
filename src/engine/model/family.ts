@@ -25,6 +25,8 @@ export interface RelationshipRecord {
   isChild?: boolean;
   age?: number;
   birthYear?: number;
+  isTwin?: boolean;
+  twinGroupId?: string;
   speciesId?: string;
   forceSensitive?: boolean;
   birthPlanetId?: string;

@@ -29,6 +29,122 @@ export const ADOPTION_COST = 800;
 export const MIN_PARENT_AGE = 18;
 export const MAX_CHILDREN = 6;
 
+export interface SpeciesBirthProfile {
+  maxBirthsPerYear: number;
+  twinChance: number;
+  note: string;
+}
+
+export interface AnnualBirthQuotaStatus {
+  profile: SpeciesBirthProfile;
+  birthsUsed: number;
+  maxBirthsPerYear: number;
+  remaining: number;
+  canGiveBirth: boolean;
+}
+
+export const DEFAULT_SPECIES_BIRTH_PROFILE: SpeciesBirthProfile = {
+  maxBirthsPerYear: 1,
+  twinChance: 0.06,
+  note: '1 birth per year · 6% twin chance',
+};
+
+export const SPECIES_BIRTH_PROFILES: Record<string, SpeciesBirthProfile> = {
+  human: { maxBirthsPerYear: 1, twinChance: 0.06, note: '1 birth per year · 6% twin chance' },
+  clone: { maxBirthsPerYear: 1, twinChance: 0.06, note: '1 birth per year · 6% twin chance' },
+  twilek: { maxBirthsPerYear: 1, twinChance: 0.07, note: '1 birth per year · 7% twin chance' },
+  sith_pureblood: { maxBirthsPerYear: 1, twinChance: 0.06, note: '1 birth per year · 6% twin chance' },
+  zabrak: { maxBirthsPerYear: 1, twinChance: 0.06, note: '1 birth per year · 6% twin chance' },
+  miraluka: { maxBirthsPerYear: 1, twinChance: 0.08, note: '1 birth per year · 8% twin chance' },
+  kel_dor: { maxBirthsPerYear: 1, twinChance: 0.05, note: '1 birth per year · 5% twin chance' },
+  mirialan: { maxBirthsPerYear: 1, twinChance: 0.06, note: '1 birth per year · 6% twin chance' },
+  chiss: { maxBirthsPerYear: 1, twinChance: 0.05, note: '1 birth per year · 5% twin chance' },
+  togruta: { maxBirthsPerYear: 1, twinChance: 0.07, note: '1 birth per year · 7% twin chance' },
+  wookiee: { maxBirthsPerYear: 1, twinChance: 0.04, note: '1 birth per year · 4% twin chance' },
+  lasat: { maxBirthsPerYear: 1, twinChance: 0.05, note: '1 birth per year · 5% twin chance' },
+  rodian: { maxBirthsPerYear: 2, twinChance: 0.14, note: 'Up to 2 births per year · 14% twin chance' },
+  mon_calamari: { maxBirthsPerYear: 2, twinChance: 0.15, note: 'Up to 2 births per year · 15% twin chance' },
+  nautolan: { maxBirthsPerYear: 2, twinChance: 0.16, note: 'Up to 2 births per year · 16% twin chance' },
+  bothan: { maxBirthsPerYear: 2, twinChance: 0.12, note: 'Up to 2 births per year · 12% twin chance' },
+  droid: {
+    maxBirthsPerYear: 0,
+    twinChance: 0,
+    note: 'Biological births unavailable — adopt a foundling',
+  },
+};
+
+function normalizeSpeciesKey(speciesOrId?: string): string {
+  const raw = (speciesOrId ?? '').trim().toLowerCase();
+  if (!raw) return '';
+  if (SPECIES_BIRTH_PROFILES[raw]) return raw;
+  if (raw.includes('droid')) return 'droid';
+  if (raw.includes('clone')) return 'clone';
+  if (raw.includes('twi') && raw.includes('lek')) return 'twilek';
+  if (raw.includes('mon calamari') || raw.includes('mon_calamari')) return 'mon_calamari';
+  if (raw.includes('kel dor') || raw.includes('kel_dor')) return 'kel_dor';
+  if (raw.includes('sith pureblood') || raw.includes('sith_pureblood')) return 'sith_pureblood';
+  const normalized = raw.replace(/['’]/g, '').replace(/[\s-]+/g, '_');
+  return SPECIES_BIRTH_PROFILES[normalized] ? normalized : '';
+}
+
+export function getSpeciesBirthProfile(
+  speciesId: string,
+  partnerSpeciesOrId?: string
+): SpeciesBirthProfile {
+  const primaryKey = normalizeSpeciesKey(speciesId);
+  const primary = SPECIES_BIRTH_PROFILES[primaryKey] ?? DEFAULT_SPECIES_BIRTH_PROFILE;
+  const secondaryKey = normalizeSpeciesKey(partnerSpeciesOrId);
+  if (!secondaryKey) return primary;
+
+  const secondary = SPECIES_BIRTH_PROFILES[secondaryKey];
+  if (primary.maxBirthsPerYear <= 0 || secondary.maxBirthsPerYear <= 0) {
+    return SPECIES_BIRTH_PROFILES.droid;
+  }
+
+  const maxBirthsPerYear = Math.max(primary.maxBirthsPerYear, secondary.maxBirthsPerYear);
+  const twinChance = Number(((primary.twinChance + secondary.twinChance) / 2).toFixed(3));
+  const twinPct = Math.round(twinChance * 100);
+  const note =
+    maxBirthsPerYear === 1
+      ? `1 birth per year · ${twinPct}% twin chance`
+      : `Up to ${maxBirthsPerYear} births per year · ${twinPct}% twin chance`;
+
+  return { maxBirthsPerYear, twinChance, note };
+}
+
+export function countBiologicalBirthsInYear(
+  state: CharacterState,
+  year: number = state.currentYear
+): number {
+  const birthEvents = new Set<string>();
+  for (const rel of state.relationships) {
+    if (!isChildRelationship(rel)) continue;
+    if (rel.role === 'Adopted Child') continue;
+    if (rel.birthYear !== year) continue;
+    birthEvents.add(rel.twinGroupId ?? rel.id);
+  }
+  return birthEvents.size;
+}
+
+export function getAnnualBirthQuotaStatus(
+  state: CharacterState,
+  partner?: Pick<RelationshipRecord, 'speciesId' | 'species'>
+): AnnualBirthQuotaStatus {
+  const profile = getSpeciesBirthProfile(
+    state.speciesId || state.speciesName,
+    partner?.speciesId || partner?.species
+  );
+  const birthsUsed = countBiologicalBirthsInYear(state, state.currentYear);
+  const remaining = Math.max(0, profile.maxBirthsPerYear - birthsUsed);
+  return {
+    profile,
+    birthsUsed,
+    maxBirthsPerYear: profile.maxBirthsPerYear,
+    remaining,
+    canGiveBirth: profile.maxBirthsPerYear > 0 && remaining > 0,
+  };
+}
+
 export const CHILD_FIRST_NAMES = [
   'Aryn', 'Bryn', 'Cade', 'Dara', 'Elen', 'Fenn', 'Garr', 'Hera', 'Ilan', 'Jaina',
   'Kieran', 'Lira', 'Milo', 'Nera', 'Orin', 'Pella', 'Quin', 'Reya', 'Soren', 'Tavin',
@@ -130,6 +246,10 @@ function pickUniqueChildName(
     const full = `${first} ${surname}`;
     if (!taken.has(full.toLowerCase())) return full;
   }
+  for (const first of CHILD_FIRST_NAMES) {
+    const full = `${first} ${surname}`;
+    if (!taken.has(full.toLowerCase())) return full;
+  }
   const fallback = CHILD_FIRST_NAMES[Math.floor(rng() * CHILD_FIRST_NAMES.length)];
   return `${fallback} ${surname}`;
 }
@@ -140,7 +260,14 @@ export function haveChildWithPartner(
   catalog: GameCatalog,
   customFirstName?: string,
   rng: RngFn = Math.random
-): { state: CharacterState; success: boolean; message: string; child?: RelationshipRecord } {
+): {
+  state: CharacterState;
+  success: boolean;
+  message: string;
+  child?: RelationshipRecord;
+  children?: RelationshipRecord[];
+  isTwins?: boolean;
+} {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
   if (state.age < MIN_PARENT_AGE) {
@@ -173,6 +300,22 @@ export function haveChildWithPartner(
       state,
       success: false,
       message: `Build affinity with ${partner.name} to 60+ before starting a family.`,
+    };
+  }
+
+  const birthQuota = getAnnualBirthQuotaStatus(state, partner);
+  if (birthQuota.maxBirthsPerYear <= 0) {
+    return {
+      state,
+      success: false,
+      message: 'Sentient droids cannot have biological children — adopt a foundling instead.',
+    };
+  }
+  if (birthQuota.remaining <= 0) {
+    return {
+      state,
+      success: false,
+      message: `Annual birth limit reached (${birthQuota.birthsUsed}/${birthQuota.maxBirthsPerYear} this year). Try again next year.`,
     };
   }
 
@@ -213,7 +356,7 @@ export function haveChildWithPartner(
     CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)] ?? 'non-binary';
   const childPronouns = getGenderPronouns(childGender);
 
-  const childRecord: RelationshipRecord = {
+  const baseChildRecord: RelationshipRecord = {
     id: `child_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`,
     name: childName,
     role: 'Child',
@@ -232,14 +375,94 @@ export function haveChildWithPartner(
     forceSensitive: childForceSensitive,
   };
 
-  const relationships = [...state.relationships, childRecord];
+  const canHaveTwins = existingChildren.length + 2 <= MAX_CHILDREN;
+  const isTwins = canHaveTwins && rng() < birthQuota.profile.twinChance;
+
+  if (isTwins) {
+    const twinGroupId = `twins_${state.currentYear}_${state.relationships.length}_${Math.floor(rng() * 10000)}`;
+    const firstTwin: RelationshipRecord = {
+      ...baseChildRecord,
+      isTwin: true,
+      twinGroupId,
+    };
+
+    const secondTwinName = pickUniqueChildName(
+      surname,
+      [...state.relationships, firstTwin],
+      state.name,
+      undefined,
+      rng
+    );
+    const secondTwinGender: CharacterGender =
+      CHARACTER_GENDERS[Math.floor(rng() * CHARACTER_GENDERS.length)] ?? 'non-binary';
+    const secondTwinForceSensitive =
+      rng() < Math.min(0.88, forceOdds + (childForceSensitive ? 0.1 : 0));
+
+    const secondTwin: RelationshipRecord = {
+      id: `child_${state.currentYear}_${state.relationships.length + 1}_${Math.floor(rng() * 10000)}`,
+      name: secondTwinName,
+      role: 'Child',
+      relationTitle:
+        secondTwinGender === 'male'
+          ? 'Son'
+          : secondTwinGender === 'female'
+            ? 'Daughter'
+            : 'Child',
+      gender: secondTwinGender,
+      species: firstTwin.species,
+      speciesId: firstTwin.speciesId,
+      affinity: 86,
+      isChild: true,
+      isTwin: true,
+      twinGroupId,
+      coParentId: partner.id,
+      age: 0,
+      birthYear: state.currentYear,
+      birthPlanetId,
+      birthHomeworld,
+      forceSensitive: secondTwinForceSensitive,
+    };
+
+    const relationships = [...state.relationships, firstTwin, secondTwin];
+    const forceNote =
+      firstTwin.forceSensitive && secondTwin.forceSensitive
+        ? ' Both newborns resonate with a rare, intertwined spark of the Force.'
+        : firstTwin.forceSensitive || secondTwin.forceSensitive
+          ? ` A faint, unmistakable spark of the Force lingers around ${firstTwin.forceSensitive ? firstTwin.name : secondTwin.name}.`
+          : '';
+
+    const entry: ChronicleEntry = {
+      id: makeLogId('twins', state.currentYear, state.age, state.chronicle.length + 1),
+      year: state.currentYear,
+      age: state.age,
+      type: 'milestone',
+      title: `Twins Born on ${birthHomeworld} — ${firstTwin.name} & ${secondTwin.name}`,
+      body: `You and ${partner.name} welcomed twins — ${firstTwin.name} (${getGenderLabel(childGender)}) and ${secondTwin.name} (${getGenderLabel(secondTwinGender)}), both ${firstTwin.species} — on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${forceNote}`,
+    };
+
+    return {
+      success: true,
+      child: firstTwin,
+      children: [firstTwin, secondTwin],
+      isTwins: true,
+      message: `Twins! Welcomed ${firstTwin.name} and ${secondTwin.name} (${firstTwin.species})!`,
+      state: {
+        ...apSpend.state,
+        relationships,
+        stats: { ...apSpend.state.stats, morale: clamp(apSpend.state.stats.morale + 16, 0, 100) },
+        chronicle: prependChronicle(entry, state.chronicle),
+      },
+    };
+  }
+
+  const relationships = [...state.relationships, baseChildRecord];
   const entry: ChronicleEntry = {
     id: makeLogId('child', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
     age: state.age,
     type: 'milestone',
     title: `Child Born on ${birthHomeworld} — ${childName}`,
-    body: `You and ${partner.name} welcomed your ${childPronouns.childNoun} ${childName} (${getGenderLabel(childGender)} ${childRecord.species}) on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${
+    body: `You and ${partner.name} welcomed your ${childPronouns.childNoun} ${childName} (${getGenderLabel(childGender)} ${baseChildRecord.species}) on ${birthHomeworld} in ${formatGalacticYear(state.currentYear)}.${
       childForceSensitive
         ? ' A faint, unmistakable spark of the Force lingers around your newborn.'
         : ''
@@ -248,8 +471,10 @@ export function haveChildWithPartner(
 
   return {
     success: true,
-    child: childRecord,
-    message: `Welcomed your child ${childName} (${childRecord.species})!`,
+    child: baseChildRecord,
+    children: [baseChildRecord],
+    isTwins: false,
+    message: `Welcomed your child ${childName} (${baseChildRecord.species})!`,
     state: {
       ...apSpend.state,
       relationships,

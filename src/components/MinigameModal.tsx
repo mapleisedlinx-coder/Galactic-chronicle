@@ -24,8 +24,13 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { MinigameType } from '../engine/types';
+import type { CharacterState, MinigameType } from '../engine/types';
 import { getEraCombatLore } from '../engine/eraLoreProfile';
+import {
+  estimateMinigameAutoResolve,
+  executeMinigameAutoResolve,
+  type TacticalApproachId,
+} from '../engine/tacticalAutoResolve';
 import {
   isSoundMuted,
   playDatapadTone,
@@ -139,6 +144,7 @@ export interface ActiveMinigameConfig {
 
 interface MinigameModalProps {
   config: ActiveMinigameConfig;
+  characterState?: CharacterState;
   eraId?: string;
   factionId?: string;
   bestScore?: number;
@@ -221,6 +227,7 @@ export const MinigameModal: React.FC<MinigameModalProps> = (props) => (
 
 const Arena: React.FC<MinigameModalProps> = ({
   config,
+  characterState,
   eraId,
   factionId,
   bestScore,
@@ -258,7 +265,36 @@ const Arena: React.FC<MinigameModalProps> = ({
   }, [leave]);
 
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [autoResolveOpen, setAutoResolveOpen] = useState(false);
+  const [selectedApproach, setSelectedApproach] = useState<TacticalApproachId>('calculated');
   const lore = useMemo(() => getEraCombatLore(eraId, factionId), [eraId, factionId]);
+  const autoResolveEstimate = useMemo(
+    () =>
+      practice
+        ? null
+        : estimateMinigameAutoResolve(characterState, {
+            mode: config.mode,
+            type: config.type,
+            title: config.title,
+            subtitle: config.subtitle,
+          }),
+    [practice, characterState, config.mode, config.type, config.title, config.subtitle]
+  );
+
+  const handleCommitAutoResolve = () => {
+    const res = executeMinigameAutoResolve(
+      characterState,
+      {
+        mode: config.mode,
+        type: config.type,
+        title: config.title,
+        subtitle: config.subtitle,
+      },
+      selectedApproach
+    );
+    playDatapadTone(res.won ? 'confirm' : 'alert');
+    finish(res.won, res.score);
+  };
 
   useEffect(() => {
     preloadAllBackdrops();
@@ -378,6 +414,92 @@ const Arena: React.FC<MinigameModalProps> = ({
               <p>{scenarioGuide?.touch ?? guide.touch}</p>
               {!practice && config.mode !== 'fun' && config.mode !== 'escape' && <p>{config.subtitle}</p>}
             </div>
+            {autoResolveEstimate && (
+              <section
+                data-testid="minigame-story-stakes"
+                aria-label="Story stakes and tactical auto-resolve"
+                className="rounded-xl border border-white/[0.12] bg-[#0E1624] px-3.5 py-2.5 space-y-2.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="font-mono-tabular text-[11px] text-[#E2A138]">
+                      STORY STAKES · {autoResolveEstimate.primaryStatLabel} {autoResolveEstimate.primaryStatValue}
+                    </div>
+                    <p className="text-xs text-[#E2EAF4] leading-snug">
+                      {autoResolveEstimate.storyStakeLine}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-testid="minigame-auto-resolve-toggle"
+                    aria-expanded={autoResolveOpen}
+                    onClick={() => {
+                      playDatapadTone('nav');
+                      setAutoResolveOpen((v) => !v);
+                    }}
+                    className="min-h-[42px] px-3.5 rounded-lg border border-[#E0A43E]/55 bg-[#1B150B] hover:border-[#FCD34D] text-xs font-bold text-[#FDE68A] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{autoResolveOpen ? 'Hide Auto-Resolve' : 'Tactical Auto-Resolve'}</span>
+                  </button>
+                </div>
+
+                {autoResolveOpen && (
+                  <div
+                    data-testid="minigame-auto-resolve-panel"
+                    className="border-t border-white/[0.08] pt-2.5 space-y-2.5"
+                  >
+                    <p className="text-[11px] text-[#94A3B8]">
+                      {autoResolveEstimate.consequenceNote} Prefer to decide tactically by your stats instead of arcade reflexes?
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {autoResolveEstimate.approaches.map((opt) => {
+                        const picked = selectedApproach === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            data-testid={`auto-resolve-approach-${opt.id}`}
+                            aria-pressed={picked}
+                            onClick={() => {
+                              playDatapadTone('nav');
+                              setSelectedApproach(opt.id);
+                            }}
+                            className={`min-h-[64px] rounded-lg border p-2.5 text-left transition-colors space-y-1 ${
+                              picked
+                                ? 'border-[#E0A43E] bg-[#1E170B] text-white'
+                                : 'border-white/[0.1] bg-[#0A101B] text-[#CBD5E1] hover:border-white/25'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1 text-xs font-bold">
+                              <span>{opt.label}</span>
+                              <span className="font-mono-tabular text-[#4EBA87]">
+                                {opt.winChancePct}% win
+                              </span>
+                            </div>
+                            <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
+                              {opt.riskTag} · Win {opt.projectedWinScore[0]}–{opt.projectedWinScore[1]} pts
+                            </div>
+                            <p className="text-[11px] text-[#A3B2C5] leading-snug">{opt.summary}</p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        data-testid="auto-resolve-commit-btn"
+                        onClick={handleCommitAutoResolve}
+                        className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] hover:bg-[#EBBA61] text-[#090B0E] text-xs font-bold inline-flex items-center gap-1.5"
+                      >
+                        <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Resolve Encounter ({autoResolveEstimate.approaches.find((a) => a.id === selectedApproach)?.winChancePct}% win)</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
             <div className="gc-playfield">
               <Suspense
                 fallback={

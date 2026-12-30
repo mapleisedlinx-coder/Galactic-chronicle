@@ -460,6 +460,8 @@ export interface CharacterState {
   /** v8.0 Line of Work: recurring workplace arcs, negotiated salary bonus, and promotion reviews */
   workplace?: import('../workplaceStories').WorkplaceState;
   careerNetwork?: import('../careerNetwork').CareerNetwork;
+  /** Tracks last galactic year a face-to-face Character Drama scene occurred with each contact id */
+  dramaSceneYears?: Record<string, number>;
   chronicle: ChronicleEntry[];
 }
 

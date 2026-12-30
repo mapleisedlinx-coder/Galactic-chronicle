@@ -19,6 +19,7 @@ import {
   canCourtRelationship,
   divorceSpouse,
   formatGalacticYear,
+  getAnnualBirthQuotaStatus,
   getGenderLabel,
   goOnPlanetaryDate,
   hostCulturalWedding,
@@ -319,12 +320,14 @@ export function FamilyView({ panel }: { panel: Props }) {
                   const isDeceased = rel.alive === false;
                   const canCourt = canCourtRelationship(state, rel);
                   const isPartnerOrSpouse = rel.role === 'Partner' || isThisSpouse;
+                  const birthQuota = isPartnerOrSpouse ? getAnnualBirthQuotaStatus(state, rel) : null;
                   const canHaveChild =
                     !actionsLocked &&
                     !romanceUnavailable && !isRemoteContact(state,rel) && isPartnerOrSpouse &&
                     state.age >= MIN_PARENT_AGE &&
                     rel.affinity >= 60 &&
-                    children.length < MAX_CHILDREN;
+                    children.length < MAX_CHILDREN &&
+                    Boolean(birthQuota?.canGiveBirth);
                   const confirmingSwitch = confirmSwitchChildId === rel.id;
                   const history = historyFor(state,rel);
                   const friend = history.friendId && state.relationships.find(r => r.id === history.friendId);
@@ -380,6 +383,9 @@ export function FamilyView({ panel }: { panel: Props }) {
                             {isChild && (rel.mentorshipPoints ?? 0) > 0
                               ? ` · Mentored ×${rel.mentorshipPoints}`
                               : ''}
+                            {rel.isTwin ? (
+                              <span className="text-[#E0A43E]"> · Twin</span>
+                            ) : null}
                             {rel.forceSensitive ? (
                               <span className="text-[#4EA8DE]"> · Force-Attuned</span>
                             ) : null}
@@ -482,11 +488,22 @@ export function FamilyView({ panel }: { panel: Props }) {
                               type="button"
                               data-testid={`have-child-btn-${rel.id}`}
                               disabled={!canHaveChild}
+                              title={birthQuota?.profile.note}
                               onClick={() => onHaveChild(rel.id)}
-                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#2D4539] bg-[#13221C] text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap"
+                              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-[#2D4539] bg-[#13221C] text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap font-mono-tabular"
                             >
                               <Baby className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{isRemoteContact(state,rel) ? 'Have Child · meet first' : 'Have Child'}</span>
+                              <span>
+                                {isRemoteContact(state, rel)
+                                  ? 'Have Child · meet first'
+                                  : birthQuota && birthQuota.maxBirthsPerYear <= 0
+                                    ? 'Adopt Foundling Only'
+                                    : birthQuota && birthQuota.remaining <= 0
+                                      ? `Birth Limit (${birthQuota.birthsUsed}/${birthQuota.maxBirthsPerYear} this yr)`
+                                      : birthQuota && birthQuota.maxBirthsPerYear > 1 && birthQuota.birthsUsed > 0
+                                        ? `Have Child (${birthQuota.birthsUsed}/${birthQuota.maxBirthsPerYear} this yr)`
+                                        : 'Have Child'}
+                              </span>
                             </button>
                           )}
 

@@ -45,12 +45,16 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'browseEra'
   | 'handleQuickRandomStart'
   | 'handleQuickAdultStart'
+  | 'handleLaunchScenario'
   | 'focus'
   | 'savedWorld'
   | 'savedEra'
 >;
 
 const Practice = lazy(() => import('../minigames/Practice'));
+const ScenariosModal = lazy(() =>
+  import('../ScenariosModal').then((m) => ({ default: m.ScenariosModal }))
+);
 
 export function LandingView({ panel }: { panel: Props }) {
   const {
@@ -72,11 +76,13 @@ export function LandingView({ panel }: { panel: Props }) {
     browseEra,
     handleQuickRandomStart,
     handleQuickAdultStart,
+    handleLaunchScenario,
     focus,
     savedWorld,
     savedEra,
   } = panel;
   const [practice, setPractice] = useState(false);
+  const [scenariosOpen, setScenariosOpen] = useState(false);
   const jump = (id: string) => {
     const target = document.getElementById(id);
     target?.focus({preventScroll: true});
@@ -159,9 +165,25 @@ export function LandingView({ panel }: { panel: Props }) {
                     <Zap size={17} /> Start at 18
                   </button>
                 </div>
+                <button
+                  type="button"
+                  data-testid="open-scenarios-btn"
+                  onClick={() => {
+                    playDatapadTone('nav');
+                    setScenariosOpen(true);
+                  }}
+                  className="w-full min-h-[46px] rounded-xl border border-[#E0A43E]/45 bg-[#121A28] hover:border-[#FCD34D] hover:bg-[#192334] px-4 text-xs sm:text-sm font-semibold text-[#FDE68A] inline-flex items-center justify-between gap-2 transition-colors"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Compass className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
+                    <span>Play a Curated Scenario</span>
+                  </span>
+                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">8 Scenarios · Milestones</span>
+                </button>
               </div>
               <nav className="sb-index" aria-label="Start options">
                 <button type="button" onClick={() => jump('eras')}>Eras</button>
+                <button type="button" onClick={() => setScenariosOpen(true)}>Scenarios</button>
                 <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
                 {lightbox && <button type="button" data-testid="jump-gallery" onClick={() => jump('gallery')}>Gallery</button>}
                 <button type="button" onClick={() => setSlotsOpen(true)}>Saves</button>
@@ -171,6 +193,19 @@ export function LandingView({ panel }: { panel: Props }) {
               {practice && <Suspense fallback={<p role="status">Opening arcade…</p>}>
                 <Practice close={() => setPractice(false)} />
               </Suspense>}
+              {scenariosOpen && (
+                <Suspense fallback={<p role="status">Loading scenarios…</p>}>
+                  <ScenariosModal
+                    open={scenariosOpen}
+                    catalog={catalog}
+                    onLaunchScenario={(id) => {
+                      setScenariosOpen(false);
+                      handleLaunchScenario(id);
+                    }}
+                    onClose={() => setScenariosOpen(false)}
+                  />
+                </Suspense>
+              )}
 
               {/* Clean Mobile Utility Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 md:hidden">

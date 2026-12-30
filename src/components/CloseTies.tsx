@@ -3,7 +3,8 @@ import { actionCostLabel } from '../engine/actionCostLabel';
 import { ProjectPlans } from './CommonGround';
 import { canPlan } from '../engine/commonGround';
 import { useState } from 'react';
-import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Heart, Users } from 'lucide-react';
+import { AlertTriangle, BookOpen, ChevronDown, ChevronUp, Heart, MessageSquare, Users } from 'lucide-react';
+import { hasHadDramaSceneThisYear } from '../engine/characterDrama';
 import { getBonusApStatus, hasActionPoints } from '../engine/actionPoints';
 import {
   answerTie,
@@ -149,6 +150,19 @@ export function CloseTies({ state: s, catalog, dispatch }: Props) {
           select(r.id);
           dispatch(runQuickSocialSpark(s, catalog, Math.random, r.id));
         }}>{remote ? "Holo-call" : "Spend time with"} {r.name} · {price}</button>}
+      {!lock && s.age >= 8 && !hasHadDramaSceneThisYear(s, r.id) && (
+        <button
+          type="button"
+          data-testid="close-ties-drama-btn"
+          onClick={() => {
+            document.dispatchEvent(
+              new CustomEvent('open-character-drama', { detail: { contactId: r.id } })
+            );
+          }}
+        >
+          <MessageSquare size={14} aria-hidden /> Face-to-face scene with {r.name} · Free · 0 AP
+        </button>
+      )}
       {canPlan(s,r) && <ProjectPlans key={r.id} s={s} catalog={catalog} person={r} dispatch={dispatch}/>}
       {romance && <button type="button" data-testid="ties-court" className="ct-romance" disabled={paid}
         onClick={() => {
