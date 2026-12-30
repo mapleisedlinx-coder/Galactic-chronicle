@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    # Playwright 1.56.1 supports Ubuntu 24.04; ubuntu-latest has moved to 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
       contents: write
@@ -148,7 +149,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
           # Use the browser revision shipped for this exact Playwright version,
-          # rather than the mutable system Chrome on ubuntu-latest.
+          # rather than the mutable system Chrome on the hosted runner.
           export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright"
           node "$RUNNER_TEMP/browser/node_modules/playwright-core/cli.js" install chromium --only-shell
           CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) -print -quit)"
