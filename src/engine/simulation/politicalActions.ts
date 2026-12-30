@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
@@ -141,6 +142,7 @@ export function getPoliticalMenuSummary(
   state: CharacterState,
   catalog: GameCatalog
 ): PoliticalMenuSummary {
+  catalog = catalogForCharacter(catalog,state);
   const currentJob = getJobById(catalog, state.currentJobId) ?? null;
   const isPoliticalRole = isPoliticalJob(currentJob ?? undefined);
   const corruptionRisk = clamp(state.politicalCorruption ?? 0, 0, 100);
@@ -242,6 +244,7 @@ export function performPoliticalAction(
   rng: RngFn = Math.random,
   billId?: string
 ): PoliticalActionResult {
+  catalog = catalogForCharacter(catalog,state);
   if (!state.alive) {
     return { state, success: false, outcome: 'blocked', message: 'Character is deceased.' };
   }

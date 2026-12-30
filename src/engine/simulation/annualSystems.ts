@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { prependChronicle } from '../chronicle/entries';
 import { tickDynastyRolesOnAgeUp } from './livingArcs';
 import { tickLivingGalaxy5Year } from '../livingGalaxy/annualSimulation';
@@ -112,6 +113,7 @@ export function tickAnnualSystems(
       }
     }
     nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
+    catalog = catalogForCharacter(catalog,nextState);
   }
   if (!nextState.alive) {
     nextState = tryConsumeBloodOathShield(nextState);

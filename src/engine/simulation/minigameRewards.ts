@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { recordMasteryDutyProof } from '../professionMastery';
 import { prependChronicle } from '../chronicle/entries';
 import { getActionRepeatPreview, scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
@@ -70,6 +71,7 @@ export function applyMinigameOutcome(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string } {
+  catalog = catalogForCharacter(catalog,state);
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if(!['fun','job','crime','escape'].includes(payload.mode) || typeof payload.won!=='boolean' ||
       !Number.isFinite(payload.score)||payload.score<0) return {state,success:false,message:'Invalid minigame result.'};

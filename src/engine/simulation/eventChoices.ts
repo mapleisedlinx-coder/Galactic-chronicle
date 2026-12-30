@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { syncServicePosting, quoteServiceExit, settleServiceExit, serviceExitText } from '../serviceObligations';
 import { isGarCloneJob } from '../serviceJobCatalog';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -71,8 +72,9 @@ export function resolveEventChoice(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string; checkPassed?: boolean } {
+  catalog = catalogForCharacter(catalog,state);
   const event =
-    getEventById(catalog, state.pendingEventId) ??
+    getEventById(catalog, state.pendingEventId, state) ??
     (state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
       ? state.pendingProceduralEvent
       : undefined);
@@ -794,6 +796,7 @@ export function getEventChoiceOutcomePreview(
   catalog?: GameCatalog,
   event?: EventData
 ): EventChoiceOutcomePreview {
+  if(catalog) catalog = catalogForCharacter(catalog,state);
   const loreBonus = getLoreStatBonusForEventChoice(state, event, choice, catalog);
   let statCheck: EventChoiceOutcomePreview['statCheck'] = null;
   if (choice.stat_check) {

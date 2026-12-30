@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { servicePostingId } from '../serviceJobCatalog';
 import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -352,6 +353,7 @@ export function resolveEraTransition(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; message: string; nextEraId: string } {
+  catalog = catalogForCharacter(catalog,state);
   const transition = getTransitionById(catalog, state.pendingTransitionId);
   if (!transition) {
     return {

@@ -1,8 +1,5 @@
+import { getRegisteredElectedOfficeJob } from '../elections/office';
 import type { CharacterState, EventData, GameCatalog, JobData } from '../types';
-
-const PROCEDURAL_JOB_REGISTRY = new Map<string, JobData>();
-
-export const PROCEDURAL_EVENT_REGISTRY = new Map<string, EventData>();
 
 function normalizeProceduralAlternateJob(job: JobData): JobData {
   if (job.id.startsWith('alt_cosmic_')) {
@@ -47,67 +44,62 @@ function normalizeProceduralAlternateJob(job: JobData): JobData {
   return job;
 }
 
-export function registerProceduralJobsAndEvents(
-  jobs: JobData[] = [],
-  events: EventData[] = []
-): void {
-  for (const rawJob of jobs) {
-    const j = normalizeProceduralAlternateJob(rawJob);
-    PROCEDURAL_JOB_REGISTRY.set(j.id, j);
-  }
-  for (const e of events) {
-    PROCEDURAL_EVENT_REGISTRY.set(e.id, e);
-  }
+// Procedural content belongs to the active save, never to a process-wide registry.
+export function registerProceduralJobsAndEvents(_jobs: JobData[] = [], _events: EventData[] = []): void {}
+export function registerProceduralStateContent(_state: CharacterState | null | undefined): void {}
+export function getRegisteredProceduralJob(jobId: string | null | undefined, state?: CharacterState | null): JobData | undefined {
+  const job = state?.galacticState?.activeAlternateEra?.proceduralJobs?.find(j => j.id === jobId);
+  return job ? normalizeProceduralAlternateJob(job) : undefined;
 }
-
-export function registerProceduralStateContent(state: CharacterState | null | undefined): void {
-  if (state?.pendingProceduralEvent) {
-    PROCEDURAL_EVENT_REGISTRY.set(state.pendingProceduralEvent.id, state.pendingProceduralEvent);
-  }
-  if (!state?.galacticState?.activeAlternateEra) return;
-  const alt = state.galacticState.activeAlternateEra;
-  registerProceduralJobsAndEvents(alt.proceduralJobs, alt.proceduralEvents);
-}
-
-export function getRegisteredProceduralJob(jobId: string | null | undefined): JobData | undefined {
-  if (!jobId) return undefined;
-  return PROCEDURAL_JOB_REGISTRY.get(jobId);
-}
-
-export function getRegisteredProceduralEvent(
-  eventId: string | null | undefined
-): EventData | undefined {
+export function getRegisteredProceduralEvent(eventId: string | null | undefined, state?: CharacterState | null): EventData | undefined {
   if (!eventId) return undefined;
-  return PROCEDURAL_EVENT_REGISTRY.get(eventId);
+  if (state?.pendingProceduralEvent?.id === eventId && state.pendingEventId === eventId) return state.pendingProceduralEvent;
+  return state?.galacticState?.activeAlternateEra?.proceduralEvents?.find(e => e.id === eventId);
 }
-
-export function getRegisteredProceduralJobsForEra(
-  eraId: string,
-  factionId?: string
-): JobData[] {
-  const results: JobData[] = [];
-  for (const job of PROCEDURAL_JOB_REGISTRY.values()) {
-    if (job.era.includes(eraId) && (!factionId || job.faction === factionId)) {
-      results.push(job);
-    }
-  }
-  return results;
+export function getRegisteredProceduralJobsForEra(eraId: string, factionId?: string, state?: CharacterState | null): JobData[] {
+  return (state?.galacticState?.activeAlternateEra?.proceduralJobs ?? []).filter(j=>j.era.includes(eraId) && (!factionId || j.faction === factionId)).map(normalizeProceduralAlternateJob);
 }
-
-export function findJobInStateOrCatalog(
-  state: CharacterState | null | undefined,
-  catalog: GameCatalog,
-  jobId: string | null | undefined
-): JobData | undefined {
+// Weakly cache immutable catalog/job list associations; rescoping strips previous life content.
+const scopes = new WeakMap<GameCatalog,{base:GameCatalog; jobs:JobData[]}>();
+const overlays = new WeakMap<GameCatalog,WeakMap<JobData[],GameCatalog>>();
+function alternateCatalogForCharacter(catalog: GameCatalog, state?: CharacterState | null): GameCatalog {
+  const scope = scopes.get(catalog), base = scope?.base ?? catalog;
+  const jobs = state?.galacticState?.activeAlternateEra?.proceduralJobs;
+  if (!jobs?.length) return base;
+  if (scope?.jobs === jobs) return catalog;
+  let byJobs = overlays.get(base);
+  if (!byJobs) { byJobs = new WeakMap(); overlays.set(base, byJobs); }
+  const existing = byJobs.get(jobs);
+  if (existing) return existing;
+  const ids = new Set(jobs.map(j=>j.id));
+  const scoped = {...base, jobs:[...base.jobs.filter(j=>!ids.has(j.id)), ...jobs.map(normalizeProceduralAlternateJob)]};
+  scopes.set(scoped,{base,jobs}); byJobs.set(jobs,scoped);
+  return scoped;
+}
+type HeldOffice = NonNullable<NonNullable<CharacterState['electionState']>['heldOffice']>;
+const electedScopes = new WeakMap<GameCatalog,{base:GameCatalog; job:JobData}>();
+const electedOverlays = new WeakMap<GameCatalog,WeakMap<HeldOffice,{id:string;catalog:GameCatalog}>>();
+export function catalogForCharacter(catalog: GameCatalog, state?: CharacterState | null): GameCatalog {
+  const base = alternateCatalogForCharacter(electedScopes.get(catalog)?.base ?? catalog,state);
+  const held = state?.electionState?.heldOffice;
+  const id = state?.currentJobId;
+  if (!held || !id?.startsWith('elected_')) return base;
+  let cache = electedOverlays.get(base);
+  if(!cache){cache=new WeakMap();electedOverlays.set(base,cache);}
+  const existing=cache.get(held);
+  if(existing?.id===id)return existing.catalog;
+  const job=getRegisteredElectedOfficeJob(id,state,base);
+  if(!job)return base;
+  const scoped={...base}; // same authored job list, state-owned exact lookup only
+  electedScopes.set(scoped,{base,job});cache.set(held,{id,catalog:scoped});
+  return scoped;
+}
+export function getScopedElectedOfficeJob(catalog:GameCatalog,id:string):JobData|undefined {
+  const job=electedScopes.get(catalog)?.job;
+  return job?.id===id?job:undefined;
+}
+export function findJobInStateOrCatalog(state: CharacterState | null | undefined, catalog: GameCatalog, jobId: string | null | undefined): JobData | undefined {
   if (!jobId) return undefined;
-  const fromCatalog = catalog.jobs.find((j) => j.id === jobId);
-  if (fromCatalog) return fromCatalog;
-  const procJobs = state?.galacticState?.activeAlternateEra?.proceduralJobs ?? [];
-  const foundInState = procJobs.find((j) => j.id === jobId);
-  if (foundInState) {
-    const normalized = normalizeProceduralAlternateJob(foundInState);
-    PROCEDURAL_JOB_REGISTRY.set(normalized.id, normalized);
-    return normalized;
-  }
-  return PROCEDURAL_JOB_REGISTRY.get(jobId);
+  const scoped = catalogForCharacter(catalog,state);
+  return getRegisteredProceduralJob(jobId, state) ?? scoped.jobs.find(j => j.id === jobId) ?? getScopedElectedOfficeJob(scoped,jobId);
 }

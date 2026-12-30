@@ -9,6 +9,7 @@ import {
 } from './slots';
 import type { SaveSlotId } from './slots';
 import { FORBIDDEN_IMPORT_KEYS, parseImportedSaveJson } from './importSave';
+import { migrateCharacterState } from '../simulation/saveGame';
 
 export interface DynastyBackupSlotPreview {
   slotId: SaveSlotId;
@@ -201,6 +202,16 @@ export function downloadDynastyBackupArchive(filename?: string): boolean {
   }
 }
 
+/** Preview and restore share the same migration gate; preview never registers a timeline. */
+function validatedBackupCharacter(rawJson: string): ReturnType<typeof parseImportedSaveJson> {
+  const parsed = parseImportedSaveJson(rawJson);
+  if (!parsed.success || !parsed.state) return parsed;
+  const migrated = migrateCharacterState(parsed.state, false);
+  return migrated
+    ? { success: true, state: migrated, error: null }
+    : { success: false, state: null, error: 'Save file version or structure is incompatible.' };
+}
+
 /**
  * Validates and previews any backup JSON file (Full Dynasty Bundle, Multi-Slot Bundle,
  * or Single-Slot Export) before overwriting player data.
@@ -248,11 +259,12 @@ export function inspectDynastyBackupBundle(rawJson: string): DynastyBackupInspec
     if (format === 'galactic-chronicle-dynasty-bundle' || format === 'galactic-chronicle-bundle') {
       const slotsObj = parsed.slots as Record<string, unknown> | undefined;
       const slotPreviews: DynastyBackupSlotPreview[] = [];
+      const invalidSlots: SaveSlotId[] = [];
       if (slotsObj && typeof slotsObj === 'object' && !Array.isArray(slotsObj)) {
         for (const slotId of SAVE_SLOT_IDS) {
           const candidate = slotsObj[slotId];
-          if (!candidate) continue;
-          const checked = parseImportedSaveJson(JSON.stringify(candidate));
+          if (candidate == null) continue;
+          const checked = validatedBackupCharacter(JSON.stringify(candidate));
           if (checked.success && checked.state) {
             slotPreviews.push({
               slotId,
@@ -260,8 +272,20 @@ export function inspectDynastyBackupBundle(rawJson: string): DynastyBackupInspec
               age: checked.state.age,
               eraId: checked.state.eraId,
             });
+          } else {
+            invalidSlots.push(slotId);
           }
         }
+      }
+
+      if (invalidSlots.length || (slotsObj != null && (typeof slotsObj !== 'object' || Array.isArray(slotsObj)))) {
+        return {
+          valid: false, format: 'invalid', formatLabel: 'Invalid save in archive',
+          exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : null,
+          slotPreviews, hallOfFameCount: 0, hallOfLegendsCount: 0, achievementsCount: 0,
+          weeklyRecordsCount: 0, includesPreferences: false,
+          error: 'Backup contains an incompatible save' + (invalidSlots.length ? ': ' + invalidSlots.join(', ') : '') + '. No slots were changed.',
+        };
       }
 
       const hallCount = Array.isArray(parsed.hallOfFame) ? parsed.hallOfFame.length : 0;
@@ -311,7 +335,7 @@ export function inspectDynastyBackupBundle(rawJson: string): DynastyBackupInspec
       };
     }
 
-    const single = parseImportedSaveJson(trimmed);
+    const single = validatedBackupCharacter(trimmed);
     if (single.success && single.state) {
       return {
         valid: true,
@@ -389,7 +413,7 @@ export function restoreFullDynastyBundle(
     ) as Record<string, unknown>;
 
     if (inspection.format === 'single_slot') {
-      const single = parseImportedSaveJson(rawJson);
+      const single = validatedBackupCharacter(rawJson);
       if (!single.success || !single.state) {
         return {
           success: false,
@@ -424,24 +448,30 @@ export function restoreFullDynastyBundle(
         ? (parsed.activeSlotId as SaveSlotId)
         : targetSlotId;
 
+    const imports = new Map<SaveSlotId, CharacterState>();
     for (const slotId of SAVE_SLOT_IDS) {
       const candidate = slotsObj[slotId];
-      if (!candidate) continue;
-      const checked = parseImportedSaveJson(JSON.stringify(candidate));
-      if (checked.success && checked.state) {
-        saveCharacterToSlot(checked.state, slotId);
-        importedCount += 1;
-        if (!primaryState || slotId === preferredActiveSlot) {
-          primaryState = checked.state;
-        }
+      if (candidate == null) continue;
+      const checked = validatedBackupCharacter(JSON.stringify(candidate));
+      if (!checked.success || !checked.state) {
+        return {
+          success: false, importedCount: 0, hallOfFameCount: 0, achievementsCount: 0,
+          weeklyRecordsCount: 0, restoredPreferences: false, primaryState: null,
+          error: checked.error ?? 'Backup validation failed.',
+        };
+      }
+      imports.set(slotId, checked.state);
+    }
+    let primarySlot: SaveSlotId | undefined;
+    for (const [slotId, restored] of imports) {
+      saveCharacterToSlot(restored, slotId);
+      importedCount += 1;
+      if (!primaryState || slotId === preferredActiveSlot) {
+        primaryState = restored;
+        primarySlot = slotId;
       }
     }
-
-    if (preferredActiveSlot && slotsObj[preferredActiveSlot]) {
-      setActiveSaveSlotId(preferredActiveSlot);
-    } else if (primaryState) {
-      setActiveSaveSlotId(targetSlotId);
-    }
+    if (primarySlot) setActiveSaveSlotId(primarySlot);
 
     let hallOfFameCount = 0;
     if (Array.isArray(parsed.hallOfFame)) {

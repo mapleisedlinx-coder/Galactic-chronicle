@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { clearCareerAppointment, recordCareerHire, savePreparedInterview, type InterviewApproach } from '../careerNetwork';
 import { quoteServiceExit, serviceExitText, settleServiceExit } from '../serviceObligations';
@@ -207,6 +208,7 @@ export function getDirectJobBandDilemma(
   jobId: string,
   catalog: GameCatalog
 ): DirectJobBandDilemmaContext | null {
+  catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, jobId);
   if (!job) return null;
   const check = checkJobEligibility(state, job, catalog);
@@ -229,6 +231,7 @@ export function getDirectJobBandDilemma(
 }
 
 export function prepareCareerInterview(state:CharacterState,jobId:string,catalog:GameCatalog,approach:InterviewApproach):CharacterState {
+  catalog = catalogForCharacter(catalog,state);
  const job=getJobById(catalog,jobId);
  return job&&checkJobEligibility(state,job,catalog).eligible&&!getBusinessTierFromJobId(job.id)?savePreparedInterview(state,catalog,job,approach):state;
 }
@@ -240,6 +243,7 @@ export function applyForJob(
   catalog: GameCatalog,
   dilemmaChoiceId?: string
 ): { state: CharacterState; success: boolean; message: string } {
+  catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, jobId);
   if (!job) {
     return { state, success: false, message: 'Role not found in galactic registry.' };
@@ -467,6 +471,7 @@ export function resignFromJob(
   state: CharacterState,
   catalog: GameCatalog
 ): CharacterState {
+  catalog = catalogForCharacter(catalog,state);
   if (!state.currentJobId || !state.alive || state.prison || (state.age<18&&quoteServiceExit(state,catalog))) return state;
   const oldJob = getJobById(catalog, state.currentJobId);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);

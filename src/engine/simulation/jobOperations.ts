@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { getCompanyVenues } from '../venuePortfolio';
 import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
@@ -25,6 +26,7 @@ export function getAvailableJobOperations(
   state: CharacterState,
   catalog: GameCatalog
 ): JobOperationDef[] {
+  catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, state.currentJobId);
   if (!job || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
   if (isJediYounglingJob(job)) {
@@ -202,6 +204,7 @@ export function executeJobOperation(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
+  catalog = catalogForCharacter(catalog,state);
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
   if (lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement) return { state, success: false, passed: false, message: 'Resolve active alert first.' };

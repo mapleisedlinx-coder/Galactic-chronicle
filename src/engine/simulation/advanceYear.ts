@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { annualPropertyQuote } from '../realEstateHousehold';
 import { familyBudgetQuote } from '../lifePath';
 import { isJobAgeEligible } from '../ageAndRoleGates';
@@ -73,6 +74,7 @@ export function ageUpYear(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): CharacterState {
+  catalog = catalogForCharacter(catalog,state);
   if (
     !state.alive ||
     state.pendingEventId ||
@@ -1122,11 +1124,12 @@ export function ageUpYear(
   const systems = tickAnnualSystems(
     state, nextState, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta,
   );
+  catalog = catalogForCharacter(catalog,systems.nextState);
   const transition = Boolean(matchedTransition && alive);
   // Leave an era transition pending until the player chooses how to cross it.
   const end = transition ? systems.nextState : resolveAnnualEvents(
     state, systems.nextState, catalog, rng, alive && !nextPrison,
-    procStep.triggeredAnnualCrisisEventId, charterFx?.annualStabilityDelta ?? 0,
+    procStep.triggeredAnnualCrisisEvent, charterFx?.annualStabilityDelta ?? 0,
   );
   const settled = finishYear(state, end, catalog, {
     transition,

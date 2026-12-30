@@ -72,7 +72,7 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
         continue;
       }
       if(s.pendingEventId) {
-        const event=getEventById(catalog,s.pendingEventId)??s.pendingProceduralEvent!;
+        const event=getEventById(catalog, s.pendingEventId, s)??s.pendingProceduralEvent!;
         const choice=event.choices.find(c=>checkEventChoiceAvailable(s,c,catalog,event).eligible);
         // The player can let guardians handle an age-locked event without a
         // personal commitment, rather than pretending an adult branch is eligible.

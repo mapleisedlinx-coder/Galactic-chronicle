@@ -146,7 +146,7 @@ export function resolveElectionDay(
 
   const currentJob = state.currentJobId
     ? catalog.jobs.find((j) => j.id === state.currentJobId) ??
-      getRegisteredElectedOfficeJob(state.currentJobId)
+      getRegisteredElectedOfficeJob(state.currentJobId,state,catalog)
     : undefined;
   const tierDef = ec.tiers.find((t) => t.id === campaign.tierId);
 

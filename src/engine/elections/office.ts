@@ -18,8 +18,6 @@ export const TIER_EXECUTIVE_SALARY_FLOOR: Record<number, number> = {
   6: 180000,
 };
 
-const ELECTED_OFFICE_JOB_REGISTRY = new Map<string, JobData>();
-
 export function makeElectedOfficeJobId(
   tierId: ElectionTierId,
   factionId: string,
@@ -32,18 +30,14 @@ export function isElectedOfficeJobId(jobId: string | null | undefined): boolean 
   return Boolean(jobId && jobId.startsWith('elected_'));
 }
 
-export function registerElectedOfficeJob(job: JobData): JobData {
-  ELECTED_OFFICE_JOB_REGISTRY.set(job.id, job);
-  return job;
+// Compatibility helper: the elected role is persisted on the holding character, never globally registered.
+export function registerElectedOfficeJob(job: JobData): JobData { return job; }
+export function getRegisteredElectedOfficeJob(jobId: string | null | undefined, state?: Pick<CharacterState,'electionState'|'currentJobId'> | null, catalog?: GameCatalog): JobData | undefined {
+  const held = state?.electionState?.heldOffice;
+  // Never expose an office as a free catalog posting. Preserve legacy synthetic IDs on the holding save.
+  if (!held || !isElectedOfficeJobId(jobId) || state?.currentJobId !== jobId) return undefined;
+  return {...buildJobDataForHeldOffice(held,catalog),id:jobId!};
 }
-
-export function getRegisteredElectedOfficeJob(
-  jobId: string | null | undefined
-): JobData | undefined {
-  if (!jobId) return undefined;
-  return ELECTED_OFFICE_JOB_REGISTRY.get(jobId);
-}
-
 export function roundToNearest500(amount: number): number {
   return Math.max(1000, Math.round(amount / 500) * 500);
 }
@@ -179,10 +173,6 @@ export function registerElectedOfficeJobFromState(
   const held = state.electionState?.heldOffice;
   if (!held) return null;
   const job = buildJobDataForHeldOffice(held, catalog);
-  registerElectedOfficeJob(job);
-  if (state.currentJobId && isElectedOfficeJobId(state.currentJobId) && state.currentJobId !== job.id) {
-    registerElectedOfficeJob({ ...job, id: state.currentJobId });
-  }
   return job;
 }
 

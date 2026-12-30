@@ -77,7 +77,7 @@ export function resolveCareerMilestone(
     }
   }
 
-  const currentJob = getJobById(catalog, state.currentJobId);
+  const currentJob = getJobById(catalog, state.currentJobId, state);
   const unlockedItem: UnlockedMilestoneItem = {
     milestoneId: milestone.id,
     path: milestone.path,
@@ -203,7 +203,7 @@ export function defectToFaction(
   let currentJobId = state.currentJobId;
   let yearsInCurrentJob = state.yearsInCurrentJob;
   let careerHistory = state.careerHistory;
-  const activeJob = getJobById(catalog, state.currentJobId);
+  const activeJob = getJobById(catalog, state.currentJobId, state);
   if (activeJob && (activeJob.civilianInstitution ? newFaction.rivals.includes(activeJob.faction) : activeJob.faction === oldFaction.id)) {
     currentJobId = null;
     yearsInCurrentJob = 0;

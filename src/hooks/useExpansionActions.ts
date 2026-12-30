@@ -35,6 +35,7 @@ export function useExpansionActions(
     triggerBurstFromDiff,
     commitState,
     ensureEraDataLoaded,
+    activateEraData,
   } = useGameState();
   const {
     setActiveTab,
@@ -145,7 +146,9 @@ export function useExpansionActions(
   );
 
   const handleStartDynastyHeir = useCallback(
-    (heirState: CharacterState, targetEraId: string) => {
+    async (heirState: CharacterState, targetEraId: string) => {
+      const hydrated = await ensureEraDataLoaded(heirState.eraId, false);
+      if (!hydrated || latestStateRef.current !== state || targetEraId !== heirState.eraId) return false;
       if (state) {
         try {
           const updatedHall = saveHallOfFameEntry(
@@ -183,14 +186,15 @@ export function useExpansionActions(
           })
         );
       }
+      activateEraData(heirState.eraId, hydrated);
       commitState(heirState);
       setActiveTab('self');
       setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
       setPhase('playing');
-      void ensureEraDataLoaded(targetEraId);
       showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
+      return true;
     },
-    [state, catalog, commitState, ensureEraDataLoaded, showFeedback]
+    [state, catalog, commitState, ensureEraDataLoaded, activateEraData, latestStateRef, showFeedback]
   );
 
   return {

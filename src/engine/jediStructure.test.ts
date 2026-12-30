@@ -168,7 +168,7 @@ test('Organic Age 4 to Age 12 Jedi playthrough in High Republic unlocks Turn Adv
   for (let yr = 0; yr < 8; yr += 1) {
     if (state.pendingEventId) {
       const ev =
-        getEventById(catalog,state.pendingEventId) ??
+        getEventById(catalog, state.pendingEventId, state) ??
         (state.pendingProceduralEvent?.id === state.pendingEventId
           ? state.pendingProceduralEvent
           : undefined);

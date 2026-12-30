@@ -180,7 +180,7 @@ export function detectAgeUpEventSignal(
   // 2. If a pending random event was queued, surface a quiet preview signal only once resolved;
   // during pending modal display, getDatapadVisualMode handles shell accent transformation directly.
   if (next.pendingEventId) {
-    const ev = getEventById(catalog, next.pendingEventId);
+    const ev = getEventById(catalog, next.pendingEventId, next);
     if (ev && ev.category === 'galactic') {
       const matched = getLoreForEvent(ev, next, catalog);
       return computeStateEventDeltas(
@@ -217,7 +217,7 @@ export function getDatapadVisualMode(
     return 'character_career';
   }
   if (state.pendingEventId) {
-    const pendingEvent = getEventById(catalog, state.pendingEventId);
+    const pendingEvent = getEventById(catalog, state.pendingEventId, state);
     if (pendingEvent) {
       return mapEventCategoryToMode(pendingEvent.category);
     }

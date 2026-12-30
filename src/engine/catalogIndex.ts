@@ -7,15 +7,14 @@ import { getMeritMinigameAssignments, getMeritSpecialty, meritRoleContext } from
 import { ADULT_AGE, MIN_DEFECTION_AGE } from './enginePrimitives';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { isOutOfActions } from './actionPoints';
-import { getRegisteredElectedOfficeJob } from './elections/office';
 import { computeLoreMasterySummary } from './livingHistory';
 import { getUniversalCreditRiskEventById } from './creditSinks';
 import { getEffectivePlanetController } from './governance/timeline';
 import { getHighTierTransitionChoices } from './governance/transitions';
 import {
   getRegisteredProceduralEvent,
-  getRegisteredProceduralJob,
-  getRegisteredProceduralJobsForEra,
+  catalogForCharacter,
+  getScopedElectedOfficeJob,
 } from './governance/registry';
 import { getCrewPassiveBonuses } from './expandedSystems';
 import { getEffectiveShipStats } from './sandbox/starships';
@@ -225,12 +224,12 @@ export function getFactionById(catalog: GameCatalog, factionId: string): Faction
   return getCatalogIndex(catalog).factionsById.get(factionId);
 }
 
-export function getJobById(catalog: GameCatalog, jobId: string | null): JobData | undefined {
+export function getJobById(catalog: GameCatalog, jobId: string | null, state?: CharacterState | null): JobData | undefined {
   if (!jobId) return undefined;
+  if(state !== undefined) catalog = catalogForCharacter(catalog,state);
   return (
     getCatalogIndex(catalog).jobsById.get(jobId) ??
-    getRegisteredProceduralJob(jobId) ??
-    getRegisteredElectedOfficeJob(jobId)
+    getScopedElectedOfficeJob(catalog,jobId)
   );
 }
 
@@ -238,7 +237,7 @@ export function getCharacterCareerTier(
   state: CharacterState,
   catalog: GameCatalog
 ): number {
-  const currentTier = getJobById(catalog, state.currentJobId)?.rankTier ?? 1;
+  const currentTier = getJobById(catalog, state.currentJobId, state)?.rankTier ?? 1;
   const historyMaxTier = (state.careerHistory ?? []).reduce(
     (max, entry) => Math.max(max, entry.rankTier ?? 1),
     1
@@ -264,11 +263,11 @@ export function getAnnualPensionTotal(state: CharacterState): number {
   return Math.max(0, state.retirement.annualPension ?? 0);
 }
 
-export function getEventById(catalog: GameCatalog, eventId: string | null): EventData | undefined {
+export function getEventById(catalog: GameCatalog, eventId: string | null, state?: CharacterState | null): EventData | undefined {
   if (!eventId) return undefined;
   return (
+    getRegisteredProceduralEvent(eventId, state) ??
     getCatalogIndex(catalog).eventsById.get(eventId) ??
-    getRegisteredProceduralEvent(eventId) ??
     getUniversalCreditRiskEventById(eventId)
   );
 }
@@ -353,22 +352,10 @@ export function getActiveFactionsForEra(catalog: GameCatalog, eraId: string): Fa
   );
 }
 
-export function getJobsForEra(catalog: GameCatalog, eraId: string, factionId?: string): JobData[] {
+export function getJobsForEra(catalog: GameCatalog, eraId: string, factionId?: string, state?: CharacterState | null): JobData[] {
+  if(state !== undefined) catalog = catalogForCharacter(catalog,state);
   const idx = getCatalogIndex(catalog);
-  const base = factionId
-    ? (idx.jobsByEraFaction.get(`${eraId}\u0000${factionId}`) ?? [])
-    : (idx.jobsByEraId.get(eraId) ?? []);
-  const proc = getRegisteredProceduralJobsForEra(eraId, factionId);
-  if (proc.length === 0) return base;
-  const seen = new Set(base.map((j) => j.id));
-  const merged = [...base];
-  for (const pj of proc) {
-    if (!seen.has(pj.id)) {
-      seen.add(pj.id);
-      merged.push(pj);
-    }
-  }
-  return merged;
+  return factionId ? (idx.jobsByEraFaction.get(eraId+'\u0000'+factionId) ?? []) : (idx.jobsByEraId.get(eraId) ?? []);
 }
 
 function getCharacterStatValue(state: CharacterState, stat: StatCheck['stat']): number {

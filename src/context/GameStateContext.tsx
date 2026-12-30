@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../engine/governance/registry';
 import { settleBusinessCareerExit } from '../engine/businessExit';
 import React, {
   createContext,
@@ -9,7 +10,7 @@ import React, {
   useRef,
 } from 'react';
 import { capture, recordAnswer, storyDecision, type Decision } from '../engine/butterfly';
-import { getActiveSaveSlotId } from '../engine/saveSlots';
+import { getActiveSaveSlotId, type SaveSlotId } from '../engine/saveSlots';
 import { BASE_CATALOG } from '../engine/catalog';
 import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import {
@@ -58,6 +59,7 @@ export interface GameStateCore {
   baseCatalog: GameCatalog;
   loadedEraId: string | null;
   eraLoading: boolean;
+  catalogError: string | null;
   phase: GamePhase;
   feedback: string | null;
   activeEventSignal: EventImpactSignal | null;
@@ -76,6 +78,7 @@ type GameStateAction =
   | { type: 'SET_STATE'; payload: CharacterState | null }
   | { type: 'SET_CATALOG'; catalog: GameCatalog; loadedEraId?: string | null }
   | { type: 'SET_ERA_LOADING'; loading: boolean }
+  | { type: 'SET_CATALOG_ERROR'; error: string | null }
   | { type: 'SET_PHASE'; phase: GamePhase }
   | { type: 'SET_FEEDBACK'; feedback: string | null }
   | { type: 'SET_ACTIVE_EVENT_SIGNAL'; signal: EventImpactSignal | null }
@@ -95,6 +98,7 @@ function createInitialGameStateCore(): GameStateCore {
     baseCatalog: BASE_CATALOG,
     loadedEraId: null,
     eraLoading: false,
+    catalogError: null,
     phase: 'title',
     feedback: null,
     activeEventSignal: null,
@@ -124,6 +128,8 @@ function gameStateReducer(prev: GameStateCore, action: GameStateAction): GameSta
       };
     case 'SET_ERA_LOADING':
       return { ...prev, eraLoading: action.loading };
+    case 'SET_CATALOG_ERROR':
+      return { ...prev, catalogError: action.error };
     case 'SET_PHASE':
       return { ...prev, phase: action.phase };
     case 'SET_FEEDBACK':
@@ -181,7 +187,8 @@ export interface GameStateContextValue extends GameStateCore {
   commitState: (next: CharacterState, choice?: Decision) => void;
   flushPendingSave: () => void;
   cancelPendingSave: () => void;
-  ensureEraDataLoaded: (eraId: string) => Promise<GameCatalog>;
+  ensureEraDataLoaded: (eraId: string, activate?: boolean) => Promise<GameCatalog | null>;
+  activateEraData: (eraId: string, hydrated: GameCatalog) => void;
 }
 
 const GameStateContext = createContext<GameStateContextValue | null>(null);
@@ -193,13 +200,15 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const [modalFlags, dispatchModal] = useReducer(uiModalReducer, INITIAL_UI_MODAL_FLAGS);
 
   const catalog = useMemo(
-    () => worldCatalog(core.baseCatalog, core.state?.world?.faction),
-    [core.baseCatalog, core.state?.world?.faction]
+    () => catalogForCharacter(worldCatalog(core.baseCatalog, core.state?.world?.faction), core.state),
+    [core.baseCatalog, core.state?.world?.faction, core.state?.galacticState?.activeAlternateEra?.proceduralJobs, core.state?.electionState?.heldOffice, core.state?.currentJobId]
   );
 
   const loadRequestRef = useRef(0);
+  const loadedCatalogRef = useRef<{ eraId: string; catalog: GameCatalog } | null>(null);
+  const pendingLoadRef = useRef<{ eraId: string; activate: boolean; promise: Promise<GameCatalog | null> } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
-  const pendingSaveStateRef = useRef<CharacterState | null>(null);
+  const pendingSaveStateRef = useRef<{ state: CharacterState; slotId: SaveSlotId } | null>(null);
   const latestStateRef = useRef<CharacterState | null>(null);
   latestStateRef.current = core.state;
 
@@ -350,43 +359,51 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   }, [setFeedback, setSavedState, setStorageWarning]);
 
+  const activateEraData = useCallback((eraId: string, hydrated: GameCatalog) => {
+    loadedCatalogRef.current = { eraId, catalog: hydrated };
+    dispatch({ type: 'SET_CATALOG', catalog: hydrated, loadedEraId: eraId });
+    dispatch({ type: 'SET_CATALOG_ERROR', error: null });
+  }, []);
+
+  // Fail closed: no caller can create, continue or advance a life on BASE_CATALOG.
+  // A destination catalog can be prepared without replacing the current era.
   const ensureEraDataLoaded = useCallback(
-    async (eraId: string): Promise<GameCatalog> => {
-      if (
-        core.loadedEraId === eraId &&
-        catalog.jobs.length > 0 &&
-        catalog.events.length > 0 &&
-        catalog.transitions.length > 0 &&
-        catalog.planets.length > 0 &&
-        catalog.careerMilestones.length > 0 &&
-        catalog.activities.length > 0
-      ) {
-        return catalog;
-      }
+    (eraId: string, activate = true): Promise<GameCatalog | null> => {
+      const pending = pendingLoadRef.current;
+      if (pending?.eraId === eraId && pending.activate === activate) return pending.promise;
       const reqId = ++loadRequestRef.current;
-      dispatch({ type: 'SET_ERA_LOADING', loading: true });
-      try {
-        const hydrated = await hydrateCatalogForEra(BASE_CATALOG, eraId);
-        if (loadRequestRef.current === reqId) {
-          dispatch({ type: 'SET_CATALOG', catalog: hydrated, loadedEraId: eraId });
-        }
-        return hydrated;
-      } catch (err) {
-        if (loadRequestRef.current === reqId) {
-          showFeedback(
-            err instanceof Error
-              ? err.message
-              : `Unable to load era registries for ${eraId}.`
-          );
-        }
-        return BASE_CATALOG;
-      } finally {
-        if (loadRequestRef.current === reqId) {
-          dispatch({ type: 'SET_ERA_LOADING', loading: false });
-        }
+      const loaded = loadedCatalogRef.current;
+      if (loaded?.eraId === eraId) {
+        pendingLoadRef.current = null;
+        dispatch({ type: 'SET_ERA_LOADING', loading: false });
+        dispatch({ type: 'SET_CATALOG_ERROR', error: null });
+        return Promise.resolve(loaded.catalog);
       }
+      dispatch({ type: 'SET_ERA_LOADING', loading: true });
+      dispatch({ type: 'SET_CATALOG_ERROR', error: null });
+      const promise = (async () => {
+        try {
+          const hydrated = await hydrateCatalogForEra(BASE_CATALOG, eraId);
+          if (loadRequestRef.current !== reqId) return null;
+          if (activate) activateEraData(eraId, hydrated);
+          return hydrated;
+        } catch {
+          if (loadRequestRef.current === reqId) {
+            dispatch({ type: 'SET_CATALOG_ERROR', error:
+              'Unable to load the complete era data. Your saved life has not been changed. Check your connection and try again.' });
+          }
+          return null;
+        } finally {
+          if (loadRequestRef.current === reqId) {
+            pendingLoadRef.current = null;
+            dispatch({ type: 'SET_ERA_LOADING', loading: false });
+          }
+        }
+      })();
+      pendingLoadRef.current = { eraId, activate, promise };
+      return promise;
     },
-    [catalog, core.loadedEraId, showFeedback]
+    [activateEraData]
   );
 
   useEffect(() => {
@@ -408,10 +425,9 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
-    if (pendingSaveStateRef.current) {
-      saveGameState(pendingSaveStateRef.current);
-      pendingSaveStateRef.current = null;
-    }
+    const toSave = pendingSaveStateRef.current;
+    pendingSaveStateRef.current = null;
+    if (toSave) saveGameState(toSave.state, toSave.slotId, getActiveSaveSlotId() === toSave.slotId);
   }, []);
 
   const cancelPendingSave = useCallback(() => {
@@ -439,13 +455,18 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const commitState = useCallback(
     (next: CharacterState, choice?: Decision) => {
+      const slotId = getActiveSaveSlotId();
+      // A different life's pending write cannot be coalesced into this turn.
+      if (pendingSaveStateRef.current && pendingSaveStateRef.current.slotId !== slotId) {
+        flushPendingSave();
+      }
       const prev = latestStateRef.current;
       if (prev && prev.id === next.id) {
         next=settleBusinessCareerExit(prev,next,catalog,'forced exit');
         const decision = choice ?? storyDecision(prev, next);
         if (decision) {
           const warn = () => setFeedback('Decision applied. Local checkpoint storage is unavailable.');
-          try { capture(getActiveSaveSlotId(), prev, decision, warn); } catch { warn(); }
+          try { capture(slotId, prev, decision, warn); } catch { warn(); }
           next = recordAnswer(next, decision);
         }
       }
@@ -468,7 +489,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
           saveTimerRef.current = null;
         }
         pendingSaveStateRef.current = null;
-        saveGameState(safeNext);
+        saveGameState(safeNext, slotId, getActiveSaveSlotId() === slotId);
         const hof = saveHallOfFameEntry(
           buildHallOfFameEntry(safeNext, catalog, getLegacyScore(safeNext, catalog), 'fallen')
         );
@@ -477,7 +498,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
         return;
       }
 
-      pendingSaveStateRef.current = safeNext;
+      pendingSaveStateRef.current = { state: safeNext, slotId };
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
       }
@@ -485,10 +506,10 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
         saveTimerRef.current = null;
         const toSave = pendingSaveStateRef.current;
         pendingSaveStateRef.current = null;
-        if (toSave) saveGameState(toSave);
+        if (toSave) saveGameState(toSave.state, toSave.slotId, getActiveSaveSlotId() === toSave.slotId);
       }, 350);
     },
-    [catalog, setFeedback]
+    [catalog, setFeedback, flushPendingSave]
   );
 
   const value: GameStateContextValue = useMemo(
@@ -518,6 +539,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       flushPendingSave,
       cancelPendingSave,
       ensureEraDataLoaded,
+      activateEraData,
     }),
     [
       core,
@@ -543,6 +565,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       flushPendingSave,
       cancelPendingSave,
       ensureEraDataLoaded,
+      activateEraData,
     ]
   );
 

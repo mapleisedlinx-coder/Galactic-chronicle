@@ -1,10 +1,9 @@
-import { checkEventAgeAccess } from '../engine/ageAndRoleGates';
+import { pendingEventForState, recoverPendingDecisions } from '../engine/saves/pendingDecisions';
 import { useEffect, useMemo, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
   getCareerMilestoneById,
   getEffectiveEraData,
-  getEventById,
   getFactionById,
   getRelevantLoreEntries,
   getTransitionById,
@@ -13,28 +12,20 @@ import {
 import type { JobData } from '../engine/types';
 
 export function useEraContent() {
-  const { savedState, state, catalog, ensureEraDataLoaded, commitState, setFeedback } = useGameState();
+  const { state, catalog, ensureEraDataLoaded, commitState, setFeedback } = useGameState();
 
   const [transitionTargetJobs, setTransitionTargetJobs] = useState<JobData[]>([]);
 
   const [dispatchIndex, setDispatchIndex] = useState(0);
 
-  const { loadedEraId } = useGameState();
-
-  // Preload ONLY the saved character's era data if a saved datapad exists
-  useEffect(() => {
-    if (savedState?.eraId) {
-      void ensureEraDataLoaded(savedState.eraId);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { loadedEraId, eraLoading, phase } = useGameState();
 
   // Automatically fetch new era's jobs & events whenever character crosses eras
   useEffect(() => {
-    if (state?.eraId && state.eraId !== loadedEraId) {
+    if (phase !== 'title' && state?.eraId && state.eraId !== loadedEraId) {
       void ensureEraDataLoaded(state.eraId);
     }
-  }, [state?.eraId, loadedEraId, ensureEraDataLoaded]);
+  }, [state?.eraId, loadedEraId, phase, ensureEraDataLoaded]);
 
   // Preload destination era's jobs while a Galactic Era Transition modal is open
   // so age/role requirements on every transition option display accurately
@@ -76,22 +67,17 @@ export function useEraContent() {
     [catalog, state]
   );
   const pendingEvent = useMemo(
-    () =>
-      state
-        ? state.pendingProceduralEvent && state.pendingProceduralEvent.id === state.pendingEventId
-          ? state.pendingProceduralEvent
-          : getEventById(catalog, state.pendingEventId)
-        : undefined,
-    [catalog, state]
+    () => state && loadedEraId === state.eraId && !eraLoading ? pendingEventForState(state, catalog) : undefined,
+    [catalog, state, loadedEraId, eraLoading]
   );
   useEffect(() => {
-    if (!state || !pendingEvent || state.pendingEventId !== pendingEvent.id) return;
-    const gate = checkEventAgeAccess(state.age,pendingEvent);
-    if (!gate.allowed) {
-      commitState({...state,pendingEventId:null,pendingProceduralEvent:null});
-      setFeedback(gate.reason ?? 'An unavailable event was dismissed without changing your life.');
+    if (!state || eraLoading || phase === 'title') return;
+    const recovery = recoverPendingDecisions(state, catalog, loadedEraId);
+    if (recovery.state !== state) {
+      commitState(recovery.state);
+      if (recovery.message) setFeedback(recovery.message);
     }
-  }, [state,pendingEvent,commitState,setFeedback]);
+  }, [state, catalog, loadedEraId, eraLoading, phase, commitState, setFeedback]);
   const relevantLoreDispatches = useMemo(
     () => (state ? getRelevantLoreEntries(state, catalog) : []),
     [catalog, state]

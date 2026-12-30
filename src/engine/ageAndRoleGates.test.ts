@@ -1066,8 +1066,11 @@ test('Gender selection (male, female, non-binary) works across character creatio
       name: 'Kaelen Vey',
       gender: 'non-binary',
       eraId: 'clone_wars',
+      // The biology/inheritance fixture needs a fertile human, not a random
+      // species that may be a sentient droid. Other tests cover droid adoption.
+      speciesId: 'human',
       startingAge: 28,
-    }),
+    }, () => 0.42),
     credits: 25000,
     relationships: [
       {

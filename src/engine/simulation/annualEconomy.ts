@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { employerWagePlanetId, localIndustryPremium } from '../planetIdentity';
 import { careerCredentialMultiplier } from '../lifeSaga/career';
 import { annualPropertyQuote } from '../realEstateHousehold';
@@ -114,6 +115,7 @@ export function getAnnualEconomyBreakdown(
   catalog: GameCatalog,
   nextYear = false
 ): AnnualEconomyBreakdown {
+  catalog = catalogForCharacter(catalog,state);
   const age=state.age+Number(nextYear);
   const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const assignedJob = getJobById(catalog, state.currentJobId);

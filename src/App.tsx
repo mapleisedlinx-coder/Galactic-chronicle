@@ -72,6 +72,7 @@ import { HubLocation } from './components/TabActionGrid';
 import { NextStepBar } from './components/NextStepBar';
 import {
   downloadDynastyBackupArchive,
+  getActiveSaveSlotId,
   setActiveSaveSlotId,
 } from './engine/saveSlots';
 import type { SaveSlotId } from './engine/saveSlots';
@@ -132,6 +133,8 @@ function AppInner({ resume }: { resume: boolean }) {
     state,
     catalog,
     eraLoading,
+    loadedEraId,
+    catalogError,
     phase,
     feedback,
     activeEventSignal,
@@ -274,10 +277,24 @@ function AppInner({ resume }: { resume: boolean }) {
     usePresentation(phase, state, activeMinigame, restoreScrollForPosition);
   useAutostart(resume, setActiveTab);
 
-  const handleStartNew = useCallback(
+  const lastLaunchRef = useRef<(() => void) | null>(null);
+  const launchRequestRef = useRef(0);
+  const [launchError, setLaunchError] = useState<string | null>(null);
+  const catalogReady = Boolean(state && loadedEraId === state.eraId && !eraLoading);
+
+  const handleStartNew: (options: CreateCharacterOptions) => Promise<void> = useCallback(
     async (options: CreateCharacterOptions) => {
+      const request = ++launchRequestRef.current;
+      const slot = getActiveSaveSlotId();
+      setLaunchError(null);
+      lastLaunchRef.current = () => {
+        if (getActiveSaveSlotId() === slot) void handleStartNew(options);
+      };
       playDatapadTone('hyperspace');
       const hydrated = await ensureEraDataLoaded(options.eraId);
+      if (!hydrated || request !== launchRequestRef.current || slot !== getActiveSaveSlotId()) return;
+      lastLaunchRef.current = null;
+      flushPendingSave();
       const challenge = options.sandboxRules?.challenge;
       const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
       saveGameState(fresh);
@@ -301,14 +318,27 @@ function AppInner({ resume }: { resume: boolean }) {
   );
 
   const requestedResume = useRef<string | undefined>(undefined);
-  const handleContinue = useCallback(async (overrideState?: CharacterState, openPriority = false) => {
+  const handleContinue: (overrideState?: CharacterState, openPriority?: boolean) => Promise<void> = useCallback(async (overrideState?: CharacterState, openPriority = false) => {
     const rawTarget = overrideState ?? savedState;
     if (!rawTarget) return;
-    const target = migrateCharacterState(rawTarget) ?? rawTarget;
+    flushPendingSave();
+    const request = ++launchRequestRef.current;
+    const slot = getActiveSaveSlotId();
+    setLaunchError(null);
+    lastLaunchRef.current = () => {
+      if (getActiveSaveSlotId() === slot) void handleContinue(rawTarget, openPriority);
+    };
+    const target = migrateCharacterState(rawTarget, false);
+    if (!target) {
+      setLaunchError('This saved life could not be loaded safely. Your save was not changed. You can choose another slot or restore a valid backup.');
+      return;
+    }
     playDatapadTone('confirm');
+    const hydrated = await ensureEraDataLoaded(target.eraId);
+    if (!hydrated || request !== launchRequestRef.current || slot !== getActiveSaveSlotId()) return;
+    lastLaunchRef.current = null;
     registerProceduralStateContent(target);
-    registerElectedOfficeJobFromState(target, catalog ?? undefined);
-    await ensureEraDataLoaded(target.eraId);
+    registerElectedOfficeJobFromState(target, hydrated);
     scrollCacheRef.current = {};
     setNavStack([]);
     setInlineJumpLabel(null);
@@ -320,7 +350,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal(null);
     setUnreadEventNotice(null);
     setPhase(target.alive ? 'playing' : 'gameover');
-  }, [savedState, ensureEraDataLoaded]);
+  }, [savedState, ensureEraDataLoaded, flushPendingSave]);
 
   const launched = useRef(false);
   useEffect(() => {
@@ -356,7 +386,7 @@ function AppInner({ resume }: { resume: boolean }) {
     handleFastForward,
     handleResolveOpportunity,
   } = useTurnController({
-    state,
+    state: catalogReady ? state : null,
     catalog,
     activeTab,
     commitState,
@@ -373,7 +403,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const [review, setReview] = useState<Reminder[]|Reminder>();
   const handleAgeUp = useCallback(() => {
-    if (!state || review || state.electionState?.pendingResolution) return;
+    if (!catalogReady || !state || review || state.electionState?.pendingResolution) return;
     if (inStory(state) && !state.prison) {
       if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
       advanceOneYear();
@@ -383,7 +413,7 @@ function AppInner({ resume }: { resume: boolean }) {
     const list=deadlines(state,promotion.qualified && !isPromotionReminderDeferred(state,promotion.offer));
     if(list.length) setReview(list);
     else advanceOneYear();
-  }, [state,catalog,review,advanceOneYear]);
+  }, [catalogReady,state,catalog,review,advanceOneYear]);
 
   const {
     transitionResolving,
@@ -635,6 +665,22 @@ function AppInner({ resume }: { resume: boolean }) {
     [handleAgeUp, handleMedbayTreat, handleSwitchTab]
   );
 
+  if (phase !== 'title' && state && loadedEraId !== state.eraId) {
+    return (
+      <main className="min-h-[100dvh] bg-[#060A12] text-white grid place-items-center p-6">
+        <section className="max-w-md space-y-3 text-center" role="alert" data-testid="era-data-recovery">
+          <h1 className="text-xl font-bold">Era data required</h1>
+          <p>{eraLoading ? 'Loading the galactic registries…' : catalogError ?? 'The saved era is not ready. Your life will resume when its data is available.'}</p>
+          <button type="button" disabled={eraLoading} data-testid="era-data-retry"
+            onClick={() => { void ensureEraDataLoaded(state.eraId); }}
+            className="min-h-[48px] px-4 rounded border border-amber-500 disabled:opacity-50">Retry</button>
+          <button type="button" disabled={eraLoading} onClick={() => { flushPendingSave(); setState(null); setPhase('title'); }}
+            className="min-h-[48px] ml-2 px-4 rounded border border-white/30">Return to title</button>
+        </section>
+      </main>
+    );
+  }
+
   if (phase === 'title' || !state || !atmosphere) {
     return (
       <>
@@ -655,9 +701,16 @@ function AppInner({ resume }: { resume: boolean }) {
             savedState={savedState}
             onStartNew={handleStartNew}
             onContinue={handleContinue}
-            onSaveSlotChanged={(next) => setSavedState(next)}
+            onSaveSlotChanged={(next) => { ++launchRequestRef.current; lastLaunchRef.current = null; setLaunchError(null); setSavedState(next); }}
           />
         </Suspense>
+        {eraLoading && <div role="status" className="fixed inset-0 z-[110] bg-black/60 grid place-items-center text-white">Loading era data…</div>}
+        {(!eraLoading && (catalogError || launchError)) && (
+          <div className="fixed bottom-4 left-3 right-3 z-[100] mx-auto max-w-md rounded-lg border border-amber-500 bg-[#10151D] text-white p-4 shadow-xl" role={eraLoading ? 'status' : 'alert'} data-testid="catalog-load-status">
+            <p>{eraLoading ? 'Loading era data…' : launchError ?? catalogError}</p>
+            {!eraLoading && lastLaunchRef.current && <button type="button" className="min-h-[44px] px-3 mt-2 border border-amber-400 rounded" data-testid="catalog-retry" onClick={() => lastLaunchRef.current?.()}>Try again</button>}
+          </div>
+        )}
         <OfflineIndicator />
       </>
     );
@@ -950,6 +1003,8 @@ function AppInner({ resume }: { resume: boolean }) {
         visibleTabs={visiblePrimaryTabs}
         disabled={Boolean(navPrefs.disableTabSwipe)} handleSwitchTab={handleSwitchTab}>
         <AppUpdateBanner updater={appUpdater} className="mb-3" />
+        {catalogError && <div className="mb-3 rounded-lg border border-amber-500 bg-amber-950/50 p-3 text-amber-100" role="alert" data-testid="catalog-load-status">{catalogError} Try the action again.</div>}
+        {eraLoading && <div role="status" className="fixed inset-0 z-[120] bg-black/60 grid place-items-center text-white">Loading era data…</div>}
 
         {storageWarning && (
           <div

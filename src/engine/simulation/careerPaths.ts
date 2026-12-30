@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { hasActionPoints, isOutOfActions } from '../actionPoints';
 import type {
   CareerPathMilestone,
@@ -85,6 +86,7 @@ export function getCareerPathSummary(
   state: CharacterState,
   catalog: GameCatalog
 ): CareerPathSummary {
+  catalog = catalogForCharacter(catalog,state);
   const currentJob = getJobById(catalog, state.currentJobId);
   const profile = getTierAuthorityProfile(state, catalog);
   const currentTier = profile.rankTier;

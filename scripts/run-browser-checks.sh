@@ -21,6 +21,7 @@ suites=(
   check-player-friction
   check-playthrough-polish
   check-quality-audit
+  check-catalog-recovery
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations

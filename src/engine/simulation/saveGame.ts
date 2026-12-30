@@ -45,18 +45,17 @@ import { ensureDebtState } from '../creditSinks';
 import type { CharacterState } from '../types';
 import { ensureUnderworldSmugglingState } from '../underworldSmuggling';
 import { ensureCommandHierarchyState } from '../commandHierarchy';
-import { getRegisteredProceduralEvent, registerProceduralStateContent } from '../governance/registry';
+import { registerProceduralStateContent } from '../governance/registry';
 import { inferDecreeKind, inferDecreePillar } from '../doctrineChamber';
 import { getSpouseCareerInfo } from '../everydayLife';
 import {
   deleteSaveSlot,
   getActiveSaveSlotId,
   loadRawStateFromSlot,
-  parseImportedSaveJson,
   saveCharacterToSlot,
-} from '../saveSlots';
-import type { SaveSlotId } from '../saveSlots';
-import { JEDI_YOUNGLING_CONFIG } from '../jediYounglingRecruitment';
+} from '../saves/slots';
+import type { SaveSlotId } from '../saves/slots';
+import { invalidSaveShape, parseImportedSaveJson } from '../saves/importSave';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import { ensureDailyLifeState } from '../dailyLife';
 import { ensureFrontierState } from '../frontier/state';
@@ -73,8 +72,24 @@ import { sanitizeBusinessEmpireState } from '../businessEmpire';
 import { sanitizeDynastyLegacyState } from '../dynastyLegacy';
 import { sanitizeDramaticPacingState, sanitizePendingTurningPoint } from '../dramaticPacing';
 
-export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined): CharacterState | null {
-  if (!parsed || !parsed.eraId || !parsed.stats) return null;
+export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined, register = true): CharacterState | null {
+  // A malformed nested legacy field must never throw past the save boundary.
+  try {
+    if (!parsed || invalidSaveShape(parsed) || !parsed.id || !parsed.speciesId ||
+        !parsed.speciesName || !parsed.factionId || typeof parsed.alive !== 'boolean' ||
+        !Number.isFinite(parsed.currentYear) || !Number.isFinite(parsed.lifespanMin) ||
+        !Number.isFinite(parsed.lifespanMax) || !Number.isFinite(parsed.credits) ||
+        !parsed.stats || !['health','morale','intellect','combat','charisma'].every(
+          stat => Number.isFinite(parsed.stats![stat as keyof CharacterState['stats']])
+        )) return null;
+    return migrateValidatedCharacterState(parsed, register);
+  } catch {
+    return null;
+  }
+}
+
+function migrateValidatedCharacterState(parsed: Partial<CharacterState>, register: boolean): CharacterState | null {
+  if (!parsed.eraId || !parsed.stats) return null;
   if (parsed.version !== undefined && parsed.version !== SAVE_SCHEMA_VERSION && parsed.version !== 2) {
     return null;
   }
@@ -230,6 +245,9 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     activeTempEvent: parsed.activeTempEvent ?? null,
     birthPlanetId: inferredBirthPlanetId || 'coruscant',
     currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
+    ownedAssetIds: Array.isArray(parsed.ownedAssetIds) ? parsed.ownedAssetIds : [],
+    triggeredUniqueEvents: Array.isArray(parsed.triggeredUniqueEvents) ? parsed.triggeredUniqueEvents : [],
+    triggeredMilestones: Array.isArray(parsed.triggeredMilestones) ? parsed.triggeredMilestones : [],
     ownedStarshipIds: Array.isArray(parsed.ownedStarshipIds) ? parsed.ownedStarshipIds : [],
     unlockedMilestoneIds: Array.isArray(parsed.unlockedMilestoneIds)
       ? parsed.unlockedMilestoneIds
@@ -241,9 +259,11 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     triggeredTransitions: Array.isArray(parsed.triggeredTransitions)
       ? parsed.triggeredTransitions
       : [],
+    pendingEventId: parsed.pendingEventId ?? null,
     pendingTransitionId: parsed.pendingTransitionId ?? null,
     pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
-    pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
+    pendingProceduralEvent: parsed.pendingProceduralEvent?.id === parsed.pendingEventId
+      ? parsed.pendingProceduralEvent ?? null : null,
     pendingTurningPoint: sanitizePendingTurningPoint(parsed.pendingTurningPoint),
     dramaticPacing: sanitizeDramaticPacingState(parsed.dramaticPacing),
     powerAccountability: sanitizeAuthorityAccountability(parsed.powerAccountability, parsed.id!, parsed.currentYear!),
@@ -384,29 +404,20 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
   restored.annualApLedger = sanitizedAp.annualApLedger;
   restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
   restored.actionsRemaining = sanitizedAp.actionsRemaining;
-  registerProceduralStateContent(restored);
-  registerElectedOfficeJobFromState(restored);
-  // Defensive recovery: if a legacy save has a pending procedural event ID that no longer exists
-  // in the in-memory registry (e.g. saved before pendingProceduralEvent persistence), clear it so
-  // the player is never permanently soft-locked behind an unresolvable alert.
-  if (
-    restored.pendingEventId &&
-    (restored.pendingEventId.startsWith('proc_') ||
-      restored.pendingEventId.startsWith('story_') ||
-      restored.pendingEventId.startsWith('reactive_') ||
-      restored.pendingEventId === JEDI_YOUNGLING_CONFIG.eventId) &&
-    !getRegisteredProceduralEvent(restored.pendingEventId)
-  ) {
-    restored.pendingEventId = null;
-    restored.pendingProceduralEvent = null;
+  // Do not decide whether an event is obsolete using an unloaded or unrelated
+  // era registry. The hydrated-era recovery step will resolve or dismiss it.
+  const safe = enforceAttributeHardCaps(restored);
+  if (register) {
+    registerProceduralStateContent(safe);
+    registerElectedOfficeJobFromState(safe);
   }
-  return enforceAttributeHardCaps(restored);
+  return safe;
 }
 
-export function saveGameState(state: CharacterState, slotId?: SaveSlotId): boolean {
+export function saveGameState(state: CharacterState, slotId?: SaveSlotId, activate = true): boolean {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return false;
-    saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId());
+    saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId(), activate);
     return true;
   } catch {
     return false;

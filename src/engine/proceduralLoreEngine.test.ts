@@ -223,10 +223,10 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   assert.equal(effectiveEra?.name, 'The Ruusan Sovereign Republic');
   assert.ok((effectiveEra?.galacticMilestones.length ?? 0) >= 4);
 
-  // Procedural Sovereign jobs and events are registered and queryable via 2-arg getJobById & getEventById
+  // Procedural Sovereign jobs and events are registered and queryable via explicit save-scoped getJobById & getEventById
   const sovereignJobId = divergeRes.state.currentJobId;
   assert.ok(sovereignJobId);
-  const sovereignJob = getJobById(catalog, sovereignJobId);
+  const sovereignJob = getJobById(catalog, sovereignJobId, divergeRes.state);
   assert.ok(sovereignJob, 'Expected procedural sovereign job to resolve via getJobById');
   assert.equal(sovereignJob?.rankTier, 15);
   assert.ok(
@@ -239,7 +239,7 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   assert.equal(altJobs[1]?.rankTier, 14);
   assert.equal(altJobs[2]?.rankTier, 13);
 
-  const eraJobs = getJobsForEra(catalog, divergeRes.state.eraId);
+  const eraJobs = getJobsForEra(catalog, divergeRes.state.eraId, undefined, divergeRes.state);
   assert.ok(
     eraJobs.some((j) => j.id.startsWith('alt_')),
     'Expected procedural alternate-timeline jobs in getJobsForEra'
@@ -247,7 +247,7 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
 
   const procEvent = divergeRes.state.galacticState?.activeAlternateEra?.proceduralEvents[0];
   assert.ok(procEvent);
-  assert.ok(getEventById(catalog, procEvent.id), 'Expected procedural event to resolve via getEventById');
+  assert.ok(getEventById(catalog, procEvent.id, divergeRes.state), 'Expected procedural event to resolve via getEventById');
 
   // Procedural lore entry is prioritized at the top of getRelevantLoreEntries
   const relevantLore = getRelevantLoreEntries(divergeRes.state, catalog);
@@ -882,7 +882,7 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
 
   // Player continues promoting through the Imperial ladder from Tier 9 -> Tier 15 True Supremacy
   let risingImp = { ...preservedRes.state, actionsRemaining: 10 };
-  while ((getJobById(gcwCatalog, risingImp.currentJobId!)?.rankTier ?? 0) < 15) {
+  while ((getJobById(gcwCatalog, risingImp.currentJobId!, risingImp)?.rankTier ?? 0) < 15) {
     const opts = getPromotionOptions({ ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100 }, gcwCatalog);
     assert.ok(opts.length > 0, `Expected promotion options from ${risingImp.currentJobId}`);
     const nextOpt = opts.sort((a, b) => b.targetJob.rankTier - a.targetJob.rankTier)[0];
@@ -894,7 +894,7 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
     assert.equal(pRes.success, true, `Failed promoting to ${nextOpt.targetJob.id}: ${pRes.message}`);
     risingImp = pRes.state;
   }
-  const tier15Job = getJobById(gcwCatalog, risingImp.currentJobId!);
+  const tier15Job = getJobById(gcwCatalog, risingImp.currentJobId!, risingImp);
   assert.ok(tier15Job && tier15Job.rankTier >= 15, 'Commodore promoted cleanly to Tier 15+');
 
   // Once at Tier 15+ inside the preserved Empire, Claim True Supremacy unlocks!
@@ -1290,7 +1290,7 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
   assert.equal(failedAttempt.state.pendingEventId, failedAttempt.triggeredCrisisEventId);
 
   // Event survives lookup & reload reconstruction via getEventById / findEventInStateOrCatalog
-  const crisisEvent = getEventById(cwCatalog, failedAttempt.state.pendingEventId);
+  const crisisEvent = getEventById(cwCatalog, failedAttempt.state.pendingEventId, failedAttempt.state);
   assert.ok(crisisEvent, 'Crisis Dilemma event must resolve from pendingEventId');
 
   // Choose martial tribunal defense with Combat 45 vs threshold 68 -> fails -> triggers impeach_or_demote & rival_seize_planets!
@@ -1302,7 +1302,7 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
   );
   assert.equal(crisisResolved.success, true);
   assert.equal(crisisResolved.checkPassed, false);
-  const demotedJob = getJobById(cwCatalog, crisisResolved.state.currentJobId);
+  const demotedJob = getJobById(cwCatalog, crisisResolved.state.currentJobId, crisisResolved.state);
   assert.ok(
     !demotedJob || demotedJob.rankTier < chancellorJob.rankTier,
     'Impeachment failure must demote or remove character from Tier 12 office'
