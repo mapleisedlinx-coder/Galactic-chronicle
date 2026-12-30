@@ -23,6 +23,8 @@ suites=(
   check-quality-audit
   check-catalog-recovery
   check-living-timeline
+  check-catalog-artwork
+  check-equipment-artwork
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations
@@ -46,9 +48,14 @@ for suite in "${suites[@]}"; do
   fi
   limit=4m
   [[ "$suite" == check-reimagined ]] && limit=16m # comprehensive multi-version UI playthrough; do not skip assertions
+  node_args=()
+  if [[ "$suite" == check-catalog-artwork ]]; then
+    limit=10m # exhaustive model and shop artwork catalog at two viewports
+    node_args=(--import tsx)
+  fi
   log="$logs/$suite.log"
   echo "=== $suite ==="
-  if timeout --kill-after=10s "$limit" node "scripts/$suite.mjs" 2>&1 | tee "$log"; then
+  if timeout --kill-after=10s "$limit" node "${node_args[@]}" "scripts/$suite.mjs" 2>&1 | tee "$log"; then
     continue
   else
     status=$?
@@ -58,7 +65,7 @@ for suite in "${suites[@]}"; do
   if grep -Eq 'page\.screenshot: Timeout [0-9]+ms exceeded' "$log" &&
      ! grep -Eq 'AssertionError|locator\.(waitFor|click|tap): Timeout|page\.waitForFunction: Timeout' "$log"; then
     echo "::warning::$suite encountered a screenshot timeout; retrying once."
-    timeout --kill-after=10s "$limit" node "scripts/$suite.mjs" 2>&1 | tee "$logs/$suite.retry.log"
+    timeout --kill-after=10s "$limit" node "${node_args[@]}" "scripts/$suite.mjs" 2>&1 | tee "$logs/$suite.retry.log"
   else
     echo "Browser suite $suite failed (exit $status)." >&2
     exit "$status"

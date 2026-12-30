@@ -1,3 +1,4 @@
+import { StarshipBlueprintSvg } from './StarshipBlueprintSvg';
 import { FleetReadiness } from './FleetReadiness';
 import React from 'react';
 import { Anchor, Check, Edit3, Rocket, Swords, Users, Wrench } from 'lucide-react';
@@ -103,6 +104,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
                       className="rounded-lg border border-white/[0.1] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-1">
+                        <StarshipBlueprintSvg shipName={hull.name} shipId={hull.id} shipClass={hull.shipClass} compact />
                         <div className="flex items-start justify-between gap-2">
                           <div className="text-sm font-semibold text-[#ECEFF4]">{hull.name}</div>
                           <span className="font-mono-tabular text-xs text-[#7DD3FC] shrink-0">
@@ -315,6 +317,7 @@ export const FleetCommandDeck: React.FC<FleetCommandDeckProps> = React.memo(
 
               {/* Top Armada Summary Strip */}
               <div className="rounded-lg border border-white/[0.1] bg-[#0D131B] p-3.5 space-y-3">
+                <StarshipBlueprintSvg shipName={fleet.hullName} shipId={fleet.hullId} shipClass={fleet.category} compact />
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     {renaming ? (

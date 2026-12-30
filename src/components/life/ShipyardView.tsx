@@ -73,6 +73,7 @@ export function ShipyardView({ panel }: { panel: Props }) {
               return (
                 <div
                   key={ship.id}
+                  data-testid={`shipyard-item-${ship.id}`}
                   className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0 flex-1">

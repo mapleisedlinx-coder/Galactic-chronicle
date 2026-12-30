@@ -50,6 +50,7 @@ import {
 import { getCurrentPlanet } from '../engine/engine';
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
+import { ShipModuleAndGearSvg } from './StarshipBlueprintSvg';
 
 export type SandboxSectionId = 'lineage' | 'trade' | 'stronghold' | 'loadout';
 
@@ -859,12 +860,15 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                             <span>{SLOT_META[slot].label}</span>
                           </div>
                           {item ? (
-                            <>
-                              <div className="text-xs font-bold text-white leading-snug">{item.name}</div>
-                              <div className="font-mono-tabular text-[10px] text-[#7DD3FC] leading-snug">
-                                {item.summary}
+                            <div className="flex items-start gap-2">
+                              <ShipModuleAndGearSvg id={item.id} name={item.name} slot={item.slot} size={46}/>
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-white leading-snug break-words">{item.name}</div>
+                                <div className="font-mono-tabular text-[10px] text-[#7DD3FC] leading-snug">
+                                  {item.summary}
+                                </div>
                               </div>
-                            </>
+                            </div>
                           ) : (
                             <div className="text-xs text-[#64748B]">Empty Slot</div>
                           )}
@@ -938,24 +942,27 @@ export const SandboxSystemsPanel: React.FC<SandboxSystemsPanelProps> = React.mem
                           : 'border-[#253142] bg-[#0D131B]'
                       }`}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <span className="text-sm font-bold text-white">{item.name}</span>
-                          <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
-                            {owned ? 'Owned' : `${item.price.toLocaleString()} cr`}
-                          </span>
+                      <div className="flex items-start gap-3">
+                        <ShipModuleAndGearSvg id={item.id} name={item.name} slot={item.slot} size={64}/>
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline justify-between gap-1">
+                            <span className="text-sm font-bold text-white break-words">{item.name}</span>
+                            <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E] shrink-0">
+                              {owned ? 'Owned' : `${item.price.toLocaleString()} cr`}
+                            </span>
+                          </div>
+                          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+                            {SLOT_META[item.slot].label} · Age {item.minAge}+
+                            {item.isCybernetic && (
+                              <span className="text-[#F87171] font-semibold"> · Cybernetic Tradeoff</span>
+                            )}
+                            {item.requiresForceSensitive && (
+                              <span className="text-[#C084FC] font-semibold"> · Force Sensitive</span>
+                            )}
+                          </div>
+                          <div className="font-mono-tabular text-xs text-[#7DD3FC]">{item.summary}</div>
+                          <p className="text-xs text-[#8FA0B5] leading-relaxed">{item.description}</p>
                         </div>
-                        <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                          {SLOT_META[item.slot].label} · Age {item.minAge}+
-                          {item.isCybernetic && (
-                            <span className="text-[#F87171] font-semibold"> · Cybernetic Tradeoff</span>
-                          )}
-                          {item.requiresForceSensitive && (
-                            <span className="text-[#C084FC] font-semibold"> · Force Sensitive</span>
-                          )}
-                        </div>
-                        <div className="font-mono-tabular text-xs text-[#7DD3FC]">{item.summary}</div>
-                        <p className="text-xs text-[#8FA0B5] leading-relaxed">{item.description}</p>
                       </div>
 
                       <button

@@ -2,7 +2,7 @@
   "version": "10.1.0",
   "codename": "A Life Worth Remembering",
   "releasedLabel": "Version 10.1.0",
-  "summary": "A focused annual life timeline, evolving optional personal ambitions, returning relationship decisions, and a preserved history of defining life moments connect the existing systems into a more personal galactic life.",
+  "summary": "A focused annual life timeline, evolving optional personal ambitions, returning relationship decisions, and a preserved history of defining life moments connect the existing systems into a more personal galactic life. Expanded illustrated spacecraft, homes, inventory and market listings make personal possessions and technical equipment easier to recognize.",
   "roadmap": [
     {
       "version": "9.6",
@@ -32,7 +32,7 @@
     {
       "version": "10.1",
       "title": "A Life Worth Remembering",
-      "goal": "Focused yearly decisions, evolving aspirations, real relationship callbacks and a preserved life chronicle."
+      "goal": "Focused yearly decisions, evolving aspirations, real relationship callbacks, a preserved life chronicle, and illustrated spacecraft, properties and possessions."
     },
     {
       "version": "10.2",
@@ -72,6 +72,14 @@
       "category": "life",
       "jumpTarget": "chronicle",
       "summary": "Major recorded events survive the ordinary 120-entry feed, retain their actual chronology and appear in the exported biography. Each new life keeps its own archive."
+    },
+    {
+      "id": "v101_catalog_art",
+      "title": "Recognize your ships, home and possessions",
+      "metric": "Illustrated catalogs · local offline art",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Illustrated spacecraft and equipment, homes and furnishings, and market and inventory items make it easier to identify what you own or can acquire. Existing model-specific artwork is retained."
     },
     {
       "id": "v1006_save_recovery",

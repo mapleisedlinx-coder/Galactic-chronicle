@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" role="img" aria-label="B-Wing Heavy Assault Squadron — fictional artistic interpretation">
+<title>B-Wing Heavy Assault Squadron — fictional artistic interpretation</title>
+<defs><radialGradient id="halo"><stop stop-color="#D6A879" stop-opacity=".25"/><stop offset="1" stop-color="#07121d" stop-opacity="0"/></radialGradient><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#263544" stroke-width=".6"/></pattern></defs>
+<style>.body{fill:#2b3d50;stroke:#D6A879;stroke-width:1.8;stroke-linejoin:round}.dark{fill:#0d1925;stroke:#D6A879;stroke-width:1.4;stroke-linejoin:round}.glass{fill:#75c7df;fill-opacity:.65;stroke:#b6e8ff}.trim{fill:#D6A879;fill-opacity:.85;stroke:#D6A879;stroke-width:1.1}.line{fill:none;stroke:#D6A879;stroke-width:1.1}</style>
+<rect width="320" height="200" fill="#07121d"/><rect width="320" height="200" fill="url(#grid)"/><rect width="320" height="200" fill="url(#halo)"/>
+<path d="M14 25V13H46M274 13H306V25M14 175V187H46M274 187H306V175" fill="none" stroke="#D6A879" stroke-width="1.3"/>
+<g transform="translate(0 15)"><path class="body" d="M144 14 H176 L180 151 166 165 140 151Z"/><circle cx="160" cy="27" r="22" class="body"/><circle cx="160" cy="27" r="13" class="glass"/><rect x="130" y="67" width="60" height="29" rx="4" class="dark"/><path class="body" d="M145 94 L48 99 45 111 145 115Z"/><rect x="49" y="101" width="20" height="9" rx="2" class="trim"/><g transform="translate(320 0) scale(-1 1)"><path class="body" d="M145 94 L48 99 45 111 145 115Z"/><rect x="49" y="101" width="20" height="9" rx="2" class="trim"/></g><rect x="149" y="129" width="22" height="24" rx="2" class="trim"/></g>
+<text x="8" y="9" fill="#D6A879" font-size="6.7" font-family="monospace">FLEET MODEL FAMILY · ARTISTIC DISPLAY</text>
+<text x="160" y="190" text-anchor="middle" fill="#D8E5F0" font-size="8" font-family="sans-serif">B-Wing Heavy Assault Squadron</text>
+</svg>

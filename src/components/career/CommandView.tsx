@@ -39,7 +39,7 @@ export function CommandView({ panel }: { panel: Props }) {
                   id={gear.itemId}
                   name={gear.itemName}
                   category={gear.path}
-                  size={42}
+                  size={56}
                   className="shrink-0 mt-0.5"
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">

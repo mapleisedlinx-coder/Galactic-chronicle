@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { inventoryItems, itemTypes, type InventoryTarget } from '../engine/inventory';
 import { Lock, ShoppingBag } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
-import { ShipModuleAndGearSvg } from './StarshipBlueprintSvg';
+import { InventoryItemArt, VenueArt } from './InventoryItemArt';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { DatapadToneKind } from '../engine/sound';
 import type { CharacterState, GameCatalog, LifeAssetType, PlanetData } from '../engine/types';
@@ -164,13 +164,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                 className="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <ShipModuleAndGearSvg
-                    id={asset.id}
-                    name={asset.name}
-                    category={asset.type}
-                    size={40}
-                    className="shrink-0 mt-0.5"
-                  />
+                  <InventoryItemArt item={asset} className="mt-0.5" />
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-2">
                       <span className="text-sm font-semibold text-white">{asset.name}</span>
@@ -360,8 +354,10 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                           data-testid={`owned-venue-${venue.id}`}
                           className="rounded-xl border border-[#3B3021] bg-[#131720] p-3.5 space-y-2.5"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="flex min-w-0 flex-1 gap-2">
+                              <VenueArt typeId={venue.typeId} name={venue.name} />
+                              <div className="min-w-0">
                               <div className="text-sm font-bold text-white break-words">{venue.name}</div>
                               <div className="text-[11px] text-[#D8C697]">{venue.companyOwned?'Company deed · HQ receipts and dividends':'Personal deed · direct asset income'}</div>
                               <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
@@ -378,6 +374,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                               >
                                 Local Demand: ×{venueDemandMult.toFixed(2)} (
                                 {formatMarketMultiplierPct(venueDemandMult)}) on {venue.planet}
+                              </div>
                               </div>
                             </div>
                             <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] shrink-0">

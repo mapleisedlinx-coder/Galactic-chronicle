@@ -28,6 +28,7 @@ import {
 import { checkIndependentHousingAccess } from '../engine/ageAndRoleGates';
 import type { DatapadToneKind } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
+import { HousingIllustration, FurnishingIllustration } from './HousingIllustration';
 
 interface RealEstateAndHouseholdSectionProps {
   state: CharacterState;
@@ -213,6 +214,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                         : 'border-[#253142] bg-[#0D131B]'
                     }`}
                   >
+                    <HousingIllustration listingId={prop.listingId} label={prop.name} />
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="text-sm font-bold text-white truncate">{prop.name}</div>
@@ -329,8 +331,9 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                                   : 'border-[#253142] bg-[#0A1018] text-[#CBD5E1] hover:border-[#E0A43E] disabled:opacity-45'
                               }`}
                             >
-                              <div className="flex items-baseline justify-between gap-2">
-                                <span className="text-xs font-bold text-white truncate">
+                              <FurnishingIllustration furnishingId={furn.id} label={furn.name} />
+                              <div className="flex items-baseline justify-between gap-2 mt-2">
+                                <span className="text-xs font-bold text-white break-words">
                                   {furn.name}
                                 </span>
                                 <span className="font-mono-tabular text-[11px] text-[#E0A43E] shrink-0">
@@ -372,6 +375,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                     className="rounded-xl border border-[#253142] bg-[#0D131B] p-3.5 flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-1.5">
+                      <HousingIllustration listingId={listing.id} label={listing.name} />
                       <div className="flex items-center justify-between gap-2 font-mono-tabular text-[10px] uppercase tracking-[0.04em] text-[#7DD3FC]">
                         <span className="truncate">{listing.archetypeLabel}</span>
                         <span className="shrink-0 font-semibold">Tier {listing.tier}</span>
@@ -434,6 +438,12 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
         {/* Tab 3: Household Life & Gatherings */}
         {effectiveTab === 'household' && (
           <div className="space-y-3" data-testid="re-household-activities">
+            {yieldInfo.primaryHome && (
+              <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3">
+                <HousingIllustration listingId={yieldInfo.primaryHome.listingId} label={yieldInfo.primaryHome.name} compact />
+                <span className="text-xs text-[#CBD5E1]">Primary home: {yieldInfo.primaryHome.name}</span>
+              </div>
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#94A3B8]">
               <span>Host one household event each year to strengthen family bonds, morale, and home condition.</span>
               <span className="font-mono-tabular text-[#E0A43E]">
