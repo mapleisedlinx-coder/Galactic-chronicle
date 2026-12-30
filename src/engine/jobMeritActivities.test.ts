@@ -1,51 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_CATALOG, TOTAL_PLAYABLE_JOBS } from './catalog';
+import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, executeJobOperation, getAvailableJobOperations, applyMinigameOutcome } from './engine';
-import { getJobArchetype, getMinigamesForJob, checkJobMinigameEligibility } from './catalogIndex';
-import { getMeritSpecialty } from './simulation/jobMeritProfiles';
+import { getMinigamesForJob, checkJobMinigameEligibility } from './catalogIndex';
 import { getJobMinimumAge } from './ageAndRoleGates';
 
 const catalog = buildCatalogForEra('clone_wars');
 const base = createCharacter(catalog, { name: 'Merit QA', startingAge: 35, eraId: 'clone_wars', factionId: 'galactic_republic' }, () => .5);
 const withJob = (id: string) => ({ ...base, currentJobId: id, age: 35, actionsRemaining: 10, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null, forceSensitive:true, promotionMerit:0 });
 
-test('every registry job across 15 eras receives distinct exact-job activities, playable tier slate, and real mechanic IDs', () => {
-  const ids = new Set<string>(), specialties = new Set<string>();
-  const authoredTypes = new Set(Object.values(BASE_CATALOG.minigames.jobArchetypes).flat().map(m => m.type));
-  let count=0, minigames=0, tierOne=0;
-  for (const era of BASE_CATALOG.eras) {
-    const c = buildCatalogForEra(era.id);
-    for (const job of c.jobs) {
-      const state = {...withJob(job.id), eraId: era.id, factionId: job.faction, age: Math.max(getJobMinimumAge(job), 4), forceSensitive: Boolean(job.requirements.force?.requiredSensitive || job.requirements.force_sensitivity)};
-      const mg = getMinigamesForJob(job,c);
-      const ops = getAvailableJobOperations(state,c);
-      assert.equal(ops.length,3,job.id);
-      assert.equal(mg.length, job.rankTier <= 2 ? 3 : job.rankTier <= 5 ? 4 : job.rankTier <= 9 ? 5 : job.rankTier <= 13 ? 6 : 7,job.id);
-      assert.equal(new Set(mg.map(g=>g.type)).size,mg.length,job.id);
-      specialties.add(getMeritSpecialty(job,getJobArchetype(job)));
-      for (const op of ops) {
-        assert.ok(op.id.startsWith(job.id+'__op_'),op.id);
-        assert.ok(!ids.has(op.id),op.id); ids.add(op.id);
-        assert.ok(op.meritReward > 0 && op.subtitle.length > 10,op.id);
-      }
-      for (const game of mg) {
-        assert.ok(authoredTypes.has(game.type),game.id);
-        assert.ok(!ids.has(game.id),game.id); ids.add(game.id);
-        assert.equal(game.jobId,job.id); assert.ok(game.title.includes(job.title));
-        assert.ok(game.subtitle.includes(job.title));
-      }
-      if (job.rankTier===1) {
-        tierOne++;
-        assert.equal(mg.filter(g=>checkJobMinigameEligibility(state,g,c).eligible).length,3,job.id);
-      }
-      minigames+=mg.length; count++;
-    }
-  }
-  assert.equal(count,TOTAL_PLAYABLE_JOBS); assert.ok(specialties.size>=20);
-  console.log(`Audited ${count} jobs, ${tierOne} Tier 1 jobs, ${specialties.size} specialties, ${minigames} duty games and ${count*3} field operations.`);
-});
+// The full-registry duty content audit runs with the hydrated catalog in engine.test.ts.
 
 test('medical, medical research, military, racing, civic and engineering assignments use different actual mechanics', () => {
   const jobIds=['cw_ind_bacta_surgeon','cw_ind_xenobiologist','cw_rep_clone_trooper','cw_ind_swoop_rookie','cw_rep_senate_aide','cw_civ_starport_mechanic','cw_ind_cantina_bartender'];

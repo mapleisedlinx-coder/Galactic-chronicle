@@ -1,50 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
-import { getJobArchetype,getMinigamesForJob,checkJobMinigameEligibility } from './catalogIndex';
-import { getMeritSpecialty } from './simulation/jobMeritProfiles';
-import { getJobMinimumAge } from './ageAndRoleGates';
-import { SCENARIO_TYPES, getScenarioBriefing } from './minigameScenarios';
-import { arcade } from './arcade';
+import { getMinigamesForJob } from './catalogIndex';
 import { createCharacter, applyMinigameOutcome } from './engine';
 import { createTradeArbitrageState,executeTradeOrder,stepTradeMarket } from './minigameLogic';
 
-test('all 12,652 jobs use playable duty mechanics with canonical matching objectives and authentic role scenario variants',()=>{
- const seen=new Set<string>(), kinds=new Set<string>();let jobs=0,games=0;
- const c=buildCatalogForEra('clone_wars');
- const char=createCharacter(c,{name:'Scenario QA',startingAge:35,eraId:'clone_wars',factionId:'galactic_republic'},()=>.5);
- for(const era of BASE_CATALOG.eras){
-  const catalog=buildCatalogForEra(era.id);
-  for(const job of catalog.jobs){
-   const specialty=getMeritSpecialty(job,getJobArchetype(job));
-   const gms=getMinigamesForJob(job,catalog);
-   assert.equal(gms.length, job.rankTier<=2?3:job.rankTier<=5?4:job.rankTier<=9?5:job.rankTier<=13?6:7);
-   assert.equal(new Set(gms.map(m=>m.type)).size,gms.length);
-   for(const mg of gms){
-    assert.ok(!seen.has(mg.id),mg.id);seen.add(mg.id);
-    assert.ok(mg.title.includes(job.title));assert.equal(mg.jobId,job.id);
-    const actual=mg.scenario?getScenarioBriefing(mg.scenario):arcade[mg.type];
-    assert.ok(mg.subtitle.includes(actual.goal),mg.id);
-    if(mg.scenario){kinds.add(mg.scenario.kind);assert.equal(SCENARIO_TYPES[mg.scenario.kind],mg.type);assert.equal(mg.scenario.specialty,specialty);assert.ok(mg.title.includes(mg.scenario.label));}
-    if(mg.type==='shield_frequency_defense')assert.ok(['infantry','recon','navy','pilot','force','jedi','sith','mandalorian'].includes(specialty),mg.id);
-    if(mg.type==='tractor_escape')assert.ok(['navy','pilot','bounty','smuggling'].includes(specialty),mg.id);
-    if(mg.type==='cargo_smuggle'&&!['syndicate','smuggling','bounty'].includes(specialty))assert.equal(mg.scenario?.kind,'legal_cargo',mg.id);
-    if(specialty==='smuggling'&&getJobMinimumAge(job)<18){assert.ok(!['smuggler_run','tractor_escape','laser_vault_heist'].includes(mg.type),mg.id);if(mg.type==='cargo_smuggle')assert.equal(mg.scenario?.kind,'legal_cargo',mg.id);}
-    if(mg.type==='bounty_tracking'&&specialty!=='bounty')assert.equal(mg.scenario?.kind,'radar_search',mg.id);
-    if(mg.type==='diplomacy_senate'&&!['diplomacy','governance'].includes(specialty))assert.equal(mg.scenario?.kind,'professional_negotiation',mg.id);
-    if(mg.type==='hyperwave_intercept'&&!['recon','intelligence','navy','pilot','infantry','smuggling','syndicate','bounty'].includes(specialty))assert.equal(mg.scenario?.kind,'signal_reception',mg.id);
-   }
-   if(job.rankTier===1){
-    const state={...char,eraId:era.id,currentJobId:job.id,factionId:job.faction,age:getJobMinimumAge(job),forceSensitive:true,actionsRemaining:4,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null};
-    assert.ok(gms.every(m=>checkJobMinigameEligibility(state,m,catalog).eligible),job.id);
-   }
-   games+=gms.length;jobs++;
-  }
- }
- assert.equal(jobs,12652);assert.equal(games,62670);assert.deepEqual([...kinds].sort(),Object.keys(SCENARIO_TYPES).sort());
- console.log(`Validated ${jobs} jobs and ${games} title/objective bindings across ${kinds.size} actual playable variants.`);
-});
+// The full-registry duty scenario audit runs with the hydrated catalog in engine.test.ts.
 
 test('medicine launches trauma, medical-device circuit and regulator; racing never attacks tractor emitters; civilian cargo has no contraband goal',()=>{
  const c=buildCatalogForEra('clone_wars');

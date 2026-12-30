@@ -11,6 +11,7 @@ import {
 } from './characterRandomizer';
 import type { GameCatalog } from './types';
 import { deriveCharacterVisual } from './characterVisual';
+import { newJobContentAudit } from '../testing/jobContentAudit';
 import {
   ADOPTION_COST,
   adoptFoundling,
@@ -157,7 +158,7 @@ const CURATED_ERAS = new Set([
   'new_sith_wars', 'late_republic', 'new_jedi_order', 'legacy_era',
 ]);
 
-function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>) {
+function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>, dutyAudit: ReturnType<typeof newJobContentAudit>) {
   const categories = new Map<string, number>();
   const factions = new Map<string, number>();
   const owner = catalog.jobs.find(job => job.id.endsWith('_civ_business_owner'));
@@ -182,6 +183,7 @@ function checkEraJobs(catalog: GameCatalog, era: string, seen: Set<string>) {
     categories.set(category, (categories.get(category) ?? 0) + 1);
     const games = getMinigamesForJob(job, catalog);
     assert.equal(games.length, job.rankTier <= 2 ? 3 : job.rankTier <= 5 ? 4 : job.rankTier <= 9 ? 5 : job.rankTier <= 13 ? 6 : 7, `Job ${job.id} must expose tier-appropriate duty minigames`);
+    dutyAudit.check(job, catalog, era, category, games);
 
     const criminal = CRIME_FACTIONS.has(job.faction) || category === 'underworld_bounty';
     if (criminal) assert.notEqual(category, 'force_order', `Crime job ${job.id} classified as force_order`);
@@ -214,6 +216,7 @@ test('each era has valid careers, minigames, events, milestone triggers and tran
   const fetcher = createLocalFileFetcher();
   const globalJobIds = new Set<string>();
   const jobsByEra = new Map<string, Set<string>>();
+  const dutyAudit = newJobContentAudit();
   let totalJobs = 0;
 
   assert.equal(BASE_CATALOG.eras.length, 15);
@@ -235,11 +238,12 @@ test('each era has valid careers, minigames, events, milestone triggers and tran
     totalJobs += hydrated.jobs.length;
     jobsByEra.set(era.id, new Set(hydrated.jobs.map((j) => j.id)));
 
-    checkEraJobs(hydrated, era.id, globalJobIds);
+    checkEraJobs(hydrated, era.id, globalJobIds, dutyAudit);
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
   assert.equal(totalJobs, 12652);
+  dutyAudit.finish();
 
   // Shared milestone and transition registries reference jobs in other eras.
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });

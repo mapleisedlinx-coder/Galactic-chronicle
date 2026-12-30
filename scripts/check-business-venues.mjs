@@ -4,9 +4,10 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const { chromium }=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4199,strictPort:true}});
 let browser;
-await mkdir('ui-checks',{recursive:true});
+await mkdir(artifactDir,{recursive:true});
 try {
  browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
  const fixture=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
@@ -78,11 +79,11 @@ try {
  assert.equal(purchased.businessEmpire.peakTier,1);assert.equal(purchased.ownedVenues[0].companyOwned,true);
  assert.equal(purchased.ownedVenues[0].planetId,'coruscant');
  assert.ok(await buy.isDisabled());assert.match(await buy.innerText(),/Already owned/);
- await hq.scrollIntoViewIfNeeded();await first.screenshot({path:'ui-checks/company-hq-venue-market.png'});
+ await hq.scrollIntoViewIfNeeded();await first.screenshot({path:artifactDir+'/company-hq-venue-market.png'});
  const life=await lifeVenues(first);
  assert.ok(await life.getByTestId('buy-venue-spaceport_cantina').isDisabled());
  assert.match(await life.getByTestId('venue-owned-spaceport_cantina').innerText(),/Owned on Coruscant/);
- await life.scrollIntoViewIfNeeded();await first.screenshot({path:'ui-checks/life-venue-market-owned.png'});
+ await life.scrollIntoViewIfNeeded();await first.screenshot({path:artifactDir+'/life-venue-market-owned.png'});
  assert.ok(await first.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 
  // Review and cancel a real career switch. Nothing changes until confirmation.
@@ -103,7 +104,7 @@ try {
   const box=await review.boundingBox();assert.ok(box&&box.x>=0&&box.x+box.width<=width+1);
  }
  await first.setViewportSize({width:390,height:844});
- await first.screenshot({path:'ui-checks/company-exit-review.png'});
+ await first.screenshot({path:artifactDir+'/company-exit-review.png'});
  await review.getByTestId('cancel-company-exit').click();await review.waitFor({state:'hidden'});
  const cancelled=await read(first);assert.equal(cancelled.credits,purchased.credits);
  assert.equal(cancelled.currentJobId,purchased.currentJobId);assert.equal(cancelled.ownedVenues.length,1);

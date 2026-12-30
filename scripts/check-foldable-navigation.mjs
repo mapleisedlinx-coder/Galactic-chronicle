@@ -7,11 +7,12 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium} = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4197,strictPort:true}});
 let browser;
 try {
   browser=await chromium.launch({ ...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']} : {channel:'chrome'}),headless:true});
-  await mkdir('ui-checks',{recursive:true});
+  await mkdir(artifactDir,{recursive:true});
   const errors=[];
   const page=await browser.newPage({viewport:{width:360,height:576},hasTouch:true,reducedMotion:'reduce'});
   page.setDefaultTimeout(15000);
@@ -46,7 +47,7 @@ try {
     return link ? (await fetch(link.href)).text() : '';
   });
   assert.match(entryCss, /--fd-stripe:/, 'Shared faction styles present in boot CSS');
-  await page.screenshot({path:'ui-checks/fold-title-cover.png'});
+  await page.screenshot({path:artifactDir+'/fold-title-cover.png'});
   await tap('title-continue-btn');
   await id('life-scene').waitFor();
   // Navigate all five destinations in every posture. Do not age the life.
@@ -91,7 +92,7 @@ try {
       const summary=id('menu-directory').locator('summary');
       assert.ok(await summary.evaluate(el=>el.getBoundingClientRect().height>=44));
       await page.evaluate(()=>scrollTo(0,0));
-      await page.screenshot({path:'ui-checks/fold-'+name+'-'+tab+'.png'});
+      await page.screenshot({path:artifactDir+'/fold-'+name+'-'+tab+'.png'});
       if(w<1024){
         const dock=id('mobile-bottom-dock');
         assert.equal(await dock.locator('.ri-dock button').count(),5);

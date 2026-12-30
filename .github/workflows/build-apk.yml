@@ -15,18 +15,256 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build-apk:
-    # Playwright 1.56.1 supports Ubuntu 24.04; ubuntu-latest has moved to 26.04.
+  prepare:
+    # Build the app exactly once. The resolved lock and complete dist are shared
+    # by immutable, SHA-256 checked artifacts in this same workflow run.
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
-    permissions:
-      contents: write
-
+    timeout-minutes: 15
+    outputs:
+      app_version: ${{ steps.meta.outputs.app_version }}
+      native_version: ${{ steps.meta.outputs.native_version }}
+      build_number: ${{ steps.meta.outputs.build_number }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      commit_msg: ${{ steps.meta.outputs.commit_msg }}
+      payload_sha256: ${{ steps.pack.outputs.payload_sha256 }}
+      input_artifact_id: ${{ steps.upload_inputs.outputs.artifact-id }}
+      browser_matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Confirm exact source checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm install --package-lock=true --legacy-peer-deps --no-audit --no-fund
+
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          APP_VERSION=$(node -p "require('./package.json').version || '3.1.4'")
+          NATIVE_VERSION=$(node -e "const s=require('fs').readFileSync('src/engine/appUpdater.ts','utf8'); const m=s.match(/APP_NATIVE_VERSION\s*=\s*(\d+)/); console.log(m ? m[1] : '1');")
+          BUILD_NUMBER="${{ github.run_number }}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null | tr '\r\n' '  ' | cut -c1-140 || true)
+          if [ -z "${COMMIT_MSG// }" ]; then
+            COMMIT_MSG="Latest Galactic Chronicle update."
+          fi
+          DELIMITER="EOF_COMMIT_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
+          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
+          echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          {
+            echo "commit_msg<<$DELIMITER"
+            echo "$COMMIT_MSG"
+            echo "$DELIMITER"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build web app with embedded OTA metadata
+        env:
+          VITE_APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          VITE_BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+          VITE_UPDATE_REPO: ${{ github.repository }}
+          VITE_COMMIT_SHA: ${{ steps.meta.outputs.short_sha }}
+        run: npm run build
+
+      - name: Validate complete browser shard plan
+        id: plan
+        run: |
+          node scripts/test-browser-runner.mjs
+          matrix="$(node scripts/browser-check-shards.mjs --matrix)"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+      - name: Package and checksum exact release inputs
+        id: pack
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.app_version }}
+          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s package-lock.json
+          mkdir -p ci-inputs
+          node scripts/ci-release-provenance.mjs create-input
+          tar -cf ci-inputs/release-inputs.tar dist package-lock.json ci-inputs/provenance.json
+          digest="$(sha256sum ci-inputs/release-inputs.tar | cut -d ' ' -f 1)"
+          echo "payload_sha256=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Upload exact release inputs
+        id: upload_inputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-inputs-${{ github.run_id }}
+          path: ci-inputs/release-inputs.tar
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 7
+
+  smoke:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm exact source checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Download exact web and dependency inputs
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.input_artifact_id }}
+          digest-mismatch: error
+          path: ci-inputs
+
+      - name: Verify and extract exact release inputs
+        env:
+          PAYLOAD_SHA256: ${{ needs.prepare.outputs.payload_sha256 }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          [[ "$PAYLOAD_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$PAYLOAD_SHA256" ci-inputs/release-inputs.tar | sha256sum -c -
+          tar -xf ci-inputs/release-inputs.tar
+          node scripts/ci-release-provenance.mjs verify-input
+          rm ci-inputs/release-inputs.tar
+
+      - name: Install the exact resolved dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Run release smoke checks (versions, catalogs, architecture, types, tests)
+        run: npm run smoke
+
+      - name: Audit generated childhood prompts across every era
+        run: node --import tsx scripts/audit-age-prompts.mjs > /tmp/age-prompt-audit.json
+
+      - name: Verify actual multigeneration succession and story continuity
+        timeout-minutes: 8
+        run: node scripts/check-generation-matrix.mjs 12 3 4 /tmp/generation-smoke.json
+
+  browser:
+    needs: prepare
+    # Playwright 1.56.1 supports Ubuntu 24.04; pin the same Chromium revision.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.prepare.outputs.browser_matrix) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm exact source checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Download exact web and dependency inputs
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.input_artifact_id }}
+          digest-mismatch: error
+          path: ci-inputs
+
+      - name: Verify and extract exact release inputs
+        env:
+          PAYLOAD_SHA256: ${{ needs.prepare.outputs.payload_sha256 }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          [[ "$PAYLOAD_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$PAYLOAD_SHA256" ci-inputs/release-inputs.tar | sha256sum -c -
+          tar -xf ci-inputs/release-inputs.tar
+          node scripts/ci-release-provenance.mjs verify-input
+          rm ci-inputs/release-inputs.tar
+
+      - name: Install the exact resolved dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+
+      - name: Check mobile, foldable and desktop navigation in Chrome
+        timeout-minutes: 32
+        env:
+          BROWSER_SHARD: ${{ matrix.shard }}
+          GC_BROWSER_WORKERS: "1"
+          GC_BROWSER_SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' && 'full' || 'failure' }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
+          # Use the browser revision shipped for this exact Playwright version,
+          # rather than the mutable system Chrome on the hosted runner.
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright"
+          node "$RUNNER_TEMP/browser/node_modules/playwright-core/cli.js" install chromium --only-shell
+          CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) -print -quit)"
+          if [ -z "$CHROME_BIN" ] || [ ! -x "$CHROME_BIN" ]; then
+            echo "Error: pinned Chromium headless shell executable not found."
+            exit 1
+          fi
+          "$CHROME_BIN" --version
+          # Browser regressions are local-only: do not retrieve optional external soundtrack streams.
+          export REAL_CHROME_BIN="$CHROME_BIN"
+          cat > "$RUNNER_TEMP/chrome-local-only" <<'CHROME'
+          #!/bin/bash
+          exec "$REAL_CHROME_BIN" --no-proxy-server '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' "$@"
+          CHROME
+          chmod +x "$RUNNER_TEMP/chrome-local-only"
+          CHROME_BIN="$RUNNER_TEMP/chrome-local-only"
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" bash scripts/run-browser-checks.sh --shard "$BROWSER_SHARD"
+
+      - name: Save navigation screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: navigation-screenshots-${{ matrix.shard }}
+          path: ui-checks/**/*.png
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      release_artifact_id: ${{ steps.upload_release.outputs.artifact-id }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm exact source checkout
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
@@ -105,88 +343,35 @@ jobs:
           done
           echo "Android SDK ready at $SDK_ROOT (android-35 + build-tools 35.0.0)."
 
-      - name: Install dependencies
-        run: npm install --legacy-peer-deps --no-audit --no-fund
-
-      - name: Run release smoke checks (versions, catalogs, architecture, types, tests)
-        run: npm run smoke
-
-      - name: Audit generated childhood prompts across every era
-        run: node --import tsx scripts/audit-age-prompts.mjs > /tmp/age-prompt-audit.json
-
-      - name: Verify actual multigeneration succession and story continuity
-        timeout-minutes: 8
-        run: node scripts/check-generation-matrix.mjs 12 3 4 /tmp/generation-smoke.json
-
-      - name: Resolve release metadata
-        id: meta
-        run: |
-          APP_VERSION=$(node -p "require('./package.json').version || '3.1.4'")
-          NATIVE_VERSION=$(node -e "const s=require('fs').readFileSync('src/engine/appUpdater.ts','utf8'); const m=s.match(/APP_NATIVE_VERSION\s*=\s*(\d+)/); console.log(m ? m[1] : '1');")
-          BUILD_NUMBER="${{ github.run_number }}"
-          SHORT_SHA="${GITHUB_SHA::7}"
-          COMMIT_MSG=$(git log -1 --pretty=%s 2>/dev/null | tr '\r\n' '  ' | cut -c1-140 || true)
-          if [ -z "${COMMIT_MSG// }" ]; then
-            COMMIT_MSG="Latest Galactic Chronicle update."
-          fi
-          DELIMITER="EOF_COMMIT_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
-          echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
-          echo "native_version=$NATIVE_VERSION" >> "$GITHUB_OUTPUT"
-          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
-          {
-            echo "commit_msg<<$DELIMITER"
-            echo "$COMMIT_MSG"
-            echo "$DELIMITER"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Build web app with embedded OTA metadata
-        env:
-          VITE_APP_VERSION: ${{ steps.meta.outputs.app_version }}
-          VITE_BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
-          VITE_UPDATE_REPO: ${{ github.repository }}
-          VITE_COMMIT_SHA: ${{ steps.meta.outputs.short_sha }}
-        run: npm run build
-
-      - name: Check mobile, foldable and desktop navigation in Chrome
-        timeout-minutes: 32
-        run: |
-          npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
-          # Use the browser revision shipped for this exact Playwright version,
-          # rather than the mutable system Chrome on the hosted runner.
-          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright"
-          node "$RUNNER_TEMP/browser/node_modules/playwright-core/cli.js" install chromium --only-shell
-          CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) -print -quit)"
-          if [ -z "$CHROME_BIN" ] || [ ! -x "$CHROME_BIN" ]; then
-            echo "Error: pinned Chromium headless shell executable not found."
-            exit 1
-          fi
-          "$CHROME_BIN" --version
-          # Browser regressions are local-only: do not retrieve optional external soundtrack streams.
-          export REAL_CHROME_BIN="$CHROME_BIN"
-          cat > "$RUNNER_TEMP/chrome-local-only" <<'CHROME'
-          #!/bin/bash
-          exec "$REAL_CHROME_BIN" --no-proxy-server '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost' "$@"
-          CHROME
-          chmod +x "$RUNNER_TEMP/chrome-local-only"
-          CHROME_BIN="$RUNNER_TEMP/chrome-local-only"
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" bash scripts/run-browser-checks.sh
-
-      - name: Save navigation screenshots
-        if: always()
-        uses: actions/upload-artifact@v7
+      - name: Download exact web and dependency inputs
+        uses: actions/download-artifact@v8
         with:
-          name: navigation-screenshots
-          path: ui-checks/*.png
-          if-no-files-found: ignore
-          retention-days: 7
+          artifact-ids: ${{ needs.prepare.outputs.input_artifact_id }}
+          digest-mismatch: error
+          path: ci-inputs
+
+      - name: Verify and extract exact release inputs
+        env:
+          PAYLOAD_SHA256: ${{ needs.prepare.outputs.payload_sha256 }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          [[ "$PAYLOAD_SHA256" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$PAYLOAD_SHA256" ci-inputs/release-inputs.tar | sha256sum -c -
+          tar -xf ci-inputs/release-inputs.tar
+          node scripts/ci-release-provenance.mjs verify-input
+          rm ci-inputs/release-inputs.tar
+
+      - name: Install the exact resolved dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
 
       - name: Package OTA web bundle zip & manifest
         env:
-          APP_VERSION: ${{ steps.meta.outputs.app_version }}
-          NATIVE_VERSION: ${{ steps.meta.outputs.native_version }}
-          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
-          COMMIT_MSG: ${{ steps.meta.outputs.commit_msg }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          NATIVE_VERSION: ${{ needs.prepare.outputs.native_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          COMMIT_MSG: ${{ needs.prepare.outputs.commit_msg }}
           REPO: ${{ github.repository }}
         run: |
           mkdir -p dist-apk
@@ -334,19 +519,110 @@ jobs:
           cp "$APK_PATH" dist-apk/galactic-chronicle-debug.apk
           ls -lh dist-apk/galactic-chronicle-debug.apk
 
+      - name: Verify exact web content and package provenance
+        env:
+          PAYLOAD_SHA256: ${{ needs.prepare.outputs.payload_sha256 }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          NATIVE_VERSION: ${{ needs.prepare.outputs.native_version }}
+        run: |
+          set -euo pipefail
+          node scripts/ci-release-provenance.mjs create-output
+          python3 scripts/verify-apk-web-content.py dist-apk/galactic-chronicle-bundle.zip dist-apk/galactic-chronicle-debug.apk
+          (cd dist-apk && sha256sum galactic-chronicle-bundle.zip galactic-chronicle-debug.apk update-manifest.json release-notes.md release-provenance.json > checksums.sha256)
+
+      - name: Stage verified release for the all-checks gate
+        id: upload_release
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: prepared-release-${{ github.run_id }}
+          path: dist-apk/
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 7
+
+  build-apk:
+    # Preserve the original required check name. It cannot succeed merely
+    # because the APK built: every independent check must have passed.
+    needs: [prepare, smoke, browser, android]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Require all exact release checks to pass
+        env:
+          PREPARE_RESULT: ${{ needs.prepare.result }}
+          SMOKE_RESULT: ${{ needs.smoke.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+          ANDROID_RESULT: ${{ needs.android.result }}
+        run: |
+          set -euo pipefail
+          for result in "$PREPARE_RESULT" "$SMOKE_RESULT" "$BROWSER_RESULT" "$ANDROID_RESULT"; do
+            [ "$result" = success ] || { echo "A required release job did not pass: $result" >&2; exit 1; }
+          done
+
+      - name: Checkout repository
+        if: github.event_name != 'pull_request'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm exact source checkout
+        if: github.event_name != 'pull_request'
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        if: github.event_name != 'pull_request'
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Download verified release packages
+        if: github.event_name != 'pull_request'
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.android.outputs.release_artifact_id }}
+          digest-mismatch: error
+          path: dist-apk
+
+      - name: Verify staged package checksums and run provenance
+        if: github.event_name != 'pull_request'
+        env:
+          PAYLOAD_SHA256: ${{ needs.prepare.outputs.payload_sha256 }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+          NATIVE_VERSION: ${{ needs.prepare.outputs.native_version }}
+        run: |
+          set -euo pipefail
+          (cd dist-apk && sha256sum -c checksums.sha256)
+          node scripts/ci-release-provenance.mjs verify-output
+          unzip -tq dist-apk/galactic-chronicle-bundle.zip
+          unzip -tq dist-apk/galactic-chronicle-debug.apk
+
       - name: Publish rolling OTA GitHub Release (ota-latest)
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        if: ${{ success() && !cancelled() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          APP_VERSION: ${{ steps.meta.outputs.app_version }}
-          BUILD_NUMBER: ${{ steps.meta.outputs.build_number }}
+          APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+          BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
         run: |
+          set -euo pipefail
+          # Do not publish a superseded main/master revision after parallel checks.
+          branch="${GITHUB_REF#refs/heads/}"
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$branch" --jq .object.sha)"
+          [ "$current" = "$GITHUB_SHA" ] || { echo "Refusing superseded release $GITHUB_SHA" >&2; exit 1; }
           TAG="ota-latest"
           TITLE="Galactic Chronicle v${APP_VERSION} (Build ${BUILD_NUMBER})"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
               -f sha="$GITHUB_SHA" \
-              -F force=true >/dev/null 2>&1 || true
+              -F force=true >/dev/null
             gh release upload "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               dist-apk/galactic-chronicle-bundle.zip \
@@ -374,10 +650,11 @@ jobs:
           fi
 
       - name: Upload APK artifact
-        if: github.event_name != 'pull_request'
+        if: ${{ success() && !cancelled() && github.event_name != 'pull_request' }}
         uses: actions/upload-artifact@v7
         with:
           path: dist-apk/galactic-chronicle-debug.apk
           archive: false
+          overwrite: true
           if-no-files-found: error
           retention-days: 30

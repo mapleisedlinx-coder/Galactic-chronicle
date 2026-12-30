@@ -3,7 +3,8 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
-await mkdir('ui-checks',{recursive:true});
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
+await mkdir(artifactDir,{recursive:true});
 const server=await preview({preview:{host:'127.0.0.1',port:4205,strictPort:true}});
 let browser;
 const getSave=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
@@ -18,7 +19,7 @@ try{
  await hustle.click();await page.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,before.actionsRemaining-1);
  const acted=await getSave(page);
  assert.equal(acted.credits-before.credits,-quoted);assert.equal(acted.galactic_heat-before.galactic_heat,4);
- await hustle.scrollIntoViewIfNeeded();await page.screenshot({path:'ui-checks/player-friction-hustle.png'});await page.close();
+ await hustle.scrollIntoViewIfNeeded();await page.screenshot({path:artifactDir+'/player-friction-hustle.png'});await page.close();
  const fixture=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
  const state={...fixture,name:'Social QA',age:25,eraId:'age_of_rebellion',currentYear:1,currentPlanetId:'naboo',homeworld:'Coruscant',
   factionId:'independent_civilian',credits:20000,currentJobId:null,alive:true,prison:null,activeInjury:null,actionsRemaining:4,maxActionsPerYear:4,
@@ -34,7 +35,7 @@ try{
  const called=await getSave(remote);const contact=called.relationships.find(x=>x.id==='remote');
  assert.equal(contact.currentPlanetId,'coruscant');assert.equal(contact.closeTie,undefined);assert.equal(called.currentPlanetId,'naboo');assert.equal(called.actionsRemaining,3);
  assert.match(called.chronicle[0].body,/HoloNet.*Coruscant/);
- assert.ok(contact.affinity>50);await remote.screenshot({path:'ui-checks/player-friction-holocall.png'});await remote.close();
+ assert.ok(contact.affinity>50);await remote.screenshot({path:artifactDir+'/player-friction-holocall.png'});await remote.close();
  const partnerPage=await browser.newPage({viewport:{width:360,height:780},hasTouch:true,reducedMotion:'reduce'});
  partnerPage.on('pageerror',e=>errors.push(e.message));
  const partnerState={...state,relationships:[{...state.relationships[0],role:'Partner',affinity:94}]};

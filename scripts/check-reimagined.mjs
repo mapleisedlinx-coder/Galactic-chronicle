@@ -6,9 +6,19 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 import { preview } from 'vite';
 
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server = await preview({ preview: { host: '127.0.0.1', port: 4183, strictPort: true } });
 let browser, page;
-await mkdir('ui-checks', { recursive: true });
+// Success screenshots are visual evidence, not test inputs. Failures always
+// capture independently below; full mode restores every original capture.
+const fullScreenshots = process.env.GC_BROWSER_SCREENSHOTS === 'full';
+let evidenceCaptured = 0, evidenceSkipped = 0;
+async function captureEvidence(target, options) {
+  if (!fullScreenshots) { evidenceSkipped++; return; }
+  await target.screenshot(options);
+  evidenceCaptured++;
+}
+await mkdir(artifactDir, { recursive: true });
 try {
   browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' }), headless: true });
   const errors = [];
@@ -96,7 +106,7 @@ try {
       await page.setViewportSize({width,height:844});
       assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&[...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44||b.getAttribute('aria-label')==='Enlarge scene')));
       await card.scrollIntoViewIfNeeded();
-      await page.screenshot({path:'ui-checks/galaxy-of-stories-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/galaxy-of-stories-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('answer-'+id+'-independent');
@@ -115,7 +125,7 @@ try {
     await historicalArchive.locator('summary').tap();
     assert.match(await historicalArchive.innerText(),/Constitutional accord/);
     await panel.scrollIntoViewIfNeeded();
-    await page.screenshot({path:'ui-checks/galaxy-of-stories-divergence.png'});
+    await captureEvidence(page, {path:artifactDir+'/galaxy-of-stories-divergence.png'});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await tap('mobile-command-sheet-btn');
     await byId('command-sheet-search').fill('Galaxy of Stories');
@@ -131,9 +141,9 @@ try {
     page = await newTouchPage({ width: 1280, height: 850 });
     await page.goto('http://127.0.0.1:4183/');
     await byId('title-new-life-btn').waitFor();
-    await page.screenshot({path:'ui-checks/starbound-title.png'});
+    await captureEvidence(page, {path:artifactDir+'/starbound-title.png'});
     await tap('jump-gallery');
-    await page.screenshot({path:'ui-checks/starlanes-gallery.png'});
+    await captureEvidence(page, {path:artifactDir+'/starlanes-gallery.png'});
     const personalShipArt = JSON.parse(await readFile('src/data/ship_visual_catalog.json','utf8'));
     const fleetShipArt = JSON.parse(await readFile('src/data/fleet_ship_visual_catalog.json','utf8'));
     // Cinematic art is the personal catalog; technical art includes the fleet collection.
@@ -157,7 +167,7 @@ try {
     assert.match(await byId('creator-pass').innerText(), /Mira Lor/);
     assert.equal(await byId('creator-pass').locator('.sb-pass-art > img').getAttribute('src'),
       './art/factions/rebel_alliance.webp');
-    await page.screenshot({path:'ui-checks/starbound-creator.png'});
+    await captureEvidence(page, {path:artifactDir+'/starbound-creator.png'});
     await page.setViewportSize({width:320,height:800});
     assert.ok(await byId('creator-pass').isHidden());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
@@ -178,7 +188,7 @@ try {
     await page.goto('http://127.0.0.1:4183/');
     await byId('title-continue-btn').waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
-    await page.screenshot({path:'ui-checks/holocommand-launch-phone.png'});
+    await captureEvidence(page, {path:artifactDir+'/holocommand-launch-phone.png'});
     await tap('title-continue-btn');
     const tabs = ['self','path','galaxy','assets','chronicle'];
     const names = ['My Life','Career','Galaxy','Assets','Chronicle'];
@@ -203,7 +213,7 @@ try {
         assert.ok(await byId(prefix+'-tab-'+id).evaluate(el=>el.getBoundingClientRect().height>=44));
       }
       await tap(prefix+'-tab-self');
-      await page.screenshot({path:'ui-checks/holocommand-life-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/holocommand-life-'+width+'.png'});
     }
     await tap('desktop-tab-assets');
     const gear = byId('life-subtab-gear');
@@ -224,7 +234,7 @@ try {
     assert.match(await artwork.locator('img').getAttribute('src'), /art\/ships\/.*\.svg$/);
     await tap('ship-cinematic-view');
     assert.match(await artwork.locator('img').getAttribute('src'), /art\/ship-renders\//);
-    await page.screenshot({path:'ui-checks/ship-cinematic-inspection.png'});
+    await captureEvidence(page, {path:artifactDir+'/ship-cinematic-inspection.png'});
     await tap('lightbox-close-btn');
     const state = await page.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
     assert.equal(state.age,life.age);
@@ -322,7 +332,7 @@ try {
       await card.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
         [...el.querySelectorAll('button,select')].every(b => b.getBoundingClientRect().height >= 44)));
-      await page.screenshot({path:'ui-checks/everyday-' + width + '.png'});
+      await captureEvidence(page, {path:artifactDir+'/everyday-' + width + '.png'});
     }
     await page.setViewportSize({width:320,height:844});
     await tap('open-system-menu-btn');
@@ -335,7 +345,7 @@ try {
     await tap('menu-resume');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await byId('year-agenda-summary').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'ui-checks/definitive-reading-320.png'});
+    await captureEvidence(page, {path:artifactDir+'/definitive-reading-320.png'});
     await tap('open-system-menu-btn');
     if(await graphics.getAttribute('data-collapsed')==='true')await graphics.locator('button').first().tap();
     await tap('performance-preset-cinematic');
@@ -389,7 +399,7 @@ try {
       await turn.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await turn.evaluate(el => el.scrollWidth <= el.clientWidth+1 &&
         [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
-      await page.screenshot({path:'ui-checks/turning-point-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/turning-point-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('answer-turn-gift-first-share');
@@ -430,7 +440,7 @@ try {
       await mail.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await mail.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
         [...el.querySelectorAll('button')].every(b => b.getBoundingClientRect().height >= 44)));
-      await page.screenshot({path:'ui-checks/personal-mail-' + width + '.png'});
+      await captureEvidence(page, {path:artifactDir+'/personal-mail-' + width + '.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('reply-argue-0');
@@ -472,14 +482,14 @@ try {
     assert.match(await byId('finder-station').innerText(), /dispatch relay/i);
     await byId('finder-Work').locator('img').evaluate(image => image.decode());
     assert.match(await byId('finder-Work').locator('img').getAttribute('src'), /stations\/courier\.webp$/);
-    await page.screenshot({path:'ui-checks/starbound-finder.png'});
+    await captureEvidence(page, {path:artifactDir+'/starbound-finder.png'});
     await tap('finder-close');
     const surface = await byId('life-scene').locator('.ri-backdrop').getAttribute('src');
     await tap('scene-duty');
     assert.equal(await byId('scene-duty').getAttribute('aria-pressed'), 'true');
     assert.notEqual(await byId('life-scene').locator('.ri-backdrop').getAttribute('src'), surface);
     await byId('life-scene').locator('.ri-backdrop').evaluate(image => image.decode());
-    await page.screenshot({path:'ui-checks/starbound-duty.png'});
+    await captureEvidence(page, {path:artifactDir+'/starbound-duty.png'});
     await tap('scene-surface');
     await tap('read-year');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'current-year');
@@ -489,7 +499,7 @@ try {
     await moments.selectOption('story/workshop');
     await byId('moment-art').evaluate(image => image.decode());
     assert.equal(await byId('moment-art').getAttribute('src'), './art/moments/learning.webp');
-    await page.screenshot({path:'ui-checks/starlanes-workshop.png'});
+    await captureEvidence(page, {path:artifactDir+'/starlanes-workshop.png'});
     await tap('inspect-moment');
     await byId('image-lightbox-modal').waitFor();
     await tap('lightbox-close-btn');
@@ -497,7 +507,7 @@ try {
     await tap('open-system-menu-btn');
     await tap('menu-jump-graphics');
     assert.equal(await byId('menu-section-graphics').getAttribute('data-collapsed'), 'false');
-    await page.screenshot({path:'ui-checks/starlanes-settings.png'});
+    await captureEvidence(page, {path:artifactDir+'/starlanes-settings.png'});
     await tap('menu-resume');
     await byId('pause-modal').waitFor({state:'hidden'});
     await tap('deck-toggle');
@@ -512,11 +522,11 @@ try {
       await page.setViewportSize({width,height:844});
       await byId('flight-deck').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await byId('flight-deck').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-      await page.screenshot({path:'ui-checks/flight-deck-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/flight-deck-'+width+'.png'});
       await mail.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await mail.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
         [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
-      await page.screenshot({path:'ui-checks/work-mail-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/work-mail-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('wm-next');
@@ -586,7 +596,7 @@ try {
       await project.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.ok(await project.evaluate(el=>el.scrollWidth<=el.clientWidth+1 &&
         [...el.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)));
-      await page.screenshot({path:'ui-checks/common-ground-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/common-ground-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('ground-mobile');
@@ -637,7 +647,7 @@ try {
       assert.ok(await ties.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
       assert.ok(await byId('quick-life-strip').locator(':scope > .ct-actions > button > span:last-child > span').evaluateAll(labels =>
         labels.length === 8 && labels.every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)), 'Quick actions clipped at '+width);
-      await page.screenshot({path:'ui-checks/close-ties-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/close-ties-'+width+'.png'});
     }
     await page.setViewportSize({width:390,height:844});
     await tap('ties-give');
@@ -697,7 +707,7 @@ try {
     assert.equal(new Set(artPaths).size,29);
     assert.ok(artPaths.every(src=>src?.startsWith('./art/arcade/')));
     for(const src of artPaths) assert.ok((await page.request.get(new URL(src,page.url()).href)).ok());
-    await page.screenshot({path:'ui-checks/arcade-320.png'});
+    await captureEvidence(page, {path:artifactDir+'/arcade-320.png'});
     for (const id of ids) {
       await tap(id);
       await byId('arena').getByRole('meter').first().waitFor();
@@ -745,7 +755,7 @@ try {
         assert.equal(await clinic.getByRole('meter').getAttribute('aria-valuenow'),'1');
       }
       if (['play-smuggler_run','play-podrace_boost','play-turret_defense','play-tactical_skirmish','play-cantina_pazaak'].includes(id))
-        await page.screenshot({path:'ui-checks/'+id+'.png'});
+        await captureEvidence(page, {path:artifactDir+'/'+id+'.png'});
       await tap('arena-exit');
       await byId('arena').waitFor({state:'detached'});
     }
@@ -795,11 +805,11 @@ try {
     }));
     await byId('practice-result').waitFor();
     assert.match(await byId('practice-result').innerText(),/Mastery run|Success/i);
-    await page.screenshot({path:'ui-checks/arcade-win.png'});
+    await captureEvidence(page, {path:artifactDir+'/arcade-win.png'});
     await page.keyboard.press('Escape');
     await cards.first().waitFor();
     await page.setViewportSize({width:1280,height:840});
-    await page.screenshot({path:'ui-checks/arcade-desktop.png'});
+    await captureEvidence(page, {path:artifactDir+'/arcade-desktop.png'});
     await page.getByRole('button',{name:'Flight & tech',exact:true}).click();
     assert.equal(await cards.count(),6);
     await byId('play-smuggler_run').click();
@@ -830,7 +840,7 @@ try {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({width,height:844});
     await showWill();
-    await page.screenshot({path:'ui-checks/estate-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/estate-'+width+'.png'});
     await tap('succession-preview-close-btn');
     await previewSheet.waitFor({state:'detached'});
     await showWill();
@@ -872,7 +882,7 @@ try {
     const inquiry = byId('inquiry');
     assert.ok(await inquiry.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await page.screenshot({path:'ui-checks/inquiry-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/inquiry-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('lead-voice');
@@ -1023,7 +1033,7 @@ try {
     assert.ok(await scene.evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'Scene width ' + width);
     await page.getByText('Loading vitals...', { exact: true }).waitFor({ state: 'hidden' });
     await page.evaluate(() => scrollTo(0, 0));
-    await page.screenshot({ path: 'ui-checks/life-' + width + '.png' });
+    await captureEvidence(page, { path: artifactDir+'/life-' + width + '.png' });
     console.log('Navigation and scene fit', width);
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1031,7 +1041,7 @@ try {
   await byId('local-report').waitFor();
   assert.ok((await byId('local-report').innerText()).includes('Travel risk'));
   await byId('local-report').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: 'ui-checks/local-report.png' });
+  await captureEvidence(page, { path: artifactDir+'/local-report.png' });
   await tap('scene-world');
   await byId('local-report').waitFor({ state: 'hidden' });
   await tap('scene-people');
@@ -1046,7 +1056,7 @@ try {
   await byId('living-galaxy-5-panel').locator('button[aria-expanded]').tap();
   await page.reload();
   await byId('resume-priority').waitFor();
-  await page.screenshot({ path: 'ui-checks/resume.png' });
+  await captureEvidence(page, { path: artifactDir+'/resume.png' });
   await tap('resume-priority');
   await byId('lg5-active-beat').waitFor();
   assert.equal(await byId('lg5-active-beat').locator('h3').innerText(), before);
@@ -1071,7 +1081,7 @@ try {
   await tap('bf-free');
   await byId('bf-grant').selectOption('10000');
   await byId('bf-name').fill('Second chance');
-  await page.screenshot({path:'ui-checks/butterfly-setup.png'});
+  await captureEvidence(page, {path:artifactDir+'/butterfly-setup.png'});
   await tap('bf-create');
   await byId('bf-play-slot_2').waitFor();
   await tap('bf-play-slot_2');
@@ -1095,7 +1105,7 @@ try {
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
     assert.ok(await byId('bf-dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-    await page.screenshot({path:'ui-checks/butterfly-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/butterfly-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('bf-play-slot_1');
@@ -1120,7 +1130,7 @@ try {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     assert.ok(await book.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-    await page.screenshot({ path: 'ui-checks/bloodlines-' + width + '.png' });
+    await captureEvidence(page, { path: artifactDir+'/bloodlines-' + width + '.png' });
   }
   await page.setViewportSize({width: 390, height: 844});
   await tap('deed-promise');
@@ -1128,7 +1138,7 @@ try {
   await byId('deed-receipt').waitFor();
   assert.ok((await book.innerText()).includes('House Orion'));
   assert.equal(await byId('deed-keep').isDisabled(), true);
-  await page.screenshot({ path: 'ui-checks/house-promise.png' });
+  await captureEvidence(page, { path: artifactDir+'/house-promise.png' });
   await page.reload();
   await tap('title-continue-btn');
   await tap('life-subtab-family');
@@ -1152,7 +1162,7 @@ try {
   await tap('career-recent');
   await byId('career-recent-list').waitFor();
   assert.ok(await byId('career-menu').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-  await page.screenshot({path:'ui-checks/command-career.png'});
+  await captureEvidence(page, {path:artifactDir+'/command-career.png'});
   await tap('career-recent');
   await tap('career-duty-consoles-tab-service');
   await tap('service-Record');
@@ -1169,7 +1179,7 @@ try {
     assert.equal(await byId('frontlines').count(), 1, 'Only one launcher after resizing');
     assert.equal(await front.count(), 1, 'Only one dialog after resizing');
     assert.ok(await front.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-    await page.screenshot({path:'ui-checks/frontlines-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/frontlines-'+width+'.png'});
   }
   await page.setViewportSize({width:390, height:844});
   await tap('front-launch');
@@ -1177,7 +1187,7 @@ try {
   await byId('military-combat-briefing').waitFor();
   await byId('im-theater').waitFor();
   assert.equal(await byId('military-combat-briefing').locator('.im-air').getAttribute('data-stage'),'Ground');
-  await page.screenshot({path:'ui-checks/immersion-ground.png'});
+  await captureEvidence(page, {path:artifactDir+'/immersion-ground.png'});
   assert.equal(await byId('support-orin').getAttribute('aria-pressed'), 'true');
   await tap('military-begin-battle-btn');
   await tap('military-retreat-btn');
@@ -1200,7 +1210,7 @@ try {
   await tap('frontlines');
   await tap('front-Record');
   assert.match(await front.innerText(), /Objective lost/);
-  await page.screenshot({path:'ui-checks/front-record.png'});
+  await captureEvidence(page, {path:artifactDir+'/front-record.png'});
   console.log('Meridian retained the named officer and the failed objective across reload');
   // Use a fresh save and normal travel controls for the Horizons field journal.
   await page.close();
@@ -1215,7 +1225,7 @@ try {
     await page.setViewportSize({width,height:844});
     assert.equal(await guide.count(),1);
     assert.ok(await guide.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    await page.screenshot({path:'ui-checks/horizons-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/horizons-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('hz-meet');
@@ -1228,13 +1238,13 @@ try {
   assert.equal(await byId('hz-public').isDisabled(),true);
   assert.equal(await byId('hz-sold').isDisabled(),true);
   const found = await byId('hz-find').locator('b').innerText();
-  await page.screenshot({path:'ui-checks/horizons-discovery.png'});
+  await captureEvidence(page, {path:artifactDir+'/horizons-discovery.png'});
   await tap('hz-Atlas');
   await byId('hz-search').fill('Kamino');
   await tap('hz-dest-kamino');
   await byId('hz-travel').waitFor();
   assert.match(await guide.innerText(),/Tipoca Breakwater/);
-  await page.screenshot({path:'ui-checks/horizons-atlas.png'});
+  await captureEvidence(page, {path:artifactDir+'/horizons-atlas.png'});
   await page.reload();
   await tap('title-continue-btn');
   await tap('horizons');
@@ -1255,7 +1265,7 @@ try {
   await tap('sa-trace');
   await tap('sa-hunt');
   await byId('sa-rescue').waitFor();
-  await page.screenshot({path:'ui-checks/shadows.png'});
+  await captureEvidence(page, {path:artifactDir+'/shadows.png'});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
@@ -1272,7 +1282,7 @@ try {
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
     assert.ok(await byId('sa-body').evaluate(el => el.scrollWidth <= el.clientWidth+1));
-    await page.screenshot({path:'ui-checks/ascendancy-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/ascendancy-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await page.reload();
@@ -1328,7 +1338,7 @@ try {
     const hq = byId('business-company-hq');
     assert.equal(await hq.count(), 1);
     assert.ok(await hq.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Company HQ overflow at ' + width);
-    await page.screenshot({path:'ui-checks/company-hq-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/company-hq-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('company-tab-perks');
@@ -1364,7 +1374,7 @@ try {
     for(const area of [ledger,ledger.locator('.il-body'),trail])
       assert.ok(await area.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Goal or history overflow at '+width);
     await byId('il-focus').scrollIntoViewIfNeeded();
-    await page.screenshot({path:'ui-checks/lives-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/lives-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('il-close');
@@ -1381,7 +1391,7 @@ try {
   for (const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
     assert.ok(await byId('im-look').evaluate(el => el.scrollWidth <= el.clientWidth+1));
-    await page.screenshot({path:'ui-checks/immersion-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/immersion-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await page.emulateMedia({reducedMotion:'no-preference'});
@@ -1395,7 +1405,7 @@ try {
   await tap('hz-travel');
   await byId('im-arrival').waitFor();
   assert.ok((await byId('im-arrival').innerText()).toLowerCase().includes(forecast.toLowerCase()));
-  await page.screenshot({path:'ui-checks/immersion-landing.png'});
+  await captureEvidence(page, {path:artifactDir+'/immersion-landing.png'});
   await tap('jedi-transition-enter-btn');
   const arrival = byId('world-arrival-vignette-modal');
   await arrival.waitFor();
@@ -1427,7 +1437,7 @@ try {
       return box.left>=0 && box.right<=innerWidth && !el.disabled;
     }));
   }
-  await page.screenshot({path:'ui-checks/lives-award.png'});
+  await captureEvidence(page, {path:artifactDir+'/lives-award.png'});
   await page.setViewportSize({width:390,height:844});
   await tap('il-heir');
   await byId('il-now').waitFor({state:'detached'});
@@ -1480,7 +1490,7 @@ try {
         return box.width>0 && box.left>=frame.left && box.right<=frame.right &&
           box.top>=frame.top && box.bottom<=frame.bottom;
       }),'Cropped orbital station on '+system+' at '+width);
-      await page.screenshot({path:'ui-checks/command-'+system+'-'+width+'.png'});
+      await captureEvidence(page, {path:artifactDir+'/command-'+system+'-'+width+'.png'});
     }
   }
   await page.setViewportSize({width:390,height:844});
@@ -1496,7 +1506,7 @@ try {
   await tap('mobile-tab-galaxy');
   await tap('factions-subtab-factions');
   await byId('faction-dispatch').scrollIntoViewIfNeeded();
-  await page.screenshot({path:'ui-checks/command-dispatch.png'});
+  await captureEvidence(page, {path:artifactDir+'/command-dispatch.png'});
   await tap('dispatch-favor');
   await byId('dispatch-memory').waitFor();
   await page.reload();
@@ -1515,12 +1525,12 @@ try {
   await page.setViewportSize({width:320,height:844});
   assert.ok(await byId('il-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   await byId('quay').scrollIntoViewIfNeeded();
-  await page.screenshot({path:'ui-checks/command-dock.png'});
+  await captureEvidence(page, {path:artifactDir+'/command-dock.png'});
   await tap('il-Trophies');
   await tap('pin-trophy');
   await tap('trophy-0');
   assert.match(await byId('trophy-story').innerText(),/Ren Voss/);
-  await page.screenshot({path:'ui-checks/command-wall.png'});
+  await captureEvidence(page, {path:artifactDir+'/command-wall.png'});
   await tap('il-close');
   // Ordinary +1 Yr uses a real activity and answers a port decision without opening any desk.
   await page.close();
@@ -1548,7 +1558,7 @@ try {
     assert.ok(await story.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.ok(await byId('answer-port-fees').evaluate(el=>el.getBoundingClientRect().height>=44));
     await story.scrollIntoViewIfNeeded();
-    await page.screenshot({path:'ui-checks/story-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/story-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('answer-port-fees');
@@ -1595,7 +1605,7 @@ try {
   assert.equal(await byId('story-auto').getAttribute('aria-checked'),'false');
   await tap('mobile-ageup-btn');
   await byId('year-preview').waitFor();
-  await page.screenshot({path:'ui-checks/command-year.png'});
+  await captureEvidence(page, {path:artifactDir+'/command-year.png'});
   await tap('review-mail');
   const notes=page.getByRole('dialog',{name:'Letters from home'});
   await notes.waitFor();
@@ -1650,7 +1660,7 @@ try {
     await bench.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
     assert.ok(await bench.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     assert.equal(await bench.locator('button[data-testid^="answer-workshop-"]').count(),3);
-    await page.screenshot({path:'ui-checks/relay-'+width+'.png'});
+    await captureEvidence(page, {path:artifactDir+'/relay-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
   await tap('answer-workshop-quay');
@@ -1671,10 +1681,11 @@ try {
   console.log('6.4 restored a family letter, advanced one automatic shift, tested the relay and verified the discount and trophy after reload.');
   assert.deepEqual(errors, []);
   console.log('Resolution persisted across reload');
+  console.log(`Visual evidence: ${evidenceCaptured} captured; ${evidenceSkipped} ancillary captures deferred (GC_BROWSER_SCREENSHOTS=full enables all).`);
 } catch (error) {
   if (page && !page.isClosed()) {
     console.error('Original browser failure', error);
-    await page.screenshot({ path: 'ui-checks/failure.png', timeout: 5000 }).catch(console.error);
+    await page.screenshot({ path: artifactDir+'/failure.png', timeout: 5000 }).catch(console.error);
     await page.locator('body').innerText({timeout: 2500})
       .then(text => console.error(text.slice(0, 600))).catch(console.error);
   }
