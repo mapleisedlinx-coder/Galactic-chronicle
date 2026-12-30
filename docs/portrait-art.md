@@ -34,3 +34,7 @@ The art direction uses the following official sources for recognizable Canon sil
 The images themselves are original generated cinematic interpretations inspired by the existing game atlas and the above design context. No screenshots, official costume art files, franchise publicity photos or famous actors' likenesses are imported. The finite set represents job families, not a claim that every possible career title has a distinct canonical uniform or a bespoke face. Files are cropped to small, independently cacheable local WebPs; their source provenance, dimensions and checksums are listed in the occupational asset manifest.
 
 Era-specific refinements include a separate silver-armored interpretation for the Jedi Civil War Sith infantry and old Imperial costume selection for the New Republic-era Imperial Remnant posting (while preserving its in-game First Order affiliation).
+
+## 10.0.3 — Six screen-reference helmet portraits
+
+Six existing role portraits have been replaced with credited crops of official movie-era imagery, not generated images. See [the source and credit record](helmet-reference-art.md). All other art and identity rules remain unchanged.

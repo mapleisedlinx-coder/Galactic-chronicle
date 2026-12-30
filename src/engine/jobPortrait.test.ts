@@ -96,6 +96,8 @@ test('All service portraits respect actual job, faction, date, compatible anatom
  assert.equal(rolePortraitId(imperial),'imperial');
  assert.equal(rolePortraitId(first),'first_order');
  assert.equal(rolePortraitId(flight),'imperial_pilot');
+ assert.equal(rolePortraitId(byId('aor_reb_ywing_pilot')),'rebel_pilot_reference');
+ assert.equal(rolePortraitId(byId('rfo_res_t70_pilot')),'rebel_flight');
  assert.equal(rolePortraitId(walker),'imperial_ground');
  assert.equal(rolePortraitId(droid),'battle_droid_b1');
  const remnant=byId('nr_fo_remnant_trooper'),silver=byId('jcw_sith_navy_silver_trooper');
@@ -132,7 +134,7 @@ test('All service portraits respect actual job, faction, date, compatible anatom
  assert.match(forged,/data-helmet-accent-tint="#E0A43E"/);
 });
 
-test('All occupational WebPs are distinct original offline files within mobile budget',()=>{
+test('All occupational WebPs are distinct credited offline files within mobile budget',()=>{
  const manifest=JSON.parse(readFileSync('docs/job-portrait-assets.json','utf8')) as {assets:{file:string;sha256:string;bytes:number;width:number;height:number}[]};
  assert.ok(manifest.assets.length>=100);
  assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,manifest.assets.length);
@@ -145,4 +147,15 @@ test('All occupational WebPs are distinct original offline files within mobile b
    assert.equal(a.width,300);
  }
  assert.ok(manifest.assets.reduce((n,a)=>n+a.bytes,0)<2.5*1024*1024);
+});
+
+test('Only the six requested helmet role images reference credited movie-era imagery',()=>{
+ const manifest=JSON.parse(readFileSync('docs/job-portrait-assets.json','utf8')) as { assets: {file:string;source_kind?:string;source_url?:string;source_image_url?:string;credit?:string}[] };
+ const refs=manifest.assets.filter(a=>a.source_kind==='credited_movie_reference');
+ assert.deepEqual(refs.map(a=>a.file.split('/').at(-1)).sort(),['clone_phase1.webp','clone_phase2.webp','first_order.webp','imperial.webp','imperial_pilot.webp','rebel_pilot_reference.webp']);
+ for(const a of refs){
+   assert.match(a.source_url??'',/^https:\/\/www\.starwars\.com\//);
+   assert.match(a.source_image_url??'',/^https:\/\/lumiere-a\.akamaihd\.net\/v1\/images\//);
+   assert.match(a.credit??'',/Lucasfilm/);
+ }
 });

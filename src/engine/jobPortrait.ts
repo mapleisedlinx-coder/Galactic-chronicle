@@ -173,7 +173,7 @@ export function rolePortraitId(job: JobData, currentYear?:number): string {
       case 'galactic_republic':return pilot?'republic_pilot':navy?'republic_navy':job.rankTier>=10?'republic_commander':'republic_ground';
       case 'galactic_empire':return 'imperial_navy';
       case 'first_order':return 'first_order_navy';
-      case 'rebel_alliance':return pilot?'rebel_flight':navy?'resistance_navy':'rebel_ground';
+      case 'rebel_alliance':return pilot?'rebel_pilot_reference':navy?'resistance_navy':'rebel_ground';
       case 'resistance':return pilot?'rebel_flight':'resistance_navy';
       case 'new_republic':return navy?(job.rankTier>=10?'moncal_admiral':'new_republic_navy'):pilot?'rebel_flight':'rebel_ground';
       case 'chiss_ascendancy':return navy||pilot?'chiss_navy':'chiss_ground';

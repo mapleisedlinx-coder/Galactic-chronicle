@@ -1,8 +1,8 @@
 {
-  "version": "10.0.2",
-  "codename": "Faces of the Galaxy",
-  "releasedLabel": "Version 10.0.2",
-  "summary": "A complete cinematic portrait codex for the galaxy: artwork for all professions and every playable species, with authentic occupational clothing and faces that remain yours.",
+  "version": "10.0.3",
+  "codename": "Screen-Accurate Helmets",
+  "releasedLabel": "Version 10.0.3",
+  "summary": "Six soldier and pilot portrait corrections, using credited screen-reference artwork. All other species, jobs and graphics remain unchanged.",
   "roadmap": [
     {
       "version": "9.6",
@@ -31,6 +31,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1003_helmets",
+      "title": "Six movie-era helmet corrections",
+      "metric": "Phase I & II · Empire · First Order · TIE · Rebel",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Six representative role portraits now use credited official StarWars.com source crops. Source imagery © Lucasfilm Ltd. and respective rights holders; Galactic Chronicle is an unofficial fan project. The remaining cinematic art is unchanged."
+    },
     {
       "id": "v1002_professions",
       "title": "Every profession has a face",
