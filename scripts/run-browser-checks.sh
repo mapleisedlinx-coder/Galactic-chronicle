@@ -25,6 +25,7 @@ suites=(
   check-living-timeline
   check-catalog-artwork
   check-equipment-artwork
+  check-career-arcs
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations

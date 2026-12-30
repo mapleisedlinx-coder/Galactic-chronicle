@@ -111,6 +111,7 @@ export interface CharacterState {
   serviceObligation?: { group: string; factionId: string; entryJobId: string; status: 'pending' | 'active' | 'released'; assignedYear?: number; } ;
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
+  careerArcs?: import("../careerArcs/model").CareerArcBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
   dynastyLegacy?: import('../dynastyLegacy').DynastyLegacyState;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;

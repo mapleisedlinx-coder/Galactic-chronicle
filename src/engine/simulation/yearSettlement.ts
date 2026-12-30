@@ -1,3 +1,4 @@
+import { tickCareerArcs } from '../careerArcs';
 import { tickUnwrittenPaths } from '../unwritten';
 import { tickFamilyRealism } from '../familyRealism';
 import { syncServicePosting } from '../serviceObligations';
@@ -75,6 +76,7 @@ export function finishYear(
   end = tickLifePath(state,end);
   end = tickFamilyRealism(state,end,catalog);
   end = tickStoryDirector(end,catalog);
+  end = tickCareerArcs(end,catalog);
 
   const expected = getAnnualEconomyBreakdown(state, catalog, true).net;
   const prior = state.winds;

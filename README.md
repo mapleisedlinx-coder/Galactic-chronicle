@@ -4,6 +4,9 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [10.2 · Lives of Consequence](docs/lives-of-consequence.md) brings contextual career chapters into the life and role views.
+- [10.3 · Legacy roadmap](docs/roadmap-10.3.md) sets out the proposed multigenerational update.
+
 - [10.1 · A Life Worth Remembering](docs/a-life-worth-remembering.md): a focused yearly timeline, optional ambitions, real relationship reflections, and preserved biographical milestones.
 - [10.2 · Lives of Consequence roadmap](docs/roadmap-10.2.md) is the proposed profession narrative plan.
 

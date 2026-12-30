@@ -1,3 +1,4 @@
+import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { clampRange as clamp } from '../limits';
 import { getPlayableChildren } from '../enginePrimitives';
@@ -374,5 +375,5 @@ export function createHeirFromDynastyVault(
   };
 
   const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
-  return captureMilestoneArchive(inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog));
+  return captureMilestoneArchive(inheritCareerArcs(parentState,inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog)));
 }

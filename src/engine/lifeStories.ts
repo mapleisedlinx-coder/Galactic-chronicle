@@ -1,3 +1,4 @@
+import { careerArcStories } from './careerArcs';
 import { unwrittenStories } from './unwritten';
 import { rentalCondition, rentalRepairQuote, restoreRentalProperty } from './realEstateHousehold';
 import { settlementStories } from './settlements';
@@ -35,7 +36,7 @@ import { worldMenu } from './worldActions';
 import { urgent } from './companies';
 
 export type Response = {
-  id:string; label:string; detail:string; lock?:string; run:()=>Life;
+  id:string; label:string; detail:string; lock?:string; run:(latest?:Life)=>Life;
   decision?: Decision;
 };
 export type Story = {
@@ -323,6 +324,7 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
     if (v.id.startsWith('unwritten-')) return 1.7;
     if (v.id.startsWith('settlement-')) return 3.7;
     if (v.id.startsWith('people-')) return v.priority===1?1.35:3.5;
+    if (v.id.startsWith('career-arc-')) return v.priority===1?1.6:2.2;
     if (v.id.startsWith('director-')) return v.priority === 1 ? 1.25 : v.cause ? 1.5 : 3;
     if (v.cause) return 0.25;
     if (v.id === 'workshop') return 0.5;
@@ -341,5 +343,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...careerArcStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

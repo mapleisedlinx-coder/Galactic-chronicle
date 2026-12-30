@@ -30,7 +30,7 @@ export function LifeStory(props:StoryProps) {
   return <YearStory key={yearSessionKey(props.state)} {...props}/>;
 }
 function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
-  const { commitState } = useGameState();
+  const { commitState, latestStateRef } = useGameState();
   const auto = inStory(s);
   const [selected, select] = useState('');
   const [receipt, report] = useState('');
@@ -54,7 +54,9 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
 
   function respond(o: Response) {
     if (o.lock || !story) return;
-    const next = o.run();
+    const latest = latestStateRef.current ?? s;
+    if (latest !== s) { report('That opportunity has changed. Please choose again.'); return; }
+    const next = o.run(latest);
     if (next === s) { report('That opportunity has passed.'); return; }
     const entry = next.chronicle.find(e => !s.chronicle.some(old => old.id === e.id));
     playDatapadTone('confirm');
