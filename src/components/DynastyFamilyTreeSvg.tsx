@@ -17,6 +17,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { CharacterAvatar } from './CharacterAvatar';
+import { getJobById } from '../engine/catalogIndex';
 import { playerPortrait } from '../engine/starlight';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import {
@@ -175,7 +176,7 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
 
   const resolveNodePortrait = (node: DynastyTreeNode) => {
     if (node.id === `node_char_${state.id}`) {
-      return playerPortrait(state);
+      return playerPortrait(state,state.age,catalog?getJobById(catalog,state.currentJobId):undefined);
     }
     const rel = relative(node.id);
     if (rel) {

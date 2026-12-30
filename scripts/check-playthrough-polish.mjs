@@ -46,12 +46,26 @@ try {
  const search=p.getByRole('searchbox',{name:'Search career registry'});
  await search.fill('nonexistent-career-zzzx');await id(p,'job-board-empty').waitFor();
  await p.getByRole('button',{name:'Clear career search'}).click();assert.equal(await search.inputValue(),'');
- await p.locator('.wf-filters summary').click();await id(p,'job-era-quick-toggle').click();
- await p.waitForFunction(()=>document.querySelector('[data-testid="job-results-summary"]')?.textContent.includes('Era preview'));
- assert.equal(await id(p,'job-scope-all').getAttribute('aria-pressed'),'true');
- assert.ok(await id(p,'job-scope-available').isDisabled());
- await p.getByRole('button',{name:'Clear filters and return to current era'}).click();
- await p.waitForFunction(()=>document.querySelector('[data-testid="job-results-summary"]')?.textContent.includes('Eligible to apply now'));
+ assert.equal(await p.locator('[data-testid^="job-era-"]').count(),0);
+ await id(p,'job-category-select').selectOption('military_combat');
+ await id(p,'job-tier-select').selectOption('entry');
+ const faction=await id(p,'job-faction-select').locator('option').nth(1).getAttribute('value');
+ await id(p,'job-faction-select').selectOption(faction);
+ for(const [width,height] of [[320,512],[720,960],[960,720],[1440,900]]){
+   await p.setViewportSize({width,height});
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   assert.equal(await id(p,'job-category-select').inputValue(),'military_combat');
+   assert.equal(await id(p,'job-tier-select').inputValue(),'entry');
+   assert.equal(await id(p,'job-faction-select').inputValue(),faction);
+   for(const key of ['job-category-select','job-faction-select','job-tier-select'])assert.ok((await id(p,key).boundingBox()).height>=44);
+ }
+ await p.setViewportSize({width:360,height:576});
+ await p.getByRole('button',{name:'Clear filters',exact:true}).click();
+ assert.equal(await id(p,'job-category-select').inputValue(),'all');
+ assert.equal(await id(p,'job-faction-select').inputValue(),'all');
+ assert.equal(await id(p,'job-tier-select').inputValue(),'all');
+ assert.equal(await id(p,'job-scope-available').getAttribute('aria-pressed'),'true');
+ assert.match(await id(p,'job-results-summary').innerText(),/Eligible to apply now/);
  // Verify the exact Company HQ context through a quiet year and all device postures.
  await id(p,'path-subtab-company').click();await id(p,'business-company-hq').waitFor();
  let next;
@@ -120,5 +134,5 @@ try {
  assert.equal(await id(child,'current-section').getByRole('heading',{name:'My Life',exact:true}).count(),1);
  await child.close();
  assert.deepEqual(errors,[]);
- console.log('Playthrough polish: available jobs by default, all roles and era previews, filter reset, quiet year preserves HQ, preference restores My Life, event help and keyboard stay isolated, child cannot shortcut to locked tab.');
+ console.log('Playthrough polish: available jobs by default, current-era roles and direct career filters, filter reset, quiet year preserves HQ, preference restores My Life, event help and keyboard stay isolated, child cannot shortcut to locked tab.');
 } finally {await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

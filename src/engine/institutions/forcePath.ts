@@ -179,7 +179,7 @@ const JEDI_TITLE_RANK_ORDER: Record<JediOrderTitle, number> = {
 };
 
 export function deriveJediOrderTitleFromJob(job: JobData): JediOrderTitle | null {
-  if (job.faction !== 'jedi_order') return null;
+  if (job.faction !== 'jedi_order' || job.civilianInstitution) return null;
   const text = `${job.id} ${job.title} ${job.rankLabel ?? ''}`.toLowerCase();
   if (/grand\s*master/.test(text) || job.rankTier >= 10) return 'Jedi Grand Master';
   if (/master|council/.test(text) || job.rankTier >= 7) return 'Jedi Master';

@@ -1,4 +1,4 @@
-import type { ShipRoomId, CharacterState as Life } from './types';
+import type { ShipRoomId, CharacterState as Life, JobData } from './types';
 
 // Shared by the portrait trim, tactical silhouettes, and navigation instruments.
 type EraDesign = { light: string; metal: string; shape: 'wing' | 'keel' | 'fork'; weave: number };
@@ -81,7 +81,7 @@ export function visibleScars(s: Life, age = s.age) {
     (s.lastingScars ?? []).filter((x) => x.healedYear <= s.currentYear - (s.age - age)).length
   );
 }
-export function playerPortrait(s: Life, age = s.age) {
+export function playerPortrait(s: Life, age = s.age, job?: JobData) {
   const adult = age >= 18;
   return {
     id: s.id,
@@ -94,8 +94,12 @@ export function playerPortrait(s: Life, age = s.age) {
     forceSensitive: s.forceSensitive,
     forceAlignment: s.forceAlignment,
     forceLevel: s.forceLevel,
-    currentJobId: adult ? s.currentJobId : null,
-    currentYear:s.currentYear,
+    currentJobId: adult || age===s.age ? s.currentJobId : null,
+    job: adult || age===s.age ? job : undefined,
+    jobTitle: adult || age===s.age ? job?.title : undefined,
+    currentYear:s.currentYear-(s.age-age),
+    incarcerated: Boolean(s.prison),
+    rankTier: adult || age===s.age ? job?.rankTier : undefined,
     highestRankTier: adult ? s.highestRankTier : undefined,
     alive: s.alive,
     hasActiveInjury: age === s.age && !!s.activeInjury,

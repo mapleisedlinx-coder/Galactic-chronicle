@@ -40,6 +40,11 @@ export function CinematicFace({
           }}
         />
       </div>
+      {profile.jobCostume && organic && profile.headFeature!=='wookiee_fur' && !profile.isIncarcerated &&
+        <img src={'./art/job-costumes/'+profile.jobCostume+'.webp'} alt="" draggable={false}
+          data-portrait-costume-art={profile.jobCostume}
+          className="pointer-events-none absolute bottom-0 left-0 w-full select-none"
+          style={{height:'26%',objectFit:'fill',maskImage:'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.45) 22%, black 55%)'}} />}
       <svg viewBox="0 0 128 128" className="absolute inset-0 h-full w-full pointer-events-none" aria-hidden="true">
         <defs>
           <linearGradient id={uid+'-collar'} x1="0" y1="0" x2="0" y2="1">
@@ -65,7 +70,7 @@ export function CinematicFace({
         </defs>
         {/* A softly graded actual collar reads in tiny avatars while leaving
             the face uncovered. The original baked fabric provides its texture. */}
-        {profile.attireStyle!=='civilian_jacket'&&profile.attireStyle!=='youth_tunic'&&
+        {!profile.jobCostume&&profile.attireStyle!=='civilian_jacket'&&profile.attireStyle!=='youth_tunic'&&
           <g>
             <rect x="0" y="100" width="128" height="28" fill={`url(#${uid}-collar)`}/>
             <path d="M0 125 L28 115 L42 123 M128 125 L100 115 L86 123" fill="none" stroke={profile.outfitTrim} strokeOpacity=".62" strokeWidth="2"/>

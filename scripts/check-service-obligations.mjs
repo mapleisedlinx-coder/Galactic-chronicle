@@ -28,9 +28,7 @@ try{
  const registry=id(p,'career-registry-section');await registry.waitFor();
  if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
  await id(p,'job-scope-all').click();
- await id(p,'service-filter-army').click();
- await p.getByText('Era, faction, branch & tier',{exact:false}).first().click();
- await p.getByRole('tab',{name:'Army & Ground'}).click();
+ await id(p,'job-category-select').selectOption('military_combat');
  await p.getByPlaceholder('Search jobs or ranks…').fill('Heavy Walker Gunner');
  await id(p,'job-card-v314_clone_wars_rep_arm_t1').waitFor();
  // The current assignment and the career registry share the same service record.

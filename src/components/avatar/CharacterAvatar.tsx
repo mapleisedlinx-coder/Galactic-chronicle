@@ -102,6 +102,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.forceLevel,
         visualInput.currentJobId,
         visualInput.jobTitle,
+        visualInput.job,
         visualInput.alive,
         visualInput.incarcerated,
         visualInput.criminalRecord,
@@ -146,6 +147,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         data-species={profile.speciesId} data-service-helmet={profile.serviceHelmet}
         data-gender={profile.gender}
         data-attire={profile.attireStyle}
+        data-job-costume={profile.jobCostume}
         data-evolution={evolutionFlags}
         data-corruption={profile.darkSideCorruptionLevel}
         data-rank-bars={profile.rankInsigniaBars}

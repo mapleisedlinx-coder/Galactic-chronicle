@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { ArtGallery } from './ArtGallery';
 import { StarboundMark } from '../StarboundMark';
 import { landscape } from '../../engine/reimagined';
+import { getJobById } from '../../engine/catalogIndex';
 import { playerPortrait } from '../../engine/starlight';
 import { Butterfly } from '../Butterfly';
 import {
@@ -106,7 +107,7 @@ export function LandingView({ panel }: { panel: Props }) {
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <CharacterAvatar
-                      {...playerPortrait(savedState)}
+                      {...playerPortrait(savedState,savedState.age,getJobById(catalog,savedState.currentJobId))}
                       size="md"
                     />
                     <div className="min-w-0 space-y-0.5">

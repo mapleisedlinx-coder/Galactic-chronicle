@@ -286,14 +286,14 @@ export function applyForJob(
       ? `${bandDilemma.bandLabel ?? 'Band Ascension'}: ${job.title}`
       : returningFromRetirement
         ? `Returned from Retirement: ${job.title}`
-        : `Commissioned: ${job.title}`,
+        : job.civilianInstitution ? `Hired: ${job.title}` : `Commissioned: ${job.title}`,
     body: returningFromRetirement
       ? `Came out of retirement to accept a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year. Retirement pension is suspended while on active duty.`
       : `Accepted a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year.`,
   };
 
   const nextFactionId =
-    job.faction !== 'independent_civilian' ? job.faction : state.factionId;
+    job.faction !== 'independent_civilian' && !job.civilianInstitution ? job.faction : state.factionId;
 
   const isJediYouthInduction =
     job.faction === 'jedi_order' &&

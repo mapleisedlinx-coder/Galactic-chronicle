@@ -832,6 +832,11 @@ function AppInner({ resume }: { resume: boolean }) {
                   forceLevel={state.forceLevel}
                   currentJobId={state.currentJobId}
                   jobTitle={currentJob?.title}
+                  job={currentJob}
+                  eraId={state.eraId}
+                  currentYear={state.currentYear}
+                  wardrobeStyleId={state.deepLife?.equippedWardrobeId}
+                  showScarsOnPortrait={state.deepLife?.showScarsOnPortrait}
                   alive={state.alive}
                   incarcerated={Boolean(state.prison)}
                   criminalRecord={state.criminalRecord}

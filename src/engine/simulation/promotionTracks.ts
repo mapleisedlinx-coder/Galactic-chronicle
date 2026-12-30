@@ -98,6 +98,7 @@ export const PROMOTION_TRACK_PROFILES: Record<PromotionTrackId, PromotionTrackPr
 };
 
 export function resolvePromotionTrack(job: JobData): PromotionTrackId {
+  if(job.civilianInstitution)return 'civilian';
   const arch = getJobArchetype(job);
   if (isUnderworldFaction(job.faction) || arch === 'underworld_bounty') {
     return 'syndicate';

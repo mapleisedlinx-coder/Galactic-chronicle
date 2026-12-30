@@ -1,0 +1,229 @@
+{
+  "source": "OpenAI ImageGen; original fictional space opera occupational concept art, generated with existing human-a atlas as visual style and framing reference only. No external downloads or official likenesses.",
+  "assets": [
+    {
+      "file": "public/art/job-costumes/archive.webp",
+      "bytes": 10742,
+      "sha256": "e2d0279beddbbe0fb9cd4369c7ab218ac2b34e723cd685cc2cc05684bbc3cf9e",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/civic.webp",
+      "bytes": 8396,
+      "sha256": "596b9831055f42000a88b68d6f120635c68b044dde03c28c80a8bdd22da5b18d",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/civilian_flight.webp",
+      "bytes": 8686,
+      "sha256": "a8de63fcfa251420ac4943d75b0be4a700880898fe78a3522236a200d3b85823",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/clinic.webp",
+      "bytes": 7910,
+      "sha256": "b5c786b7b02d5b76d6f278667c8168a5d660cd519fc5035b5b9cdb4188a34bef",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/droid_tech.webp",
+      "bytes": 9298,
+      "sha256": "c97223fd9f2a229be153bb4cbf72d5372f5f206f5a74d72e42b7b2775505f254",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/engineer.webp",
+      "bytes": 9268,
+      "sha256": "8b03ebdac232fc99abe3871c5ad6c6750b75b2d945fb48feb13f57d69bcd6d39",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/farmer.webp",
+      "bytes": 12108,
+      "sha256": "f3b394af0be7dd96b8ebeebbb99c7116ac11bb6cd7c2aad68ef68476763d228c",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/finance.webp",
+      "bytes": 8390,
+      "sha256": "2ce9d58fba601e5127f72930fbe304c4351bdfbb93c615f2c6e59570d303297b",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/formal.webp",
+      "bytes": 9164,
+      "sha256": "7f388f12a016d1d9a7448658ba50edb0e467f733d35ee939a428b78be1319da4",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/freight.webp",
+      "bytes": 10090,
+      "sha256": "e23c520725850149528a3355c2ae737e2f3722999be1a8665c18f14d4a8ea2e3",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/hospitality.webp",
+      "bytes": 9896,
+      "sha256": "0fa708b559f99c537cb8e6f6a692439a02b79700e34bdd4670a862225fa3da21",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/merchant.webp",
+      "bytes": 8994,
+      "sha256": "cd8f0343f51c24bec058c6968bb62d66c6abd93dd02ff0452fcf7100be0df326",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/salvage.webp",
+      "bytes": 11776,
+      "sha256": "a7e020f68155cf8ccba09d318cbd0c9d3f8fa43a256cb846888d62302dd3b570",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/science.webp",
+      "bytes": 9704,
+      "sha256": "93dbbee4a6ec4f6a3fadf9a9cbb4916e8fa3f862e69f7f298dcc3815e9d158e7",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/shadow_freight.webp",
+      "bytes": 9886,
+      "sha256": "fee65d3ffde818d743c48574559a4355c1d87eb94875da1ec131d0739d456928",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/syndicate.webp",
+      "bytes": 8976,
+      "sha256": "b9d5e3dba39e2fcafa82a81c0bac740164d70c426c10de1bc512f91f47dad849",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-portraits/archive.webp",
+      "bytes": 15476,
+      "sha256": "a5054fcc47c95dfefe141bef526343151af94b700b20a981bf8cd59c9c409430",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/civic.webp",
+      "bytes": 13122,
+      "sha256": "e53394d141ed194f2b24d261cb81d50db511a5c7f8b4d822a9807a5e3a8f02e0",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/civilian_flight.webp",
+      "bytes": 14732,
+      "sha256": "ed6807a26fae800aec2ad2758c457e3ab5924c71729ec9f9dd7aec2fd0c761e8",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/clinic.webp",
+      "bytes": 12374,
+      "sha256": "e0b2fb6fdd49c326e628fe6dd3eccabf9f6eb4acfbdaf343520c18cda4607e6d",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/droid_tech.webp",
+      "bytes": 14920,
+      "sha256": "01e939f7dc9c89b8b4ccf31b6ed2c406c23af9c5bfa60e36957e292a0d13c1fd",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/engineer.webp",
+      "bytes": 12808,
+      "sha256": "effd10fa3d786e23cf40b7e285a8d7a7c6a3708e403513ae6e073e694ea06b8f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/farmer.webp",
+      "bytes": 17042,
+      "sha256": "b2b1956d2330fa222a206baf38e9ccab347d890cd694ec86ae7105f575516283",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/finance.webp",
+      "bytes": 13562,
+      "sha256": "fa9f37e9d29e8004fe286915d6a04f5348ef736d7e40a51a3f695b99019c5e6f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/formal.webp",
+      "bytes": 13824,
+      "sha256": "6cd6204dd5ba4fd1382cbe0c5337ba1fe1ad0c96693c2d15457a8f1dc4a7e03f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/freight.webp",
+      "bytes": 19072,
+      "sha256": "c4a1e255930e416f3660ef1b4041020009c8875dfab1558f344fe9cecec22903",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/hospitality.webp",
+      "bytes": 15862,
+      "sha256": "1f1aacb71e6e552afbbaafd80f6a0e6e4ddfec2c7686744253161a2de6846358",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/merchant.webp",
+      "bytes": 16068,
+      "sha256": "4e9fddac1d1f4f30589bfb12347df195b892ccb484af0812683efcd0bfbbb4db",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/salvage.webp",
+      "bytes": 17882,
+      "sha256": "095b641e2b2bc82a05f7361f8f11141754241123607753a5be948438539badba",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/science.webp",
+      "bytes": 14436,
+      "sha256": "7d3750953e5d8f7a6d4fcc5863d870135e5367b99031e0aa7418983022bc7298",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/shadow_freight.webp",
+      "bytes": 16324,
+      "sha256": "8e183cfebebb79514e1f715a8d9ef92c4901beb8d6afbd089b449ceade292b3b",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/syndicate.webp",
+      "bytes": 13266,
+      "sha256": "b5fb71b9c01a20c3785d4f55fd8fc54bd8d1239fd77a779e2872420e604e3f87",
+      "width": 300,
+      "height": 300
+    }
+  ]
+}

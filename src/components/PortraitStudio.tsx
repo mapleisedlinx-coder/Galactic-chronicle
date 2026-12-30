@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CharacterState } from '../engine/types';
+import type { CharacterState, JobData } from '../engine/types';
 import { deriveAgeStage } from '../engine/characterVisual';
 import {
   getDeepLifeCatalog,
@@ -14,10 +14,12 @@ export function PortraitStudio({
   state: s,
   commit,
   title,
+  job,
 }: {
   state: CharacterState;
   commit: ExpansionCommitFn;
   title: string;
+  job?: JobData;
 }) {
   const [open, setOpen] = useState(false);
   const [preview, setAge] = useState<number>();
@@ -42,8 +44,8 @@ export function PortraitStudio({
         <>
           <div className="sl-photo">
             <CharacterAvatar
-              {...playerPortrait(s, age)}
-              jobTitle={age >= 18 ? title : undefined}
+              {...playerPortrait(s, age, job)}
+              jobTitle={age >= 18 ? job?.title ?? (s.currentJobId ? title : undefined) : undefined}
               wardrobeStyleId={age >= 18 ? choice.id : undefined}
               dataTestId="studio-portrait"
               size="2xl"

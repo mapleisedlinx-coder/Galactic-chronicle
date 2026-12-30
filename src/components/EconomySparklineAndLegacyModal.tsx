@@ -3,6 +3,8 @@ import { Crown, Image as ImageIcon, Rocket, Sparkles, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { getGenderLabel, getLegacyPosterSummary } from '../engine/engine';
 import { buildHoloEpitaphFromCharacter } from '../engine/holoEpitaphCard';
+import { getJobById } from '../engine/catalogIndex';
+import { playerPortrait } from '../engine/starlight';
 import { CharacterAvatar } from './CharacterAvatar';
 import { HoloEpitaphModal } from './HoloEpitaphModal';
 import { buildSparklinePoints } from './NetWorthSparklineCard';
@@ -51,15 +53,7 @@ export const HolocronLegacyPosterModal: React.FC<HolocronLegacyPosterModalProps>
         <div className="px-5 py-4 border-b border-[#253244] bg-gradient-to-r from-[#1A160D] via-[#121A26] to-[#0E1824] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <CharacterAvatar
-              name={state.name}
-              gender={state.gender}
-              speciesId={state.speciesId}
-              factionId={state.factionId}
-              age={state.age}
-              forceSensitive={state.forceSensitive}
-              forceAlignment={state.forceAlignment}
-              forceLevel={state.forceLevel}
-              alive={state.alive}
+              {...playerPortrait(state,state.age,getJobById(catalog,state.currentJobId))}
               size="md"
             />
             <div className="min-w-0">

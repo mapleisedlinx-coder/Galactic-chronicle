@@ -239,7 +239,7 @@ test('each era has valid careers, minigames, events, milestone triggers and tran
   }
 
   assert.equal(totalJobs, TOTAL_PLAYABLE_JOBS);
-  assert.equal(totalJobs, 9832);
+  assert.equal(totalJobs, 12652);
 
   // Shared milestone and transition registries reference jobs in other eras.
   const cwHydrated = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });

@@ -1,4 +1,5 @@
-import type { CharacterGender } from './types';
+import type { CharacterGender, JobData } from './types';
+import { portraitRoleFacts, type JobCostume } from './jobPortrait';
 import { portraitSpeciesId, portraitIdentitySeed } from './portraitArt';
 
 export type CharacterAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
@@ -73,6 +74,8 @@ export interface CharacterVisualInput {
   forceLevel?: number;
   currentJobId?: string | null;
   jobTitle?: string | null;
+  /** Resolved current role, when the caller has a hydrated catalog. */
+  job?: JobData;
   alive?: boolean;
   incarcerated?: boolean;
   /** Criminal convictions count (triggers Wanted Poster badge when >= 2) */
@@ -113,6 +116,7 @@ export interface CharacterVisualProfile {
   ageStage: CharacterAgeStage;
   attireStyle: CharacterAttireStyle;
   wearsMandoHelmet: boolean;
+  jobCostume?: JobCostume;
   serviceHelmet?:'clone_phase1'|'clone_phase2'|'imperial'|'first_order';
   skinPrimary: string;
   skinShadow: string;
@@ -176,25 +180,26 @@ const ZABRAK_PALETTES = [
 ];
 
 function deriveAttireStyle(
-  factionId:string, jobTitle:string|null|undefined, jobId:string|null|undefined, age:number, showFaceInPreview:boolean
-):{attireStyle:CharacterAttireStyle;outfitPrimary:string;outfitTrim:string;frameRingColor:string;wearsMandoHelmet:boolean}{
-  const title=((jobTitle??'')+' '+(jobId??'')).toLowerCase().replaceAll('_',' ');
-  const role=!!(jobId||jobTitle);
-  const service=/\b(army|navy|naval|military|fleet|trooper|stormtrooper|starfighter|flight|commando|officer|captain|lieutenant|admiral|marshal|commander|general|colonel|moff|sergeant|pilot|guard|recruit)\b/.test(title);
-  const pilot=/\b(pilot|starfighter|x-wing|flight|squadron)\b/.test(title);
+  input: CharacterVisualInput
+):{attireStyle:CharacterAttireStyle;outfitPrimary:string;outfitTrim:string;frameRingColor:string;wearsMandoHelmet:boolean;jobCostume?:JobCostume}{
+  const {job,jobTitle,currentJobId,age,showFaceInPreview}=input;
+  const factionId=job?.faction??input.factionId;
+  const {roleText:title,service,pilot,costume,civilianWork,specialty}=portraitRoleFacts(job,jobTitle,currentJobId);
+  const role=Boolean(job||currentJobId||jobTitle);
   const make=(attireStyle:CharacterAttireStyle,outfitPrimary:string,outfitTrim:string,frameRingColor=outfitTrim,wearsMandoHelmet=false)=>({attireStyle,outfitPrimary,outfitTrim,frameRingColor,wearsMandoHelmet});
-  if(age<16)return make('youth_tunic','#554B46','#B5A48B');
-  if(factionId==='jedi_order'||/\b(jedi|padawan|je'daii|kyber)\b/.test(title))return make('jedi_robe','#8C6D4F','#D7C09E','#4EA8DE');
-  if(factionId==='sith_empire'&&(/\b(sith|inquisitor|darth|acolyte)\b/.test(title)||!role))return make('sith_cowl','#241B22','#C9474C');
-  if(factionId==='mandalorians'||/\b(mandalorian|beskar|alor|armorer)\b/.test(title))return make('mandalorian_armor','#3D5368','#BDB5A6','#E0A43E',age>=18&&!showFaceInPreview);
-  if(factionId==='galactic_republic'&&/\bclone\b/.test(title)&&service)return make('clone_armor','#D9DDE1','#B94B42','#E0A43E');
-  if(factionId==='first_order'&&service)return /\b(trooper|stormtrooper)\b/.test(title)?make('first_order_trooper','#EBEFF2','#17202A','#D65A58'):make('first_order_uniform','#18202A','#AAB6C2','#D65A58');
-  if(factionId==='galactic_empire'&&service)return /\b(trooper|stormtrooper)\b/.test(title)?make('imperial_trooper','#E3E6E9','#141B20','#8B9BB0'):make('imperial_uniform','#4D5148','#CBD0C6','#8B9BB0');
-  if((factionId==='rebel_alliance'||factionId==='resistance'||factionId==='new_republic')&&service)return pilot?make('rebel_flight','#B85B34','#E5E7EB','#D97736'):make('rebel_uniform','#665E45','#B8A78B','#D97736');
-  if(factionId==='chiss_ascendancy'&&service)return make('chiss_uniform','#E0E4E8','#31465A','#83B4DF');
-  if(factionId==='cis_separatists'&&service)return make('separatist_uniform','#283D53','#A8BCCF','#60A5FA');
-  if(factionId==='galactic_republic'&&service)return make('republic_uniform','#65575B','#D1B477','#E0A43E');
-  if(factionId==='sith_empire'&&service)return make('sith_uniform','#34313A','#B25A53','#C9474C');
+  if(age<16||(job&&age<(job.requirements.minAge??job.requirements.min_age??18)))return make('youth_tunic','#554B46','#B5A48B');
+  if((factionId==='jedi_order'&&!civilianWork)||specialty==='jedi'||(!job&&/\b(jedi|padawan|je'daii)\b/.test(title)&&!civilianWork))return make('jedi_robe','#8C6D4F','#D7C09E','#4EA8DE');
+  if(factionId==='sith_empire'&&(specialty==='sith'||(!civilianWork&&/\b(sith|inquisitor|darth|acolyte)\b/.test(title))||!role))return make('sith_cowl','#241B22','#C9474C');
+  if(factionId==='mandalorians'&&(!role||!civilianWork||specialty==='mandalorian'))return make('mandalorian_armor','#3D5368','#BDB5A6','#E0A43E',age>=18&&!showFaceInPreview);
+  if(factionId==='galactic_republic'&&portraitSpeciesId(input.speciesId)==='clone'&&service&&!civilianWork&&(!job||specialty==='infantry'||specialty==='recon'))return make('clone_armor','#D9DDE1','#B94B42','#E0A43E');
+  if(factionId==='first_order'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('first_order_trooper','#EBEFF2','#17202A','#D65A58'):make('first_order_uniform','#18202A','#AAB6C2','#D65A58');
+  if(factionId==='galactic_empire'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('imperial_trooper','#E3E6E9','#141B20','#8B9BB0'):make('imperial_uniform','#4D5148','#CBD0C6','#8B9BB0');
+  if((factionId==='rebel_alliance'||factionId==='resistance'||factionId==='new_republic')&&service&&!civilianWork)return pilot?make('rebel_flight','#B85B34','#E5E7EB','#D97736'):make('rebel_uniform','#665E45','#B8A78B','#D97736');
+  if(factionId==='chiss_ascendancy'&&service&&!civilianWork)return make('chiss_uniform','#E0E4E8','#31465A','#83B4DF');
+  if(factionId==='cis_separatists'&&service&&!civilianWork)return make('separatist_uniform','#283D53','#A8BCCF','#60A5FA');
+  if(factionId==='galactic_republic'&&service&&!civilianWork)return make('republic_uniform','#65575B','#D1B477','#E0A43E');
+  if(factionId==='sith_empire'&&service&&!civilianWork)return make('sith_uniform','#34313A','#B25A53','#C9474C');
+  if(costume&&role)return {...make(['shadow_freight','syndicate'].includes(costume)?'underworld_collar':'civilian_jacket','#2F4156','#94A3B8'),jobCostume:costume};
   if(['hutt_cartel','crimson_dawn','pyke_syndicate','bounty_hunters_guild','black_sun'].includes(factionId))return make('underworld_collar','#3A2E2B',factionId==='crimson_dawn'?'#D65A5A':'#C89B4F');
   // Allegiance alone does not entitle a civilian to a military uniform.
   return make('civilian_jacket','#2F4156','#94A3B8','#64748B');
@@ -212,14 +217,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const speciesId = portraitSpeciesId(input.speciesId);
   const seed = portraitIdentitySeed(input.name,speciesId,gender);
   const ageStage = deriveAgeStage(input.age,speciesId);
-  const showFaceInPreview = Boolean(input.showFaceInPreview);
-  const attire = deriveAttireStyle(
-    input.factionId,
-    input.jobTitle,
-    input.currentJobId,
-    input.age,
-    showFaceInPreview
-  );
+  const attire = deriveAttireStyle(input);
 
   let headFeature: SpeciesHeadFeature = 'human_hair';
   let skinPrimary = HUMAN_SKIN_PALETTES[seed % HUMAN_SKIN_PALETTES.length].primary;
@@ -395,7 +393,8 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const isIncarcerated = Boolean(input.incarcerated);
   const statusBadges = deriveAvatarStatusBadges(input);
   const alignment = input.forceAlignment ?? 0;
-  const titleLower = (input.jobTitle ?? '').toLowerCase();
+  const titleLower = (input.job?.title ?? input.jobTitle ?? '').toLowerCase();
+  const currentRole = portraitRoleFacts(input.job,input.jobTitle,input.currentJobId);
   const rankTier = Math.max(input.highestRankTier ?? 1, input.rankTier ?? 1);
 
   const darkSideCorruptionLevel: 0 | 1 | 2 | 3 =
@@ -416,7 +415,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     !input.showFaceInPreview &&
     (ageStage === 'adult' || ageStage === 'elder') &&
     (/\bvigo\b|shadow\s+sovereign|syndicate\s+lord/i.test(titleLower) ||
-      (input.factionId === 'black_sun' && rankTier >= 7));
+      ((input.job?.faction??input.factionId) === 'black_sun' && (!input.job || currentRole.specialty==='syndicate' || currentRole.specialty==='smuggling') && rankTier >= 7));
   const hasBattleScar =
     !input.showFaceInPreview &&
     ((input.battleScarsCount ?? 0) >= 1 ||
@@ -457,16 +456,14 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
   const showScars = input.showScarsOnPortrait !== false;
   const resolvedHasBattleScar = showScars && hasBattleScar;
   const customWardrobe =
-    input.wardrobeStyleId && input.wardrobeStyleId !== 'faction_default'
+    input.age>=18 && !isIncarcerated && input.wardrobeStyleId && input.wardrobeStyleId !== 'faction_default'
       ? getWardrobeStyleById(input.wardrobeStyleId)
       : null;
   const effectiveAttireStyle: CharacterAttireStyle =
-    input.age<16?'youth_tunic':(customWardrobe?.attireOverride as CharacterAttireStyle | undefined) ?? attire.attireStyle;
+    input.age<16?'youth_tunic':isIncarcerated?'civilian_jacket':(customWardrobe?.attireOverride as CharacterAttireStyle | undefined) ?? attire.attireStyle;
   const effectiveWearsMandoHelmet =
-    input.age>=18 && !input.showFaceInPreview &&
-    (effectiveAttireStyle === 'mandalorian_armor' ||
-      attire.wearsMandoHelmet ||
-      Boolean(input.beskarPlateHex && input.factionId === 'mandalorians'));
+    input.age>=18 && !input.showFaceInPreview && !isIncarcerated &&
+    effectiveAttireStyle === 'mandalorian_armor';
 
   const resolvedEyeColor = hasSithEyes ? '#F59E0B' : eyeColor;
   const resolvedOutfitPrimary = isIncarcerated
@@ -495,6 +492,7 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
     ageStage,
     attireStyle: effectiveAttireStyle,
     wearsMandoHelmet: effectiveWearsMandoHelmet,
+    jobCostume: !isIncarcerated && input.age>=16 ? customWardrobe?undefined:attire.jobCostume : undefined,
     serviceHelmet: input.age>=16&&!input.showFaceInPreview&&!isIncarcerated
       ? effectiveAttireStyle==='clone_armor'?(input.currentYear!=null&&input.currentYear>=-21?'clone_phase2':'clone_phase1')
       :effectiveAttireStyle==='imperial_trooper'?'imperial':effectiveAttireStyle==='first_order_trooper'?'first_order':undefined

@@ -51,7 +51,7 @@ export function evaluateOrganicCareerEvent(
     const entryPool = catalog.jobs.filter(
       (j) =>
         j.rankTier <= 2 && !getBusinessTierFromJobId(j.id) && checkEligibility(j).eligible &&
-        j.faction === state.factionId &&
+        (j.faction === state.factionId || Boolean(j.civilianInstitution)) &&
         (!j.requirements.force.requiredSensitive || state.forceSensitive) &&
         (!j.era.length || j.era.includes(state.eraId))
     );

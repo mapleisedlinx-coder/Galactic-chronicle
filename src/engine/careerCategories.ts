@@ -18,6 +18,7 @@ const SPECIALIST_LADDERS: Record<string, CareerCategory> = {
 };
 
 export function getSpecialistCareerCategory(job: JobData): CareerCategory | undefined {
+  if(job.civilianInstitution) return job.civilianInstitution.category;
   if(job.serviceGroup) return job.faction==='independent_civilian'?'civilian_tech':'military_combat';
   if(/^cw_rep_(?:medical_director|med_laureate)/.test(job.id)) return 'medical_science';
   if(/_pol_/.test(job.id)) return 'politics_intel';

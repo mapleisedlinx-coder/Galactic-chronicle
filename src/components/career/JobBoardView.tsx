@@ -91,8 +91,8 @@ export function JobBoardView({ panel }: { panel: Props }) {
       <>
       <CollapsibleSection
         testId="career-registry-section"
-        title="Era Career Registry"
-        subtitle={`Tier ${playerTier} · Filter by service, faction or era`}
+        title="Career Registry"
+        subtitle="Find a role or plan your next career"
         meta={`Tier ${playerTier} Max`}
         icon={<Landmark className="w-5 h-5 text-[#4EA8DE]" aria-hidden="true" />}
         open={openRegistry}

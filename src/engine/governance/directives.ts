@@ -798,6 +798,7 @@ export function getGalacticDirectivesForCharacter(
     },
   ];
   return directives.map(d => {
+    if(job?.civilianInstitution)return {...d,unlocked:false,lockReason:'Civilian employment does not grant galactic command. Use profession duties in your career station.'};
     const minAge = d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
     return state.age < minAge ? {...d, unlocked:false, lockReason:`Requires Age ${minAge}+`} : d;
   });

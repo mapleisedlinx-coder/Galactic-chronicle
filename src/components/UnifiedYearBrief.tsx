@@ -17,6 +17,7 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { getJobById } from '../engine/catalogIndex';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { buildPreYearLedger } from '../engine/preYearLedger';
 import { deriveCrossSystemRipples, redeemCrossSystemFavor } from '../engine/crossSystemRipples';
@@ -185,7 +186,7 @@ export const UnifiedYearBrief: React.FC<Props> = ({
         <div className="uh-brief-grid">
           {/* Left column: Identity, Vitals & Actionable Priorities */}
           <div className="uh-col">
-            <PortraitStudio key={state.id} state={state} commit={commit} title={title} />
+            <PortraitStudio key={state.id} state={state} commit={commit} title={title} job={getJobById(catalog,state.currentJobId)} />
 
             <button
               type="button"

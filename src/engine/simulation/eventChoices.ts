@@ -130,7 +130,7 @@ export function resolveEventChoice(
       const oldFactionId = factionId;
       factionId = outcome.grant_faction;
       const job = getJobById(catalog, currentJobId);
-      if (job && job.faction === oldFactionId) {
+      if (job && (job.civilianInstitution ? Boolean(getFactionById(catalog,factionId)?.rivals.includes(job.faction)) : job.faction === oldFactionId)) {
         careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         currentJobId = null;
         yearsInCurrentJob = 0;
@@ -195,7 +195,7 @@ export function resolveEventChoice(
             yearsServed: 0,
           });
         }
-        if (assignedJob.faction !== 'independent_civilian') {
+        if (assignedJob.faction !== 'independent_civilian' && !assignedJob.civilianInstitution) {
           factionId = assignedJob.faction;
         }
         currentJobId = assignedJob.id;
@@ -638,7 +638,7 @@ export function resolveEventChoice(
     const oldFactionId = factionId;
     factionId = eff.defectToFaction;
     const job = getJobById(catalog, currentJobId);
-    if (job && job.faction === oldFactionId) {
+    if (job && (job.civilianInstitution ? Boolean(getFactionById(catalog,factionId)?.rivals.includes(job.faction)) : job.faction === oldFactionId)) {
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
       currentJobId = null;
       yearsInCurrentJob = 0;

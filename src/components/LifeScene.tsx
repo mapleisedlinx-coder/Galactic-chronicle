@@ -83,7 +83,7 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
         <div className="ri-identity">
           <button type="button" className="ri-portrait" aria-label="Open portrait studio"
             disabled={!action('studio')} onClick={action('studio')} data-testid="scene-portrait">
-            <CharacterAvatar {...playerPortrait(s)} jobTitle={title} size="lg" />
+            <CharacterAvatar {...playerPortrait(s,s.age,getJobById(catalog,s.currentJobId))} size="lg" />
           </button>
           <div>
             <small>{formatGalacticYear(s.currentYear)} · Age {s.age} · {s.speciesName}</small>

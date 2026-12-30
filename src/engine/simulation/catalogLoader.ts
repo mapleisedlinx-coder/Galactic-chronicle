@@ -1,3 +1,4 @@
+import { withCivilianInstitutionJobs } from '../civilianCareerCatalog';
 import type {
   ActivityData,
   CareerMilestoneData,
@@ -131,7 +132,7 @@ async function loadEraRows<T>(
 
   const url = urlFor(eraId, options.basePath);
   const raw = await fetchJsonArray<T>(url, `${kind} for era "${eraId}"`, options.fetcher);
-  const rows = kind === 'jobs' ? withServiceJobs(eraId, raw as JobData[]) as T[] : raw;
+  const rows = kind === 'jobs' ? withCivilianInstitutionJobs(eraId,withServiceJobs(eraId,raw as JobData[])) as T[] : raw;
   cache.set(eraId, rows);
   return rows;
 }

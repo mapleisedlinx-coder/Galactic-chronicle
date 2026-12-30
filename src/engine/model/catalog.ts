@@ -168,7 +168,15 @@ export interface JobAnnualGrowth {
   factionRep?: number;
 }
 
+export interface CivilianInstitutionAppointment {
+  lineId: string;
+  employerName: string;
+  specialty: 'service'|'research'|'medicine'|'engineering'|'logistics'|'hospitality'|'finance'|'droids'|'media'|'forging'|'agriculture'|'trade';
+  category: 'civilian_tech'|'medical_science'|'artisan_merchant';
+}
 export interface JobData {
+  /** Civilian employment by a faction-linked institution is not enlistment. */
+  civilianInstitution?: CivilianInstitutionAppointment;
   serviceGroup?: string;
   id: string;
   title: string;

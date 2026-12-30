@@ -1,3 +1,4 @@
+import { withCivilianInstitutionJobs } from './civilianCareerCatalog';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,7 @@ import type { CharacterState, GameCatalog, JobData } from './types';
 
 const dir = path.join(process.cwd(), 'public', 'data');
 const jobs: JobData[] = fs.readdirSync(dir).filter(name => /^jobs_.*\.json$/.test(name))
-  .flatMap(name => withServiceJobs(name.slice(5,-5),JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'))));
+  .flatMap(name => withCivilianInstitutionJobs(name.slice(5,-5),withServiceJobs(name.slice(5,-5),JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')))));
 const categoryToAuthority: Record<string, string> = {
   politics_intel: 'political', civilian_tech: 'corporate_science',
   medical_science: 'corporate_science', artisan_merchant: 'corporate_science',
@@ -39,9 +40,8 @@ test('Heavy Walker Gunner appears in the actual Army branch filter in all nine a
     assert.equal(classifyMilitaryCareer(job), 'army', job.id);
     const args = {
       jobs: jobs.filter(j => classifyMilitaryCareer(j) === 'army'),
-      state: { factionId: job.faction } as CharacterState,
+      state: { factionId: job.faction, eraId:job.era[0] } as CharacterState,
       catalog: { jobs } as GameCatalog,
-      selectedEraId: job.era[0],
       branchFilter: 'military_combat',
       searchQuery: 'Heavy Walker Gunner',
       eligibleOnly: false,

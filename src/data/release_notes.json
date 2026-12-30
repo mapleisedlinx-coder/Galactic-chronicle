@@ -1,8 +1,8 @@
 {
-  "version": "10.0.0",
-  "codename": "The Ultimate Galactic Life",
-  "releasedLabel": "Version 10.0",
-  "summary": "One complete life, an independent galaxy, and generations of consequences. Galactic Chronicle 10.0 brings five integrated development milestones to one release, from a first childhood friend to a lifelong profession or inherited family enterprise.",
+  "version": "10.0.1",
+  "codename": "Lives Beyond Allegiance",
+  "releasedLabel": "Version 10.0.1",
+  "summary": "Civilian careers for every faction, true independent employment, a simpler current-era job board and cinematic profession portraits.",
   "roadmap": [
     {
       "version": "9.6",
@@ -31,6 +31,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1001_civilian",
+      "title": "Civilian careers in every faction",
+      "metric": "2,820 new positions · 19 factions",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Five-rank institutional paths in health, archives, trade, industry and local services. Joining a civilian institution is employment, not a pledge of allegiance."
+    },
+    {
+      "id": "v1001_board",
+      "title": "A clearer job board",
+      "metric": "Current era · Direct filters",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Find roles by eligibility, employer faction, branch, rank and search without the era registry preview."
+    },
+    {
+      "id": "v1001_portraits",
+      "title": "Dress for your actual profession",
+      "metric": "32 original cinematic assets",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Your face stays yours; clothing and representative job portraits reflect the actual role, not its historical era prefix."
+    },
     {
       "id": "v100_story",
       "title": "A life that reads like a story",
@@ -547,7 +571,7 @@
       "id": "v90_professions",
       "title": "A profession for a lifetime",
       "metric": "11 profession families · 5 career stages",
-      "category": "career",
+      "category": "careers",
       "jumpTarget": "path",
       "summary": "Each profession has distinctive training, reviews, a failure and recovery path, a senior contribution and retirement epilogue. Your school ambition, real skill and mentors determine review readiness. Earn a matching 3% salary credential."
     },
@@ -595,7 +619,7 @@
       "id": "v810_professions",
       "title": "More than a job title",
       "metric": "11 profession families",
-      "category": "career",
+      "category": "careers",
       "jumpTarget": "path",
       "summary": "Work through job-specific situations, consider quality, teamwork and balance. Follow-up outcomes return next year; merit cannot transfer to an unrelated job."
     },
@@ -643,7 +667,7 @@
       "id": "v885_unification",
       "title": "The galaxy affects your company",
       "metric": "20 career tiers · 15 eras",
-      "category": "career",
+      "category": "careers",
       "jumpTarget": "path",
       "summary": "Branches respond to market growth, blockades and sieges. Tenders and expansion use an annual action; company and House tax relief share one cap. Inherited enterprises keep their ownership but cannot be actively managed before their required age."
     },
@@ -683,7 +707,7 @@
       "id": "v881_flight",
       "title": "Your own flight deck",
       "metric": "19 factions",
-      "category": "career",
+      "category": "careers",
       "jumpTarget": "life",
       "summary": "Explore 18 illustrated stations. Tap your station or open Find to see shortcuts for your work. Change jobs or allegiance to see your controls or colours change. Choose Classic under Display & accessibility to turn off the adaptive deck."
     },

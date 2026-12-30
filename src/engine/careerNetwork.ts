@@ -23,7 +23,7 @@ const institutions:Record<MeritSpecialty,string> = {
  force:'Training Enclave',jedi:'Jedi Enclave',sith:'Sith Academy',relic:'Heritage Archive',bounty:'Guild Chapter',
  smuggling:'Independent Freight Circle',syndicate:'Commercial Circle',mandalorian:'Clan Chapter',service:'Service Cooperative'
 };
-export interface Employer { id:string; name:string; planetId:string; factionId:string; specialty:MeritSpecialty }
+export interface Employer { id:string; name:string; planetId:string; factionId:string; specialty:MeritSpecialty; civilianLineId?:string }
 export type InterviewApproach='practical'|'references';
 export interface CareerInterview { jobId:string; year:number; employer:Employer; approach:InterviewApproach; merit:number; detail:string; used?:boolean }
 export interface CareerNetwork {
@@ -41,11 +41,11 @@ const available=(s:Life)=>s.age>=18&&!lifeDecisionBusy(s)&&s.sandboxRules?.chall
 export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):Employer {
  const specialty=specialtyFor(job); const n=careerNetwork(s);
  const prior=n.active;
- if(continuing&&prior&&prior.specialty===specialty&&prior.factionId===job.faction)return prior;
+ if(continuing&&prior&&prior.specialty===specialty&&prior.factionId===job.faction&&prior.civilianLineId===job.civilianInstitution?.lineId)return prior;
  const planet=c.planets.find(p=>p.id===s.currentPlanetId)?.name??'Local';
  const faction=c.factions.find(f=>f.id===job.faction)?.shortName??'Independent';
- return {id:[job.faction,s.currentPlanetId,specialty].join('/'),planetId:s.currentPlanetId,factionId:job.faction,specialty,
- name:(getBusinessTierFromJobId(job.id)&&s.businessEmpire?.companyName)||((job.faction==='independent_civilian'?planet:faction+' · '+planet)+' '+institutions[specialty])};
+ return {id:[job.faction,s.currentPlanetId,...(job.civilianInstitution?[job.civilianInstitution.lineId]:[]),specialty].join('/'),planetId:s.currentPlanetId,factionId:job.faction,specialty,civilianLineId:job.civilianInstitution?.lineId,
+ name:job.civilianInstitution ? job.civilianInstitution.employerName+' · '+planet : (getBusinessTierFromJobId(job.id)&&s.businessEmpire?.companyName)||((job.faction==='independent_civilian'?planet:faction+' · '+planet)+' '+institutions[specialty])};
 }
 /** Adopt the real appointment into the network, including automatic postings,
  * promotions and scripted hires which bypass the job registry application. */
@@ -138,7 +138,7 @@ function eligibleJob(s:Life,c:GameCatalog){
  const job=getJobById(c,s.currentJobId);
  return available(s)&&job&&isJobAgeEligible(s.age,job)&&!getBusinessTierFromJobId(job.id)?job:undefined;
 }
-const civilLayoff=(s:Life,job:JobData)=>!getBusinessTierFromJobId(job.id)&&job.faction==='independent_civilian'&&(!s.serviceObligation||s.serviceObligation.status==='released')&&!s.electionState?.heldOffice&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
+const civilLayoff=(s:Life,job:JobData)=>!getBusinessTierFromJobId(job.id)&&(job.faction==='independent_civilian'||Boolean(job.civilianInstitution))&&(!s.serviceObligation||s.serviceObligation.status==='released')&&!s.electionState?.heldOffice&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
 function layoffRisk(s:Life,c:GameCatalog,job:JobData,employer:Employer){
  const economy=planetEconomy(s,c,employer.planetId);
  return civilLayoff(s,job)&&s.yearsInCurrentJob>=2&&economy.pay<=-12&&economy.business<=-15?economy:undefined;

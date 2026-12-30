@@ -188,7 +188,7 @@ function evaluateSinglePromotionTarget(
     promoBoost >= 40 ? baseYearsRequired : Math.min(2, Math.floor(promoBoost / 20));
   const masteryDiscount = hasHeroicMastery ? 1 : 0;
   const eventFastTrackDiscount = eventFastTrack ? 1 : 0;
-  const underworldBonus = isUnderworldFaction(targetJob.faction)
+  const underworldBonus = !targetJob.civilianInstitution && isUnderworldFaction(targetJob.faction)
     ? getUnderworldPromotionBonuses(state)
     : null;
   const underworldTenureDiscount = underworldBonus?.tenureDiscount ?? 0;
@@ -389,7 +389,7 @@ function evaluateSinglePromotionTarget(
     ? getTierAuthorityProfile(state, catalog).impactPct
     : getTierImpactPercentage(currentJob.rankTier);
   const targetIsApex = targetTier >= 12;
-  const newImpactPct = getTierImpactPercentage(targetJob.rankTier, targetIsApex);
+  const newImpactPct = targetJob.civilianInstitution ? 0 : getTierImpactPercentage(targetJob.rankTier, targetIsApex);
   const signingBonusCredits = getTrackSigningBonus(trackId, targetJob);
   const salaryRaise = Math.max(0, targetJob.salary - currentJob.salary);
   const factionRepGain = clamp(3 + Math.round(targetTier * 1.3), 4, 18);
@@ -401,7 +401,7 @@ function evaluateSinglePromotionTarget(
   const curEffTier = catalog
     ? getTierAuthorityProfile(state, catalog).effectiveAuthorityTier
     : clamp(currentJob.rankTier, 1, 20);
-  const nextEffTier = clamp(targetJob.rankTier, 1, 20);
+  const nextEffTier = targetJob.civilianInstitution ? 0 : clamp(targetJob.rankTier, 1, 20);
   const directiveUnlockTiers = [1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19, 20];
   const newlyUnlockedDirectivesCount = directiveUnlockTiers.filter(
     (t) => t > curEffTier && t <= nextEffTier
@@ -554,14 +554,14 @@ export function promoteCharacter(
               : targetTier >= 3
                 ? 2
                 : 1;
-  const hegemonyBump = Math.max(0, baseHegemonyBump + (chosenStance.hegemonyDelta ?? 0));
+  const hegemonyBump = nextJob.civilianInstitution ? 0 : Math.max(0, baseHegemonyBump + (chosenStance.hegemonyDelta ?? 0));
 
   const nextRep = { ...state.factionRep };
   nextRep[nextJob.faction] = clamp((nextRep[nextJob.faction] ?? 0) + repBump, -100, 100);
 
   const gState = ensureGalacticTimelineState(state, catalog);
   const nextPower = { ...gState.factionPowerBalance };
-  nextPower[nextJob.faction] = clamp((nextPower[nextJob.faction] ?? 45) + hegemonyBump, 5, 100);
+  if(!nextJob.civilianInstitution) nextPower[nextJob.faction] = clamp((nextPower[nextJob.faction] ?? 45) + hegemonyBump, 5, 100);
 
   // Branch-authentic Investiture Commendation item at milestone tiers
   let nextOwnedGear = [...(state.ownedUniqueGear ?? [])];
@@ -571,7 +571,7 @@ export function promoteCharacter(
   if (commDef && !nextOwnedGear.some((g) => g.itemId === commItemId)) {
     const newCommItem: UnlockedMilestoneItem = {
       milestoneId: `ms_${commItemId}`,
-      path: trackId === 'senate' ? 'political' : 'military',
+      path: trackId === 'civilian' ? 'civilian' : trackId === 'senate' ? 'political' : 'military',
       rewardType: 'unique_gear',
       itemId: commItemId,
       itemName: commDef.title,
@@ -667,7 +667,7 @@ export function promoteCharacter(
       `${chosenStance.stabilityDelta > 0 ? '+' : ''}${chosenStance.stabilityDelta} Stability`
     );
   }
-  if (chosenStance.hegemonyDelta) {
+  if (chosenStance.hegemonyDelta && !nextJob.civilianInstitution) {
     tradeoffNotes.push(
       `${chosenStance.hegemonyDelta > 0 ? '+' : ''}${chosenStance.hegemonyDelta}% Hegemony`
     );

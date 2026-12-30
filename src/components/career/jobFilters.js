@@ -1,35 +1,23 @@
+import { classifyMilitaryCareer } from '../../engine/militaryCombat';
 import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import {
   buildJobRequirementChecklist,
   createJobEligibilityChecker,
-  getEraById,
   getJobArchetype,
 } from '../../engine/engine';
 
 export const CLONE_WARS_ERA_ID = 'clone_wars';
 export const GALACTIC_CIVIL_WAR_ERA_ID = 'age_of_rebellion';
 
-export const JOB_ERA_SWITCH_PRESETS = [
-  {
-    id: CLONE_WARS_ERA_ID,
-    label: 'Clone Wars',
-    span: '22–19 BBY',
-  },
-  {
-    id: GALACTIC_CIVIL_WAR_ERA_ID,
-    label: 'Galactic Civil War',
-    span: '0–4 ABY',
-  },
-];
-
 export const JOB_BRANCH_OPTIONS = [
-  { id: 'all', label: 'All Branches' },
+  { id: 'all', label: 'All careers' },
   { id: 'politics_intel', label: 'Politics & Gov' },
-  { id: 'civilian_tech', label: 'Independent & Civilian' },
+  { id: 'civilian_tech', label: 'Civilian & Technical' },
   { id: 'medical_science', label: 'Medical & Science' },
   { id: 'artisan_merchant', label: 'Trade & Artisan' },
   { id: 'military_combat', label: 'Army & Ground' },
   { id: 'pilot_navy', label: 'Navy & Starfighter' },
+  { id: 'joint_service', label: 'Joint Military Service' },
   { id: 'force_order', label: 'Force Orders' },
   { id: 'underworld_bounty', label: 'Underworld & Guild' },
 ];
@@ -39,7 +27,7 @@ export const JOB_BRANCH_LABEL = Object.fromEntries(
 );
 
 export const TIER_BAND_OPTIONS = [
-  { id: 'all', label: 'All Tiers' },
+  { id: 'all', label: 'All ranks' },
   { id: 'entry', label: 'Entry (I–III)' },
   { id: 'mid', label: 'Mid (IV–VI)' },
   { id: 'senior', label: 'Senior (VII–IX)' },
@@ -61,41 +49,6 @@ export const TRACK_SHORT_LABEL = {
   corporate_science: 'Commerce & Science Track',
 };
 
-export function getEraDisplayLabel(eraId, catalog) {
-  if (eraId === CLONE_WARS_ERA_ID) return 'Clone Wars';
-  if (eraId === GALACTIC_CIVIL_WAR_ERA_ID) return 'Galactic Civil War';
-  const era = getEraById(catalog, eraId);
-  return era?.shortName ?? era?.name ?? eraId;
-}
-
-export function getEraFilterOptions(catalog, currentEraId) {
-  const options = [];
-  if (
-    currentEraId &&
-    currentEraId !== CLONE_WARS_ERA_ID &&
-    currentEraId !== GALACTIC_CIVIL_WAR_ERA_ID
-  ) {
-    const activeEra = getEraById(catalog, currentEraId);
-    options.push({
-      id: currentEraId,
-      label: activeEra?.shortName ?? activeEra?.name ?? currentEraId,
-      span: 'Active Era',
-      isCurrentEra: true,
-    });
-  }
-
-  for (const preset of JOB_ERA_SWITCH_PRESETS) {
-    options.push({
-      id: preset.id,
-      label: preset.label,
-      span: preset.span,
-      isCurrentEra: currentEraId === preset.id,
-    });
-  }
-
-  return options;
-}
-
 export function formatJobSalary(job, eraData) {
   const currency = eraData?.currencyName ?? 'Credits';
   const amount = Number(job?.salary ?? 0).toLocaleString();
@@ -113,7 +66,6 @@ export function buildJobRequirements(job,state,catalog) {
  * @param {import('../../engine/types').JobData[]} params.jobs
  * @param {import('../../engine/types').CharacterState} params.state
  * @param {import('../../engine/types').GameCatalog} params.catalog
- * @param {string} [params.selectedEraId]
  * @param {string} [params.factionFilter]
  * @param {string} [params.branchFilter]
  * @param {string} [params.tierBand]
@@ -124,7 +76,6 @@ export function filterAndSortJobs({
   jobs,
   state,
   catalog,
-  selectedEraId,
   factionFilter = 'all',
   branchFilter = 'all',
   tierBand = 'all',
@@ -136,13 +87,13 @@ export function filterAndSortJobs({
   const check=checkEligibility??createJobEligibilityChecker(state,catalog);
   const baseJobs = Array.isArray(jobs) ? jobs : [];
   const filtered = baseJobs.filter((job) => {
-    if (selectedEraId && Array.isArray(job.era) && !job.era.includes(selectedEraId)) {
+    if (!job.era.includes(state.eraId)) {
       return false;
     }
     if (factionFilter !== 'all' && job.faction !== factionFilter) {
       return false;
     }
-    if (branchFilter !== 'all' && getJobArchetype(job) !== branchFilter) {
+    if (branchFilter !== 'all' && (branchFilter==='joint_service' ? classifyMilitaryCareer(job)!=='combined' : getJobArchetype(job) !== branchFilter)) {
       return false;
     }
     if (tierBand === 'entry' && job.rankTier > 3) return false;

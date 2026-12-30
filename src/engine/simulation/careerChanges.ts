@@ -161,7 +161,7 @@ export function canDefectToFaction(
   }
 
   const targetRep = state.factionRep[targetFactionId] ?? 0;
-  if (targetRep < currentFaction.defectionRules.minRepRequired) {
+  if (targetFactionId !== 'independent_civilian' && targetRep < currentFaction.defectionRules.minRepRequired) {
     reasons.push(
       `Need at least ${currentFaction.defectionRules.minRepRequired} standing with ${targetFaction.shortName}`
     );
@@ -204,7 +204,7 @@ export function defectToFaction(
   let yearsInCurrentJob = state.yearsInCurrentJob;
   let careerHistory = state.careerHistory;
   const activeJob = getJobById(catalog, state.currentJobId);
-  if (activeJob && activeJob.faction === oldFaction.id) {
+  if (activeJob && (activeJob.civilianInstitution ? newFaction.rivals.includes(activeJob.faction) : activeJob.faction === oldFaction.id)) {
     currentJobId = null;
     yearsInCurrentJob = 0;
     careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
@@ -217,8 +217,8 @@ export function defectToFaction(
     year: state.currentYear,
     age: state.age,
     type: 'faction',
-    title: `Allegiance Shifted to ${newFaction.name}`,
-    body: `Severed ties with ${oldFaction.name} and pledged allegiance to ${newFaction.name}.${incidentNote}${ripples.rippleNote}`,
+    title: newFaction.id === 'independent_civilian' ? 'Became unaligned' : `Allegiance Shifted to ${newFaction.name}`,
+    body: newFaction.id === 'independent_civilian' ? `Left ${oldFaction.name} and chose no political allegiance.${incidentNote}${ripples.rippleNote}` : `Severed ties with ${oldFaction.name} and pledged allegiance to ${newFaction.name}.${incidentNote}${ripples.rippleNote}`,
   };
 
   const defectThread: DivergenceThreadId =
@@ -316,7 +316,7 @@ export function defectToFaction(
 
   return {
     success: true,
-    message: `Defected to ${newFaction.shortName}.${incidentNote}${ripples.rippleNote}`,
+    message: `${newFaction.id === 'independent_civilian' ? 'You are now unaligned.' : 'Defected to '+newFaction.shortName+'.'}${incidentNote}${ripples.rippleNote}`,
     state: settleServiceExit(state,settleBusinessCareerExit(state,defectedState,catalog),catalog),
   };
 }

@@ -55,7 +55,7 @@ export function getRequiredPlanetsForJob(
     for (const pid of job.requirements.planetIds) {
       if (pid) matchedIds.add(pid);
     }
-  } else {
+  } else if(!job.civilianInstitution) {
     const titleAndId = `${job.title} ${job.id}`;
     for (const matcher of JOB_PLANET_TITLE_MATCHERS) {
       if (matcher.regex.test(titleAndId)) {

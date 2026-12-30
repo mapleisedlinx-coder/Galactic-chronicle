@@ -988,14 +988,14 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                                   type="button"
                                   disabled={!defectCheck.eligible}
                                   onClick={() => onDefect(fac.id)}
-                                  aria-label={`Defect to ${fac.name}`}
+                                  aria-label={fac.id === 'independent_civilian' ? 'Become unaligned' : `Defect to ${fac.name}`}
                                   className={`min-h-[42px] px-3.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
                                     defectCheck.eligible
                                       ? 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E89D40]'
                                       : 'border border-white/[0.1] text-[#64748B] cursor-not-allowed'
                                   }`}
                                 >
-                                  Pledge / Defect
+                                  {fac.id === 'independent_civilian' ? 'Become unaligned' : 'Pledge / Defect'}
                                 </button>
                                 {!defectCheck.eligible && (
                                   <span className="text-[11px] text-[#F5A3A3]">

@@ -107,12 +107,12 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
               <summary className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 text-sm cursor-pointer">
-                <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
+                <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId} jobTitle={r.occupation} alive={r.alive} incarcerated={r.detained}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
                 <span className="text-xs">{r.affinity} bond · {personBondLabel(s,r)}</span>
               </summary>
               <div className="space-y-2 text-xs pt-2" data-testid={'person-profile-'+r.id}>
                 <div className="flex items-center gap-3">
-                  <CharacterAvatar size="lg" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId}/>
+                  <CharacterAvatar size="lg" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId} jobTitle={r.occupation} alive={r.alive} incarcerated={r.detained}/>
                   <div className="min-w-0"><strong className="block text-sm">{r.name}</strong><p className="text-[#9FB0C3]">{r.species} · {r.age!=null?'Age '+r.age:'Age unknown'} · {r.role}</p><p className="text-[#CBD5E1]">{work}</p></div>
                 </div>
                 <div className="flex flex-wrap gap-1">

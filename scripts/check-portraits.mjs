@@ -8,9 +8,9 @@ const server=await preview({preview:{host:'127.0.0.1',port:4189,strictPort:true}
 let browser;
 await mkdir('ui-checks', {recursive:true});
 try {
- browser=await chromium.launch({...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'}),headless:true});
+ browser=await chromium.launch({...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'}),headless:true,args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
  const page=await browser.newPage({viewport:{width:1280,height:850}});
- const errors=[];page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
+ const errors=[]; await page.route('**/*',route=> /^http:\/\/127\.0\.0\.1:4189\//.test(route.request().url())?route.continue():route.abort()); page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
  const byId=id=>page.getByTestId(id);
  await page.goto('http://127.0.0.1:4189/');
  await byId('title-new-life-btn').click();
@@ -26,6 +26,7 @@ try {
  life.name='Mira Lor';life.age=28;life.speciesId='twilek';life.gender='female';life.factionId='independent_civilian';life.currentJobId=null;
  life.pendingEventId=null;life.pendingPromotionOffer=null;life.pendingCareerMilestoneId=null;life.pendingTransitionId=null;
  const game=await browser.newPage({viewport:{width:390,height:844}});
+ await game.route('**/*',route=> /^http:\/\/127\.0\.0\.1:4189\//.test(route.request().url())?route.continue():route.abort());
  game.setDefaultTimeout(15000);game.on('pageerror',e=>errors.push(e.message));
  await game.addInitScript(state=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},life);
  await game.goto('http://127.0.0.1:4189/');
@@ -52,6 +53,41 @@ try {
    await studio.scrollIntoViewIfNeeded();
    await studio.screenshot({path:'ui-checks/portrait-studio-'+width+'.png'});
  }
+ // Real Hutt role from the Mandalorian Wars, whose era prefix formerly
+ // selected a Mandalorian T-visor instead of a spice runner.
+ const hutt={...life,name:'Tala Venn',age:26,speciesId:'human',speciesName:'Human',eraId:'mandalorian_wars',currentYear:-3968,
+   factionId:'hutt_cartel',currentJobId:'mandalorian_wars_uw_shadow_vigo_t1',currentPlanetId:'nar_shaddaa',homeworldId:'nar_shaddaa'};
+ const rolePage=await browser.newPage({viewport:{width:390,height:844}});
+ await rolePage.route('**/*',route=> /^http:\/\/127\.0\.0\.1:4189\//.test(route.request().url())?route.continue():route.abort());
+ rolePage.on('pageerror',e=>errors.push(e.message));
+ await rolePage.addInitScript(state=>{localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},hutt);
+ await rolePage.goto('http://127.0.0.1:4189/');
+ await rolePage.getByTestId('title-continue-btn').click();
+ const header=rolePage.getByTestId('header-character-avatar');
+ await header.waitFor();
+ assert.equal(await header.getAttribute('data-portrait-mode'),'cinematic-webp');
+ assert.equal(await header.getAttribute('data-job-costume'),'shadow_freight');
+ const roleBrief=rolePage.getByTestId('daily-hub-brief-toggle');
+ if(await roleBrief.getAttribute('aria-expanded')==='false') await roleBrief.click();
+ const roleStudio=rolePage.getByTestId('portrait-studio');
+ await roleStudio.locator('summary').click();
+ const rolePortrait=rolePage.getByTestId('studio-portrait');
+ await rolePortrait.waitFor();
+ assert.equal(await rolePortrait.getAttribute('data-portrait-lineage'),await header.getAttribute('data-portrait-lineage'));
+ assert.equal(await rolePortrait.getAttribute('data-job-costume'),'shadow_freight');
+ assert.ok(await rolePortrait.locator('[data-portrait-costume-art]').evaluate(async img=>{await img.decode();return img.naturalWidth===300;}));
+ for(const [width,height] of [[320,720],[390,844],[690,844],[844,690],[1280,850]]){
+   await rolePage.setViewportSize({width,height});
+   assert.ok(await rolePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await rolePortrait.scrollIntoViewIfNeeded();
+   await rolePortrait.screenshot({path:'ui-checks/portrait-spice-runner-'+width+'.png'});
+ }
+ const roleLineage=await rolePortrait.getAttribute('data-portrait-lineage');
+ await roleStudio.getByLabel('Preview outfit').selectOption('beskar_kit');
+ await rolePage.waitForFunction(()=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-mode')==='helmet-svg128');
+ await roleStudio.getByLabel('Preview outfit').selectOption('faction_default');
+ await rolePage.waitForFunction(()=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-job-costume')==='shadow_freight');
+ assert.equal(await rolePortrait.getAttribute('data-portrait-lineage'),roleLineage);
  assert.deepEqual(errors,[]);
- console.log('Creator decoded a real atlas; Portrait Studio rendered stable Twi’lek identity at five ages and three widths, no errors.');
+ console.log('Creator decoded a real atlas; Portrait Studio rendered stable Twi’lek identity at five ages and three widths; Hutt spice runner correctly wore a decoded cinematic costume at five mobile/Fold/desktop widths and deliberate Beskar preview kept stable identity, no errors.');
 } finally {await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

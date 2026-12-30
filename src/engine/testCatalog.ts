@@ -1,3 +1,4 @@
+import { withCivilianInstitutionJobs } from './civilianCareerCatalog';
 // Node-only fixtures for full careers and multigeneration simulations.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +28,7 @@ function eraLoader<T>(kind: 'jobs' | 'events') {
     if (cached) return cached;
     if (!BASE_CATALOG.eras.some(era => era.id === eraId)) throw new Error('Unknown test era ' + eraId);
     const raw = readJson<T[]>(kind + '_' + eraId + '.json');
-    const data = kind === 'jobs' ? withServiceJobs(eraId, raw as JobData[]) as T[] : raw;
+    const data = kind === 'jobs' ? withCivilianInstitutionJobs(eraId,withServiceJobs(eraId,raw as JobData[])) as T[] : raw;
     rows.set(eraId, data);
     return data;
   };

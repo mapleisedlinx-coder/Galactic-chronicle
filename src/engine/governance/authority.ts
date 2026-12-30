@@ -250,6 +250,7 @@ export function getTierAuthorityProfile(
   const maxTrackTier = Math.max(rawTrack.maxTrackTier, job.rankTier);
   const { trackCategory, trackTitle } = classifyCareerAuthorityTrack(job);
   const rankTier = clamp(job.rankTier, 1, 20);
+  if(job.civilianInstitution)return {rankTier,maxTrackTier,isTrackApex:false,effectiveAuthorityTier:0,impactPct:0,scopeLabel:'Civilian employment · No political command',tierDescription:job.rankLabel,trackCategory,trackTitle:job.civilianInstitution.employerName};
   const effectiveAuthorityTier = rankTier;
   const impactPct = getTierImpactPercentage(rankTier, isTrackApex);
   const entry = TIER_IMPACT_TABLE[clamp(rankTier, 1, 20)] ?? TIER_IMPACT_TABLE[10];

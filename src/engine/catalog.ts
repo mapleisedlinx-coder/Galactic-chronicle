@@ -26,6 +26,7 @@ import type {
 } from './types';
 
 import { additionalJobCount } from './serviceJobCatalog';
+import { civilianInstitutionJobCount } from './civilianCareerCatalog';
 
 export const ERA_JOB_COUNTS: Record<string, number> = {
   dawn_of_jedi: 508,
@@ -45,7 +46,7 @@ export const ERA_JOB_COUNTS: Record<string, number> = {
   legacy_era: 665,
 };
 
-for (const era of Object.keys(ERA_JOB_COUNTS)) ERA_JOB_COUNTS[era] += additionalJobCount(era);
+for (const era of Object.keys(ERA_JOB_COUNTS)) ERA_JOB_COUNTS[era] += additionalJobCount(era)+civilianInstitutionJobCount(era);
 
 export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
   (sum, count) => sum + count,

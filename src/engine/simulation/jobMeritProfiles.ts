@@ -43,6 +43,7 @@ const PROFILES = {
 export type MeritSpecialty = keyof typeof PROFILES;
 
 export function getMeritSpecialty(job: JobData, arch: string): MeritSpecialty {
+  if (job.civilianInstitution) return job.civilianInstitution.specialty;
   const key = `${job.id} ${job.title}`.toLowerCase().replaceAll('_',' ');
   // Actual specialty wins over faction or a generated rank such as "general".
   if (/_civ_business_owner(?:_t\d+)?$/i.test(job.id)) return 'trade';

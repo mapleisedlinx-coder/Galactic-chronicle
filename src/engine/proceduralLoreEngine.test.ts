@@ -612,6 +612,17 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20 and have 
     assert.ok(terminalJobs.length > 0, `Expected terminal supreme jobs in era ${eraId}`);
 
     for (const supJob of terminalJobs) {
+      if(supJob.civilianInstitution) {
+        // A civilian department lead completes their own ladder, not a claim to galactic power.
+        assert.equal(supJob.rankTier,5);
+        const civilian={...createCharacter(catalog,{name:'Civilian Department Lead',eraId,factionId:'independent_civilian',speciesId:'human',startingAge:30}),age:38,currentJobId:supJob.id};
+        const profile=getTierAuthorityProfile(civilian,catalog);
+        assert.equal(profile.effectiveAuthorityTier,0);
+        assert.equal(profile.isTrackApex,false);
+        assert.equal(profile.impactPct,0);
+        assert.ok(getGalacticDirectivesForCharacter(civilian,catalog).every(d=>!d.unlocked));
+        continue;
+      }
       if(supJob.serviceGroup && supJob.rankTier<15) {
         // Specialized service postings deliberately end before galactic supremacy.
         assert.equal(supJob.rankTier,4);
