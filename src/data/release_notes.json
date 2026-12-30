@@ -1,8 +1,8 @@
 {
-  "version": "10.0.1",
-  "codename": "Lives Beyond Allegiance",
-  "releasedLabel": "Version 10.0.1",
-  "summary": "Civilian careers for every faction, true independent employment, a simpler current-era job board and cinematic profession portraits.",
+  "version": "10.0.2",
+  "codename": "Faces of the Galaxy",
+  "releasedLabel": "Version 10.0.2",
+  "summary": "A complete cinematic portrait codex for the galaxy: artwork for all professions and every playable species, with authentic occupational clothing and faces that remain yours.",
   "roadmap": [
     {
       "version": "9.6",
@@ -31,6 +31,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1002_professions",
+      "title": "Every profession has a face",
+      "metric": "12,652 jobs · 89 role portraits",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Actual job and employer metadata select original cinematic role illustrations and occupational attire, including military, Force, political and civilian careers."
+    },
+    {
+      "id": "v1002_species",
+      "title": "Every playable species has cinematic art",
+      "metric": "17 species · 84 lineages · 336 portraits",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Distinct species lineages preserve anatomy, identity and age progression across career switches and wardrobe choices."
+    },
+    {
+      "id": "v1002_contacts",
+      "title": "The people you know",
+      "metric": "Real career portraits",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "See your own current assignment portrait and each recurring contact in clothing appropriate to their actual posting and profession."
+    },
     {
       "id": "v1001_civilian",
       "title": "Civilian careers in every faction",

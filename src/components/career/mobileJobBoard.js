@@ -217,7 +217,7 @@ export function MobileJobBoardView({
             TRACK_SHORT_LABEL[authorityTrack.trackCategory] ?? authorityTrack.trackTitle;
           const requirementsList = buildJobRequirements(job, state, effectiveCatalog);
           const salaryDisplay = formatJobSalary(job, selectedEraData);
-          const portrait = rolePortraitSrc(job);
+          const portrait = rolePortraitSrc(job, state.currentYear);
 
           return h(
             'details',
@@ -288,9 +288,15 @@ export function MobileJobBoardView({
                 )
               ),
               h(
-                'p',
-                { className: 'text-sm text-[#A5B4C6] leading-relaxed' },
-                job.description
+                'div',
+                { className: 'flex items-start gap-3' },
+                portrait && h('img', {
+                  src: portrait, alt: 'Representative portrait for '+job.title,
+                  'data-testid': 'job-art-'+job.id,
+                  loading:'lazy', decoding:'async', width:80, height:80,
+                  className:'w-20 h-20 rounded-xl shrink-0 object-cover border border-[#39475C]',
+                }),
+                h('p', { className: 'min-w-0 text-sm text-[#A5B4C6] leading-relaxed' }, job.description)
               ),
               // Requirements Section
               h(

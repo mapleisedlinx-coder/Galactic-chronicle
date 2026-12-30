@@ -180,6 +180,141 @@
       "width": 1200,
       "height": 1200,
       "columns": 4
+    },
+    {
+      "atlas": "mirialan-sith-ii",
+      "file": "public/art/portraits/mirialan-sith-ii.webp",
+      "sha256": "88ca75a1dc3ffc56feae5efc1130b7d3718483b17cdbe5df9a59eb6af25af8e6",
+      "bytes": 113392,
+      "rows": [
+        "sith_pureblood",
+        "sith_pureblood",
+        "mirialan",
+        "mirialan"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "horns-blue-ii",
+      "file": "public/art/portraits/horns-blue-ii.webp",
+      "sha256": "8aeea5dc62be6db53918b1cdce67bc1e2891803640f0a381e60ac02ed2990032",
+      "bytes": 121236,
+      "rows": [
+        "zabrak",
+        "zabrak",
+        "chiss",
+        "chiss"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "miraluka-wookiee-ii",
+      "file": "public/art/portraits/miraluka-wookiee-ii.webp",
+      "sha256": "725cdc88ac368b1dae469b5710ad4dbf7fd4e5e5f0d091285b143a2abbb62e73",
+      "bytes": 169570,
+      "rows": [
+        "miraluka",
+        "miraluka",
+        "wookiee",
+        "wookiee"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "lekku-ii",
+      "file": "public/art/portraits/lekku-ii.webp",
+      "sha256": "e139eb910804b00d9380c0c18440bba43129b4072c5edca2fa84a577833f39d1",
+      "bytes": 132252,
+      "rows": [
+        "twilek",
+        "twilek",
+        "togruta",
+        "togruta"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "rodian-lasat-ii",
+      "file": "public/art/portraits/rodian-lasat-ii.webp",
+      "sha256": "137860e7b479c504e6923eef8982575f1fe477c437d95e34d6193d0fc7a7e92c",
+      "bytes": 205026,
+      "rows": [
+        "rodian",
+        "rodian",
+        "lasat",
+        "lasat"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "droid-ii",
+      "file": "public/art/portraits/droid-ii.webp",
+      "sha256": "97bf379813efee2fd4420ab52e6a6e739091a0a9eea116d824ff7cdebf6d0da0",
+      "bytes": 149738,
+      "rows": [
+        "droid",
+        "droid",
+        "droid",
+        "droid"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "kel-nautolan-ii",
+      "file": "public/art/portraits/kel-nautolan-ii.webp",
+      "sha256": "552d8af6662809e02b8791521f1206fe74b96915ae6bfbc9036328f4345b1fb1",
+      "bytes": 178012,
+      "rows": [
+        "kel_dor",
+        "kel_dor",
+        "nautolan",
+        "nautolan"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "clones-ii",
+      "file": "public/art/portraits/clones-ii.webp",
+      "sha256": "a0256fe5c2ea0f75ab1e66114ca42233d6df747b4605a0076aac21beeefc7188",
+      "bytes": 162326,
+      "rows": [
+        "clone",
+        "clone",
+        "clone",
+        "clone"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
+    },
+    {
+      "atlas": "moncal-bothan-ii",
+      "file": "public/art/portraits/moncal-bothan-ii.webp",
+      "sha256": "f5979cb09da2ea8e4373615b0fb9575bd0a59e980261dfd408b3aa18b8ed2300",
+      "bytes": 181428,
+      "rows": [
+        "mon_calamari",
+        "mon_calamari",
+        "bothan",
+        "bothan"
+      ],
+      "width": 1200,
+      "height": 1200,
+      "columns": 4
     }
   ]
 }

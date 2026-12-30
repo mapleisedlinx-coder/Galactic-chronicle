@@ -84,10 +84,43 @@ try {
  }
  const roleLineage=await rolePortrait.getAttribute('data-portrait-lineage');
  await roleStudio.getByLabel('Preview outfit').selectOption('beskar_kit');
- await rolePage.waitForFunction(()=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-mode')==='helmet-svg128');
+ await rolePage.waitForFunction(()=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-mode')==='helmet-webp');
+ assert.ok(await rolePortrait.locator('img[data-helmet-art="mandalorian"]').evaluate(async img=>{await img.decode();return img.naturalWidth===300;}));
  await roleStudio.getByLabel('Preview outfit').selectOption('faction_default');
  await rolePage.waitForFunction(()=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-job-costume')==='shadow_freight');
  assert.equal(await rolePortrait.getAttribute('data-portrait-lineage'),roleLineage);
+ // Real age-eligible clone service, despite chronological age ten, and
+ // Imperial career card use the exact current era/job and raster helmets.
+ const cloneLife={...life,name:'CL-8021',age:10,speciesId:'clone',speciesName:'Clone',gender:'male',
+   eraId:'clone_wars',currentYear:-20,factionId:'galactic_republic',currentJobId:'cw_rep_clone_trooper',highestRankTier:1,currentPlanetId:'kamino',
+   pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null};
+ const military=await browser.newPage({viewport:{width:390,height:844}});
+ await military.route('**/*',route=> /^http:\/\/127\.0\.0\.1:4189\//.test(route.request().url())?route.continue():route.abort());
+ military.on('pageerror',e=>errors.push(e.message));
+ await military.addInitScript(state=>{localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},cloneLife);
+ await military.goto('http://127.0.0.1:4189/');await military.getByTestId('title-continue-btn').click();
+ const cloneHeader=military.getByTestId('header-character-avatar');await cloneHeader.waitFor();
+ assert.equal(await cloneHeader.getAttribute('data-portrait-mode'),'helmet-webp');
+ assert.equal(await cloneHeader.getAttribute('data-helmet-art'),'clone_phase2');
+ assert.ok(await cloneHeader.locator('img[data-helmet-art="clone_phase2"]').evaluate(async img=>{await img.decode();return img.naturalWidth===300;}));
+ const adultMilitary={...life,name:'Cato Venn',speciesId:'human',speciesName:'Human',age:27,factionId:'galactic_empire',currentJobId:'gcw_imp_stormtrooper',eraId:'age_of_rebellion',currentYear:0,currentPlanetId:'coruscant'};
+ const board=await browser.newPage({viewport:{width:390,height:844}});
+ await board.route('**/*',route=> /^http:\/\/127\.0\.0\.1:4189\//.test(route.request().url())?route.continue():route.abort());board.on('pageerror',e=>errors.push(e.message));
+ await board.addInitScript(state=>{localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},adultMilitary);
+ await board.goto('http://127.0.0.1:4189/');await board.getByTestId('title-continue-btn').click();
+ const soldier=board.getByTestId('header-character-avatar');await soldier.waitFor();
+ assert.equal(await soldier.getAttribute('data-helmet-art'),'imperial');assert.ok(await soldier.locator('img[data-helmet-art="imperial"]').evaluate(async img=>{await img.decode();return img.naturalWidth===300;}));
+ await board.getByTestId('mobile-tab-path').click();await board.getByTestId('path-subtab-jobs').click();
+ const registry=board.getByTestId('career-registry-section');await registry.waitFor();if(await registry.getAttribute('data-collapsed')==='true')await registry.locator('button').first().click();
+ await board.getByTestId('job-scope-all').click();
+ await board.getByTestId('job-faction-select').selectOption('galactic_empire');
+ await board.getByRole('searchbox',{name:'Search career registry'}).fill('Imperial Stormtrooper Private');
+ const storm=board.getByTestId('job-card-gcw_imp_stormtrooper');await storm.waitFor();await storm.scrollIntoViewIfNeeded();
+ const cardArt=storm.locator(':scope > summary img');assert.ok(await cardArt.evaluate(async img=>{await img.decode();return img.naturalWidth===300&&img.src.endsWith('/imperial.webp');}));
+ for(const [width,height] of [[320,720],[390,844],[690,844],[844,690],[1280,850]]){
+   await board.setViewportSize({width,height});assert.ok(await board.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await storm.scrollIntoViewIfNeeded();await storm.screenshot({path:'ui-checks/portrait-military-job-'+width+'.png'});
+ }
  assert.deepEqual(errors,[]);
- console.log('Creator decoded a real atlas; Portrait Studio rendered stable Twi’lek identity at five ages and three widths; Hutt spice runner correctly wore a decoded cinematic costume at five mobile/Fold/desktop widths and deliberate Beskar preview kept stable identity, no errors.');
+ console.log('Creator decoded a real atlas; Portrait Studio rendered stable Twi’lek identity at five ages and three widths; Hutt spice runner correctly wore a decoded cinematic costume at five mobile/Fold/desktop widths and deliberate Beskar preview kept stable identity; age-eligible clone service and Imperial stormtrooper real role-card art decoded on five widths, no errors.');
 } finally {await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

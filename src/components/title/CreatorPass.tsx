@@ -16,7 +16,7 @@ export function CreatorPass({panel}: {panel: ReturnType<typeof useTitleScreen>})
         <b>{formatGalacticYear(clampedStartYear)}</b>
       </div>
       <div className="sb-citizen">
-        <CharacterAvatar name={name || 'Citizen'} gender={gender} speciesId={speciesId}
+        <CharacterAvatar name={name || 'Citizen'} gender={gender} speciesId={speciesId} droidChassis={speciesId==='droid'&&selectedEra.id==='clone_wars'&&factionId==='cis_separatists'?'battle':undefined}
           factionId={factionId} age={age} eraId={selectedEra.id}
           forceSensitive={forceMode==='yes'} forceAlignment={0} forceLevel={forceMode==='yes'?35:0} size="lg"/>
         <div>

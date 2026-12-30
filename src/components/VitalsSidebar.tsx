@@ -250,6 +250,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               name={state.name}
               gender={state.gender}
               speciesId={state.speciesId}
+              droidChassis={state.speciesId==='droid'&&state.serviceObligation?.group==='battle_droid'?'battle':undefined}
               factionId={state.factionId}
               age={state.age}
               forceSensitive={state.forceSensitive}
@@ -1142,6 +1143,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
                       name={state.name}
                       gender={state.gender}
                       speciesId={state.speciesId}
+                      droidChassis={state.speciesId==='droid'&&state.serviceObligation?.group==='battle_droid'?'battle':undefined}
                       factionId={state.factionId}
                       age={state.age}
                       forceSensitive={state.forceSensitive}

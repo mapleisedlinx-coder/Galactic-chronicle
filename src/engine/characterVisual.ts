@@ -1,5 +1,5 @@
 import type { CharacterGender, JobData } from './types';
-import { portraitRoleFacts, type JobCostume } from './jobPortrait';
+import { portraitRoleFacts, portraitServiceFaction, serviceCostume, serviceRoleHelmet, isHelmetCompatibleSpecies, type JobCostume, type ServiceHelmet, type HelmetPortrait } from './jobPortrait';
 import { portraitSpeciesId, portraitIdentitySeed } from './portraitArt';
 
 export type CharacterAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
@@ -67,6 +67,8 @@ export interface CharacterVisualInput {
   name: string;
   gender?: CharacterGender;
   speciesId: string;
+  /** Permanent manufactured chassis family; never inferred from present career. */
+  droidChassis?:'battle';
   factionId: string;
   age: number;
   forceSensitive?: boolean;
@@ -111,13 +113,17 @@ export interface CharacterVisualInput {
 
 export interface CharacterVisualProfile {
   speciesId: string;
+  droidChassis?:'battle';
   gender: CharacterGender;
   headFeature: SpeciesHeadFeature;
   ageStage: CharacterAgeStage;
   attireStyle: CharacterAttireStyle;
   wearsMandoHelmet: boolean;
   jobCostume?: JobCostume;
-  serviceHelmet?:'clone_phase1'|'clone_phase2'|'imperial'|'first_order';
+  serviceHelmet?:ServiceHelmet;
+  helmetPortrait?:HelmetPortrait;
+  helmetPlateTint?:string;
+  helmetAccentTint?:string;
   skinPrimary: string;
   skinShadow: string;
   accentFeatureColor: string;
@@ -179,26 +185,37 @@ const ZABRAK_PALETTES = [
   { primary: '#D49E72', shadow: '#A4714A', accent: '#36271F' },
 ];
 
+/** Clones may reach service age while ordinary adolescents are still
+ * excluded. Require the real clone-only service appointment and authored
+ * minimum age, never a name/era or a forged wardrobe choice. */
+function ageEligibleCloneService(input:CharacterVisualInput):boolean {
+  return portraitSpeciesId(input.speciesId)==='clone'&&input.job?.serviceGroup==='clone'&&
+    input.age>=Math.max(10,input.job.requirements.minAge??input.job.requirements.min_age??18);
+}
+
 function deriveAttireStyle(
   input: CharacterVisualInput
 ):{attireStyle:CharacterAttireStyle;outfitPrimary:string;outfitTrim:string;frameRingColor:string;wearsMandoHelmet:boolean;jobCostume?:JobCostume}{
   const {job,jobTitle,currentJobId,age,showFaceInPreview}=input;
-  const factionId=job?.faction??input.factionId;
-  const {roleText:title,service,pilot,costume,civilianWork,specialty}=portraitRoleFacts(job,jobTitle,currentJobId);
+  const factionId=portraitServiceFaction(job,input.factionId,input.eraId,jobTitle);
+  const {roleText:title,service,pilot,costume,civilianWork,specialty,arch}=portraitRoleFacts(job,jobTitle,currentJobId);
   const role=Boolean(job||currentJobId||jobTitle);
-  const make=(attireStyle:CharacterAttireStyle,outfitPrimary:string,outfitTrim:string,frameRingColor=outfitTrim,wearsMandoHelmet=false)=>({attireStyle,outfitPrimary,outfitTrim,frameRingColor,wearsMandoHelmet});
-  if(age<16||(job&&age<(job.requirements.minAge??job.requirements.min_age??18)))return make('youth_tunic','#554B46','#B5A48B');
-  if((factionId==='jedi_order'&&!civilianWork)||specialty==='jedi'||(!job&&/\b(jedi|padawan|je'daii)\b/.test(title)&&!civilianWork))return make('jedi_robe','#8C6D4F','#D7C09E','#4EA8DE');
-  if(factionId==='sith_empire'&&(specialty==='sith'||(!civilianWork&&/\b(sith|inquisitor|darth|acolyte)\b/.test(title))||!role))return make('sith_cowl','#241B22','#C9474C');
-  if(factionId==='mandalorians'&&(!role||!civilianWork||specialty==='mandalorian'))return make('mandalorian_armor','#3D5368','#BDB5A6','#E0A43E',age>=18&&!showFaceInPreview);
-  if(factionId==='galactic_republic'&&portraitSpeciesId(input.speciesId)==='clone'&&service&&!civilianWork&&(!job||specialty==='infantry'||specialty==='recon'))return make('clone_armor','#D9DDE1','#B94B42','#E0A43E');
-  if(factionId==='first_order'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('first_order_trooper','#EBEFF2','#17202A','#D65A58'):make('first_order_uniform','#18202A','#AAB6C2','#D65A58');
-  if(factionId==='galactic_empire'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('imperial_trooper','#E3E6E9','#141B20','#8B9BB0'):make('imperial_uniform','#4D5148','#CBD0C6','#8B9BB0');
-  if((factionId==='rebel_alliance'||factionId==='resistance'||factionId==='new_republic')&&service&&!civilianWork)return pilot?make('rebel_flight','#B85B34','#E5E7EB','#D97736'):make('rebel_uniform','#665E45','#B8A78B','#D97736');
-  if(factionId==='chiss_ascendancy'&&service&&!civilianWork)return make('chiss_uniform','#E0E4E8','#31465A','#83B4DF');
-  if(factionId==='cis_separatists'&&service&&!civilianWork)return make('separatist_uniform','#283D53','#A8BCCF','#60A5FA');
-  if(factionId==='galactic_republic'&&service&&!civilianWork)return make('republic_uniform','#65575B','#D1B477','#E0A43E');
-  if(factionId==='sith_empire'&&service&&!civilianWork)return make('sith_uniform','#34313A','#B25A53','#C9474C');
+  const make=(attireStyle:CharacterAttireStyle,outfitPrimary:string,outfitTrim:string,frameRingColor=outfitTrim,wearsMandoHelmet=false,jobCostume?:JobCostume)=>({attireStyle,outfitPrimary,outfitTrim,frameRingColor,wearsMandoHelmet,jobCostume});
+  if((age<16&&!ageEligibleCloneService(input))||(job&&age<(job.requirements.minAge??job.requirements.min_age??18)))return make('youth_tunic','#554B46','#B5A48B');
+  if((factionId==='jedi_order'&&!civilianWork&&!service)||specialty==='jedi'||(!job&&/\b(jedi|padawan|je'daii)\b/.test(title)&&!civilianWork))return make('jedi_robe','#8C6D4F','#D7C09E','#4EA8DE',false,'jedi_robe');
+  if(factionId==='sith_empire'&&(specialty==='sith'||(!civilianWork&&!service&&/\b(sith|inquisitor|darth|acolyte)\b/.test(title))||!role))return make('sith_cowl','#241B22','#C9474C','#C9474C',false,'sith_robe');
+  if(specialty==='force')return make('jedi_robe','#584D3F','#BAB7A1','#B5AA89',false,'force_robes');
+  if(factionId==='mandalorians'&&(!role||!civilianWork||specialty==='mandalorian'))return make('mandalorian_armor','#3D5368','#BDB5A6','#E0A43E',age>=18&&!showFaceInPreview,'mando_armor');
+  if(factionId==='galactic_republic'&&portraitSpeciesId(input.speciesId)==='clone'&&service&&!civilianWork&&(!job||specialty==='infantry'||specialty==='recon'))return make('clone_armor','#D9DDE1','#B94B42','#E0A43E',false,'clone_armor');
+  const militaryOutfit=serviceCostume(factionId,pilot,specialty==='navy'||arch==='pilot_navy'&&!pilot);
+  if(factionId==='first_order'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('first_order_trooper','#EBEFF2','#17202A','#D65A58',false,'first_order_armor'):make('first_order_uniform','#18202A','#AAB6C2','#D65A58',false,militaryOutfit);
+  if(factionId==='galactic_empire'&&service&&!civilianWork)return /\b(trooper|stormtrooper)\b/.test(title)?make('imperial_trooper','#E3E6E9','#141B20','#8B9BB0',false,'imperial_armor'):make('imperial_uniform','#4D5148','#CBD0C6','#8B9BB0',false,militaryOutfit);
+  if((factionId==='rebel_alliance'||factionId==='resistance'||factionId==='new_republic')&&service&&!civilianWork)return pilot?make('rebel_flight','#B85B34','#E5E7EB','#D97736',false,militaryOutfit):make('rebel_uniform','#665E45','#B8A78B','#D97736',false,militaryOutfit);
+  if(factionId==='chiss_ascendancy'&&service&&!civilianWork)return make('chiss_uniform','#E0E4E8','#31465A','#83B4DF',false,militaryOutfit);
+  if(factionId==='cis_separatists'&&service&&!civilianWork)return make('separatist_uniform','#283D53','#A8BCCF','#60A5FA',false,militaryOutfit);
+  if(factionId==='galactic_republic'&&service&&!civilianWork)return make('republic_uniform','#65575B','#D1B477','#E0A43E',false,militaryOutfit);
+  if(factionId==='sith_empire'&&service&&!civilianWork)return make('sith_uniform','#34313A','#B25A53','#C9474C',false,(input.eraId??job?.era?.[0])==='jedi_civil_war'&&/trooper|infantry|marksman|vanguard/.test(title)?'sith_silver_armor':militaryOutfit);
+  if(service&&!civilianWork)return make('republic_uniform','#454D4E','#96A7AC','#A7AEB5',false,militaryOutfit);
   if(costume&&role)return {...make(['shadow_freight','syndicate'].includes(costume)?'underworld_collar':'civilian_jacket','#2F4156','#94A3B8'),jobCostume:costume};
   if(['hutt_cartel','crimson_dawn','pyke_syndicate','bounty_hunters_guild','black_sun'].includes(factionId))return make('underworld_collar','#3A2E2B',factionId==='crimson_dawn'?'#D65A5A':'#C89B4F');
   // Allegiance alone does not entitle a civilian to a military uniform.
@@ -460,10 +477,17 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
       ? getWardrobeStyleById(input.wardrobeStyleId)
       : null;
   const effectiveAttireStyle: CharacterAttireStyle =
-    input.age<16?'youth_tunic':isIncarcerated?'civilian_jacket':(customWardrobe?.attireOverride as CharacterAttireStyle | undefined) ?? attire.attireStyle;
+    input.age<16&&!ageEligibleCloneService(input)?'youth_tunic':isIncarcerated?'civilian_jacket':(customWardrobe?.attireOverride as CharacterAttireStyle | undefined) ?? attire.attireStyle;
   const effectiveWearsMandoHelmet =
     input.age>=18 && !input.showFaceInPreview && !isIncarcerated &&
-    effectiveAttireStyle === 'mandalorian_armor';
+    effectiveAttireStyle === 'mandalorian_armor' && isHelmetCompatibleSpecies(speciesId);
+  const helmetEra=input.eraId??input.job?.era?.[0];
+  const helmetFaction=portraitServiceFaction(input.job,input.factionId,helmetEra,input.jobTitle);
+  const activeServiceHelmet:ServiceHelmet|undefined = (input.age>=16||ageEligibleCloneService(input))&&!input.showFaceInPreview&&!isIncarcerated&&!customWardrobe&&isHelmetCompatibleSpecies(speciesId) && attire.attireStyle!=='youth_tunic' && currentRole.service&&!currentRole.civilianWork
+    ? serviceRoleHelmet(helmetFaction,currentRole.roleText,currentRole.pilot,helmetEra,input.currentYear,effectiveAttireStyle==='clone_armor') : undefined;
+  const helmetPortrait:HelmetPortrait|undefined = effectiveWearsMandoHelmet
+    ? customWardrobe ? 'mandalorian' : currentRole.pilot ? (input.job?.rankTier??input.rankTier??1)>=9?'mandalorian_dark_pilot':'mandalorian_pilot' : helmetEra==='mandalorian_wars' || /neo.crusader/.test(currentRole.roleText) ? 'neo_crusader' : 'mandalorian'
+    : activeServiceHelmet;
 
   const resolvedEyeColor = hasSithEyes ? '#F59E0B' : eyeColor;
   const resolvedOutfitPrimary = isIncarcerated
@@ -487,16 +511,17 @@ export function deriveCharacterVisual(input: CharacterVisualInput): CharacterVis
 
   return {
     speciesId,
+    droidChassis: speciesId==='droid'?input.droidChassis:undefined,
     gender,
     headFeature,
     ageStage,
     attireStyle: effectiveAttireStyle,
     wearsMandoHelmet: effectiveWearsMandoHelmet,
-    jobCostume: !isIncarcerated && input.age>=16 ? customWardrobe?undefined:attire.jobCostume : undefined,
-    serviceHelmet: input.age>=16&&!input.showFaceInPreview&&!isIncarcerated
-      ? effectiveAttireStyle==='clone_armor'?(input.currentYear!=null&&input.currentYear>=-21?'clone_phase2':'clone_phase1')
-      :effectiveAttireStyle==='imperial_trooper'?'imperial':effectiveAttireStyle==='first_order_trooper'?'first_order':undefined
-      :undefined,
+    jobCostume: !isIncarcerated && (input.age>=16||ageEligibleCloneService(input)) && !helmetPortrait ? customWardrobe?effectiveAttireStyle==='mandalorian_armor'?'mando_armor':undefined:attire.jobCostume : undefined,
+    serviceHelmet: activeServiceHelmet,
+    helmetPortrait,
+    helmetPlateTint: effectiveWearsMandoHelmet && /^#[0-9a-f]{6}$/i.test(input.beskarPlateHex??'') ? input.beskarPlateHex! : undefined,
+    helmetAccentTint: effectiveWearsMandoHelmet ? (/^#[0-9a-f]{6}$/i.test(input.beskarAccentHex??'') ? input.beskarAccentHex! : customWardrobe?.attireOverride==='mandalorian_armor' ? customWardrobe.outfitTrim : undefined) : undefined,
     skinPrimary,
     skinShadow,
     accentFeatureColor,

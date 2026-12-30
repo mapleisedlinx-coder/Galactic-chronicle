@@ -20,10 +20,11 @@ export function CinematicFace({
   const era=designFor(eraId??'');
   const child=profile.ageStage==='child'||profile.ageStage==='infant';
   const organic=profile.headFeature!=='droid_chassis';
+  const canWearFabric=organic&&profile.headFeature!=='wookiee_fur';
   const masked=profile.headFeature==='miraluka_blindfold'||profile.headFeature==='kel_dor_mask';
   const humanoid=['human_hair','clone_lineage','chiss_hair','twilek_lekku','togruta_montrals','zabrak_horns','mirialan_tattoos','sith_tendrils'].includes(profile.headFeature);
   const baseY=child?63:66;
-  const rankVisible=profile.rankInsigniaBars>0&&!profile.isIncarcerated&&profile.attireStyle==='imperial_uniform';
+  const rankVisible=canWearFabric&&profile.rankInsigniaBars>0&&!profile.isIncarcerated&&profile.attireStyle==='imperial_uniform';
   return (
     <div className="absolute inset-0 overflow-hidden" data-testid="cinematic-face" aria-hidden="true">
       <div className="absolute inset-0 overflow-hidden" style={{transform:portrait.mirror?'scaleX(-1)':undefined}}>
@@ -40,7 +41,7 @@ export function CinematicFace({
           }}
         />
       </div>
-      {profile.jobCostume && organic && profile.headFeature!=='wookiee_fur' && !profile.isIncarcerated &&
+      {profile.jobCostume && canWearFabric && !profile.isIncarcerated &&
         <img src={'./art/job-costumes/'+profile.jobCostume+'.webp'} alt="" draggable={false}
           data-portrait-costume-art={profile.jobCostume}
           className="pointer-events-none absolute bottom-0 left-0 w-full select-none"
@@ -70,7 +71,7 @@ export function CinematicFace({
         </defs>
         {/* A softly graded actual collar reads in tiny avatars while leaving
             the face uncovered. The original baked fabric provides its texture. */}
-        {!profile.jobCostume&&profile.attireStyle!=='civilian_jacket'&&profile.attireStyle!=='youth_tunic'&&
+        {canWearFabric&&!profile.jobCostume&&profile.attireStyle!=='civilian_jacket'&&profile.attireStyle!=='youth_tunic'&&
           <g>
             <rect x="0" y="100" width="128" height="28" fill={`url(#${uid}-collar)`}/>
             <path d="M0 125 L28 115 L42 123 M128 125 L100 115 L86 123" fill="none" stroke={profile.outfitTrim} strokeOpacity=".62" strokeWidth="2"/>
@@ -78,7 +79,7 @@ export function CinematicFace({
               <path d="M0 112 L31 118 L40 128 H0 Z M128 112 L97 118 L88 128 H128 Z" fill={profile.outfitPrimary} opacity=".8"/>:
               <path d="M4 127 H40 M88 127 H124" stroke={profile.outfitTrim} strokeWidth="2" opacity=".68"/>}
           </g>}
-        {profile.hasVigoMantle&&
+        {canWearFabric&&profile.hasVigoMantle&&
           <g data-portrait-evolution="vigo-mantle">
             <path d="M0 111 L27 113 L45 128 H0 Z M128 111 L101 113 L83 128 H128 Z" fill="#291820" opacity=".88"/>
             <path d="M3 113 L28 116 L41 125 M125 113 L100 116 L87 125" fill="none" stroke="#C09955" strokeWidth="1.5"/>

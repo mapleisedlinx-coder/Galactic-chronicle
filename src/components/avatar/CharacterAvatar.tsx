@@ -1,7 +1,7 @@
 import React from 'react';
 import { useId, useMemo } from 'react';
 import { deriveCharacterVisual, type AvatarStatusBadge, type CharacterVisualInput } from '../../engine/characterVisual';
-import { HighDetailPortraitSvg } from './Portrait';
+import { CinematicHelmet } from './CinematicHelmet';
 import { CinematicFace } from './CinematicFace';
 import { selectCinematicPortrait } from '../../engine/portraitArt';
 
@@ -93,6 +93,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         visualInput.name,
         visualInput.gender,
         visualInput.speciesId,
+        visualInput.droidChassis,
         visualInput.factionId,
         visualInput.eraId,
         visualInput.currentYear,
@@ -124,7 +125,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
     );
 
     const face = selectCinematicPortrait(profile,visualInput.age);
-    const helmeted = Boolean(profile.serviceHelmet||profile.wearsMandoHelmet);
+    const helmeted = Boolean(profile.helmetPortrait);
     const badgeSummary = profile.statusBadges.map((b) => b.label).join('; ');
     const badgeKinds = profile.statusBadges.map((b) => b.kind).join(',');
     const evolutionFlags = [
@@ -137,21 +138,21 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
     ]
       .filter(Boolean)
       .join(',');
-    const ariaLabel = `${visualInput.name || 'Citizen'} portrait (${profile.speciesId.replace(/_/g, ' ')}, ${profile.gender}, ${profile.ageStage}${profile.wearsMandoHelmet ? ', Mandalorian helmet' : ''}${badgeSummary ? `, ${badgeSummary}` : ''})`;
+    const ariaLabel = `${visualInput.name || 'Citizen'} portrait (${profile.speciesId.replace(/_/g, ' ')}, ${profile.gender}, ${profile.ageStage}${profile.wearsMandoHelmet ? ', Mandalorian helmet' : profile.serviceHelmet ? ', service helmet' : ''}${badgeSummary ? `, ${badgeSummary}` : ''})`;
 
     return (
       <div
         role="img"
         aria-label={ariaLabel}
         data-testid={dataTestId}
-        data-species={profile.speciesId} data-service-helmet={profile.serviceHelmet}
+        data-species={profile.speciesId} data-service-helmet={profile.serviceHelmet} data-helmet-art={profile.helmetPortrait}
         data-gender={profile.gender}
         data-attire={profile.attireStyle}
-        data-job-costume={profile.jobCostume}
+        data-job-costume={profile.headFeature!=='droid_chassis'&&profile.headFeature!=='wookiee_fur'?profile.jobCostume:undefined}
         data-evolution={evolutionFlags}
         data-corruption={profile.darkSideCorruptionLevel}
         data-rank-bars={profile.rankInsigniaBars}
-        data-portrait-mode={helmeted?'helmet-svg128':'cinematic-webp'}
+        data-portrait-mode={helmeted?'helmet-webp':'cinematic-webp'}
         data-portrait-lineage={face.lineage}
         data-portrait-age={profile.ageStage}
         data-portrait-cell={face.row+':'+face.column}
@@ -169,7 +170,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
             profile.isDeceased ? 'grayscale opacity-75' : ''
           }`}
         >
-          {helmeted ? <HighDetailPortraitSvg profile={profile} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} /> :
+          {helmeted ? <CinematicHelmet profile={profile} eraId={visualInput.eraId} /> :
             <CinematicFace profile={profile} portrait={face} uid={uid} age={visualInput.age} eraId={visualInput.eraId} scars={visualInput.battleScarsCount} />}
 
           {/* Subtle corner holo-reticles for medium and larger frames */}

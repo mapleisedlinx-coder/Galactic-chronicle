@@ -69,7 +69,7 @@ export function IdentityStepView({ panel }: { panel: Props }) {
                 <CharacterAvatar
                   name={name || 'Citizen'}
                   gender={gender}
-                  speciesId={speciesId} eraId={selectedEra.id}
+                  speciesId={speciesId} droidChassis={speciesId==='droid'&&selectedEra.id==='clone_wars'&&factionId==='cis_separatists'?'battle':undefined} eraId={selectedEra.id}
                   factionId={factionId}
                   age={selectedStartingAge}
                   forceSensitive={forceMode === 'yes'}

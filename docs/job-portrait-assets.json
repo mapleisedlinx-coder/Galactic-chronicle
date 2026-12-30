@@ -1,10 +1,17 @@
 {
-  "source": "OpenAI ImageGen; original fictional space opera occupational concept art, generated with existing human-a atlas as visual style and framing reference only. No external downloads or official likenesses.",
+  "source": "OpenAI ImageGen; original fictional space opera occupational concept art. Established 9.4/10.0.1 game face and costume atlases served as visual style and framing reference; official StarWars.com and SWTOR Holonet design context is documented separately. No official artwork downloads or actor likenesses.",
   "assets": [
     {
       "file": "public/art/job-costumes/archive.webp",
       "bytes": 10742,
       "sha256": "e2d0279beddbbe0fb9cd4369c7ab218ac2b34e723cd685cc2cc05684bbc3cf9e",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/chiss_service.webp",
+      "bytes": 10844,
+      "sha256": "5fdbe8dcd4461e9a17edbb28a7a61c444de82ea738854444bb5109542a7c0329",
       "width": 300,
       "height": 172
     },
@@ -26,6 +33,13 @@
       "file": "public/art/job-costumes/clinic.webp",
       "bytes": 7910,
       "sha256": "b5c786b7b02d5b76d6f278667c8168a5d660cd519fc5035b5b9cdb4188a34bef",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/clone_armor.webp",
+      "bytes": 10068,
+      "sha256": "2267ca9a814efdd0354e4a6bd3f5e58b7dab4f368afd2a5f94b6eb30e16837bc",
       "width": 300,
       "height": 172
     },
@@ -58,6 +72,27 @@
       "height": 172
     },
     {
+      "file": "public/art/job-costumes/first_order_armor.webp",
+      "bytes": 5420,
+      "sha256": "edac5a8e45a6f5c6ddb1e639359e7d7248b2c00f756e68ed6b37561e8f84d32a",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/first_order_navy.webp",
+      "bytes": 3132,
+      "sha256": "eb5d4f4f9157cc2af4a78e6dfa0ea4de2929a99ddb230b62d1bec928ca019ff8",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/force_robes.webp",
+      "bytes": 12400,
+      "sha256": "0fd6e7a6a5b247b30bfeadf486f3fe7cf82c1a18da79139be275831bb1c95281",
+      "width": 300,
+      "height": 172
+    },
+    {
       "file": "public/art/job-costumes/formal.webp",
       "bytes": 9164,
       "sha256": "7f388f12a016d1d9a7448658ba50edb0e467f733d35ee939a428b78be1319da4",
@@ -79,9 +114,93 @@
       "height": 172
     },
     {
+      "file": "public/art/job-costumes/imperial_armor.webp",
+      "bytes": 5564,
+      "sha256": "4f63387377f59f102b0ffda31bc9b40fea0eb91eb2a5ec5e6e1ed53e6a5171c8",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/imperial_flight.webp",
+      "bytes": 6432,
+      "sha256": "aea30223dddb38fab581f16e5d1aa6eb729ff2449b1754b10c02a0ddf3cebec6",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/imperial_ground.webp",
+      "bytes": 9920,
+      "sha256": "46c7643bd7eed5e62d5fd4c2a5a34e691ff6e6438e8cffe795710e8c0b4b4d8f",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/imperial_navy.webp",
+      "bytes": 6730,
+      "sha256": "f1fdb11d6b76cdec124f52d98aed43a520958f413da7ccb5c9b8e213f0eeb9d4",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/jedi_robe.webp",
+      "bytes": 10280,
+      "sha256": "8e03edcb0c126b10dc11cb4ba45de0fa9a08cd8ed5ea685fcc8551c5a03d4cb4",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/mando_armor.webp",
+      "bytes": 9018,
+      "sha256": "eeb4e88928edbaffcd40722c1848deb13f0f8648c02ba0e94c675b0eafdda85b",
+      "width": 300,
+      "height": 172
+    },
+    {
       "file": "public/art/job-costumes/merchant.webp",
       "bytes": 8994,
       "sha256": "cd8f0343f51c24bec058c6968bb62d66c6abd93dd02ff0452fcf7100be0df326",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/new_republic_navy.webp",
+      "bytes": 6078,
+      "sha256": "86e52a2cfd43ea9dc06c74222a7142e5f4cfff65c83a821681adc3934ba155f3",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/rebel_flight.webp",
+      "bytes": 12392,
+      "sha256": "f49ffa633788431fd7ef36e8434312bd536b368a65525093604f0db7fdb926a6",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/rebel_ground.webp",
+      "bytes": 10752,
+      "sha256": "a7c3e2dd6de92d0dd95b117e566200d76f461099df243514b1ba4166a721761a",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/republic_ground.webp",
+      "bytes": 10410,
+      "sha256": "2a23aa3eb71c18e326b926278b327eaf0e00afb2b6beaa69a61020f49358cc74",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/republic_navy.webp",
+      "bytes": 7142,
+      "sha256": "90cb2866e382e11eeab1ca6bb39fa0acb9cc0cf075e05be21a64cf8966b3a302",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/resistance_navy.webp",
+      "bytes": 8752,
+      "sha256": "0509d5b1fc0674ea3397550d27173f5899a6b3c561e094a20b6ca53d1e81149d",
       "width": 300,
       "height": 172
     },
@@ -100,9 +219,37 @@
       "height": 172
     },
     {
+      "file": "public/art/job-costumes/separatist_service.webp",
+      "bytes": 7704,
+      "sha256": "3bb73fa578bb8081746839246c96edffec7afd59703f541be58fca2f3079c0d4",
+      "width": 300,
+      "height": 172
+    },
+    {
       "file": "public/art/job-costumes/shadow_freight.webp",
       "bytes": 9886,
       "sha256": "fee65d3ffde818d743c48574559a4355c1d87eb94875da1ec131d0739d456928",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/sith_robe.webp",
+      "bytes": 8618,
+      "sha256": "7989f9ed5f091f3ca65ae3e1abe0e2d8c6e7fe79ee809b9088554763d5e86e1f",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/sith_service.webp",
+      "bytes": 9254,
+      "sha256": "ca37ffc42ceed2d7ac9096069b85d612766dc6c3efa84ce4eb12803ab8fd3275",
+      "width": 300,
+      "height": 172
+    },
+    {
+      "file": "public/art/job-costumes/sith_silver_armor.webp",
+      "bytes": 9094,
+      "sha256": "50407dbae781c4fcfbc9f41f751313c79d55d11638c5b4f50f7c5446bbdf1167",
       "width": 300,
       "height": 172
     },
@@ -117,6 +264,69 @@
       "file": "public/art/job-portraits/archive.webp",
       "bytes": 15476,
       "sha256": "a5054fcc47c95dfefe141bef526343151af94b700b20a981bf8cd59c9c409430",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/artisan.webp",
+      "bytes": 21316,
+      "sha256": "b232f8a12c6d5df11b94161e0fee0b508f71bd7d223b1438161062a90e201b93",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/astromech_droid.webp",
+      "bytes": 15512,
+      "sha256": "bced49f1e817a7bfe269cffb73f5a1f6157eeca3122f3b040960af879a95566c",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/battle_droid_b1.webp",
+      "bytes": 12108,
+      "sha256": "be61a86bf2d45ff6a320faa9eb0adbc436a85dd8c9ab0ee6d399a2276988362d",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/battle_droid_b2.webp",
+      "bytes": 13788,
+      "sha256": "093558aa4e4dd3f51f1306a5571c139f21668fb10f9df36f8d0e0ae6739ec747",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/bounty_hunter.webp",
+      "bytes": 14578,
+      "sha256": "37fba7bbb89871222b75c8ff52d46628e4b7c3285f728f62100e73c59a939df7",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/business_leader.webp",
+      "bytes": 13824,
+      "sha256": "510cbcd4513831c0c5efef7d9ba6ac11adc8431028cbbdea0ceda4fbbdc4cefd",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/chiss_civilian.webp",
+      "bytes": 10744,
+      "sha256": "3817b8b5fcfa0e9699b6a52c699c332ce12bc57ed086433662837d8ffd4e2af2",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/chiss_ground.webp",
+      "bytes": 12856,
+      "sha256": "73746538f496e5f63d6cf2f8f54dd16e0f4f0810783cd82cb61924f7003e7c15",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/chiss_navy.webp",
+      "bytes": 9390,
+      "sha256": "0d1502cb5f772fb4c3c17daa4ade0e4d4b979b61ab7ee56b51c3949070a83ec6",
       "width": 300,
       "height": 300
     },
@@ -142,6 +352,62 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/clone_medic.webp",
+      "bytes": 11928,
+      "sha256": "cb83881ab946a3e95193cea183cb89cee11e28a619d525afed4cd79d28656e85",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/clone_phase1.webp",
+      "bytes": 13382,
+      "sha256": "1290d7602fa4459aed0406f79bdd2ece4177b8b89f0bd45d6fee16d8c76e9a7e",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/clone_phase2.webp",
+      "bytes": 13616,
+      "sha256": "0e61bbca098df6b33d41f9031206b74c0398b395c44176b12d7c7e5f6e1d7594",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/clone_pilot.webp",
+      "bytes": 19514,
+      "sha256": "731630f76a20552f4984fb9477efa45f4168743ad38152e410fe93420b03949c",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/clone_veteran.webp",
+      "bytes": 13236,
+      "sha256": "6ee1b3eea1a5b703efaff81a8ef7e8928e4c3d0db4a74bc3ff88b30cfef3674a",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/corporate_security.webp",
+      "bytes": 11868,
+      "sha256": "7f13bd1c61ac4a6f92a4f7085b1db96bebf5bc2e23fcce532d67623aecb0917f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/crimson_broker.webp",
+      "bytes": 12712,
+      "sha256": "0fdec118b677b3b3f697147dcce1d42e71503774602cc700fe8e152c3e496e50",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/diplomat.webp",
+      "bytes": 11968,
+      "sha256": "9d0ba65dc83563d8bfc5384a4c33d2aa2c4911d2ce4c2323f4869b1deb8cccd3",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/droid_tech.webp",
       "bytes": 14920,
       "sha256": "01e939f7dc9c89b8b4ccf31b6ed2c406c23af9c5bfa60e36957e292a0d13c1fd",
@@ -163,9 +429,51 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/field_logistics.webp",
+      "bytes": 17906,
+      "sha256": "bd1f8cc9e2a9bf4a75951126f08e237ba069cbea0060d7c56f0671f55a9469a0",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/finance.webp",
       "bytes": 13562,
       "sha256": "fa9f37e9d29e8004fe286915d6a04f5348ef736d7e40a51a3f695b99019c5e6f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/first_order.webp",
+      "bytes": 11992,
+      "sha256": "e45776077f11f994c4e55f8ec77f89560bebcdb55e5ca00627fea0d58abb5203",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/first_order_navy.webp",
+      "bytes": 11282,
+      "sha256": "32a28c55a086899a9601d57dad761aa130997f983c7a8dce87e9a052f45de70d",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/first_order_pilot.webp",
+      "bytes": 11716,
+      "sha256": "0bc4e3a76036922c3953c52032ef713da19198d8b0a7c61db49c5ccd649f6e2e",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/flight_instructor.webp",
+      "bytes": 13768,
+      "sha256": "0fbee7d72098688345b162c3467daf38eb44b0502adffe2455e03f897bbd073e",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/force_scholar.webp",
+      "bytes": 16352,
+      "sha256": "da3ef642d131b179aec5191221a44af18993de757b33e83b78105f24dbcd0066",
       "width": 300,
       "height": 300
     },
@@ -184,6 +492,27 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/frontier_pilot.webp",
+      "bytes": 16740,
+      "sha256": "49f8832879f692bea7b113374e645da4a95cf611030ed46508b47aea42de55e9",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/governor.webp",
+      "bytes": 13488,
+      "sha256": "b2ab5c77b531735768b73162a29dee9f2a66095355785b0739811f25ec73ef5f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/holonet_tech.webp",
+      "bytes": 16608,
+      "sha256": "fba1b1603d9792237e956a4eda6ff2c8ee820af271d77bbca837de4a17a73ac9",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/hospitality.webp",
       "bytes": 15862,
       "sha256": "1f1aacb71e6e552afbbaafd80f6a0e6e4ddfec2c7686744253161a2de6846358",
@@ -191,9 +520,261 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/hutt_enforcer.webp",
+      "bytes": 19568,
+      "sha256": "a6691529b42a892ccaa8806213465574606cc1993601d58d7b70c4670d4aa5b4",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial.webp",
+      "bytes": 13742,
+      "sha256": "6fae35f494dde6655532cfbbbdef43565ec2f776422738c07fa1442193b8a901",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_clone.webp",
+      "bytes": 11098,
+      "sha256": "21a75d5090b35a44763335cd4232853cbd916fc2a8ac4a0e830ba8031b022a21",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_ground.webp",
+      "bytes": 16398,
+      "sha256": "082e69a9c9148a40a283087171fc10833515a8e3a2fccc54e6b3487abc5fdb39",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_knight.webp",
+      "bytes": 12854,
+      "sha256": "2bbc02a11d0de60dbd48c355fcf4ae1a49a319e27500a1f53e651337db673690",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_navy.webp",
+      "bytes": 10010,
+      "sha256": "3ecd67afac7472f4bf5e725be068b7205711b79421e56fef3471d9431a9b6e31",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_pilot.webp",
+      "bytes": 10234,
+      "sha256": "17f5549900d56ec4cc81efd9bbd4e93644829a290dde714537210fd4931c6daa",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/imperial_scout.webp",
+      "bytes": 14144,
+      "sha256": "02fae65802d59836b9b34a8abea6176c259013c057fe025217dcf4cfad2b0bb2",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/intelligence_analyst.webp",
+      "bytes": 12778,
+      "sha256": "f58370d7081a2c84afb470badd4c851443b50ceb90444e9cb5e46ea582fdb37e",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/jedaii_scholar.webp",
+      "bytes": 17662,
+      "sha256": "fd984de90e72f5b8145456b153844d49c382490d89dc6a6335d0b857869c980b",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/jedi_apprentice.webp",
+      "bytes": 10750,
+      "sha256": "3acd239decbb12c1bd435c8b284ebc38f1bd8ab56682980c98eb952ea7a0f748",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/jedi_knight.webp",
+      "bytes": 13872,
+      "sha256": "62eb9ae83abef9538aad341e1669c4545fc3ae9ed77ee38c32fcbd5c958e17ef",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/journalist.webp",
+      "bytes": 16230,
+      "sha256": "e42a4bba5043eb558aefc89f9087c98225d1d95b448f7df6a546658a72abda71",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/magistrate.webp",
+      "bytes": 11134,
+      "sha256": "d81663ab6c0579ab3e5b3f708734bbf2a9f94c0fe23543f8d63199566daa38be",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/mandalorian.webp",
+      "bytes": 15054,
+      "sha256": "b19376c46251ae96e6bac345e1bc783134482a230c85c5fc8325360d8129be87",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/mandalorian_dark_pilot.webp",
+      "bytes": 12980,
+      "sha256": "69d1fc4288b71250157c4de3abf1463f96f3c4ddf3b7326abd320c5498db9ca8",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/mandalorian_pilot.webp",
+      "bytes": 18374,
+      "sha256": "c4e423123fc954bb84c3d2396a17e3c88c36aac67a864d5b1b99481ef2278b89",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/mando_armorer.webp",
+      "bytes": 12922,
+      "sha256": "c938b97d24dd4a059f1cf3f10e43831969091329acd5524b47b12b368fe051a7",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/merchant.webp",
       "bytes": 16068,
       "sha256": "4e9fddac1d1f4f30589bfb12347df195b892ccb484af0812683efcd0bfbbb4db",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/moncal_admiral.webp",
+      "bytes": 17128,
+      "sha256": "bdf5b18526109abfaa3287b379bc281421104c3ac36576be8410b18a41123942",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/naval_medic.webp",
+      "bytes": 16588,
+      "sha256": "28e460dd12333d95dabe6581c9d16a85593f93909ed3542e7cae850336d605fc",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/neo_crusader.webp",
+      "bytes": 14518,
+      "sha256": "e96fa242722dbdb5321845c2ed5d3b83f42452d45cb7d3c1fe3c1bfde345d101",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/new_jedi_guardian.webp",
+      "bytes": 16030,
+      "sha256": "cfcc50d58b99e1d4cea5592d4707f610920d21669d59efd24a9fd2cde76c08ca",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/new_republic_navy.webp",
+      "bytes": 12680,
+      "sha256": "75456a7ee94e10be718edf053e51a5ec8053a2e4045fbf7d7cbfb1ce86afbdbc",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/protocol_droid.webp",
+      "bytes": 15164,
+      "sha256": "d64740bd8d6e5dee0f71466a13051e8005d93318ea915aa4f0a86f76c11ecf7f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/pyke_freight.webp",
+      "bytes": 15796,
+      "sha256": "dd695a318c497594fb997be34b2b9d3a7f2d769238c82352f68abd3e753d9bad",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/racer.webp",
+      "bytes": 17770,
+      "sha256": "801224290ad8da38a562e88e55f0f3e19b3325b50dc227237c192c7b5234f621",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/rebel_clone.webp",
+      "bytes": 13890,
+      "sha256": "c50702531b87538137a5110b662f42fc2c4a3842453f257f4010da02d8c8b383",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/rebel_flight.webp",
+      "bytes": 14832,
+      "sha256": "175204ef7b49e3d91902f3bf7b3f7ff9a3f547259e193da4dc7ceb35f6f0911a",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/rebel_ground.webp",
+      "bytes": 14414,
+      "sha256": "777f7aa18cfc48e0d7be17000c3a94cc64f6519e4d767eb21819e3f912e285e0",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/recon_pilot.webp",
+      "bytes": 15874,
+      "sha256": "6868fa141b2a302ed1bb6d7516a4e77ee491e359d19748297f9197d581e7ea6a",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/recon_scout.webp",
+      "bytes": 16050,
+      "sha256": "fc827088253632525259086a18f9192eba4056c55145f9d56b92e30c64efad34",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/republic_commander.webp",
+      "bytes": 12198,
+      "sha256": "727b2982722c328f416109f2b214ce5fa6937bb358521baa989d5387e023f90b",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/republic_ground.webp",
+      "bytes": 12082,
+      "sha256": "e118a8414584d84f99ea8291ed440c26fee52a8b3ce2fec740e5a7a63969fdc2",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/republic_navy.webp",
+      "bytes": 11674,
+      "sha256": "3cf5d5f512e4ff70b1dce1ea37a1179c6be9b29f1ad57955491346d2ca793e28",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/republic_pilot.webp",
+      "bytes": 17522,
+      "sha256": "c9c762dfac07cd34b0f9f4ee6d38483e7c2529e3cd5ef0b80d5d8f5e52600841",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/resistance_navy.webp",
+      "bytes": 11082,
+      "sha256": "6744e6ceef8040f7805b563757983cec203ab9591463756b816726a43caacce1",
       "width": 300,
       "height": 300
     },
@@ -212,6 +793,27 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/senator.webp",
+      "bytes": 14534,
+      "sha256": "64450fc69db7d0548cbecddfde62967e1612b90b4ac5e24556e882fd312a92f0",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/separatist_navy.webp",
+      "bytes": 11152,
+      "sha256": "8019b342ce85fd9b911d719dd260f520e068a180360a3b9f1c20379713cd252f",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/service_worker.webp",
+      "bytes": 15964,
+      "sha256": "61e72a42f0c214ad8b25b43e5263adac49c8ad6f54fccd48381b3d41cf2293e9",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/shadow_freight.webp",
       "bytes": 16324,
       "sha256": "8e183cfebebb79514e1f715a8d9ef92c4901beb8d6afbd089b449ceade292b3b",
@@ -219,9 +821,65 @@
       "height": 300
     },
     {
+      "file": "public/art/job-portraits/sith_acolyte.webp",
+      "bytes": 9692,
+      "sha256": "8ff3cb26c10041d6f519c920bdc9862f4196e068a27b0fc9760d650d03fc3641",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_court.webp",
+      "bytes": 13942,
+      "sha256": "437a5744ee38c37921f2e77f7687584305f1dccbda8aae47cf7c355d8e1a7d72",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_inquisitor.webp",
+      "bytes": 13856,
+      "sha256": "bf0ec5023c09943c9250a5a5c6bb483b7bf6c05816ec739cf5ed3aeb9a956a01",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_lord.webp",
+      "bytes": 11976,
+      "sha256": "f7b0a1384525c6e13e8d5cfe8ca7bf5d735a8371666159f66efc33ce84903298",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_navy.webp",
+      "bytes": 11714,
+      "sha256": "4d4e0ac3ed0612aa6f2f6a4e00e1970e6f8d7787e9fc74b186fc10ad0a7487cf",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_silver.webp",
+      "bytes": 10272,
+      "sha256": "a37310fc551290045f728367a8ed966e98fd052a139c5d4af128021bb4e40c33",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/sith_trooper.webp",
+      "bytes": 15586,
+      "sha256": "ebb42a9911d526d61557092bf372f9996d3b4cb3b72b6904f59038ee32674d2f",
+      "width": 300,
+      "height": 300
+    },
+    {
       "file": "public/art/job-portraits/syndicate.webp",
       "bytes": 13266,
       "sha256": "b5fb71b9c01a20c3785d4f55fd8fc54bd8d1239fd77a779e2872420e604e3f87",
+      "width": 300,
+      "height": 300
+    },
+    {
+      "file": "public/art/job-portraits/wookiee_captain.webp",
+      "bytes": 18228,
+      "sha256": "bd42a123f470fa4ddf8fbfcbd81585857a653b53292bf17fff7727b70fd01c88",
       "width": 300,
       "height": 300
     }

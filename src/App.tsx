@@ -825,6 +825,7 @@ function AppInner({ resume }: { resume: boolean }) {
                   name={state.name}
                   gender={state.gender}
                   speciesId={state.speciesId}
+                  droidChassis={state.speciesId==='droid'&&state.serviceObligation?.group==='battle_droid'?'battle':undefined}
                   factionId={state.factionId}
                   age={state.age}
                   forceSensitive={state.forceSensitive}

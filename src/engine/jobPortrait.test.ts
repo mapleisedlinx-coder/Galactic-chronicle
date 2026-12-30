@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CharacterAvatar } from '../components/CharacterAvatar';
 import { deriveCharacterVisual } from './characterVisual';
 import { selectCinematicPortrait } from './portraitArt';
-import { JOB_COSTUMES, portraitRoleFacts, rolePortraitSrc } from './jobPortrait';
+import { JOB_COSTUMES, portraitRoleFacts, rolePortraitSrc, rolePortraitId, isHelmetCompatibleSpecies } from './jobPortrait';
 import type { JobData } from './types';
 import { withCivilianInstitutionJobs } from './civilianCareerCatalog';
 import { withServiceJobs } from './serviceJobCatalog';
@@ -34,25 +34,34 @@ test('Correct exact reported spice-runner bug and historical prefixes; affiliati
  assert.match(render(job),/data-portrait-costume-art="shadow_freight"/);
  assert.match(render(job),/job-costumes\/shadow_freight.webp/);
  // Purchased intentional wardrobe remains wearable, an unrelated automatic one does not.
- assert.match(render(job,{wardrobeStyleId:'beskar_kit'}),/data-portrait-mode="helmet-svg128"/);
+ assert.match(render(job,{wardrobeStyleId:'beskar_kit'}),/data-portrait-mode="helmet-webp"/);
  assert.match(render(job,{wardrobeStyleId:'beskar_kit',incarcerated:true}),/data-portrait-mode="cinematic-webp"/);
  assert.equal(deriveCharacterVisual({...citizen,factionId:'mandalorians',wardrobeStyleId:'spacer_poncho'}).wearsMandoHelmet,false);
 });
 
 test('Catalog-wide roles never inherit armor from an era prefix, and costume art is available',()=>{
  const seen=new Set<string>();
+ const representatives=new Set<string>();
+ const artFiles=new Set(readdirSync('public/art/job-portraits'));
+ const costumeFiles=new Set(readdirSync('public/art/job-costumes'));
  let civilian=0;
  for(const job of jobs){
-   const profile=deriveCharacterVisual({...citizen,factionId:job.faction,job,currentJobId:job.id,age:35});
+   const profile=deriveCharacterVisual({...citizen,speciesId:job.requirements.species?.[0]??'human',factionId:job.faction,job,currentJobId:job.id,age:45});
+   const revealed=deriveCharacterVisual({...citizen,speciesId:job.requirements.species?.[0]??'human',factionId:job.faction,job,currentJobId:job.id,age:45,showFaceInPreview:true});
+   if(revealed.jobCostume)seen.add(revealed.jobCostume);
    if(job.faction!=='mandalorians')assert.equal(profile.wearsMandoHelmet,false,job.id);
    if(profile.jobCostume){
      seen.add(profile.jobCostume); civilian++;
      assert.ok(JOB_COSTUMES.includes(profile.jobCostume),job.id);
-     assert.ok(readFileSync('public/art/job-costumes/'+profile.jobCostume+'.webp').length>100,job.id);
+     assert.ok(costumeFiles.has(profile.jobCostume+'.webp'),job.id);
      assert.ok(!profile.serviceHelmet,job.id);
    }
    const src=rolePortraitSrc(job);
-   if(src) assert.ok(readFileSync('public/'+src.slice(2)).length>100,job.id);
+   assert.ok(src,job.id);
+   assert.ok(artFiles.has(src.split('/').at(-1)!),job.id+' '+src);
+   representatives.add(src);
+   if(job.civilianInstitution){assert.equal(profile.helmetPortrait,undefined,job.id);assert.equal(profile.serviceHelmet,undefined,job.id);}
+   if(profile.helmetPortrait)assert.ok(artFiles.has(profile.helmetPortrait+'.webp'),job.id);
    const youth=deriveCharacterVisual({...citizen,factionId:job.faction,job,currentJobId:job.id,age:2});
    assert.equal(youth.jobCostume,undefined,job.id);
    assert.equal(youth.wearsMandoHelmet,false,job.id);
@@ -61,6 +70,7 @@ test('Catalog-wide roles never inherit armor from an era prefix, and costume art
  assert.equal(jobs.length,12652);
  assert.ok(civilian>1000);
  assert.equal(seen.size,JOB_COSTUMES.length);
+ assert.ok(representatives.size>=70,representatives.size.toString());
 });
 test('Specialty clothing changes job without rerolling face, career transition and species preserve identity',()=>{
  const role=(specialty:string)=>jobs.find(j=>portraitRoleFacts(j).specialty===specialty&&j.faction==='independent_civilian')!;
@@ -77,10 +87,55 @@ test('Specialty clothing changes job without rerolling face, career transition a
  assert.ok(deriveCharacterVisual({...citizen,factionId:'mandalorians'}).wearsMandoHelmet);
 });
 
+test('All service portraits respect actual job, faction, date, compatible anatomy and age',()=>{
+ const clone=byId('cw_rep_clone_trooper'), imperial=byId('gcw_imp_stormtrooper'), first=byId('fo_fn_stormtrooper'), flight=byId('imp_tie_pilot');
+ const walker=byId('v314_age_of_rebellion_imp_arm_t1'), droid=jobs.find(j=>j.serviceGroup==='battle_droid')!;
+ assert.ok(clone&&imperial&&first&&flight&&walker&&droid);
+ assert.equal(rolePortraitId(clone,-22),'clone_phase1');
+ assert.equal(rolePortraitId(clone,-20),'clone_phase2');
+ assert.equal(rolePortraitId(imperial),'imperial');
+ assert.equal(rolePortraitId(first),'first_order');
+ assert.equal(rolePortraitId(flight),'imperial_pilot');
+ assert.equal(rolePortraitId(walker),'imperial_ground');
+ assert.equal(rolePortraitId(droid),'battle_droid_b1');
+ const remnant=byId('nr_fo_remnant_trooper'),silver=byId('jcw_sith_navy_silver_trooper');
+ assert.equal(rolePortraitId(remnant),'imperial');
+ assert.equal(rolePortraitId(silver),'sith_silver');
+ const get=(job:JobData,speciesId:string,age:number,extra={})=>deriveCharacterVisual({...citizen,job,factionId:job.faction,speciesId,age,...extra});
+ assert.equal(get(clone,'clone',10,{currentYear:-22}).helmetPortrait,'clone_phase1');
+ assert.equal(get(clone,'clone',12,{currentYear:-20}).helmetPortrait,'clone_phase2');
+ assert.equal(get(clone,'clone',9).helmetPortrait,undefined);
+ assert.equal(get(clone,'human',10).helmetPortrait,undefined);
+ assert.equal(get(clone,'clone',10,{showFaceInPreview:true}).helmetPortrait,undefined);
+ assert.equal(get(clone,'clone',10,{incarcerated:true}).helmetPortrait,undefined);
+ assert.equal(get(imperial,'human',26).helmetPortrait,'imperial');
+ assert.equal(get(remnant,'human',26).helmetPortrait,'imperial');
+ assert.equal(get(silver,'human',26).helmetPortrait,'sith_silver');
+ assert.equal(get(silver,'twilek',26).helmetPortrait,undefined);
+ assert.equal(get(silver,'twilek',26).jobCostume,'sith_silver_armor');
+ for(const speciesId of ['twilek','togruta','zabrak','wookiee','rodian','lasat','mon_calamari','bothan','kel_dor','nautolan','droid','sith_pureblood']){
+   assert.equal(isHelmetCompatibleSpecies(speciesId),false);
+   const alien=get(imperial,speciesId,26);
+   assert.equal(alien.helmetPortrait,undefined,speciesId);
+   assert.ok(alien.jobCostume,speciesId);
+   assert.equal(get(imperial,speciesId,26,{wardrobeStyleId:'beskar_kit'}).helmetPortrait,undefined,speciesId);
+ }
+ for(const speciesId of ['droid','wookiee']){
+   const artwork=render(imperial,{speciesId,wardrobeStyleId:'imperial_dress',hasActiveInjury:true});
+   assert.doesNotMatch(artwork,/data-job-costume=|data-portrait-costume-art=|data-portrait-evolution="rank-bars/);
+   assert.match(artwork,/data-badge-kind="active_injury"/);
+ }
+ const forged=render(imperial,{wardrobeStyleId:'beskar_kit',beskarPlateHex:'#B8C4D4',beskarAccentHex:'#E0A43E'});
+ assert.match(forged,/data-portrait-mode="helmet-webp"/);
+ assert.match(forged,/job-portraits\/mandalorian.webp/);
+ assert.match(forged,/data-helmet-plate-tint="#B8C4D4"/);
+ assert.match(forged,/data-helmet-accent-tint="#E0A43E"/);
+});
+
 test('All occupational WebPs are distinct original offline files within mobile budget',()=>{
  const manifest=JSON.parse(readFileSync('docs/job-portrait-assets.json','utf8')) as {assets:{file:string;sha256:string;bytes:number;width:number;height:number}[]};
- assert.equal(manifest.assets.length,32);
- assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,32);
+ assert.ok(manifest.assets.length>=100);
+ assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,manifest.assets.length);
  for(const a of manifest.assets){
    const b=readFileSync(a.file);
    assert.equal(b.length,a.bytes);
@@ -89,5 +144,5 @@ test('All occupational WebPs are distinct original offline files within mobile b
    assert.equal(b.toString('ascii',8,12),'WEBP');
    assert.equal(a.width,300);
  }
- assert.ok(manifest.assets.reduce((n,a)=>n+a.bytes,0)<512*1024);
+ assert.ok(manifest.assets.reduce((n,a)=>n+a.bytes,0)<2.5*1024*1024);
 });

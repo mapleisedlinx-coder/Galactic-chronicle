@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { syncDynastyFamilyTree } from '../engine/sagaExpansionEngine';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { CharacterAvatar } from './CharacterAvatar';
+import { contactPortrait } from '../engine/contactPortrait';
 import { DynastyFamilyTreeSvg } from './DynastyFamilyTreeSvg';
 
 export function FamilyAlbum({
@@ -51,12 +52,7 @@ export function FamilyAlbum({
             {family.map((r) => (
               <button key={r.id} type="button" onClick={() => onVisit(r.id)}>
                 <CharacterAvatar
-                  name={r.name}
-                  speciesId={r.speciesId || r.species}
-                  age={r.age ?? 35}
-                  gender={r.gender}
-                  factionId=""
-                  alive={r.alive}
+                  {...contactPortrait(s,catalog,r)}
                   size="sm"
                 />
                 <span className="flex flex-col text-left leading-tight min-w-0">

@@ -25,6 +25,8 @@ import { CollapsibleSection } from '../CollapsibleSection';
 import { ProfessionMasteryCard } from './ProfessionMasteryCard';
 import { FactionCrestSvg, RankInsigniaPlaqueSvg } from '../FactionAndRankSvg';
 import { ActivitySceneThumb } from '../SceneBackdropBanner';
+import { CharacterAvatar } from '../CharacterAvatar';
+import { playerPortrait } from '../../engine/starlight';
 import { BandAscensionModal } from '../BandAscensionModal';
 import { SupremacyAscensionModal } from '../SupremacyAscensionModal';
 import { SupremacyReignBanner } from '../SupremacyReignBanner';
@@ -189,10 +191,11 @@ export function AssignmentView({ panel }: { panel: Props }) {
             <div className="space-y-2">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-3 min-w-0">
+                  <CharacterAvatar {...playerPortrait(state,state.age,currentJob)} size="xl" dataTestId="assignment-character-portrait" />
                   <FactionCrestSvg
                     factionId={currentFaction?.id ?? currentJob.faction}
                     factionName={currentFaction?.name ?? currentJob.faction}
-                    size={44}
+                    size={30}
                     className="shrink-0 mt-0.5"
                   />
                   <div className="min-w-0">

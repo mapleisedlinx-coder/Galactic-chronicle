@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [10.0.2 · Faces of the Galaxy](docs/species-portrait-expansion.md) expands cinematic species and profession portraits, including military uniforms and persistent droid chassis.
+
 - [10.0.1 · Lives Beyond Allegiance](docs/civilian-careers.md) adds civilian careers for every faction, simpler job-board filters and characteristic cinematic portraits.
 
 - [8.9 · A Galaxy Alive](docs/galaxy-alive.md) gives recurring contacts independent careers, families, allegiances and homes, shares planetary pressures across the economy, and puts encounters and searchable menus in reach.

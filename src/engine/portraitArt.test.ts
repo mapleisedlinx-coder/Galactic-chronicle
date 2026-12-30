@@ -37,7 +37,7 @@ test('All 17 catalog species and their display names map to matching cinematic a
 test('Lineages age predictably with species lifespans or chassis wear',()=>{
   const columns=(speciesId:string,ages:number[])=>ages.map(age=>selectCinematicPortrait(deriveCharacterVisual({...citizen,speciesId,age}),age).column);
   assert.deepEqual(columns('human',[1,8,14,17,18,57,58,80]),[0,1,1,2,2,2,3,3]);
-  assert.deepEqual(columns('clone',[1,9,23,36]),[0,1,2,3]);
+  assert.deepEqual(columns('clone',[1,3,9,10,12,23,36]),[0,1,1,2,2,2,3]);
   assert.deepEqual(columns('wookiee',[1,8,58,72]),[0,1,2,3]);
   assert.deepEqual(columns('droid',[2,30,60,100]),[0,1,2,3]);
 });
@@ -52,9 +52,9 @@ test('All sixteen human lineages are reachable and stable despite changing IDs',
   }
   assert.equal(lineages.size,16);
 });
-test('All art remains local, distinct, complete and under the 3 MiB mobile budget',()=>{
-  assert.equal(manifest.assets.length,12);
-  assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,12);
+test('All art remains local, distinct, complete and under the 4 MiB mobile budget',()=>{
+  assert.equal(manifest.assets.length,21);
+  assert.equal(new Set(manifest.assets.map(a=>a.sha256)).size,21);
   assert.deepEqual(readdirSync('public/art/portraits').sort(),manifest.assets.map(a=>a.atlas+'.webp').sort());
   let bytes=0;
   for(const asset of manifest.assets){
@@ -69,7 +69,7 @@ test('All art remains local, distinct, complete and under the 3 MiB mobile budge
     assert.equal(asset.width,1200);
     assert.equal(asset.height,1200);
   }
-  assert.ok(bytes<3*1024*1024);
+  assert.ok(bytes<4*1024*1024);
 });
 test('Shared avatar really renders cinematic art, and preserves covered helmets',()=>{
   const render=(input:Partial<Parameters<typeof deriveCharacterVisual>[0]>={})=>renderToStaticMarkup(createElement(CharacterAvatar,{...citizen,...input}));
@@ -78,8 +78,42 @@ test('Shared avatar really renders cinematic art, and preserves covered helmets'
   assert.match(exposed,/\.\/art\/portraits\/lekku\.webp/);
   assert.match(exposed,/data-portrait-cell="1:2"/);
   const trooper={factionId:'galactic_republic',speciesId:'clone',jobTitle:'Clone Trooper',age:23};
-  assert.match(render({...trooper,currentYear:-22}),/data-portrait-mode="helmet-svg128"/);
-  assert.match(render({...trooper,currentYear:-20}),/data-portrait-mode="helmet-svg128"/);
+  assert.match(render({...trooper,currentYear:-22}),/data-portrait-mode="helmet-webp"/);
+  assert.match(render({...trooper,currentYear:-20}),/data-portrait-mode="helmet-webp"/);
   assert.match(render({...trooper,showFaceInPreview:true}),/data-portrait-mode="cinematic-webp"/);
   assert.match(render({...trooper,age:10}),/data-portrait-mode="cinematic-webp"/);
+});
+
+// Every artist-authored row must be reachable through a legitimate species/
+// presentation and remain stable when the character's job or faction changes.
+test('All 84 lineages are reachable, with at least four for every playable species',()=>{
+  const all=new Set<string>();
+  for(const s of species){
+    const catalogRows=PORTRAIT_LINEAGES[s.id],seen=new Set<string>();
+    assert.ok(catalogRows.length>=4,s.id);
+    for(const gender of ['male','female','non-binary'] as const){
+      const byGender=new Set<string>();
+      for(let n=0;n<256;n++){
+        const input={...citizen,name:`Citizen ${n}`,speciesId:s.id,gender,age:22};
+        const a=selectCinematicPortrait(deriveCharacterVisual(input),22);
+        const later=selectCinematicPortrait(deriveCharacterVisual({...input,age:60,factionId:'galactic_empire',jobTitle:'Admiral'}),60);
+        assert.equal(a.lineage,later.lineage);
+        assert.ok(catalogRows.some(l=>`${l.atlas}-${l.row}`===a.lineage && (gender==='non-binary'||l.presentation===gender||l.presentation==='neutral')));
+        byGender.add(a.lineage);seen.add(a.lineage);all.add(a.lineage);
+      }
+      assert.ok(byGender.size>=2,`${s.id}/${gender}`);
+    }
+    assert.equal(seen.size,catalogRows.length,s.id);
+  }
+  assert.equal(all.size,84);
+});
+test('Mechanical species aliases and genuine battle chassis keep the right anatomy at every age and after release',()=>{
+  for(const name of ['Sentient Droid','B1 Battle Droid','astromech','B2','Protocol Droid'])assert.equal(portraitSpeciesId(name),'droid');
+  assert.equal(portraitSpeciesId('Clone Trooper'),'clone');
+  const battle={...citizen,speciesId:'Sentient Droid',name:'BX-211',factionId:'cis_separatists'};
+  for(const [age,column] of [[0,0],[24,0],[25,1],[55,2],[95,3]]){
+    const p=selectCinematicPortrait({...deriveCharacterVisual({...battle,age,factionId:age<25?'cis_separatists':'independent_civilian',jobTitle:age<25?'B1 Battle Droid':'Farmer'}),droidChassis:'battle'},age);
+    assert.equal(p.lineage,'droid-ii-0');
+    assert.equal(p.column,column);
+  }
 });

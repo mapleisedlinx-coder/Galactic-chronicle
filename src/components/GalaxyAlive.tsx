@@ -6,6 +6,7 @@ import { planetEconomy } from '../engine/regions';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CharacterAvatar } from './CharacterAvatar';
+import { contactPortrait } from '../engine/contactPortrait';
 import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,personBondLabel,confidenceText } from '../engine/people/personality';
 import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
 import { conversationOptions,talkToPerson,goalProgress } from '../engine/people/stories';
@@ -99,7 +100,6 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const related=connectionsFor(s,r);
             const known=confidenceText(s,r);
             const conversation=conversationOptions(s,r);
-            const species=r.speciesId??r.species.toLowerCase().replace(/[^a-z]/g,'');
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const name=c.planets.find(p=>p.id===r.currentPlanetId)?.name??r.currentHomeworld??report.planet;
             const faction=c.factions.find(f=>f.id===n?.factionId)?.name??'Independent';
@@ -107,12 +107,12 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
               <summary className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 text-sm cursor-pointer">
-                <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId} jobTitle={r.occupation} alive={r.alive} incarcerated={r.detained}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
+                <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" {...contactPortrait(s,c,r)}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
                 <span className="text-xs">{r.affinity} bond · {personBondLabel(s,r)}</span>
               </summary>
               <div className="space-y-2 text-xs pt-2" data-testid={'person-profile-'+r.id}>
                 <div className="flex items-center gap-3">
-                  <CharacterAvatar size="lg" id={r.id} name={r.name} age={r.age??s.age} gender={r.gender} speciesId={species} factionId={n?.factionId??'independent_civilian'} eraId={s.eraId} jobTitle={r.occupation} alive={r.alive} incarcerated={r.detained}/>
+                  <CharacterAvatar size="lg" {...contactPortrait(s,c,r)}/>
                   <div className="min-w-0"><strong className="block text-sm">{r.name}</strong><p className="text-[#9FB0C3]">{r.species} · {r.age!=null?'Age '+r.age:'Age unknown'} · {r.role}</p><p className="text-[#CBD5E1]">{work}</p></div>
                 </div>
                 <div className="flex flex-wrap gap-1">

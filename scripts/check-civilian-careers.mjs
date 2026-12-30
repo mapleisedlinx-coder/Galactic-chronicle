@@ -20,7 +20,7 @@ try {
  await id('job-faction-select').selectOption('jedi_order');await p.getByRole('searchbox',{name:'Search career registry'}).fill('Temple Archive Assistant');
  const jobId='civilian_clone_wars_jedi_order_jedi_temple_archives_t1';
  const card=id('job-card-'+jobId);await card.waitFor();await card.scrollIntoViewIfNeeded();assert.match(await card.locator(':scope > summary').innerText(),/Eligible/);
- assert.ok(await card.locator('img[src*="job-portraits/archive.webp"]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+ assert.ok(await card.locator(':scope > summary img[src*="job-portraits/archive.webp"]').evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
  await card.locator(':scope > summary').click();await card.getByRole('button',{name:/Apply for/}).click();
  await p.waitForFunction(id=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentJobId===id,jobId);
  const hired=await p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);

@@ -88,6 +88,7 @@ export function playerPortrait(s: Life, age = s.age, job?: JobData) {
     name: s.name,
     gender: s.gender,
     speciesId: s.speciesId,
+    droidChassis: s.speciesId==='droid'&&s.serviceObligation?.group==='battle_droid'?'battle' as const:undefined,
     factionId: s.factionId,
     age,
     eraId: s.eraId,

@@ -10,6 +10,7 @@ import { conversations, hasEverydayChoice, relationshipOffer, smallOption, takeS
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CharacterAvatar } from './CharacterAvatar';
+import { contactPortrait } from '../engine/contactPortrait';
 
 interface Props {
   state: CharacterState;
@@ -61,8 +62,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
     </div>
     {person && <>
       <div className="everyday-person">
-        <CharacterAvatar size="sm" id={person.id} name={person.name} age={person.age ?? s.age}
-          speciesId={person.speciesId ?? person.species} factionId="independent_civilian" gender={person.gender} eraId={s.eraId} jobTitle={person.occupation} alive={person.alive} incarcerated={person.detained} />
+        <CharacterAvatar size="sm" {...contactPortrait(s,catalog,person)} />
         <select aria-label="Talk to someone" data-testid="today-contact" value={person.id}
           onChange={e => { select(e.target.value); setMessage(''); }}>
           {people.map(r => <option key={r.id} value={r.id}>{r.name} · {r.role} · {r.affinity}/100</option>)}
