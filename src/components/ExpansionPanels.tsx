@@ -1,3 +1,4 @@
+import { InventoryItemArt } from './InventoryItemArt';
 import { relationshipOffer } from '../engine/yearChoices';
 import { FreeAlternative } from './FreeAlternative';
 import { tuitionQuote } from '../engine/sharedLife';
@@ -419,11 +420,14 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                   const resale = Math.round(asset.price * 0.72);
                   return (
                     <div key={asset.id} className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="text-sm font-semibold text-white">{asset.name}</div>
+                      <div className="flex items-start min-w-0 gap-2 flex-1">
+                        <InventoryItemArt item={asset} />
+                        <div className="min-w-0">
+                        <div className="text-sm font-semibold text-white break-words">{asset.name}</div>
                         <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                           {asset.type.toUpperCase()} · Upkeep {asset.annualUpkeep} cr/yr
                           {asset.annualIncomeBonus ? ` · Income +${asset.annualIncomeBonus.toLocaleString()} cr/yr` : ''}
+                        </div>
                         </div>
                       </div>
                       {asset.price > 0 && (

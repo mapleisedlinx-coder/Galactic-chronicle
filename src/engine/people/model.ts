@@ -16,6 +16,7 @@ export interface PersonalBond {
   lastConversationYear?:number;
   memory:{year:number;kind:string;text:string}[];
   anchors?: import("./decisionAnchors").DecisionAnchor[];
+  callbackReceipts?: import("./decisionAnchors").RelationshipCallbackReceipt[];
 }
 export type ConnectionKind='friendship'|'rivalry'|'mentorship'|'family'|'romance'|'former';
 export type ConnectionMomentKind='met'|'support'|'conflict'|'repair'|'growth'|'romance'|'separation'|'family'|'loss'|'distance';

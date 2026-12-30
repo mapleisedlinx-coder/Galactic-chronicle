@@ -34,6 +34,9 @@ try {
  await id('mobile-tab-self').click();
  await id('life-subtab-overview').click();
  const moment=id('open-service-reunion-career-test-comrade-'+s.currentYear);
+ await moment.waitFor({state:'attached'});
+ // 10.1's complete agenda starts collapsed; open it through the public browse control.
+ if(!await moment.isVisible()) await id('browse-year-moments').click();
  await moment.waitFor();await moment.click();
  const reply=id('answer-service-reunion-career-test-comrade-'+s.currentYear+'-reconnect');
  await reply.waitFor();assert.match(await reply.innerText(),/Free · \+8 bond/);

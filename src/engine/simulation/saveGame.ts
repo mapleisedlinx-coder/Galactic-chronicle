@@ -19,6 +19,7 @@ import { readSovereignAgendaState } from '../sovereignAgenda';
 import { readSwornBandCharters } from '../bandThresholdDilemmas';
 import { restoreDispatches } from '../commandAndKin';
 import { readLine } from '../infiniteLives';
+import { readPersonalAmbition } from '../personalAmbition';
 import { readCards } from '../immersion';
 import { readHorizons } from '../horizonAtlas';
 import { readSettlementBook } from '../settlements/model';
@@ -38,6 +39,7 @@ import { storedWinds } from '../regions';
 import { loadMail } from '../letters';
 import { restoreServiceRecord } from '../serviceRecord';
 import { dedupeChronicleEntries } from '../chronicleIds';
+import { alignArchiveAfterChronicleDedupe, captureMilestoneArchive, readMilestoneArchive } from '../chronicle/milestoneArchive';
 import { ensureMilitaryCombatState } from '../military/rules';
 import { ensureElectionState, registerElectedOfficeJobFromState } from '../elections';
 import { sanitizeDecisionRipples, sanitizeLoreMasteryState } from '../livingHistory';
@@ -220,6 +222,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     lifePath: readLifePath(parsed.lifePath,parsed.age??0,parsed.currentYear??0),
     turningPoints: parsed.id && parsed.age != null ? readBook(parsed.turningPoints, parsed.id, parsed.age) : undefined,
     lifeLine: readLine(parsed.lifeLine, parsed.id, parsed.age),
+    personalAmbition: readPersonalAmbition(parsed.personalAmbition, parsed.id!, parsed.currentYear??0, parsed.age??0),
     familyTrait: (parsed.generation ?? 1)>1 ?
       (parsed.familyTrait==='navigator' || parsed.familyTrait==='declined' ? parsed.familyTrait : 'offered') : undefined,
     commission:
@@ -394,9 +397,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
             affinity: typeof r.affinity === 'number' && Number.isFinite(r.affinity) ? r.affinity : 50,
           }))
       : [],
-    chronicle: Array.isArray(parsed.chronicle)
-      ? dedupeChronicleEntries(parsed.chronicle)
-      : [],
+    milestoneArchive: readMilestoneArchive(parsed.milestoneArchive, parsed.id!, parsed.currentYear, parsed.age),
+    chronicle: Array.isArray(parsed.chronicle) ? parsed.chronicle : [],
   };
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
@@ -406,7 +408,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.actionsRemaining = sanitizedAp.actionsRemaining;
   // Do not decide whether an event is obsolete using an unloaded or unrelated
   // era registry. The hydrated-era recovery step will resolve or dismiss it.
-  const safe = enforceAttributeHardCaps(restored);
+  const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
+  const safe = captureMilestoneArchive(enforceAttributeHardCaps(aligned.state),undefined,aligned.discarded);
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

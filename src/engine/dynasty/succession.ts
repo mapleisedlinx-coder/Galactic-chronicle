@@ -1,3 +1,4 @@
+import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { inheritUnwritten } from '../unwritten';
 import { inheritSocialGalaxy } from '../people/network';
 import { inheritDirector } from '../storyDirector';
@@ -813,7 +814,7 @@ export function continueAsChild(
   }
 
   return {
-    state: hydratedChildState,
+    state: captureMilestoneArchive(hydratedChildState),
     success: true,
     inheritedCredits: childState.credits,
     message: `Now playing as ${child.name} (Generation ${nextGeneration}, Age ${childAge})${

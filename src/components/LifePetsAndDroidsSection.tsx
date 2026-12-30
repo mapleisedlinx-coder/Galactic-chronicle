@@ -1,5 +1,6 @@
 import { isOutOfActions } from '../engine/actionPoints';
 import React from 'react';
+import { CompanionShopPortrait } from './CompanionShopPortrait';
 import { PawPrint } from 'lucide-react';
 import { CollapsibleSection } from './CollapsibleSection';
 import { PetBreedingCard } from './LivingLifeOverhaulCards';
@@ -205,19 +206,10 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
 
           {(state.customDroids ?? []).length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {(state.customDroids ?? []).map((droid, droidIdx) => {
+              {(state.customDroids ?? []).map((droid) => {
                 const modelDef = DROID_WORKSHOP_CATALOG.find((m) => m.id === droid.modelId);
                 const taskDoneThisYear = droid.lastTaskYear === state.currentYear;
                 const nextUpgradeCost = droid.markLevel === 1 ? 950 : 1850;
-                const droidGallery = (state.customDroids ?? []).map((d) => ({
-                  kind: 'svg' as const,
-                  svgVariant: 'creature' as const,
-                  id: d.id,
-                  name: d.designation,
-                  species: `droid ${d.modelName}`,
-                  title: d.designation,
-                  subtitle: `${d.modelName} · ${d.personalityQuirk}`,
-                }));
                 return (
                   <div
                     key={droid.id}
@@ -226,17 +218,7 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <PetCreaturePortraitSvg
-                          id={droid.id}
-                          name={droid.designation}
-                          species={`droid ${droid.modelName}`}
-                          size={42}
-                          lightboxTitle={droid.designation}
-                          lightboxSubtitle={`${droid.modelName} · ${droid.personalityQuirk}`}
-                          lightboxGallery={droidGallery}
-                          lightboxIndex={droidIdx}
-                          className="shrink-0 mt-0.5"
-                        />
+                        <CompanionShopPortrait id={droid.modelId} name={droid.designation} subtitle={droid.modelName} compact />
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-white flex items-center gap-1.5 flex-wrap">
                             <span>{droid.designation}</span>
@@ -327,9 +309,11 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
               return (
                 <div
                   key={model.id}
+                  data-testid={`droid-model-${model.id}`}
                   className="rounded-xl border border-[#1E2D3D] bg-[#0E1520] p-3 flex flex-col justify-between gap-2"
                 >
-                  <div>
+                  <div className="space-y-1">
+                    <CompanionShopPortrait id={model.id} name={model.name} subtitle={model.chassisClass} />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white">{model.name}</span>
                       <span className="font-mono-tabular text-xs font-semibold text-[#E0A43E]">
@@ -387,9 +371,11 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
               {(state.tamedCreatures ?? []).map((creature) => (
                 <div
                   key={creature.id}
-                  className="rounded-xl border border-[#284D42] bg-[#0E1C19] p-3 flex items-center justify-between gap-2"
+                  data-testid={`owned-exotic-${creature.speciesId}`}
+                  className="rounded-xl border border-[#284D42] bg-[#0E1C19] p-3 flex flex-wrap items-center justify-between gap-2"
                 >
-                  <div className="min-w-0">
+                  <CompanionShopPortrait id={creature.speciesId} name={creature.name} subtitle={creature.speciesName} compact />
+                  <div className="min-w-0 flex-1">
                     <div className="text-sm font-bold text-white">
                       {creature.name} ({creature.speciesName})
                     </div>
@@ -432,9 +418,11 @@ export const LifePetsAndDroidsSection: React.FC<LifePetsAndDroidsSectionProps> =
               return (
                 <div
                   key={creatureDef.id}
+                  data-testid={`exotic-model-${creatureDef.id}`}
                   className="rounded-xl border border-[#1E2E2B] bg-[#0D1414] p-3 flex flex-col justify-between gap-2"
                 >
-                  <div>
+                  <div className="space-y-1">
+                    <CompanionShopPortrait id={creatureDef.id} name={creatureDef.name} subtitle={creatureDef.homeworld} />
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-white">{creatureDef.name}</span>
                       <span className="font-mono-tabular text-xs text-[#E0A43E]">

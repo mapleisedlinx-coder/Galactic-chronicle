@@ -2,6 +2,7 @@ import { actionCostLabel } from '../engine/actionCostLabel';
 import { StorySagaCard } from './StorySagaCard';
 import { LifePathCard } from './LifePathCard';
 import { LifeStory } from './LifeStory';
+import { PersonalAmbitionOverview } from './PersonalAmbitionOverview';
 import { GalaxyAlive } from './GalaxyAlive';
 import { LocalWorld } from './LocalWorld';
 import { LifeScene } from './LifeScene';
@@ -507,8 +508,9 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       data-play-mode={playMode}
     >
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
-        {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
+        {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} onAgeUp={props.onAgeUp} />}
       </LifeScene>
+      {!s.prison && s.alive && s.sandboxRules?.challenge==null && <PersonalAmbitionOverview state={s} catalog={c} />}
 
       {/* Play Mode Segmented Control: Story Focus vs Full Datapad */}
       <div

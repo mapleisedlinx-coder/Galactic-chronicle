@@ -1,8 +1,8 @@
 {
-  "version": "10.0.6",
-  "codename": "Stability & Polish",
-  "releasedLabel": "Version 10.0.6",
-  "summary": "Safer save imports and recovery, complete era data before play or succession, and alternate timelines isolated to their own lives. The existing career and navigation systems are preserved.",
+  "version": "10.1.0",
+  "codename": "A Life Worth Remembering",
+  "releasedLabel": "Version 10.1.0",
+  "summary": "A focused annual life timeline, evolving optional personal ambitions, returning relationship decisions, and a preserved history of defining life moments connect the existing systems into a more personal galactic life. Expanded illustrated spacecraft, homes, inventory and market listings make personal possessions and technical equipment easier to recognize.",
   "roadmap": [
     {
       "version": "9.6",
@@ -28,9 +28,59 @@
       "version": "10.0",
       "title": "The Ultimate Galactic Life",
       "goal": "One interconnected life across childhood, profession, relationships, galactic events and generations, with refined writing and pacing."
+    },
+    {
+      "version": "10.1",
+      "title": "A Life Worth Remembering",
+      "goal": "Focused yearly decisions, evolving aspirations, real relationship callbacks, a preserved life chronicle, and illustrated spacecraft, properties and possessions."
+    },
+    {
+      "version": "10.2",
+      "title": "Lives of Consequence",
+      "goal": "Distinct profession-specific narratives across 11 career families, progression stages, meaningful choices, consequences, returns and legacy."
     }
   ],
   "highlights": [
+    {
+      "id": "v101_living_timeline",
+      "title": "Your year, focused on what matters",
+      "metric": "3 featured moments · full agenda",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "See up to three ready choices with time-sensitive decisions first and varied optional moments. Browse every existing moment, or advance quiet years with the existing annual routine."
+    },
+    {
+      "id": "v101_ambitions",
+      "title": "Choose what your character wants from life",
+      "metric": "Evolving ambitions · real progress",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Optional age-appropriate ambitions track actual school, relationships, career, savings, travel and legacy progress. Revisit or change them without invented rewards."
+    },
+    {
+      "id": "v101_relationships",
+      "title": "People remember decisions you made together",
+      "metric": "Named reflections · lasting trust",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Real shared decisions return two to four years later as a personal conversation with context-specific choices, remembered responses and changes in trust, grievance and goal support."
+    },
+    {
+      "id": "v101_milestones",
+      "title": "Keep the defining moments of your life",
+      "metric": "Separate milestone archive · complete biography",
+      "category": "life",
+      "jumpTarget": "chronicle",
+      "summary": "Major recorded events survive the ordinary 120-entry feed, retain their actual chronology and appear in the exported biography. Each new life keeps its own archive."
+    },
+    {
+      "id": "v101_catalog_art",
+      "title": "Recognize your ships, home and possessions",
+      "metric": "Illustrated catalogs · local offline art",
+      "category": "artwork",
+      "jumpTarget": "life",
+      "summary": "Illustrated spacecraft and equipment, homes and furnishings, and market and inventory items make it easier to identify what you own or can acquire. Existing model-specific artwork is retained."
+    },
     {
       "id": "v1006_save_recovery",
       "title": "Recover safely from broken saves and stalled decisions",

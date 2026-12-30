@@ -6,6 +6,7 @@ import { peopleStories } from './people/stories';
 import { directorStories } from './storyDirector';
 import { sagaStories } from './lifeSaga';
 import { lifePathStories } from './lifePath';
+import { personalAmbitionStories } from './personalAmbition';
 import { contactInvitations, replyToContact } from './contactLives';
 import { turningPointStories } from './turningPoints/decisions';
 import { canPlan, planProject, siteKeys, sites } from './commonGround';
@@ -340,5 +341,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

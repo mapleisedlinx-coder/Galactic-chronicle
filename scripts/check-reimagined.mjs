@@ -134,7 +134,10 @@ try {
     await page.screenshot({path:'ui-checks/starbound-title.png'});
     await tap('jump-gallery');
     await page.screenshot({path:'ui-checks/starlanes-gallery.png'});
-    for (const [collection, total] of [['eras', 15], ['planets', 37], ['ship-renders', 46], ['ships', 46], ['stories', 9], ['arcade', 29], ['activities', 34], ['factions', 19], ['stations', 18], ['moments', 17]]) {
+    const personalShipArt = JSON.parse(await readFile('src/data/ship_visual_catalog.json','utf8'));
+    const fleetShipArt = JSON.parse(await readFile('src/data/fleet_ship_visual_catalog.json','utf8'));
+    // Cinematic art is the personal catalog; technical art includes the fleet collection.
+    for (const [collection, total] of [['eras', 15], ['planets', 37], ['ship-renders', personalShipArt.length], ['ships', personalShipArt.length + fleetShipArt.length], ['stories', 9], ['arcade', 29], ['activities', 34], ['factions', 19], ['stations', 18], ['moments', 17]]) {
       await tap('gallery-' + collection);
       assert.equal(await byId('lightbox-counter').innerText(), '1 / ' + total);
       await byId('lightbox-artwork-surface').locator('img').waitFor();

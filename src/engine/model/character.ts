@@ -148,6 +148,8 @@ export interface CharacterState {
   senateCoalitionMeasures?: ActiveSenateCoalitionMeasure[];
   expansionPackState?: ExpansionPackProgressState;
   eraPrologueDecisions?: Record<string, EraPrologueDecisionRecord>;
+  /** Personal intentions are owned by this life, separate from reward-bearing goals. */
+  personalAmbition?: import('../personalAmbition').PersonalAmbitionBook;
   pinnedTodayGoalId?: TodayGoalId | null;
   version: number;
   id: string;
@@ -463,6 +465,8 @@ export interface CharacterState {
   /** Tracks last galactic year a face-to-face Character Drama scene occurred with each contact id */
   dramaSceneYears?: Record<string, number>;
   chronicle: ChronicleEntry[];
+  /** Major, authentic chronicle moments retained outside the rolling feed. */
+  milestoneArchive?: import('../chronicle/milestoneArchive').MilestoneArchive;
 }
 
 export type BusinessIndustryId =

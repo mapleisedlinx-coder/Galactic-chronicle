@@ -1,5 +1,6 @@
 import { makeUniqueChronicleId } from '../chronicleIds';
 import type { CharacterState, ChronicleEntry } from '../types';
+import { rememberTruncatedMilestones } from './milestoneArchive';
 
 export function makeChronicle(
   state: CharacterState,
@@ -22,7 +23,7 @@ export function makeChronicle(
 export const CHRONICLE_LIMIT = 120;
 
 export function recentChronicle(entries: readonly ChronicleEntry[]): ChronicleEntry[] {
-  return entries.slice(0, CHRONICLE_LIMIT);
+  return rememberTruncatedMilestones(entries.slice(0, CHRONICLE_LIMIT),[entries],entries.slice(CHRONICLE_LIMIT));
 }
 
 export function prependChronicle(
@@ -30,6 +31,10 @@ export function prependChronicle(
   history: readonly ChronicleEntry[],
 ): ChronicleEntry[] {
   const batch = Array.isArray(latest) ? latest : [latest];
-  if (batch.length >= CHRONICLE_LIMIT) return recentChronicle(batch);
-  return batch.concat(history.slice(0, CHRONICLE_LIMIT - batch.length));
+  if (batch.length >= CHRONICLE_LIMIT) {
+    return rememberTruncatedMilestones(batch.slice(0,CHRONICLE_LIMIT),[batch,history],
+      [...batch.slice(CHRONICLE_LIMIT),...history]);
+  }
+  const remaining = CHRONICLE_LIMIT - batch.length;
+  return rememberTruncatedMilestones(batch.concat(history.slice(0,remaining)),[batch,history],history.slice(remaining));
 }

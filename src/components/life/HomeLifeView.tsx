@@ -11,6 +11,8 @@ import {
 } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { RealEstateAndHouseholdSection } from '../RealEstateAndHouseholdSection';
+import { HousingIllustration } from '../HousingIllustration';
+import { ensureRealEstateState } from '../../engine/realEstateHousehold';
 import { LifeHealthSection } from '../LifeHealthSection';
 import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
 import type { useLifePanel } from './useLifePanel';
@@ -41,6 +43,9 @@ export function HomeLifeView({ panel }: { panel: Props }) {
     housingTier,
     clinicCard,
   } = panel;
+
+  const realEstate = ensureRealEstateState(state);
+  const primaryHome = realEstate.properties.find(p => p.id === realEstate.primaryPropertyId);
 
   return (
     <>
@@ -107,6 +112,10 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                       )
                     </span>
                   </div>
+                  <div data-testid="housing-current-art" className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-3 items-center">
+                    <HousingIllustration listingId={primaryHome?.listingId} tierId={housingTier.id} label={primaryHome?.name ?? housingTier.name} compact />
+                    <span className="text-xs text-[#CBD5E1]">{primaryHome?.name ?? housingTier.name}</span>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {HOUSING_TIERS.map((tier) => {
                       const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
@@ -117,6 +126,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                         <button
                           key={tier.id}
                           type="button"
+                          data-testid={`housing-tier-${tier.id}`}
                           disabled={disabled}
                           onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
                           className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
@@ -125,8 +135,9 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                               : 'border-[#253142] bg-[#111720] text-[#CBD5E1] hover:border-[#38BDF8] disabled:opacity-45'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-semibold truncate">{tier.name}</span>
+                          <HousingIllustration tierId={tier.id} label={tier.name} />
+                          <div className="flex items-center justify-between gap-1 mt-2">
+                            <span className="text-xs font-semibold break-words">{tier.name}</span>
                             {active && (
                               <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">Active</span>
                             )}

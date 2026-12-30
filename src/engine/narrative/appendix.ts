@@ -1,6 +1,7 @@
 import type { CharacterState, ChronicleEntry, GameCatalog, StoryEngineState } from '../types';
 import { formatGalacticYear, getForceAlignmentLabel } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
+import { archivedMomentKey } from '../chronicle/milestoneArchive';
 import { capFirst, sanitizeThirdPerson, stripMarkdownAndNoise } from './prose';
 import type { AuthoredAppendixSection, PronounSet } from './prose';
 
@@ -150,6 +151,7 @@ export function buildChronicleAppendix(
   // the continuous prose. Repeated ambient notices share a line, including
   // every recorded occurrence, rather than repeating the same heading.
   const milestoneLines: string[] = [];
+  const recentKeys = new Set(state.chronicle.map(archivedMomentKey));
   const ambient = new Map<string, { title: string; stamps: string[]; index: number }>();
   for (const entry of chronologicalEntries) {
     const rawTitle = stripMarkdownAndNoise(entry.title);
@@ -166,7 +168,8 @@ export function buildChronicleAppendix(
         milestoneLines.push('');
       }
     } else {
-      milestoneLines.push(`[${stamp}] ${rawTitle}`);
+      const detail = recentKeys.has(archivedMomentKey(entry)) ? '' : ' — ' + sanitizeThirdPerson(entry.body,p,state.name);
+      milestoneLines.push(`[${stamp}] ${rawTitle}${detail}`);
     }
   }
   for (const item of ambient.values()) {

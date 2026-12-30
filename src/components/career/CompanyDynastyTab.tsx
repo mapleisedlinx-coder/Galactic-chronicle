@@ -17,6 +17,7 @@ import {
   upgradeAncestralSeat,
 } from '../../engine/simulation/tycoonEmpire';
 import { playDatapadTone } from '../../engine/sound';
+import { HousingIllustration } from '../HousingIllustration';
 import type { ExpansionCommitFn } from '../ExpansionPanels';
 
 interface CompanyDynastyTabProps {
@@ -169,6 +170,7 @@ export const CompanyDynastyTab: React.FC<CompanyDynastyTabProps> = ({
 
         {activeSeatProp ? (
           <div className="rounded-xl border border-[#3B3021] bg-[#0C1219] p-3.5 space-y-3.5">
+            <HousingIllustration listingId={activeSeatProp.listingId} label={activeSeatProp.name} />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="font-mono-tabular text-xs text-[#E2E8F0]">
@@ -259,8 +261,9 @@ export const CompanyDynastyTab: React.FC<CompanyDynastyTabProps> = ({
               return (
                 <div
                   key={prop.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[#223042] bg-[#0C1219] px-3.5 py-2.5"
+                  className="flex flex-col gap-2 rounded-xl border border-[#223042] bg-[#0C1219] px-3.5 py-2.5"
                 >
+                  <HousingIllustration listingId={prop.listingId} label={prop.name} />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-white truncate">{prop.name}</div>
                     <div className="font-mono-tabular text-[11px] text-[#8C9BAE]">
