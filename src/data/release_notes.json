@@ -1,8 +1,8 @@
 {
-  "version": "9.5.9",
-  "codename": "Crucibles & Cadence",
-  "releasedLabel": "Version 9.5.9",
-  "summary": "Routine years move effortlessly in one or two crisp beats so major turning points take center stage, while a deep bundle and offline cache diet makes launch and tab switching noticeably snappier.",
+  "version": "9.5.10",
+  "codename": "Cinematic Polish",
+  "releasedLabel": "Version 9.5.10",
+  "summary": "Restore faction-themed presentation, readable artwork framing and clearly labelled My Life lenses while preserving the cadence, performance and navigation improvements of 9.5.9.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v9510_visual_polish",
+      "title": "The datapad looks cinematic again",
+      "metric": "Consistent faction styling · readable lenses · compact layouts",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Shared flight-deck styles load in their original order, section headers recover their visual hierarchy, and My Life lens labels and quiet-year details fit without truncation. Navigation and gameplay remain intact."
+    },
     {
       "id": "v959_turning_points",
       "title": "Major turning points take center stage",

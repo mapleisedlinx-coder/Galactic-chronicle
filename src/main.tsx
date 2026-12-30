@@ -8,10 +8,13 @@ import './index.css';
 import './styles/legacyPanels.css';
 import './wayfinder.css';
 import './starlight.css';
+// Shared faction/job tokens must load before the shell and later responsive overrides.
+import './styles/flightDeck.css';
 import './styles/starbound.css';
 import './styles/starlanes.css';
 import './styles/holocommand.css';
 import './styles/foldableNavigation.css';
+import './styles/visualPolish.css';
 
 // Signal healthy boot immediately to Capacitor native OTA updater (10s rollback safety guard)
 void notifyNativeAppReady();

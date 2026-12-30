@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import '../styles/flightDeck.css';
 import {
   Activity, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, CircleDollarSign,
   Compass, Crosshair, Eye, FlaskConical, HandCoins, Landmark, LockKeyhole, Orbit,

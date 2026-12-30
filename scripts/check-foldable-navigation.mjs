@@ -39,6 +39,13 @@ try {
   await page.goto('http://127.0.0.1:4197/');
   await id('title-continue-btn').waitFor();
   await fits('cover title');
+  // Shared flight-deck tokens are needed by title, shell, and navigation
+  // before any lazy FlightDeck JavaScript loads. Keep them in entry CSS.
+  const entryCss = await page.evaluate(async () => {
+    const link = document.querySelector('link[rel="stylesheet"][href*="/assets/index-"]');
+    return link ? (await fetch(link.href)).text() : '';
+  });
+  assert.match(entryCss, /--fd-stripe:/, 'Shared faction styles present in boot CSS');
   await page.screenshot({path:'ui-checks/fold-title-cover.png'});
   await tap('title-continue-btn');
   await id('life-scene').waitFor();
@@ -50,6 +57,16 @@ try {
       await tap(prefix+'-tab-'+tab);
       await id('current-section').getByRole('heading',{name:label,exact:true}).waitFor();
       await fits(name+' '+tab);
+      if(tab==='self'){
+        const lenses=id('overview-lens-bar');
+        await lenses.waitFor();
+        assert.ok(await lenses.evaluate(el=>[...el.querySelectorAll('button[role="tab"]')].every(button=>{
+          const label=button.querySelector('.overview-lens-label');
+          const r=button.getBoundingClientRect(), l=label?.getBoundingClientRect();
+          return r.height>=43.5&&r.width>=43.5&&l&&l.left>=r.left&&l.right<=r.right+1&&
+            label.scrollWidth<=label.clientWidth+1&&label.scrollHeight<=label.clientHeight+1&&getComputedStyle(label).whiteSpace==='normal';
+        })),name+' all workspace lens labels fully readable');
+      }
       await page.evaluate(()=>scrollTo(0,0));
       await dimensions('jump-local-sections',name+' '+tab+' sections jump');
       await tap('jump-local-sections');

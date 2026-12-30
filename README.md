@@ -60,6 +60,11 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.10 — Cinematic Polish
+
+- Restore the shared flight-deck theme to its original global cascade order. The lazy flight-deck JavaScript and lean offline cache remain.
+- Refine illustrated section headers, selection contrast, reading hierarchy and My Life lens labels across cover, unfolded and desktop layouts without a navigation overhaul.
+
 ### 9.5.9 — Crucibles & Cadence
 
 - Routine, calm years distill into a fast 1–2 beat Quiet Year Cadence card so ordinary seasons flow effortlessly and major crises hit harder by contrast.

@@ -1,0 +1,118 @@
+/* 9.5.10 — visual polish, layered over the established faction and foldable
+   styles. Restore typographic hierarchy and depth without changing routes,
+   layout postures, gameplay, or the lazy-loaded JavaScript modules. */
+.datapad-shell[data-interface="starbound"] {
+  --polish-trim: var(--fd-light, var(--theme-accent, #ffbc65));
+  --polish-edge: color-mix(in srgb, var(--polish-trim) 35%, #26384a);
+  --polish-panel: color-mix(in srgb, var(--polish-trim) 7%, #101c2a);
+  --polish-well: color-mix(in srgb, var(--polish-trim) 3%, #08111b);
+}
+
+.datapad-shell[data-interface] .hc-section-heading h1 {
+  font-size: clamp(28px, 3.2vw, 39px);
+  line-height: 1.08;
+}
+.datapad-shell[data-interface] .hc-section-heading p {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.datapad-shell[data-interface] .hc-workspace .fd-assignment strong {
+  font-size: clamp(18px, 2vw, 24px);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views {
+  border-color: var(--polish-edge);
+  overflow: hidden;
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views > .hub-banner {
+  border-bottom: 1px solid var(--polish-edge);
+  padding: 6px 12px;
+  min-height: 58px;
+  background-color: var(--polish-well);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views > .hub-banner .hub-copy strong {
+  font-size: clamp(19px, 2.4vw, 24px);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views[data-collapsed='false'] > .hub-banner[data-illustrated=true] {
+  min-height: 68px;
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views .fold-section-tiles > [role=tab] {
+  border: 1px solid color-mix(in srgb, var(--polish-edge) 48%, transparent);
+  background-color: var(--polish-well);
+}
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views .fold-section-tiles > [aria-selected=true] {
+  border-color: var(--polish-trim);
+  background-color: var(--polish-panel);
+  box-shadow: inset 3px 0 var(--polish-trim);
+}
+
+/* The new lenses are one distinct, readable set of controls. Use available
+   space, not screen width; on a desktop the reading column can be narrow. */
+.overview-lenses {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 5px;
+  padding: 5px;
+  border: 1px solid var(--polish-edge, var(--dp-border));
+  border-radius: 12px;
+  background-color: var(--polish-well, var(--dp-surface-alt));
+}
+[data-testid="life-overview"] { container-type: inline-size; }
+@container (min-width: 590px) {
+  .overview-lenses { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+.overview-lenses > button {
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  line-height: 1.25;
+  text-align: left;
+  white-space: normal;
+  justify-content: flex-start;
+}
+.overview-lenses .overview-lens-label { min-width: 0; overflow-wrap: anywhere; }
+.overview-lenses > button[aria-selected=true] {
+  color: var(--polish-trim, var(--dp-accent));
+  border-color: var(--polish-trim, var(--dp-accent));
+  background-color: var(--polish-panel, var(--dp-surface));
+  box-shadow: inset 3px 0 var(--polish-trim, var(--dp-accent));
+}
+.overview-lenses > button[aria-selected=true] > span:last-child:not(.overview-lens-label) {
+  color: inherit;
+}
+.overview-lenses > button[data-attention=true]:not([aria-selected=true]) {
+  border-color: color-mix(in srgb, var(--polish-trim, #ffbc65) 35%, transparent);
+}
+.overview-lenses > button:focus-visible { outline-offset: -3px; }
+
+.datapad-shell[data-interface="starbound"] [data-testid="life-daily-hub"],
+.datapad-shell[data-interface="starbound"] [data-testid="quiet-year-beats"] {
+  border-color: var(--polish-edge);
+  background-color: var(--polish-well);
+}
+.datapad-shell[data-interface="starbound"] .sb-content .sb-decision {
+  border-radius: 8px;
+  box-shadow: inset 0 1px #ffffff52;
+  text-wrap: balance;
+}
+@media (max-width: 420px) {
+  .datapad-shell[data-interface] .hc-section-heading h1 { font-size: 28px; }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .wf-views > .hub-banner { padding-inline: 9px; min-height: 54px; }
+  .datapad-shell[data-interface="starbound"] .hc-workspace .wf-views[data-collapsed='false'] > .hub-banner[data-illustrated=true] { min-height: 60px; }
+  .overview-lenses > button { padding-inline: 6px; }
+}
+
+/* Restrict decoration to normal/cinematic modes; keep OLED and battery
+   saver lean and respect existing artwork suppression. */
+:root:not([data-oled=true]):not([data-surface-style=minimal]):not([data-vfx-quality=performance])
+.datapad-shell[data-interface="starbound"] .hc-workspace .wf-views,
+:root:not([data-oled=true]):not([data-surface-style=minimal]):not([data-vfx-quality=performance])
+.datapad-shell[data-interface="starbound"] .overview-lenses {
+  background-image: linear-gradient(150deg,var(--polish-panel),var(--polish-well));
+  box-shadow: 0 4px 14px #0003;
+}
+:root:is([data-oled=true],[data-surface-style=minimal],[data-vfx-quality=performance])
+.datapad-shell[data-interface="starbound"] {
+  --polish-panel: var(--theme-surface);
+  --polish-well: var(--theme-surface-alt);
+}

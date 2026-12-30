@@ -266,11 +266,11 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs sm:text-[13px] font-semibold leading-snug truncate">
+                    <div className="text-xs sm:text-[13px] font-semibold leading-snug break-words">
                       {beat.label}
                     </div>
                     <div
-                      className={`text-[11px] leading-snug truncate mt-0.5 ${
+                      className={`text-[12px] leading-snug break-words mt-0.5 ${
                         isPrimary ? 'text-[#E7C68E]/85' : 'text-[#94A3B8]'
                       }`}
                     >

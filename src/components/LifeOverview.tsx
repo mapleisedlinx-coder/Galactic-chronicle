@@ -467,7 +467,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
         role="tablist"
         aria-label="My Life workspace lenses"
         data-testid="overview-lens-bar"
-        className="col-span-full grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl border border-white/[0.11] bg-[#0C121B] p-1.5"
+        className="col-span-full overview-lenses"
         style={{ gridColumn: '1 / -1' }}
       >
         {visibleLenses.map((lens, idx) => {
@@ -499,14 +499,14 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
                     ?.focus();
                 }
               }}
-              className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+              className={`min-h-[44px] rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                 selected
                   ? 'bg-[#D98A2B] text-[#090B0E]'
                   : 'text-[#B4C3D4] hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate">{lens.label}</span>
+              <span className="overview-lens-label">{lens.label}</span>
               {lens.badge && (
                 <span
                   className={`font-mono-tabular text-[11px] font-bold shrink-0 ${
