@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { dischargeService } from '../serviceObligations';
 import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
@@ -25,6 +26,7 @@ export function checkRetirementEligibility(
   state: CharacterState,
   catalog: GameCatalog
 ): RetirementEligibilityResult {
+  catalog = catalogForCharacter(catalog,state);
   const reasons: string[] = [];
   const currentJob = getJobById(catalog, state.currentJobId);
   const totalYearsServed = getTotalCareerYearsServed(state);
@@ -76,6 +78,7 @@ export function retireFromCareer(
   state: CharacterState,
   catalog: GameCatalog
 ): RetireActionResult {
+  catalog = catalogForCharacter(catalog,state);
   const check = checkRetirementEligibility(state, catalog);
   if (!check.eligible) {
     return {

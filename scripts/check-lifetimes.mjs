@@ -128,7 +128,7 @@ for (let i = start; i < start + count; i++) {
       s = resolveCareerMilestone(s,ms.choices[0].id,c).state;
     }
     for (let n = 0; s.pendingEventId && n < 10; n++) {
-      const event = getEventById(c,s.pendingEventId) ?? s.pendingProceduralEvent;
+      const event = getEventById(c, s.pendingEventId, s) ?? s.pendingProceduralEvent;
       assert.ok(event,label + ' missing ' + s.pendingEventId);
       const offset = Math.floor(rng() * event.choices.length);
       let resolved = false;
@@ -153,7 +153,7 @@ for (let i = start; i < start + count; i++) {
           }
         }
         if(res.state.currentJobId&&res.state.currentJobId!==s.currentJobId){
-          const job=getJobById(c,res.state.currentJobId);
+          const job=getJobById(c,res.state.currentJobId,res.state);
           if(job){assert.ok(s.age>=getJobMinimumAge(job),label+' event job minimum age');results.jobAgeChecks++;}
         }
         s = res.state;
@@ -252,7 +252,7 @@ for (let i = start; i < start + count; i++) {
     if(ownStory){
       // Fresh lives, actual normal hiring gates and voluntary choices only.
       if(definitive&&!s.prison&&!s.pendingEventId){
-        const current=getJobById(c,s.currentJobId);
+        const current=getJobById(c,s.currentJobId,s);
         const target=candidates(c,s.eraId,path);
         if(s.age<18){
           const business=candidates(c,s.eraId,'business')[0];
@@ -311,13 +311,13 @@ for (let i = start; i < start + count; i++) {
             results.venuePurchases++;results.venueDuplicateChecks++;results.venueRevenueChecks++;
           }
         }
-        const actual=track(getJobById(c,s.currentJobId));
+        const actual=track(getJobById(c,s.currentJobId,s));
         if(actual){results.trackYears[actual]=(results.trackYears[actual]??0)+1;}
         if(actual===path||path==='political'&&s.electionState?.heldOffice){
           entered=true;results.acceptedRoles[path]=(results.acceptedRoles[path]??0)+1;
         }
       }else if(!definitive&&s.age>=16&&!s.currentJobId&&!s.prison&&!s.pendingEventId){
-        for(const job of getJobsForEra(c,s.eraId,s.factionId).filter(j=>j.rankTier===1)){
+        for(const job of getJobsForEra(c,s.eraId,s.factionId,s).filter(j=>j.rankTier===1)){
           const hired=applyForJob(s,job.id,c);
           if(hired.success){s=hired.state;break;}
         }
@@ -405,7 +405,7 @@ for (let i = start; i < start + count; i++) {
         // simulate duty scores using engine outcome entry point, not pretend
         // that this is a human browser minigame playthrough.
         if(s.currentJobId&&s.age>=18&&s.age%3===0&&!lifeDecisionBusy(s)){
-          const job=getJobById(c,s.currentJobId);
+          const job=getJobById(c,s.currentJobId,s);
           const panel=getProfessionMastery(s,c);
           if(job&&panel&&panel.grade!=='distinguished'){
             const op=getAvailableJobOperations(s,c).find(o=>o.riskTier==='routine');

@@ -113,7 +113,7 @@ export function LandingView({ panel }: { panel: Props }) {
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <CharacterAvatar
-                      {...playerPortrait(savedState,savedState.age,getJobById(catalog,savedState.currentJobId))}
+                      {...playerPortrait(savedState,savedState.age,getJobById(catalog,savedState.currentJobId,savedState))}
                       size="md"
                     />
                     <div className="min-w-0 space-y-0.5">

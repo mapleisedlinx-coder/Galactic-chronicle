@@ -122,7 +122,8 @@ export function generateProceduralAlternateEra(
           .replace('{title}', founderTitle)
       : `In ${formatYear(state.currentYear)}, ${state.name} (${founderTitle}) broke the predetermined course of galactic history, establishing ${eraName} under ${currentFaction?.name ?? state.factionId} hegemony while confronting the ${crisis}.`;
 
-  const sovereignJobId = `alt_sovereign_${state.eraId}_${state.factionId}_${nextDivCount}`;
+  const forkOwner = encodeURIComponent(state.id).replace(/_/g, "%5F");
+  const sovereignJobId = `alt_sovereign_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`;
   const targetSovereignTier = Math.max(15, profile.rankTier);
   const sovereignRoman = TIER_ROMAN_NUMERALS[targetSovereignTier] ?? 'XV';
   const baseSalary = Math.max(currentJob?.salary ?? 28000, 36000);
@@ -182,10 +183,10 @@ export function generateProceduralAlternateEra(
     .map((spec, idx, arr) => {
       const nextStep = arr[idx + 1];
       const nextId = nextStep
-        ? `${nextStep.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}`
+        ? `${nextStep.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`
         : null;
       return {
-        id: `${spec.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}`,
+        id: `${spec.prefix}_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`,
         title: spec.title,
         era: [state.eraId],
         faction: state.factionId,
@@ -265,7 +266,7 @@ export function generateProceduralAlternateEra(
       description: `Supreme executive office of ${eraName}, forged when ${state.name} diverged the galactic timeline in ${formatYear(state.currentYear)}. Commands galaxy-wide fleet, legislative, and doctrinal authority.`,
     },
     {
-      id: `alt_warmaster_${state.eraId}_${nextDivCount}`,
+      id: `alt_warmaster_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`,
       title: `Grand Warmaster of the ${shortName}`,
       era: [state.eraId],
       faction: state.factionId,
@@ -298,7 +299,7 @@ export function generateProceduralAlternateEra(
       description: `Commands the combined dreadnought fleets and vanguard legions of ${eraName} against the ${crisis}.`,
     },
     {
-      id: `alt_archon_${state.eraId}_${nextDivCount}`,
+      id: `alt_archon_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`,
       title: `High Archon of the ${shortName} Council`,
       era: [state.eraId],
       faction: state.factionId,
@@ -334,7 +335,7 @@ export function generateProceduralAlternateEra(
 
   const proceduralEvents: EventData[] = [
     {
-      id: `alt_ev_crisis_${nextDivCount}_1`,
+      id: `alt_ev_crisis_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}_1`,
       title: `Galactic Crisis: ${crisis}`,
       category: 'galactic',
       eras: [state.eraId],
@@ -401,7 +402,7 @@ export function generateProceduralAlternateEra(
       ],
     },
     {
-      id: `alt_ev_summit_${nextDivCount}_2`,
+      id: `alt_ev_summit_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}_2`,
       title: `The ${shortName} Constitutional Conclave`,
       category: 'faction',
       eras: [state.eraId],
@@ -449,7 +450,7 @@ export function generateProceduralAlternateEra(
       ],
     },
     {
-      id: `alt_ev_relic_${nextDivCount}_3`,
+      id: `alt_ev_relic_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}_3`,
       title: 'Discovery of an Ancient Rakatan / Gree Hypergate Vault',
       category: 'force',
       eras: [state.eraId],
@@ -526,7 +527,7 @@ export function generateProceduralAlternateEra(
   registerProceduralJobsAndEvents(proceduralJobs, proceduralEvents);
 
   return {
-    id: `alt_era_${state.eraId}_${state.factionId}_${nextDivCount}`,
+    id: `alt_era_${state.eraId}_${state.factionId}_${nextDivCount}_${forkOwner}`,
     baseEraId: state.eraId,
     name: eraName,
     shortName,

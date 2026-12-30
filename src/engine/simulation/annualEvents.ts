@@ -19,7 +19,7 @@ import {
 } from './livingPulse';
 import { evaluateDivergenceAftermathEvent } from '../divergenceEngine';
 import { applyAgeUpPromotionCheck } from './promotionOffer';
-import { getRegisteredProceduralEvent, registerProceduralJobsAndEvents } from '../governance/registry';
+import { getEventById } from '../catalogIndex';
 import { buildAge4JediSeekerEvent, shouldTriggerAge4JediSeekerEvent } from '../jediYounglingRecruitment';
 import { evaluateReactiveConsequenceEvent } from '../reactiveConsequences';
 import type { RngFn } from '../enginePrimitives';
@@ -29,20 +29,19 @@ import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 
 function queueEvent(s: CharacterState, event: EventData | null | undefined, catalog: GameCatalog): CharacterState {
   if (!event || !checkEventAgeAccess(s.age,event).allowed || (s.age < 18 && !getVisibleEventChoices(s,event,catalog).length)) return s;
-  registerProceduralJobsAndEvents([], [event]);
   return { ...s, pendingEventId: event.id, pendingProceduralEvent: event };
 }
 
 // Short-circuiting preserves both priority and the number of random draws in seeded lives.
 function firstEvent(
-  s: CharacterState, catalog: GameCatalog, rng: RngFn, crisisId: string | undefined,
+  s: CharacterState, catalog: GameCatalog, rng: RngFn, crisisEvent: EventData | undefined,
   age: number, frequency: number,
 ): CharacterState {
   if (shouldTriggerAge4JediSeekerEvent(s, catalog)) {
     return queueEvent(s, buildAge4JediSeekerEvent(s, catalog), catalog);
   }
-  if (crisisId) {
-    return { ...s, pendingEventId: crisisId, pendingProceduralEvent: getRegisteredProceduralEvent(crisisId) ?? null };
+  if (crisisEvent) {
+    return { ...s, pendingEventId: crisisEvent.id, pendingProceduralEvent: crisisEvent };
   }
   const turningPoint = evaluateAutomatedDivergenceTurningPointEvent(s, catalog);
   if (turningPoint) return queueEvent(turningPoint.stateWithCooldown, turningPoint.event, catalog);
@@ -59,7 +58,7 @@ function firstEvent(
     const picked = selectWeightedEvent(s, catalog, rng);
     if (picked) return {
       ...s, lifeLine: rememberDraw(s, picked.id), pendingEventId: picked.id,
-      pendingProceduralEvent: getRegisteredProceduralEvent(picked.id) ?? null,
+      pendingProceduralEvent: getEventById(catalog,picked.id) ? null : picked,
     };
   }
   return s;
@@ -86,12 +85,12 @@ function resolveAftermath(s: CharacterState, catalog: GameCatalog, rng: RngFn, y
 
 export function resolveAnnualEvents(
   previous: CharacterState, s: CharacterState, catalog: GameCatalog, rng: RngFn,
-  eligible: boolean, crisisId: string | undefined, stabilityDelta: number,
+  eligible: boolean, crisisEvent: EventData | undefined, stabilityDelta: number,
 ): CharacterState {
   const age = previous.age + 1;
   if (eligible) {
     s = tickLivingCastYear(s, catalog, rng);
-    s = firstEvent(s, catalog, rng, crisisId, age, previous.sandboxRules?.frequency ?? 1);
+    s = firstEvent(s, catalog, rng, crisisEvent, age, previous.sandboxRules?.frequency ?? 1);
   }
   s = tickSagaExpansionYear(previous, s, catalog);
   if (!eligible) return { ...s, pendingPromotionOffer: null };
@@ -102,7 +101,7 @@ export function resolveAnnualEvents(
   if (available(s) && age >= 12) s = queueEvent(s, evaluateReactiveConsequenceEvent(s, catalog, rng), catalog);
 
   // A living arc may supersede a regular draw, but never a procedural crisis.
-  if (!s.pendingTransitionId && age >= 10 && !crisisId &&
+  if (!s.pendingTransitionId && age >= 10 && !crisisEvent &&
       (!s.pendingEventId || (!s.pendingProceduralEvent && rng() < 0.45))) {
     s = queueEvent(s, evaluateLivingArcEvent(s, catalog, rng), catalog);
   }

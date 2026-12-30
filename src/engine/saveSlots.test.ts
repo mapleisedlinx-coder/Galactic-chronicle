@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import { createCharacter, saveGameState } from './engine';
 import { ensureChronicleSystems } from './chronicleSystems';
 import {
   ACTIVE_SAVE_SLOT_KEY,
@@ -179,3 +179,29 @@ test('saveSlots enforces numeric sanitization bounds on import and reports stora
   }
 });
 
+
+
+test('deferred write to a former slot leaves the newly active life and compatibility mirror unchanged', () => {
+  const env = installMockLocalStorage();
+  try {
+    const a = createCharacter(BASE_CATALOG,{name:'Outgoing life',eraId:'old_republic'},()=>.4);
+    const b = {...a,id:'separate-life',name:'Incoming life'};
+    saveCharacterToSlot(a,'slot_1');
+    // Capture the destination when the action commits, before switching slots.
+    const deferred = {state:{...a,credits:a.credits+25},slotId:getActiveSaveSlotId()};
+    saveCharacterToSlot(b,'slot_2');
+    const currentMirror = env.store.get(LEGACY_SAVE_STORAGE_KEY);
+    assert.equal(saveGameState(deferred.state,deferred.slotId,getActiveSaveSlotId()===deferred.slotId),true);
+    assert.equal(getActiveSaveSlotId(),'slot_2');
+    assert.deepEqual(loadRawStateFromSlot('slot_2'),JSON.parse(JSON.stringify(b)));
+    assert.deepEqual(loadRawStateFromSlot('slot_1'),JSON.parse(JSON.stringify(deferred.state)));
+    assert.equal(env.store.get(LEGACY_SAVE_STORAGE_KEY),currentMirror);
+    // Same-slot write still updates the mirror normally.
+    const update = {...b,credits:b.credits+1};
+    assert.equal(saveGameState(update,'slot_2',true),true);
+    assert.equal(getActiveSaveSlotId(),'slot_2');
+    assert.deepEqual(JSON.parse(env.store.get(LEGACY_SAVE_STORAGE_KEY)!),JSON.parse(JSON.stringify(update)));
+  } finally {
+    env.restore();
+  }
+});

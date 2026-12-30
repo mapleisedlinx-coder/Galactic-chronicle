@@ -9,7 +9,7 @@ import type {
   JobData,
   TierAuthorityProfile,
 } from '../types';
-import { findJobInStateOrCatalog } from './registry';
+import { catalogForCharacter, findJobInStateOrCatalog } from './registry';
 
 /**
  * Strict High-Tier Galactic Impact Curve:
@@ -230,6 +230,7 @@ export function getTierAuthorityProfile(
   state: CharacterState,
   catalog: GameCatalog
 ): TierAuthorityProfile {
+  catalog = catalogForCharacter(catalog,state);
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   if (!job || !isJobAgeEligible(state.age, job)) {
     return {

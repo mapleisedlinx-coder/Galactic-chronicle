@@ -255,7 +255,7 @@ export interface AppModalHostProps {
   ) => void;
   handleExpansionCommit: (nextState: CharacterState, toastMsg?: string) => void;
   handleTravelPlanet: (planetId: string) => void;
-  handleStartDynastyHeir: (heirState: CharacterState, targetEraId: string) => void;
+  handleStartDynastyHeir: (heirState: CharacterState, targetEraId: string) => Promise<boolean>;
   handleLaunchConquestBattle: (
     stage: 'orbital_blockade' | 'ground_assault',
     planetId: string
@@ -387,6 +387,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     announceLive,
     triggerBurstFromDiff,
     setPhase,
+    setState,
+    flushPendingSave,
   } = useGameState();
 
   if (!state) return null;
@@ -1041,7 +1043,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
               }
             }}
             onResume={() => setPhase('playing')}
-            onReturnTitle={() => setPhase('title')}
+            onReturnTitle={() => { flushPendingSave(); setState(null); setPhase('title'); }}
             onResetSave={handleResetSave}
           />
         </Suspense>

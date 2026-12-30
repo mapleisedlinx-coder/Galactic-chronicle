@@ -1,5 +1,5 @@
 import type { CharacterState as Life, SandboxRulesConfig } from './types';
-import { SAVE_SLOT_IDS, type SaveSlotId } from './saveSlots';
+import { SAVE_SLOT_IDS, type SaveSlotId } from './saves/slots';
 import { enforceAttributeHardCaps } from './statGrowth';
 import { activateWorld } from './livingWorld';
 

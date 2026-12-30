@@ -2,6 +2,8 @@
 
 ## Living Galaxy roadmap
 
+[10.0.6 Stability & Polish](docs/stability-and-polish.md) · Save validation and recovery, complete era catalogs before play, and save-local procedural content.
+
 [8.9 A Galaxy Alive](docs/galaxy-alive.md) · Independent relationship profiles, linked planetary pressures, inline encounter choices and searchable directories for all five menus.
 
 [8.8.5 Unification](docs/unification.md) · Company HQ integrates regional market signals, annual choices, age gates and a shared tax-relief limit. Old version saves are not a compatibility requirement for this upgrade.

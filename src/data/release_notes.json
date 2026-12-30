@@ -1,8 +1,8 @@
 {
-  "version": "10.0.5",
-  "codename": "Command Navigation",
-  "releasedLabel": "Version 10.0.5",
-  "summary": "Career Operations remembers the selected desk and Sovereign Room lens during staff orders and character updates. Syndicate and Fleet can be selected normally without changing any unlock requirements.",
+  "version": "10.0.6",
+  "codename": "Stability & Polish",
+  "releasedLabel": "Version 10.0.6",
+  "summary": "Safer save imports and recovery, complete era data before play or succession, and alternate timelines isolated to their own lives. The existing career and navigation systems are preserved.",
   "roadmap": [
     {
       "version": "9.6",
@@ -31,6 +31,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1006_save_recovery",
+      "title": "Recover safely from broken saves and stalled decisions",
+      "metric": "Validation · Retry · Recovery",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Malformed imports are rejected without replacing saves. Deferred writes stay in their original slot. Obsolete or completely blocked mandatory decisions recover only after the correct era has loaded."
+    },
+    {
+      "id": "v1006_era_data",
+      "title": "Protect lives when an era cannot load",
+      "metric": "Offline · Transition · Succession",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Start, resume and succession wait for complete registries. Failed destinations preserve the source life and allow another attempt."
+    },
+    {
+      "id": "v1006_timeline_isolation",
+      "title": "Keep alternate histories independent",
+      "metric": "Save-scoped jobs and events",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Procedural careers, elected offices and decisions belong to their own saved timelines; other lives retain their own catalog and identity."
+    },
     {
       "id": "v1005_command_navigation",
       "title": "Stay in the right command desk",

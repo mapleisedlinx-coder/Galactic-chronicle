@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { AGE_GATES, checkEventAgeAccess, getJobMinimumAge } from '../ageAndRoleGates';
 import { freshPool } from '../infiniteLives';
 import { computeLoreMasterySummary, getCharacterRankTier } from '../livingHistory';
@@ -23,6 +24,7 @@ export function selectWeightedEvent(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): EventData | null {
+  catalog = catalogForCharacter(catalog,state);
   registerProceduralStateContent(state);
   const isMinor = state.age < ADULT_AGE;
   const altEvents = state.galacticState?.activeAlternateEra?.proceduralEvents ?? [];
@@ -121,6 +123,7 @@ export function checkEventChoiceAvailable(
   catalog?: GameCatalog,
   event?: EventData
 ): EligibilityResult {
+  if(catalog) catalog = catalogForCharacter(catalog,state);
   const reasons: string[] = [];
   const pending = event ?? (state.pendingProceduralEvent?.id === state.pendingEventId ? state.pendingProceduralEvent : undefined) ??
     catalog?.events.find(e => e.id === state.pendingEventId);

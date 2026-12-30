@@ -223,7 +223,7 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(checkDiplomaticSummitAccess(state, catalog).allowed, true);
 
   // Elected office is the active full-time job with equivalent salary (no double-dipping stipend)
-  const electedJob = getJobById(catalog, state.currentJobId);
+  const electedJob = getJobById(catalog, state.currentJobId, state);
   assert.ok(electedJob, 'Winner elected office is registered in job lookup');
   assert.equal(electedJob?.title, state.electionState?.heldOffice?.officeTitle);
   assert.ok((electedJob?.salary ?? 0) >= 24000, 'Tier IV elected office salary meets executive floor');
@@ -295,7 +295,7 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   assert.equal(resolved.resolution?.resignedPriorJobTitle, navalJob.title);
   assert.equal(getAnnualOfficeStipend(resolved.state), 0);
 
-  const electedJob = getJobById(catalog, resolved.state.currentJobId);
+  const electedJob = getJobById(catalog, resolved.state.currentJobId, resolved.state);
   assert.ok(electedJob, 'Elected office must resolve via getJobById');
   assert.equal(electedJob.title, resolved.state.electionState?.heldOffice?.officeTitle);
   assert.ok(electedJob.salary >= 5500, 'Elected office job must carry an equivalent full-time salary');
@@ -312,7 +312,7 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   assert.ok(migrated);
   assert.equal(migrated.electionState?.heldOffice?.tierId, 'municipal');
   assert.equal(
-    getJobById(catalog, migrated.currentJobId)?.title,
+    getJobById(catalog, migrated.currentJobId, migrated)?.title,
     migrated.electionState?.heldOffice?.officeTitle
   );
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra, makeSeededRng, jobsForEra, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
 import { BASE_CATALOG } from './catalog';
+import { recoverPendingDecisions } from './saves/pendingDecisions';
 import {
   ageUpYear,
   applyForJob,
@@ -387,7 +388,7 @@ test('Procedural event cold-reload recovery prevents pendingEventId save soft-lo
   assert.ok(restored, 'Migrated character should not be null');
   assert.equal(restored!.pendingEventId, procEvent.id);
   assert.ok(
-    getEventById(catalog, restored!.pendingEventId),
+    getEventById(catalog, restored!.pendingEventId, restored!),
     'Persisted procedural event must be re-registered on cold load'
   );
   const resolved = resolveEventChoice(restored!, 'stabilize_sector', catalog);
@@ -408,9 +409,12 @@ test('Procedural event cold-reload recovery prevents pendingEventId save soft-lo
   assert.ok(recovered);
   assert.equal(
     recovered!.pendingEventId,
-    null,
-    'Legacy unresolvable procedural pendingEventId must auto-clear to prevent soft-lock'
+    ghostId,
+    'The migration boundary must not discard a decision before the era catalog loads'
   );
+  const hydrated = recoverPendingDecisions(recovered!, catalog, recovered!.eraId);
+  assert.equal(hydrated.state.pendingEventId, null, 'Unresolvable procedural event clears after era load');
+  assert.ok(hydrated.message);
 });
 
 test('Auxiliary life systems enforce alive, prison, and age guards across Droids, Venues, Holocrons, Force Path, and Senate', () => {
@@ -545,7 +549,7 @@ test('Live multi-decade playthrough simulation across all eras (Force & non-Forc
 
         // Resolve pending event (verifying both static & procedural events resolve via getEventById)
         if (state.pendingEventId) {
-          const ev = getEventById(catalog, state.pendingEventId);
+          const ev = getEventById(catalog, state.pendingEventId, state);
           assert.ok(
             ev,
             `[${era.id}] Pending event "${state.pendingEventId}" unresolvable in era "${state.eraId}"`

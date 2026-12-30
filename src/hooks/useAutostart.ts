@@ -1,15 +1,17 @@
 import { createCharacter, getJobById, loadGameState, saveGameState } from '../engine/engine';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { migrateLegacyTabId } from '../engine/navigation';
 import type { PrimaryTabId } from '../engine/navigation';
 
 export function useAutostart(resume: boolean, setActiveTab: (tab: PrimaryTabId) => void) {
   const { phase, ensureEraDataLoaded, setState, setSavedState, setPhase } = useGameState();
+  const attempted = useRef(false);
   // Support ?autostart=1 query param for instant launch & automated verification
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (!resume && params.get('autostart') === '1' && phase === 'title') {
+    if (!resume && params.get('autostart') === '1' && phase === 'title' && !attempted.current) {
+      attempted.current = true;
       const requestedAge = params.get('age') ? Number(params.get('age')) : undefined;
       const requestedFaction = params.get('faction') || undefined;
       const requestedJob = params.get('job') || undefined;
@@ -26,7 +28,8 @@ export function useAutostart(resume: boolean, setActiveTab: (tab: PrimaryTabId) 
         !requestedJob &&
         !requestedYear
       ) {
-        void ensureEraDataLoaded(existing.eraId).then(() => {
+        void ensureEraDataLoaded(existing.eraId).then((hydrated) => {
+          if (!hydrated) return;
           setState(existing);
           if (requestedTab) setActiveTab(requestedTab);
           setPhase('playing');
@@ -34,6 +37,7 @@ export function useAutostart(resume: boolean, setActiveTab: (tab: PrimaryTabId) 
       } else {
         const eraId = params.get('era') || 'clone_wars';
         void ensureEraDataLoaded(eraId).then((hydrated) => {
+          if (!hydrated) return;
           let fresh = createCharacter(hydrated, {
             name: 'Kaelen Vey',
             eraId,

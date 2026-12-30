@@ -26,6 +26,7 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
     triggerBurstFromDiff,
     commitState,
     ensureEraDataLoaded,
+    latestStateRef,
   } = useGameState();
   const {
     setActiveTab,
@@ -158,6 +159,7 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
     async (childId: string) => {
       if (!state) return;
       const hydrated = await ensureEraDataLoaded(state.eraId);
+      if (!hydrated || latestStateRef.current !== state) return;
       const res = continueAsChild(state, childId, hydrated);
       if (!res.success) {
         playDatapadTone('alert');

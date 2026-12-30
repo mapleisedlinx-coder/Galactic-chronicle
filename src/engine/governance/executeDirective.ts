@@ -12,6 +12,7 @@ import { spendActionPoint } from '../actionPoints';
 import { applyAttributeModPatch } from '../statGrowth';
 import type {
   CharacterState,
+  EventData,
   ChronicleEntry,
   GalacticDecreeRecord,
   GalacticDirectiveExecutionOptions,
@@ -25,7 +26,7 @@ import type {
 import { formatYear } from './rules';
 import type { RngFn } from './rules';
 import { getTierAuthorityProfile } from './authority';
-import { PROCEDURAL_EVENT_REGISTRY, findJobInStateOrCatalog } from './registry';
+import { findJobInStateOrCatalog } from './registry';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './timeline';
 import {
   TRACK_DIRECTIVE_TEMPLATES,
@@ -517,7 +518,7 @@ export function executeGalacticDirective(
         eraId: state.eraId,
         year: state.currentYear,
       });
-      PROCEDURAL_EVENT_REGISTRY.set(crisisEvent.id, crisisEvent);
+
 
       const failEntry: ChronicleEntry = {
         id: makeUniqueChronicleId('chron_dec_fail', state.currentYear, workingChronicle),
@@ -540,6 +541,7 @@ export function executeGalacticDirective(
           politicalCorruption: nextCorruption,
           galactic_heat: nextHeat,
           pendingEventId: state.pendingEventId ?? crisisEvent.id,
+          pendingProceduralEvent: state.pendingEventId ? state.pendingProceduralEvent : crisisEvent,
           stats: {
             ...apDir.state.stats,
             morale: Math.min(apDir.state.stats.morale, workingMorale),
@@ -621,6 +623,7 @@ export function executeGalacticDirective(
     );
 
     let pyrrhicEventId: string | undefined;
+    let pyrrhicPayload: EventData | undefined;
     let pyrrhicNote = '';
     if (
       postCabinet.scrutinyScore >= 60 ||
@@ -635,7 +638,7 @@ export function executeGalacticDirective(
         eraId: state.eraId,
         year: state.currentYear,
       });
-      PROCEDURAL_EVENT_REGISTRY.set(pyrrhicEvent.id, pyrrhicEvent);
+      pyrrhicPayload = pyrrhicEvent;
       pyrrhicEventId = pyrrhicEvent.id;
       pyrrhicNote = ` Extreme Regime Scrutiny (${postCabinet.scrutinyScore}/100) triggered immediate opposition: ${pyrrhicEvent.title}!`;
     }
@@ -675,6 +678,7 @@ export function executeGalacticDirective(
         galactic_heat: nextHeat,
         promotionMerit: clamp((state.promotionMerit ?? 0) + 18, 0, 100),
         pendingEventId: state.pendingEventId ?? pyrrhicEventId ?? null,
+        pendingProceduralEvent: state.pendingEventId ? state.pendingProceduralEvent : pyrrhicPayload ?? null,
         stats: {
           ...nextStats,
           health: apDir.state.stats.health,

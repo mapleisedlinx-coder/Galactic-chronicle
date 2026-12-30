@@ -311,7 +311,8 @@ export function setActiveSaveSlotId(slotId: SaveSlotId): void {
 
 export function saveCharacterToSlot(
   state: CharacterState,
-  slotId: SaveSlotId = getActiveSaveSlotId()
+  slotId: SaveSlotId = getActiveSaveSlotId(),
+  activate = true
 ): void {
   const record: StoredSaveSlot = {
     slotId,
@@ -332,7 +333,7 @@ export function saveCharacterToSlot(
   memorySlotCache[slotId] = record;
   map[slotId] = record;
   const writeRes = writeSlotMap(map);
-  setActiveSaveSlotId(slotId);
+  if (activate) setActiveSaveSlotId(slotId);
 
   // Mirror full uncompressed record into IndexedDB asynchronously
   void idbPutSlot(record).then(saved=>{
@@ -343,8 +344,9 @@ export function saveCharacterToSlot(
     }
   });
 
-  // Only keep legacy single-slot mirror when localStorage has plenty of headroom
-  if (writeRes.ok && !writeRes.compacted && currentStorageHealth.usagePct < 60) {
+  // A nonactivating background write must not replace the active life's
+  // single-slot mirror. Keep that mirror only when there is storage headroom.
+  if (activate && writeRes.ok && !writeRes.compacted && currentStorageHealth.usagePct < 60) {
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(LEGACY_SAVE_STORAGE_KEY, JSON.stringify(state));

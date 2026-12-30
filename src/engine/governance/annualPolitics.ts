@@ -11,12 +11,13 @@ import type {
   DivergenceEngineEvaluation,
   DoctrineCrisisTheme,
   EraTransition,
+  EventData,
   GalacticTimelineState,
   GameCatalog,
 } from '../types';
 import type { RngFn } from './rules';
 import { getTierAuthorityProfile } from './authority';
-import { PROCEDURAL_EVENT_REGISTRY, findJobInStateOrCatalog } from './registry';
+import { findJobInStateOrCatalog } from './registry';
 import { ensureGalacticTimelineState } from './timeline';
 import { PROCEDURAL_CRISIS_VECTORS } from './alternateEras';
 import { getHighTierTransitionChoices } from './transitions';
@@ -43,6 +44,7 @@ export function stepProceduralGalacticYear(
   annualCorruptionDelta: number;
   annualStabilityDelta: number;
   triggeredAnnualCrisisEventId?: string;
+  triggeredAnnualCrisisEvent?: EventData;
   dispatchEntries: ChronicleEntry[];
 } {
   const gState = ensureGalacticTimelineState(state, catalog);
@@ -100,6 +102,7 @@ export function stepProceduralGalacticYear(
 
   // 3. Annual Regime Scrutiny Governance Audit Crisis check
   let triggeredAnnualCrisisEventId: string | undefined;
+  let triggeredAnnualCrisisEvent: EventData | undefined;
   if (
     !state.prison &&
     cabinet.activeDoctrines.length > 0 &&
@@ -125,7 +128,7 @@ export function stepProceduralGalacticYear(
       eraId: state.eraId,
       year: nextYear,
     });
-    PROCEDURAL_EVENT_REGISTRY.set(auditEvent.id, auditEvent);
+    triggeredAnnualCrisisEvent = auditEvent;
     triggeredAnnualCrisisEventId = auditEvent.id;
   }
 
@@ -183,6 +186,7 @@ export function stepProceduralGalacticYear(
     annualCorruptionDelta,
     annualStabilityDelta,
     triggeredAnnualCrisisEventId,
+    triggeredAnnualCrisisEvent,
     dispatchEntries,
   };
 }

@@ -1,11 +1,7 @@
 import { reconstructProceduralDoctrineCrisisEvent } from '../doctrineChamber';
 import type { CharacterState, EventData, GameCatalog } from '../types';
 import { getTierAuthorityProfile } from './authority';
-import {
-  PROCEDURAL_EVENT_REGISTRY,
-  findJobInStateOrCatalog,
-  registerProceduralJobsAndEvents,
-} from './registry';
+import { getRegisteredProceduralEvent, findJobInStateOrCatalog } from './registry';
 
 export function findEventInStateOrCatalog(
   state: CharacterState | null | undefined,
@@ -13,30 +9,13 @@ export function findEventInStateOrCatalog(
   eventId: string | null | undefined
 ): EventData | undefined {
   if (!eventId) return undefined;
-  const fromCatalog = catalog.events.find((e) => e.id === eventId);
+  const own = getRegisteredProceduralEvent(eventId,state);
+  if (own) return own;
+  const fromCatalog = catalog.events.find(e=>e.id===eventId);
   if (fromCatalog) return fromCatalog;
-  const procEvents = state?.galacticState?.activeAlternateEra?.proceduralEvents ?? [];
-  const foundAlt = procEvents.find((e) => e.id === eventId);
-  if (foundAlt) {
-    PROCEDURAL_EVENT_REGISTRY.set(foundAlt.id, foundAlt);
-    return foundAlt;
-  }
-  if (state) {
-    const dynamicPool = generateHighTierGovernanceEvents(state, catalog);
-    const foundDyn = dynamicPool.find((e) => e.id === eventId);
-    if (foundDyn) {
-      PROCEDURAL_EVENT_REGISTRY.set(foundDyn.id, foundDyn);
-      return foundDyn;
-    }
-  }
-  if (eventId.startsWith('proc_decree_crisis__')) {
-    const reconstructed = reconstructProceduralDoctrineCrisisEvent(eventId, catalog, state);
-    if (reconstructed) {
-      PROCEDURAL_EVENT_REGISTRY.set(reconstructed.id, reconstructed);
-      return reconstructed;
-    }
-  }
-  return PROCEDURAL_EVENT_REGISTRY.get(eventId);
+  if (!state) return undefined;
+  const dyn = generateHighTierGovernanceEvents(state,catalog).find(e=>e.id===eventId);
+  return dyn ?? (eventId.startsWith('proc_decree_crisis__') ? reconstructProceduralDoctrineCrisisEvent(eventId,catalog,state) : undefined);
 }
 
 /**
@@ -154,6 +133,5 @@ export function generateHighTierGovernanceEvents(
       ],
     },
   ];
-  registerProceduralJobsAndEvents([], events);
   return events;
 }

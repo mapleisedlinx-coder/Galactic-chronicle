@@ -18,7 +18,7 @@ import { getRegisteredElectedOfficeJob, computeElectedOfficeSalaryEquivalent } f
 function getCharacterCareerRankTier(state: CharacterState, catalog: GameCatalog): number {
   const currentJob = state.currentJobId
     ? catalog.jobs.find((j) => j.id === state.currentJobId) ??
-      getRegisteredElectedOfficeJob(state.currentJobId)
+      getRegisteredElectedOfficeJob(state.currentJobId,state,catalog)
     : undefined;
   return Math.max(1, state.highestRankTier ?? 1, currentJob?.rankTier ?? 0);
 }

@@ -1,3 +1,4 @@
+import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge } from '../ageAndRoleGates';
@@ -460,6 +461,7 @@ export function getPromotionOptions(
   state: CharacterState,
   catalog: GameCatalog
 ): PromotionBranchOption[] {
+  catalog = catalogForCharacter(catalog,state);
   const currentJob = getJobById(catalog, state.currentJobId);
   if (!currentJob) return [];
   const targetIds = getBranchTargetIds(currentJob);
@@ -515,6 +517,7 @@ export function promoteCharacter(
   targetJobId?: string,
   dilemmaChoiceId?: string
 ): { state: CharacterState; success: boolean; message: string } {
+  catalog = catalogForCharacter(catalog,state);
   const check = checkPromotionEligibility(state, catalog, targetJobId);
   if (!check.eligible || !check.nextJob) {
     return { state, success: false, message: check.reasons[0] ?? 'Not eligible for promotion.' };

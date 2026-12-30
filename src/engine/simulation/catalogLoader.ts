@@ -116,6 +116,10 @@ async function fetchJsonArray<T>(
   if (!Array.isArray(payload)) {
     throw new Error(`Invalid ${label} payload at ${url}: expected JSON array.`);
   }
+  if (payload.length === 0 || payload.some(row => !row || typeof row !== 'object' ||
+      typeof (row as { id?: unknown }).id !== 'string' || !(row as { id: string }).id.trim())) {
+    throw new Error(`Invalid ${label} payload at ${url}: expected nonempty registry rows with IDs.`);
+  }
   return payload as T[];
 }
 
@@ -182,6 +186,7 @@ export async function hydrateCatalogForEra(
   eraId: string,
   options: LoadEraDataOptions = {}
 ): Promise<GameCatalog> {
+  if (!getEraById(baseCatalog, eraId)) throw new Error('Unknown galactic era: ' + eraId);
   const [
     eraJobs,
     eraEvents,
@@ -195,12 +200,31 @@ export async function hydrateCatalogForEra(
     loadJobsForEra(eraId, options),
     loadEventsForEra(eraId, options),
     loadTransitions(options),
-    loadPlanets(options).catch(() => baseCatalog.planets),
-    loadStarships(options).catch(() => baseCatalog.starships),
-    loadForcePowers(options).catch(() => baseCatalog.forcePowers),
-    loadCareerMilestones(options).catch(() => baseCatalog.careerMilestones),
-    loadActivities(options).catch(() => baseCatalog.activities),
+    loadPlanets(options),
+    loadStarships(options),
+    loadForcePowers(options),
+    loadCareerMilestones(options),
+    loadActivities(options),
   ]);
+
+  const invalidJobs = eraJobs.some(job => !Array.isArray(job.era) || !job.era.includes(eraId) ||
+    typeof job.title !== 'string' || !Number.isFinite(job.rankTier) || !job.requirements || !job.riskLevel);
+  const invalidEvents = eraEvents.some(event => typeof event.title !== 'string' || !Array.isArray(event.choices) || event.choices.length === 0);
+  if (invalidJobs || invalidEvents) {
+    clearEraDataCaches(eraId);
+    throw new Error('Malformed jobs or events for ' + eraId + '.');
+  }
+  const invalidShared =
+    transitions.some(row => !row.from_era || !row.to_era || !Array.isArray(row.faction_outcomes) && !row.faction_outcomes) ||
+    planets.some(row => typeof row.name !== 'string' || !row.controlling_faction_by_era) ||
+    starships.some(row => typeof row.name !== 'string' || !Array.isArray(row.eras) || !Number.isFinite(row.price)) ||
+    forcePowers.some(row => typeof row.name !== 'string' || !Number.isFinite(row.min_force_stat)) ||
+    careerMilestones.some(row => !Array.isArray(row.choices) || !row.choices.length) ||
+    activities.some(row => typeof row.name !== 'string' || !Number.isFinite(row.cost));
+  if (invalidShared) {
+    for (const resource of sharedCatalogs) resource.clear();
+    throw new Error('Malformed shared galactic registries.');
+  }
 
   return {
     ...baseCatalog,

@@ -31,7 +31,7 @@ interface DynastyVaultAndBioModalProps {
   catalog: GameCatalog;
   initialTab?: 'vault' | 'tree' | 'heirlooms' | 'biography';
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
-  onStartHeir: (heirState: CharacterState, targetEraId: string) => void;
+  onStartHeir: (heirState: CharacterState, targetEraId: string) => Promise<boolean>;
   onOpenSuccessionPreview?: () => void;
   onCommuneEcho?: (ancestorName: string) => void;
   onClose: () => void;
@@ -55,6 +55,9 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
   const [heirName, setHeirName] = useState('Kaelen');
   const [targetEraId, setTargetEraId] = useState<string>(state.eraId);
   const [copied, setCopied] = useState(false);
+  const [startingHeir, setStartingHeir] = useState(false);
+  const [heirError, setHeirError] = useState<string | null>(null);
+  const heirRequest = useRef(false);
   const [storyReaderOpen, setStoryReaderOpen] = useState(false);
   const [heirloomNotice, setHeirloomNotice] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -114,15 +117,25 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     setStoryReaderOpen(true);
   };
 
-  const handlePassTorch = () => {
+  const handlePassTorch = async () => {
+    if (heirRequest.current) return;
     if (!heirGate.allowed) {
       playDatapadTone('alert');
       return;
     }
     playDatapadTone('victory');
-    const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId, childId);
-    onStartHeir(heir, targetEraId);
-    onClose();
+    heirRequest.current = true;
+    setStartingHeir(true);
+    setHeirError(null);
+    try {
+      const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId, childId);
+      if (!await onStartHeir(heir, targetEraId)) {
+        setHeirError('The heir’s era could not be loaded. Your current life is unchanged. Try again.');
+      }
+    } finally {
+      heirRequest.current = false;
+      setStartingHeir(false);
+    }
   };
 
   return (
@@ -469,7 +482,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 <button
                   type="button"
                   data-testid="dynasty-pass-torch-btn"
-                  disabled={!heirGate.allowed}
+                  disabled={!heirGate.allowed || startingHeir}
                   onClick={handlePassTorch}
                   className="min-h-[46px] w-full rounded-xl bg-[#E0A43E] text-[#0B0F14] text-xs sm:text-sm font-bold hover:bg-[#EBBA61] disabled:bg-[#1E293B] disabled:text-[#64748B] disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
@@ -482,6 +495,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                     ? `Launch Heir ${heirName.trim() || 'Kaelen'} ${preview.dynastyName} (Gen ${preview.nextGeneration})`
                     : `Locked · Requires Age ${heirGate.minAge ?? 18}+`}
                 </button>
+                {heirError && <p role="alert" className="text-xs text-amber-200">{heirError}</p>}
               </div>
 
               {/* Bloodline Ancestors */}
