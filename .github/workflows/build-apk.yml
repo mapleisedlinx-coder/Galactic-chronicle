@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     permissions:
       contents: write
 
@@ -144,14 +144,19 @@ jobs:
         run: npm run build
 
       - name: Check mobile, foldable and desktop navigation in Chrome
-        timeout-minutes: 15
+        timeout-minutes: 25
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright-core@1.56.1
-          CHROME_BIN="${CHROME_BIN:-$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)}"
+          # Use the browser revision shipped for this exact Playwright version,
+          # rather than the mutable system Chrome on ubuntu-latest.
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/playwright"
+          node "$RUNNER_TEMP/browser/node_modules/playwright-core/cli.js" install chromium --only-shell
+          CHROME_BIN="$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f \( -name headless_shell -o -name chrome-headless-shell \) -print -quit)"
           if [ -z "$CHROME_BIN" ] || [ ! -x "$CHROME_BIN" ]; then
-            echo "Error: Chrome executable not found."
+            echo "Error: pinned Chromium headless shell executable not found."
             exit 1
           fi
+          "$CHROME_BIN" --version
           # Browser regressions are local-only: do not retrieve optional external soundtrack streams.
           export REAL_CHROME_BIN="$CHROME_BIN"
           cat > "$RUNNER_TEMP/chrome-local-only" <<'CHROME'
@@ -160,23 +165,7 @@ jobs:
           CHROME
           chmod +x "$RUNNER_TEMP/chrome-local-only"
           CHROME_BIN="$RUNNER_TEMP/chrome-local-only"
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-reimagined.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-chronicle-navigation.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-people-galaxy.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-portraits.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-age-locks.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-foldable-navigation.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-free-quick-actions.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-local-world.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-business-venues.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-job-merit.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-minigame-scenarios.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-player-friction.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-playthrough-polish.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-quality-audit.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-music-shuffle.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-galactic-atlas.mjs
-          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" node scripts/check-service-obligations.mjs
+          CHROME_BIN="$CHROME_BIN" BROWSER_DEPS="$RUNNER_TEMP/browser/package.json" bash scripts/run-browser-checks.sh
 
       - name: Save navigation screenshots
         if: always()
