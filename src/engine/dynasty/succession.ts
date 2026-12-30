@@ -53,6 +53,8 @@ import { inheritWorld } from '../livingWorld';
 import { createDefaultMilitaryCombatState } from '../military/rules';
 import { inheritedWinds } from '../regions';
 import { inheritSagaExpansionForHeir } from '../saga/chapters';
+import { syncDynastyFamilyTree } from '../saga/state';
+import { inheritDynastyLegacyForHeir } from '../dynastyLegacy';
 import { LOADOUT_CATALOG } from '../sandbox/loadouts';
 import { inheritShadowRivalsForHeir } from '../shadowGalaxyRivals';
 import { formatStatProfileSummary, rollStatGrowthProfile } from '../statGrowth';
@@ -787,6 +789,8 @@ export function continueAsChild(
   hydratedChildState = inheritStorySaga(parentState, hydratedChildState, child);
   hydratedChildState = inheritDirector(parentState,hydratedChildState);
   hydratedChildState = inheritSocialGalaxy(parentState,hydratedChildState);
+  hydratedChildState = inheritDynastyLegacyForHeir(parentState, hydratedChildState, catalog);
+  hydratedChildState = syncDynastyFamilyTree(hydratedChildState, catalog);
   const archivedTies = archiveCloseTiesForHeir(parentState);
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };

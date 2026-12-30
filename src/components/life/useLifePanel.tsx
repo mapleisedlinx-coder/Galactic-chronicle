@@ -112,6 +112,9 @@ export interface LifePanelProps {
   onSelectAction?: (actionId: GameActionId) => void;
   onCommitExpansionState?: ExpansionCommitFn;
   onOpenSuccessionPreview?: () => void;
+  onRunRoutineAndAdvance?: () => void;
+  onAgeUp?: () => void;
+  onSwitchPrimaryTab?: (tab: 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle', subTab?: string) => void;
 }
 
 type LifeSectionId =

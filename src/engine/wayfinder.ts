@@ -35,7 +35,7 @@ export const routes: Route[] = [
   ['odyssey', 'Travel', 'Odyssey', 'galaxy', 'holomap', 'Travel passport, planet stamps and postcard stories', 'odyssey'],
   ['atlas', 'Galaxy', '3D atlas', 'galaxy', 'holomap', 'Rotate the galaxy, follow patrols, inspect planets and travel', 'factions-holomap-section'],
   ['studio', 'Life', 'Portrait studio', 'self', 'overview', 'Preview age, wardrobe, scars and uniforms', 'portrait-studio'],
-  ['album', 'Life', 'Family tree', 'self', 'family', 'Illustrated lineage, relatives and ancestors', 'family-album'],
+  ['album', 'Life', 'Dynasty tree & bloodline', 'self', 'family', 'Interactive dynasty tree, bloodline arc, inherited family rivalries, political allies, and ancestor-shaped worlds', 'family-album'],
   ['decks', 'Travel', 'Ship interior', 'assets', 'gear', 'Deck tour, cabin lights and trophies', 'starship-quarters-section'],
   ['garage', 'Work', 'Racing garage', 'path', 'missions', 'Buy a swoop or podracer, upgrade parts and simulate a race', 'activities-podracing-section'],
   ['frontlines', 'Conflict', 'Frontlines', 'path', 'duty', 'Operation Meridian, military squad, supplies, command, rescue and pension', 'frontlines'],

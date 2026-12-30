@@ -8,8 +8,7 @@ import {
 import { playDatapadTone } from '../engine/sound';
 import { OutcomeBurstOverlay } from './OutcomeBurstOverlay';
 import { HolocronConceptSheet } from './HolocronConceptPopover';
-import { GalacticCinematicTransitionModal } from './GalacticCinematicTransitionModal';
-import { WorldArrivalVignetteModal } from './WorldArrivalVignetteModal';
+import { resolveTurningPointChoice } from '../engine/dramaticPacing';
 import type { ActiveMinigameConfig } from './MinigameModal';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 import type { ReleaseJumpTarget } from './ReleaseBriefingModal';
@@ -31,14 +30,27 @@ import type {
 } from '../engine/types';
 import type { BlueOptionMatch } from '../engine/chronicleSystems';
 
+const TurningPointSpotlight = lazy(() =>
+  import('./TurningPointSpotlight').then((m) => ({ default: m.TurningPointSpotlight }))
+);
+const GalacticCinematicTransitionModal = lazy(() =>
+  import('./GalacticCinematicTransitionModal').then((m) => ({
+    default: m.GalacticCinematicTransitionModal,
+  }))
+);
+const WorldArrivalVignetteModal = lazy(() =>
+  import('./WorldArrivalVignetteModal').then((m) => ({
+    default: m.WorldArrivalVignetteModal,
+  }))
+);
 const EventModal = lazy(() =>
-  import('./EventModal').then((m) => ({ default: m.EventModal }))
+  import('./events/EventModal').then((m) => ({ default: m.EventModal }))
 );
 const PauseModal = lazy(() =>
-  import('./EventModal').then((m) => ({ default: m.PauseModal }))
+  import('./events/PauseModal').then((m) => ({ default: m.PauseModal }))
 );
 const GameOverModal = lazy(() =>
-  import('./EventModal').then((m) => ({ default: m.GameOverModal }))
+  import('./events/GameOverModal').then((m) => ({ default: m.GameOverModal }))
 );
 const ElectionDayModal = lazy(() =>
   import('./ElectionDayModal').then((m) => ({ default: m.ElectionDayModal }))
@@ -402,15 +414,37 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           />
         )}
 
-        {!pendingTransition && !pendingCareerMilestone && pendingEvent && phase === 'playing' && (
-          <EventModal
-            event={pendingEvent}
-            state={state}
-            catalog={catalog}
-            onChoose={handleResolveEvent}
-            onChooseBlueOption={handleResolveBlueOption}
-          />
-        )}
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          state.pendingTurningPoint &&
+          phase === 'playing' && (
+            <TurningPointSpotlight
+              turningPoint={state.pendingTurningPoint}
+              characterName={state.name}
+              onResolveChoice={(choiceId) => {
+                const res = resolveTurningPointChoice(state, choiceId, catalog);
+                playDatapadTone('confirm');
+                triggerBurstFromDiff(state, res.state, { source: 'event' });
+                commitState(res.state);
+                showFeedback(res.summary);
+                announceLive?.(res.summary);
+              }}
+            />
+          )}
+
+        {!pendingTransition &&
+          !pendingCareerMilestone &&
+          !state.pendingTurningPoint &&
+          pendingEvent &&
+          phase === 'playing' && (
+            <EventModal
+              event={pendingEvent}
+              state={state}
+              catalog={catalog}
+              onChoose={handleResolveEvent}
+              onChooseBlueOption={handleResolveBlueOption}
+            />
+          )}
 
         {!pendingTransition &&
           !pendingCareerMilestone &&

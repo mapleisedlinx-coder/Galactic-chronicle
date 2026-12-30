@@ -60,6 +60,12 @@ Open **My Life → Your ongoing story** or Find **Your own story**. School-age p
 ### 9.3 — A Galaxy of Stories
 [Story Director and historical causality guide](docs/galaxy-of-stories.md). Open **My Life → Your year** to encounter original era, profession, location, species and faction stories, or the **A Galaxy of Stories** archive to revisit earlier choices. Open **Divergence Hub → Your place in history** to distinguish an independent historical settlement, your contribution and personal consequences.
 
+### 9.5.9 — Crucibles & Cadence
+
+- Routine, calm years distill into a fast 1–2 beat Quiet Year Cadence card so ordinary seasons flow effortlessly and major crises hit harder by contrast.
+- High-stakes turning points—a war reaching your homeworld, betrayal by a longtime friend, a hostile corporate takeover, and a Force trial—take center stage, dimming side panels and pausing fast-forward until you commit to a permanent choice.
+- Offline precache shrunk from ~24.8 MB (561 entries) to ~4.3 MB (29 core entries) with on-demand runtime caching for artwork and lazy bundles; company financial analytics now use a zero-dependency interactive SVG chart, and minigame packs and rare overlays load on demand.
+
 ### 9.5.8 — Origins and Obligations
 
 - Clone soldiers and era-appropriate institutional recruits receive their actual age-eligible starting assignments. Clone and battle-droid career ladders are species-restricted.

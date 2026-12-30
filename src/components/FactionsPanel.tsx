@@ -370,10 +370,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
             simpleMode
               ? undefined
               : activeTile === 'holomap'
-                ? [['ships','Shipyard'], ['winds','Trade Winds'], ['wars','Front lines']]
+                ? [['ships','Shipyard'], ['winds','Trade Winds']]
                 : activeTile === 'factions'
-                  ? [['wars','Front lines'], ['beacon','Rescue'], ['atlas','Atlas']]
-                  : [['factions','Factions'], ['dispatch','News'], ['codex','Lore']]
+                  ? [['wars','Front lines']]
+                  : undefined
           }
           testIdPrefix="factions-subtab"
           items={galaxyTiles}

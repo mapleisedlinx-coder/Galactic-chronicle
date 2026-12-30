@@ -342,6 +342,78 @@ export function syncDynastyFamilyTree(
       (n) => (n.role === 'founder' || n.role === 'heir') && n.generation === (state.generation ?? 1) - 1
     )?.id ?? null;
 
+  const currentPlanetsShaped = Array.from(
+    new Set([
+      ...Object.entries(state.settlements?.worlds ?? {})
+        .filter(
+          ([, w]) =>
+            (w.improvements?.clinic ?? 0) +
+              (w.improvements?.school ?? 0) +
+              (w.improvements?.market ?? 0) +
+              (w.improvements?.housing ?? 0) >
+            0,
+        )
+        .map(([pid]) => catalog?.planets.find((p) => p.id === pid)?.name ?? pid),
+      ...(state.businessEmpire?.branches ?? []).map((b) => b.planetName),
+      ...(state.sagaExpansion?.conqueredPlanetIds ?? []).map(
+        (pid) => catalog?.planets.find((p) => p.id === pid)?.name ?? pid,
+      ),
+    ]),
+  ).slice(0, 6);
+
+  const currentBusinesses = Array.from(
+    new Set([
+      ...(state.businessEmpire ? [state.businessEmpire.companyName] : []),
+      ...(state.ownedVenues ?? []).map((v) => v.name),
+    ]),
+  ).slice(0, 6);
+
+  const currentAlliesCount =
+    Object.values(state.factionRep ?? {}).filter((rep) => rep >= 45).length +
+    state.relationships.filter((r) => r.alive !== false && !r.isChild && !r.married && r.affinity >= 72).length;
+  const currentRivalsCount =
+    Object.values(state.factionRep ?? {}).filter((rep) => rep <= -35).length +
+    state.relationships.filter(
+      (r) => r.alive !== false && (/rival|enemy/i.test(r.role) || r.affinity <= 25),
+    ).length;
+
+  // Hydrate any historical generation records into the tree if missing or enrich existing nodes
+  for (const genRec of state.dynastyLegacy?.generations ?? []) {
+    const genNodeId = `node_char_${genRec.id}`;
+    const existingGenNode = nodesMap.get(genNodeId);
+    const prevParentId =
+      existingGenNode?.parentId ??
+      Array.from(nodesMap.values()).find(
+        (n) => (n.role === 'founder' || n.role === 'heir') && n.generation === genRec.generation - 1,
+      )?.id ??
+      null;
+    nodesMap.set(genNodeId, {
+      id: genNodeId,
+      parentId: prevParentId,
+      generation: genRec.generation,
+      name: genRec.name,
+      role: genRec.generation === 1 ? 'founder' : 'heir',
+      eraName: genRec.eraName,
+      birthYear: genRec.birthYear,
+      deathYear: genRec.alive ? null : genRec.endYear,
+      alive: genRec.alive,
+      forceGhost: existingGenNode?.forceGhost ?? false,
+      careerTitle: genRec.highestTitle,
+      alignmentLabel: genRec.alignmentLabel,
+      creditsPeak: Math.max(existingGenNode?.creditsPeak ?? 0, genRec.peakCredits),
+      notableDeed: genRec.notableDeed || existingGenNode?.notableDeed || 'Shaped the family chronicle',
+      speciesId: genRec.speciesId,
+      gender: genRec.gender,
+      age: genRec.age,
+      factionId: genRec.factionId,
+      homeworld: genRec.homeworld,
+      planetsShaped: genRec.planetsShaped,
+      businessesFounded: genRec.businessesFounded,
+      alliesCount: genRec.alliesCount,
+      rivalsCount: genRec.rivalsCount,
+    });
+  }
+
   nodesMap.set(currentId, {
     id: currentId,
     parentId: prevSelf?.parentId ?? ancestorFallback,
@@ -362,11 +434,22 @@ export function syncDynastyFamilyTree(
       ? "Mand'alor — Wielder of the Darksaber"
       : saga.conqueredPlanetIds.length > 0
         ? `Conquered ${saga.conqueredPlanetIds.length} world${saga.conqueredPlanetIds.length === 1 ? '' : 's'}`
-        : saga.greyForcePath.awakened
-          ? 'Master of Grey Force Balance'
-          : state.alive
-            ? 'Active torchbearer of the house'
-            : state.causeOfDeath ?? 'One with the Force',
+        : state.businessEmpire
+          ? `Led ${state.businessEmpire.companyName} (${state.businessEmpire.branches.length} branch${state.businessEmpire.branches.length === 1 ? '' : 'es'})`
+          : saga.greyForcePath.awakened
+            ? 'Master of Grey Force Balance'
+            : state.alive
+              ? 'Active torchbearer of the house'
+              : state.causeOfDeath ?? 'One with the Force',
+    speciesId: state.speciesId,
+    gender: state.gender,
+    age: state.age,
+    factionId: state.factionId,
+    homeworld: state.homeworld,
+    planetsShaped: currentPlanetsShaped,
+    businessesFounded: currentBusinesses,
+    alliesCount: currentAlliesCount,
+    rivalsCount: currentRivalsCount,
   });
 
   for (const rel of state.relationships) {
@@ -385,19 +468,71 @@ export function syncDynastyFamilyTree(
         deathYear: rel.alive === false ? state.currentYear : null,
         alive: rel.alive !== false,
         forceGhost: false,
-        careerTitle: rel.role || (isChild ? 'Heir Apparent' : 'Spouse'),
+        careerTitle: rel.occupation || rel.role || (isChild ? 'Heir Apparent' : 'Spouse'),
         alignmentLabel: rel.species || state.speciesName,
         creditsPeak: 0,
         notableDeed: isSpouse
           ? `Devoted partner · Bond ${rel.affinity}%`
           : `Next generation · Bond ${rel.affinity}%`,
+        speciesId: rel.speciesId || rel.species,
+        gender: rel.gender,
+        age: rel.age ?? (isChild ? 0 : 25),
+        homeworld: rel.currentHomeworld || state.homeworld,
       });
     }
   }
 
+  // Deduplicate child nodes that were promoted to founder/heir in the same lineage,
+  // and reparent any edges pointing at removed duplicates.
+  const allNodes = Array.from(nodesMap.values());
+  const promotedByGenName = new Map<string, string>();
+  const promotedByName = new Map<string, string>();
+  for (const n of allNodes) {
+    if (n.role === 'founder' || n.role === 'heir') {
+      const normName = n.name.trim().toLowerCase();
+      promotedByGenName.set(`${n.generation}:${normName}`, n.id);
+      if (!promotedByName.has(normName)) {
+        promotedByName.set(normName, n.id);
+      }
+    }
+  }
+
+  const redirectMap = new Map<string, string>();
+  const seenSpouseKeys = new Set<string>();
+  const dedupedNodes: DynastyTreeNode[] = [];
+
+  for (const n of allNodes) {
+    const normName = n.name.trim().toLowerCase();
+    if (n.role === 'child') {
+      const promotedId =
+        promotedByGenName.get(`${n.generation}:${normName}`) ??
+        promotedByName.get(normName);
+      if (promotedId && promotedId !== n.id) {
+        redirectMap.set(n.id, promotedId);
+        continue;
+      }
+    }
+    if (n.role === 'spouse') {
+      const spouseKey = `${n.generation}:${normName}`;
+      if (seenSpouseKeys.has(spouseKey)) {
+        continue;
+      }
+      seenSpouseKeys.add(spouseKey);
+    }
+    dedupedNodes.push(n);
+  }
+
+  const cleanedNodes = dedupedNodes.map((n) => {
+    const redirectedParent = n.parentId ? (redirectMap.get(n.parentId) ?? n.parentId) : null;
+    if (redirectedParent === n.id) {
+      return { ...n, parentId: null };
+    }
+    return redirectedParent !== n.parentId ? { ...n, parentId: redirectedParent } : n;
+  });
+
   return updateSagaState(
     state,
-    (s) => ({ ...s, dynastyTreeNodes: Array.from(nodesMap.values()) }),
+    (s) => ({ ...s, dynastyTreeNodes: cleanedNodes }),
     catalog
   );
 }

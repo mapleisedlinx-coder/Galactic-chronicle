@@ -31,38 +31,38 @@
   align-items: end;
   justify-content: space-between;
   gap: 10px;
-  padding: 4px 2px 12px;
+  padding: 2px 2px 8px;
   border-bottom: 1px solid var(--hc-edge);
 }
 .hc-section-heading h1 {
   color: var(--hc-heading);
-  font: 650 clamp(30px, 4vw, 48px)/1.08 var(--font-display);
+  font: 650 clamp(24px, 3vw, 34px)/1.08 var(--font-display);
   letter-spacing: .015em;
-  margin: 3px 0 5px;
+  margin: 2px 0 3px;
 }
 .hc-eyebrow, .hc-section-indicator {
   color: var(--fd-light);
-  font: 700 11px/1.4 monospace;
+  font: 700 11px/1.35 monospace;
   letter-spacing: .1em;
   font-variant-numeric: tabular-nums;
 }
-.hc-section-heading p { color: var(--hc-copy); font-size: 13px; line-height: 1.35; margin: 0; }
-.hc-section-indicator { white-space: nowrap; padding-bottom: 4px; opacity: .85; }
+.hc-section-heading p { color: var(--hc-copy); font-size: 12.5px; line-height: 1.3; margin: 0; }
+.hc-section-indicator { white-space: nowrap; padding-bottom: 2px; opacity: .85; }
 .datapad-shell[data-interface="starbound"] .hc-workspace .fd-bridge {
   display: block;
   min-height: 0;
-  padding: 13px;
+  padding: 9px 12px;
   margin: 0;
   border: 1px solid var(--hc-edge);
   border-radius: var(--hc-radius);
   background: linear-gradient(90deg,#080f1cf5 0%,#080f1c82 60%,#080f1c36 100%),var(--fd-scene) center/cover,var(--hc-panel);
 }
 .datapad-shell[data-interface="starbound"] .hc-workspace .fd-station {
-  min-width: 0; padding: 0; gap: 12px;
+  min-width: 0; padding: 0; gap: 10px;
 }
 .hc-workspace .fd-assignment { flex: 1; min-width: 0; }
 .datapad-shell[data-interface="starbound"] .hc-workspace .fd-assignment strong {
-  font: 650 clamp(18px,2.2vw,25px)/1.15 var(--font-display);
+  font: 650 clamp(16px,1.9vw,21px)/1.15 var(--font-display);
   text-transform: none;
   letter-spacing: .02em;
   overflow-wrap: anywhere;
@@ -70,7 +70,7 @@
 .hc-workspace .fd-meter { min-width: 55px; padding-left: 9px; }
 .hc-workspace .fd-bridge nav:not([hidden]) {
   max-width: none;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(115px,1fr));
   gap: 6px;
@@ -81,10 +81,10 @@
   border-radius: var(--hc-radius);
   background: #101b29e8;
   font-size: 12px;
-  min-height: 48px;
-  padding: 6px 9px;
+  min-height: 44px;
+  padding: 5px 9px;
 }
-.hc-workspace [data-testid="career-terminal-strip"] { margin-top: 8px; }
+.hc-workspace [data-testid="career-terminal-strip"] { margin-top: 6px; }
 
 @media (min-width: 1024px) {
   .datapad-shell[data-interface="starbound"] .hc-workspace {

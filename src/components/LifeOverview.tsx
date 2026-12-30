@@ -4,18 +4,27 @@ import { LifePathCard } from './LifePathCard';
 import { LifeStory } from './LifeStory';
 import { GalaxyAlive } from './GalaxyAlive';
 import { LocalWorld } from './LocalWorld';
-import { inStory } from '../engine/lifeFlow';
 import { LifeScene } from './LifeScene';
 import { orderPriorities } from '../engine/reimagined';
 import { Suspense, lazy, useContext, useEffect, useMemo, useState } from 'react';
 import {
   Archive,
   ArrowUpRight,
-  ChevronDown,
+  BookOpen,
   Clock3,
+  Compass,
+  Crown,
+  Flame,
+  Globe2,
   HeartPulse,
 } from 'lucide-react';
+import { getSuccessionLegacyPreview } from '../engine/dynastyLegacy';
 import { DirectoryContext } from './wayfinding';
+import {
+  buildOverviewWorkspaceLenses,
+  resolveValidOverviewLens,
+  type OverviewLensId,
+} from '../engine/lifeWorkspace';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { formatGalacticYear as date, getJobById, getPlayableChildren } from '../engine/engine';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
@@ -42,7 +51,16 @@ const LivingGalaxy5Card = lazy(() => import('./LivingGalaxy5Card').then((m) => (
 
 type DrawerCategory = 'all' | 'world' | 'family' | 'timelines';
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
-type Props = { state: Life; catalog: GameCatalog; commit: ExpansionCommitFn; simpleMode?: boolean };
+type Props = {
+  state: Life;
+  catalog: GameCatalog;
+  commit: ExpansionCommitFn;
+  simpleMode?: boolean;
+  onRunRoutineAndAdvance?: () => void;
+  onAgeUp?: () => void;
+  onMedbayTreat?: () => void;
+  onSwitchPrimaryTab?: (tab: 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle', subTab?: string) => void;
+};
 
 function effects(s: Life, v: Invitation, decision: 'first' | 'second') {
   const c = v[decision];
@@ -296,15 +314,126 @@ export function AssetSummary({ state: s }: { state: Life }) {
   );
 }
 
+function DynastyLegacyOverviewCard({
+  state: s,
+  catalog: c,
+  onOpenTree,
+}: {
+  state: Life;
+  catalog: GameCatalog;
+  onOpenTree?: () => void;
+}) {
+  const preview = useMemo(() => getSuccessionLegacyPreview(s, c), [s, c]);
+  const legacy = s.dynastyLegacy;
+  const gen = s.generation ?? 1;
+  const isMultiGen = gen > 1 || (legacy?.generations.length ?? 0) > 0;
+  const activeAllies = isMultiGen
+    ? (legacy?.inheritedTies ?? []).filter((t) => t.kind === 'political_ally' && t.status === 'active')
+    : preview.politicalAllies;
+  const activeRivals = isMultiGen
+    ? (legacy?.inheritedTies ?? []).filter(
+        (t) => t.kind === 'family_rival' && (t.status === 'active' || t.status === 'escalated'),
+      )
+    : preview.familyRivals;
+  const shapedWorlds = isMultiGen
+    ? Object.values(legacy?.worldMarks ?? {})
+    : preview.shapedWorlds;
+
+  return (
+    <section
+      data-testid="dynasty-legacy-card"
+      className="rounded-xl border border-white/[0.11] bg-[#0F1724] p-3.5 space-y-2 text-xs"
+      aria-label="Dynasty and bloodline legacy"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-sm font-bold text-white">
+            <Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
+            <span>
+              House {preview.dynastyName} · Generation {gen}
+            </span>
+          </div>
+          <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
+            <span>{activeAllies.length} political {activeAllies.length === 1 ? 'ally' : 'allies'}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{activeRivals.length} family {activeRivals.length === 1 ? 'rivalry' : 'rivalries'}</span>
+            <span aria-hidden="true"> · </span>
+            <span>{shapedWorlds.length} shaped {shapedWorlds.length === 1 ? 'world' : 'worlds'}</span>
+          </div>
+        </div>
+        {onOpenTree && (
+          <button
+            type="button"
+            data-testid="open-dynasty-tree-btn"
+            onClick={onOpenTree}
+            className="min-h-[40px] px-3 rounded-lg bg-[#D98A2B] text-[#090B0E] text-xs font-bold hover:bg-[#EBBA61] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+          >
+            <span>Open Dynasty Tree</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {isMultiGen ? (
+        <p className="text-[#CBD5E1] leading-relaxed">
+          {shapedWorlds[0]
+            ? `${shapedWorlds[0].planetName} remembers your bloodline (${shapedWorlds[0].reputationLabel}). `
+            : ''}
+          {activeRivals[0]
+            ? `Active family rivalry: ${activeRivals[0].name} (from ${activeRivals[0].originAncestorName}, Gen ${activeRivals[0].originGeneration}). `
+            : ''}
+          {activeAllies[0]
+            ? `Political ally ready to back you: ${activeAllies[0].name}.`
+            : 'Open the Dynasty Tree to trace every ancestor, resolve rivalries, and visit worlds your bloodline shaped.'}
+        </p>
+      ) : (
+        <p className="text-[#94A3B8] leading-relaxed">
+          {shapedWorlds.length > 0 || activeAllies.length > 0 || activeRivals.length > 0
+            ? `Your alliances, rivalries, and world projects on ${shapedWorlds.slice(0, 2).map((w) => w.planetName).join(' & ') || s.homeworld} will carry directly into Generation 2.`
+            : 'Shape local worlds, earn political allies, or spark rivalries — Generation 2 and 3 will inherit the world you leave behind.'}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const LENS_ICONS: Record<OverviewLensId, typeof Flame> = {
+  daily: Flame,
+  world: Globe2,
+  story: BookOpen,
+  archives: Compass,
+};
+
 export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
-  const { state: s, catalog: c, simpleMode = false } = props;
+  const { state: s, catalog: c } = props;
   const [drawerCategory, setDrawerCategory] = useState<DrawerCategory>('all');
-  const defaultDrawerOpen = Boolean(s.prison) || (!simpleMode && !inStory(s));
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(defaultDrawerOpen);
+  const [requestedLens, setRequestedLens] = useState<OverviewLensId>('daily');
 
   useEffect(() => {
-    setDrawerOpen(Boolean(s.prison) || (!simpleMode && !inStory(s)));
-  }, [simpleMode, s.prison, s.id]);
+    setRequestedLens('daily');
+    setDrawerCategory('all');
+  }, [s.id]);
+
+  useEffect(() => {
+    const onSelectLens = (event: Event) => {
+      const detail = (event as CustomEvent<{ lens?: OverviewLensId; category?: DrawerCategory }>).detail;
+      if (detail?.lens) {
+        setRequestedLens(detail.lens);
+      }
+      if (detail?.category) {
+        setDrawerCategory(detail.category);
+      }
+    };
+    document.addEventListener('overview-select-lens', onSelectLens);
+    return () => document.removeEventListener('overview-select-lens', onSelectLens);
+  }, []);
+
+  const lenses = useMemo(() => buildOverviewWorkspaceLenses(s, c), [s, c]);
+  const visibleLenses = useMemo(() => lenses.filter((l) => l.visible), [lenses]);
+  const activeLens = useMemo(
+    () => resolveValidOverviewLens(requestedLens, lenses),
+    [requestedLens, lenses],
+  );
 
   const destinations = useContext(DirectoryContext);
   const links = useMemo(
@@ -326,46 +455,136 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const showWorld = drawerCategory === 'all' || drawerCategory === 'world';
   const showFamily = drawerCategory === 'all' || drawerCategory === 'family';
   const showTimelines = drawerCategory === 'all' || drawerCategory === 'timelines';
+
   return (
-    <div className="lc" data-testid="life-overview">
+    <div className="lc" data-testid="life-overview" data-active-lens={activeLens}>
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} />}
       </LifeScene>
 
-      <StorySagaCard state={s} catalog={c} commit={props.commit}/>
-      <LifePathCard state={s} catalog={c} commit={props.commit}/>
-      <LocalWorld state={s} catalog={c} commit={props.commit} travel={props.travel}/>
-      <GalaxyAlive state={s} catalog={c} commit={props.commit}/>
-
-      <LifeDailyHub
-        state={s}
-        catalog={c}
-        title={title}
-        priorities={priorities}
-        links={links}
-        commit={props.commit}
-      />
-
-      <details
-        className="life-tools uh-drawer"
-        data-life-tools=""
-        data-testid="subsystem-drawer"
-        open={drawerOpen}
-        onToggle={(e) => setDrawerOpen(e.currentTarget.open)}
+      {/* Unified Overview Workspace Switcher: 1 focused console below LifeScene at a time */}
+      <nav
+        role="tablist"
+        aria-label="My Life workspace lenses"
+        data-testid="overview-lens-bar"
+        className="col-span-full grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl border border-white/[0.11] bg-[#0C121B] p-1.5"
+        style={{ gridColumn: '1 / -1' }}
       >
-        <summary data-testid="life-tools">
-          <span>
-            {simpleMode ? 'Extra stories & archives' : 'Subsystems, stories & records'}
-            <span className="uh-drawer-sub"> · Horizons, Living Galaxy, Family &amp; Timelines</span>
-          </span>
-          <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-        {drawerOpen && (
+        {visibleLenses.map((lens, idx) => {
+          const selected = lens.id === activeLens;
+          const Icon = LENS_ICONS[lens.id];
+          return (
+            <button
+              key={lens.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              data-testid={`overview-lens-${lens.id}`}
+              data-attention={lens.attention ? 'true' : 'false'}
+              onClick={() => setRequestedLens(lens.id)}
+              onKeyDown={(e) => {
+                if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+                e.preventDefault();
+                const nextIdx =
+                  e.key === 'Home'
+                    ? 0
+                    : e.key === 'End'
+                      ? visibleLenses.length - 1
+                      : (idx + (e.key === 'ArrowRight' ? 1 : -1) + visibleLenses.length) % visibleLenses.length;
+                const nextLens = visibleLenses[nextIdx];
+                if (nextLens) {
+                  setRequestedLens(nextLens.id);
+                  e.currentTarget.parentElement
+                    ?.querySelector<HTMLButtonElement>(`[data-testid="overview-lens-${nextLens.id}"]`)
+                    ?.focus();
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors ${
+                selected
+                  ? 'bg-[#D98A2B] text-[#090B0E]'
+                  : 'text-[#B4C3D4] hover:text-white hover:bg-white/[0.06]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="truncate">{lens.label}</span>
+              {lens.badge && (
+                <span
+                  className={`font-mono-tabular text-[11px] font-bold shrink-0 ${
+                    selected
+                      ? 'text-[#090B0E]/80'
+                      : lens.attention
+                        ? 'text-[#F5B942]'
+                        : 'text-[#8FA0B5]'
+                  }`}
+                >
+                  {lens.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {activeLens === 'daily' && (
+        <LifeDailyHub
+          state={s}
+          catalog={c}
+          title={title}
+          priorities={priorities}
+          links={links}
+          commit={props.commit}
+          onRunRoutineAndAdvance={props.onRunRoutineAndAdvance}
+          onAgeUp={props.onAgeUp}
+          onMedbayTreat={props.onMedbayTreat}
+          onSwitchPrimaryTab={props.onSwitchPrimaryTab}
+        />
+      )}
+
+      {activeLens === 'world' && (
+        <div
+          role="tabpanel"
+          aria-label="World and Circle"
+          data-testid="overview-panel-world"
+          className="col-span-full space-y-3 min-w-0"
+          style={{ gridColumn: '1 / -1' }}
+        >
+          <GalaxyAlive state={s} catalog={c} commit={props.commit} />
+          <LocalWorld state={s} catalog={c} commit={props.commit} travel={props.travel} />
+        </div>
+      )}
+
+      {activeLens === 'story' && (
+        <div
+          role="tabpanel"
+          aria-label="Story and Path"
+          data-testid="overview-panel-story"
+          className="col-span-full space-y-3 min-w-0"
+          style={{ gridColumn: '1 / -1' }}
+        >
+          <DynastyLegacyOverviewCard
+            state={s}
+            catalog={c}
+            onOpenTree={links.get('jump-album')}
+          />
+          <StorySagaCard state={s} catalog={c} commit={props.commit} />
+          <LifePathCard state={s} catalog={c} commit={props.commit} />
+        </div>
+      )}
+
+      {activeLens === 'archives' && (
+        <section
+          role="tabpanel"
+          aria-label="Archives and Systems"
+          className="col-span-full uh-drawer rounded-xl border border-white/[0.1] bg-[#0C121B]"
+          data-life-tools=""
+          data-testid="subsystem-drawer"
+          style={{ gridColumn: '1 / -1' }}
+        >
           <div className="uh-drawer-body">
             <div className="uh-drawer-filters" role="group" aria-label="Filter subsystems">
               {(
                 [
-                  ['all', 'All subsystems'],
+                  ['all', 'All systems'],
                   ['world', 'Stories & World'],
                   ['family', 'Family & Legacy'],
                   ['timelines', 'Timelines & Atlas'],
@@ -404,8 +623,8 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
               </div>
             </Suspense>
           </div>
-        )}
-      </details>
+        </section>
+      )}
     </div>
   );
 }

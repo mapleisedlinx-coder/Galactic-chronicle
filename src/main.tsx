@@ -8,7 +8,6 @@ import './index.css';
 import './styles/legacyPanels.css';
 import './wayfinder.css';
 import './starlight.css';
-import './styles/flightDeck.css';
 import './styles/starbound.css';
 import './styles/starlanes.css';
 import './styles/holocommand.css';

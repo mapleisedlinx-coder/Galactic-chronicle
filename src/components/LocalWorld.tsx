@@ -1,7 +1,8 @@
 import { useMemo,useState } from 'react';
-import { Building2,ChevronDown,Globe2,HeartPulse,Home,Landmark,School,Store,MapPin } from 'lucide-react';
+import { Building2,ChevronDown,Crown,Globe2,HeartPulse,Home,Landmark,School,Store,MapPin } from 'lucide-react';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { actSettlement,settlementView,institutionNames,type SettlementTicket } from '../engine/settlements';
+import { getPlanetAncestorLegacy,visitAncestralLandmark } from '../engine/dynastyLegacy';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import { lifeDecisionBusy } from '../engine/lifeAvailability';
@@ -14,17 +15,48 @@ const icons={clinic:HeartPulse,school:School,market:Store,housing:Home};
 const signed=(n:number)=>`${n>=0?'+':''}${n}%`;
 export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Props){
  const v=useMemo(()=>settlementView(s,c),[s,c]);
+ const ancestorLegacy=useMemo(()=>v?getPlanetAncestorLegacy(s,c,v.planet.id):null,[s,c,v]);
  const [tab,setTab]=useState<'institutions'|'residence'|'history'>('institutions');
  const [selected,setSelected]=useState<SettlementTicket>();
+ const [isOpen,setIsOpen]=useState<boolean>(()=>Boolean(ancestorLegacy?.inheritedMark));
  const homeTrip=useMemo(()=>{if(tab!=='residence'||!v||v.resident||!travel)return;const planet=c.planets.find(p=>p.id===v.residence.planet);if(!planet)return;const quote=quoteCurrentVoyage(s,planet.id,c);return {entry:{planet},fare:quote.fare,ap:quote.apCost,lock:lifeDecisionBusy(s)?'Finish the current decision first.':quote.reason??''};},[s,c,tab,v,travel]);
  if(!v||!s.alive||s.prison||s.sandboxRules?.challenge!=null)return null;
  const {record:r,planet:p,residence,impact,quote}=v;
+ const dynastyName=s.dynastyName||s.name.split(' ').at(-1)||s.name;
  const options=v.choices.filter(x=>tab==='institutions'?['listen','start','volunteer','fund'].includes(x.ticket.action):tab==='residence'?['settle','household'].includes(x.ticket.action):false);
  const chosen=options.find(x=>selected?.owner===s.id&&selected?.planet===p.id&&selected?.year===s.currentYear&&selected?.action===x.ticket.action&&selected?.kind===x.ticket.kind);
  const pid=embedded?'horizons-local':'local-world';
- const heading=<><Globe2 size={19}/><span className="min-w-0"><strong className="block text-sm">Your local world · {p.name}</strong><small className="block text-[#A7BCCB] break-words">{r.project?institutionNames[r.project.kind].project+' '+r.project.progress+'%':v.resident?'Your registered residence':'Visiting · residence on '+(c.planets.find(x=>x.id===residence.planet)?.name??residence.planet)}</small></span></>;
+ const summarySub=ancestorLegacy?.inheritedMark
+  ?`House ${dynastyName} footprint · ${ancestorLegacy.inheritedMark.reputationLabel}`
+  :r.project
+   ?institutionNames[r.project.kind].project+' '+r.project.progress+'%'
+   :v.resident
+    ?'Your registered residence'
+    :'Visiting · residence on '+(c.planets.find(x=>x.id===residence.planet)?.name??residence.planet);
+ const heading=<><Globe2 size={19}/><span className="min-w-0"><strong className="block text-sm">Your local world · {p.name}</strong><small className="block text-[#A7BCCB] break-words">{summarySub}</small></span></>;
  const content=<div data-testid={pid+'-body'} className="space-y-3 pt-2">
   <div className="relative rounded-xl overflow-hidden min-h-[105px] bg-[#152238]" style={{isolation:'isolate'}}><img src={landscape(p)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover -z-10"/><div className="min-h-[105px] flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/50 to-black/10 p-3"><small>{p.region} · {c.factions.find(f=>f.id===quote.controller)?.name??'Independent'}</small><h3 className="text-lg font-bold">{p.name}</h3><p className="text-xs">{v.site?.place??'Local district'} · {quote.label??'Ordinary local conditions'}</p></div></div>
+  {ancestorLegacy?.inheritedMark && (
+   <div data-testid={pid+'-ancestor-footprint'} className="rounded-xl border border-[#E0A43E]/40 bg-[#17130B] p-3 space-y-2 text-xs">
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+     <strong className="text-[#FDE68A] inline-flex items-center gap-1.5"><Crown size={14} className="shrink-0" aria-hidden="true"/><span>House {dynastyName} Footprint on {p.name}</span></strong>
+     <span className={'font-mono-tabular text-[11px] font-semibold '+(ancestorLegacy.inheritedMark.reputationDelta>=0?'text-[#86EFAC]':'text-[#FCA5A5]')}>{ancestorLegacy.inheritedMark.reputationLabel} ({ancestorLegacy.inheritedMark.reputationDelta>=0?'+':''}{ancestorLegacy.inheritedMark.reputationDelta})</span>
+    </div>
+    <ul className="space-y-1 text-[#E2E8F0]">
+     {ancestorLegacy.inheritedMark.landmarks.slice(0,4).map(lm=><li key={lm.id}><strong>{lm.label}</strong> <span className="text-[#94A3B8]">· {lm.ancestorName} (Gen {lm.generation})</span></li>)}
+    </ul>
+    {ancestorLegacy.canVisitLandmark ? (
+     <button type="button" data-testid={pid+'-visit-ancestor'} onClick={()=>{const res=visitAncestralLandmark(s,c,p.id);if(res.success&&res.state!==s)commit(res.state,res.message,'confirm');}} className="min-h-[40px] px-3 rounded-lg bg-[#D98A2B] text-[#090B0E] font-bold text-xs hover:bg-[#EBBA61] whitespace-nowrap">Visit Ancestral Landmark · Free</button>
+    ) : ancestorLegacy.visitLockReason ? (
+     <small className="block text-[#94A3B8]">{ancestorLegacy.visitLockReason}</small>
+    ) : null}
+   </div>
+  )}
+  {!ancestorLegacy?.inheritedMark && ancestorLegacy?.liveMark && ancestorLegacy.liveMark.landmarks.length > 0 && (
+   <div data-testid={pid+'-live-footprint'} className="rounded-lg border border-[#344359] bg-[#0F1824] px-3 py-2 text-xs text-[#CBD5E1]">
+    <strong className="text-[#FDE68A]">Shaping House {dynastyName}’s future mark:</strong> {ancestorLegacy.liveMark.landmarks.map(l=>l.label).slice(0,2).join(' · ')} will remain visible to your heirs on {p.name}.
+   </div>
+  )}
   <p className="text-xs text-[#B8C7D5]">Simulated local institutions, based on the world's catalog services and actual conditions. These are not official population figures or named canon organizations.</p>
   <nav aria-label="Local world sections" className="grid grid-cols-3 gap-1">
    {(['institutions','residence','history'] as const).map(t=><button key={t} type="button" aria-pressed={t===tab} data-testid={pid+'-tab-'+t} onClick={()=>{setTab(t);setSelected(undefined);}} className={'min-h-[44px] rounded-lg border px-1 text-xs capitalize whitespace-normal break-words '+(tab===t?'border-[#E0A43E] text-[#FCE1AA] bg-[#2A2115]':'border-[#344359]')}>{t}</button>)}
@@ -43,5 +75,5 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
   {options.map(o=><div key={o.ticket.action} className="space-y-1"><button type="button" data-testid={pid+'-'+o.ticket.action} disabled={!!o.lock} aria-expanded={chosen?.ticket.action===o.ticket.action} onClick={()=>setSelected(chosen?.ticket.action===o.ticket.action?undefined:o.ticket)} className="w-full min-h-[48px] p-2 rounded-lg border border-[#344359] bg-[#101C2C] disabled:opacity-50 text-left"><strong className="block text-sm break-words">{o.label}</strong><small className="block text-xs text-[#BCCCD9]">{o.lock||actionCostLabel(s,o.ap,o.credits)}</small></button>{chosen?.ticket.action===o.ticket.action&&<div className="rounded-lg border border-[#C7A469] bg-[#191B20] p-2 text-xs"><p>{o.detail}</p><button type="button" data-testid={pid+'-confirm'} disabled={!!o.lock} onClick={()=>{const n=actSettlement(s,c,o.ticket);setSelected(undefined);if(n!==s)commit(n,n.chronicle[0]?.title??o.label,'confirm');}} className="mt-2 min-h-[44px] w-full px-2 rounded-lg bg-[#75552A] text-[#FFF0D0] font-bold">Confirm · {actionCostLabel(s,o.ap,o.credits)}</button></div>}</div>)}
  </div>;
  if(embedded)return <section data-testid={pid} className="rounded-lg border border-[#344359] p-2"><div className="flex items-center gap-2">{heading}</div>{content}</section>;
- return <details id={pid} data-testid={pid} data-wf-section="Your local world" className="lc-panel lc-body"><summary className="min-h-[48px] flex items-center gap-2 cursor-pointer"><Building2 size={19}/><div className="flex items-center gap-2 min-w-0 flex-1">{heading}</div><ChevronDown size={17}/></summary>{content}</details>;
+ return <details id={pid} data-testid={pid} data-wf-section="Your local world" open={isOpen} onToggle={e=>setIsOpen(e.currentTarget.open)} className="lc-panel lc-body"><summary className="min-h-[48px] flex items-center gap-2 cursor-pointer"><Building2 size={19}/><div className="flex items-center gap-2 min-w-0 flex-1">{heading}</div><ChevronDown size={17}/></summary>{content}</details>;
 }

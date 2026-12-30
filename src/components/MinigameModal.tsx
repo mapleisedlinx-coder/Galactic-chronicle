@@ -1,9 +1,8 @@
 import { getScenarioBriefing, SCENARIO_TYPES, type MinigameScenario } from '../engine/minigameScenarios';
-import { ProfessionalNegotiationGame } from './minigames/ProfessionalNegotiationGame';
 import { arcadeArt } from '../engine/experienceArt';
 import { arcade, runGate, wings } from '../engine/arcade';
 import './minigames/arena.css';
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   Box,
@@ -34,47 +33,99 @@ import {
   subscribeSoundMute,
 } from '../engine/sound';
 import { preloadAllBackdrops } from './minigames/canvasArt';
-import {
-  CantinaPazaakGame,
-  DiplomacyDejarikGame,
-  SabaccGame,
-  TradeArbitrageGame,
-} from './minigames/CardAndTradeGames';
-import {
-  LaserVaultHeistGame,
-  LightsaberDuelGame,
-  QuickdrawDuelGame,
-  StarfighterLockGame,
-  TacticalSkirmishGame,
-  TurretDefenseGame,
-} from './minigames/CombatAndStealthGames';
-import {
-  CargoSmuggleGame,
-  HoloDecryptGame,
-  HyperdriveCalibGame,
-  PodraceBoostGame,
-  SlicerOverrideGame,
-  SmugglerRunGame,
-} from './minigames/FlightAndTechGames';
-import {
-  BactaSurgeryGame,
-  BeskarForgingGame,
-  ForceTelekinesisGame,
-  KyberResonanceGame,
-} from './minigames/ForceAndCraftGames';
-import {
-  AstromechCircuitGame,
-  BountyTrackingGame,
-  HolocronAlchemyGame,
-  ShieldFrequencyDefenseGame,
-  TractorEscapeGame,
-} from './minigames/ExpandedGames';
-import {
-  CarboniteCalibrationGame,
-  HyperwaveInterceptGame,
-  ImperialCodeCylinderGame,
-  TrenchTorpedoRunGame,
-} from './minigames/FinalExpansionGames';
+
+const ProfessionalNegotiationGame = lazy(() =>
+  import('./minigames/ProfessionalNegotiationGame').then((m) => ({
+    default: m.ProfessionalNegotiationGame,
+  }))
+);
+const CantinaPazaakGame = lazy(() =>
+  import('./minigames/CardAndTradeGames').then((m) => ({ default: m.CantinaPazaakGame }))
+);
+const DiplomacyDejarikGame = lazy(() =>
+  import('./minigames/CardAndTradeGames').then((m) => ({ default: m.DiplomacyDejarikGame }))
+);
+const SabaccGame = lazy(() =>
+  import('./minigames/CardAndTradeGames').then((m) => ({ default: m.SabaccGame }))
+);
+const TradeArbitrageGame = lazy(() =>
+  import('./minigames/CardAndTradeGames').then((m) => ({ default: m.TradeArbitrageGame }))
+);
+const LaserVaultHeistGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.LaserVaultHeistGame }))
+);
+const LightsaberDuelGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.LightsaberDuelGame }))
+);
+const QuickdrawDuelGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.QuickdrawDuelGame }))
+);
+const StarfighterLockGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.StarfighterLockGame }))
+);
+const TacticalSkirmishGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.TacticalSkirmishGame }))
+);
+const TurretDefenseGame = lazy(() =>
+  import('./minigames/CombatAndStealthGames').then((m) => ({ default: m.TurretDefenseGame }))
+);
+const CargoSmuggleGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.CargoSmuggleGame }))
+);
+const HoloDecryptGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.HoloDecryptGame }))
+);
+const HyperdriveCalibGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.HyperdriveCalibGame }))
+);
+const PodraceBoostGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.PodraceBoostGame }))
+);
+const SlicerOverrideGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.SlicerOverrideGame }))
+);
+const SmugglerRunGame = lazy(() =>
+  import('./minigames/FlightAndTechGames').then((m) => ({ default: m.SmugglerRunGame }))
+);
+const BactaSurgeryGame = lazy(() =>
+  import('./minigames/ForceAndCraftGames').then((m) => ({ default: m.BactaSurgeryGame }))
+);
+const BeskarForgingGame = lazy(() =>
+  import('./minigames/ForceAndCraftGames').then((m) => ({ default: m.BeskarForgingGame }))
+);
+const ForceTelekinesisGame = lazy(() =>
+  import('./minigames/ForceAndCraftGames').then((m) => ({ default: m.ForceTelekinesisGame }))
+);
+const KyberResonanceGame = lazy(() =>
+  import('./minigames/ForceAndCraftGames').then((m) => ({ default: m.KyberResonanceGame }))
+);
+const AstromechCircuitGame = lazy(() =>
+  import('./minigames/ExpandedGames').then((m) => ({ default: m.AstromechCircuitGame }))
+);
+const BountyTrackingGame = lazy(() =>
+  import('./minigames/ExpandedGames').then((m) => ({ default: m.BountyTrackingGame }))
+);
+const HolocronAlchemyGame = lazy(() =>
+  import('./minigames/ExpandedGames').then((m) => ({ default: m.HolocronAlchemyGame }))
+);
+const ShieldFrequencyDefenseGame = lazy(() =>
+  import('./minigames/ExpandedGames').then((m) => ({ default: m.ShieldFrequencyDefenseGame }))
+);
+const TractorEscapeGame = lazy(() =>
+  import('./minigames/ExpandedGames').then((m) => ({ default: m.TractorEscapeGame }))
+);
+const CarboniteCalibrationGame = lazy(() =>
+  import('./minigames/FinalExpansionGames').then((m) => ({ default: m.CarboniteCalibrationGame }))
+);
+const HyperwaveInterceptGame = lazy(() =>
+  import('./minigames/FinalExpansionGames').then((m) => ({ default: m.HyperwaveInterceptGame }))
+);
+const ImperialCodeCylinderGame = lazy(() =>
+  import('./minigames/FinalExpansionGames').then((m) => ({ default: m.ImperialCodeCylinderGame }))
+);
+const TrenchTorpedoRunGame = lazy(() =>
+  import('./minigames/FinalExpansionGames').then((m) => ({ default: m.TrenchTorpedoRunGame }))
+);
 
 export interface ActiveMinigameConfig {
   mode: 'fun' | 'job' | 'crime' | 'escape';
@@ -326,7 +377,17 @@ const Arena: React.FC<MinigameModalProps> = ({
               <p>{scenarioGuide?.touch ?? guide.touch}</p>
               {!practice && config.mode !== 'fun' && config.mode !== 'escape' && <p>{config.subtitle}</p>}
             </div>
-            <div className="gc-playfield"><Game lore={lore} scenario={scenario} onFinish={finish} /></div>
+            <div className="gc-playfield">
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border border-white/10 bg-[#0B121E] p-8 text-center text-xs font-mono-tabular text-[#94A3B8]">
+                    Loading arena module...
+                  </div>
+                }
+              >
+                <Game lore={lore} scenario={scenario} onFinish={finish} />
+              </Suspense>
+            </div>
             <p className="text-center text-xs text-slate-300 pb-2">{scenarioGuide?.controls ?? CONTROL_HINTS[config.type]}</p>
           </div>
         </div>

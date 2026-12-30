@@ -1,8 +1,8 @@
 {
-  "version": "9.5.8",
-  "codename": "Origins and Obligations",
-  "releasedLabel": "Version 9.5.8",
-  "summary": "Your character begins in a role that reflects their upbringing and service. Career categories, military assignments and job duties agree.",
+  "version": "9.5.9",
+  "codename": "Crucibles & Cadence",
+  "releasedLabel": "Version 9.5.9",
+  "summary": "Routine years move effortlessly in one or two crisp beats so major turning points take center stage, while a deep bundle and offline cache diet makes launch and tab switching noticeably snappier.",
   "roadmap": [
     {
       "version": "9.6",
@@ -11,6 +11,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v959_turning_points",
+      "title": "Major turning points take center stage",
+      "metric": "Homeworld wars · betrayals · hostile takeovers · Force trials",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Crucible moments dim surrounding sidebars and banners, pause fast-forward, and frame what is at stake with three permanent paths and keyboard 1–3 selection."
+    },
+    {
+      "id": "v959_quiet_cadence",
+      "title": "Effortless quiet years",
+      "metric": "1–2 crisp beats · stronger dramatic contrast",
+      "category": "life",
+      "jumpTarget": "life",
+      "summary": "Calm, routine years surface a streamlined Quiet Year Cadence card—one click to run your routine and step cleanly into the next year plus an optional contextual beat—so crises stand out."
+    },
+    {
+      "id": "v959_bundle_diet",
+      "title": "Faster launch and leaner offline cache",
+      "metric": "4.3 MB precache (-82%) · zero-dependency charts · lazy minigame packs",
+      "category": "upgrades",
+      "jumpTarget": "career",
+      "summary": "Trimmed offline precaching from 24.8 MB (561 entries) to 4.3 MB (29 core entries) with on-demand runtime caching, replaced the heavy chart library with a crisp native SVG graph, pruned dead files, and lazy-loaded minigame packs and rare modals."
+    },
     {
       "id": "v958_service",
       "title": "Origins become real careers",

@@ -1,6 +1,4 @@
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
-import { ServiceExitDialog } from './components/ServiceExitDialog';
-import { BusinessExitDialog } from './components/BusinessExitDialog';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
 import './components/reimagined.css';
@@ -21,12 +19,10 @@ import {
   registerProceduralStateContent,
   saveGameState,
 } from './engine/engine';
-import { YearPreview } from './components/Dockside';
-import { Ledger } from './components/InfiniteLives';
+import { isDramaticFocusActive } from './engine/dramaticPacing';
 import { Letters } from './components/LazyConsoles';
 import { seeded } from './engine/livingWorld';
-import React from 'react';
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronRight,
@@ -104,7 +100,21 @@ import {
   VitalsSidebar,
 } from './app/lazyViews';
 
-import { FlightDeck } from './components/FlightDeck';
+const ServiceExitDialog = lazy(() =>
+  import('./components/ServiceExitDialog').then((m) => ({ default: m.ServiceExitDialog }))
+);
+const BusinessExitDialog = lazy(() =>
+  import('./components/BusinessExitDialog').then((m) => ({ default: m.BusinessExitDialog }))
+);
+const YearPreview = lazy(() =>
+  import('./components/Dockside').then((m) => ({ default: m.YearPreview }))
+);
+const Ledger = lazy(() =>
+  import('./components/InfiniteLives').then((m) => ({ default: m.Ledger }))
+);
+const FlightDeck = lazy(() =>
+  import('./components/FlightDeck').then((m) => ({ default: m.FlightDeck }))
+);
 import { factionArt } from './engine/starlanes';
 import { colorsFor, stations } from './engine/flightDeck';
 import { DesktopNavigation } from './app/DesktopNavigation';
@@ -658,8 +668,15 @@ function AppInner({ resume }: { resume: boolean }) {
     state.pendingEventId ||
       state.pendingTransitionId ||
       state.pendingCareerMilestoneId ||
+      state.pendingTurningPoint ||
       state.electionState?.pendingResolution
   );
+  const dramaticFocusActive = isDramaticFocusActive({
+    state,
+    pendingEvent,
+    hasPendingTransition: Boolean(pendingTransition),
+    hasPendingSurpriseBattle: Boolean(pendingSurpriseBattle),
+  });
 
   const datapadModeClass =
     datapadMode === 'galactic'
@@ -744,6 +761,7 @@ function AppInner({ resume }: { resume: boolean }) {
       data-frame={isJobThemeActive ? livery.frame : 'classic'}
       data-station={isJobThemeActive ? station : 'classic'}
       data-datapad-mode={datapadMode}
+      data-dramatic-focus={dramaticFocusActive ? 'turning-point' : 'normal'}
       data-theme-biome={activeAtmosphere.biomeName}
       data-color-scheme={graphicsPrefs.colorScheme}
       data-job-theme={isJobThemeActive && effectiveJobTheme ? effectiveJobTheme.id : 'classic'}
@@ -963,7 +981,12 @@ function AppInner({ resume }: { resume: boolean }) {
         )}
 
         <div className="sb-cockpit hc-workspace" data-testid="holocommand-workspace">
-          <div className="sb-navigation">
+          <div
+            className={`sb-navigation transition-opacity duration-300 ${
+              dramaticFocusActive ? 'opacity-10 pointer-events-none select-none' : ''
+            }`}
+            aria-hidden={dramaticFocusActive || undefined}
+          >
             <div className="hc-rail-heading" aria-hidden="true">Datapad <span>Navigation</span></div>
             <DesktopNavigation activeTab={activeTab} stageTabLabels={stageTabLabels}
               visibleTabs={visiblePrimaryTabs}
@@ -972,7 +995,12 @@ function AppInner({ resume }: { resume: boolean }) {
 
           </div>
           {/* Desktop status column */}
-          {desktop && <aside className="sb-vitals hidden lg:block">
+          {desktop && <aside
+            className={`sb-vitals hidden lg:block transition-opacity duration-300 ${
+              dramaticFocusActive ? 'opacity-10 pointer-events-none select-none' : ''
+            }`}
+            aria-hidden={dramaticFocusActive || undefined}
+          >
             <Suspense fallback={<div className="rounded-lg border border-white/[0.1] bg-[#11151B] p-4 text-xs font-mono-tabular text-[#96A3B3]">Loading vitals...</div>}>
               <VitalsSidebar
                 state={state}
@@ -1059,22 +1087,27 @@ function AppInner({ resume }: { resume: boolean }) {
                 <span aria-hidden="true" className="hc-section-indicator">{String(['self','path','galaxy','assets','chronicle'].indexOf(activeTab) + 1).padStart(2,'0')} / 05</span>
               </div>
             </header>
-            <MenuDirectory key={activeTab} tab={activeTab} label={stageTabLabels[activeTab]} destinations={quickJumpDestinations} visit={visit}/>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-start">
+              <MenuDirectory key={activeTab} tab={activeTab} label={stageTabLabels[activeTab]} destinations={quickJumpDestinations} visit={visit}/>
 
-            {/* Keep a direct route to the current decision above secondary notices. */}
-            {activeTab === 'self' && state.alive && !state.prison && state.sandboxRules?.challenge == null && <button type="button" className="sb-decision" data-testid="read-year"
-              onClick={() => {
-                const year = document.getElementById('current-year');
-                if (year) {
-                  year.focus({preventScroll: true});
-                  year.scrollIntoView({block: 'start'});
-                } else {
-                  handleSwitchTab('self', {targetSubTab: 'overview', scrollTargetId: 'current-year'});
-                }
-              }}>
-              <BookOpen size={17} aria-hidden /> Read this year <span>Age {state.age}</span>
-            </button>}
-            {nextTurnDirective && (activeTab === 'self' || activeTab === 'path' || nextTurnDirective.tone === 'red') && (
+              {/* Keep a direct route to the current decision above secondary notices. */}
+              {activeTab === 'self' && state.alive && !state.prison && state.sandboxRules?.challenge == null && <button type="button" className="sb-decision whitespace-nowrap" data-testid="read-year"
+                onClick={() => {
+                  const year = document.getElementById('current-year');
+                  if (year) {
+                    year.focus({preventScroll: true});
+                    year.scrollIntoView({block: 'start'});
+                  } else {
+                    handleSwitchTab('self', {targetSubTab: 'overview', scrollTargetId: 'current-year'});
+                  }
+                }}>
+                <BookOpen size={17} aria-hidden />
+                <span className="hidden sm:inline !ml-0 !font-semibold !normal-case !tracking-normal !text-inherit">Read this year</span>
+                <span className="sm:hidden !ml-0 !font-semibold !normal-case !tracking-normal !text-inherit">Year</span>
+                <span>Age {state.age}</span>
+              </button>}
+            </div>
+            {!dramaticFocusActive && nextTurnDirective && (activeTab === 'self' || activeTab === 'path' || nextTurnDirective.tone === 'red') && (
               <NextStepBar
                 directive={nextTurnDirective}
                 suggestions={prioritySuggestions}
@@ -1089,12 +1122,14 @@ function AppInner({ resume }: { resume: boolean }) {
                 onToggleSimpleMode={handleToggleSimpleMode}
               />
             )}
-            {isJobThemeActive && activeTab !== 'chronicle' && (
-              <FlightDeck
-                state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
-                tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
-                classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
-              />
+            {!dramaticFocusActive && isJobThemeActive && activeTab !== 'chronicle' && (
+              <Suspense fallback={null}>
+                <FlightDeck
+                  state={state} station={station} faction={currentFaction?.shortName ?? currentFaction?.name ?? 'Independent'}
+                  tab={activeTab} desktop={desktop} destinations={quickJumpDestinations} visit={visit}
+                  classic={() => handleChangeGraphicsPrefs({ jobThemeEnabled: false })}
+                />
+              </Suspense>
             )}
 
 
@@ -1125,7 +1160,7 @@ function AppInner({ resume }: { resume: boolean }) {
             )}
 
             {/* Structured Galactic Event / Character Event Signal Banner */}
-            {activeEventSignal && (
+            {!dramaticFocusActive && activeEventSignal && (
               <EventSignalBanner
                 signal={activeEventSignal}
                 onDismiss={() => setActiveEventSignal(null)}
@@ -1146,7 +1181,7 @@ function AppInner({ resume }: { resume: boolean }) {
             )}
 
             {/* Active Tab Badge Summary Line (clickable jump to referenced feature) */}
-            {!medicalShortcut && activeTabBadge && activeTabBadge.count > 0 && activeTabBadge.items.length > 0 && (
+            {!dramaticFocusActive && !medicalShortcut && activeTabBadge && activeTabBadge.count > 0 && activeTabBadge.items.length > 0 && (
               activeTabBadge.items.length === 1 ? (
                 <button
                   type="button"
@@ -1330,6 +1365,11 @@ function AppInner({ resume }: { resume: boolean }) {
                   onSelectAction={handleGalacticHubAction}
                   onCommitExpansionState={handleCommitExpansionState}
                   onOpenSuccessionPreview={() => dispatchModal({ type: 'open', modal: 'successionPreview' })}
+                  onRunRoutineAndAdvance={handleRunAnnualRoutineAndAdvance}
+                  onAgeUp={handleAgeUp}
+                  onSwitchPrimaryTab={(tab, subTab) =>
+                    handleSwitchTab(tab, subTab ? { targetSubTab: subTab } : undefined)
+                  }
                 />
               )}
               {activeTab === 'path' && (
@@ -1417,20 +1457,22 @@ function AppInner({ resume }: { resume: boolean }) {
         </div>
       </SwipeWorkspace>
 
-      {Array.isArray(review) && <YearPreview state={state} catalog={catalog} commit={handleCommitExpansionState} items={review} choose={id=>{
-        setReview(undefined);
-        if(id==='advance') return advanceOneYear();
-        if(id==='cancel') return commitState({...state,dock:{...state.dock,dismissed:state.currentYear}});
-        if(id==='promotion') return handleSwitchTab('path',{targetSubTab:'duty',scrollTargetId:'career-assignment-section'});
-        setReview(id);
-      }}/>}
-      {review==='mail' && <Letters state={state} commit={handleCommitExpansionState} reminder={skip=>{
-        setReview(undefined);
-        if(skip) advanceOneYear();
-      }}/>}
-      {(review==='rest'||review==='port'||review==='inquiry') && <Ledger
-        initial={review==='inquiry'?'Inquiry':review==='port'?'Dockside':'Rest'}
-        s={state} commit={handleCommitExpansionState} close={()=>setReview(undefined)}/>}
+      <Suspense fallback={null}>
+        {Array.isArray(review) && <YearPreview state={state} catalog={catalog} commit={handleCommitExpansionState} items={review} choose={id=>{
+          setReview(undefined);
+          if(id==='advance') return advanceOneYear();
+          if(id==='cancel') return commitState({...state,dock:{...state.dock,dismissed:state.currentYear}});
+          if(id==='promotion') return handleSwitchTab('path',{targetSubTab:'duty',scrollTargetId:'career-assignment-section'});
+          setReview(id);
+        }}/>}
+        {review==='mail' && <Letters state={state} commit={handleCommitExpansionState} reminder={skip=>{
+          setReview(undefined);
+          if(skip) advanceOneYear();
+        }}/>}
+        {(review==='rest'||review==='port'||review==='inquiry') && <Ledger
+          initial={review==='inquiry'?'Inquiry':review==='port'?'Dockside':'Rest'}
+          s={state} commit={handleCommitExpansionState} close={()=>setReview(undefined)}/>}
+      </Suspense>
 
       <MobileBottomDock
         activeTab={activeTab}
@@ -1457,9 +1499,11 @@ function AppInner({ resume }: { resume: boolean }) {
         {liveAnnouncement}
       </div>
 
-      {pendingServiceExit && <ServiceExitDialog quote={pendingServiceExit.quote} destination={pendingServiceExit.destination} onConfirm={confirmServiceExit} onCancel={dismissServiceExit}/>}
-      {pendingBusinessExit && <BusinessExitDialog quote={pendingBusinessExit.quote} destination={pendingBusinessExit.destination}
-        onConfirm={confirmBusinessExit} onCancel={dismissBusinessExit}/>}
+      <Suspense fallback={null}>
+        {pendingServiceExit && <ServiceExitDialog quote={pendingServiceExit.quote} destination={pendingServiceExit.destination} onConfirm={confirmServiceExit} onCancel={dismissServiceExit}/>}
+        {pendingBusinessExit && <BusinessExitDialog quote={pendingBusinessExit.quote} destination={pendingBusinessExit.destination}
+          onConfirm={confirmBusinessExit} onCancel={dismissBusinessExit}/>}
+      </Suspense>
       {/* Modal & Overlay Coordinator */}
       <AppModalHost
         pendingTransition={pendingTransition}

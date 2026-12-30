@@ -128,6 +128,15 @@ export interface DynastyTreeNode {
   alignmentLabel: string;
   creditsPeak: number;
   notableDeed: string;
+  speciesId?: string;
+  gender?: string;
+  age?: number;
+  factionId?: string;
+  homeworld?: string;
+  planetsShaped?: string[];
+  businessesFounded?: string[];
+  alliesCount?: number;
+  rivalsCount?: number;
 }
 
 export interface ActiveMultiYearSaga {

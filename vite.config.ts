@@ -89,13 +89,63 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v400',
+          cacheId: 'galactic-chronicle-v410',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
-          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-          // Keep launch and navigation art offline. Era data and the larger scene library cache on demand.
-          globPatterns: ['**/*.{js,css,html,ico,svg,woff,woff2}', 'pwa-*.png', 'apple-touch-icon.png', 'art/**/*.webp', 'assets/*.{jpg,webp}', 'src/assets/images/*.{jpg,webp}'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          // Precache only the lean boot shell, icons, and core gameplay runtime;
+          // lazy modals, 3D maps, minigame packs, and scene art cache offline on first visit.
+          globPatterns: [
+            'index.html',
+            'manifest.webmanifest',
+            'icon.svg',
+            'pwa-*.png',
+            'apple-touch-icon.png',
+            'assets/index-*.{js,css}',
+            'assets/vendor-react-*.js',
+            'assets/vendor-icons-*.js',
+            'assets/vendor-capacitor-*.js',
+            'assets/TitleScreen-*.js',
+            'assets/LifePanel-*.js',
+            'assets/CharacterAvatar-*.js',
+            'assets/VitalsSidebar-*.js',
+            'assets/TacticalVitalsRibbon-*.js',
+            'assets/engine-*.js',
+            'assets/catalog-factions-eras-*.js',
+            'assets/catalog-life-*.js',
+          ],
+          globIgnores: [
+            '**/vendor-three-*',
+            '**/GalaxyHolomap3DModal-*',
+            '**/engine-minigames-*',
+          ],
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/.*\.(?:js|css)$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'galactic-chronicle-lazy-chunks-v1',
+                expiration: {
+                  maxEntries: 180,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                  purgeOnQuotaError: true,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
+            {
+              urlPattern: /\/art\/.*\.webp$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'galactic-chronicle-art-webp-v1',
+                expiration: {
+                  maxEntries: 360,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                  purgeOnQuotaError: true,
+                },
+                cacheableResponse: { statuses: [0, 200] },
+              },
+            },
             {
               urlPattern: /\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,
               handler: 'CacheFirst',
@@ -255,6 +305,12 @@ export default defineConfig(() => {
             ) {
               return 'catalog-expansions';
             }
+            if (id.includes('/src/data/release_notes.json')) {
+              return 'catalog-release-notes';
+            }
+            if (id.includes('/src/data/origins.json') || id.includes('/src/data/expansion_packs.json') || id.includes('/src/data/story_engine.json')) {
+              return 'catalog-narrative';
+            }
             if (id.includes('/src/data/') && id.endsWith('.json')) {
               return 'catalog-world';
             }
@@ -281,6 +337,9 @@ export default defineConfig(() => {
                 /^(governance|saga|sandbox|institutions|daily|personal|divergence|elections|household|saves|worldStory)\//.test(baseName)
               ) {
                 return 'engine-systems';
+              }
+              if (/^(frontier|settlements|people|storyDirector|lifeSaga)\//.test(baseName)) {
+                return 'engine-world';
               }
             }
             return undefined;

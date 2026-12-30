@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Briefcase,
   ChevronDown,
   ChevronUp,
+  FastForward,
   Flame,
   GitBranch,
   Shield,
@@ -32,6 +34,11 @@ import { playDatapadTone } from '../engine/sound';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { QuickLifeStrip } from './QuickLifeStrip';
 import { UnifiedYearBrief } from './UnifiedYearBrief';
+import {
+  buildQuietYearBeats,
+  classifyYearCadence,
+  type QuietYearBeat,
+} from '../engine/dramaticPacing';
 
 interface PriorityItem {
   key: string;
@@ -47,6 +54,10 @@ interface LifeDailyHubProps {
   priorities: PriorityItem[];
   links: Map<string, () => void>;
   commit: ExpansionCommitFn;
+  onRunRoutineAndAdvance?: () => void;
+  onAgeUp?: () => void;
+  onMedbayTreat?: () => void;
+  onSwitchPrimaryTab?: (tab: 'self' | 'path' | 'galaxy' | 'assets' | 'chronicle', subTab?: string) => void;
 }
 
 /**
@@ -60,6 +71,10 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   priorities,
   links,
   commit,
+  onRunRoutineAndAdvance,
+  onAgeUp,
+  onMedbayTreat,
+  onSwitchPrimaryTab,
 }) => {
   const [spinning, setSpinning] = useState(false);
 
@@ -174,13 +189,106 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
     );
   };
 
+  const cadence = useMemo(() => classifyYearCadence(state, catalog), [state, catalog]);
+  const quietBeats = useMemo(
+    () => (cadence === 'quiet' ? buildQuietYearBeats(state, catalog) : []),
+    [cadence, state, catalog]
+  );
+
+  const handleExecuteBeat = (beat: QuietYearBeat) => {
+    playDatapadTone('nav');
+    if (beat.actionTarget === 'advance_routine') {
+      if (onRunRoutineAndAdvance) onRunRoutineAndAdvance();
+      else onAgeUp?.();
+      return;
+    }
+    if (beat.actionTarget === 'advance_year') {
+      onAgeUp?.();
+      return;
+    }
+    if (beat.actionTarget === 'medbay') {
+      onMedbayTreat?.();
+      return;
+    }
+    if (beat.actionTarget === 'career') {
+      if (openCareer) openCareer();
+      else onSwitchPrimaryTab?.('path', 'duty');
+      return;
+    }
+    if (beat.actionTarget === 'people') {
+      const openFamily = links.get('jump-family') ?? links.get('jump-people');
+      if (openFamily) openFamily();
+      else onSwitchPrimaryTab?.('self', 'family');
+      return;
+    }
+    onSwitchPrimaryTab?.('self', 'living');
+  };
+
   return (
     <section
       data-testid="life-daily-hub"
+      data-year-cadence={cadence}
       aria-label="Daily hub"
       className="col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/95 p-3 sm:p-3.5 space-y-3"
       style={{ gridColumn: '1 / -1' }}
     >
+      {/* Crisp 1–2 Beat Quiet Routine Year Cadence */}
+      {cadence === 'quiet' && quietBeats.length > 0 && (onRunRoutineAndAdvance || onAgeUp) && (
+        <div
+          data-testid="quiet-year-beats"
+          className="rounded-xl border border-white/[0.11] bg-[#09101A] p-3 space-y-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[11px] font-mono-tabular uppercase tracking-[0.14em] text-[#94A3B8]">
+              <FastForward className="w-3.5 h-3.5 text-[#D98A2B] shrink-0" aria-hidden="true" />
+              <span>Quiet Year Cadence · {quietBeats.length === 1 ? '1 Beat' : '2 Beats'}</span>
+            </div>
+            <span className="font-mono-tabular text-[11px] text-[#8FA0B5]">
+              Projected net{' '}
+              <strong className={ledger.projectedNet >= 0 ? 'text-[#4EBA87]' : 'text-[#FCA5A5]'}>
+                {netSigned}
+              </strong>
+            </span>
+          </div>
+          <div className={`grid gap-2 ${quietBeats.length > 1 ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'}`}>
+            {quietBeats.map((beat, idx) => {
+              const isPrimary = idx === 0;
+              return (
+                <button
+                  key={beat.id}
+                  type="button"
+                  data-testid={`quiet-beat-${beat.id}`}
+                  onClick={() => handleExecuteBeat(beat)}
+                  className={`group w-full min-h-[52px] rounded-lg border px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                    isPrimary
+                      ? 'border-[#D98A2B]/65 bg-[#1B140A] hover:border-[#F5B942] hover:bg-[#231A0D] text-[#FDE68A]'
+                      : 'border-white/10 bg-[#101826] hover:border-[#38BDF8]/50 hover:bg-[#142032] text-[#E2EAF4]'
+                  }`}
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="text-xs sm:text-[13px] font-semibold leading-snug truncate">
+                      {beat.label}
+                    </div>
+                    <div
+                      className={`text-[11px] leading-snug truncate mt-0.5 ${
+                        isPrimary ? 'text-[#E7C68E]/85' : 'text-[#94A3B8]'
+                      }`}
+                    >
+                      {beat.detail}
+                    </div>
+                  </div>
+                  <ArrowRight
+                    className={`w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+                      isPrimary ? 'text-[#F5B942]' : 'text-[#7DD3FC]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       {/* Compact Momentum & Holo-Spin Header Strip */}
       <div
         data-testid="momentum-hook-card"
@@ -289,8 +397,8 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
         </div>
       )}
 
-      {/* Compact Divergence Hub Quick-Launch Strip (Age 13+) */}
-      {!state.prison && divergenceSummary && openDivergence && (
+      {/* Compact Divergence Hub Quick-Launch Strip (shown on active years or when alert is live) */}
+      {!state.prison && divergenceSummary && openDivergence && (cadence !== 'quiet' || divergenceSummary.hasAlert) && (
         <div
           data-testid="daily-hub-divergence-strip"
           className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.11] bg-[#0F1722] px-3 py-2"

@@ -65,6 +65,7 @@ import { ageRelationships } from './annualRelationships';
 import { tickAnnualSystems } from './annualSystems';
 import { resolveAnnualEvents } from './annualEvents';
 import { finishYear } from './yearSettlement';
+import { evaluateDramaticPacingOnAgeUp } from '../dramaticPacing';
 
 /** Advance the base life, tick annual systems, resolve events, then settle the year. */
 export function ageUpYear(
@@ -77,6 +78,7 @@ export function ageUpYear(
     state.pendingEventId ||
     state.pendingTransitionId ||
     state.pendingCareerMilestoneId ||
+    state.pendingTurningPoint ||
     state.electionState?.pendingResolution
   ) {
     return state;
@@ -1126,9 +1128,10 @@ export function ageUpYear(
     state, systems.nextState, catalog, rng, alive && !nextPrison,
     procStep.triggeredAnnualCrisisEventId, charterFx?.annualStabilityDelta ?? 0,
   );
-  return finishYear(state, end, catalog, {
+  const settled = finishYear(state, end, catalog, {
     transition,
     recurring: netCredits - systems.districtAndInsurance,
     events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
   });
+  return evaluateDramaticPacingOnAgeUp(state, settled, catalog, rng);
 }

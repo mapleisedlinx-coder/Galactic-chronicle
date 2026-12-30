@@ -1,15 +1,4 @@
 import { useMemo, useState } from 'react';
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import { BarChart3, Globe2, TrendingUp, Wallet } from 'lucide-react';
 import { formatGalacticYear } from '../../engine/engine';
 import type { BusinessHistoryPoint } from '../../engine/types';
@@ -63,44 +52,25 @@ const METRICS: ReadonlyArray<{
   },
 ];
 
-interface TooltipEntry {
-  payload?: BusinessHistoryPoint & { yearLabel: string };
-}
+type ChartRow = BusinessHistoryPoint & { yearLabel: string };
 
-function DatapadTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: TooltipEntry[];
-}) {
-  const row = payload?.[0]?.payload;
-  if (!active || !row) return null;
-  return (
-    <div className="rounded-lg border border-[#2C3B4F] bg-[#0B111A]/95 px-3 py-2.5 shadow-xl text-xs space-y-1">
-      <div className="font-mono-tabular font-bold text-white border-b border-white/[0.08] pb-1">
-        {row.yearLabel} · Age {row.age} · Tier {row.tier}
-      </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono-tabular text-[11px]">
-        <span className="text-[#94A3B8]">Revenue</span>
-        <span className="text-right font-semibold text-[#E0A43E]">
-          {row.revenue.toLocaleString()} cr
-        </span>
-        <span className="text-[#94A3B8]">Dividend</span>
-        <span className="text-right font-semibold text-[#4EBA87]">
-          +{row.dividend.toLocaleString()} cr
-        </span>
-        <span className="text-[#94A3B8]">Branches</span>
-        <span className="text-right font-semibold text-[#38BDF8]">
-          {row.branches} world{row.branches === 1 ? '' : 's'}
-        </span>
-        <span className="text-[#94A3B8]">Workforce</span>
-        <span className="text-right text-white">{row.staff.toLocaleString()}</span>
-        <span className="text-[#94A3B8]">Valuation</span>
-        <span className="text-right text-white">{row.valuation.toLocaleString()} cr</span>
-      </div>
-    </div>
-  );
+const CHART_W = 640;
+const CHART_H = 228;
+const PAD = { top: 18, right: 34, bottom: 32, left: 52 };
+const PLOT_W = CHART_W - PAD.left - PAD.right;
+const PLOT_H = CHART_H - PAD.top - PAD.bottom;
+
+function buildSmoothPath(points: { x: number; y: number }[]): string {
+  if (points.length === 0) return '';
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const prev = points[i - 1];
+    const curr = points[i];
+    const cx = ((prev.x + curr.x) / 2).toFixed(1);
+    d += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  }
+  return d;
 }
 
 export function BusinessAnalyticsChart({
@@ -108,8 +78,9 @@ export function BusinessAnalyticsChart({
   history,
 }: BusinessAnalyticsChartProps) {
   const [metric, setMetric] = useState<BusinessChartMetric>('revenue');
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  const chartData = useMemo(
+  const chartData: ChartRow[] = useMemo(
     () =>
       history.map((pt) => ({
         ...pt,
@@ -140,6 +111,69 @@ export function BusinessAnalyticsChart({
     }
     return { latest, peak, growthLabel };
   }, [chartData, metric]);
+
+  const geometry = useMemo(() => {
+    const vals = chartData.map((d) => d[metric]);
+    const rawMax = vals.length > 0 ? Math.max(...vals) : 1;
+    const maxVal =
+      metric === 'branches'
+        ? Math.max(2, Math.ceil(rawMax * 1.15))
+        : Math.max(100, Math.ceil(rawMax * 1.12));
+
+    const yTicks = [0, 0.25, 0.5, 0.75, 1].map((frac) => {
+      const value = metric === 'branches' ? Math.round(maxVal * frac) : maxVal * frac;
+      return {
+        value,
+        y: PAD.top + PLOT_H - frac * PLOT_H,
+        label: metric === 'branches' ? String(Math.round(value)) : formatCompactCredits(value),
+      };
+    });
+
+    const count = chartData.length;
+    const points = chartData.map((row, idx) => {
+      const x =
+        count <= 1
+          ? PAD.left + PLOT_W / 2
+          : PAD.left + (idx / (count - 1)) * PLOT_W;
+      const clamped = Math.max(0, Math.min(maxVal, row[metric]));
+      const y = PAD.top + PLOT_H - (clamped / maxVal) * PLOT_H;
+      return { x, y, row, idx };
+    });
+
+    const linePath = buildSmoothPath(points);
+    const baselineY = PAD.top + PLOT_H;
+    const areaPath =
+      points.length >= 2
+        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)} ${baselineY} L ${points[0].x.toFixed(1)} ${baselineY} Z`
+        : '';
+
+    const barSlot = count > 0 ? PLOT_W / count : PLOT_W;
+    const barWidth = Math.max(10, Math.min(36, barSlot * 0.56));
+    const bars = chartData.map((row, idx) => {
+      const cx = PAD.left + barSlot * (idx + 0.5);
+      const clamped = Math.max(0, Math.min(maxVal, row[metric]));
+      const h = Math.max(2, (clamped / maxVal) * PLOT_H);
+      return {
+        x: cx - barWidth / 2,
+        cx,
+        y: baselineY - h,
+        width: barWidth,
+        height: h,
+        row,
+        idx,
+      };
+    });
+
+    const maxLabels = 6;
+    const labelStep = Math.max(1, Math.ceil(count / maxLabels));
+
+    return { yTicks, points, linePath, areaPath, bars, baselineY, labelStep };
+  }, [chartData, metric]);
+
+  const activeRow =
+    hoveredIdx !== null && chartData[hoveredIdx]
+      ? chartData[hoveredIdx]
+      : null;
 
   const recentRows = useMemo(() => [...chartData].reverse().slice(0, 8), [chartData]);
 
@@ -173,7 +207,10 @@ export function BusinessAnalyticsChart({
                   role="tab"
                   aria-selected={selected}
                   data-testid={`business-chart-metric-${m.id}`}
-                  onClick={() => setMetric(m.id)}
+                  onClick={() => {
+                    setMetric(m.id);
+                    setHoveredIdx(null);
+                  }}
                   className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap ${
                     selected
                       ? 'border-[#D98A2B] bg-[#1F190F] text-[#F8DC9F]'
@@ -208,79 +245,204 @@ export function BusinessAnalyticsChart({
           </div>
           <div className="rounded-lg border border-[#223042] bg-[#0B1118] px-3 py-2">
             <div className="text-[11px] text-[#8C9BAE]">Trajectory</div>
-            <div className="font-mono-tabular text-sm font-bold text-[#4EBA87] mt-0.5 truncate">
+            <div
+              className={`font-mono-tabular text-sm font-bold mt-0.5 truncate ${
+                stats.growthLabel.startsWith('-') ? 'text-[#E05A4F]' : 'text-[#4EBA87]'
+              }`}
+            >
               {stats.growthLabel}
             </div>
           </div>
         </div>
 
-        {/* Responsive Recharts Canvas */}
+        {/* Lightweight Zero-Dependency Interactive SVG Chart */}
         <div
           data-testid="business-recharts-container"
-          className="h-[240px] w-full rounded-xl border border-[#1E2A3A] bg-[#090F17] pt-3 pr-3 pb-1 pl-0"
+          onMouseLeave={() => setHoveredIdx(null)}
+          className="relative w-full rounded-xl border border-[#1E2A3A] bg-[#090F17] p-2 sm:p-3 flex flex-col"
         >
-          <ResponsiveContainer width="100%" height="100%">
+          <svg
+            viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+            preserveAspectRatio="xMidYMid meet"
+            role="img"
+            aria-label={`${activeMeta.label} chart for ${companyName}`}
+            className="w-full h-auto max-h-[260px] overflow-visible select-none"
+          >
+            <defs>
+              <linearGradient id={`bizGrad_${metric}`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="5%" stopColor={activeMeta.color} stopOpacity="0.34" />
+                <stop offset="95%" stopColor={activeMeta.color} stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+
+            {/* Horizontal Gridlines & Y-Axis Ticks */}
+            {geometry.yTicks.map((tick, i) => (
+              <g key={`ytick-${i}`}>
+                <line
+                  x1={PAD.left}
+                  x2={CHART_W - PAD.right}
+                  y1={tick.y}
+                  y2={tick.y}
+                  stroke={i === 0 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.06)'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={PAD.left - 8}
+                  y={tick.y + 4}
+                  textAnchor="end"
+                  fill="#8C9BAE"
+                  fontSize="11"
+                  fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                >
+                  {tick.label}
+                </text>
+              </g>
+            ))}
+
             {metric === 'branches' ? (
-              <BarChart data={chartData} margin={{ top: 8, right: 10, left: 4, bottom: 4 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-                <XAxis
-                  dataKey="yearLabel"
-                  tick={{ fill: '#8C9BAE', fontSize: 11 }}
-                  axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  tick={{ fill: '#8C9BAE', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={42}
-                />
-                <Tooltip content={<DatapadTooltip />} cursor={{ fill: 'rgba(56,189,248,0.08)' }} />
-                <Bar
-                  dataKey="branches"
-                  name="Planetary Branches"
-                  fill="#38BDF8"
-                  radius={[4, 4, 0, 0]}
-                  maxBarSize={36}
-                />
-              </BarChart>
+              <g>
+                {geometry.bars.map((bar) => {
+                  const isHovered = hoveredIdx === bar.idx;
+                  return (
+                    <g
+                      key={`bar-${bar.row.year}-${bar.idx}`}
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredIdx(bar.idx)}
+                      onClick={() => setHoveredIdx(bar.idx)}
+                    >
+                      {isHovered && (
+                        <rect
+                          x={bar.x - 4}
+                          y={PAD.top}
+                          width={bar.width + 8}
+                          height={PLOT_H}
+                          fill="rgba(56,189,248,0.08)"
+                          rx="4"
+                        />
+                      )}
+                      <rect
+                        x={bar.x}
+                        y={bar.y}
+                        width={bar.width}
+                        height={bar.height}
+                        rx="4"
+                        fill={isHovered ? '#7DD3FC' : '#38BDF8'}
+                      />
+                      {(bar.idx % geometry.labelStep === 0 || bar.idx === chartData.length - 1) && (
+                        <text
+                          x={bar.cx}
+                          y={CHART_H - 10}
+                          textAnchor="middle"
+                          fill="#8C9BAE"
+                          fontSize="11"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                        >
+                          {bar.row.yearLabel}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
             ) : (
-              <AreaChart data={chartData} margin={{ top: 8, right: 10, left: 4, bottom: 4 }}>
-                <defs>
-                  <linearGradient id={`bizGrad_${metric}`} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor={activeMeta.color} stopOpacity={0.36} />
-                    <stop offset="95%" stopColor={activeMeta.color} stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-                <XAxis
-                  dataKey="yearLabel"
-                  tick={{ fill: '#8C9BAE', fontSize: 11 }}
-                  axisLine={{ stroke: 'rgba(255,255,255,0.08)' }}
-                  tickLine={false}
-                />
-                <YAxis
-                  tickFormatter={formatCompactCredits}
-                  tick={{ fill: '#8C9BAE', fontSize: 11 }}
-                  axisLine={false}
-                  tickLine={false}
-                  width={48}
-                />
-                <Tooltip content={<DatapadTooltip />} />
-                <Area
-                  type="monotone"
-                  dataKey={metric}
-                  name={activeMeta.label}
-                  stroke={activeMeta.color}
-                  strokeWidth={2.2}
-                  fill={`url(#bizGrad_${metric})`}
-                  dot={{ r: 3, fill: activeMeta.color, strokeWidth: 0 }}
-                  activeDot={{ r: 5, fill: activeMeta.color, stroke: '#090F17', strokeWidth: 2 }}
-                />
-              </AreaChart>
+              <g>
+                {geometry.areaPath && (
+                  <path d={geometry.areaPath} fill={`url(#bizGrad_${metric})`} />
+                )}
+                {geometry.linePath && (
+                  <path
+                    d={geometry.linePath}
+                    fill="none"
+                    stroke={activeMeta.color}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                )}
+                {geometry.points.map((pt) => {
+                  const isHovered = hoveredIdx === pt.idx;
+                  return (
+                    <g
+                      key={`pt-${pt.row.year}-${pt.idx}`}
+                      className="cursor-pointer"
+                      onMouseEnter={() => setHoveredIdx(pt.idx)}
+                      onClick={() => setHoveredIdx(pt.idx)}
+                    >
+                      {isHovered && (
+                        <line
+                          x1={pt.x}
+                          x2={pt.x}
+                          y1={PAD.top}
+                          y2={geometry.baselineY}
+                          stroke="rgba(255,255,255,0.18)"
+                          strokeDasharray="3 3"
+                          strokeWidth="1"
+                        />
+                      )}
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={isHovered ? 5.5 : 3.2}
+                        fill={activeMeta.color}
+                        stroke={isHovered ? '#090F17' : 'none'}
+                        strokeWidth={isHovered ? 2 : 0}
+                      />
+                      {/* Generous invisible hit column for effortless hover/tap */}
+                      <rect
+                        x={pt.x - 16}
+                        y={PAD.top}
+                        width={32}
+                        height={PLOT_H}
+                        fill="transparent"
+                      />
+                      {(pt.idx % geometry.labelStep === 0 || pt.idx === chartData.length - 1) && (
+                        <text
+                          x={pt.x}
+                          y={CHART_H - 10}
+                          textAnchor="middle"
+                          fill="#8C9BAE"
+                          fontSize="11"
+                          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                        >
+                          {pt.row.yearLabel}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </g>
             )}
-          </ResponsiveContainer>
+          </svg>
+
+          {/* Compact Inspect Tooltip Overlay */}
+          {activeRow && (
+            <div
+              data-testid="business-chart-tooltip"
+              className="pointer-events-none absolute top-2.5 right-2.5 rounded-lg border border-[#2C3B4F] bg-[#0B111A]/95 px-3 py-2 shadow-xl text-xs space-y-1 z-10"
+            >
+              <div className="font-mono-tabular font-bold text-white border-b border-white/[0.08] pb-1">
+                {activeRow.yearLabel} · Age {activeRow.age} · Tier {activeRow.tier}
+              </div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 font-mono-tabular text-[11px]">
+                <span className="text-[#94A3B8]">Revenue</span>
+                <span className="text-right font-semibold text-[#E0A43E]">
+                  {activeRow.revenue.toLocaleString()} cr
+                </span>
+                <span className="text-[#94A3B8]">Dividend</span>
+                <span className="text-right font-semibold text-[#4EBA87]">
+                  +{activeRow.dividend.toLocaleString()} cr
+                </span>
+                <span className="text-[#94A3B8]">Branches</span>
+                <span className="text-right font-semibold text-[#38BDF8]">
+                  {activeRow.branches} world{activeRow.branches === 1 ? '' : 's'}
+                </span>
+                <span className="text-[#94A3B8]">Workforce</span>
+                <span className="text-right text-white">{activeRow.staff.toLocaleString()}</span>
+                <span className="text-[#94A3B8]">Valuation</span>
+                <span className="text-right text-white">{activeRow.valuation.toLocaleString()} cr</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {chartData.length <= 1 && (

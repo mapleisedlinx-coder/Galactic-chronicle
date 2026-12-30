@@ -66,6 +66,8 @@ import {
 } from '../enginePrimitives';
 import { HOMEWORLD_ALIASES, normalizeHomeworldSlug } from '../catalogIndex';
 import { sanitizeBusinessEmpireState } from '../businessEmpire';
+import { sanitizeDynastyLegacyState } from '../dynastyLegacy';
+import { sanitizeDramaticPacingState, sanitizePendingTurningPoint } from '../dramaticPacing';
 
 export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined): CharacterState | null {
   if (!parsed || !parsed.eraId || !parsed.stats) return null;
@@ -235,6 +237,8 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
     pendingTransitionId: parsed.pendingTransitionId ?? null,
     pendingCareerMilestoneId: parsed.pendingCareerMilestoneId ?? null,
     pendingProceduralEvent: parsed.pendingProceduralEvent ?? null,
+    pendingTurningPoint: sanitizePendingTurningPoint(parsed.pendingTurningPoint),
+    dramaticPacing: sanitizeDramaticPacingState(parsed.dramaticPacing),
     pendingPromotionOffer: parsed.pendingPromotionOffer ?? null,
     prison: parsed.prison ?? null,
     criminalRecord: typeof parsed.criminalRecord === 'number' ? parsed.criminalRecord : 0,
@@ -341,6 +345,7 @@ export function migrateCharacterState(parsed: Partial<CharacterState> | null | u
         : undefined,
     pinnedTodayGoalId: parsed.pinnedTodayGoalId ?? null,
     businessEmpire: sanitizeBusinessEmpireState(parsed.businessEmpire),
+    dynastyLegacy: sanitizeDynastyLegacyState(parsed.dynastyLegacy),
     relationships: Array.isArray(parsed.relationships)
       ? parsed.relationships
           .filter((r): r is NonNullable<typeof r> => Boolean(r) && typeof r === 'object')

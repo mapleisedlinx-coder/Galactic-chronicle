@@ -194,36 +194,11 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
           related={
             simpleMode || state.prison || activeTile === 'overview'
               ? undefined
-              : activeTile === 'family'
-                ? [
-                    ['workshop', 'Droids'],
-                    ['people', 'Relationships'],
-                    ['family', 'Parenting'],
-                    ['visits', 'Visits'],
-                  ]
-                : activeTile === 'living'
-                  ? [
-                      ['daily', 'Activities'],
-                      ['bacta', 'Med-bay'],
-                      ['school', 'Education'],
-                    ]
-                  : activeTile === 'wealth'
-                    ? [
-                        ['market', 'Inventory'],
-                        ['debt', 'Credit'],
-                        ['ships', 'Shipyard'],
-                      ]
-                    : activeTile === 'gear'
-                      ? [
-                          ['ships', 'Shipyard'],
-                          ['decks', 'Interior'],
-                          ['atlas', 'Atlas'],
-                        ]
-                      : [
-                          ['visits', 'Visits'],
-                          ['album', 'Family tree'],
-                          ['recorder', 'Archive'],
-                        ]
+              : activeTile === 'gear'
+                ? [['atlas', 'Galaxy Atlas']]
+                : activeTile === 'wealth'
+                  ? [['board', 'Company HQ']]
+                  : undefined
           }
           testIdPrefix="life-subtab"
           items={selfTiles}
@@ -250,6 +225,10 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
           commit={onCommitExpansionState}
           travel={onTravelPlanet}
           simpleMode={simpleMode}
+          onRunRoutineAndAdvance={props.onRunRoutineAndAdvance}
+          onAgeUp={props.onAgeUp}
+          onMedbayTreat={props.onMedbayTreat}
+          onSwitchPrimaryTab={props.onSwitchPrimaryTab}
         />
       )}
 
@@ -272,32 +251,59 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             id="life-more-living"
             testId="life-more-living-drawer"
             title="Local Places, Hobbies & Holocade"
-            subtitle="Planetary districts, local festivals, daily rhythm, and mini-games"
+            subtitle="Planetary districts, daily rhythm, wellness, and mini-games in one console"
             open={isAdvancedDrawerOpen('living_more')}
             onToggle={() => toggleAdvancedDrawer('living_more')}
             compact
           >
             <Suspense fallback={SectionFallback}>
-              <div className="p-3 datapad-stack">
-                <DistrictsView panel={panel} />
-                {onCommitExpansionState && (
-                  <EverydayLifeHubSection
-                    state={state}
-                    catalog={catalog}
-                    onRunExpansion={runExpansion}
-                  />
-                )}
-                {onCommitExpansionState && (
-                  <DeepLifeHubSection
-                    key="living"
-                    view="living"
-                    state={state}
-                    catalog={catalog}
-                    onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
-                    onOpenFeatsModal={() => setFeatsModalOpen(true)}
-                  />
-                )}
-                <RecreationView panel={panel} />
+              <div className="p-3">
+                {(() => {
+                  const livingTabs: UnifiedConsoleTabItem[] = [
+                    {
+                      id: 'districts',
+                      label: 'Districts',
+                      content: <DistrictsView panel={panel} />,
+                    },
+                  ];
+                  if (onCommitExpansionState) {
+                    livingTabs.push({
+                      id: 'everyday',
+                      label: 'Everyday & Wellness',
+                      content: (
+                        <div className="datapad-stack">
+                          <EverydayLifeHubSection
+                            state={state}
+                            catalog={catalog}
+                            onRunExpansion={runExpansion}
+                          />
+                          <DeepLifeHubSection
+                            key="living"
+                            view="living"
+                            state={state}
+                            catalog={catalog}
+                            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+                            onOpenFeatsModal={() => setFeatsModalOpen(true)}
+                          />
+                        </div>
+                      ),
+                    });
+                  }
+                  livingTabs.push({
+                    id: 'holocade',
+                    label: 'Holocade',
+                    content: <RecreationView panel={panel} />,
+                  });
+                  return (
+                    <UnifiedConsoleTabs
+                      embedded
+                      sectionId="life_living"
+                      testIdPrefix="life-living-consoles"
+                      title="Local Places & Recreation"
+                      tabs={livingTabs}
+                    />
+                  );
+                })()}
               </div>
             </Suspense>
           </CollapsibleSection>
@@ -324,13 +330,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             id="life-more-family"
             testId="life-more-family-drawer"
             title="Family Consoles, Companions & Legacy"
-            subtitle="Bloodlines, Family Tree, Letters, shipmates, and memoirs"
+            subtitle="Bloodlines, Family Tree, Letters, Story Arcs, Companions & Legacy in one deck"
             open={isAdvancedDrawerOpen('family_more')}
             onToggle={() => toggleAdvancedDrawer('family_more')}
             compact
           >
             <Suspense fallback={SectionFallback}>
-              <div className="p-3 datapad-stack">
+              <div className="p-3">
                 {(() => {
                   const familyTabs: UnifiedConsoleTabItem[] = [];
                   if (onCommitExpansionState) {
@@ -347,6 +353,13 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
                       <FamilyAlbum
                         state={state}
                         catalog={catalog}
+                        onTravel={onTravelPlanet}
+                        onCommitState={
+                          onCommitExpansionState
+                            ? (next, msg) =>
+                                onCommitExpansionState(next, msg ?? 'Dynasty chronicle updated.', 'confirm')
+                            : undefined
+                        }
                         onVisit={(id) => {
                           selectRelative(id);
                           setOpenWeddingRelId(null);
@@ -369,69 +382,80 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
                       label: 'Letters',
                       content: <Letters state={state} commit={onCommitExpansionState} />,
                     });
+                    familyTabs.push({
+                      id: 'story_arcs',
+                      label: 'Story Arcs',
+                      content: (
+                        <div id="personal-story-arcs">
+                          <PersonalStoryArcsSection
+                            state={state}
+                            catalog={catalog}
+                            onRunExpansion={runExpansion}
+                          />
+                        </div>
+                      ),
+                    });
                   }
+                  familyTabs.push({
+                    id: 'companions',
+                    label: 'Companions',
+                    content: (
+                      <div id="life-living-companions">
+                        <LivingCompanionsView
+                          inline
+                          state={state}
+                          onCommitState={(next, msg) => {
+                            onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
+                          }}
+                        />
+                      </div>
+                    ),
+                  });
+                  familyTabs.push({
+                    id: 'legacy',
+                    label: 'Legacy & Fame',
+                    content: (
+                      <div className="datapad-stack">
+                        {onCommitExpansionState && (
+                          <DeepLifeHubSection
+                            key="family"
+                            view="family"
+                            state={state}
+                            catalog={catalog}
+                            onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
+                            onOpenFeatsModal={() => setFeatsModalOpen(true)}
+                          />
+                        )}
+                        <LegacyProjectsView panel={panel} />
+                        {isSectionVisible('celebrity_fame') && (
+                          <LifeCelebrityAndHeirloomSection
+                            state={state}
+                            open={isSectionOpen('celebrity_fame')}
+                            onToggle={() => toggleSection('celebrity_fame')}
+                            onCommitState={onCommitExpansionState}
+                          />
+                        )}
+                      </div>
+                    ),
+                  });
 
                   return (
                     <UnifiedConsoleTabs
+                      embedded
                       sectionId="life_family"
                       testIdPrefix="life-family-consoles"
-                      title="Household & Correspondence Consoles"
-                      subtitle="Bloodlines, Family Tree, and Letters unified into one switcher"
+                      title="Household, Correspondence & Legacy Consoles"
                       tabs={familyTabs}
                     />
                   );
                 })()}
-
-                {onCommitExpansionState && (
-                  <PersonalStoryArcsSection
-                    state={state}
-                    catalog={catalog}
-                    onRunExpansion={runExpansion}
-                  />
-                )}
-
-                <CollapsibleSection
-                  id="life-living-companions"
-                  title="Shipboard companions"
-                  defaultOpen={false}
-                >
-                  <LivingCompanionsView
-                    inline
-                    state={state}
-                    onCommitState={(next, msg) => {
-                      onCommitExpansionState?.(next, msg ?? 'Companion roster updated.', 'confirm');
-                    }}
-                  />
-                </CollapsibleSection>
-
-                {onCommitExpansionState && (
-                  <DeepLifeHubSection
-                    key="family"
-                    view="family"
-                    state={state}
-                    catalog={catalog}
-                    onCommitState={(next, msg) => onCommitExpansionState(next, msg ?? 'Updated.')}
-                    onOpenFeatsModal={() => setFeatsModalOpen(true)}
-                  />
-                )}
-
-                <LegacyProjectsView panel={panel} />
-
-                {isSectionVisible('celebrity_fame') && (
-                  <LifeCelebrityAndHeirloomSection
-                    state={state}
-                    open={isSectionOpen('celebrity_fame')}
-                    onToggle={() => toggleSection('celebrity_fame')}
-                    onCommitState={onCommitExpansionState}
-                  />
-                )}
               </div>
             </Suspense>
           </CollapsibleSection>
         </Suspense>
       )}
 
-      {/* ── MONEY & SHOP (Everyday Shop, Homes & Venues first; Advanced Finance tucked cleanly) ── */}
+      {/* ── MONEY & SHOP (Everyday Shop, Homes & Venues first; Advanced Finance unified into 1 deck) ── */}
       {!state.prison && activeTile === 'wealth' && (
         <Suspense fallback={SectionFallback}>
           {props.onOpenCompanyHQ && state.age >= 16 && (() => {
@@ -495,90 +519,118 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             id="life-advanced-finance"
             testId="wealth-advanced-drawer"
             title="Finance, Trade & Underworld"
-            subtitle="Trade Winds, Credits, Stock Exchange, Commodities, and Side-Gigs"
+            subtitle="Trade Winds, Banking & Stocks, Commodities, and Underworld unified in one deck"
             open={isAdvancedDrawerOpen('wealth_advanced')}
             onToggle={() => toggleAdvancedDrawer('wealth_advanced')}
             compact
           >
             <Suspense fallback={SectionFallback}>
-              <div className="p-3 datapad-stack">
-                {onCommitExpansionState && (
-                  <>
-                    <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />
-                    <RecoveryAndAliasPanel
-                      state={state}
-                      catalog={catalog}
-                      onCommitState={(next, msg, tone) =>
-                        onCommitExpansionState(
-                          next,
-                          msg ?? 'Updated estate and identity ledger.',
-                          tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
-                        )
-                      }
-                    />
-                  </>
-                )}
-
-                <CreditView panel={panel} />
-                <ExchangeView panel={panel} />
-
-                {isSectionVisible('exchange') &&
-                  (() => {
+              <div className="p-3">
+                {(() => {
+                  const financeTabs: UnifiedConsoleTabItem[] = [];
+                  if (onCommitExpansionState) {
+                    financeTabs.push({
+                      id: 'trade_winds',
+                      label: 'Trade Winds',
+                      content: <TradeWinds state={state} catalog={catalog} commit={onCommitExpansionState} />,
+                    });
+                  }
+                  financeTabs.push({
+                    id: 'banking',
+                    label: 'Banking & Stocks',
+                    content: (
+                      <div className="datapad-stack">
+                        <CreditView panel={panel} />
+                        <ExchangeView panel={panel} />
+                      </div>
+                    ),
+                  });
+                  if (isSectionVisible('exchange')) {
                     const exchangeGate = evaluateStrategicGate(
                       state,
                       catalog,
                       'galactic_exchange',
                       showAllUnlocked
                     );
-                    return (
-                      <CollapsibleSection
-                        id="life-galactic-exchange"
-                        title="Galactic commodities exchange"
-                        defaultOpen={false}
-                      >
-                        {exchangeGate.unlocked ? (
-                          <GalacticExchangeView
-                            inline
+                    financeTabs.push({
+                      id: 'commodities',
+                      label: 'Commodities',
+                      content: (
+                        <div id="life-galactic-exchange">
+                          {exchangeGate.unlocked ? (
+                            <GalacticExchangeView
+                              inline
+                              state={state}
+                              catalog={catalog}
+                              onCommitState={(next, msg) => {
+                                onCommitExpansionState?.(
+                                  next,
+                                  msg ?? 'Commodities transaction completed.',
+                                  'credits'
+                                );
+                              }}
+                              onTravelPlanet={onTravelPlanet}
+                              onOpenGalaxyMap={onOpenGalaxyMap}
+                            />
+                          ) : (
+                            <ProgressiveGateCard
+                              gate={exchangeGate}
+                              onEnableSandbox={onToggleShowAllUnlocked}
+                            />
+                          )}
+                        </div>
+                      ),
+                    });
+                  }
+                  financeTabs.push({
+                    id: 'underworld',
+                    label: 'Underworld & Recovery',
+                    content: (
+                      <div className="datapad-stack">
+                        {onCommitExpansionState && (
+                          <RecoveryAndAliasPanel
                             state={state}
                             catalog={catalog}
-                            onCommitState={(next, msg) => {
-                              onCommitExpansionState?.(
+                            onCommitState={(next, msg, tone) =>
+                              onCommitExpansionState(
                                 next,
-                                msg ?? 'Commodities transaction completed.',
-                                'credits'
-                              );
-                            }}
-                            onTravelPlanet={onTravelPlanet}
-                            onOpenGalaxyMap={onOpenGalaxyMap}
-                          />
-                        ) : (
-                          <ProgressiveGateCard
-                            gate={exchangeGate}
-                            onEnableSandbox={onToggleShowAllUnlocked}
+                                msg ?? 'Updated estate and identity ledger.',
+                                tone === 'alert' ? 'hazard' : tone === 'nav' ? 'nav' : 'confirm'
+                              )
+                            }
                           />
                         )}
-                      </CollapsibleSection>
-                    );
-                  })()}
+                        <CrimeView panel={panel} />
+                        {isSectionVisible('crime') && onCommitExpansionState && (
+                          <SmugglingAndAuctionSection
+                            state={state}
+                            catalog={catalog}
+                            onRunExpansion={runExpansion}
+                          />
+                        )}
+                        <SandboxSystemsPanel
+                          state={state}
+                          catalog={catalog}
+                          actionsLocked={actionsLocked}
+                          isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
+                          isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
+                          toggleSection={(id: SandboxSectionId) => toggleSection(id)}
+                          runExpansion={runExpansion}
+                        />
+                      </div>
+                    ),
+                  });
 
-                <CrimeView panel={panel} />
-                {isSectionVisible('crime') && onCommitExpansionState && (
-                  <SmugglingAndAuctionSection
-                    state={state}
-                    catalog={catalog}
-                    onRunExpansion={runExpansion}
-                  />
-                )}
-
-                <SandboxSystemsPanel
-                  state={state}
-                  catalog={catalog}
-                  actionsLocked={actionsLocked}
-                  isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
-                  isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
-                  toggleSection={(id: SandboxSectionId) => toggleSection(id)}
-                  runExpansion={runExpansion}
-                />
+                  return (
+                    <UnifiedConsoleTabs
+                      embedded
+                      sectionId="wealth_finance"
+                      testIdPrefix="wealth-finance-consoles"
+                      title="Finance, Trade & Underworld Consoles"
+                      tabs={financeTabs}
+                    />
+                  );
+                })()}
               </div>
             </Suspense>
           </CollapsibleSection>
@@ -637,19 +689,45 @@ export const LifePanel: React.FC<LifePanelProps> = React.memo((props) => {
             compact
           >
             <Suspense fallback={SectionFallback}>
-              <div className="p-3 datapad-stack">
-                {isSectionVisible('shipyard') && onCommitExpansionState && (
-                  <AcePerksAndSalvagePanel state={state} onRunExpansion={runExpansion} />
-                )}
-                <SandboxSystemsPanel
-                  state={state}
-                  catalog={catalog}
-                  actionsLocked={actionsLocked}
-                  isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
-                  isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
-                  toggleSection={(id: SandboxSectionId) => toggleSection(id)}
-                  runExpansion={runExpansion}
-                />
+              <div className="p-3">
+                {(() => {
+                  const gearTabs: UnifiedConsoleTabItem[] = [];
+                  if (isSectionVisible('shipyard') && onCommitExpansionState) {
+                    gearTabs.push({
+                      id: 'ace_perks',
+                      label: 'Ace Perks & Salvage',
+                      content: (
+                        <div id="ace-perks-salvage">
+                          <AcePerksAndSalvagePanel state={state} onRunExpansion={runExpansion} />
+                        </div>
+                      ),
+                    });
+                  }
+                  gearTabs.push({
+                    id: 'stronghold',
+                    label: 'Stronghold & Cybernetics',
+                    content: (
+                      <SandboxSystemsPanel
+                        state={state}
+                        catalog={catalog}
+                        actionsLocked={actionsLocked}
+                        isSectionVisible={(id: SandboxSectionId) => isSectionVisible(id)}
+                        isSectionOpen={(id: SandboxSectionId) => isSectionOpen(id)}
+                        toggleSection={(id: SandboxSectionId) => toggleSection(id)}
+                        runExpansion={runExpansion}
+                      />
+                    ),
+                  });
+                  return (
+                    <UnifiedConsoleTabs
+                      embedded
+                      sectionId="gear_advanced"
+                      testIdPrefix="gear-advanced-consoles"
+                      title="Fleet Perks, Stronghold & Cybernetics"
+                      tabs={gearTabs}
+                    />
+                  );
+                })()}
               </div>
             </Suspense>
           </CollapsibleSection>

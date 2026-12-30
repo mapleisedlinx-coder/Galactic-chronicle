@@ -107,7 +107,7 @@ export function TabActionGrid<T extends string>({
             '--wf-count': items.length,
             '--wf-compact-count': Math.min(items.length, 2),
             '--wf-mid-count': Math.min(items.length, columns ?? 3, 3),
-            '--wf-wide-count': Math.min(items.length, columns ?? 4, 4),
+            '--wf-wide-count': Math.min(items.length, columns ?? 5, 5),
           } as React.CSSProperties}
           className="fold-section-tiles grid"
         >

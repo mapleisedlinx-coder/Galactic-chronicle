@@ -77,6 +77,7 @@ export function useTurnController({
         target.pendingEventId ||
         target.pendingTransitionId ||
         target.pendingCareerMilestoneId ||
+        target.pendingTurningPoint ||
         target.electionState?.pendingResolution
     );
 
@@ -87,7 +88,7 @@ export function useTurnController({
     lastManualAdvance.current=state;
     const next = ageUpYear(spendFreeTime(state,catalog), catalog);
     if(next.age===state.age){lastManualAdvance.current=null;return;}
-    const ageSignal = detectAgeUpEventSignal(state, next, catalog);
+    const ageSignal = next.pendingTurningPoint ? null : detectAgeUpEventSignal(state, next, catalog);
     if (ageSignal) {
       setActiveEventSignal(ageSignal);
       setFeedback(null);
@@ -103,6 +104,7 @@ export function useTurnController({
       !next.pendingEventId &&
       !next.pendingTransitionId &&
       !next.pendingCareerMilestoneId &&
+      !next.pendingTurningPoint &&
       !next.electionState?.pendingResolution
         ? rollWartimeSurpriseEngagement(next, catalog)
         : null;
@@ -113,7 +115,7 @@ export function useTurnController({
     playDatapadTone(
       !next.alive
         ? 'hazard'
-        : next.pendingTransitionId
+        : next.pendingTransitionId || next.pendingTurningPoint
           ? 'hyperspace'
           : next.pendingCareerMilestoneId
             ? 'promote'
@@ -132,9 +134,9 @@ export function useTurnController({
 
     const ribbonsUnlocked =
       (next.unlockedRibbonIds?.length ?? 0) > (state.unlockedRibbonIds?.length ?? 0);
-    if (ribbonsUnlocked) {
+    if (ribbonsUnlocked && !next.pendingTurningPoint) {
       triggerBurstFromDiff(state, next, { source: 'activity' });
-    } else if (ageSignal?.kind === 'galactic' && !next.pendingEventId && !next.pendingTransitionId) {
+    } else if (ageSignal?.kind === 'galactic' && !next.pendingEventId && !next.pendingTransitionId && !next.pendingTurningPoint) {
       triggerOutcomeBurst({
         kind: 'hyperspace',
         title: 'GALACTIC SHIFT',
@@ -145,6 +147,7 @@ export function useTurnController({
       !next.pendingEventId &&
       !next.pendingTransitionId &&
       !next.pendingCareerMilestoneId &&
+      !next.pendingTurningPoint &&
       !next.electionState?.pendingResolution &&
       !surpriseAlert
     ) {
@@ -199,7 +202,9 @@ export function useTurnController({
     const sim = runSmartYears(state, 1, catalog);
     if (!sim.yearsAdvanced) { showFeedback(sim.stopReason); return; }
     const next = sim.state;
-    const ageSignal = detectAgeUpEventSignal(sim.beforeLastAdvance, next, catalog);
+    const ageSignal = next.pendingTurningPoint
+      ? null
+      : detectAgeUpEventSignal(sim.beforeLastAdvance, next, catalog);
 
     if (ageSignal) {
       setActiveEventSignal(ageSignal);
@@ -215,6 +220,7 @@ export function useTurnController({
       !next.pendingEventId &&
       !next.pendingTransitionId &&
       !next.pendingCareerMilestoneId &&
+      !next.pendingTurningPoint &&
       !next.electionState?.pendingResolution
         ? rollWartimeSurpriseEngagement(next, catalog)
         : null;
@@ -225,7 +231,7 @@ export function useTurnController({
     playDatapadTone(
       !next.alive
         ? 'hazard'
-        : next.pendingTransitionId
+        : next.pendingTransitionId || next.pendingTurningPoint
           ? 'hyperspace'
           : next.pendingCareerMilestoneId
             ? 'promote'
@@ -245,6 +251,7 @@ export function useTurnController({
       !next.pendingEventId &&
       !next.pendingTransitionId &&
       !next.pendingCareerMilestoneId &&
+      !next.pendingTurningPoint &&
       !next.electionState?.pendingResolution &&
       !surpriseAlert
     ) {

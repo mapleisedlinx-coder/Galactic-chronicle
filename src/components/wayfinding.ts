@@ -22,6 +22,10 @@ import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 
 import { evaluateAllStrategicGates } from '../engine/progressiveGates';
 import { getCanonicalSubTabLabel, isGalaxySenateUnlocked } from '../engine/subTabNavigation';
+import {
+  resolveLifeConsoleTargetForAnchor,
+  resolveOverviewLensForAnchor,
+} from '../engine/lifeWorkspace';
 
 export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
 
@@ -254,42 +258,83 @@ export function useDirectory(
 }
 
 // Simple mode unmounts closed sections. Open only navigation controls, never game actions.
-const archive = new Set(['lives','horizons','butterfly','living-galaxy-5-panel','life-visits','family-archive']);
-const consoles = new Map([
-  ['bloodlines','bloodlines'], ['family-album','family_album'],
-  ['letters','letters'], ['service','service'], ['frontlines','frontlines'],
-  ['shadows','affairs'], ['ascendancy','affairs'],
+const careerConsoles = new Map([
+  ['service', 'service'],
+  ['frontlines', 'frontlines'],
+  ['shadows', 'affairs'],
+  ['ascendancy', 'affairs'],
 ]);
+
 function openContainers(key: string) {
-  if(key.startsWith('circle-person-')){
-    const drawer=document.getElementById('galaxy-alive-people') as HTMLDetailsElement|null;
-    if(drawer&&!drawer.open)drawer.open=true;
-    if(document.getElementById(key)?.hidden)document.dispatchEvent(new CustomEvent('circle-find'));
+  const overviewLens = resolveOverviewLensForAnchor(key);
+  if (overviewLens) {
+    document.dispatchEvent(
+      new CustomEvent('overview-select-lens', {
+        detail: { lens: overviewLens, category: overviewLens === 'archives' ? 'all' : undefined },
+      }),
+    );
+    document
+      .querySelector<HTMLButtonElement>(`[data-testid="overview-lens-${overviewLens}"][aria-selected="false"]`)
+      ?.click();
+    if (overviewLens === 'archives') {
+      document
+        .querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')
+        ?.click();
+    }
   }
-  if (archive.has(key)) {
-    const tools = document.querySelector<HTMLDetailsElement>('details[data-life-tools]');
-    if (tools && !tools.open) tools.open = true;
-    document.querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')?.click();
+
+  if (key.startsWith('circle-person-')) {
+    const drawer = document.getElementById('galaxy-alive-people') as HTMLDetailsElement | null;
+    if (drawer && !drawer.open) drawer.open = true;
+    if (document.getElementById(key)?.hidden) document.dispatchEvent(new CustomEvent('circle-find'));
   }
+
   // Adventures now have their own My Life tile; reveal the exact console, not just its container.
-  const adventureConsole = key === 'living-galaxy' ? 'living_galaxy'
-    : key === 'expansion-packs-desk' ? 'expansion_packs' : null;
+  const adventureConsole =
+    key === 'living-galaxy'
+      ? 'living_galaxy'
+      : key === 'expansion-packs-desk'
+        ? 'expansion_packs'
+        : null;
   if (adventureConsole) {
-    document.querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]')?.click();
-    document.querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-tab-' + adventureConsole + '"][aria-selected="false"]')?.click();
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]')
+      ?.click();
+    document
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="chronicle-story-consoles-tab-' + adventureConsole + '"][aria-selected="false"]',
+      )
+      ?.click();
   }
-  const tab = consoles.get(key);
-  const family = ['bloodlines','family-album','letters'].includes(key);
-  const drawer = family ? 'life-more-family'
-    : ['trade-winds','life-credit-sinks','life-exchange','life-galactic-exchange','life-trade-section','recovery-and-alias-panel'].includes(key) ? 'life-advanced-finance'
-    : ['life-stronghold-section'].includes(key) ? 'life-more-gear'
-    : ['everyday-life-hub','deep-life-wellness','deep-life-adult','deep-life-family','deep-life-identity','life-minigames'].includes(key) ? 'life-more-living'
-    : null;
-  if (drawer) document.getElementById(drawer)?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
-  if (tab) {
-    const prefix = family ? 'life-family-consoles' : 'career-duty-consoles';
-    document.querySelector<HTMLButtonElement>('[data-testid="' + prefix + '-toggle"][aria-expanded="false"]')?.click();
-    document.querySelector<HTMLButtonElement>('[data-testid="' + prefix + '-tab-' + tab + '"][aria-selected="false"]')?.click();
+
+  const lifeTarget = resolveLifeConsoleTargetForAnchor(key);
+  if (lifeTarget) {
+    document
+      .getElementById(lifeTarget.drawerId)
+      ?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')
+      ?.click();
+    document
+      .querySelector<HTMLButtonElement>(
+        `[data-testid="${lifeTarget.consolePrefix}-toggle"][aria-expanded="false"]`,
+      )
+      ?.click();
+    document
+      .querySelector<HTMLButtonElement>(
+        `[data-testid="${lifeTarget.consolePrefix}-tab-${lifeTarget.tabId}"][aria-selected="false"]`,
+      )
+      ?.click();
+  }
+
+  const careerTab = careerConsoles.get(key);
+  if (careerTab) {
+    document
+      .querySelector<HTMLButtonElement>('[data-testid="career-duty-consoles-toggle"][aria-expanded="false"]')
+      ?.click();
+    document
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="career-duty-consoles-tab-' + careerTab + '"][aria-selected="false"]',
+      )
+      ?.click();
   }
 }
 
@@ -355,7 +400,12 @@ export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
     const panel = document.getElementById('living-galaxy-5-panel');
     if (!panel) {
       openContainers('living-galaxy-5-panel');
-      if (performance.now() < deadline && document.querySelector('[data-life-tools]')) requestAnimationFrame(reveal);
+      if (
+        performance.now() < deadline &&
+        (document.querySelector('[data-life-tools]') || document.querySelector('[data-testid="overview-lens-archives"]'))
+      ) {
+        requestAnimationFrame(reveal);
+      }
       return;
     }
     showChapter(panel, tab);

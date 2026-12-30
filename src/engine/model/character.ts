@@ -109,6 +109,7 @@ export interface CharacterState {
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
+  dynastyLegacy?: import('../dynastyLegacy').DynastyLegacyState;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];
   closeTieCallbacks?: Record<string, string>;
@@ -201,6 +202,10 @@ export interface CharacterState {
   deferredPromotionOffer?: { characterId: string; fromJobId: string; eligibleJobIds: string[]; untilAge: number; assignmentStartAge: number };
   /** Persisted payload for dynamically generated procedural events so page reloads never soft-lock */
   pendingProceduralEvent?: EventData | null;
+  /** Center-stage major dramatic turning point awaiting deliberate resolution */
+  pendingTurningPoint?: import('../dramaticPacing').DramaticTurningPointRecord | null;
+  /** Quiet-year cadence & major turning point cooldown state */
+  dramaticPacing?: import('../dramaticPacing').DramaticPacingState;
   prison: PrisonState | null;
   criminalRecord: number;
   /** 0-100: Scandal & ethics exposure risk accumulated from bribes and schemes */

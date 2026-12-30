@@ -30,6 +30,7 @@ export function fastForwardYears(
     if (promise) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:`You promised to meet ${promise.name}. Open Letters in Story.`};
     if (
       !cur.alive ||
+      cur.pendingTurningPoint ||
       cur.pendingTransitionId ||
       cur.pendingEventId ||
       cur.pendingCareerMilestoneId
@@ -55,6 +56,14 @@ export function fastForwardYears(
         yearsAdvanced,
         stoppedEarly: yearsAdvanced < targetYears,
         stopReason: `Stopped after ${yearsAdvanced} yr: ${cur.name} passed away (${cur.causeOfDeath ?? 'final chapter'}).`,
+      };
+    }
+    if (cur.pendingTurningPoint) {
+      return {
+        state: cur,
+        yearsAdvanced,
+        stoppedEarly: yearsAdvanced < targetYears,
+        stopReason: `Paused after ${yearsAdvanced} yr: Major Turning Point — ${cur.pendingTurningPoint.title}.`,
       };
     }
     if (cur.pendingTransitionId) {

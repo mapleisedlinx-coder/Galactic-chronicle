@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import '../styles/flightDeck.css';
 import {
   Activity, ArrowUpRight, BookOpen, BriefcaseBusiness, ChevronDown, CircleDollarSign,
   Compass, Crosshair, Eye, FlaskConical, HandCoins, Landmark, LockKeyhole, Orbit,
@@ -38,7 +39,7 @@ export function FlightDeck({state, station, faction, tab, desktop, destinations,
   const value = reading(gauge, state);
   const identity = <>
     <span className="fd-seal">
-      <FactionCrestSvg factionId={state.factionId} factionName={faction} size={desktop ? 62 : 39} framed={false} />
+      <FactionCrestSvg factionId={state.factionId} factionName={faction} size={desktop ? 42 : 34} framed={false} />
     </span>
     <span className="fd-assignment">
       <small>{faction} · Your station</small>

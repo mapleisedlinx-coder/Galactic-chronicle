@@ -30,6 +30,7 @@ import { AnimatedEventScene } from '../AnimatedEventScene';
 import { getBlueOptionsForEvent, type BlueOptionMatch } from '../../engine/chronicleSystems';
 import { ConceptToken } from '../HolocronConceptPopover';
 import { LightboxCueBadge, useOptionalLightbox } from '../ImageLightbox';
+import { classifyEventDramaLevel } from '../../engine/dramaticPacing';
 
 interface EventModalProps {
   event: EventData;
@@ -163,6 +164,9 @@ export const EventModal: React.FC<EventModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [visibleChoices, event, state, catalog, onChoose]);
 
+  const dramaLevel = classifyEventDramaLevel(event, state);
+  const isCrucible = dramaLevel === 'crucible';
+
   return (
     <div
       role="dialog"
@@ -170,12 +174,17 @@ export const EventModal: React.FC<EventModalProps> = ({
       aria-labelledby="event-dialog-title"
       data-testid="event-modal"
       data-event-kind={eventKind}
+      data-drama-level={dramaLevel}
       data-cinema-theme={cinema.theme}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md sm:p-6"
+      className={`fixed inset-0 z-[65] flex items-end sm:items-center justify-center backdrop-blur-md sm:p-6 ${
+        isCrucible ? 'bg-[#04060A]/92' : 'bg-black/75'
+      }`}
     >
       <div
         key={event.id}
-        className={`${cinema.modalClass} datapad-sheet-card w-full max-w-xl max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border holo-glass text-[#E6EDF5] pb-safe-bottom ${theme.border}`}
+        className={`${cinema.modalClass} datapad-sheet-card w-full ${
+          isCrucible ? 'max-w-2xl' : 'max-w-xl'
+        } max-h-[90dvh] overflow-y-auto overscroll-y-contain touch-pan-y rounded-t-3xl sm:rounded-2xl border holo-glass text-[#E6EDF5] pb-safe-bottom ${theme.border}`}
       >
         <SheetGrabHandle className="bg-[#0B111A]" />
         {animatedSceneProfile ? (
