@@ -8,7 +8,10 @@ import { useGameState } from '../context/GameStateContext';
 import { ambitions, progress } from '../engine/infiniteLives';
 import { busy, freeTime, inStory } from '../engine/lifeFlow';
 import type { Response } from '../engine/lifeStories';
-import { stepKey, yearAgenda, summarizeYearAgenda, yearSessionKey } from '../engine/yearAgenda';
+import {
+  canAdvanceQuietYear, featuredYearMoments, stepKey, yearAgenda, summarizeYearAgenda, yearSessionKey,
+  yearMomentCategories, yearMomentCategory, yearMomentDue, yearMomentReady,
+} from '../engine/yearAgenda';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -20,13 +23,13 @@ import { StoryDirectorArchive } from './StoryDirectorArchive';
 import { TurningPoints } from './TurningPoints';
 import './yearTimeline.css';
 
-type StoryProps={state:Life;catalog:GameCatalog;commit:ExpansionCommitFn};
+type StoryProps={state:Life;catalog:GameCatalog;commit:ExpansionCommitFn;onAgeUp?:()=>void};
 // Receipts, selected moment and answered keys belong to one year and one life.
 // Reset when the player advances or changes character, never only on unmount.
 export function LifeStory(props:StoryProps) {
   return <YearStory key={yearSessionKey(props.state)} {...props}/>;
 }
-function YearStory({ state:s, catalog:c, commit }: StoryProps) {
+function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
   const { commitState } = useGameState();
   const auto = inStory(s);
   const [selected, select] = useState('');
@@ -34,9 +37,11 @@ function YearStory({ state:s, catalog:c, commit }: StoryProps) {
   const [reading, read] = useState('');
   const [answered, mark] = useState<string[]>([]);
   const agenda = useMemo(() => yearAgenda(s,c,answered), [s,c,answered]);
+  const featured = useMemo(() => featuredYearMoments(agenda), [agenda]);
+  const quietAdvance = useMemo(() => canAdvanceQuietYear(s,c,agenda), [s,c,agenda]);
   const plan = useMemo(() => freeTime(s,c), [s,c]);
   const summary=useMemo(()=>summarizeYearAgenda(agenda),[agenda]);
-  const current = agenda.find(v => v.id === selected) ?? agenda[0];
+  const current = agenda.find(v => v.id === selected) ?? featured[0] ?? agenda[0];
   const index = agenda.indexOf(current);
   const story = current?.story;
   const { station } = useContext(HubLocation);
@@ -102,8 +107,38 @@ function YearStory({ state:s, catalog:c, commit }: StoryProps) {
         <span><strong>{summary.total}</strong> {summary.total===1?'moment':'moments'} · {summary.available} ready</span>
         {summary.due>0&&<span className="year-due-count"><strong>{summary.due}</strong> time-sensitive</span>}
         <span><strong>{Math.max(0,s.actionsRemaining)}</strong> AP left</span>
-        {agenda.length>1&&<button type="button" data-testid="browse-year-moments" onClick={()=>{const list=document.getElementById('year-agenda-list') as HTMLDetailsElement|null;if(list){list.open=true;list.querySelector('summary')?.focus({preventScroll:true});list.scrollIntoView({block:'start'});}}}>Browse moments ›</button>}
+        {!reading&&agenda.length>1&&<button type="button" data-testid="browse-year-moments" onClick={()=>{const list=document.getElementById('year-agenda-list') as HTMLDetailsElement|null;if(list){list.open=true;list.querySelector('summary')?.focus({preventScroll:true});list.scrollIntoView({block:'start'});}}}>Browse moments ›</button>}
       </div>
+      {!reading && featured.length > 0 && <section className="year-spotlight" aria-label="Featured year moments" data-testid="year-spotlight">
+        <div className="year-spotlight-heading">
+          <strong>{featured.some(yearMomentDue) ? 'Before the year ends' : 'Your next moments'}</strong>
+          <small>{featured.length} {featured.length === 1 ? 'moment' : 'moments'} to explore.{agenda.length > featured.length ? ' The rest are in your agenda.' : ''}</small>
+        </div>
+        <ul>
+          {featured.map(moment => {
+            const category = yearMomentCategory(moment);
+            const due = yearMomentDue(moment);
+            const isCurrent = current?.id === moment.id;
+            return <li key={moment.id}>
+              <button type="button" className="year-featured-moment" data-testid={'featured-moment-'+moment.id}
+                data-category={category} data-due={due} aria-current={isCurrent?'true':undefined}
+                onClick={() => jump(moment.id)}>
+                <span>
+                  <small>{due ? 'Time-sensitive · ' : ''}{yearMomentCategories[category]}</small>
+                  <strong>{moment.title}</strong>
+                </span>
+                <ChevronRight size={18} aria-hidden/>
+              </button>
+            </li>;
+          })}
+        </ul>
+      </section>}
+      {!reading && quietAdvance && onAgeUp && <div className="year-quiet-advance">
+        <button type="button" data-testid="year-advance-quiet" aria-describedby="year-advance-detail" onClick={onAgeUp}>
+          <span>Advance to age {s.age + 1} · +1 Yr</span><ChevronRight size={18} aria-hidden/>
+        </button>
+        <small id="year-advance-detail">Advance normally; optional moments may be left unanswered.{auto && plan ? ' Auto: '+plan.title+' · '+actionCostLabel(s,plan.ap,0)+'.' : ''}</small>
+      </div>}
       <div id="year-moment-focus" tabIndex={-1} className="year-moment-focus" aria-label="Current moment"/>
       {current && !reading && <nav className="year-picker" aria-label="Moments this year">
         {agenda.length > 1 ? <>
@@ -138,15 +173,15 @@ function YearStory({ state:s, catalog:c, commit }: StoryProps) {
           <b>{o.label}</b><span>{o.detail}</span>{o.lock && <em>{o.lock}</em>}
         </button>)}
       </section>}
-      {!reading && agenda.length>1 && <details id="year-agenda-list" className="year-agenda-list" data-testid="year-agenda-list" open>
+      {!reading && agenda.length>1 && <details id="year-agenda-list" className="year-agenda-list" data-testid="year-agenda-list">
         <summary>All moments this year <span>{agenda.length}</span></summary>
         <div className="year-agenda-rows">
           {agenda.map(m=>{
             const isCurrent=m.id===current?.id;
-            const ready=!m.story||m.story.choices.some(c=>!c.lock);
+            const ready=yearMomentReady(m);
             return <button type="button" key={m.id} aria-current={isCurrent?'true':undefined}
               data-testid={m.story?'open-'+m.story.id:'open-'+m.id} onClick={()=>jump(m.id)}>
-              <span><strong>{m.title}</strong><small>{m.label}{!ready?' · Locked':m.story?.priority===0?' · Time-sensitive':''}</small></span>
+              <span><strong>{m.title}</strong><small>{m.label}{!ready?' · Locked':yearMomentDue(m)?' · Time-sensitive':''}</small></span>
               <span aria-hidden="true">{isCurrent?'Viewing':'›'}</span>
             </button>;
           })}

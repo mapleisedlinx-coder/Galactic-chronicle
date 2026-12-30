@@ -1,3 +1,4 @@
+import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { clampRange as clamp } from '../limits';
 import { getPlayableChildren } from '../enginePrimitives';
 import { inheritHorizons } from '../horizonAtlas';
@@ -373,5 +374,5 @@ export function createHeirFromDynastyVault(
   };
 
   const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
-  return inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog);
+  return captureMilestoneArchive(inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog));
 }

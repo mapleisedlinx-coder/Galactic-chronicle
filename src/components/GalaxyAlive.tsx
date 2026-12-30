@@ -9,7 +9,7 @@ import { CharacterAvatar } from './CharacterAvatar';
 import { contactPortrait } from '../engine/contactPortrait';
 import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,personBondLabel,confidenceText } from '../engine/people/personality';
 import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
-import { conversationOptions,talkToPerson,goalProgress } from '../engine/people/stories';
+import { conversationOptions,talkToPerson,goalProgress,personalConversationText } from '../engine/people/stories';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { DirectoryContext } from './wayfinding';
 
@@ -134,7 +134,8 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 </div>}
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
                   <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> Spend time together</summary>
-                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id);if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                  {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r)}</p>}
+                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id,o.anchorId);if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
                 </details>}
                 {bond.memory.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Your shared memories · {bond.memory.length}</summary><ul className="space-y-1 list-disc pl-4">{bond.memory.slice(0,6).map((m,i)=><li key={m.year+'-'+i}>{formatGalacticYear(m.year)} · {m.text}</li>)}</ul></details>}
               </div>

@@ -22,6 +22,7 @@ suites=(
   check-playthrough-polish
   check-quality-audit
   check-catalog-recovery
+  check-living-timeline
   check-music-shuffle
   check-galactic-atlas
   check-service-obligations

@@ -1,3 +1,4 @@
+import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { createEmptyAnnualApLedger, syncYearlyApCapacity } from '../actionPoints';
 import { opening } from '../regions';
 import { activateWorld } from '../livingWorld';
@@ -535,5 +536,5 @@ export function createCharacter(
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
   const withLg5 = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
   const ready = applyActiveLegacyPerksToNewLife(withLg5);
-  return ready;
+  return captureMilestoneArchive(ready);
 }

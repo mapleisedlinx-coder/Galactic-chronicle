@@ -2,7 +2,8 @@ import { catalogForCharacter } from '../governance/registry';
 import { annualPropertyQuote } from '../realEstateHousehold';
 import { familyBudgetQuote } from '../lifePath';
 import { isJobAgeEligible } from '../ageAndRoleGates';
-import { recentChronicle } from '../chronicle/entries';
+import { CHRONICLE_LIMIT, recentChronicle } from '../chronicle/entries';
+import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { accidentRisk } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
 import { calculateYearlyApCapacity, createEmptyAnnualApLedger } from '../actionPoints';
@@ -1121,20 +1122,24 @@ export function ageUpYear(
   };
 
 
+  const earlyArchive = captureMilestoneArchive(nextState,state,chronicle);
   const systems = tickAnnualSystems(
-    state, nextState, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta,
+    state, earlyArchive, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta,
   );
-  catalog = catalogForCharacter(catalog,systems.nextState);
+  const annualState = captureMilestoneArchive(systems.nextState,earlyArchive);
+  catalog = catalogForCharacter(catalog,annualState);
   const transition = Boolean(matchedTransition && alive);
   // Leave an era transition pending until the player chooses how to cross it.
-  const end = transition ? systems.nextState : resolveAnnualEvents(
-    state, systems.nextState, catalog, rng, alive && !nextPrison,
+  const end = transition ? annualState : resolveAnnualEvents(
+    state, annualState, catalog, rng, alive && !nextPrison,
     procStep.triggeredAnnualCrisisEvent, charterFx?.annualStabilityDelta ?? 0,
   );
-  const settled = finishYear(state, end, catalog, {
+  const beforeSettlement = captureMilestoneArchive(end,annualState);
+  const settled = finishYear(state, beforeSettlement, catalog, {
     transition,
     recurring: netCredits - systems.districtAndInsurance,
     events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
   });
-  return evaluateDramaticPacingOnAgeUp(state, settled, catalog, rng);
+  const archived = captureMilestoneArchive(evaluateDramaticPacingOnAgeUp(state, settled, catalog, rng),beforeSettlement);
+  return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

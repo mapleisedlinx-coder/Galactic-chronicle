@@ -33,7 +33,9 @@ test('dialogue uses actual identity, temperament, remembered hurt and remote con
 });
 test('novel retains infant history and revised dispatches; modest lives get grounded scenes',()=>{
  const base=start(),make=(id:string,year:number,age:number,title:string,body:string):ChronicleEntry=>({id,year,age,title,body,type:'event'});
- const s={...base,age:33,currentYear:-20,chronicle:[
+ // This replaces the entire history and birth year with a synthetic novel
+ // fixture; it is not an edit or continuation of the generated opening life.
+ const s={...base,age:33,currentYear:-20,milestoneArchive:undefined,chronicle:[
   make('work',-20,33,'Farm harvest','You’ve gathered the crop and finished the season.'),
   make('new',-23,30,'Era Shift: Market Watch','The local market recovered.'),
   make('duplicate',-24,29,'Era Shift: Market Watch','The local market closed.'),

@@ -13,6 +13,8 @@ import { capture, recordAnswer, storyDecision, type Decision } from '../engine/b
 import { getActiveSaveSlotId, type SaveSlotId } from '../engine/saveSlots';
 import { BASE_CATALOG } from '../engine/catalog';
 import { dedupeChronicleEntries } from '../engine/chronicleIds';
+import { alignArchiveAfterChronicleDedupe, captureMilestoneArchive } from '../engine/chronicle/milestoneArchive';
+import { CHRONICLE_LIMIT, recentChronicle } from '../engine/chronicle/entries';
 import {
   buildHallOfFameEntry,
   enforceAttributeHardCaps,
@@ -470,10 +472,9 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
           next = recordAnswer(next, decision);
         }
       }
-      const dedupedChronicle = dedupeChronicleEntries(next.chronicle);
-      const dedupedNext =
-        dedupedChronicle === next.chronicle ? next : { ...next, chronicle: dedupedChronicle };
-      const safeNext = enforceAttributeHardCaps(applySandboxRules(dedupedNext));
+      const aligned = alignArchiveAfterChronicleDedupe(next,dedupeChronicleEntries(next.chronicle),prev ?? undefined);
+      const archived = captureMilestoneArchive(enforceAttributeHardCaps(applySandboxRules(aligned.state)),aligned.previous,aligned.discarded);
+      const safeNext = archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
       if (prev && prev.id === safeNext.id && prev.age === safeNext.age) {
         lastActionDiffRef.current = { before: prev, after: safeNext, ts: Date.now() };
       } else {

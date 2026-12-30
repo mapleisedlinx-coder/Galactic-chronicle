@@ -1,4 +1,5 @@
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
+import { archiveAndRecentChronicle } from '../chronicle/milestoneArchive';
 import {
   capFirst,
   convertSecondPersonToThirdPerson,
@@ -14,7 +15,7 @@ import type { PronounSet } from './prose';
 import { detectWarTitleForEra, getEraForYear } from './scenes';
 
 export function normalizeChronologicalEntries(state: CharacterState): ChronicleEntry[] {
-  return [...state.chronicle]
+  return archiveAndRecentChronicle(state)
     .reverse()
     .map((entry, idx) => ({ entry, idx }))
     .sort((a, b) => {

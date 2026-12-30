@@ -18,6 +18,7 @@
 .year-picker { display: flex; gap: 4px; align-items: center }
 .year-picker button {
   flex: 0 0 44px;
+  min-height: 44px;
   display: grid;
   place-items: center;
   border-radius: 10px;
@@ -113,6 +114,29 @@
 
 .year-agenda-summary button { min-height:44px; padding:6px 10px; border:1px solid #48708e; border-radius:8px; color:#d9ebff; font-weight:600; background:#16263a; }
 .year-agenda-list { scroll-margin-block-start:72px; }
+
+/* 10.1: a compact, actionable first read without discarding the full agenda. */
+.year-spotlight { display:grid; min-width:0; gap:8px; padding:10px; border:1px solid #38546b; border-radius:10px; background:#0d1928; }
+.year-spotlight-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+.year-spotlight-heading strong { color:#f3e5ce; font-size:14px; }
+.year-spotlight-heading small { color:#b8c9db; font-size:12px; }
+.year-spotlight ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0,1fr); gap:5px; }
+.year-spotlight li { min-width:0; }
+.year-featured-moment { min-height:48px; width:100%; height:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:7px 10px; text-align:left; background:#16283a; color:#e4f1ff; border:1px solid #345770; border-radius:7px; }
+.year-featured-moment > span { min-width:0; overflow-wrap:anywhere; }
+.year-featured-moment small { display:block; color:#afcde0; font-weight:650; font-size:11px; }
+.year-featured-moment strong { display:block; font-size:13px; }
+.year-featured-moment svg { flex-shrink:0; }
+.year-featured-moment[data-due=true] { border-color:#b58348; background:#392b22; }
+.year-featured-moment[data-due=true] small { color:#ffd6a2; }
+.year-featured-moment[aria-current=true] { border-color:#ffcf87; }
+.year-quiet-advance { display:grid; gap:5px; min-width:0; }
+.year-quiet-advance button { min-height:48px; padding:8px 12px; background:#18444a; color:#d9f9f3; font-weight:750; text-align:left; border:1px solid #5db4aa; border-radius:9px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.year-quiet-advance button svg { flex-shrink:0; }
+.year-quiet-advance small { color:#b8c9db; font-size:12px; line-height:1.4; padding:0 3px; }
+@container (min-width: 640px) {
+  .year-spotlight ul { grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); }
+}
 
 .director-archive { border-top:1px solid #34465b; margin:12px 0; padding:2px 0; overflow-wrap:anywhere }
 .director-archive > p { color:#b8c9db; font-size:12px; margin-bottom:8px }

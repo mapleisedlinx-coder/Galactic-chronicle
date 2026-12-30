@@ -4,6 +4,9 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [10.1 · A Life Worth Remembering](docs/a-life-worth-remembering.md): a focused yearly timeline, optional ambitions, real relationship reflections, and preserved biographical milestones.
+- [10.2 · Lives of Consequence roadmap](docs/roadmap-10.2.md) is the proposed profession narrative plan.
+
 - [10.0.6 · Stability & Polish](docs/stability-and-polish.md) protects saves, catalog retries, and alternate timelines.
 
 - [10.0.4 · Cinematic Helmets](docs/helmet-reference-art.md) documents the six approved original helmet thumbnails replacing the 10.0.3 movie stills; all other art remains unchanged.

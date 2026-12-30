@@ -2,6 +2,10 @@
 
 ## Living Galaxy roadmap
 
+[10.1 A Life Worth Remembering](docs/a-life-worth-remembering.md) · Three featured annual moments, evolving ambitions, decision callbacks and a separate milestone archive.
+
+[10.2 Lives of Consequence (roadmap)](docs/roadmap-10.2.md) · Profession-specific story arcs, progression and meaningful consequences.
+
 [10.0.6 Stability & Polish](docs/stability-and-polish.md) · Save validation and recovery, complete era catalogs before play, and save-local procedural content.
 
 [8.9 A Galaxy Alive](docs/galaxy-alive.md) · Independent relationship profiles, linked planetary pressures, inline encounter choices and searchable directories for all five menus.
