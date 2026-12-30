@@ -4,10 +4,11 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4206,strictPort:true}});
 const errors=[];
 let browser;
-await mkdir('ui-checks',{recursive:true});
+await mkdir(artifactDir,{recursive:true});
 const read=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
 const id=(p,name)=>p.getByTestId(name);
 async function newPage(state,seed=9551024) {
@@ -101,7 +102,7 @@ try {
    await id(p,'business-company-hq').waitFor();
    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  }
- await p.screenshot({path:'ui-checks/polish-quiet-year-company.png'});
+ await p.screenshot({path:artifactDir+'/polish-quiet-year-company.png'});
  await id(p,'open-system-menu-btn').click();const toggle=id(p,'menu-ageup-return-toggle');
  await toggle.waitFor();assert.equal(await toggle.getAttribute('aria-pressed'),'false');await toggle.click();
  assert.equal(await toggle.getAttribute('aria-pressed'),'true');

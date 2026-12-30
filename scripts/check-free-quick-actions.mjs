@@ -4,10 +4,11 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4191,strictPort:true}});
 let browser;
 try {
- await mkdir('ui-checks',{recursive:true});
+ await mkdir(artifactDir,{recursive:true});
  browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
  for(const [age,credits,width] of [[2,0,320],[30,1000,390]]){
   const s=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
@@ -28,7 +29,7 @@ try {
   await spin.tap();
   await page.waitForFunction(()=>{const t=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;return t.momentum?.lastGambitYear===t.currentYear;});
   const afterSpin=await getState();assert.equal(afterSpin.actionsRemaining,0);if(age<18)assert.ok(afterSpin.credits>=afterMed.credits);assert.equal(await spin.isDisabled(),true);
-  await page.screenshot({path:`ui-checks/free-actions-${age}.png`});assert.deepEqual(errors,[]);
+  await page.screenshot({path:`${artifactDir}/free-actions-${age}.png`});assert.deepEqual(errors,[]);
   await page.close();
  }
  console.log('Med-Bay and Holo-Spin at 0 AP: free child check, quoted adult fee, persisted 0 AP and one-use yearly lock passed.');

@@ -81,6 +81,7 @@ async function yard(eraId,width){
  const p=await open(adult(eraId,true),width);
  try{await tab(p,'assets','gear');const y=p.id('starships-panel');await expand(y);const expected=ships.filter(x=>x.eras.includes(eraId));assert.deepEqual(await y.locator('[data-testid^="shipyard-item-"]').evaluateAll(els=>els.map(el=>el.dataset.testid.slice(14)).sort()),expectedIds(expected));for(const ship of expected){await image(p.id('shipyard-item-'+ship.id).locator('[data-ship-model="'+ship.id+'"] img'),eraId+' '+ship.name);assert.ok(await p.id('buy-ship-btn-'+ship.id).count());}await viewport(p);console.log(width+'px '+eraId+': '+expected.length+' shipyard models');return expected.map(x=>x.id);}finally{await p.context.close();}
 }
+let declaredArtworkDecoded=false;
 async function fleet(width){
  const s={...fleetFixture,name:'Fleet Art QA',age:38,currentJobId:'gcw_reb_alliance_general',highestRankTier:10,credits:636000,actionsRemaining:4,maxActionsPerYear:4,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingProceduralEvent:null,pendingTurningPoint:null,activeTempEvent:null,activeInjury:null,activeSieges:[],prison:null,careerHistory:[],relationships:[],livingGalaxy5:undefined};
  const p=await open(s,width);
@@ -88,12 +89,18 @@ async function fleet(width){
   const prefix=width<600?'mobile':'desktop';await p.id(prefix+'-tab-path').click();if(!await p.id('ops-desk-fleet_covert').count())await p.id('path-subtab-ops').click();await p.id('ops-desk-fleet_covert').click();await expand(p.id('career-fleet-command-section'));await p.id('fleet-subtab-armada').click();const bay=p.id('fleet-shipyard-bay');await expand(bay);
   const expected=getFleetHullCatalogForEra(s.eraId);for(const h of expected)await image(bay.locator('[data-ship-model="'+h.id+'"] img'),h.name);for(const escort of s.fleetCommand.escortShips)await image(p.id('escort-row-'+escort.id).locator('[data-ship-model="'+escort.hullId+'"] img'),escort.name);await viewport(p);
   console.log(width+'px: '+expected.length+' fleet hulls and '+s.fleetCommand.escortShips.length+' roster images');
-  const urls=[...shipArt.flatMap(a=>[a.art,a.render]),...fleetArt.map(a=>a.render||a.art)];const result=await p.page.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=new URL(src,document.baseURI).href;try{await img.decode();return {src,w:img.naturalWidth,h:img.naturalHeight};}catch(e){return {src,error:String(e)};}})),urls);
-  for(const r of result)assert.ok(!r.error&&r.w>=32&&r.h>=32,JSON.stringify(r));console.log('all '+urls.length+' declared personal/fleet artwork URLs decode');
+  // Intrinsic, full-catalog source decoding is viewport-independent. Keep
+  // exact visible personal/fleet row image checks at both widths above.
+  if(!declaredArtworkDecoded){
+    const urls=[...shipArt.flatMap(a=>[a.art,a.render]),...fleetArt.map(a=>a.render||a.art)];const result=await p.page.evaluate(async urls=>Promise.all(urls.map(async src=>{const img=new Image();img.src=new URL(src,document.baseURI).href;try{await img.decode();return {src,w:img.naturalWidth,h:img.naturalHeight};}catch(e){return {src,error:String(e)};}})),urls);
+    for(const r of result)assert.ok(!r.error&&r.w>=32&&r.h>=32,JSON.stringify(r));console.log('all '+urls.length+' declared personal/fleet artwork URLs decode');
+    declaredArtworkDecoded=true;
+  }
  }finally{await p.context.close();}
 }
 try{
  browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  for(const w of [390,1280]){await shopAndHousing(w);const seen=new Set();for(const e of ['reign_of_empire','old_republic','new_jedi_order','high_republic','new_sith_wars','legacy_era'])for(const id of await yard(e,w))seen.add(id);assert.deepEqual([...seen].sort(),expectedIds(ships));await fleet(w);}
+ assert.equal(declaredArtworkDecoded,true,'declared artwork source decode executed');
  assert.deepEqual(errors,[]);assert.deepEqual(broken,[]);console.log('Catalog artwork QA PASS; no page errors or broken image responses. Blocked unrelated network requests: '+blocked.length);
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

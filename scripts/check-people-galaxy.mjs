@@ -4,10 +4,11 @@ import { readFile,mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4195,strictPort:true}});
 let browser,page;
 try{
- await mkdir('ui-checks',{recursive:true});
+ await mkdir(artifactDir,{recursive:true});
  browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
  const p=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
  const y=p.currentYear;
@@ -69,7 +70,7 @@ try{
   await profile.scrollIntoViewIfNeeded();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   assert.ok(await profile.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-  await page.screenshot({path:'ui-checks/people-94-profile-'+width+'.png'});
+  await page.screenshot({path:artifactDir+'/people-94-profile-'+width+'.png'});
  }
  await page.setViewportSize({width:390,height:844});
  await person.getByText('Spend time together',{exact:true}).tap();
@@ -82,7 +83,7 @@ try{
  // React first clears the filter, then the scheduled frame opens the target profile.
  await id('person-profile-people-b').waitFor({state:'visible'});
  assert.equal(await page.locator('#circle-person-people-b').evaluate(e=>e.open),true);
- await page.screenshot({path:'ui-checks/people-94-network.png'});
+ await page.screenshot({path:artifactDir+'/people-94-network.png'});
  await page.reload();await tap('title-continue-btn');
  await tap('mobile-command-sheet-btn');await id('command-sheet-search').fill('People of the Galaxy');await tap('quick-jump-item-jump-people-of-the-galaxy');
  await id('circle-search').waitFor({state:'visible'});assert.equal(await circle.evaluate(e=>e.open),true);

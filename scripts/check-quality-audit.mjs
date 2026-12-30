@@ -4,9 +4,10 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4207,strictPort:true}});
 const errors=[];let browser;
-await mkdir('ui-checks',{recursive:true});
+await mkdir(artifactDir,{recursive:true});
 const seed=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
 const base={...seed,name:'Quality QA',age:25,eraId:'age_of_rebellion',currentYear:1,currentPlanetId:'coruscant',homeworld:'Coruscant',
  factionId:'independent_civilian',currentJobId:null,ownedStarshipIds:[],alive:true,prison:null,activeInjury:null,
@@ -54,7 +55,7 @@ try{
  assert.equal(await id(p,'wealth-advanced-drawer').getAttribute('data-collapsed'),'false');
  await id(p,'wealth-finance-consoles-panel-commodities').waitFor({state:'visible'});
  assert.equal(await id(p,'wealth-finance-consoles-tab-commodities').getAttribute('aria-selected'),'true');
- const exchange=id(p,'exchange-arbitrage-routes');try{await exchange.waitFor();}catch(e){console.error((await p.locator('body').innerText()).slice(-9000));await p.screenshot({path:'ui-checks/quality-exchange-debug.png'});throw e;}
+ const exchange=id(p,'exchange-arbitrage-routes');try{await exchange.waitFor();}catch(e){console.error((await p.locator('body').innerText()).slice(-9000));await p.screenshot({path:artifactDir+'/quality-exchange-debug.png'});throw e;}
  const line=exchange.locator('[data-testid^="route-net-"]').first();await line.waitFor();
  const net=await line.innerText();assert.match(net,/crates.*vs local sale after.*cr one-way fare · 0 AP/);
  assert.match(await exchange.innerText(),/cr\/crate gross/);

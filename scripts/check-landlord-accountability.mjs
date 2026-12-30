@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
-const server=await preview({preview:{host:'127.0.0.1',port:4299,strictPort:true}});
+const server=await preview({preview:{host:'127.0.0.1',port:4300,strictPort:true}});
 let browser;
 try {
   browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
@@ -22,7 +22,7 @@ try {
     await id('quick-jump-item-jump-homes').tap();
     await id('owned-property-sector_sky_apartment').waitFor();
   }
-  await page.goto('http://127.0.0.1:4299/');await id('title-continue-btn').tap();await homeView();
+  await page.goto('http://127.0.0.1:4300/');await id('title-continue-btn').tap();await homeView();
   const card=id('owned-property-sector_sky_apartment'),repair=id('restore-rental-sector_sky_apartment');
   assert.match(await card.innerText(),/Vacant/);
   assert.match(await card.innerText(),/Gross Rent 0 cr\/yr/);

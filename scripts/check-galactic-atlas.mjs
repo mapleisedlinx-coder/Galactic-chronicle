@@ -5,11 +5,12 @@ import {createRequire} from 'node:module';
 import {preview} from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
 const url='http://127.0.0.1:4214/';
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4214,strictPort:true}});
 const seed=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
 const save={...seed,name:'Atlas QA',age:25,eraId:'age_of_rebellion',currentYear:1,currentPlanetId:'coruscant',homeworld:'Coruscant',factionId:'independent_civilian',currentJobId:null,ownedStarshipIds:[],alive:true,prison:null,activeInjury:null,credits:180000,actionsRemaining:3,maxActionsPerYear:4,annualApLedger:undefined,pendingEventId:null,pendingProceduralEvent:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTransitionId:null};
 let browser;const errors=[];
-await mkdir('ui-checks',{recursive:true});
+await mkdir(artifactDir,{recursive:true});
 async function open(state,disableWebGL=false){
  const ctx=await browser.newContext({viewport:{width:360,height:576},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
  await ctx.route('**/*',r=>r.request().url().startsWith(url)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
@@ -84,7 +85,7 @@ try{
      }
      return false;
    }),'WebGL scene cleared while stationary');
-   await p.screenshot({path:'ui-checks/atlas3d-'+width+'.png'});console.log('Layout rendered:',width,height);
+   await p.screenshot({path:artifactDir+'/atlas3d-'+width+'.png'});console.log('Layout rendered:',width,height);
  }
  await p.getByText('Hyperlane & front-line intelligence',{exact:true}).click();
  const options=await id('atlas3d-hyperlane').locator('option').count();assert.ok(options>5);

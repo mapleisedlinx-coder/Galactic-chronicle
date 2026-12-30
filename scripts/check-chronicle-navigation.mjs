@@ -5,11 +5,12 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server = await preview({ preview: { host: '127.0.0.1', port: 4194, strictPort: true } });
 let browser;
 try {
   browser = await chromium.launch({ ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN, args:['--no-sandbox','--disable-dev-shm-usage'] } : { channel: 'chrome' }), headless: true });
-  await mkdir('ui-checks', {recursive:true});
+  await mkdir(artifactDir, {recursive:true});
   const initial = JSON.parse(await readFile('scripts/fixtures/fleet.json', 'utf8'));
   const errors = [];
   async function newLife(age, prison = null) {
@@ -84,10 +85,10 @@ try {
   }
   const page = await newLife(26);
   await historyOnly(page,true);
-  await page.screenshot({path:'ui-checks/chronicle-94-history.png'});
+  await page.screenshot({path:artifactDir+'/chronicle-94-history.png'});
   await find(page,'Year plans','year-plans');
   await page.getByTestId('focus-mode-bar').waitFor();
-  await page.screenshot({path:'ui-checks/chronicle-94-year.png'});
+  await page.screenshot({path:artifactDir+'/chronicle-94-year.png'});
   await find(page,'Sector dispatches','adventures');
   await page.getByTestId('chronicle-story-consoles-deck').waitFor();
   // The retired arcade campaign must not appear in adventures or command search.
@@ -97,7 +98,7 @@ try {
   await page.getByTestId('holonet-news-feed').waitFor();
   await find(page,'Lore codex','codex');
   await page.getByTestId('lore-codex-section').waitFor();
-  await page.screenshot({path:'ui-checks/chronicle-94-lore.png'});
+  await page.screenshot({path:artifactDir+'/chronicle-94-lore.png'});
   for(const width of [320,390,1280]) {
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Horizontal overflow at '+width);

@@ -5,9 +5,10 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server = await preview({preview:{host:'127.0.0.1',port:4190,strictPort:true}});
 let browser;
-await mkdir('ui-checks',{recursive:true});
+await mkdir(artifactDir,{recursive:true});
 try {
   browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),headless:true});
   const errors=[];
@@ -33,7 +34,7 @@ try {
     assert.equal(await alert.getByTestId('transition-preservation-choice').count(),0);
     assert.equal(await alert.getByTestId('transition-divergence-choice').count(),0);
     assert.equal(await alert.getByRole('button',{name:/pledge|defect|inquisitor|stormtrooper/i}).count(),0);
-    await page.screenshot({path:'ui-checks/age-two-galactic-alert.png'});
+    await page.screenshot({path:artifactDir+'/age-two-galactic-alert.png'});
     await alert.getByTestId('transition-guardian-choice').click();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.pendingTransitionId===null);
     const result=await read(page);
@@ -53,7 +54,7 @@ try {
     await page.keyboard.press('2');
     assert.equal((await read(page)).factionId,base.factionId);
     assert.equal((await read(page)).pendingEventId,event.id);
-    await page.screenshot({path:'ui-checks/age-two-locked-event-choice.png'});
+    await page.screenshot({path:artifactDir+'/age-two-locked-event-choice.png'});
     await modal.getByRole('button',{name:/Stay safe with your family/}).click();
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.pendingEventId===null);
     const result=await read(page);
@@ -89,7 +90,7 @@ try {
       await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.worldStory?.lastStoryStepYear===-20);
       const after=await read(page);assert.equal(before.credits-after.credits,350);
     }
-    await page.screenshot({path:'ui-checks/planetary-age-'+age+'.png'});await page.close();
+    await page.screenshot({path:artifactDir+'/planetary-age-'+age+'.png'});await page.close();
   }
   assert.deepEqual(errors,[]);
   console.log('Age-two Galactic Alert: guardian-only transition, old allegiance controls absent. Mixed event: pledge absent, keyboard cannot bypass, family choice resolves, resources unchanged. Umbara ages 0/17 no artisan offer; 18 sponsor works and charges 350 cr.');

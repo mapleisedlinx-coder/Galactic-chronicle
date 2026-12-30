@@ -4,9 +4,10 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
+const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 const server=await preview({preview:{host:'127.0.0.1',port:4189,strictPort:true}});
 let browser;
-await mkdir('ui-checks', {recursive:true});
+await mkdir(artifactDir, {recursive:true});
 try {
  browser=await chromium.launch({...(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'}),headless:true,args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1']});
  const page=await browser.newPage({viewport:{width:1280,height:850}});
@@ -21,7 +22,7 @@ try {
  const avatar=byId('creator-pass').locator('[data-portrait-mode="cinematic-webp"]');
  await avatar.waitFor();
  assert.ok(await avatar.locator('img').evaluate(async img=>{await img.decode(); return img.naturalWidth===1200;}));
- await avatar.screenshot({path:'ui-checks/portrait-creator.png'});
+ await avatar.screenshot({path:artifactDir+'/portrait-creator.png'});
  const life=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
  life.name='Mira Lor';life.age=28;life.speciesId='twilek';life.gender='female';life.factionId='independent_civilian';life.currentJobId=null;
  life.pendingEventId=null;life.pendingPromotionOffer=null;life.pendingCareerMilestoneId=null;life.pendingTransitionId=null;
@@ -45,13 +46,13 @@ try {
    await game.waitForFunction(c=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-cell')?.endsWith(':'+c),String(column));
    assert.equal(await portrait.getAttribute('data-portrait-lineage'),lineage);
    assert.ok(await portrait.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth===1200;}));
-   await portrait.screenshot({path:'ui-checks/portrait-age-'+age+'.png'});
+   await portrait.screenshot({path:artifactDir+'/portrait-age-'+age+'.png'});
  }
  for(const width of [320,390,1280]){
    await game.setViewportSize({width,height:844});
    assert.ok(await game.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await studio.scrollIntoViewIfNeeded();
-   await studio.screenshot({path:'ui-checks/portrait-studio-'+width+'.png'});
+   await studio.screenshot({path:artifactDir+'/portrait-studio-'+width+'.png'});
  }
  // Real Hutt role from the Mandalorian Wars, whose era prefix formerly
  // selected a Mandalorian T-visor instead of a spice runner.
@@ -80,7 +81,7 @@ try {
    await rolePage.setViewportSize({width,height});
    assert.ok(await rolePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await rolePortrait.scrollIntoViewIfNeeded();
-   await rolePortrait.screenshot({path:'ui-checks/portrait-spice-runner-'+width+'.png'});
+   await rolePortrait.screenshot({path:artifactDir+'/portrait-spice-runner-'+width+'.png'});
  }
  const roleLineage=await rolePortrait.getAttribute('data-portrait-lineage');
  await roleStudio.getByLabel('Preview outfit').selectOption('beskar_kit');
@@ -119,7 +120,7 @@ try {
  const cardArt=storm.locator(':scope > summary img');assert.ok(await cardArt.evaluate(async img=>{await img.decode();return img.naturalWidth===300&&img.src.endsWith('/imperial.webp');}));
  for(const [width,height] of [[320,720],[390,844],[690,844],[844,690],[1280,850]]){
    await board.setViewportSize({width,height});assert.ok(await board.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-   await storm.scrollIntoViewIfNeeded();await storm.screenshot({path:'ui-checks/portrait-military-job-'+width+'.png'});
+   await storm.scrollIntoViewIfNeeded();await storm.screenshot({path:artifactDir+'/portrait-military-job-'+width+'.png'});
  }
  assert.deepEqual(errors,[]);
  console.log('Creator decoded a real atlas; Portrait Studio rendered stable Twi’lek identity at five ages and three widths; Hutt spice runner correctly wore a decoded cinematic costume at five mobile/Fold/desktop widths and deliberate Beskar preview kept stable identity; age-eligible clone service and Imperial stormtrooper real role-card art decoded on five widths, no errors.');
