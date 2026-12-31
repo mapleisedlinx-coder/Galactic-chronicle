@@ -107,6 +107,24 @@ export function resolvePortraitAgeColumn(
   return ageStage === 'infant' ? 0 : ageStage === 'child' ? 1 : ageStage === 'teen' ? (age < 16 ? 1 : 2) : ageStage === 'elder' ? 3 : 2;
 }
 
+/**
+ * Portrait Studio previews the same five visual stages used by new atlases.
+ * Clones mature faster and droids weather rather than biologically age. Keep
+ * this separate from gameplay age eligibility; legacy sheets still use their
+ * four-column fallback when rendered.
+ */
+export function portraitPreviewStage(speciesId:string, ageStage:CharacterVisualProfile['ageStage'], age:number):PortraitAgeStage {
+  return PORTRAIT_AGE_STAGES[resolvePortraitAgeColumn(portraitSpeciesId(speciesId),ageStage,age,5)];
+}
+
+export function portraitPreviewAges(speciesId:string, maxAge:number):readonly number[] {
+  const species=portraitSpeciesId(speciesId);
+  const ages=species==='clone'?[2,5,9,22,40]:
+    species==='droid'?[8,20,45,80,99]:
+    species==='wookiee'?[2,8,15,38,76]:[2,8,15,28,62];
+  return ages.map(age=>Math.min(maxAge,age));
+}
+
 export type CinematicPortrait = {
   atlas:PortraitAtlasId; row:number; column:number; columns:4|5; lineage:string; src:string;
   mirror:boolean; colorFilter:string;

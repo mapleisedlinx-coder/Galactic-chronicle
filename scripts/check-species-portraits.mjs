@@ -34,8 +34,11 @@ try{
     const src=await avatar.locator('img').first().getAttribute('src');
     const atlas=manifest.find(a=>src.endsWith(`/${a.atlas}.webp`));
     assert.equal(atlas?.rows[Number(cell.split(':')[0])],sp.id,`${sp.id}/${lineage}`);
-    assert.ok(await avatar.locator('img').first().evaluate(async (img, expectedWidth)=>{await img.decode();return img.naturalWidth===expectedWidth;}, atlas.width));
-    const expected=sp.id==='droid'?0:age===18?(atlas.columns===5?3:2):0;
+    assert.equal(await avatar.getAttribute('data-portrait-columns'),String(atlas.columns),src);
+    assert.deepEqual(await avatar.locator('img').first().evaluate(async img=>{await img.decode();return [img.naturalWidth,img.naturalHeight];}),[atlas.width,atlas.height],src);
+    // Five-column droids have already reached their second wear tier at 18;
+    // the legacy four-column chassis sheet remains in its first tier.
+    const expected=age===18?(sp.id==='droid'?(atlas.columns===5?1:0):(atlas.columns===5?3:2)):0;
     assert.equal(Number(cell.split(':')[1]),expected,`${sp.id}/${age}`);
     if(atlas.atlas.endsWith('-ii'))newBoards.add(atlas.atlas);
     return lineage;
