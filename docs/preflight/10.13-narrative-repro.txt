@@ -1,0 +1,2 @@
+PENDING {"seed":987,"age":19,"cash":-1539,"event":"living_career_entry__v314_reign_of_empire_spec_cantina_t1__-16","offer":"moisture","offered":{"moisture":-16},"visible":0}
+ACTUAL {"seed":987,"age":19,"cash":-1539,"story":"The water account","choices":[["support","Needs 0 cr","0 cr · 1 AP · +3 morale · +5 bond with Varek Mann · Readiness 56 / 50 · prepared"],["independent","Needs 0 cr","Free · 0 cr · 0 AP · +2 morale"],["decline","Needs 0 cr","Free · 0 cr · 0 AP"]],"declined":true,"declineCost":0,"staleForkAccepted":true,"sourceUnchanged":true}
