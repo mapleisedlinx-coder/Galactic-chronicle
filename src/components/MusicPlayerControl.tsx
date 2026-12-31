@@ -627,6 +627,9 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                   .replace(' (Mad About Me)', '')
                   .replace(' (Way of the Mand’alor)', '')
                   .replace(' (Yavin IV Ceremony)', '')
+                  .replace(' (Endor Concert Suite)', '')
+                  .replace(' (Battle of Geonosis)', '')
+                  .replace(' (Order 66)', '')
               : 'Music Off'}
           </span>
         </button>
@@ -763,7 +766,13 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
           </div>
 
           {localLibrary()}
-          {!usingLocalFiles && <div className="space-y-1 max-h-52 overflow-y-auto overscroll-y-contain touch-pan-y pr-0.5">
+          {!usingLocalFiles && <div className="space-y-1">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="font-mono-tabular text-[10px] font-semibold uppercase tracking-wider text-[#8FA0B5]">
+                Soundtrack ({STAR_WARS_TRACKS.length} Themes)
+              </span>
+            </div>
+            <div className="space-y-1 max-h-64 overflow-y-auto overscroll-y-contain touch-pan-y pr-0.5">
             <button
               type="button"
               data-testid="music-track-option-auto"
@@ -820,6 +829,7 @@ export const MusicPlayerControl: React.FC<MusicPlayerControlProps> = ({
                 </button>
               );
             })}
+            </div>
           </div>}
 
           {/* Planet Ambience Soundscape Controls */}

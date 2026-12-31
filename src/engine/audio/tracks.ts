@@ -1,5 +1,6 @@
 import type { Cue } from '../immersion';
 import { themeFor } from '../sceneAudio';
+import { EXPANDED_STAR_WARS_TRACKS } from './expandedTracks';
 
 export type StarWarsTrackId =
   | 'main_title'
@@ -13,7 +14,19 @@ export type StarWarsTrackId =
   | 'throne_room'
   | 'yodas_theme'
   | 'rogue_one_hope'
-  | 'march_of_the_resistance';
+  | 'march_of_the_resistance'
+  | 'princess_leias_theme'
+  | 'the_asteroid_field'
+  | 'han_solo_and_the_princess'
+  | 'luke_and_leia'
+  | 'parade_of_the_ewoks'
+  | 'the_forest_battle'
+  | 'victory_celebration'
+  | 'anakins_theme'
+  | 'love_pledge_and_the_arena'
+  | 'anakins_betrayal'
+  | 'reys_theme'
+  | 'the_jedi_steps';
 
 export type StarWarsTrackSelection = 'auto' | StarWarsTrackId;
 
@@ -910,6 +923,7 @@ export const STAR_WARS_TRACKS: StarWarsTrackDef[] = [
       { midi: N.A2, beats: 3.0, velocity: 0.76, gate: 0.82 },
     ],
   },
+  ...EXPANDED_STAR_WARS_TRACKS,
 ];
 
 export function getStarWarsTrackById(id: StarWarsTrackId): StarWarsTrackDef {

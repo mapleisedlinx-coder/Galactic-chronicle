@@ -778,10 +778,10 @@ test('Gameplay Polish: Safe +5 Yr Fast-Forward auto-pauses at Coming of Age / tr
   assert.ok(injHint && injHint.tone === 'red' && /Active Injury/i.test(injHint.title));
 });
 
-test('Star Wars Music Engine & Planet Ambience: 12 authentic Star Wars themes, adaptive era/faction/Force score, and 5 planet soundscape biomes', () => {
+test('Star Wars Music Engine & Planet Ambience: 24 authentic Star Wars themes, adaptive era/faction/Force score, and 5 planet soundscape biomes', () => {
   const mock = installMockLocalStorage();
   try {
-    assert.equal(STAR_WARS_TRACKS.length, 12);
+    assert.equal(STAR_WARS_TRACKS.length, 24);
     const ids = STAR_WARS_TRACKS.map((t) => t.id);
     assert.deepEqual(ids, [
       'main_title',
@@ -796,6 +796,18 @@ test('Star Wars Music Engine & Planet Ambience: 12 authentic Star Wars themes, a
       'yodas_theme',
       'rogue_one_hope',
       'march_of_the_resistance',
+      'princess_leias_theme',
+      'the_asteroid_field',
+      'han_solo_and_the_princess',
+      'luke_and_leia',
+      'parade_of_the_ewoks',
+      'the_forest_battle',
+      'victory_celebration',
+      'anakins_theme',
+      'love_pledge_and_the_arena',
+      'anakins_betrayal',
+      'reys_theme',
+      'the_jedi_steps',
     ]);
 
     for (const track of STAR_WARS_TRACKS) {

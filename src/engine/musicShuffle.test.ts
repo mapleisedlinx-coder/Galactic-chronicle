@@ -107,3 +107,33 @@ test('imported local files form their own playlist and do not occupy built-in th
   assert.equal(getMusicPlaybackMode(),'holo_synth');
   setMusicShuffleEnabled(false);
 });
+
+test('all 24 Star Wars soundtrack entries have unique IDs, valid MIDI arrangements, and selectable playback', () => {
+  assert.equal(STAR_WARS_TRACKS.length, 24);
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+  for (const track of STAR_WARS_TRACKS) {
+    assert.equal(seenIds.has(track.id), false, `duplicate track id ${track.id}`);
+    assert.equal(seenTitles.has(track.title), false, `duplicate track title ${track.title}`);
+    seenIds.add(track.id);
+    seenTitles.add(track.title);
+    assert.ok(track.bpm >= 50 && track.bpm <= 180, `${track.id} bpm in musical range`);
+    assert.ok(track.audioUrls.length >= 2, `${track.id} has primary and backup streams`);
+    for (const url of track.audioUrls) {
+      assert.match(url, /^https:\/\/archive\.org\/download\/.+\.mp3$/);
+    }
+    for (const note of [...track.leadNotes, ...track.harmonyNotes]) {
+      assert.ok(Number.isFinite(note.beats) && note.beats > 0, `${track.id} note beats > 0`);
+      if (note.midi !== null) {
+        assert.ok(Number.isInteger(note.midi) && note.midi >= 24 && note.midi <= 108, `${track.id} MIDI pitch in range`);
+      }
+    }
+  }
+  setMusicEnabled(false);
+  setSelectedMusicTrack('reys_theme');
+  assert.equal(getActivePlayingTrack().id, 'reys_theme');
+  setSelectedMusicTrack('princess_leias_theme');
+  assert.equal(getActivePlayingTrack().id, 'princess_leias_theme');
+  setSelectedMusicTrack('auto');
+});
+
