@@ -663,3 +663,7 @@ for (const i of founderIndices){
 }
 Math.random=nativeRandom;
 if (results.dynasties % 25) console.log(JSON.stringify(results));
+if(process.argv.includes('--audit-resource')){
+ const usage=process.resourceUsage();
+ console.log(JSON.stringify({stage:'worker-resource',maxRSSKiB:usage.maxRSS,userCPUms:Math.round(usage.userCPUTime/1000),systemCPUms:Math.round(usage.systemCPUTime/1000),terminalFounders:results.dynasties,annualYears:results.years}));
+}

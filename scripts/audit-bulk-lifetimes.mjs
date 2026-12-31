@@ -7,10 +7,11 @@ import {spawn,execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {BASE_CATALOG} from '../src/engine/catalog.ts';
+import {readHostCapacity,decideExtraCapacity} from './audit-bulk-capacity.mjs';
 const opt=(name,def)=>process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3)??def;
 const dir=path.resolve(opt('directory','audit/bulk-111'));
 const workers=Number(opt('workers','2')),batchSize=Number(opt('batch-size','12')),maxBatches=Number(opt('limit-batches','Infinity'));
-assert.ok([1,2].includes(workers)&&Number.isSafeInteger(batchSize)&&batchSize>0&&batchSize<=50&&(Number.isSafeInteger(maxBatches)&&maxBatches>=0||maxBatches===Infinity));
+assert.ok([1,2,3,4].includes(workers)&&Number.isSafeInteger(batchSize)&&batchSize>0&&batchSize<=50&&(Number.isSafeInteger(maxBatches)&&maxBatches>=0||maxBatches===Infinity));
 const pin='fee8dcc98221849ce7cb6f085c46d373c5c57c96';
 const tree='488749ad8e4fa1549edbab8a07c9a216be18bce5';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
@@ -43,7 +44,15 @@ if(fs.existsSync(manifestPath))assert.equal(fs.readFileSync(manifestPath,'utf8')
 else fs.writeFileSync(manifestPath,stable);
 const manifestHash=createHash('sha256').update(stable).digest('hex');
 const lockPath=path.join(dir,'coordinator.lock');
+const confirmedIdle=process.argv.includes('--confirm-idle-local-release');
 if(process.argv.includes('--status')){}else{
+ // Refuse before creating any new job or touching the active lock.
+ if(fs.existsSync(lockPath))throw Error('Existing coordinator lock: inspect live PID before removing stale lock; use --status to read progress.');
+ if(workers>2&&maxBatches>0){
+  const capacity=readHostCapacity(),decision=decideExtraCapacity({workers,confirmedIdle,capacity});
+  console.log(JSON.stringify({stage:'capacity',workers,phase:'startup',capacity,decision}));
+  if(!decision.allowed)throw Error('Extra-worker guard: '+decision.reason+'; resume with --workers=2 or wait for capacity.');
+ }
  try{fs.writeFileSync(lockPath,JSON.stringify({pid:process.pid,host:os.hostname(),started:new Date().toISOString()}),{flag:'wx'});}catch(e){throw new Error('Existing coordinator lock: inspect live PID before removing stale lock; use --status to read progress. '+e.message);}
  process.on('exit',()=>{try{fs.unlinkSync(lockPath)}catch{}});
 }
@@ -100,6 +109,9 @@ for(let round=0;;round++){
  }
  if(!added)break;
 }
+const allPlanned=planned.flatMap(job=>job.indices);
+assert.equal(new Set(allPlanned).size,allPlanned.length,'overlapping planned founder keys');
+assert.ok(allPlanned.every(i=>expected.has(i)&&!complete.has(i)&&!blocked.has(i)),'planned only exact uncommitted keys');
 const queue=planned.slice(0,maxBatches),attemptTag=new Date().toISOString().replace(/[:.]/g,'-')+'-'+process.pid;
 let cursor=0,failed=0,done=0;
 async function run(job){
@@ -107,9 +119,12 @@ async function run(job){
  const input=base+'.indices.json',journal=base+'.jsonl',log=base+'.log';
  fs.writeFileSync(input,JSON.stringify(job.indices)+'\n');
  const fd=fs.openSync(log,'a');
- const proc=spawn(process.execPath,['--import','tsx','scripts/check-lifetimes.mjs','0','0','--definitive','--work-policy=adaptive','--difficulty='+job.difficulty,'--seed-ambient','--indices-file='+input,'--audit-journal='+journal,'--audit-pin='+pin],{stdio:['ignore',fd,fd]});
+ const proc=spawn(process.execPath,['--import','tsx','scripts/check-lifetimes.mjs','0','0','--definitive','--work-policy=adaptive','--difficulty='+job.difficulty,'--seed-ambient','--indices-file='+input,'--audit-journal='+journal,'--audit-pin='+pin,'--audit-resource'],{stdio:['ignore',fd,fd]});
  const code=await new Promise(resolve=>{proc.on('error',e=>resolve('spawn error '+e.message));proc.on('exit',(n,s)=>resolve(n??s));});
  fs.closeSync(fd);
+ // Actual child peak RSS is observation only. On Linux resourceUsage.maxRSS
+ // reports KiB. Older or interrupted logs may have no measurement.
+ let resource=null;try{const last=fs.readFileSync(log,'utf8').trimEnd().split('\n').at(-1),r=JSON.parse(last);if(r.stage==='worker-resource'&&Number.isFinite(r.maxRSSKiB))resource=r;}catch{}
  // Revalidate exact global set; a partial batch only counts completed valid rows.
  const latest=scan();complete=latest.complete;invalid=latest.invalid;
  const still=job.indices.filter(i=>!complete.has(i));
@@ -118,10 +133,23 @@ async function run(job){
   failed++;fs.appendFileSync(path.join(dir,'failures.jsonl'),JSON.stringify({base:path.basename(base),code,expected:job.indices,remaining:still,blockedCase:code!==0?still[0]??null:null,invalid,log:path.basename(log),terminalCount:job.indices.length-still.length})+'\n');
   summary(complete,invalid);
  }else done++;
- console.log(JSON.stringify({stage:'batch',era:job.era,difficulty:job.difficulty,exit:code,requested:job.indices.length,committed:job.indices.length-still.length,total:status.completed,annualYears:status.annualYears,failed,done}));
+ console.log(JSON.stringify({stage:'batch',era:job.era,difficulty:job.difficulty,exit:code,requested:job.indices.length,committed:job.indices.length-still.length,total:status.completed,annualYears:status.annualYears,failed,done,resource}));
  if(invalid.length)cursor=queue.length;
 }
-await Promise.all(Array.from({length:workers},async()=>{while(cursor<queue.length){const job=queue[cursor++];await run(job);}}));
+await Promise.all(Array.from({length:workers},async(_,slot)=>{
+ while(cursor<queue.length){
+  if(slot>=2){
+   const capacity=readHostCapacity(),decision=decideExtraCapacity({workers,confirmedIdle,phase:'refill',capacity});
+   if(!decision.allowed){
+    // Retire this optional slot after its prior completed batch. The default
+    // two workers drain the remaining disjoint queue; never kill active work.
+    console.log(JSON.stringify({stage:'extra-slot-retired',slot,capacity,reason:decision.reason}));
+    return;
+   }
+  }
+  const job=queue[cursor++];await run(job);
+ }
+}));
 const end=scan(),report=summary(end.complete,end.invalid);
 console.log(JSON.stringify({stage:'end',completed:report.completed,remaining:report.remaining,annualYears:report.annualYears,receipts:report.receipts,failedBatches:failed,anomalies:report.anomalies.length,invalid:report.invalid.length}));
 if(failed||report.invalid.length)process.exitCode=1;
