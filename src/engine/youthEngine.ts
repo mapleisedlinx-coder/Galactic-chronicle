@@ -1,3 +1,7 @@
+import { lifeDecisionBusy } from './lifeAvailability';
+import { identityFor,recordPersonInteraction } from './people/personality';
+import { historyFor } from './sharedLife';
+import { formativeRoute } from './people/formativeModel';
 import { AGE_GATES, isAgeInRange } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -251,33 +255,46 @@ export const YOUTH_FOCUS_TRACKS: YouthFocusTrackDef[] = [
 
 export function ensureYouthJourneyState(state: CharacterState): YouthJourneyState {
   const existing = state.youthJourney;
+  const validAge=(v:unknown):v is number=>Number.isInteger(v)&&Number(v)>=0&&Number(v)<=Math.min(state.age,AGE_GATES.YOUTH_JOURNEY_MAX);
+  const validYear=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)<=state.currentYear;
+  const tier=(v:unknown):YouthDrillTier=>['none','standard','silver','gold'].includes(v as string)?v as YouthDrillTier:'none';
+  const knownClub=YOUTH_CLUBS.find(c=>c.id===existing?.clubId&&state.age>=c.minAge&&(!c.requiresForceSensitive||state.forceSensitive));
+  const knownRite=state.age>=15?YOUTH_RITES.find(r=>r.id===existing?.riteCompletedId&&(!r.requiresForceSensitive||state.forceSensitive)):undefined;
+  const knownFocus=YOUTH_FOCUS_TRACKS.find(t=>t.id===existing?.focusTrackId&&(!t.requiresForceSensitive||state.forceSensitive));
+  const knownKeep=YOUTH_KEEPSAKES.find(k=>k.id===existing?.firstKeepsakeId);
+  const played=validAge(existing?.drillPlayedAge)?existing!.drillPlayedAge:null;
+  const explicitDrill=existing?.lastDrillGameId;
+  const knownDrill=YOUTH_DRILL_GAMES.some(d=>d.id===explicitDrill);
+  const validDrill=explicitDrill==null||knownDrill;
+  const best=validDrill?tier(existing?.drillBestTier):'none';
+  const wins=best==='gold'&&played!=null&&Number.isFinite(existing?.drillWins)?Math.min(played+1,Math.max(0,Math.floor(existing!.drillWins))):0;
+  const completed=Array.isArray(existing?.completedCaperIds)?[...new Set(existing!.completedCaperIds.filter(id=>YOUTH_CAPERS.some(c=>c.id===id&&state.age>=c.minAge)))]:[];
+  const grad=existing?.youthGraduation;
+  const graduation=grad&&state.age>=16&&grad.graduatedAge===16&&validYear(grad.graduatedYear)&&typeof grad.honorsTitle==='string'&&typeof grad.summary==='string'&&Number.isFinite(grad.meritHeadStart)&&Number.isFinite(grad.bonusCredits)?
+    {...grad,honorsTitle:grad.honorsTitle.slice(0,200),summary:grad.summary.slice(0,800),meritHeadStart:Math.min(25,Math.max(0,Math.round(grad.meritHeadStart))),bonusCredits:Math.min(4800,Math.max(0,Math.round(grad.bonusCredits)))}:null;
   return {
-    firstKeepsakeId: existing?.firstKeepsakeId ?? null,
-    clubId: existing?.clubId ?? null,
-    focusTrackId: existing?.focusTrackId ?? (state.forceSensitive ? 'force_attuned' : 'scholarly'),
-    treasures: Array.isArray(existing?.treasures) ? [...existing.treasures] : [],
-    completedCaperIds: Array.isArray(existing?.completedCaperIds)
-      ? [...existing.completedCaperIds]
-      : [],
-    caperPlayedAge: existing?.caperPlayedAge ?? null,
-    drillPlayedAge: existing?.drillPlayedAge ?? null,
-    drillBestTier: existing?.drillBestTier ?? 'none',
-    drillYearTier:
-      existing?.drillPlayedAge === state.age
-        ? (existing?.drillYearTier ?? existing?.drillBestTier ?? 'none')
-        : 'none',
-    lastDrillGameId: existing?.lastDrillGameId ?? null,
-    drillWins: existing?.drillWins ?? 0,
-    riteCompletedId: existing?.riteCompletedId ?? null,
-    riteBadgeTitle: existing?.riteBadgeTitle ?? null,
-    youthGraduation: existing?.youthGraduation ?? null,
+    firstKeepsakeId:knownKeep?.id??null,
+    clubId:knownClub?.id??null,
+    clubJoinedYear:knownClub&&validYear(existing?.clubJoinedYear)?existing!.clubJoinedYear:undefined,
+    focusTrackId:knownFocus?.id??(state.forceSensitive?'force_attuned':'scholarly'),
+    treasures:Array.isArray(existing?.treasures)?[...new Set(existing!.treasures.filter(v=>typeof v==='string'&&v.length>0).map(v=>v.slice(0,200)))].slice(0,100):[],
+    completedCaperIds:completed,
+    caperPlayedAge:validAge(existing?.caperPlayedAge)?existing!.caperPlayedAge:null,
+    drillPlayedAge:validDrill?played:null,
+    drillBestTier:best,
+    drillYearTier:validDrill&&played===state.age?tier(existing?.drillYearTier??best):'none',
+    lastDrillGameId:knownDrill?explicitDrill:null,
+    drillWins:wins,
+    riteCompletedId:knownRite?.id??null,
+    riteBadgeTitle:knownRite?.badge??null,
+    youthGraduation:graduation,
   };
 }
 
 function youthActionLock(state: CharacterState): YouthActionResult | undefined {
-  if (state.alive && !state.prison && isAgeInRange(state.age, 0, AGE_GATES.YOUTH_JOURNEY_MAX)) return;
+  if (!lifeDecisionBusy(state) && isAgeInRange(state.age, 0, AGE_GATES.YOUTH_JOURNEY_MAX)) return;
   return { state, success:false, headline:'Youth action unavailable',
-    narrative:`Youth journey actions apply at Ages 0–${AGE_GATES.YOUTH_JOURNEY_MAX} while alive and free.`,
+    narrative:`Youth journey actions apply at Ages 0–${AGE_GATES.YOUTH_JOURNEY_MAX} while alive, free and with no blocking decision.`,
     rewardSummary:'', tone:'alert' };
 }
 
@@ -318,8 +335,8 @@ export function setYouthFocusTrack(
       },
     },
     success: true,
-    headline: `Yearly Focus: ${track.label}`,
-    narrative: track.subtitle,
+    headline: `${state.age<=5?'Caregiver-led focus':'Yearly Focus'}: ${track.label}`,
+    narrative: state.age<=5?'The household guides age-appropriate play and learning. '+track.subtitle:track.subtitle,
     rewardSummary: track.subtitle,
     tone: track.requiresForceSensitive ? 'force' : 'confirm',
   };
@@ -497,6 +514,7 @@ export function getYouthClubById(clubId: string | null | undefined): YouthClubDe
 }
 
 export function getAvailableCapersForState(state: CharacterState): YouthCaperDef[] {
+  if(youthActionLock(state))return [];
   const journey = ensureYouthJourneyState(state);
   const completed = new Set(journey.completedCaperIds);
   const stagePool = YOUTH_CAPERS.filter((c) => state.age >= c.minAge && state.age <= c.maxAge);
@@ -612,13 +630,14 @@ export function joinYouthClub(state: CharacterState, clubId: string): YouthActio
     };
   }
 
+  if(journey.clubId===club.id||journey.clubJoinedYear===state.currentYear)return {state,success:false,headline:'Youth crew already chosen',narrative:'You already made a club choice this year; a repeated tap or switch has no reward.',rewardSummary:'',tone:'alert'};
   const clubPatch = applyAttributeModPatch(state, { morale: 3 });
   const nextState: CharacterState = {
     ...state,
     ...clubPatch,
     youthJourney: {
       ...journey,
-      clubId: club.id,
+      clubId: club.id,clubJoinedYear:state.currentYear,
     },
     chronicle: prependLog(
       state,
@@ -650,19 +669,21 @@ function buildYouthPeerRelationship(
   const pickList = pool.length > 0 ? pool : FRIEND_NAMES;
   const name = pickList[Math.floor(rng() * pickList.length)] ?? 'Bex Tano';
   const species = FRIEND_SPECIES[Math.floor(rng() * FRIEND_SPECIES.length)] ?? 'Human';
-  const id = `youth_peer_${state.age}_${Math.floor(rng() * 100000)}`;
-  return {
+  const id = `youth_peer_${state.id}_${state.age}_${Math.floor(rng() * 100000)}`;
+  const peer:RelationshipRecord={
     id,
     name,
     role: isCrush ? 'First Crush' : 'Childhood Best Friend',
     species,
     affinity: isCrush ? 82 : 78,
-    age: state.age,
-    relationTitle: isCrush ? 'Teen Romance' : 'Childhood Friend',
+    age: state.age,alive:true,currentPlanetId:state.currentPlanetId,currentHomeworld:state.homeworld,
+    youthPeerOrigin:{owner:state.id,contactId:id,year:state.currentYear,age:state.age,planetId:state.currentPlanetId},
+    relationTitle: isCrush ? 'Childhood Crush' : 'Childhood Friend',
     loreBio: isCrush
       ? `Met under twilight holofilms at age ${state.age} on ${state.homeworld}.`
       : `Became inseparable partners-in-mischief at age ${state.age} on ${state.homeworld}.`,
   };
+  return recordPersonInteraction(state,{...peer,personality:identityFor(peer)},'shared','You met '+peer.name+' in a childhood caper.');
 }
 
 export function resolveYouthCaperChoice(
@@ -684,7 +705,7 @@ export function resolveYouthCaperChoice(
       tone: 'alert',
     };
   }
-  const caper = YOUTH_CAPERS.find((c) => c.id === caperId);
+  const caper = getAvailableCapersForState(state).find((c) => c.id === caperId);
   const choice = caper?.choices.find((ch) => ch.id === choiceId);
   if (!caper || !choice || !isAgeInRange(state.age, caper.minAge, caper.maxAge)) {
     return {
@@ -722,8 +743,8 @@ export function resolveYouthCaperChoice(
   let nextRelationships = state.relationships ?? [];
   let peerNote = '';
   if (succeeded && (choice.makeFriend || choice.makeCrush)) {
-    const alreadyHasRole = nextRelationships.some(
-      (r) => r.role === (choice.makeCrush ? 'First Crush' : 'Childhood Best Friend')
+    const alreadyHasRole = nextRelationships.find(
+      (r) => r.role === (choice.makeCrush ? 'First Crush' : 'Childhood Best Friend')&&r.alive!==false&&!r.detained&&!historyFor(state,r).estranged&&r.currentPlanetId===state.currentPlanetId
     );
     if (!alreadyHasRole) {
       const peer = buildYouthPeerRelationship(state, Boolean(choice.makeCrush), rng);
@@ -732,8 +753,8 @@ export function resolveYouthCaperChoice(
       peerNote = ` ${peer.name} (${peer.species}) is now in your Life Bonds!`;
     } else {
       nextRelationships = nextRelationships.map((r) =>
-        r.role === (choice.makeCrush ? 'First Crush' : 'Childhood Best Friend')
-          ? { ...r, affinity: Math.min(100, r.affinity + 12) }
+        r.id===alreadyHasRole.id
+          ? recordPersonInteraction(state,{ ...r, affinity: Math.min(100, r.affinity + 12) },'shared','You spent another childhood outing together.')
           : r
       );
       extraTags.push('+12 Peer Bond');
@@ -823,6 +844,7 @@ export function resolveYouthDrillOutcome(
     };
   }
 
+  if(!['gold','silver','standard'].includes(tier)||getYearlyYouthDrill(state.age).id!==drillGameId)return {state,success:false,headline:'Drill unavailable',narrative:'Only the actual rotating drill for this year can record a result.',rewardSummary:'',tone:'alert'};
   const stage = getYouthStageForAge(state.age);
   const drillDef = getYouthDrillById(drillGameId);
   const drillLabel = drillGameId === 'reflex_pulse' ? stage.drillTitle : drillDef.name;
@@ -1090,7 +1112,7 @@ export function getYouthPacingSummary(state: CharacterState): YouthPacingSummary
     { age: 8, label: 'Academy & Youth Crew' },
     { age: 13, label: 'Teen Prodigy Chapter' },
     { age: 15, label: 'Coming-of-Age Rite' },
-    { age: 16, label: 'Adulthood & Careers' },
+    { age: 16, label: 'First-work eligibility' },
   ];
   const next = milestones.find((m) => m.age > state.age) ?? null;
 
@@ -1123,7 +1145,7 @@ export function getYouthPacingSummary(state: CharacterState): YouthPacingSummary
   return {
     currentStage,
     nextMilestoneAge: next ? next.age : null,
-    nextMilestoneLabel: next ? next.label : 'Full Galactic Citizenship',
+    nextMilestoneLabel: next ? next.label : 'Age-eligible first work',
     yearsToMilestone: next ? Math.max(0, next.age - state.age) : 0,
     yearsToAdulthood: Math.max(0, 16 - state.age),
     projectedCreditsBonus,
@@ -1144,7 +1166,7 @@ export function graduateYouthToAdulthood(
   state: CharacterState;
   milestoneEntry: { title: string; text: string } | null;
 } {
-  if (!state.alive || nextAge !== 16) {
+  if (!state.alive || nextAge !== 16 || state.age!==16) {
     return { state, milestoneEntry: null };
   }
   const journey = ensureYouthJourneyState(state);
@@ -1176,58 +1198,23 @@ export function graduateYouthToAdulthood(
   const statPatch = applyAttributeModPatch(state, gradStatDelta);
   const nextCredits = state.credits + bonusCredits;
 
-  // Deepen childhood friend / crush into adult recurring allies
-  const upgradedRels = (state.relationships ?? []).map((rel) => {
-    if (rel.role === 'Childhood Best Friend') {
-      return {
-        ...rel,
-        role: 'Lifelong Friend',
-        relationTitle: 'Childhood Ally',
-        affinity: Math.min(100, rel.affinity + 8),
-        loreBio: `${rel.loreBio ?? ''} Stepped into galactic adulthood alongside you on ${state.homeworld}.`.trim(),
-      };
-    }
-    if (rel.role === 'First Crush') {
-      return {
-        ...rel,
-        role: 'Young Love',
-        relationTitle: 'Youth Sweetheart',
-        affinity: Math.min(100, rel.affinity + 6),
-        loreBio: `${rel.loreBio ?? ''} Carried shared memories into adulthood.`.trim(),
-      };
-    }
+  // Age 16 is first-work eligibility, not universal adulthood or automatic romance.
+  const eligiblePeer=(r:RelationshipRecord)=>r.alive!==false&&!r.detained&&!historyFor(state,r).estranged;
+  const upgradedRels=state.relationships.map(rel=>{
+    if(rel.role==='Childhood Best Friend'&&eligiblePeer(rel))return {...rel,role:'Lifelong Friend',relationTitle:'Childhood Ally'};
+    if(rel.role==='First Crush'&&eligiblePeer(rel))return {...rel,relationTitle:'Remembered childhood crush'};
     return rel;
   });
-
-  const peerForLedger = upgradedRels.find(
-    (r) => r.role === 'Lifelong Friend' || r.role === 'Young Love'
-  );
-  const existingLedger = state.npcMemoryLedger ?? [];
-  const nextLedger =
-    peerForLedger &&
-    !existingLedger.some(
-      (m) => m.npcName.toLowerCase() === peerForLedger.name.toLowerCase()
-    )
-      ? [
-          {
-            id: `youth_peer_ledger_${state.currentYear}`,
-            npcName: peerForLedger.name,
-            role: peerForLedger.relationTitle ?? peerForLedger.role,
-            factionId: state.factionId,
-            planetId: state.currentPlanetId,
-            kind: 'alliance' as const,
-            intensity: 45,
-            originAge: Math.max(4, nextAge - Math.min(8, Math.max(1, journey.completedCaperIds.length))),
-            originYear: state.currentYear - Math.min(8, Math.max(1, journey.completedCaperIds.length)),
-            summary: `Grew up together on ${state.homeworld} before stepping into galactic adulthood.`,
-            resolved: false,
-            minWaitYears: 2,
-            arcStage: 1,
-          },
-          ...existingLedger,
-        ].slice(0, 36)
-      : existingLedger;
-
+  const peers=upgradedRels.filter(r=>eligiblePeer(r)&&(r.role==='Lifelong Friend'||r.role==='First Crush'));
+  const peerForLedger=peers[0];
+  const existingLedger=state.npcMemoryLedger??[];
+  const newMemories=peers.flatMap(r=>{
+    if(existingLedger.some(m=>m.contactId===r.id&&m.owner===state.id&&m.id.startsWith('youth_peer_ledger_')))return [];
+    const source=r.youthPeerOrigin?.owner===state.id&&r.youthPeerOrigin.contactId===r.id&&r.youthPeerOrigin.age>=0&&r.youthPeerOrigin.age<=15&&r.youthPeerOrigin.year<=state.currentYear?r.youthPeerOrigin:undefined;
+    return [{id:'youth_peer_ledger_'+r.id+'_'+state.currentYear,contactId:r.id,identityKey:identityFor(r).key,owner:state.id,route:formativeRoute(state),npcName:r.name,role:r.relationTitle??r.role,factionId:state.factionId,planetId:source?.planetId??r.currentPlanetId,
+      kind:'alliance' as const,intensity:45,originAge:source?.age??state.age,originYear:source?.year??state.currentYear,summary:source?'Grew up together after a recorded childhood outing at age '+source.age+'. The friendship or remembered interest is not an adult commitment.':'A childhood contact remains in the current circle. Earlier meeting details are unknown.',resolved:true}];
+  });
+  const nextLedger=[...newMemories,...existingLedger].slice(0,36);
   const summary = `+${bonusCredits.toLocaleString()} cr stipend · +${meritHeadStart} starting Career Merit · "${honorsTitle}"${peerForLedger ? ` · Ally ${peerForLedger.name}` : ''}`;
 
   const nextState: CharacterState = {
@@ -1255,7 +1242,7 @@ export function graduateYouthToAdulthood(
     state: nextState,
     milestoneEntry: {
       title: `Youth Graduation: ${honorsTitle}`,
-      text: `Your years of ${focusTrack.label.toLowerCase()} upbringing paid off (${summary}). Full adult careers, ships, and galactic factions are now yours to claim.`,
+      text: `Your years of ${focusTrack.label.toLowerCase()} upbringing paid off (${summary}). Age-eligible first-work and training opportunities are open. Adult-only careers, relationships and authority still require their actual gates.`,
     },
   };
 }

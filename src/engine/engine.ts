@@ -86,7 +86,7 @@ export {
   performActivity,
 } from './simulation/planetActivities';
 export { adoptPet, interactWithPet } from './simulation/pets';
-export { enrollEducation, getEducationSalaryMultiplier } from './simulation/education';
+export { enrollEducation, getEducationSalaryMultiplier, quoteEducationEnrollment, getEducationStatus, studyEducationYear, setEducationPaused } from './simulation/education';
 export { interactWithRelationship } from './simulation/relationships';
 export { buyMarketAsset, getMarketPrice, sellMarketAsset } from './simulation/markets';
 export { getAnnualEconomyBreakdown } from './simulation/annualEconomy';

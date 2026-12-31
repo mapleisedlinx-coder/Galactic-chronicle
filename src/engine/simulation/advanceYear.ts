@@ -1,4 +1,5 @@
 import { difficultyPolicy } from '../difficulty';
+import { educationYearProgress, validCompletedEducationIds } from './education';
 import { catalogForCharacter } from '../governance/registry';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { CHRONICLE_LIMIT, recentChronicle } from '../chronicle/entries';
@@ -13,7 +14,6 @@ import { evaluateAnnualEraPressure, resolveDueDecisionRipples, sanitizeDecisionR
 import { processAnnualDebtAndCollectors } from '../creditSinks';
 import type {
   AnnualReceiptLine,
-  ActiveEducationState,
   ActiveTempEraEvent,
   CharacterState,
   ChronicleEntry,
@@ -396,35 +396,16 @@ export function ageUpYear(
     }
   }
 
-  // Active Education progression & graduation
-  let nextActiveEducation: ActiveEducationState | null = state.activeEducation ?? null;
-  let nextCompletedEducationIds = [...(state.completedEducationIds ?? [])];
-  const currentStudy = (catalog.life.educationPrograms ?? []).find(p => p.id === nextActiveEducation?.programId);
-  if (nextActiveEducation && !nextPrison && currentStudy && state.age >= currentStudy.minAge && (!currentStudy.requiresForceSensitive || state.forceSensitive)) {
-    const remaining = nextActiveEducation.yearsRemaining - 1;
-    if (remaining <= 0) {
-      const prog = (catalog.life.educationPrograms ?? []).find(
-        (p) => p.id === nextActiveEducation?.programId
-      );
-      if (prog && !nextCompletedEducationIds.includes(prog.id)) {
-        nextCompletedEducationIds.push(prog.id);
-        applyYearScaled(
-          {
-            ...prog.statBonus,
-            morale: prog.statBonus.morale ?? 8,
-          },
-          1
-        );
-        pushLog(
-          'milestone',
-          `Graduated: ${prog.name}`,
-          `You completed ${prog.name}! Career salary permanently boosted by +${prog.salaryBonusPct}%.`
-        );
-      }
-      nextActiveEducation = null;
-    } else {
-      nextActiveEducation = { ...nextActiveEducation, yearsRemaining: remaining };
-    }
+  // Paid education remains enrolled when interrupted; graduation requires actual
+  // canonical progress and (on demanding difficulties) this year's study effort.
+  const education = educationYearProgress(state, catalog, !!nextPrison);
+  const nextActiveEducation = education.active;
+  const nextCompletedEducationIds = validCompletedEducationIds(state.completedEducationIds, catalog);
+  if (education.graduated && !nextCompletedEducationIds.includes(education.graduated.id)) {
+    const prog = education.graduated;
+    nextCompletedEducationIds.push(prog.id);
+    applyYearScaled({ ...prog.statBonus, morale: prog.statBonus.morale ?? 8 }, 1);
+    pushLog('milestone', `Graduated: ${prog.name}`, `You completed ${prog.name}! Career salary permanently boosted by +${prog.salaryBonusPct}%.`);
   }
   const procStep = stepProceduralGalacticYear(state, catalog, nextYear, nextAge, rng);
   for (const disp of procStep.dispatchEntries) {

@@ -2298,6 +2298,7 @@ test('v2.0 Expanded systems: Academies, Pets, Galactic Exchange, Resale, Notorie
       factionId: 'galactic_republic',
       forceSensitive: true,
       startingAge: 26,
+      startingYear: -22,
     },
     fixedRng(0.5)
   );
@@ -2311,11 +2312,17 @@ test('v2.0 Expanded systems: Academies, Pets, Galactic Exchange, Resale, Notorie
   char = enrolled.state;
   assert.equal(char.activeEducation?.programId, firstEdu.id);
   for (let i = 0; i < firstEdu.years; i++) {
+    const before = char;
+    // Advance the real calendar alongside age. Resetting currentYear every turn
+    // fabricated completed years that a canonical tuition receipt must reject.
     char = ageUpYear(
-      { ...char, currentYear: -21, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
+      { ...char, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
       cwCatalog,
       fixedRng(0.99)
     );
+    assert.equal(char.currentYear, before.currentYear + 1);
+    assert.equal(char.age, before.age + 1);
+    if (i < firstEdu.years - 1) assert.equal(char.activeEducation?.yearsRemaining, firstEdu.years - i - 1);
   }
   assert.equal(char.activeEducation, null);
   assert.ok((char.completedEducationIds ?? []).includes(firstEdu.id));

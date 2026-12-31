@@ -1,14 +1,9 @@
 {
-  "version": "10.6.0",
-  "codename": "Interwoven Lives",
-  "releasedLabel": "Version 10.6.0",
-  "summary": "People have lives of their own. Ten optional relationship chapters, boundaries and remembered choices deepen your circle; four selectable difficulty levels give work, survival, finances and politics meaningful tradeoffs.",
+  "version": "10.7.0",
+  "codename": "Growing Up Galactic",
+  "releasedLabel": "Version 10.7.0",
+  "summary": "A life begins with childhood: source-grounded formative chapters, individual interests and relationships, truthful education and apprenticeship pathways, and optional milestone fast-forward with actual consequences.",
   "roadmap": [
-    {
-      "version": "10.7",
-      "title": "Growing Up Galactic",
-      "goal": "Distinct childhood and adolescence, education and apprenticeship alternatives, and formative experiences with adult payoffs. Stage-appropriate difficulty and recoverable missed opportunities."
-    },
     {
       "version": "10.8",
       "title": "Enterprise & Community",
@@ -51,6 +46,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v107_formative",
+      "category": "events",
+      "title": "A childhood that shapes adult life",
+      "metric": "13 stage-grounded themes",
+      "summary": "One optional formative chapter reflects actual caregivers, teachers, peers and interests. Choices are remembered by real people; adult recollections remain optional. Quiet years and fast-forward remain available.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v107_education",
+      "category": "careers",
+      "title": "Education you actually earn",
+      "metric": "Tuition · AP · pause/resume",
+      "summary": "Review exact tuition, sponsor, time and action cost. Pause or resume without paying twice. Hard and Survival require a real yearly study action. Malformed enrollment and duplicate degree benefits are rejected.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v107_youth",
+      "category": "upgrades",
+      "title": "Grow independently",
+      "metric": "Age-stage and identity safeguards",
+      "summary": "Lawful age-appropriate apprenticeships and early job preparation, personal interests for children, truthful mentor and rival histories, optional milestones and safe fast-forward. No forced romance or repeatable hidden rewards.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v106_chapters",
       "category": "events",

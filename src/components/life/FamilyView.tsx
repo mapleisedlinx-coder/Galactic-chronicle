@@ -4,6 +4,7 @@ import { divorceSettlementQuote, custodyPlans } from '../../engine/familyRealism
 import { relationshipOffer } from '../../engine/yearChoices';
 import { FreeAlternative } from '../FreeAlternative';
 import { historyFor, temperament } from '../../engine/sharedLife';
+import { readChildInterest } from '../../engine/people/formativeModel';
 import { useState } from 'react';
 import { ArrowRight, Baby, Heart, UserPlus, Users } from 'lucide-react';
 import type { RelationshipInteractionType } from '../../engine/types';
@@ -311,6 +312,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                 </select>
                 {(currentRelative ? [currentRelative] : state.relationships).map((rel) => {
                   const isChild = isChildRelationship(rel);
+                  const ownInterest = isChild && rel.alive !== false ? readChildInterest(rel.ownYouthInterest, rel, state.currentYear) : undefined;
                   const isParent = rel.role === 'Parent' || rel.role === 'Guardian';
                   const romanceUnavailable = !isAdultCompanion(rel) || isKinIneligibleForRomance(rel);
                   const isThisSpouse = isLivingSpouseRelationship(rel);
@@ -402,6 +404,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                           {state.sandboxRules?.challenge == null && (
                             <div className="text-xs text-[#DFC2CA] pt-1">
                               {temperament(rel)}
+                              {ownInterest && <p data-testid={'child-own-interest-'+rel.id} className="text-[#93D5FF]">Own interest: {ownInterest.focus}{ownInterest.previous && ownInterest.previous !== ownInterest.focus ? ` (previously ${ownInterest.previous})` : ''}. This is their interest, not a credential or career promise.</p>}
                               {friend && history.friendship && <span> · {history.friendship === 'close' ? 'Close with ' : 'At odds with '}{friend.name}</span>}
                               {history.estranged && <p>Estranged · Choose Deep Talk to reopen personal mail.</p>}
                               {history.tuition && <p>Recommendation ready · Up to 500 cr off your next paid program.</p>}

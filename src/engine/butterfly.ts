@@ -1,3 +1,4 @@
+import { forkFormative } from './people/formativeModel';
 import { forkInterwoven } from './people/interwovenModel';
 import type { CharacterState as Life, SandboxRulesConfig } from './types';
 import { SAVE_SLOT_IDS, type SaveSlotId } from './saves/slots';
@@ -81,6 +82,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   const life = structuredClone(before);
   life.timeline = timeline;
   life.interwoven = forkInterwoven(before,life);
+  life.formative = forkFormative(before,life);
   life.relationships=life.relationships.map(r=>{
     const a=r.autonomousLife,i=a?.invitation;
     if(!a||!i?.route||i.contactId!==r.id)return r;

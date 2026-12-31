@@ -362,7 +362,7 @@ export const PathHubPanel: React.FC<PathHubPanelProps> = React.memo((props) => {
                 EARLY CHILDHOOD · AGE {state.age}
               </div>
               <div className="text-xs text-[#96A3B3]">
-                {state.serviceObligation?.status==='pending'?'Your assigned training will begin at the appropriate age.':'Most careers unlock at Age 16. Build early stats with keepsakes, drills, and capers.'}
+                {state.serviceObligation?.status==='pending'?'Your assigned training will begin at the appropriate age.':'Early years are caregiver-led. Optional play and learning are available; lawful work and preparation begin at age-appropriate gates.'}
               </div>
             </div>
             <Sparkles className="w-4 h-4 text-[#D98A2B] shrink-0" aria-hidden="true" />

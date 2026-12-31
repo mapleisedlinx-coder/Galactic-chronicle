@@ -114,6 +114,7 @@ export interface CharacterState {
   careerArcs?: import("../careerArcs/model").CareerArcBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
   interwoven?: import("../people/interwovenModel").InterwovenBook;
+  formative?: import("../people/formativeModel").FormativeBook;
   dynastyLegacy?: import('../dynastyLegacy').DynastyLegacyState;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];
@@ -297,6 +298,7 @@ export interface CharacterState {
   youthJourney?: {
     firstKeepsakeId: string | null;
     clubId: string | null;
+    clubJoinedYear?:number;
     focusTrackId?: YouthFocusTrackId | null;
     treasures: string[];
     completedCaperIds: string[];

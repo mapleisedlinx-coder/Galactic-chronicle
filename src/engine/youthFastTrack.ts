@@ -1,3 +1,4 @@
+import { lifeDecisionBusy } from './lifeAvailability';
 import type { CharacterState, GameCatalog } from './types';
 import { formatGalacticYear } from './enginePrimitives';
 import type { RngFn } from './enginePrimitives';
@@ -67,13 +68,13 @@ export function fastForwardToYouthMilestone(
       state,
       yearsAdvanced: 0,
       targetAge,
-      reachedTarget: state.age >= targetAge && state.alive && !state.prison,
+      reachedTarget: state.age >= targetAge && !lifeDecisionBusy(state),
       stoppedReason:
         !state.alive
           ? 'Character is no longer living.'
           : state.prison
             ? 'Cannot fast-forward while detained.'
-            : `Already reached Age ${targetAge}.`,
+            : lifeDecisionBusy(state) ? 'Finish the current decision first.' : `Already reached Age ${targetAge}.`,
       deltas: { credits: 0, intellect: 0, combat: 0, charisma: 0, morale: 0 },
     };
   }
@@ -91,11 +92,7 @@ export function fastForwardToYouthMilestone(
   const maxSteps = Math.max(0, targetAge - state.age);
   for (let i = 0; i < maxSteps; i += 1) {
     if (
-      !cur.alive ||
-      cur.prison ||
-      cur.pendingTransitionId ||
-      cur.pendingEventId ||
-      cur.pendingCareerMilestoneId
+      lifeDecisionBusy(cur)
     ) {
       stoppedReason = cur.pendingTransitionId
         ? `Paused at Age ${cur.age}: Galactic Era Turning Point awaits.`
@@ -105,8 +102,11 @@ export function fastForwardToYouthMilestone(
       break;
     }
 
+    const previous=cur;
     cur = ageUpYear(cur, catalog, rng);
-    yearsAdvanced += 1;
+    const advanced=cur.currentYear-previous.currentYear;
+    if(advanced!==1||cur.age!==previous.age+1){cur=previous;stoppedReason=`Paused at Age ${cur.age}: Finish the current decision before advancing.`;break;}
+    yearsAdvanced += advanced;
 
     if (!cur.alive) {
       stoppedReason = `Stopped at Age ${cur.age}: ${cur.name} passed away.`;
@@ -136,6 +136,7 @@ export function fastForwardToYouthMilestone(
       stoppedReason = `Paused at Age ${cur.age}: Election results await resolution.`;
       break;
     }
+    if(lifeDecisionBusy(cur)){stoppedReason=`Paused at Age ${cur.age}: A meaningful decision or arrival awaits.`;break;}
     if (cur.age >= targetAge) {
       break;
     }
@@ -143,18 +144,12 @@ export function fastForwardToYouthMilestone(
 
   const reachedTarget =
     cur.age >= targetAge &&
-    cur.alive &&
-    !cur.prison &&
-    !cur.pendingEventId &&
-    !cur.pendingTransitionId &&
-    !cur.pendingCareerMilestoneId &&
-    !cur.pendingPromotionOffer &&
-    !cur.electionState?.pendingResolution;
+    !lifeDecisionBusy(cur);
   if (!stoppedReason) {
     stoppedReason =
       targetAge === 12
         ? `Advanced ${yearsAdvanced} yr to Age ${cur.age} (${formatGalacticYear(cur.currentYear)}) — Career Apprenticeships unlocked.`
-        : `Advanced ${yearsAdvanced} yr to Age ${cur.age} (${formatGalacticYear(cur.currentYear)}) — Coming of Age reached; careers & surface districts unlocked!`;
+        : `Advanced ${yearsAdvanced} yr to Age ${cur.age} (${formatGalacticYear(cur.currentYear)}) — First-work age reached; age-eligible opportunities open, with adult restrictions unchanged.`;
   }
 
   return {

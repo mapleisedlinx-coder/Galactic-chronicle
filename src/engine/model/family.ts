@@ -9,6 +9,8 @@ export interface RelationshipRecord {
   serviceIdentity?: {owner:string;slot:string;replacement:number;tours:number;trust?:number;status:import("./combat").MilitarySquadmateRecord["status"];lastPost:string;metYear?:number;factionId?:string};
   workplaceEmployer?: string;
   lifePathFocus?: import("../lifePath").SchoolFocus;
+  ownYouthInterest?: import("../people/formativeModel").ChildInterest;
+  youthPeerOrigin?: {owner:string;contactId:string;year:number;age:number;planetId:string};
   sharedLife?: import("../sharedLife").SharedLife;
   autonomousLife?: import("../contactLives").ContactLife;
   personality?: import("../people/model").PersonIdentity;
