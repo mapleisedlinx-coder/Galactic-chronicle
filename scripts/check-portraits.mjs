@@ -5,6 +5,23 @@ import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const {chromium}=createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
+const manifest=JSON.parse(await readFile('docs/portrait-art-assets.json','utf8')).assets;
+async function assertAtlas(avatar){
+ const img=avatar.locator('[data-testid="cinematic-face"] img').first();
+ const src=await img.getAttribute('src');
+ const atlas=manifest.find(a=>src?.endsWith('/'+a.atlas+'.webp'));
+ assert.ok(atlas,`Unknown portrait atlas: ${src}`);
+ assert.equal(await avatar.getAttribute('data-portrait-columns'),String(atlas.columns),src);
+ assert.equal(atlas.width,atlas.columns*300,src);
+ assert.deepEqual(await img.evaluate(async el=>{await el.decode();return [el.naturalWidth,el.naturalHeight];}),[atlas.width,atlas.height],src);
+ const [row,column]=(await avatar.getAttribute('data-portrait-cell')).split(':').map(Number);
+ assert.equal(atlas.rows[row],await avatar.getAttribute('data-species'),src);
+ assert.ok(column>=0&&column<atlas.columns,`Invalid cell ${row}:${column} in ${src}`);
+ assert.equal(await img.evaluate(el=>el.style.width),`${atlas.columns*100}%`,src);
+ assert.equal(await img.evaluate(el=>el.style.left),`${-column*100}%`,src);
+ return atlas;
+}
+
 const server=await preview({preview:{host:'127.0.0.1',port:4189,strictPort:true}});
 let browser;
 await mkdir(artifactDir, {recursive:true});
@@ -21,7 +38,8 @@ try {
  await byId('character-name-input').fill('Mira Lor');
  const avatar=byId('creator-pass').locator('[data-portrait-mode="cinematic-webp"]');
  await avatar.waitFor();
- assert.ok(await avatar.locator('img').evaluate(async img=>{await img.decode(); return img.naturalWidth===1200;}));
+ const creatorAtlas=await assertAtlas(avatar);
+ assert.equal(creatorAtlas.columns,5,'Creator must use the remade five-stage human art');
  await avatar.screenshot({path:artifactDir+'/portrait-creator.png'});
  const life=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
  life.name='Mira Lor';life.age=28;life.speciesId='twilek';life.gender='female';life.factionId='independent_civilian';life.currentJobId=null;
@@ -40,13 +58,23 @@ try {
  await portrait.waitFor();
  const lineage=await portrait.getAttribute('data-portrait-lineage');
  assert.equal(lineage,'lekku-1');
- for(const [age,column] of [[2,0],[9,1],[16,2],[28,2],[72,3]]){
+ const studioAtlas=await assertAtlas(portrait);
+ assert.equal(studioAtlas.columns,5,'Twi’lek must use the remade five-stage art');
+ for(const [age,column] of [[2,0],[9,1],[16,2],[28,3],[72,4]]){
    const slider=studio.getByLabel('Preview age');
    await slider.fill(String(age));
    await game.waitForFunction(c=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-cell')?.endsWith(':'+c),String(column));
    assert.equal(await portrait.getAttribute('data-portrait-lineage'),lineage);
-   assert.ok(await portrait.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth===1200;}));
+   await assertAtlas(portrait);
    await portrait.screenshot({path:artifactDir+'/portrait-age-'+age+'.png'});
+ }
+ for(const [stage,column] of [['infant',0],['child',1],['teen',2],['adult',3],['elder',4]]){
+   const preset=studio.getByTestId('studio-stage-'+stage);
+   await preset.click();
+   await game.waitForFunction(c=>document.querySelector('[data-testid="studio-portrait"]')?.getAttribute('data-portrait-cell')?.endsWith(':'+c),String(column));
+   assert.equal(await preset.getAttribute('aria-pressed'),'true');
+   assert.equal(await portrait.getAttribute('data-portrait-lineage'),lineage);
+   await assertAtlas(portrait);
  }
  for(const width of [320,390,1280]){
    await game.setViewportSize({width,height:844});

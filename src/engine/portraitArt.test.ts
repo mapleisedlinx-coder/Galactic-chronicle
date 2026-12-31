@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CinematicFace } from '../components/avatar/CinematicFace';
 import { CharacterAvatar } from '../components/CharacterAvatar';
 import { deriveAgeStage, deriveCharacterVisual } from './characterVisual';
-import { PORTRAIT_AGE_STAGES, PORTRAIT_ATLAS_COLUMNS, PORTRAIT_LINEAGES, portraitSpeciesId, resolvePortraitAgeColumn, selectCinematicPortrait } from './portraitArt';
+import { PORTRAIT_AGE_STAGES, PORTRAIT_ATLAS_COLUMNS, PORTRAIT_LINEAGES, portraitPreviewAges, portraitPreviewStage, portraitSpeciesId, resolvePortraitAgeColumn, selectCinematicPortrait } from './portraitArt';
 import type { PortraitAtlasId } from './portraitArt';
 import type { CharacterGender } from './types';
 
@@ -76,6 +76,14 @@ test('Five-stage portrait engine maps Infant, Child, Teen, Adult, and Elder to d
   }));
   assert.match(teenMarkup,/width:500%/);
   assert.match(teenMarkup,/left:-200%/);
+});
+test('Portrait Studio presets select all five visual stages for organic, clone and droid lineages',()=>{
+  for(const speciesId of ['human','twilek','wookiee','clone','droid']){
+    const ages=portraitPreviewAges(speciesId,100);
+    assert.equal(ages.length,5);
+    assert.deepEqual(ages.map(age=>portraitPreviewStage(speciesId,deriveAgeStage(age,speciesId),age)),PORTRAIT_AGE_STAGES,speciesId);
+    assert.deepEqual(ages.map(age=>resolvePortraitAgeColumn(speciesId,deriveAgeStage(age,speciesId),age,5)),[0,1,2,3,4],speciesId);
+  }
 });
 test('All sixteen human lineages are reachable and stable despite changing IDs',()=>{
   const lineages=new Set<string>();

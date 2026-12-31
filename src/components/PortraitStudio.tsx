@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CharacterState, JobData } from '../engine/types';
 import { deriveAgeStage, deriveCharacterVisual } from '../engine/characterVisual';
-import { portraitSpeciesId, type PortraitAgeStage } from '../engine/portraitArt';
+import { PORTRAIT_AGE_STAGES, portraitPreviewAges, portraitPreviewStage, portraitSpeciesId } from '../engine/portraitArt';
 import {
   getDeepLifeCatalog,
   selectOrBuyWardrobeStyle,
@@ -10,19 +10,6 @@ import {
 import { playerPortrait, visibleScars } from '../engine/starlight';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { CharacterAvatar } from './CharacterAvatar';
-
-function stagePreviewAges(speciesId: string, maxAge: number): { stage: PortraitAgeStage; label: string; age: number }[] {
-  const species = portraitSpeciesId(speciesId);
-  const elderThreshold = species === 'clone' ? 36 : species === 'wookiee' ? 72 : species === 'droid' ? 95 : 58;
-  const adultAge = species === 'clone' ? 22 : species === 'wookiee' ? 38 : species === 'droid' ? 45 : 28;
-  return [
-    { stage: 'infant', label: 'Infant', age: 2 },
-    { stage: 'child', label: 'Child', age: 8 },
-    { stage: 'teen', label: 'Teen', age: 15 },
-    { stage: 'adult', label: 'Adult', age: adultAge },
-    { stage: 'elder', label: 'Elder', age: Math.min(maxAge, elderThreshold + 4) },
-  ];
-}
 
 export function PortraitStudio({
   state: s,
@@ -43,8 +30,8 @@ export function PortraitStudio({
   const species = portraitSpeciesId(s.speciesId);
   const elderFloor = species === 'droid' ? 100 : species === 'wookiee' ? 85 : 85;
   const maxAge = Math.max(elderFloor, s.age, s.lifespanMax ?? 85);
-  const stagePresets = stagePreviewAges(s.speciesId, maxAge);
-  const activeStage = deriveAgeStage(age, s.speciesId);
+  const stagePresets = portraitPreviewAges(s.speciesId, maxAge);
+  const activeStage = portraitPreviewStage(s.speciesId, deriveAgeStage(age, s.speciesId), age);
   const equipped = s.deepLife?.equippedWardrobeId ?? 'faction_default';
   const options = getDeepLifeCatalog().wardrobeStyles;
   const choice = options.find((o) => o.id === (outfit ?? equipped)) ?? options[0];
@@ -95,16 +82,16 @@ export function PortraitStudio({
               aria-label="Life stage presets"
               data-testid="portrait-stage-presets"
             >
-              {stagePresets.map((preset) => (
+              {stagePresets.map((presetAge, index) => (
                 <button
-                  key={preset.stage}
+                  key={PORTRAIT_AGE_STAGES[index]}
                   type="button"
-                  aria-pressed={activeStage === preset.stage}
-                  data-testid={`studio-stage-${preset.stage}`}
+                  aria-pressed={activeStage === PORTRAIT_AGE_STAGES[index]}
+                  data-testid={`studio-stage-${PORTRAIT_AGE_STAGES[index]}`}
                   className="min-w-[54px]"
-                  onClick={() => setAge(preset.age)}
+                  onClick={() => setAge(presetAge)}
                 >
-                  {preset.label}
+                  {PORTRAIT_AGE_STAGES[index][0].toUpperCase() + PORTRAIT_AGE_STAGES[index].slice(1)}
                 </button>
               ))}
             </div>
