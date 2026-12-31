@@ -21,7 +21,7 @@ import type {
   OwnedPetRecord,
   StatModifiers,
 } from '../types';
-import { getBusinessEmpireAnnualEffects } from '../businessEmpire';
+import { getBusinessEmpireAnnualEffects, settleQuotedBusinessOperatingYear } from '../businessEmpire';
 import { getActiveEventRiskLevelDelta, stepActiveTempEraEventAtCycleStart } from './eraCycle.js';
 import { getEffectiveEraData } from '../governance/timeline';
 import { registerProceduralStateContent } from '../governance/registry';
@@ -998,6 +998,7 @@ export function ageUpYear(
     peakCredits: Math.max(state.peakCredits, credits),
     forceLevel,
     currentJobId: nextJobId,
+    businessEmpire:settleQuotedBusinessOperatingYear(state,settlement.companyReceipt,settlement.companyOpening),
     yearsInCurrentJob: nextYearsInJob,
     careerHistory,
     relationships: agedRelationships,
@@ -1061,6 +1062,7 @@ export function ageUpYear(
   const settled = finishYear(state, beforeSettlement, catalog, {
     transition,
     annualLines, openingForecast,
+    recurringPrivateNet:settlement.privateNet,recurringDetained:!!nextPrison,
     recurring: netCredits - systems.districtAndInsurance,
     events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
   });

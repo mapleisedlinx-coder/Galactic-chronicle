@@ -10,6 +10,8 @@ import {
   Users,
 } from 'lucide-react';
 import { activeEmployer } from '../engine/careerNetwork';
+import { CareerWorkCard } from './career/CareerWorkCard';
+import { getAnnualEconomyBreakdown } from '../engine/simulation/annualEconomy';
 import { hasActionPoints } from '../engine/actionPoints';
 import { playDatapadTone } from '../engine/sound';
 import {
@@ -52,6 +54,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   const review = useMemo(() => getPromotionReviewSummary(state, catalog), [state, catalog]);
   const nextArcId = useMemo(() => getNextAvailableWorkplaceArcId(state), [state]);
   const consequenceReady = isWorkplaceConsequenceReady(state);
+  const projectedSalary = useMemo(() => review.currentJob && state.alive ? getAnnualEconomyBreakdown(state,catalog,true).salary : 0,[state,catalog,review.currentJob]);
 
   if (!state.alive || state.prison || !commit) return null;
 
@@ -81,6 +84,8 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
 
   if (!review.currentJob) {
     return (
+      <>
+      <CareerWorkCard state={state} catalog={catalog} commit={commit} />
       <section
         data-testid="workplace-desk"
         aria-label="Workplace desk"
@@ -107,6 +112,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
           Browse Open Jobs
         </button>
       </section>
+      </>
     );
   }
 
@@ -127,7 +133,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
     {
       id: 'record',
       label: 'Lead with Your Record',
-      detail: 'Guaranteed promotion · +6 morale · +6 Boss bond',
+      detail: 'Earned promotion if requirements still hold · +6 morale · +6 Boss bond',
     },
     {
       id: 'negotiate',
@@ -170,7 +176,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
 
         <div className="text-right font-mono-tabular">
           <div className="text-xs font-bold text-[#4EBA87]" data-testid="workplace-effective-salary">
-            {review.effectiveSalary.toLocaleString()} cr/yr
+            {projectedSalary.toLocaleString()} cr/yr forecast
           </div>
           <div className="text-[11px] text-[#8FA0B5]">
             {wp.salaryBonusPct > 0
@@ -179,6 +185,8 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
           </div>
         </div>
       </div>
+
+      <CareerWorkCard state={state} catalog={catalog} commit={commit} />
 
       {/* Team Roster & Daily Workplace Actions */}
       <div className="space-y-2" data-testid="workplace-roster">
@@ -475,7 +483,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
         ) : (
           review.nextJob && (
             <p className="text-[11px] text-[#8FA0B5]">
-              Build merit via Work Harder, Back Your Team, or Workplace Stories to unlock your Promotion Review.
+              Earn actual appointment-specific work outcomes and satisfy the requirements before a Promotion Review. Ageing alone is not enough.
             </p>
           )
         )}

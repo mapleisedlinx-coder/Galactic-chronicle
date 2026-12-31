@@ -27,6 +27,7 @@ import {
   setBusinessIndustry,
   syncBusinessEmpireOnJobChange,
   unlockBusinessPerk,
+  transferBusinessCapital,
 } from './engine';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
@@ -60,6 +61,8 @@ function makeAdult(overrides: Partial<CharacterState> = {}): CharacterState {
     ...overrides,
   };
 }
+
+function fund(state:CharacterState,amount:number){const q=transferBusinessCapital(state,CAT,'contribute',amount);assert.ok(q.success,q.message);return q.state;}
 
 describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
   it('ships a complete 20-tier solo-to-megacorporation Business ladder across all 15 eras', () => {
@@ -137,6 +140,7 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     const t20 = eraJobs.find((j) => getBusinessTierFromJobId(j.id) === 20)!;
 
     let state = applyForJob(founder, t1.id, CAT).state;
+    state=fund(state,1_000_000);
 
     // Rename & industry switch
     const renamed = renameBusinessEmpire(state, CAT, 'Corellian Hyperdrive Works');
@@ -172,13 +176,13 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
 
     // Advance to Tier 10: unlock Public IPO
     state = syncBusinessEmpireOnJobChange({ ...state, currentJobId: t10.id }, CAT);
-    const preIpoCredits = state.credits;
+    const preIpoCredits = state.credits,preIpoReserve=computeBusinessEmpireSnapshot(state,CAT).treasury.cash;
     const ipo = launchBusinessIPO(state, CAT);
     assert.equal(ipo.success, true);
     assert.equal(ipo.state.businessEmpire?.isPublic, true);
     assert.equal(ipo.state.businessEmpire?.founderEquityPct, 70);
     assert.ok((ipo.state.businessEmpire?.sharePrice ?? 0) > 0);
-    assert.ok(ipo.state.credits > preIpoCredits);
+    assert.equal(ipo.state.credits,preIpoCredits);assert.ok(computeBusinessEmpireSnapshot(ipo.state,CAT).treasury.cash>preIpoReserve);
     state = ipo.state;
 
     // Buy back +5% shares
@@ -205,6 +209,7 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     const baseEco = getAnnualEconomyBreakdown(founder, CAT);
 
     let state = applyForJob(founder, t1.id, CAT).state;
+    state=fund(state,100_000);
     const balancedDiv = getBusinessEmpireAnnualDividend(state, CAT);
     assert.ok(balancedDiv > 0, 'Annual dividend should be positive once company is founded');
 
@@ -256,6 +261,7 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     const t8 = eraJobs.find((j) => getBusinessTierFromJobId(j.id) === 8)!;
 
     let state = applyForJob(founder, t1.id, CAT).state;
+    state=fund(state,1_000_000);
 
     // Tier gate check: Tier 7 tax shelter blocked at Tier 1
     const earlyPerk = unlockBusinessPerk(state, CAT, 'perk_tax_shelter');
@@ -323,12 +329,12 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     assert.ok(computeBusinessEmpireSnapshot(state, CAT).annualRevenue > preRivalRev);
     assert.equal(acquireBusinessRival(state, CAT, 'rival_rim_couriers', 'friendly').success, false);
 
-    const preHostileCredits = state.credits;
+    const preHostileCredits = state.credits,preHostileReserve=computeBusinessEmpireSnapshot(state,CAT).treasury.cash;
     const preHostileHeat = state.galactic_heat ?? 0;
     const preHostileClout = state.tycoonEmpire?.houseClout ?? 0;
     const hostile = acquireBusinessRival(state, CAT, 'rival_corellian_parts', 'hostile');
     assert.equal(hostile.success, true);
-    assert.equal(preHostileCredits - hostile.state.credits, Math.round(45000 * 0.8));
+    assert.equal(hostile.state.credits,preHostileCredits);assert.equal(preHostileReserve-computeBusinessEmpireSnapshot(hostile.state,CAT).treasury.cash,Math.round(45000*0.8));
     assert.equal((hostile.state.galactic_heat ?? 0) - preHostileHeat, 8);
     assert.equal((hostile.state.tycoonEmpire?.houseClout ?? 0) - preHostileClout, 3);
     state = hostile.state;
@@ -337,17 +343,20 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     const preview = getBusinessGovernmentContractPreview(state, CAT);
     assert.equal(preview.canFulfill, true);
     assert.ok(preview.agencyName.length > 0);
-    const preContractCredits = state.credits;
-    const contractRes = runBusinessGovernmentContract(state, CAT);
-    assert.equal(contractRes.success, true);
-    assert.equal(contractRes.state.credits - preContractCredits, preview.payout);
-    assert.equal(contractRes.state.businessEmpire?.contractsFulfilled, 1);
-    assert.equal(
-      runBusinessGovernmentContract(contractRes.state, CAT).success,
-      false,
-      'Government tender should only be fulfillable once per year'
-    );
-    state = contractRes.state;
+    const preContractCredits = state.credits,preContractReserve=computeBusinessEmpireSnapshot(state,CAT).treasury.cash;
+    const contractRes = runBusinessGovernmentContract(state, CAT,preview);
+    assert.equal(contractRes.success, true,contractRes.message);
+    assert.equal(contractRes.state.credits,preContractCredits);
+    assert.equal(computeBusinessEmpireSnapshot(contractRes.state,CAT).treasury.cash,preContractReserve-preview.cost);
+    assert.equal(contractRes.state.businessEmpire?.contractsFulfilled??0,0);
+    assert.equal(runBusinessGovernmentContract(contractRes.state,CAT).success,false,'Delivery cannot happen in the bid year');
+    const arrived=ageUpYear(contractRes.state,CAT,()=>.99),delivery=getBusinessGovernmentContractPreview(arrived,CAT);
+    assert.equal(delivery.phase,'delivery');const delivered=runBusinessGovernmentContract(arrived,CAT,delivery);
+    assert.ok(delivered.success,delivered.message);assert.equal(delivered.state.credits,arrived.credits);
+    assert.equal(computeBusinessEmpireSnapshot(delivered.state,CAT).treasury.cash,computeBusinessEmpireSnapshot(arrived,CAT).treasury.cash+preview.payout);
+    assert.equal(delivered.state.businessEmpire?.contractsFulfilled,1);
+    assert.equal(runBusinessGovernmentContract(delivered.state,CAT).success,false,'No second tender in delivery year');
+    state = delivered.state;
 
     // Run Corporate PR & Philanthropy campaign (once per year)
     const preHeat = state.galactic_heat ?? 0;
@@ -367,6 +376,7 @@ describe('Tier 1–20 Business Career Ladder & Company HQ Engine', () => {
     const t1 = eraJobs.find((j) => getBusinessTierFromJobId(j.id) === 1)!;
     const t4 = eraJobs.find((j) => getBusinessTierFromJobId(j.id) === 4)!;
     let state = applyForJob(founder, t1.id, CAT).state;
+    state=fund(state,250_000);
     state = renameBusinessEmpire(state, CAT, 'Veyr Interstellar Corp').state;
     state = syncBusinessEmpireOnJobChange({ ...state, currentJobId: t4.id }, CAT);
     state = setBusinessDividendPolicy(state, CAT, 'reinvest').state;

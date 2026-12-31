@@ -1,3 +1,4 @@
+import { readCareerWork } from '../careerWork/model';
 import { ensureYouthJourneyState } from '../youthEngine';
 import { readFormativeBook,readChildInterest } from '../people/formativeModel';
 import { readInterwovenBook } from '../people/interwovenModel';
@@ -393,7 +394,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
         ? parsed.eraPrologueDecisions
         : undefined,
     pinnedTodayGoalId: parsed.pinnedTodayGoalId ?? null,
-    businessEmpire: sanitizeBusinessEmpireState(parsed.businessEmpire),
+    businessEmpire: sanitizeBusinessEmpireState(parsed.businessEmpire,parsed.currentYear),
     dynastyLegacy: sanitizeDynastyLegacyState(parsed.dynastyLegacy),
     relationships: Array.isArray(parsed.relationships)
       ? parsed.relationships
@@ -421,6 +422,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   };
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
+  restored.careerWork = readCareerWork(parsed.careerWork,restored);
   restored.formative = readFormativeBook(parsed.formative,restored);
   if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);

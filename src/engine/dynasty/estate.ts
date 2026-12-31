@@ -1,3 +1,4 @@
+import { treasuryNet, treasuryOf } from '../businessTreasury';
 import { getConsortiumValuation } from '../simulation/tycoon/valuation';
 import { VENUE_EMPIRE_CATALOG } from '../venuePortfolio';
 import { prependChronicle } from '../chronicle/entries';
@@ -237,8 +238,8 @@ export function companySuccession(parent:CharacterState,target:string|undefined,
   // conservative secondhand-value floor when a firm never completed a full year.
   const trailing=company?.history?.filter(h=>h.year<=parent.currentYear).sort((a,b)=>b.year-a.year)[0]?.valuation??0;
   const liquidation=(parent.ownedVenues??[]).filter(v=>v.companyOwned).reduce((n,v)=>n+Math.round((VENUE_EMPIRE_CATALOG.find(d=>d.id===v.typeId)?.purchaseCost??0)*.5),0);
-  const market=Math.max(trailing,liquidation);
-  const stake=company?Math.round(Math.max(0,market)*Math.max(0,Math.min(100,company.founderEquityPct??100))/100):0;
+  const market=Math.max(trailing,liquidation)+(company?treasuryNet(company):0);
+  const stake=company&&!treasuryOf(company).quarantined?Math.round(Math.max(0,market)*Math.max(0,Math.min(100,company.founderEquityPct??100))/100):0;
   return {name:company?.companyName,beneficiary:beneficiary?.id,beneficiaryName:beneficiary?.name,transfers,receives:Boolean(transfers&&beneficiary?.id===target),stake};
 }
 

@@ -1,3 +1,4 @@
+import {workSchedulePayFactor} from '../careerWork';
 import { syncCareerNetwork } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
@@ -20,7 +21,7 @@ export function tickWorkplaceYear(state: CharacterState, catalog: GameCatalog): 
 
   // Pay negotiated salary bonus once per year while employed
   if (job && isJobAgeEligible(state.age, job) && wp.salaryBonusPct > 0 && wp.lastSalaryBonusPaidYear !== state.currentYear) {
-    const bonusCredits = Math.round(job.salary * (wp.salaryBonusPct / 100));
+    const bonusCredits = Math.round(job.salary * (wp.salaryBonusPct / 100) * workSchedulePayFactor(state,job.id,catalog));
     if (bonusCredits > 0) {
       const credits = next.credits + bonusCredits;
       next = {

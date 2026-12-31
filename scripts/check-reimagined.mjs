@@ -1331,6 +1331,10 @@ try {
   await page.getByRole('button', {name:'View board & tenders'}).tap();
   assert.equal(await byId('business-fulfill-contract-btn').isDisabled(),true);
   await tap('company-tab-overview');
+  assert.equal(await byId('business-drive-btn').isDisabled(),true,'Empty company reserve cannot fund expansion');
+  await byId('business-transfer-amount').fill('1000');
+  await tap('business-transfer-confirm');
+  await byId('business-drive-btn').waitFor();
   await tap('business-drive-btn');
   assert.equal(await byId('business-drive-btn').isDisabled(),true);
   for (const width of [320,390,1280]) {

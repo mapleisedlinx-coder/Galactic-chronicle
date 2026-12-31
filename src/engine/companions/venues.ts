@@ -1,3 +1,4 @@
+import { companyCashAction, treasuryOf } from '../businessTreasury';
 import { makeChronicle, prependChronicle } from '../chronicle/entries';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
 import {
@@ -150,14 +151,15 @@ function quoteVenue(state:CharacterState,typeId:VenueTypeId,catalog:GameCatalog|
   const count=getCompanyVenues({...state,businessEmpire:emp},catalog).length;
   const branchRequired=!emp.branches.some(b=>b.planetId===planetId);
   Object.assign(base,{tier:snap.tier,capacity:venueCapacityForTier(snap.tier),count,companyName:emp.companyName,
-    branchRequired,canOpenBranch:branchRequired&&snap.canOpenBranch&&state.credits>=snap.branchOpenCost,branchCost:snap.branchOpenCost,
+    branchRequired,canOpenBranch:branchRequired&&snap.canOpenBranch&&snap.treasury.cash>=snap.branchOpenCost,branchCost:snap.branchOpenCost,
     cost:transfer?0:activeValid?getEffectiveVenuePurchaseCost(state,def.purchaseCost):def.purchaseCost});
   if(owned && !transfer)return deny(`Already owned on ${planetName}.`);
   if(transfer?.companyOwned)return deny('This venue is already registered under Company HQ.');
   if(snap.tier<def.minCompanyTier)return deny(`Unlocks at Business Tier ${def.minCompanyTier}. Promote through your career ladder.`);
   if(count>=base.capacity)return deny(`Company venue capacity reached (${count}/${base.capacity}). Promote to open more deeds.`);
   if(branchRequired)return deny(snap.tier<4?'Offworld venue deeds require a Tier 4 company branch.':`Open a Company HQ branch on ${planetName} before acquiring or transferring this deed.`);
-  if(state.credits<base.cost)return deny(`Need ${base.cost.toLocaleString()} cr for this deed.`);
+  if(snap.treasury.arrears>0)return deny('Resolve company arrears before acquiring more premises.');
+  if(snap.treasury.cash<base.cost)return deny(`Company reserve needs ${base.cost.toLocaleString()} cr for this deed.`);
   return {...base,allowed:true,reason:null};
 }
 
@@ -189,7 +191,7 @@ export function acquireVenueBusiness(
   const marketNote=localMult!==1?` · Local Market ${formatMarketMultiplierPct(localMult)}`:'';
   const summary=`${working.businessEmpire.companyName} registered ${newVenue.name} for ${offer.cost.toLocaleString()} cr. +${projectedYield.toLocaleString()} cr/yr company net receipts${marketNote}; founder dividends follow your equity and dividend policy.`;
   const entry=makeChronicle(working,'venue_buy','career',`Company Venue Acquired: ${newVenue.name}`,summary);
-  const result=refreshBusinessEmpirePortfolio({...working,credits:working.credits-offer.cost,
+  const result=refreshBusinessEmpirePortfolio({...working,businessEmpire:companyCashAction(working.businessEmpire,state.currentYear,'venue-deed','Corporate venue acquisition',-offer.cost),
     ownedVenues:[...(working.ownedVenues??[]),newVenue],chronicle:prependChronicle(entry,working.chronicle)},catalog);
   return {state:result,summary};
 }
@@ -243,7 +245,7 @@ export function manageVenueBusiness(
     }
     const nextTier = (venue.securityTier + 1) as 1 | 2 | 3;
     const cost = nextTier === 2 ? 1600 : 3200;
-    if (state.credits < cost) {
+    if (corporate ? treasuryOf(state.businessEmpire!).arrears>0||treasuryOf(state.businessEmpire!).cash<cost : state.credits<cost) {
       return {
         state,
         summary: `Insufficient credits to upgrade security to Tier ${nextTier} (${cost.toLocaleString()} cr required).`,
@@ -261,7 +263,7 @@ export function manageVenueBusiness(
     return {
       state: refresh({
         ...state,
-        credits: state.credits - cost,
+        ...(corporate?{businessEmpire:companyCashAction(state.businessEmpire!,state.currentYear,'venue-security','Corporate venue security',-cost)}:{credits:state.credits-cost}),
         ownedVenues: currentVenues.map((v) => (v.id === venueId ? updated : v)),
       }),
       summary,

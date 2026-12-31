@@ -46,23 +46,30 @@ try {
  await first.waitForFunction(()=>!!JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.businessEmpire);
  // 9.5.2: real operating income and direct career-specific Quick Work share the same ledger.
  const initialFounder=await read(first);
+ // Explicit capital transfer preserves distinct company and household balances.
+ await first.getByTestId('business-transfer-amount').fill('30000');
+ await first.getByTestId('business-transfer-confirm').click();
+ await first.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.businessEmpire.treasury.cash>=30000);
+ const funded=await read(first);assert.equal(funded.credits,initialFounder.credits-30000);
+ assert.equal(funded.businessEmpire.treasury.cash,initialFounder.businessEmpire.treasury.cash+30000);
+ assert.equal(funded.actionsRemaining,initialFounder.actionsRemaining-1);
  const receipts=first.getByTestId('business-kpi-revenue');await receipts.waitFor();
  const pnl=await receipts.locator('..').innerText();
- assert.match(pnl,/Operating expenses \(incl. management\)/);
+ assert.match(pnl,/Projected operating expenses \(incl. management\)/i);
  assert.match(pnl,/Your compensation|Management compensation/);
  await first.getByTestId('mobile-tab-self').click();
  const work=first.getByTestId('quick-act-work');await work.waitFor();
  assert.match(await work.innerText(),/Solo Counter/);
  await work.click();
- await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,initialFounder.actionsRemaining-1);
+ await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,funded.actionsRemaining-1);
  const worked=await read(first);
- assert.ok(worked.credits>initialFounder.credits);
+ assert.ok(worked.credits>funded.credits);
  assert.ok((worked.promotionMerit??0)>(initialFounder.promotionMerit??0));
  assert.doesNotMatch(worked.chronicle[0].body,/Boss impressed/);
  await work.click();
- await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,initialFounder.actionsRemaining-2);
+ await first.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,funded.actionsRemaining-2);
  const second=await read(first);
- assert.ok(second.credits-worked.credits<worked.credits-initialFounder.credits);
+ assert.ok(second.credits-worked.credits<worked.credits-funded.credits);
  assert.ok(second.promotionMerit-worked.promotionMerit<worked.promotionMerit-(initialFounder.promotionMerit??0));
  await first.getByTestId('mobile-tab-path').click();
  await first.getByTestId('path-subtab-company').click();
@@ -74,7 +81,7 @@ try {
  await buy.click();
  await first.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.ownedVenues.length===1);
  const purchased=await read(first);
- assert.equal(purchased.credits,ownedBefore.credits-2975);
+ assert.equal(purchased.credits,ownedBefore.credits);assert.equal(purchased.businessEmpire.treasury.cash,ownedBefore.businessEmpire.treasury.cash-2975);
  assert.equal(purchased.actionsRemaining,ownedBefore.actionsRemaining);
  assert.equal(purchased.businessEmpire.peakTier,1);assert.equal(purchased.ownedVenues[0].companyOwned,true);
  assert.equal(purchased.ownedVenues[0].planetId,'coruscant');
@@ -128,12 +135,12 @@ try {
  const branch=remoteMarket.getByTestId('venue-open-local-branch');assert.ok(await branch.isEnabled());await branch.click();
  await remote.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.businessEmpire.branches.some(b=>b.planetId==='naboo'));
  const branchState=await read(remote);
- assert.ok(branchState.credits<tier4.credits);
+ assert.equal(branchState.credits,tier4.credits);assert.ok(branchState.businessEmpire.treasury.cash<tier4.businessEmpire.treasury.cash);
  assert.ok(await remoteBuy.isEnabled());await remoteBuy.click();
  await remote.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.ownedVenues.length===2);
  const two=await read(remote);
  assert.equal(two.ownedVenues[1].planetId,'naboo');assert.notEqual(two.ownedVenues[0].id,two.ownedVenues[1].id);
- assert.ok(await remoteBuy.isDisabled());assert.equal(two.businessEmpire.peakTier,4);assert.equal(two.credits,branchState.credits-2975);
+ assert.ok(await remoteBuy.isDisabled());assert.equal(two.businessEmpire.peakTier,4);assert.equal(two.credits,branchState.credits);assert.equal(two.businessEmpire.treasury.cash,branchState.businessEmpire.treasury.cash-2975);
  for(const width of [320,390,1280]){
   await remote.setViewportSize({width,height:844});
   assert.ok(await remote.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

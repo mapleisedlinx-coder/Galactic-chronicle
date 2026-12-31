@@ -18,6 +18,7 @@ import {
   isUnderworldFrontOperator,
   manageVenueBusiness,
   VENUE_EMPIRE_CATALOG,
+  transferBusinessCapital,computeBusinessEmpireSnapshot,
 } from './engine';
 
 function fixedRng(val: number): () => number {
@@ -72,6 +73,7 @@ test('Business Owner grants 15% venue deed discount, +25% venue yield bonus, and
   );
   syndicateOwner.credits = 15000;
   syndicateOwner = applyForJob(syndicateOwner, 'cw_civ_business_owner', cwCatalog).state;
+  const funded=transferBusinessCapital(syndicateOwner,cwCatalog,'contribute',expectedDiscountedCost);assert.ok(funded.success,funded.message);syndicateOwner=funded.state;
 
   assert.equal(
     getEffectiveVenuePurchaseCost(syndicateOwner, cantinaDef.purchaseCost),
@@ -80,7 +82,7 @@ test('Business Owner grants 15% venue deed discount, +25% venue yield bonus, and
 
   // Acquire cantina at 15% discount
   const bought = acquireVenueBusiness(syndicateOwner, 'spaceport_cantina', cwCatalog);
-  assert.equal(bought.state.credits, 15000 - expectedDiscountedCost);
+  assert.equal(bought.state.credits, 15000 - expectedDiscountedCost);assert.equal(computeBusinessEmpireSnapshot(bought.state,cwCatalog).treasury.cash,0);
   assert.equal((bought.state.ownedVenues ?? []).length, 1);
 
   const venue = bought.state.ownedVenues![0];
@@ -132,6 +134,7 @@ test('Business Owner duty operations scale with owned venues and Underworld Fron
   owner.stats.intellect = 70;
   owner.galactic_heat = 28;
   owner = applyForJob(owner, 'cw_civ_business_owner', cwCatalog).state;
+  const funded=transferBusinessCapital(owner,cwCatalog,'contribute',5000);assert.ok(funded.success,funded.message);owner=funded.state;
 
   assert.equal(isUnderworldFrontOperator(owner), true);
 

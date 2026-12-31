@@ -1,3 +1,5 @@
+import {tickCareerWork} from '../careerWork';
+import { hardAnnualContributionBreakdown } from '../difficulty';
 import { tickFormative } from '../people/formative';
 import { tickInterwoven } from '../people/interwoven';
 import { addAnnualLine } from '../annualReceipt';
@@ -29,7 +31,8 @@ import { advanceFarshore } from '../farshore';
 import { advanceAffairs } from '../shadows';
 import { advanceWinds } from '../freight';
 import { advanceMail } from '../letters';
-import { applySandboxRules, evolveWorld } from '../livingWorld';
+import { applySandboxRules, evolveWorld,worldIncome } from '../livingWorld';
+import { localEconomy } from '../regions';
 import { recordCharacterToHallOfLegends } from '../storyEngine';
 import type { AnnualReceiptLine, AnnualHouseholdReceipt, CharacterState, GameCatalog } from '../types';
 import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
@@ -40,7 +43,7 @@ import { advanceBusinessEmpireOnAgeUp } from '../businessEmpire';
 /** Both transition years and ordinary years settle the world and the household once. */
 export function finishYear(
   state: CharacterState, end: CharacterState, catalog: GameCatalog,
-  totals: { recurring: number; events: number; transition: boolean; annualLines:AnnualReceiptLine[]; openingForecast:AnnualHouseholdReceipt },
+  totals: { recurring: number; events: number; transition: boolean; recurringPrivateNet:number;recurringDetained:boolean; annualLines:AnnualReceiptLine[]; openingForecast:AnnualHouseholdReceipt },
 ): CharacterState {
   const nextYear = state.currentYear + 1;
   const stage=(source:string,reason:string,after:CharacterState)=>{
@@ -48,10 +51,23 @@ export function finishYear(
     return after;
   };
   if (!totals.transition) end = stage('sandbox-rules','Sandbox difficulty adjustments',applySandboxRules(end));
-  end = stage("world-income","World businesses, land and public work",evolveWorld(state, end, catalog));
+  const beforeWorld=end.credits;
+  const realizedWorldIncome=end.alive&&state.world?worldIncome(state,state.world,localEconomy(state,catalog).business):0;
+  end = evolveWorld(state,end,catalog);
+  addAnnualLine(totals.annualLines,nextYear,'world-income','World businesses, land and public work',realizedWorldIncome);
+  // The world stage can also pay personal wish awards. Do not mislabel those
+  // non-recurring outcomes as operating income or forecast their randomness.
+  addAnnualLine(totals.annualLines,nextYear,'world-events','Other Living Galaxy annual outcomes',end.credits-beforeWorld-realizedWorldIncome);
   end = stage("mail","Annual correspondence effects",advanceMail(end));
   end = stage("freight","Freight delivery proceeds",advanceWinds(state, end, catalog));
+  const beforeFarshore=end.credits;
   end = stage("farshore","Farshore production",advanceFarshore(end));
+  const lateNet=realizedWorldIncome+end.credits-beforeFarshore;
+  // These exact realized private receipts settle after the first recurring quote.
+  // Assess only the marginal difference; no retained company or public funds are taxable here.
+  const passive=(net:number)=>hardAnnualContributionBreakdown(state,0,0,net,end.age,totals.recurringDetained).passive;
+  const marginal=passive(totals.recurringPrivateNet+lateNet)-passive(totals.recurringPrivateNet);
+  if(marginal){end=stage('difficulty-passive-contribution','Harder difficulty contribution · realized later private net',{...end,credits:end.credits-marginal});totals.recurring-=marginal;}
   end = stage("legends","Legend annual effects",advanceLegends(end));
   if (!totals.transition && state.alive && !end.alive) {
     end = stage("ancestral-echo","Ancestral echo effects",crystallizeAncestralEchoOnDeath(end, catalog));
@@ -68,6 +84,7 @@ export function finishYear(
   const beforeWorkplaceCredits=end.credits;
   end = stage("workplace","Workplace yearly consequences",tickWorkplaceYear(end, catalog));
   totals.events += end.credits-beforeWorkplaceCredits;
+  end = stage("career-work","Work schedule and performance review",tickCareerWork(state,end,catalog,totals.annualLines.find(l=>l.sourceId==='salary')?.amount??0));
   const beforeExitCredits=end.credits;
   end=stage("business-exit","Business exit settlement",settleBusinessCareerExit(state,end,catalog,'forced exit'));
   totals.events += end.credits-beforeExitCredits;

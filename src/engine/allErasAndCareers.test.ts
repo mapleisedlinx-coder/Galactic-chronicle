@@ -6,6 +6,8 @@ import { recoverPendingDecisions } from './saves/pendingDecisions';
 import {
   ageUpYear,
   applyForJob,
+  transferBusinessCapital,
+  getVenuePurchaseOffer,
   checkJobEligibility,
   checkPromotionEligibility,
   createCharacter,
@@ -501,6 +503,18 @@ test('Auxiliary life systems enforce alive, prison, and age guards across Droids
   assert.equal(buildOrPurchaseCustomDroid(imprisoned, 'astromech_r_series', 'R4').state.customDroids?.length ?? 0, 0);
   assert.equal(tameExoticCreature(imprisoned, 'loth_cat').state.tamedCreatures?.length ?? 0, 0);
   assert.equal(acquireVenueBusiness(imprisoned, 'spaceport_cantina', catalog).state.ownedVenues?.length ?? 0, 0);
+  // A funded company cannot bypass prison/death locks merely because its reserve
+  // is independent of the owner. Establish the company through the real job API.
+  const hired=applyForJob({...adult,age:32,credits:200000,actionsRemaining:5,currentJobId:null,stats:{...adult.stats,intellect:95,charisma:95},factionId:'independent_civilian'},'cw_civ_business_owner',catalog);
+  assert.ok(hired.success,hired.message);
+  const cost=getVenuePurchaseOffer(hired.state,'spaceport_cantina',catalog).cost;
+  const funded=transferBusinessCapital(hired.state,catalog,'contribute',cost);
+  assert.ok(funded.success,funded.message);
+  assert.ok(getVenuePurchaseOffer(funded.state,'spaceport_cantina',catalog).allowed);
+  for(const blocked of [{...funded.state,prison:imprisoned.prison},{...funded.state,alive:false}]){
+    const result=acquireVenueBusiness(blocked,'spaceport_cantina',catalog);
+    assert.equal(result.state,blocked,'Blocked venue purchase leaves company treasury and household untouched');
+  }
   assert.match(
     executeHolocronLegacyAction(imprisoned, 'record_personal_holocron', catalog).summary,
     /imprisoned/i

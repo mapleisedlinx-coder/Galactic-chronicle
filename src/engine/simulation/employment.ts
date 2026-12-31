@@ -1,3 +1,4 @@
+import {careerWorkDismissalLock} from '../careerWork/model';
 import { getJobArchetype } from '../careerCategories';
 import { getMeritSpecialty } from './jobMeritProfiles';
 import { catalogForCharacter } from '../governance/registry';
@@ -117,6 +118,8 @@ function inspectJobEligibility(
   if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>r.jobId===job.id && r.rankTier>=job.rankTier)){
     add('apex_appointment','Earned appointment','Not previously held','Earn this appointment',false,'This rank belongs to a specific career ladder. Earn it through promotion; a past title in an unrelated career cannot grant it.');
   }
+  const workReview=careerWorkDismissalLock(state,job.id);
+  if(workReview)add('work_review','Performance separation','Under review','Eligible',false,workReview);
   const reappointment=authorityReappointmentLock(state,catalog,job);
   if(reappointment)add('authority_reappointment','Institutional review','Restricted','Eligible',false,reappointment);
   const minAge = getJobMinimumAge(job);
