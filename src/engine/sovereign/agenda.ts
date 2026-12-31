@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { getCurrentPlanet, getEraById, getFactionById, getJobById } from '../catalogIndex';
@@ -76,7 +77,7 @@ function pickAgendaTemplate(
   const pool = isEmergency
     ? EMERGENCY_AGENDAS
     : TRACK_AGENDAS[track] ?? TRACK_AGENDAS.corporate_science;
-  const baseIdx = deterministicHash(`${state.id}:${state.currentYear}:${track}:${isEmergency ? 'e' : 'n'}`) % pool.length;
+  const baseIdx = deterministicHash(`${simulationIdentityKey(state)}:${state.currentYear}:${track}:${isEmergency ? 'e' : 'n'}`) % pool.length;
   let chosen = pool[baseIdx];
   if (pool.length > 1 && lastAgendaId && chosen.id === lastAgendaId) {
     chosen = pool[(baseIdx + 1) % pool.length];

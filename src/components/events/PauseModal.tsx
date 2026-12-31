@@ -1,4 +1,6 @@
 import React from 'react';
+import { PlayingSaveBadge } from '../PlayingSaveBadge';
+import type { PlayingSaveStatus } from '../../context/GameStateContext';
 import { useSyncExternalStore } from 'react';
 import {
   ChevronsDownUp,
@@ -25,7 +27,7 @@ import { CollapsibleSection } from '../CollapsibleSection';
 import { GraphicsSettingsPanel } from '../GraphicsSettingsPanel';
 import { MusicPlayerControl } from '../MusicPlayerControl';
 import { PWAInstallButton } from '../PWAInstall';
-import { getActiveSaveSlotId } from '../../engine/saveSlots';
+import { getActiveSaveSlotId, type SaveSlotId } from '../../engine/saveSlots';
 import { DynastyBackupSection } from '../DynastyBackupSection';
 import { ChangeDifficultyPanel, difficultyLabel } from '../DifficultyControl';
 import { getLifeDifficulty, type LifeDifficulty } from '../../engine/difficulty';
@@ -35,6 +37,8 @@ interface PauseModalProps {
   muted: boolean;
   reduceMotion: boolean;
   activeState?: CharacterState | null;
+  playingSlotId?: SaveSlotId | null;
+  playingSaveStatus?: PlayingSaveStatus | null;
   graphicsPrefs?: GraphicsPreferences;
   activePlanetName?: string;
   activeJobThemeLabel?: string;
@@ -53,6 +57,7 @@ interface PauseModalProps {
   onToggleReduceMotion: () => void;
   onOpenHallOfFame?: () => void;
   onBackupRestored?: (primaryState: CharacterState | null) => void;
+  beforeRestore?: () => Promise<boolean>;
   onChangeDifficulty?: (mode: LifeDifficulty) => void;
   onResume: () => void;
   onReturnTitle: () => void;
@@ -64,6 +69,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   muted,
   reduceMotion,
   activeState = null,
+  playingSlotId,
+  playingSaveStatus = null,
   graphicsPrefs = DEFAULT_GRAPHICS_PREFS,
   activePlanetName,
   activeJobThemeLabel,
@@ -82,6 +89,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onToggleReduceMotion,
   onOpenHallOfFame,
   onBackupRestored,
+  beforeRestore,
   onChangeDifficulty,
   onResume,
   onReturnTitle,
@@ -144,6 +152,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             >
               Game menu
             </h2>
+            {activeState&&<PlayingSaveBadge status={playingSaveStatus} ownerId={activeState.id} testId='menu-save-status'/>}
           </div>
           <button
             type="button"
@@ -482,8 +491,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               </div>
 
               <DynastyBackupSection
+                beforeRestore={beforeRestore}
                 compact
-                activeSlotId={getActiveSaveSlotId()}
+                activeSlotId={playingSlotId ?? getActiveSaveSlotId()}
                 activeState={activeState}
                 onRestored={(primaryState) => {
                   onBackupRestored?.(primaryState);

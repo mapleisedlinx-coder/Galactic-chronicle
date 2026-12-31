@@ -1,3 +1,4 @@
+import {replayRun} from './replay/model';
 import { forkFormative } from './people/formativeModel';
 import { forkInterwoven } from './people/interwovenModel';
 import type { CharacterState as Life, SandboxRulesConfig } from './types';
@@ -81,6 +82,8 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   const life = structuredClone(before);
   life.timeline = timeline;
+  const replay=replayRun(before);
+  if(replay)life.replay={...replay,route:timeline.id};
   life.interwoven = forkInterwoven(before,life);
   life.formative = forkFormative(before,life);
   life.relationships=life.relationships.map(r=>{
@@ -91,8 +94,8 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if(life.socialGalaxy?.owner===life.id)life.socialGalaxy.notices=life.socialGalaxy.notices.map(n=>n.route===routeId(before)?{...n,route:timeline.id,id:'circle/'+JSON.stringify([timeline.id,n.edgeId,n.year,n.kind])}:n);
   life.npcMemoryLedger=life.npcMemoryLedger?.map(m=>m.owner===life.id&&m.route===routeId(before)?{...m,route:timeline.id}:m);
   const rules = life.sandboxRules = { ...life.sandboxRules, history: setup.history };
-  if (setup.history !== 'free') return life;
-  if (setup.difficulty) rules.difficulty = setup.difficulty;
+  if (setup.history !== 'free' || life.replay) return life;
+  if (setup.difficulty&&!life.replay) rules.difficulty = setup.difficulty;
   if (setup.instability != null && [0,1,3].includes(setup.instability)) rules.instability = setup.instability;
   if (setup.credits != null && [10000,100000].includes(setup.credits)) {
     life.credits += setup.credits;

@@ -1,3 +1,4 @@
+import { PlayingSaveBadge } from './components/PlayingSaveBadge';
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
@@ -10,14 +11,14 @@ import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
 import type { Reminder } from './engine/dockside';
 import {
-  clearGameState,
   createCharacter,
   formatGalacticYear,
   getWarAndDiplomacyEconomyModifiers,
   migrateCharacterState,
   registerElectedOfficeJobFromState,
   registerProceduralStateContent,
-  saveGameState,
+  exportCharacterSaveJson,
+  loadGameState,
 } from './engine/engine';
 import { isDramaticFocusActive } from './engine/dramaticPacing';
 import { Letters } from './components/LazyConsoles';
@@ -70,10 +71,18 @@ import { useTurnController } from './hooks/useTurnController';
 import { PlayTimeline } from './components/Butterfly';
 import { HubLocation } from './components/TabActionGrid';
 import { NextStepBar } from './components/NextStepBar';
+import { LaunchSlotDialog, type LaunchSlotSnapshot } from './components/title/LaunchSlotDialog';
+import { DeleteSlotDialog } from './components/title/DeleteSlotDialog';
+import { saveGameStateDurable } from './engine/simulation/saveGame';
+import { downloadTextFile } from './engine/fileDownload';
 import {
   downloadDynastyBackupArchive,
   getActiveSaveSlotId,
   setActiveSaveSlotId,
+  getSlotRevisionSnapshot,
+  deleteSaveSlotDurable,
+  getDurableSlotRevision,
+  listSaveSlots,
 } from './engine/saveSlots';
 import type { SaveSlotId } from './engine/saveSlots';
 import { useTabRouting } from './hooks/useTabRouting';
@@ -131,6 +140,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const {
     savedState,
     state,
+    latestStateRef,
     catalog,
     eraLoading,
     loadedEraId,
@@ -150,6 +160,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal,
     setUnreadEventNotice,
     storageWarning,
+    playingSaveStatus,
     setStorageWarning,
     announceLive,
     showFeedback,
@@ -158,6 +169,7 @@ function AppInner({ resume }: { resume: boolean }) {
     commitState,
     flushPendingSave,
     cancelPendingSave,
+    playingSlotId,
     ensureEraDataLoaded,
   } = useGameState();
 
@@ -282,51 +294,85 @@ function AppInner({ resume }: { resume: boolean }) {
   const [launchError, setLaunchError] = useState<string | null>(null);
   const catalogReady = Boolean(state && loadedEraId === state.eraId && !eraLoading);
 
-  const handleStartNew: (options: CreateCharacterOptions) => Promise<void> = useCallback(
-    async (options: CreateCharacterOptions) => {
-      const request = ++launchRequestRef.current;
-      const slot = getActiveSaveSlotId();
-      setLaunchError(null);
-      lastLaunchRef.current = () => {
-        if (getActiveSaveSlotId() === slot) void handleStartNew(options);
-      };
+  const [launchDraft,setLaunchDraft] = useState<{options:CreateCharacterOptions;slots:LaunchSlotSnapshot[];defaultSlot:SaveSlotId}|null>(null);
+  const [launchBusy,setLaunchBusy]=useState(false);
+  const [launchDraftError,setLaunchDraftError]=useState<string|null>(null);
+  const [launchRetry,setLaunchRetry]=useState(false);
+  const [recoveryJson,setRecoveryJson]=useState<string|null>(null);
+  const launchCommitRef=useRef(false);
+  const snapshotLaunchSlots=useCallback(()=>{
+    const revisions=getSlotRevisionSnapshot();
+    const slots=listSaveSlots(catalog).map(slot=>({slot,revision:revisions[slot.slotId as SaveSlotId]}));
+    const check=getSlotRevisionSnapshot();
+    if(slots.some(x=>x.revision!==check[x.slot.slotId as SaveSlotId]))return null;
+    const defaultSlot=(slots.find(x=>x.slot.isEmpty)?.slot.slotId??getActiveSaveSlotId()) as SaveSlotId;
+    return {slots,defaultSlot};
+  },[catalog]);
+  const handleStartNew=useCallback(async (options:CreateCharacterOptions)=>{
+    if(launchCommitRef.current)return;
+    ++launchRequestRef.current;
+    lastLaunchRef.current=null;setLaunchError(null);setLaunchDraftError(null);setLaunchRetry(false);
+    if(!await flushPendingSave()){const message='The previous life could not be saved. Keep it open or export a backup before starting another life.';setLaunchError(message);showFeedback(message);return;}
+    const snapshot=snapshotLaunchSlots();
+    if(!snapshot){setLaunchError('Save slots changed while reviewing. Try again; no life was replaced.');return;}
+    setLaunchDraft({options,...snapshot});
+  },[flushPendingSave,snapshotLaunchSlots,showFeedback]);
+  const cancelLaunch=useCallback(()=>{
+    if(launchCommitRef.current)return;
+    ++launchRequestRef.current;setLaunchDraft(null);setLaunchDraftError(null);setLaunchRetry(false);setLaunchBusy(false);
+  },[]);
+  const refreshLaunch=useCallback(()=>{
+    if(launchCommitRef.current)return;
+    const snapshot=snapshotLaunchSlots();
+    if(!snapshot){setLaunchDraftError('Slots are changing in another window. Please review again.');return;}
+    setLaunchDraft(previous=>previous?{...previous,...snapshot}:null);setLaunchDraftError(null);setLaunchRetry(false);
+  },[snapshotLaunchSlots]);
+  const confirmLaunch=useCallback(async (selected:LaunchSlotSnapshot)=>{
+    if(!launchDraft||launchCommitRef.current)return;
+    launchCommitRef.current=true;setLaunchBusy(true);setLaunchDraftError(null);setLaunchRetry(false);
+    const {options}=launchDraft,request=++launchRequestRef.current,slot=selected.slot.slotId as SaveSlotId;
+    const priorEra=state?.eraId;let entered=false;
+    try{
+      const current=getSlotRevisionSnapshot();
+      if(current[slot]!==selected.revision){setLaunchDraftError('This slot changed in another window. No life was replaced. Review current slots again.');return;}
       playDatapadTone('hyperspace');
-      const hydrated = await ensureEraDataLoaded(options.eraId);
-      if (!hydrated || request !== launchRequestRef.current || slot !== getActiveSaveSlotId()) return;
-      lastLaunchRef.current = null;
-      flushPendingSave();
-      const challenge = options.sandboxRules?.challenge;
-      const fresh = createCharacter(hydrated, {...options, livingGalaxy: true}, challenge == null ? Math.random : seeded(challenge));
-      saveGameState(fresh);
-      setSavedState(fresh);
-      setState(fresh);
-      scrollCacheRef.current = {};
-      setNavStack([]);
-      setInlineJumpLabel(null);
-      const [tab, view]: [PrimaryTabId, string] = ['self', 'overview'];
-      setActiveTab(tab);
-      setNavPrefs(prev => saveLastSubTab(prev, tab, view));
-      setFeedback(null);
-      setActiveEventSignal(null);
-      setUnreadEventNotice(null);
-      setPhase('playing');
-      if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
-      }
-    },
-    [ensureEraDataLoaded,flushPendingSave]
-  );
+      const hydrated=await ensureEraDataLoaded(options.eraId);
+      if(!hydrated||request!==launchRequestRef.current){setLaunchDraftError('Unable to load the complete era data. Your saved life has not been changed.');setLaunchRetry(true);return;}
+      const challenge=options.sandboxRules?.challenge;
+      const fresh=createCharacter(hydrated,{...options,livingGalaxy:true},challenge==null?Math.random:seeded(challenge));
+      const result=await saveGameStateDurable(fresh,slot,true,selected.revision);
+      if(!result.success){setLaunchDraftError(result.error??'This life could not be saved safely. Export a backup or try another slot.');return;}
+      // Activate, reset transient state and enter only after a verified commit.
+      if(!setState(fresh,result.revision)){setLaunchDraftError('The new life was saved, but the session changed. Resume its slot from the title.');return;}
+      setSavedState(fresh);setLaunchDraft(null);setLaunchDraftError(null);
+      scrollCacheRef.current={};setNavStack([]);setInlineJumpLabel(null);
+      const [tab,view]:[PrimaryTabId,string]=['self','overview'];
+      setActiveTab(tab);setNavPrefs(prev=>saveLastSubTab(prev,tab,view));
+      setFeedback(null);setActiveEventSignal(null);setUnreadEventNotice(null);setPhase('playing');entered=true;
+      if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+    }catch(error){setLaunchDraftError(error instanceof Error?error.message:'The life could not be created. Your existing save was not replaced.');}
+    finally{
+      if(!entered&&priorEra&&phase!=='title'&&priorEra!==options.eraId)await ensureEraDataLoaded(priorEra);
+      launchCommitRef.current=false;setLaunchBusy(false);
+    }
+  },[launchDraft,phase,state?.eraId,ensureEraDataLoaded]);
+  const launchChooser=launchDraft&&<LaunchSlotDialog slots={launchDraft.slots} defaultSlot={launchDraft.defaultSlot}
+    name={launchDraft.options.name??'New citizen'} age={launchDraft.options.startingAge??0} busy={launchBusy} error={launchDraftError} retry={launchRetry}
+    onCancel={cancelLaunch} onRefresh={refreshLaunch} onConfirm={selected=>void confirmLaunch(selected)}
+    onBackup={()=>{if(!downloadDynastyBackupArchive())setLaunchDraftError('Backup download unavailable. Open Saves to copy the archive JSON.');}}/>;
 
   const requestedResume = useRef<string | undefined>(undefined);
-  const handleContinue: (overrideState?: CharacterState, openPriority?: boolean) => Promise<void> = useCallback(async (overrideState?: CharacterState, openPriority = false) => {
+  const handleContinue: (overrideState?: CharacterState, openPriority?: boolean, expectedRevision?:string|null) => Promise<void> = useCallback(async (overrideState?: CharacterState, openPriority = false, expectedRevision?:string|null) => {
     const rawTarget = overrideState ?? savedState;
     if (!rawTarget) return;
-    flushPendingSave();
+    if(!await flushPendingSave()){setLaunchError('The previous life could not be saved. Export a backup before switching slots.');return;}
     const request = ++launchRequestRef.current;
     const slot = getActiveSaveSlotId();
+    const revision=expectedRevision===undefined?getDurableSlotRevision(slot):expectedRevision;
+    if(getDurableSlotRevision(slot)!==revision){setLaunchError('This life changed in another window. Choose the slot again.');return;}
     setLaunchError(null);
     lastLaunchRef.current = () => {
-      if (getActiveSaveSlotId() === slot) void handleContinue(rawTarget, openPriority);
+      if (getActiveSaveSlotId() === slot) void handleContinue(rawTarget, openPriority,revision);
     };
     const target = migrateCharacterState(rawTarget, false);
     if (!target) {
@@ -336,6 +382,7 @@ function AppInner({ resume }: { resume: boolean }) {
     playDatapadTone('confirm');
     const hydrated = await ensureEraDataLoaded(target.eraId);
     if (!hydrated || request !== launchRequestRef.current || slot !== getActiveSaveSlotId()) return;
+    if(getDurableSlotRevision(slot)!==revision){setLaunchError('This life changed in another window. Choose the slot again.');return;}
     lastLaunchRef.current = null;
     registerProceduralStateContent(target);
     registerElectedOfficeJobFromState(target, hydrated);
@@ -343,8 +390,8 @@ function AppInner({ resume }: { resume: boolean }) {
     setNavStack([]);
     setInlineJumpLabel(null);
     requestedResume.current = openPriority ? resumeFocus(target)?.key : undefined;
+    if(!setState(target,revision)){setLaunchError('The save is intact, but the session changed. Choose the slot again.');return;}
     setSavedState(target);
-    setState(target);
     setActiveTab(target.alive ? 'self' : 'chronicle');
     setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
     setActiveEventSignal(null);
@@ -461,19 +508,30 @@ function AppInner({ resume }: { resume: boolean }) {
     handleTrainForcePower,
   } = useTravelActions(navigation);
 
-  const handleResetSave = useCallback(() => {
-    playDatapadTone('nav');
-    cancelPendingSave();
-    clearGameState();
-    scrollCacheRef.current = {};
-    setNavStack([]);
-    setInlineJumpLabel(null);
-    setSavedState(null);
-    setState(null);
-    setActiveMinigame(null);
-    setFeedback(null);
-    setPhase('title');
-  }, [cancelPendingSave, setFeedback, setPhase, setSavedState, setState]);
+  const [deleteDraft,setDeleteDraft]=useState<LaunchSlotSnapshot|null>(null);
+  const [deleting,setDeleting]=useState(false);
+  const [deleteError,setDeleteError]=useState<string|null>(null);
+  const returningTitle=useCallback((preserve:CharacterState|null)=>{
+    scrollCacheRef.current={};setNavStack([]);setInlineJumpLabel(null);
+    setSavedState(preserve);setState(null);setActiveMinigame(null);setFeedback(null);setPhase('title');
+  },[setSavedState,setState,setFeedback,setPhase,setActiveMinigame]);
+  const handleResetSave=useCallback(async ()=>{
+    if(!await flushPendingSave()){showFeedback('Could not save this life. Keep it open or export a backup first.');return;}
+    if(phase==='gameover'){if(playingSlotId)setActiveSaveSlotId(playingSlotId);returningTitle(state);return;}
+    const slot=playingSlotId??getActiveSaveSlotId(),snapshot=snapshotLaunchSlots()?.slots.find(x=>x.slot.slotId===slot);
+    if(!snapshot||snapshot.slot.isEmpty){showFeedback('No populated active slot to delete.');return;}
+    setDeleteDraft(snapshot);setDeleteError(null);
+  },[flushPendingSave,phase,state,playingSlotId,snapshotLaunchSlots,returningTitle,showFeedback]);
+  const eraseActive=useCallback(async ()=>{
+    if(!deleteDraft||deleting)return;setDeleting(true);setDeleteError(null);
+    try{
+      const result=await deleteSaveSlotDurable(deleteDraft.slot.slotId as SaveSlotId,deleteDraft.revision);
+      if(!result.success){setDeleteError(result.error??'The save could not be removed safely.');return;}
+      cancelPendingSave();setDeleteDraft(null);returningTitle(loadGameState(getActiveSaveSlotId()));
+    }catch{setDeleteError('The save could not be removed safely.');}
+    finally{setDeleting(false);}
+  },[deleteDraft,deleting,cancelPendingSave,returningTitle]);
+  const deleteChooser=deleteDraft&&<DeleteSlotDialog snapshot={deleteDraft} busy={deleting} error={deleteError} onCancel={()=>{if(!deleting)setDeleteDraft(null);}} onConfirm={()=>void eraseActive()}/>;
 
   const handleReplayEra = useCallback(
     (eraId: string, factionId: string, speciesId: string, dynastySurname: string) => {
@@ -674,9 +732,11 @@ function AppInner({ resume }: { resume: boolean }) {
           <button type="button" disabled={eraLoading} data-testid="era-data-retry"
             onClick={() => { void ensureEraDataLoaded(state.eraId); }}
             className="min-h-[48px] px-4 rounded border border-amber-500 disabled:opacity-50">Retry</button>
-          <button type="button" disabled={eraLoading} onClick={() => { flushPendingSave(); setState(null); setPhase('title'); }}
+          <button type="button" disabled={eraLoading} onClick={async () => { if(await flushPendingSave()&&setState(null))setPhase('title'); }}
             className="min-h-[48px] ml-2 px-4 rounded border border-white/30">Return to title</button>
         </section>
+        {launchChooser}
+        {deleteChooser}
       </main>
     );
   }
@@ -712,6 +772,8 @@ function AppInner({ resume }: { resume: boolean }) {
           </div>
         )}
         <OfflineIndicator />
+        {launchChooser}
+        {deleteChooser}
       </>
     );
   }
@@ -920,7 +982,8 @@ function AppInner({ resume }: { resume: boolean }) {
                   Age {state.age}
                 </span>
               </div>
-              <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0 min-w-0">
+              <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight min-w-0 max-w-full">
                 <span className="hidden min-[370px]:inline text-[var(--theme-accent,#D98A2B)] font-semibold">
                   {formatGalacticYear(state.currentYear)}{' · '}
                 </span>
@@ -937,6 +1000,8 @@ function AppInner({ resume }: { resume: boolean }) {
                   </span>
                 )}
               </span>
+              {phase!=='paused'&&<PlayingSaveBadge status={playingSaveStatus} ownerId={state.id}/>}
+              </div>
             </div>
           </div>
 
@@ -1014,11 +1079,11 @@ function AppInner({ resume }: { resume: boolean }) {
           >
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-mono-tabular font-bold uppercase tracking-wider text-amber-300">
-                Save Storage Quota Notice
+                Save storage notice
               </p>
               <p className="text-xs text-amber-100/90 mt-0.5">{storageWarning}</p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -1027,8 +1092,15 @@ function AppInner({ resume }: { resume: boolean }) {
                 }}
                 className="min-h-[48px] px-3 rounded-md border border-amber-400/50 bg-amber-500/20 text-xs font-mono-tabular font-semibold text-amber-200 hover:bg-amber-500/30"
               >
-                Export JSON Backup
+                Export saved dynasty
               </button>
+              <button type="button" data-testid="export-current-life-recovery" onClick={async()=>{
+                const current=latestStateRef.current;
+                if(!current){showFeedback('No current life to export.');return;}
+                const json=exportCharacterSaveJson(current);
+                try{const result=await downloadTextFile('galactic-chronicle-recovery.json',json,'application/json;charset=utf-8');if(result.success){showFeedback('Current life recovery JSON exported.');return;}}catch{/* raw fallback */}
+                setRecoveryJson(json);
+              }} className="min-h-[48px] px-3 rounded-md border border-amber-400/50 text-xs text-amber-100">Export current life (including unsaved changes)</button>
               <button
                 type="button"
                 aria-label="Dismiss storage notice"
@@ -1636,6 +1708,9 @@ function AppInner({ resume }: { resume: boolean }) {
 
       {/* Offline Mode Banner */}
       <OfflineIndicator />
+      {launchChooser}
+      {deleteChooser}
+      {recoveryJson&&<section role="dialog" aria-modal="true" aria-label="Recovery save JSON" className="fixed inset-0 z-[150] bg-black/85 p-4 grid place-items-center"><div className="w-full max-w-lg bg-[#11151B] text-white rounded-xl p-4 space-y-3"><h2 className="font-bold">Copy your current life JSON</h2><textarea data-testid="recovery-save-json" aria-label="Recoverable save JSON" readOnly value={recoveryJson} className="w-full min-h-[220px] bg-[#090B0E] rounded p-3 font-mono text-xs"/><button type="button" className="min-h-[44px] w-full border border-white/20 rounded" onClick={()=>setRecoveryJson(null)}>Done</button></div></section>}
     </div>
     </DirectoryContext.Provider>
     </HubLocation.Provider>

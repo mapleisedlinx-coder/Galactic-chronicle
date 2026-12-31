@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { Story } from '../lifeStories';
 import { autonomyPolicies,interwovenBook,interwovenRoute,chapterId,INTERWOVEN_LIMIT,type AutonomyPolicy,type RelationshipChapter,type RelationshipTheme,type InterwovenChoice } from './interwovenModel';
@@ -97,7 +98,7 @@ export function tickInterwoven(before:Life,s:Life,c:GameCatalog):Life{
   entries.push({...makeChronicle(s,'interwoven-'+r.contactId,'milestone',person.name+' · A shared chapter remembered',callback),id:'interwoven-return/'+r.id+'/'+s.currentYear});
   changed=true;return {...r,status:'completed' as const,closureYear:s.currentYear,callback};
  });
- const next=book.policy==='minimal'||book.policy==='gentle'&&socialRoll(interwovenRoute(s),s.currentYear,'interwoven-gentle')>=.4?undefined:candidate(s,c,records);
+ const next=book.policy==='minimal'||book.policy==='gentle'&&socialRoll(s.replay?simulationIdentityKey(s):interwovenRoute(s),s.currentYear,'interwoven-gentle')>=.4?undefined:candidate(s,c,records);
  if(next){records.unshift(next);changed=true;}
  if(!changed&&!s.interwoven)return s;
  const updated=withRecords(s,records);

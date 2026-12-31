@@ -46,6 +46,7 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'handleQuickRandomStart'
   | 'handleQuickAdultStart'
   | 'handleLaunchScenario'
+  | 'onStartNew'
   | 'focus'
   | 'savedWorld'
   | 'savedEra'
@@ -76,7 +77,7 @@ export function LandingView({ panel }: { panel: Props }) {
     browseEra,
     handleQuickRandomStart,
     handleQuickAdultStart,
-    handleLaunchScenario,
+    handleLaunchScenario,onStartNew,
     focus,
     savedWorld,
     savedEra,
@@ -176,9 +177,9 @@ export function LandingView({ panel }: { panel: Props }) {
                 >
                   <span className="inline-flex items-center gap-2">
                     <Compass className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
-                    <span>Play a Curated Scenario</span>
+                    <span>Optional scenarios & seeded lives</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">8 Scenarios · Milestones</span>
+                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">6 seeded lives · 8 scenarios</span>
                 </button>
               </div>
               <nav className="sb-index" aria-label="Start options">
@@ -186,7 +187,7 @@ export function LandingView({ panel }: { panel: Props }) {
                 <button type="button" onClick={() => setScenariosOpen(true)}>Scenarios</button>
                 <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
                 {lightbox && <button type="button" data-testid="jump-gallery" onClick={() => jump('gallery')}>Gallery</button>}
-                <button type="button" onClick={() => setSlotsOpen(true)}>Saves</button>
+                <button type="button" data-testid="title-save-slots-nav" onClick={() => setSlotsOpen(true)}>Saves</button>
               </nav>
 
               {savedState && <Butterfly life={savedState} />}
@@ -202,6 +203,7 @@ export function LandingView({ panel }: { panel: Props }) {
                       setScenariosOpen(false);
                       handleLaunchScenario(id);
                     }}
+                    onLaunchReplay={options=>{setScenariosOpen(false);onStartNew(options);}}
                     onClose={() => setScenariosOpen(false)}
                   />
                 </Suspense>
@@ -211,6 +213,7 @@ export function LandingView({ panel }: { panel: Props }) {
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 md:hidden">
                 <button
                   type="button"
+                  data-testid="title-save-slots-btn"
                   onClick={() => {
                     playDatapadTone('nav');
                     setSlotsOpen(true);

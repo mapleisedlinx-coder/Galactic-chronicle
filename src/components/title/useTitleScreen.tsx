@@ -15,7 +15,6 @@ import type {
 } from '../../engine/types';
 import {
   clampStartYearForEra,
-  deleteSaveSlot,
   formatGalacticYear,
   generateFamilyBackgroundSeed,
   getActiveFactionsForEra,
@@ -33,6 +32,8 @@ import {
   setActiveSaveSlotId,
 } from '../../engine/engine';
 import type { SaveSlotId } from '../../engine/saveSlots';
+import { getDurableSlotRevision, deleteSaveSlotDurable } from '../../engine/saveSlots';
+import type { LaunchSlotSnapshot } from './LaunchSlotDialog';
 import {
   generateRandomCharacterSetup,
   generateRandomCitizenName,
@@ -64,7 +65,7 @@ export interface TitleScreenProps {
   catalog: GameCatalog;
   savedState: CharacterState | null;
   onStartNew: (options: CreateCharacterOptions) => void;
-  onContinue: (overrideState?: CharacterState, openPriority?: boolean) => void;
+  onContinue: (overrideState?: CharacterState, openPriority?: boolean, expectedRevision?:string|null) => void;
   onSaveSlotChanged?: (nextState: CharacterState | null) => void;
 }
 
@@ -150,12 +151,19 @@ export function useTitleScreen({
   const [activeSlotId, setActiveSlotId] = useState<SaveSlotId>(() => getActiveSaveSlotId());
   const [slotTick, setSlotTick] = useState(0);
   const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
+  const [deleteDraft,setDeleteDraft]=useState<LaunchSlotSnapshot|null>(null);
+  const [deleting,setDeleting]=useState(false);
+  const [deleteError,setDeleteError]=useState<string|null>(null);
 
   const saveSlots = useMemo(() => {
     void slotTick;
     void savedState;
     return listSaveSlots(catalog);
   }, [catalog, slotTick, savedState]);
+
+  // The title's displayed life is bound to this slot/revision, not just the
+  // character ID (portable copies can share an identity across slots).
+  const displayedRevision=useMemo(()=>getDurableSlotRevision(activeSlotId),[activeSlotId,savedState,slotTick]);
 
   const populatedSlotCount = useMemo(
     () => saveSlots.filter((s) => !s.isEmpty).length,
@@ -345,34 +353,47 @@ export function useTitleScreen({
     isFamilyCustomEdited,
   ]);
 
-  const handleSelectSlot = (slotId: SaveSlotId) => {
-    playDatapadTone('nav');
-    setActiveSaveSlotId(slotId);
-    setActiveSlotId(slotId);
-    const loaded = loadGameState(slotId);
-    onSaveSlotChanged?.(loaded);
+  const readReviewedSlot=(slotId:SaveSlotId)=>{
+    const revision=getDurableSlotRevision(slotId),loaded=loadGameState(slotId);
+    if(getDurableSlotRevision(slotId)!==revision){setBackupFeedback('This slot changed in another window. Select it again.');setSlotTick(n=>n+1);return null;}
+    return {revision,loaded};
   };
-
-  const handleLoadAndPlaySlot = (slotId: SaveSlotId) => {
-    playDatapadTone('confirm');
-    setActiveSaveSlotId(slotId);
-    setActiveSlotId(slotId);
-    const loaded = loadGameState(slotId);
-    if (loaded) {
-      onSaveSlotChanged?.(loaded);
-      setSlotsOpen(false);
-      onContinue(loaded);
+  const handleContinueCurrent=(_override?:CharacterState,openPriority=false)=>{
+    const slotId=getActiveSaveSlotId(),selected=readReviewedSlot(slotId);
+    if(slotId!==activeSlotId||!selected?.loaded||selected.loaded.id!==savedState?.id||selected.revision!==displayedRevision){
+      setBackupFeedback('The displayed save or active slot changed. Choose the current life from Saves.');setActiveSlotId(slotId);setSlotTick(n=>n+1);setSlotsOpen(true);
+      onSaveSlotChanged?.(selected?.loaded??null);return;
     }
+    onContinue(selected.loaded,openPriority,selected.revision);
   };
-
-  const handleDeleteSlot = (slotId: SaveSlotId) => {
-    playDatapadTone('alert');
-    deleteSaveSlot(slotId);
-    setSlotTick((n) => n + 1);
-    if (slotId === activeSlotId) {
-      onSaveSlotChanged?.(null);
-    }
-    setBackupFeedback(`Cleared ${slotId.replace('_', ' ').toUpperCase()}.`);
+  const handleSelectSlot=(slotId:SaveSlotId)=>{
+    const selected=readReviewedSlot(slotId);if(!selected)return;
+    playDatapadTone('nav');setActiveSaveSlotId(slotId);setActiveSlotId(slotId);
+    onSaveSlotChanged?.(selected.loaded);setSlotTick(n=>n+1);
+  };
+  const handleLoadAndPlaySlot=(slotId:SaveSlotId)=>{
+    const selected=readReviewedSlot(slotId);if(!selected?.loaded)return;
+    playDatapadTone('confirm');setActiveSaveSlotId(slotId);setActiveSlotId(slotId);
+    onSaveSlotChanged?.(selected.loaded);setSlotsOpen(false);onContinue(selected.loaded,false,selected.revision);
+  };
+  const handleDeleteSlot=(slotId:SaveSlotId)=>{
+    const revision=getDurableSlotRevision(slotId),slot=listSaveSlots(catalog).find(x=>x.slotId===slotId);
+    if(!slot||slot.isEmpty||getDurableSlotRevision(slotId)!==revision){setBackupFeedback('This slot changed. Review it again.');setSlotTick(n=>n+1);return;}
+    setDeleteDraft({slot,revision});setDeleteError(null);
+  };
+  const cancelDeleteSlot=()=>{if(!deleting){setDeleteDraft(null);setDeleteError(null);}};
+  const confirmDeleteSlot=async()=>{
+    if(!deleteDraft||deleting)return;
+    setDeleting(true);setDeleteError(null);
+    try{
+      const slotId=deleteDraft.slot.slotId as SaveSlotId;
+      const result=await deleteSaveSlotDurable(slotId,deleteDraft.revision);
+      if(!result.success){setDeleteError(result.error??'Could not delete this save safely.');return;}
+      playDatapadTone('confirm');setSlotTick(n=>n+1);
+      if(slotId===activeSlotId)onSaveSlotChanged?.(null);
+      setBackupFeedback(`Cleared ${deleteDraft.slot.label}.`);setDeleteDraft(null);
+    }catch{setDeleteError('Could not delete this save safely.');}
+    finally{setDeleting(false);}
   };
 
   const handleSelectEra = (eraId: string) => {
@@ -643,7 +664,7 @@ export function useTitleScreen({
     catalog,
     savedState,
     onStartNew,
-    onContinue,
+    onContinue:handleContinueCurrent,
     onSaveSlotChanged,
     viewMode,
     setViewMode,
@@ -719,7 +740,7 @@ export function useTitleScreen({
     selectedOriginActiveRep,
     handleSelectSlot,
     handleLoadAndPlaySlot,
-    handleDeleteSlot,
+    handleDeleteSlot,deleteDraft,deleting,deleteError,cancelDeleteSlot,confirmDeleteSlot,
     handleSelectEra,
     browseEra,
     handleStepYear,

@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { physicalMeetingLock, isAdultCompanion } from '../personal/relationships';
 import { romanceReady } from '../people/personality';
 import { prependChronicle } from '../chronicle/entries';
@@ -259,7 +260,7 @@ export function haveChildWithPartner(
   partnerId: string,
   catalog: GameCatalog,
   customFirstName?: string,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"family")
 ): {
   state: CharacterState;
   success: boolean;
@@ -488,7 +489,7 @@ export function adoptFoundling(
   state: CharacterState,
   catalog: GameCatalog,
   customFirstName?: string,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"family")
 ): { state: CharacterState; success: boolean; message: string; child?: RelationshipRecord } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };

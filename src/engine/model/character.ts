@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  replay?: import("../replay/model").ReplayRun;
   unwrittenPaths?: import("../unwritten/model").UnwrittenBook;
   powerAccountability?: import("../powerAccountability").AuthorityAccountability;
   authorityDismissals?: import("../reappointment").AuthorityDismissal[];

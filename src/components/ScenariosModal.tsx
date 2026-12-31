@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Compass, ShieldAlert, Sparkles, X } from 'lucide-react';
-import type { GameCatalog, ScenarioDef } from '../engine/types';
+import type { CreateCharacterOptions, GameCatalog, ScenarioDef } from '../engine/types';
 import { getAllCuratedScenarios } from '../engine/curatedScenarios';
 import { formatGalacticYear } from '../engine/engine';
+import { ReplayTemplatesPanel } from './ReplayTemplatesPanel';
 import { playDatapadTone } from '../engine/sound';
 
 interface ScenariosModalProps {
   open: boolean;
   catalog: GameCatalog;
   onLaunchScenario: (scenarioId: string) => void;
+  onLaunchReplay: (options: CreateCharacterOptions) => void;
   onClose: () => void;
 }
 
@@ -17,7 +19,7 @@ type DifficultyFilter = 'all' | 'Standard' | 'Hard';
 export const ScenariosModal: React.FC<ScenariosModalProps> = ({
   open,
   catalog,
-  onLaunchScenario,
+  onLaunchScenario,onLaunchReplay,
   onClose,
 }) => {
   const [filter, setFilter] = useState<DifficultyFilter>('all');
@@ -66,7 +68,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
               Step Directly Into a Defining Chapter
             </h2>
             <p className="text-xs text-[#94A3B8]">
-              Each run drops you into a hand-tuned era, homeworld, and three live milestones tracked throughout your life.
+              Choose a seeded starting life or one of the existing authored scenarios. Ordinary birth remains the main game.
             </p>
           </div>
           <button
@@ -98,7 +100,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
                     playDatapadTone('nav');
                     setFilter(level);
                   }}
-                  className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] px-3.5 rounded-lg text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-[#D98A2B] text-[#090B0E]'
                       : 'border border-white/[0.12] bg-[#111B2B] text-[#B4C3D4] hover:text-white'
@@ -116,6 +118,8 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
 
         {/* Scenario Cards Grid */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <ReplayTemplatesPanel catalog={catalog} onLaunch={onLaunchReplay}/>
+          <h3 className="font-semibold text-sm text-[#CBD5E1] mb-3">Existing curated scenarios</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filtered.map((scenario) => (
               <article
@@ -145,7 +149,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
                       {scenario.title}
                     </h3>
                     <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                      {scenario.homeworld} · Age {scenario.startingAge} · {scenario.startingCredits.toLocaleString()} cr
+                      {scenario.homeworld} · Age {scenario.startingAge} · at least {scenario.startingCredits.toLocaleString()} cr
                       {scenario.forceSensitive ? ' · Force-Sensitive' : ''}
                     </div>
                   </div>

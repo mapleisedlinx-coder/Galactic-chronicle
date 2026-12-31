@@ -1,14 +1,9 @@
 {
-  "version": "10.8.0",
-  "codename": "Enterprise & Community",
-  "releasedLabel": "Version 10.8.0",
-  "summary": "Ordinary civilian work, real company finances and voluntary local service become meaningful paths. Flexible work, earned performance review, bounded corporate cash-flow and actual community contributions connect life choices to real future consequences.",
+  "version": "10.9.0",
+  "codename": "Many Ways to Live",
+  "releasedLabel": "Version 10.9.0",
+  "summary": "Keep the lives you value safe. Real durable save transactions, explicit destinations and backup previews, exact portable life data, and six optional seeded replay templates support the natural birth-to-death experience.",
   "roadmap": [
-    {
-      "version": "10.9",
-      "title": "Many Ways to Live",
-      "goal": "Safer portable saves, measured performance, optional reproducible scenarios and a policy-aware life benchmark. Preserve and benchmark difficulty across save migration, forks and replay."
-    },
     {
       "version": "10.10",
       "title": "Connected Galaxy",
@@ -41,6 +36,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v109_safety",
+      "category": "upgrades",
+      "title": "Protect every life",
+      "metric": "Five slots · durable revisions",
+      "summary": "New lives, deletes and restores use actual slot identity and durable revision. Stale or invalid recovery cannot silently replace a valid life, and failed storage does not claim success. Export a backup of important lives.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v109_portable",
+      "category": "upgrades",
+      "title": "Preserve actual life history",
+      "metric": "Signed balances and long-lived characters",
+      "summary": "Valid long-lived ages and signed fractional credits are kept on compatible imports, with explicit rejection of unsupported or malformed records. Backup previews show actual destinations and collisions.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v109_replay",
+      "category": "events",
+      "title": "Six optional seeded replay lives",
+      "metric": "Worker · caregiver · scholar · exile · survivor · explorer",
+      "summary": "Choose a grounded alternative, actual difficulty and seed. Your preview uses lawful setup and real costs, and replay goals stay separate from ordinary legacy rewards. Natural birth stays the main experience.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v108_work",
       "category": "careers",

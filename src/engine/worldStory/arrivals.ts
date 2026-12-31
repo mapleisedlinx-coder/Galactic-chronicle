@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
@@ -272,7 +273,7 @@ export function resolveWorldArrivalChoice(
   state: CharacterState,
   choiceId: string,
   catalog?: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"arrival:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string } {
   const ws = ensureWorldStoryState(state, catalog);
   const pending = ws.pendingArrival && ageAppropriateWorldArrival(state, ws.pendingArrival);

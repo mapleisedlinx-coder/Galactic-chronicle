@@ -69,7 +69,7 @@ export function readSettlementBook(raw?:SettlementBook):SettlementBook|undefined
 /** Only completed durable local infrastructure affects the common market quote.
  * Active crises already enter planetEconomy, so raw shortage/metrics do not add another shock. */
 export function settlementEconomy(s:Life,id:string) {
- const r=s.settlements?.worlds[id]; if(!r||s.sandboxRules?.challenge!=null)return {pay:0,cost:0,business:0,cargo:0};
+ const b=s.settlements,r=b?.owner===s.id&&b.year<=s.currentYear?b.worlds[id]:undefined; if(!r||s.sandboxRules?.challenge!=null)return {pay:0,cost:0,business:0,cargo:0};
  const v=readMetrics(r.improvements,0,3);
  return {pay:Math.min(8,v.market*2+v.school),cost:-Math.min(8,v.housing*2+v.clinic),business:Math.min(8,v.market*2+v.school),cargo:-Math.min(6,v.market*2)};
 }
@@ -82,5 +82,5 @@ export function baseline(p:PlanetData):Metrics {
 /** A deliberately registered address affects the household budget while the player travels.
  * An unregistered starting address leaves the existing station-based quote untouched. */
 export function registeredResidenceId(s:Life):string|undefined {
- const b=s.settlements;return b?.owner===s.id&&b.residence.lastMoveYear!==undefined&&idOk(b.residence.planet)?b.residence.planet:undefined;
+ const b=s.settlements;return b?.owner===s.id&&b.year<=s.currentYear&&b.residence.lastMoveYear!==undefined&&idOk(b.residence.planet)?b.residence.planet:undefined;
 }

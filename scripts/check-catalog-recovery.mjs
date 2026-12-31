@@ -66,13 +66,15 @@ try {
     const { page } = run;
     const id = name => page.getByTestId(name);
     await id(button).click();
+    const freshStart=button==='title-adult-start-btn';
+    if(freshStart)await id('launch-confirm-btn').click();
     // Visible alert (not the transient loading status) must explicitly say that
     // the save has not changed and offer retry.
-    const alert = page.locator('[data-testid="catalog-load-status"][role="alert"]');
+    const alert = freshStart?id('launch-save-error'):page.locator('[data-testid="catalog-load-status"][role="alert"]');
     await alert.waitFor({ state: 'visible' });
     assert.match(await alert.innerText(), /Unable to load the complete era data/i);
     assert.match(await alert.innerText(), /saved life has not been changed/i);
-    await id('catalog-retry').waitFor({ state: 'visible' });
+    const retry=id(freshStart?'launch-retry-btn':'catalog-retry');await retry.waitFor({ state: 'visible' });
     assert.ok(run.rejectedCount() > 0, 'The test must really intercept a catalog request');
     assert.ok(await id('title-screen').isVisible(), 'Failed launch must keep the title screen');
     assert.equal(await id('life-scene').count(), 0, 'Failed launch must not enter gameplay');
@@ -83,7 +85,7 @@ try {
     // Restore the same catalog response, then retry the original action
     // without reloading or repicking its details.
     run.unblock();
-    await id('catalog-retry').click();
+    await retry.click();
     await id('life-scene').waitFor({ state: 'visible' });
     assert.equal(await id('title-screen').count(), 0);
     assert.equal(await id('catalog-load-status').count(), 0);

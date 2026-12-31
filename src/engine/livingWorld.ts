@@ -1,3 +1,4 @@
+import {replayRun,replayHash} from './replay/model';
 import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import { position, type Pulse } from './pulseModel';
@@ -192,7 +193,8 @@ export function addNews(w: World, year: number, text: string) {
 }
 export function newWorld(s: Player): World {
   const challenge = s.sandboxRules?.challenge;
-  const seed = challenge ?? hash(s.id);
+  const replay=replayRun(s);
+  const seed = challenge ?? (replay?replayHash("replay-world/"+replay.templateId+"/"+replay.seed):hash(s.id));
   const names = [
     'Mira Fen',
     'Oren Voss',

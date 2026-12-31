@@ -17,7 +17,7 @@ export function fastForwardYears(
   state: CharacterState,
   maxYears: number,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng?: RngFn
 ): FastForwardResult {
   const targetYears = clamp(maxYears, 1, 10);
   let cur = state;

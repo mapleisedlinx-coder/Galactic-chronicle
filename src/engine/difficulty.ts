@@ -15,7 +15,7 @@ export function getLifeDifficulty(s:Rules):LifeDifficulty {
 }
 export function difficultyChangeBlock(s:CharacterState):string|null {
   if(!s.alive)return 'This life has ended.';
-  if(s.sandboxRules?.challenge!=null || s.sandboxRules?.ironman || s.activeScenario)return 'Challenge, scenario and ironman rules cannot be changed.';
+  if(s.sandboxRules?.challenge!=null || s.sandboxRules?.ironman || s.activeScenario || s.replay)return 'Challenge, scenario and ironman rules cannot be changed.';
   if(lifeDecisionBusy(s) || s.electionState?.activeCampaign)return 'Resolve the current decision, detention, or campaign before changing difficulty.';
   return null;
 }

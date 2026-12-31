@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { checkJobEligibility } from './employment';
 import { checkPromotionEligibility } from './promotions';
 import { catalogForCharacter } from '../governance/registry';
@@ -72,7 +73,7 @@ export function resolveEventChoice(
   state: CharacterState,
   choiceId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"event:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string; checkPassed?: boolean } {
   catalog = catalogForCharacter(catalog,state);
   const event =

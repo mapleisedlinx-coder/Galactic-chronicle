@@ -177,6 +177,15 @@ try {
       await id('job-op-btn-tactical').click();
       assert.match(await checklist.innerText(),/2\/2 distinct/);
     }
+    // 10.9 persists through asynchronous revisioned storage. Confirm the
+    // actual authored outcomes reached a durable slot before testing reload;
+    // the UI alone must never stand in for a successful save.
+    await p.waitForFunction(({jobId,required})=>{
+      const slot=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1;
+      const proof=slot?.state?.apexPromotionProof;
+      return typeof slot?.revision==='string'&&slot.state.currentJobId===jobId&&proof?.owner===slot.state.id&&proof.jobId===jobId&&
+        new Set(proof.outcomes.map(outcome=>outcome.id)).size===required;
+    },{jobId,required});
     await p.reload();await openCareer();await checklist.waitFor();
     assert.match(await checklist.innerText(),new RegExp(required+'/'+required+' distinct'));
     assert.equal(await promote.isEnabled(),true,'All original prerequisites plus earned outcomes should qualify');

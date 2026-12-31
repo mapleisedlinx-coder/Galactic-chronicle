@@ -13,7 +13,7 @@ try{
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{let a=9551024;Math.random=()=>{a=(1664525*a+1013904223)>>>0;return a/4294967296;};});
- await page.goto('http://127.0.0.1:4205/');await page.getByTestId('title-adult-start-btn').click();
+ await page.goto('http://127.0.0.1:4205/');await page.getByTestId('title-adult-start-btn').click();await page.getByTestId('launch-confirm-btn').click();
  const hustle=page.getByTestId('quick-act-hustle');await hustle.waitFor();assert.match(await hustle.innerText(),/68% win · risk −\d+ cr, \+4 Heat, −3 morale/);
  const before=await getSave(page);const quoted=Number((await hustle.innerText()).match(/risk −(\d+) cr/)[1]);
  await hustle.click();await page.waitForFunction(n=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.actionsRemaining===n,before.actionsRemaining-1);

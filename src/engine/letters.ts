@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from './replay/model';
 import { isLivingSpouseRelationship } from './personal/relationships';
 import { prependChronicle } from './chronicle/entries';
 import { earned, emptyLegends, markObjective } from './legendStories';
@@ -209,7 +210,7 @@ export function due(s: Life) {
 export function letter(s: Life, p: Contact) {
   const m = s.mail ?? blank(),
     t = tie(s, p.id);
-  const seed = hash(s.id + p.id);
+  const seed = hash(simulationIdentityKey(s) + p.id);
   const topic =
     p.group !== 5 && t.visits < 2
       ? p.group * 2 + ((seed + t.visits) % 2)
@@ -233,7 +234,7 @@ export function recommended(s: Life, people: Contact[]) {
   return (
     people.find((p) => p.id === id) ??
     people.find((p) => tie(s, p.id).hurt) ??
-    people[(hash(s.id) + s.age) % people.length]
+    people[(hash(simulationIdentityKey(s)) + s.age) % people.length]
   );
 }
 export function mailLocked(s: Life, minAge = 6) {

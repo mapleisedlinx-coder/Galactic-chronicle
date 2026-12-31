@@ -4,6 +4,7 @@ import { useGameState } from '../context/GameStateContext';
 import { checkpoints, forkLife, histories, historyMode, locked, present, readTimeline, routeId,
   type Checkpoint, type HistoryMode, type Setup } from '../engine/butterfly';
 import { formatGalacticYear as year } from '../engine/enginePrimitives';
+import { migrateCharacterState } from '../engine/simulation/saveGame';
 import { getActiveSaveSlotId, hydrateSaveSlotsFromIndexedDb, insertTimeline, loadRawStateFromSlot,
   SAVE_SLOT_IDS, type SaveSlotId } from '../engine/saveSlots';
 import type { CharacterState as Life } from '../engine/types';
@@ -17,7 +18,7 @@ const modeNames = Object.keys(histories) as HistoryMode[];
 
 function readRoutes(): Route[] {
   return SAVE_SLOT_IDS.flatMap(slot => {
-    const life = loadRawStateFromSlot(slot);
+    const life = migrateCharacterState(loadRawStateFromSlot(slot), false);
     return life?.id && life.stats ? [{ slot, life: { ...life, timeline: readTimeline(life.timeline) } }] : [];
   });
 }
@@ -110,19 +111,19 @@ export function ButterflyTimelinesPane({
   onBusyChange?: (busy: boolean) => void;
   onScrollTop?: () => void;
 }) {
-  const { flushPendingSave } = useGameState();
+  const { flushPendingSave, playingSlotId } = useGameState();
   const switchTo = useContext(PlayTimeline);
-  function play(slot: SaveSlotId) {
-    flushPendingSave();
+  async function play(slot: SaveSlotId) {
+    if (!await flushPendingSave()) { report('Current progress is not saved. Export your life before switching slots.'); return; }
     const expected = routes.find(r => r.slot === slot);
-    const saved = loadRawStateFromSlot(slot);
+    const saved = migrateCharacterState(loadRawStateFromSlot(slot), false);
     if (!expected || !saved || routeId(expected.life) !== routeId(saved)) {
       report('That slot changed. Reopen Timelines to refresh.');
       return;
     }
     switchTo(slot);
   }
-  const [source] = useState(getActiveSaveSlotId);
+  const [source] = useState(() => playingSlotId ?? getActiveSaveSlotId());
   const [points, setPoints] = useState<Checkpoint[]>([]);
   const [routes, setRoutes] = useState<Route[]>([]);
   const [pick, choose] = useState(0);
@@ -140,9 +141,9 @@ export function ButterflyTimelinesPane({
 
   useEffect(() => {
     let alive = true;
-    flushPendingSave();
     void (async () => {
-      await hydrateSaveSlotsFromIndexedDb();
+      if (!await flushPendingSave()) { if (alive) { report('Current progress is not saved. Export your life before switching or branching.'); wait(false); } return; }
+      await hydrateSaveSlotsFromIndexedDb(s => migrateCharacterState(s, false) !== null);
       const saved = await checkpoints(source, life).catch(() => {
         if (alive) report('Local checkpoints unavailable. You can still branch from the present.');
         return [];
@@ -153,7 +154,7 @@ export function ButterflyTimelinesPane({
       setPoints(all);
       if (all.length) setSetup({ history: historyMode(all[0].before) });
       wait(false);
-    })();
+    })().catch(() => { if (alive) { report('Could not safely read the save slots. Reopen Timelines to retry.'); wait(false); } });
     return () => { alive = false; };
   }, [flushPendingSave, life, source]);
 
@@ -173,8 +174,8 @@ export function ButterflyTimelinesPane({
     if (pending.current || !point || !free) return;
     pending.current = true;
     wait(true);
-    flushPendingSave();
     try {
+      if (!await flushPendingSave()) { report('Current progress is not saved. Export your life before branching.'); return; }
       const next = forkLife(life, source, point, title, setup, crypto.randomUUID());
       if (!next || !await insertTimeline(source, free, next)) {
         report('Could not reserve that slot. Check storage and reopen Timelines.');
@@ -252,7 +253,8 @@ export function ButterflyTimelinesPane({
 }
 
 function Studio({ life, close }: { life: Life; close: () => void }) {
-  const [source] = useState(getActiveSaveSlotId);
+  const { playingSlotId } = useGameState();
+  const [source] = useState(() => playingSlotId ?? getActiveSaveSlotId());
   const [busy, setBusy] = useState(true);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {

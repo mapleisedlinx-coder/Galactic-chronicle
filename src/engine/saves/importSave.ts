@@ -1,9 +1,16 @@
+import { readReplayRun } from '../replay/model';
 import type { CharacterState, EventData, JobData } from '../types';
 import { SAVE_SCHEMA_VERSION } from '../enginePrimitives';
 import eras from '../../data/eras.json';
 import { sanitizeApStateForLoad } from '../actionPoints';
 
 const MAX_IMPORT_JSON_CHARS = 2_000_000;
+export const SINGLE_SAVE_SCHEMA_VERSION = 1;
+// All money receipts reconcile to cents. Preserve any finite authored amount
+// inside that representable range, including negative and fractional balances.
+const MAX_PORTABLE_CREDITS = Number.MAX_SAFE_INTEGER / 100;
+const LEGACY_AGE_FLOOR = 200; // Older human/alien saves could survive beyond species data.
+const MAX_AUTHORED_LIFESPAN_OVERRIDE = 500;
 export const FORBIDDEN_IMPORT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -19,6 +26,23 @@ const optionalStrings = (value: Record<string, unknown>, keys: string[]) =>
 const optionalBooleans = (value: Record<string, unknown>, keys: string[]) =>
   keys.every(key => value[key] == null || typeof value[key] === 'boolean');
 const knownEraIds = new Set(eras.map(era => era.id));
+const speciesAgeBounds = new Map<string,number>();
+for(const era of eras)for(const sp of era.speciesPool??[])speciesAgeBounds.set(sp.id,Math.max(speciesAgeBounds.get(sp.id)??0,sp.lifespanMax));
+const portableCredits=(value:unknown):value is number=>finite(value)&&Math.abs(value)<=MAX_PORTABLE_CREDITS;
+function invalidAgeOrLifespan(value:Record<string,unknown>):string|null {
+  if(!Number.isSafeInteger(value.age)||Number(value.age)<0||Number(value.age)>=Number.MAX_SAFE_INTEGER)return 'invalid character age';
+  if(!Number.isSafeInteger(value.lifespanMin)||!Number.isSafeInteger(value.lifespanMax)||Number(value.lifespanMin)<1||Number(value.lifespanMax)<Number(value.lifespanMin)||Number(value.lifespanMax)>=Number.MAX_SAFE_INTEGER)return 'invalid lifespan';
+  const rules=record(value.sandboxRules)?value.sandboxRules:undefined;
+  if(rules&&(!optionalBooleans(rules,['noAgeLimit','extraLives','ironman'])||(rules.lifespan!=null&&(!Number.isSafeInteger(rules.lifespan)||Number(rules.lifespan)<0||Number(rules.lifespan)>=Number.MAX_SAFE_INTEGER))))return 'invalid longevity rules';
+  const unlimited=rules?.noAgeLimit===true,extraLives=rules?.extraLives===true&&rules?.ironman!==true;
+  const speciesMax=typeof value.speciesId==='string'?speciesAgeBounds.get(value.speciesId)??0:0;
+  // Historical saved lifespan overrides up to the game's supported 500 years
+  // remain legitimate even if an old save omitted the original setup selection.
+  const explicitLimit=typeof rules?.lifespan==='number'?rules.lifespan:0;
+  if(!unlimited&&!extraLives&&Number(value.lifespanMax)>Math.max(speciesMax,MAX_AUTHORED_LIFESPAN_OVERRIDE,explicitLimit))return 'invalid lifespan limit';
+  if(!unlimited&&Number(value.age)>Math.max(LEGACY_AGE_FLOOR,speciesMax,Number(value.lifespanMax)))return 'character age exceeds supported lifespan';
+  return null;
+}
 
 /** Imported timeline-local jobs feed the ordinary career catalog and annual rates. */
 function isSavedJobData(value: unknown): value is JobData {
@@ -133,17 +157,20 @@ export function repairLegacyStoryletSave<T>(value:T):T {
 
 /** Validate types before migration; optional legacy fields may be absent. */
 export function invalidSaveShape(value: unknown): string | null {
-  if (!record(value) || !string(value.name) || !string(value.eraId) || !finite(value.age) ||
-      (value.age as number) < 0 || !record(value.stats)) return 'missing required character fields';
+  if (!record(value) || !string(value.name) || !string(value.eraId) || !string(value.id) || !string(value.speciesId) || !string(value.speciesName) || !string(value.factionId) || typeof value.alive!=='boolean' || !record(value.stats) || !['health','morale','intellect','combat','charisma'].every(k=>finite((value.stats as Record<string,unknown>)[k]))) return 'missing required character fields';
   if (!knownEraIds.has(value.eraId)) return 'unknown base era';
-  if (value.version != null && value.version !== 2 && value.version !== SAVE_SCHEMA_VERSION) return 'unsupported save version';
+  if (value.version !== undefined && value.version !== 2 && value.version !== SAVE_SCHEMA_VERSION) return 'unsupported save version';
+  const ageError=invalidAgeOrLifespan(value);if(ageError)return ageError;
+  if(!Number.isSafeInteger(value.currentYear)||Math.abs(Number(value.currentYear))>=Number.MAX_SAFE_INTEGER)return 'invalid currentYear';
+  if(!portableCredits(value.credits)||(value.peakCredits!=null&&!portableCredits(value.peakCredits)))return 'invalid or unrepresentable credit balance';
+  if(value.replay!==undefined&&!readReplayRun(value.replay,value as unknown as CharacterState))return 'invalid replay metadata';
   for (const key of ['id','speciesId','speciesName','homeworld','birthPlanetId','currentPlanetId','factionId','currentJobId','pendingEventId','pendingTransitionId','pendingCareerMilestoneId']) {
     if (value[key] != null && !string(value[key])) return 'invalid ' + key;
   }
   for (const key of ['alive','forceSensitive']) {
     if (value[key] != null && typeof value[key] !== 'boolean') return 'invalid ' + key;
   }
-  for (const key of ['currentYear','lifespanMin','lifespanMax','yearsInCurrentJob','peakCredits']) {
+  for (const key of ['currentYear','lifespanMin','lifespanMax','yearsInCurrentJob','peakCredits','galactic_heat','forceLevel','forceAlignment']) {
     if (value[key] != null && !finite(value[key])) return 'invalid ' + key;
   }
   for (const key of ['ownedAssetIds','triggeredUniqueEvents','triggeredMilestones','triggeredTransitions','ownedStarshipIds','learnedForcePowerIds']) {
@@ -181,6 +208,11 @@ export function parseImportedSaveJson(rawJson: string): {
     const parsed = JSON.parse(trimmed, (key, value) =>
       FORBIDDEN_IMPORT_KEYS.has(key) ? undefined : value
     ) as { format?: string; state?: CharacterState } & Partial<CharacterState>;
+    if(record(parsed)&&('format' in parsed||'schemaVersion' in parsed||'state' in parsed)){
+      if(parsed.format!=='galactic-chronicle-save'||!record(parsed.state))return {success:false,state:null,error:'Unsupported or incomplete single-life save envelope.'};
+      const envelope=parsed as {schemaVersion?:unknown};
+      if(envelope.schemaVersion!==undefined&&envelope.schemaVersion!==SINGLE_SAVE_SCHEMA_VERSION)return {success:false,state:null,error:'Unsupported single-life save schema version.'};
+    }
     const candidate = repairLegacyStoryletSave(
       parsed && parsed.format === 'galactic-chronicle-save' && parsed.state
         ? parsed.state
@@ -198,23 +230,18 @@ export function parseImportedSaveJson(rawJson: string): {
     if (candidate.factionRep && typeof candidate.factionRep === 'object' && !Array.isArray(candidate.factionRep)) {
       for (const [k, v] of Object.entries(candidate.factionRep)) {
         if (typeof v === 'number' && Number.isFinite(v)) {
-          sanitizedFactionRep[k] = Math.max(-100, Math.min(100, Math.round(v)));
+          sanitizedFactionRep[k] = Math.max(-100, Math.min(100, v));
         }
       }
     }
 
     const sanitized: CharacterState = {
       ...candidate,
-      age: Math.max(0, Math.min(200, Math.floor(candidate.age))),
-      currentYear:
-        typeof candidate.currentYear === 'number' && Number.isFinite(candidate.currentYear)
-          ? Math.round(candidate.currentYear)
-          : 0,
-      credits:
-        typeof candidate.credits === 'number' && Number.isFinite(candidate.credits)
-          ? Math.max(-1_000_000_000, Math.min(1_000_000_000, Math.round(candidate.credits)))
-          : 0,
-      galactic_heat: clampStat(candidate.galactic_heat, 0, 0, 100),
+      // Already validated lawful values: do not truncate identity, history or money.
+      age: candidate.age,
+      currentYear: candidate.currentYear,
+      credits: candidate.credits,
+      galactic_heat: finite(candidate.galactic_heat)?Math.max(0,Math.min(100,candidate.galactic_heat)):0,
       forceLevel: clampStat(candidate.forceLevel, 0, 0, 100),
       forceAlignment: clampStat(candidate.forceAlignment, 0, -100, 100),
       stats: {
@@ -225,10 +252,7 @@ export function parseImportedSaveJson(rawJson: string): {
         charisma: clampStat(rawStats.charisma, 50, 0, 100),
       },
       factionRep: sanitizedFactionRep,
-      ...sanitizeApStateForLoad({
-        ...candidate,
-        age: Math.max(0, Math.min(200, Math.floor(candidate.age))),
-      }),
+      ...sanitizeApStateForLoad(candidate),
       chronicle: Array.isArray(candidate.chronicle)
         ? candidate.chronicle.filter((c) => c && typeof c === 'object' && typeof c.title === 'string' && typeof c.body === 'string')
         : [],

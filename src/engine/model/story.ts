@@ -112,6 +112,8 @@ export interface ActiveStoryArcState {
 }
 
 export interface HallOfFameEntry {
+  replayOnly?: true;
+  difficulty?: import("../difficulty").LifeDifficulty;
   id: string;
   name: string;
   gender?: CharacterGender;
@@ -151,6 +153,7 @@ export interface LegacyHeirloomDef {
 }
 
 export interface CreateCharacterOptions {
+  replay?: import("../replay/model").ReplayLaunch;
   livingGalaxy?: boolean;
   name: string;
   gender?: CharacterGender;

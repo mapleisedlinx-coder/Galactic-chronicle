@@ -45,7 +45,9 @@ try {
   assert.equal(state.relationships.find(r=>r.id==='kid-qa').currentPlanetId,'naboo');
   await divorced.close();
   // 10.3: use the actual succession entry point, not an engine-only fixture.
-  // Inject quota failure only when the heir would replace the parent slot.
+  // Reject the heir on both durable backends first; then allow the actual IDB
+  // transaction while the local mirror still fails quota. Neither path may
+  // confuse the mirror with the authoritative dynasty.
   const legacy=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   legacy.on('pageerror',e=>errors.push(e.message));
   legacy.setDefaultTimeout(15000);
@@ -59,11 +61,21 @@ try {
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     const set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(key,value){
-      if(window.__rejectLegacyHandoff && key==='sw_life_sim_save_slots_v2'){
+      if(window.__rejectLocalLegacyHandoff && key==='sw_life_sim_save_slots_v2'){
         const next=JSON.parse(value).slot_1?.state;
         if(next?.id!==state.id)throw new DOMException('QA injected quota failure','QuotaExceededError');
       }
       return set.call(this,key,value);
+    };
+    const put=IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put=function(record,...args){
+      if(window.__rejectIdbLegacyHandoff && this.name==='save_slots' && record?.slotId==='slot_1' && record?.state?.id!==state.id){
+        // Abort the actual readwrite transaction without an uncaught exception.
+        // A local-only failure is NOT a failed handoff in 10.9.
+        this.transaction.abort();
+        return undefined;
+      }
+      return put.call(this,record,...args);
     };
   },parent);
   await legacy.goto('http://127.0.0.1:4298/');
@@ -86,28 +98,49 @@ try {
   await showEstate();
   assert.match(await legacy.getByTestId('legacy-estate-early-company-legacy-adult').innerText(),/No transfer/);
   assert.match(await legacy.getByTestId('legacy-estate-posthumous-company-legacy-adult').innerText(),/Receives Legacy Freight/);
-  await legacy.evaluate(()=>{window.__rejectLegacyHandoff=true;});
+  const idbSlot=()=>legacy.evaluate(()=>new Promise((resolve,reject)=>{
+    const open=indexedDB.open('sw_life_sim_idb_v1',1);
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result,tx=db.transaction('save_slots','readonly'),read=tx.objectStore('save_slots').get('slot_1');
+      read.onsuccess=()=>resolve(read.result??null);
+      read.onerror=()=>reject(read.error);
+      tx.oncomplete=()=>db.close();
+    };
+  }));
+  const baselineLocal=await stored(legacy),baselineIdb=await idbSlot();
+  await legacy.evaluate(()=>{window.__rejectLocalLegacyHandoff=true;window.__rejectIdbLegacyHandoff=true;});
   await confirm();
-  // Reload verifies the durable slot rather than trusting React's local state.
-  await legacy.waitForTimeout(700);
-  assert.equal((await stored(legacy)).id,parent.id);
+  await legacy.getByText('Succession could not be saved safely.',{exact:false}).first().waitFor({state:'attached'});
+  assert.deepEqual(await stored(legacy),baselineLocal,'Failed handoff must not change the local parent record');
+  assert.deepEqual(await idbSlot(),baselineIdb,'Failed handoff must not change the authoritative IndexedDB slot');
   assert.deepEqual(await hall(),baselineHall,'A failed handoff must not archive a still-playable parent');
   await legacy.reload();
   await legacy.getByTestId('title-continue-btn').tap();
+  assert.equal((await stored(legacy)).id,parent.id,'Both-backend failure preserves parent after reload');
   await showEstate();
+  await legacy.evaluate(()=>{window.__rejectLocalLegacyHandoff=true;window.__rejectIdbLegacyHandoff=false;});
   await confirm();
-  await legacy.waitForFunction(id=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.id!==id,parent.id);
-  const successor=await stored(legacy);
+  await legacy.waitForFunction(async id=>{
+    const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('sw_life_sim_idb_v1',1);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+    try{return await new Promise((resolve,reject)=>{const tx=db.transaction('save_slots','readonly'),read=tx.objectStore('save_slots').get('slot_1');read.onsuccess=()=>resolve(Boolean(read.result?.state?.id&&read.result.state.id!==id));read.onerror=()=>reject(read.error);});}finally{db.close();}
+  },parent.id);
+  const committed=await idbSlot(),successor=committed.state;
+  assert.equal((await stored(legacy)).id,parent.id,'Quota-protected local mirror remains unchanged until hydration');
+  assert.equal(committed.pendingHall?.id,'legend_'+parent.id,'Authoritative IDB-only handoff includes durable outbox');
   assert.equal(successor.generation,parent.generation+1);
   assert.equal(successor.currentYear,parent.currentYear);
   assert.equal(successor.businessEmpire,undefined);
   assert.equal(successor.handoffReceipt?.company.receives,false);
   assert.equal(successor.handoffReceipt?.mode,'early');
+  await legacy.waitForFunction(id=>JSON.parse(localStorage.getItem('galactic_chronicle_hall_of_legends_v1')??'[]').filter(entry=>entry.id==='legend_'+id).length===1,parent.id);
   assert.equal((await hall()).filter(entry=>entry.id==='legend_'+parent.id).length,1,'Committed succession archives the original life exactly once');
   await legacy.reload();
-  assert.equal((await stored(legacy)).id,successor.id,'Committed successor must survive immediate reload');
+  await legacy.waitForFunction(id=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')??'{}').slot_1?.state?.id===id,successor.id);
+  assert.equal((await stored(legacy)).id,successor.id,'Committed IDB-only successor must survive reload and restore local mirror');
+  assert.equal((await hall()).filter(entry=>entry.id==='legend_'+parent.id).length,1,'Outbox recovery cannot archive the same parent twice');
   await legacy.close();
-  console.log('Legacy handoff: failed durable write preserves original slot and Hall; retry survives reload.');
+  console.log('Legacy handoff: both-backend rejection preserves parent and Hall; IDB-only retry commits heir and outbox, restores mirror on reload, archives once.');
   assert.deepEqual(errors,[]);
   console.log('Family realism: adult finance agreement stored, co-parent custody moved named child, three Fold viewports readable.');
 }finally{await browser?.close();await new Promise(r=>server.httpServer.close(r));}

@@ -73,10 +73,13 @@ export {
 export { getEventChoiceOutcomePreview, resolveEventChoice } from './simulation/eventChoices';
 export {
   clearGameState,
+  clearGameStateDurable,
   importGameStateFromJson,
+  importGameStateFromJsonDurable,
   loadGameState,
   migrateCharacterState,
   saveGameState,
+  saveGameStateDurable,
 } from './simulation/saveGame';
 export {
   checkGalacticActivityEligibility,

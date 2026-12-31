@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from './replay/model';
 import { careerWorkStories } from './careerWork';
 import { formativeStories } from './people/formative';
 import { careerArcStories } from './careerArcs';
@@ -318,7 +319,7 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
     tell('ambition','What will you be remembered for?','Choose a goal. You can change your mind until you accept the award.',
       goals.map(id=>({id,label:ambitions[id].name,detail:ambitions[id].task,run:()=>chooseGoal(s,id)})));
   }
-  const offset=hash(s.id)+s.age;
+  const offset=hash(simulationIdentityKey(s))+s.age;
   function rank(v: Story) {
     if (v.priority === 0) return 0;
     // A contextual source is not a deadline: preserve established commitments

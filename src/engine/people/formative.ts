@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import type { CharacterState as Life,GameCatalog,RelationshipRecord as Person } from '../types';
 import type { Story } from '../lifeStories';
 import { formativeBook,formativeId,formativeRoute,formativeStage,FORMATIVE_LIMIT,readChildInterest,type FormativeChoice,type FormativeRecord,type FormativeTheme,type FormativeValue,type YouthInterest } from './formativeModel';
@@ -79,7 +80,7 @@ export function formativeSummary(s:Life){
 function choose(s:Life,c:GameCatalog){
  const records=formativeRecords(s);if(records.some(r=>r.year===s.currentYear))return;
  const candidates=options(s,c).filter(v=>!records.some(r=>r.theme===v.theme&&s.currentYear-r.year<2));
- candidates.sort((a,b)=>(b.rank+socialRoll(s.id+'/'+b.actor.id,s.currentYear,b.theme)*3)-(a.rank+socialRoll(s.id+'/'+a.actor.id,s.currentYear,a.theme)*3)||a.actor.id.localeCompare(b.actor.id)||a.theme.localeCompare(b.theme));
+ candidates.sort((a,b)=>(b.rank+socialRoll(simulationIdentityKey(s)+'/'+b.actor.id,s.currentYear,b.theme)*3)-(a.rank+socialRoll(simulationIdentityKey(s)+'/'+a.actor.id,s.currentYear,a.theme)*3)||a.actor.id.localeCompare(b.actor.id)||a.theme.localeCompare(b.theme));
  return candidates[0]?makeRecord(s,candidates[0]):undefined;
 }
 export function activeFormative(s:Life,c:GameCatalog){

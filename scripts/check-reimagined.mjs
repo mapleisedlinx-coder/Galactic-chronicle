@@ -1064,15 +1064,32 @@ try {
     const el = document.querySelector('[data-testid="lg5-active-beat"]');
     return el && el.getBoundingClientRect().top < innerHeight - 60;
   });
-  await byId('lg5-active-beat').locator('button:enabled').first().tap();
+  // The feedback DOM renders before the 10.9 asynchronous revision-checked
+  // autosave commits. Await the actual selected decision, not only its UI,
+  // before deliberately forcing the browser through a reload.
+  const selectedLivingChoice=byId('lg5-active-beat').locator('button:enabled').first();
+  const originalChoice=(await selectedLivingChoice.getAttribute('data-testid')).slice('lg5-choice-'.length);
+  const durableLivingChoice=async(slot,choiceId,title)=>{
+    await page.waitForFunction(({slot,choiceId,title})=>{
+      const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}')[slot]?.state;
+      const lg=s?.livingGalaxy5,d=lg?.decisions?.find(x=>x.title===title&&x.choiceId===choiceId&&x.year===s.currentYear);
+      return !!d&&!lg.activeBeat&&lg.lastFeedback?.year===s.currentYear&&
+        lg.lastFeedback.title===title+' — '+d.choiceLabel&&
+        s.chronicle.some(x=>x.year===s.currentYear&&x.title===title+': '+d.choiceLabel);
+    },{slot,choiceId,title});
+    return page.evaluate(slot=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2'))[slot].state.livingGalaxy5.lastFeedback.title,slot);
+  };
+  await selectedLivingChoice.tap();
   await byId('lg5-last-feedback').waitFor();
   await byId('lg5-active-beat').waitFor({ state: 'detached' });
-  console.log('Restored the same decision, selected one choice and received feedback');
+  const originalFeedback=await durableLivingChoice('slot_1',originalChoice,before);
+  console.log('Restored the same decision, selected one choice and durably received feedback');
   await page.reload();
   await tap('title-continue-btn');
   await byId('life-scene').waitFor();
   await openTools();
   await byId('lg5-last-feedback').waitFor();
+  assert.ok((await byId('lg5-last-feedback').innerText()).includes(originalFeedback));
   assert.equal(await byId('lg5-active-beat').count(), 0);
   // Live UI only. Replay the completed story on disk and then return to it.
   await tap('butterfly');
@@ -1089,9 +1106,13 @@ try {
   await byId('lg5-active-beat').waitFor();
   assert.equal(await byId('lg5-active-beat').locator('h3').innerText(),before);
   const alternate = byId('lg5-active-beat').locator('button:enabled').nth(1);
+  const alternateChoice=(await alternate.getAttribute('data-testid')).slice('lg5-choice-'.length);
+  assert.notEqual(alternateChoice,originalChoice);
   await alternate.tap();
   await byId('lg5-last-feedback').waitFor();
   await byId('lg5-active-beat').waitFor({state:'detached'});
+  const alternateFeedback=await durableLivingChoice('slot_2',alternateChoice,before);
+  assert.notEqual(alternateFeedback,originalFeedback);
   await page.reload();
   // Timelines is also available directly on the title screen, outside My Life.
   await byId('title-continue-btn').waitFor();
@@ -1139,6 +1160,7 @@ try {
   assert.ok((await book.innerText()).includes('House Orion'));
   assert.equal(await byId('deed-keep').isDisabled(), true);
   await captureEvidence(page, { path: artifactDir+'/house-promise.png' });
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.bloodlines?.name==='Orion'&&s.bloodlines.lastYear===s.currentYear&&s.bloodlines.grants.some(g=>g.wing===1&&g.phase==='promised');});
   await page.reload();
   await tap('title-continue-btn');
   await tap('life-subtab-family');
@@ -1203,6 +1225,7 @@ try {
   await front.getByText(/Objective lost/).waitFor();
   await front.getByRole('button',{name:'Close Frontlines'}).tap();
   await front.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state?.frontlines?.reports?.some(r=>/Objective lost/.test(r.body)));
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
@@ -1245,6 +1268,7 @@ try {
   await byId('hz-travel').waitFor();
   assert.match(await guide.innerText(),/Tipoca Breakwater/);
   await captureEvidence(page, {path:artifactDir+'/horizons-atlas.png'});
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.horizons?.pages?.taris?.found===s?.currentYear&&s.horizons.log.some(r=>r.planet==='taris'&&/You found/.test(r.body));});
   await page.reload();
   await tap('title-continue-btn');
   await tap('horizons');
@@ -1266,6 +1290,7 @@ try {
   await tap('sa-hunt');
   await byId('sa-rescue').waitFor();
   await captureEvidence(page, {path:artifactDir+'/shadows.png'});
+  await page.waitForFunction(()=>{const a=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state?.affairs;return a?.hunts>0&&a.exposure===2&&a.witness!==undefined;});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
@@ -1285,6 +1310,7 @@ try {
     await captureEvidence(page, {path:artifactDir+'/ascendancy-'+width+'.png'});
   }
   await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>{const a=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state?.affairs;return a?.seat?.order==='clinic'&&/night clinics/i.test(a.last);});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
@@ -1350,6 +1376,7 @@ try {
   await tap('company-tab-ops');
   await byId('business-ops-panel').waitFor();
   await tap('company-tab-house');
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.businessEmpire?.lastDriveYear===s.currentYear&&s.businessEmpire.treasury?.contributed>=1000;});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-path');
@@ -1415,6 +1442,7 @@ try {
   await arrival.waitFor();
   await arrival.locator('button[data-testid^="world-arrival-choice-"]:enabled').first().tap();
   await arrival.waitFor({state:'hidden'});
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.currentPlanetId==='kamino'&&s.worldStory?.pendingArrival===null&&s.postcards?.some(p=>p.planet==='taris');});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
@@ -1446,6 +1474,7 @@ try {
   await tap('il-heir');
   await byId('il-now').waitFor({state:'detached'});
   await tap('il-close');
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.lifeLine?.goal==='skies'&&s.lifeLine.reward==='heir'&&new Set(s.postcards?.map(p=>p.planet)).size>=2;});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-self');
@@ -1513,6 +1542,7 @@ try {
   await captureEvidence(page, {path:artifactDir+'/command-dispatch.png'});
   await tap('dispatch-favor');
   await byId('dispatch-memory').waitFor();
+  await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1?.state;return s?.dispatches?.some(d=>d.answer==='favor'&&d.year===s.currentYear);});
   await page.reload();
   await tap('title-continue-btn');
   await tap('mobile-tab-galaxy');

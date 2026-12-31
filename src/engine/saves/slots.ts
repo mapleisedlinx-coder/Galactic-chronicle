@@ -1,115 +1,38 @@
 import { SAVE_STORAGE_KEY, getPlayableChildren } from '../enginePrimitives';
 import type { CharacterState, ChronicleEntry, GameCatalog, HallOfLegendsEntry, SaveSlotSummary } from '../types';
-import { IDB_STORE, openSaveDatabase, idbPutSlot, idbDeleteSlot, idbLoadAllSlots } from './indexedDb';
-
-export const LEGACY_SAVE_STORAGE_KEY = 'sw_life_sim_save_v2';
-export const SAVE_SLOTS_STORAGE_KEY = 'sw_life_sim_save_slots_v2';
-export const ACTIVE_SAVE_SLOT_KEY = 'sw_life_sim_active_slot_v2';
-export const MAX_SAVE_SLOTS = 5;
-const ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES = 4_800_000;
-
-export const SAVE_SLOT_IDS = ['slot_1', 'slot_2', 'slot_3', 'slot_4', 'slot_5'] as const;
-export type SaveSlotId = (typeof SAVE_SLOT_IDS)[number];
-
-export interface StoredSaveSlot {
-  slotId: SaveSlotId;
-  updatedAt: string;
-  state: CharacterState;
-  /** Browser-local outbox, never part of exported character data. */
-  pendingHall?: HallOfLegendsEntry;
-}
-
-type SaveSlotMap = Partial<Record<SaveSlotId, StoredSaveSlot>>;
-
-export type StorageHealthMode = 'healthy' | 'compacted' | 'idb_only' | 'warning';
-
-export interface StorageHealthStatus {
-  mode: StorageHealthMode;
-  localBytes: number;
-  estimatedQuotaBytes: number;
-  usagePct: number;
-  idbAvailable: boolean;
-  message: string | null;
-  updatedAt: string;
-}
-
-type StorageHealthListener = (status: StorageHealthStatus) => void;
-
-let memorySlotCache: SaveSlotMap = {};
-let localStorageWriteFailed = false;
+import { parseImportedSaveJson,invalidSaveShape } from './importSave';
+import { idbPutSlot,idbReadAllSlots,idbCompareAndPutSlots } from './indexedDb';
+import {SAVE_SLOT_IDS,isSlotId,recordEnvelope,compareRecords,stateRevision,recordVersion,nextStamp,type SaveSlotId,type StoredSaveSlot,type SlotRecord,type SlotRecordMap,type SlotRevisionSnapshot} from './slotRecords';
+export {SAVE_SLOT_IDS};
+export type {SaveSlotId,StoredSaveSlot,SlotRevisionSnapshot};
+export const LEGACY_SAVE_STORAGE_KEY='sw_life_sim_save_v2';
+export const SAVE_SLOTS_STORAGE_KEY='sw_life_sim_save_slots_v2';
+export const ACTIVE_SAVE_SLOT_KEY='sw_life_sim_active_slot_v2';
+export const MAX_SAVE_SLOTS=5;
+const ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES=4_800_000;
+type SaveSlotMap=Partial<Record<SaveSlotId,StoredSaveSlot>>;
+export type SlotWriteResult={success:boolean;revision:string|null;durable:'local'|'indexeddb'|'none';error:string|null;conflict?:boolean};
+export type StorageHealthMode='healthy'|'compacted'|'idb_only'|'warning';
+export interface StorageHealthStatus {mode:StorageHealthMode;localBytes:number;estimatedQuotaBytes:number;usagePct:number;idbAvailable:boolean;message:string|null;updatedAt:string}
+export interface StorageQuotaHealthReport extends StorageHealthStatus {needsBackupWarning:boolean}
+type StorageHealthListener=(status:StorageHealthStatus)=>void;
+const listeners=new Set<StorageHealthListener>();
+let health:StorageHealthStatus={mode:'healthy',localBytes:0,estimatedQuotaBytes:ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES,usagePct:0,idbAvailable:typeof indexedDB!=='undefined',message:null,updatedAt:new Date().toISOString()};
+/** This cache contains only records observed after a successful durable commit or
+ * durable read. Never retain rejected candidate writes as successful saves. */
+let confirmed:SlotRecordMap={};
+let idbOnly:SlotRecordMap={};
 let volatileSlot:SaveSlotId|undefined;
-const healthListeners = new Set<StorageHealthListener>();
-let currentStorageHealth: StorageHealthStatus = {
-  mode: 'healthy',
-  localBytes: 0,
-  estimatedQuotaBytes: ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES,
-  usagePct: 0,
-  idbAvailable: typeof indexedDB !== 'undefined',
-  message: null,
-  updatedAt: new Date().toISOString(),
-};
-
-function notifyStorageHealth(next: Partial<StorageHealthStatus>): void {
-  currentStorageHealth = {
-    ...currentStorageHealth,
-    ...next,
-    updatedAt: new Date().toISOString(),
-  };
-  for (const listener of healthListeners) {
-    try {
-      listener(currentStorageHealth);
-    } catch {
-      // Ignore subscriber exceptions
-    }
-  }
+function estimateLocalSaveBytes(){
+ try{const storage=window.localStorage;return [SAVE_SLOTS_STORAGE_KEY,LEGACY_SAVE_STORAGE_KEY,SAVE_STORAGE_KEY].reduce((n,k)=>n+(storage.getItem(k)?.length??0)*2,0);}catch{return 0;}
 }
-
-export interface StorageQuotaHealthReport extends StorageHealthStatus {
-  needsBackupWarning: boolean;
+function notify(mode:StorageHealthMode,message:string|null){
+ const localBytes=estimateLocalSaveBytes();health={...health,mode,message,localBytes,usagePct:Math.min(100,Math.round(localBytes/ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES*100)),updatedAt:new Date().toISOString(),idbAvailable:typeof indexedDB!=='undefined'};
+ for(const cb of listeners)try{cb(health);}catch{/* observer only */}
 }
-
-export function getStorageHealthStatus(): StorageHealthStatus {
-  const localBytes = estimateLocalSaveBytes();
-  const usagePct = Math.min(100, Math.round((localBytes / ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES) * 100));
-  return {
-    ...currentStorageHealth,
-    localBytes,
-    usagePct,
-    idbAvailable: typeof indexedDB !== 'undefined',
-  };
-}
-
-export function getStorageQuotaHealth(): StorageQuotaHealthReport {
-  const status = getStorageHealthStatus();
-  const needsBackupWarning =
-    status.mode === 'compacted' ||
-    status.mode === 'idb_only' ||
-    status.mode === 'warning' ||
-    status.usagePct >= 82;
-  return {
-    ...status,
-    needsBackupWarning,
-  };
-}
-
-export function subscribeStorageHealth(listener: StorageHealthListener): () => void {
-  healthListeners.add(listener);
-  return () => {
-    healthListeners.delete(listener);
-  };
-}
-
-function estimateLocalSaveBytes(): number {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return 0;
-    const rawSlots = window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY) ?? '';
-    const rawLegacy = window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY) ?? '';
-    return (rawSlots.length + rawLegacy.length) * 2;
-  } catch {
-    return 0;
-  }
-}
-
+export function getStorageHealthStatus(){const localBytes=estimateLocalSaveBytes();return {...health,localBytes,usagePct:Math.min(100,Math.round(localBytes/ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES*100)),idbAvailable:typeof indexedDB!=='undefined'};}
+export function getStorageQuotaHealth():StorageQuotaHealthReport{const s=getStorageHealthStatus();return {...s,needsBackupWarning:s.mode!=='healthy'||s.usagePct>=82};}
+export function subscribeStorageHealth(listener:StorageHealthListener){listeners.add(listener);return ()=>{listeners.delete(listener);};}
 const PROTECTED_CHRONICLE_TYPES = new Set<ChronicleEntry['type']>([
   'milestone',
   'death',
@@ -143,251 +66,242 @@ export function compactCharacterForLocalStorage(
   };
 }
 
-export function readSlotMap(): SaveSlotMap {
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) {
-      return { ...memorySlotCache };
-    }
-    const raw = window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY);
-    if (!raw) {
-      return localStorageWriteFailed ? { ...memorySlotCache } : {};
-    }
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') {
-      return localStorageWriteFailed ? { ...memorySlotCache } : {};
-    }
-    const merged: SaveSlotMap = { ...(parsed as SaveSlotMap) };
-    if (localStorageWriteFailed) {
-      for (const id of SAVE_SLOT_IDS) {
-        const mem = memorySlotCache[id];
-        const disk = merged[id];
-        if (mem && (!disk || mem.updatedAt >= disk.updatedAt)) {
-          merged[id] = mem;
-        }
-      }
-    }
-    return merged;
-  } catch {
-    return { ...memorySlotCache };
-  }
+
+type Validator=(state:CharacterState)=>boolean;
+function basicState(state:unknown):state is CharacterState{
+ if(!state||typeof state!=='object')return false;
+ const s=state as CharacterState;
+ return !invalidSaveShape(s)&&typeof s.id==='string'&&!!s.id&&typeof s.speciesId==='string'&&!!s.speciesId&&typeof s.speciesName==='string'&&!!s.speciesName&&typeof s.factionId==='string'&&!!s.factionId&&typeof s.alive==='boolean'&&
+ [s.currentYear,s.lifespanMin,s.lifespanMax,s.credits,s.stats?.health,s.stats?.morale,s.stats?.intellect,s.stats?.combat,s.stats?.charisma].every(Number.isFinite);
 }
-
-function writeSlotMap(map: SaveSlotMap): { ok: boolean; compacted: boolean } {
-  if (typeof window === 'undefined') {
-    localStorageWriteFailed = true;
-    return { ok: false, compacted: false };
-  }
-  try {
-    const serialized = JSON.stringify(map);
-    window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, serialized);
-    localStorageWriteFailed = false;
-    const localBytes = estimateLocalSaveBytes();
-    const usagePct = Math.min(100, Math.round((localBytes / ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES) * 100));
-    notifyStorageHealth({
-      mode: usagePct >= 82 ? 'warning' : 'healthy',
-      localBytes,
-      usagePct,
-      message:
-        usagePct >= 82
-          ? `Browser save storage is ${usagePct}% full — IndexedDB backup is active; consider exporting JSON backups.`
-          : null,
-    });
-    return { ok: true, compacted: false };
-  } catch {
-    // Pass 1: Remove redundant legacy mirror to immediately free up to 50% quota
-    try {
-      window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);
-      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, JSON.stringify(map));
-      localStorageWriteFailed = false;
-      const localBytes = estimateLocalSaveBytes();
-      const usagePct = Math.min(100, Math.round((localBytes / ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES) * 100));
-      notifyStorageHealth({
-        mode: 'warning',
-        localBytes,
-        usagePct,
-        message: 'Freed legacy save mirror to stay within browser storage quota. Full saves are backed up in IndexedDB.',
-      });
-      return { ok: true, compacted: false };
-    } catch {
-      // Pass 2: Compact old non-milestone chronicle logs for localStorage mirror while preserving full history in IndexedDB
-      const compactedMap: SaveSlotMap = {};
-      for (const id of SAVE_SLOT_IDS) {
-        const slot = map[id];
-        if (!slot) continue;
-        compactedMap[id] = {
-          ...slot,
-          state: compactCharacterForLocalStorage(slot.state, 120),
-        };
-      }
-      try {
-        window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, JSON.stringify(compactedMap));
-        localStorageWriteFailed = true;
-        const localBytes = estimateLocalSaveBytes();
-        const usagePct = Math.min(100, Math.round((localBytes / ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES) * 100));
-        notifyStorageHealth({
-          mode: 'compacted',
-          localBytes,
-          usagePct,
-          message:
-            'Save storage reached browser localStorage limit — compacted local mirror while keeping full dynasty chronicles safe in IndexedDB.',
-        });
-        return { ok: true, compacted: true };
-      } catch {
-        localStorageWriteFailed = true;
-        notifyStorageHealth({
-          mode: typeof indexedDB !== 'undefined' ? 'idb_only' : 'warning',
-          localBytes: estimateLocalSaveBytes(),
-          usagePct: 100,
-          message:
-            typeof indexedDB !== 'undefined'
-              ? 'Browser localStorage is full — saving full dynasty records to IndexedDB instead. Export a JSON backup for safety.'
-              : 'Browser storage is full — export a JSON backup to prevent losing progress.',
-        });
-        return { ok: false, compacted: true };
-      }
-    }
-  }
+/** Without an app-supplied full non-register migration validator, still require
+ * the neutral pure import validator, and never overwrite valid data with an
+ * unvalidated or malformed candidate. */
+function defaultValidator(s:CharacterState){
+ try{return basicState(s)&&parseImportedSaveJson(JSON.stringify(s)).success;}catch{return false;}
 }
-
-/**
- * Hydrates in-memory and localStorage save slots from IndexedDB on startup so
- * long dynasties or quota-protected sessions recover seamlessly with full history.
- */
-export async function hydrateSaveSlotsFromIndexedDb(): Promise<number> {
-  const idbSlots = await idbLoadAllSlots();
-  if (idbSlots.length === 0) return 0;
-
-  const currentMap = readSlotMap();
-  let recovered = 0;
-  let changed = false;
-
-  for (const record of idbSlots) {
-    if (!record || !(SAVE_SLOT_IDS as readonly string[]).includes(record.slotId) || !record.state) {
-      continue;
-    }
-    const existing = currentMap[record.slotId];
-    const idbIsNewer = !existing || record.updatedAt > existing.updatedAt;
-    const idbHasRicherChronicle =
-      Boolean(existing) &&
-      record.updatedAt === existing!.updatedAt &&
-      (record.state.chronicle?.length ?? 0) > (existing!.state.chronicle?.length ?? 0);
-
-    if (idbIsNewer || idbHasRicherChronicle) {
-      memorySlotCache[record.slotId] = record;
-      currentMap[record.slotId] = record;
-      recovered++;
-      changed = true;
-    }
+let hydrationValidator:Validator=defaultValidator;
+function validState(r:SlotRecord|undefined,validate:Validator=basicState){
+ if(!r)return false;if(r.deleted)return true;
+ try{return validate(r.state);}catch{return false;}
+}
+function localRecords():{map:SlotRecordMap;readable:boolean;hasMap:boolean;damaged?:boolean}{
+ try{
+  const storage=window.localStorage,raw=storage.getItem(SAVE_SLOTS_STORAGE_KEY);
+  let body:Record<string,any>;try{body=raw?JSON.parse(raw):{};}catch{return {map:{},readable:false,hasMap:true,damaged:true};}
+  if(!body||typeof body!=='object'||Array.isArray(body))return {map:{},readable:false,hasMap:Boolean(raw),damaged:true};
+  const map:SlotRecordMap={};
+  for(const id of SAVE_SLOT_IDS){
+   const row=body[id];if(recordEnvelope(row)&&row.slotId===id)map[id]=row;
+   else if(row&&typeof row==='object'){
+    // Retain a corrupt record for explicit recovery; do not advertise its slot as empty.
+    map[id]={slotId:id,updatedAt:'1970-01-01T00:00:00.000Z',state:row.state??row} as StoredSaveSlot;
+   }
   }
-
-  if (changed) {
-    writeSlotMap(currentMap);
+  if(!Object.keys(map).length){
+   const legacy=storage.getItem(LEGACY_SAVE_STORAGE_KEY)??storage.getItem(SAVE_STORAGE_KEY);
+   if(legacy){let state:CharacterState;try{state=JSON.parse(legacy);}catch{return {map:{},readable:false,hasMap:false,damaged:true};}if(state&&typeof state==='object')map.slot_1={slotId:'slot_1',updatedAt:'1970-01-01T00:00:00.000Z',state};}
   }
+  return {map,readable:true,hasMap:Boolean(raw&&Object.keys(body).length)};
+ }catch{return {map:{},readable:false,hasMap:false};}
+}
+function choose(a:SlotRecord|undefined,b:SlotRecord|undefined,validate:Validator=basicState):SlotRecord|undefined{
+ if(!a)return b;if(!b)return a;
+ const av=validState(a,validate),bv=validState(b,validate);
+ if(av!==bv)return av?a:b;
+ return compareRecords(a,b)>=0?a:b;
+}
+function merge(base:SlotRecordMap,other:SlotRecordMap,validate:Validator=basicState){
+ const map={...base};for(const id of SAVE_SLOT_IDS){const chosen=choose(base[id],other[id],validate);if(chosen)map[id]=chosen;}
+ return map;
+}
+function currentRecords():SlotRecordMap{
+ const local=localRecords();return merge(local.readable?local.map:confirmed,idbOnly);
+}
+function recordsFromIdb(rows:SlotRecord[]):SlotRecordMap {
+ const map:SlotRecordMap={};for(const r of rows)if(recordEnvelope(r))map[r.slotId]=r;return map;
+}
+export function readSlotMap():SaveSlotMap{
+ const raw=currentRecords(),map:SaveSlotMap={};
+ for(const id of SAVE_SLOT_IDS){const r=raw[id];if(r&&!r.deleted)map[id]=r;}
+ return map;
+}
+export function getDurableSlotRevision(slot:SaveSlotId):string|null{return stateRevision(currentRecords()[slot]);}
+export function getSlotRevisionSnapshot():SlotRevisionSnapshot{
+ const map=currentRecords();return Object.fromEntries(SAVE_SLOT_IDS.map(id=>[id,stateRevision(map[id])])) as SlotRevisionSnapshot;
+}
+export function getActiveSaveSlotId():SaveSlotId{
+ if(volatileSlot)return volatileSlot;
+ try{const id=window.localStorage.getItem(ACTIVE_SAVE_SLOT_KEY);if(isSlotId(id))return id;}catch{/* unavailable */}
+ return 'slot_1';
+}
+export function setActiveSaveSlotId(slot:SaveSlotId){
+ if(!isSlotId(slot))return;volatileSlot=slot;
+ try{window.localStorage.setItem(ACTIVE_SAVE_SLOT_KEY,slot);volatileSlot=undefined;}catch{/* volatile pointer only */}
+}
+function removeMirrors(){
+ try{window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);window.localStorage.removeItem(SAVE_STORAGE_KEY);}catch{/* authoritative map remains */}
+}
+function removeRedundantMirrors(prior:SlotRecordMap,durableIdb:boolean){
+ for(const key of [LEGACY_SAVE_STORAGE_KEY,SAVE_STORAGE_KEY]){
+  try{const raw=window.localStorage.getItem(key);if(!raw)continue;
+   const parsed=JSON.parse(raw);
+   // A mirror is redundant only when it matches an actual valid full record.
+   // Do not erase an unrelated or malformed old archive to make room.
+   if(Object.values(prior).some(r=>r&&!r.deleted&&basicState(r.state)&&JSON.stringify(r.state)===JSON.stringify(parsed)))window.localStorage.removeItem(key);
+   else if(durableIdb&&basicState(parsed)&&Object.values(confirmed).some(r=>r&&!r.deleted&&r.state.id===parsed.id&&r.state.currentYear>=parsed.currentYear))window.localStorage.removeItem(key);
+  }catch{/* preserve uncertain fallback */}
+ }
+}
+function writeLocalMap(map:SlotRecordMap,prior:ReturnType<typeof localRecords>,durableIdb=false):boolean{
+ if(!prior.readable)return false;
+ let serialized:string;try{serialized=JSON.stringify(map);}catch{return false;}
+ try{window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY,serialized);}
+ catch{
+  // Only remove duplicate legacy mirrors when a previous authoritative map
+  // exists or this exact replacement is already committed to IndexedDB.
+  if(!prior.hasMap&&!durableIdb)return false;
+  try{removeRedundantMirrors(prior.map,durableIdb);window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY,serialized);}catch{return false;}
+ }
+ confirmed={...map};for(const id of SAVE_SLOT_IDS)if(idbOnly[id]&&map[id]&&compareRecords(map[id]!,idbOnly[id]!)>=0)delete idbOnly[id];
+ const bytes=estimateLocalSaveBytes(),high=bytes/ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES>=.82;
+ notify(high?'warning':'healthy',high?'Local save storage is nearly full. Export a backup before further changes.':null);
+ return true;
+}
+function mirrorActive(map:SlotRecordMap,slot:SaveSlotId,activate:boolean){
+ if(!activate)return;setActiveSaveSlotId(slot);
+ const r=map[slot];
+ if(!r||r.deleted){removeMirrors();return;}
+ if(estimateLocalSaveBytes()/ESTIMATED_LOCAL_STORAGE_QUOTA_BYTES<.6){
+  try{window.localStorage.setItem(LEGACY_SAVE_STORAGE_KEY,JSON.stringify(r.state));window.localStorage.removeItem(SAVE_STORAGE_KEY);}catch{removeMirrors();}
+ }else removeMirrors();
+}
+const fail=(message:string,revision:string|null=null,conflict=false):SlotWriteResult=>({success:false,revision,durable:'none',error:message,...(conflict?{conflict:true}:{})});
+const success=(revision:string|null,durable:'local'|'indexeddb'):SlotWriteResult=>({success:true,revision,durable,error:null});
+const conflict=(slot:SaveSlotId,map:SlotRecordMap)=>fail('This slot changed in another tab or was deleted. Review the current save before retrying.',stateRevision(map[slot]),true);
+type Changes=Partial<Record<SaveSlotId,CharacterState|null>>;
+type Expectations=Partial<SlotRevisionSnapshot>;
+function prepare(map:SlotRecordMap,changes:Changes,expected:Expectations={},pendingHall?:HallOfLegendsEntry,observed:SlotRecordMap={}){
+ for(const id of Object.keys(expected) as SaveSlotId[])if(stateRevision(map[id])!==expected[id])return {error:conflict(id,map)};
+ const records:SlotRecord[]=[];
+ for(const id of SAVE_SLOT_IDS){
+  if(!Object.hasOwn(changes,id))continue;
+  const state=changes[id],old=map[id],stamp=nextStamp(id,old,confirmed[id],idbOnly[id],observed[id]);
+  if(state===null)records.push({slotId:id,...stamp,deleted:true});
+  else if(state&&basicState(state)){
+   const record:StoredSaveSlot={slotId:id,...stamp,state};
+   if(pendingHall)record.pendingHall=pendingHall;
+   else if(old&&!old.deleted&&old.state?.id===state.id&&old.pendingHall)record.pendingHall=old.pendingHall;
+   records.push(record);
+  }else return {error:fail('Save contents are invalid. No slot was changed.',stateRevision(old))};
+ }
+ return {records};
+}
+function applyRecords(map:SlotRecordMap,records:SlotRecord[]){return {...map,...Object.fromEntries(records.map(r=>[r.slotId,r]))};}
+function commitLocal(changes:Changes,expected:Expectations={},active?:SaveSlotId,pendingHall?:HallOfLegendsEntry):SlotWriteResult{
+ const local=localRecords(),map=merge(local.map,idbOnly);
+ const prep=prepare(map,changes,expected,pendingHall);if(prep.error)return prep.error;
+ const records=prep.records??[];if(!records.length)return success(active?stateRevision(map[active]):null,'local');
+ const next=applyRecords(map,records);
+ if(!writeLocalMap(next,local)){notify('warning','Save storage is unavailable. Your last durable save is unchanged; export the current life before closing.');return fail('Local save storage is unavailable or full. No slot was changed.',stateRevision(map[records[0].slotId]));}
+ // Mirror complete records, including deletion tombstones; stale writes cannot
+ // resurrect a deleted record even if their asynchronous open finishes late.
+ for(const r of records)void idbPutSlot(r);
+ // Promote a legacy-only source before a new slot is created.
+ if(!local.hasMap)for(const r of Object.values(map))if(r&&!records.some(x=>x.slotId===r.slotId))void idbPutSlot(r);
+ if(active)mirrorActive(next,active,true);
+ if(records.some(r=>r.deleted&&(r.slotId===getActiveSaveSlotId()||r.slotId==='slot_1'&&!local.hasMap)))removeMirrors();
+ return success(stateRevision(next[active??records[0].slotId]),'local');
+}
+let queue=Promise.resolve();
+function withStorageLock<T>(work:()=>Promise<T>):Promise<T>{
+ const run=()=>typeof navigator!=='undefined'&&navigator.locks?.request?navigator.locks.request('gc-save-slots-v2',work):work();
+ const result=queue.then(run,run);queue=result.then(()=>undefined,()=>undefined);return result;
+}
+async function commitDurable(changes:Changes,expected:Expectations={},active?:SaveSlotId,pendingHall?:HallOfLegendsEntry):Promise<SlotWriteResult>{
+ return withStorageLock(async()=>{
+  if(typeof indexedDB==='undefined')return commitLocal(changes,expected,active,pendingHall);
+  const disk=await idbReadAllSlots();
+  if(!disk.available){notify('warning','IndexedDB could not be read. Previous saves remain intact; export a backup before retrying.');return fail('IndexedDB unavailable; cannot safely confirm the newest save. No slot was changed.');}
+  const local=localRecords(),dbMap=recordsFromIdb(disk.records);
+  const map=merge(merge(local.map,idbOnly,hydrationValidator),dbMap,hydrationValidator);
+  const prep=prepare(map,changes,expected,pendingHall,dbMap);if(prep.error)return prep.error;
+  const records=prep.records??[];if(!records.length)return success(active?stateRevision(map[active]):null,'indexeddb');
+  const dependencies=new Set([...Object.keys(expected),...records.map(r=>r.slotId)] as SaveSlotId[]);
+  // A legacy-only source must be preserved by the same IDB commit if the
+  // local mirror cannot hold a complete new map.
+  for(const id of SAVE_SLOT_IDS){const r=map[id];if(r&&validState(r,hydrationValidator)&&!dbMap[id]&&!records.some(n=>n.slotId===id)){records.push(r);dependencies.add(id);}}
+  const expectedDb=Object.fromEntries([...dependencies].map(id=>[id,recordVersion(dbMap[id])])) as Partial<Record<SaveSlotId,string|null>>;
+  const verdict=await idbCompareAndPutSlots(records,expectedDb);
+  if(verdict==='conflict')return fail('Another tab changed a save while this transaction was pending. Review and retry.',null,true);
+  if(verdict!=='committed'){
+   // A known IDB-only record cannot be silently rolled back by an older local mirror.
+   if(Object.keys(idbOnly).length||SAVE_SLOT_IDS.some(id=>dbMap[id]&&(!local.map[id]||compareRecords(dbMap[id]!,local.map[id]!)>0)))return fail('IndexedDB could not commit. No save was changed.');
+   // Local fallback is allowed only after an actual IDB read established it
+   // is not hiding a newer record, and the expected local tokens still match.
+   return commitLocal(changes,expected,active,pendingHall);
+  }
+  const next=applyRecords(map,records),fresh=localRecords();
+  // Merge unrelated local changes; a newer synchronous record (legacy clients)
+  // is not replaced by an older mirror write.
+  const mirror=merge(fresh.map,next,hydrationValidator);
+  const committedDb=applyRecords(dbMap,records);
+  confirmed={...mirror};
+  for(const id of SAVE_SLOT_IDS){const r=committedDb[id];if(r&&validState(r,hydrationValidator)&&recordVersion(mirror[id])===recordVersion(r))idbOnly[id]=r;}
+  // An older app tab using the synchronous compatibility path may ignore the
+  // Web Lock. Keep its newer authoritative local record and report conflict
+  // rather than claiming our already-superseded write remains the active life.
+  const superseded=records.find(r=>mirror[r.slotId]&&recordVersion(mirror[r.slotId])!==recordVersion(r));
+  if(superseded){notify('warning','Another tab committed a newer save. Refresh or export your current life before retrying.');return conflict(superseded.slotId,mirror);}
+  if(writeLocalMap(mirror,fresh,true)){if(active)mirrorActive(mirror,active,true);if(records.some(r=>r.deleted&&(r.slotId===getActiveSaveSlotId()||r.slotId==='slot_1'&&!local.hasMap)))removeMirrors();return success(stateRevision(next[active??Object.keys(changes)[0] as SaveSlotId]),'local');}
+  if(active)setActiveSaveSlotId(active);
+  notify('idb_only','Full save committed to IndexedDB. The local mirror is unavailable; export a backup before closing.');
+  return success(stateRevision(next[active??Object.keys(changes)[0] as SaveSlotId]),'indexeddb');
+ }).catch(()=>fail('Storage transaction was interrupted. Review your durable saves before retrying.'));
+}
+export function saveCharacterToSlots(changes:Changes,expected?:Expectations,active?:SaveSlotId){return commitLocal(changes,expected,active);}
+export function saveCharacterToSlotsDurable(changes:Changes,expected?:Expectations,active?:SaveSlotId){return commitDurable(changes,expected,active);}
+export function saveCharacterToSlot(state:CharacterState,slot:SaveSlotId=getActiveSaveSlotId(),activate=true,expectedRevision?:string|null):SlotWriteResult{
+ if(!isSlotId(slot))return fail('Invalid save slot.');
+ return commitLocal({[slot]:state},expectedRevision===undefined?{}:{[slot]:expectedRevision},activate?slot:undefined);
+}
+export function saveCharacterToSlotDurable(state:CharacterState,slot:SaveSlotId=getActiveSaveSlotId(),activate=true,expectedRevision?:string|null):Promise<SlotWriteResult>{
+ if(!isSlotId(slot))return Promise.resolve(fail('Invalid save slot.'));
+ return commitDurable({[slot]:state},expectedRevision===undefined?{}:{[slot]:expectedRevision},activate?slot:undefined);
+}
+export function deleteSaveSlot(slot:SaveSlotId,expectedRevision?:string|null):SlotWriteResult{
+ if(!isSlotId(slot))return fail('Invalid save slot.');
+ return commitLocal({[slot]:null},expectedRevision===undefined?{}:{[slot]:expectedRevision});
+}
+export function deleteSaveSlotDurable(slot:SaveSlotId,expectedRevision?:string|null):Promise<SlotWriteResult>{
+ if(!isSlotId(slot))return Promise.resolve(fail('Invalid save slot.'));
+ return commitDurable({[slot]:null},expectedRevision===undefined?{}:{[slot]:expectedRevision});
+}
+export function loadRawStateFromSlot(slot:SaveSlotId):CharacterState|null{
+ const r=currentRecords()[slot];return r&&!r.deleted?r.state??null:null;
+}
+export async function hydrateSaveSlotsFromIndexedDb(validate:Validator=defaultValidator):Promise<number>{
+ hydrationValidator=validate;
+ return withStorageLock(async()=>{
+  const db=await idbReadAllSlots();if(!db.available)return 0;
+  const local=localRecords(),base=merge(local.map,idbOnly,validate),dbMap=recordsFromIdb(db.records),next={...base};
+  let recovered=0,damaged=!!local.damaged||db.records.some(r=>!recordEnvelope(r));
+  for(const id of SAVE_SLOT_IDS){
+   const candidate=dbMap[id],old=base[id];
+   if(!candidate)continue;
+   if(!validState(candidate,validate)){damaged=true;continue;}
+   const selected=choose(old,candidate,validate);
+   if(selected===candidate&&(!old||recordVersion(old)!==recordVersion(candidate)||!validState(old,validate)||compareRecords(candidate,old)>0)){
+    next[id]=candidate;idbOnly[id]=candidate;recovered++;
+   }
+   // A durable tombstone/newer local record repairs a failed old IDB mirror.
+   if(selected===old&&old&&validState(old,validate)&&compareRecords(old,candidate)>0)void idbPutSlot(old);
+  }
+  if(recovered){confirmed={...next};if(!writeLocalMap(next,local,true))notify('idb_only','Recovered full saves from IndexedDB; local mirror unavailable. Export a backup.');}
+  if(damaged)notify('warning','An incompatible IndexedDB save was quarantined. Existing recoverable slots were not overwritten.');
   return recovered;
+ });
 }
-
-export function getActiveSaveSlotId(): SaveSlotId {
-  if(volatileSlot) return volatileSlot;
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return 'slot_1';
-    const raw = window.localStorage.getItem(ACTIVE_SAVE_SLOT_KEY);
-    if (raw && (SAVE_SLOT_IDS as readonly string[]).includes(raw)) {
-      return raw as SaveSlotId;
-    }
-  } catch {
-    // ignore
-  }
-  return 'slot_1';
-}
-
-export function setActiveSaveSlotId(slotId: SaveSlotId): void {
-  volatileSlot=slotId;
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    window.localStorage.setItem(ACTIVE_SAVE_SLOT_KEY, slotId);
-    volatileSlot=undefined;
-  } catch {
-    // ignore
-  }
-}
-
-export function saveCharacterToSlot(
-  state: CharacterState,
-  slotId: SaveSlotId = getActiveSaveSlotId(),
-  activate = true
-): void {
-  const record: StoredSaveSlot = {
-    slotId,
-    updatedAt: new Date(Math.max(Date.now(), (Date.parse(memorySlotCache[slotId]?.updatedAt ?? '') || 0)+1)).toISOString(),
-    state,
-  };
-  const map = readSlotMap();
-  const old=map[slotId];
-  if(old?.state.id===state.id && old.pendingHall)record.pendingHall=old.pendingHall;
-  // A pre-slots life may exist only in the legacy mirror. Promote it before
-  // writing a new life into another slot, which also updates that mirror.
-  if (slotId !== 'slot_1' && !Object.keys(map).length) {
-    const legacy = loadRawStateFromSlot('slot_1');
-    if (legacy) {
-      const original: StoredSaveSlot = {slotId:'slot_1',updatedAt:record.updatedAt,state:legacy};
-      memorySlotCache.slot_1 = map.slot_1 = original;
-      void idbPutSlot(original);
-    }
-  }
-  memorySlotCache[slotId] = record;
-  map[slotId] = record;
-  const writeRes = writeSlotMap(map);
-  if (activate) setActiveSaveSlotId(slotId);
-
-  // Mirror full uncompressed record into IndexedDB asynchronously
-  void idbPutSlot(record).then(saved=>{
-    if (!saved && memorySlotCache[slotId]===record && (!writeRes.ok || writeRes.compacted)) {
-      notifyStorageHealth({...currentStorageHealth, mode:'warning', message:writeRes.ok
-        ? 'Only a shortened chronicle fits on disk. Export your full dynasty before closing.'
-        : 'Save storage unavailable. Export your dynasty before closing or this progress will be lost.'});
-    }
-  });
-
-  // A nonactivating background write must not replace the active life's
-  // single-slot mirror. Keep that mirror only when there is storage headroom.
-  if (activate && writeRes.ok && !writeRes.compacted && currentStorageHealth.usagePct < 60) {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.setItem(LEGACY_SAVE_STORAGE_KEY, JSON.stringify(state));
-      }
-    } catch {
-      try {
-        window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);
-      } catch {
-        // ignore
-      }
-    }
-  }
-}
-
-/**
- * Succession is a special one-way transfer: do not expose an heir in memory
- * until the complete slot record has reached durable storage. Ordinary saves
- * keep their existing quota/IndexedDB recovery path. If the full atomic write
- * cannot fit, refuse succession without modifying the original slot or Hall.
- */
-/** Exact local durable baseline, excluding outbox metadata. No memory fallback:
- * a different tab must not be hidden by this tab's volatile cache. */
-export function getDurableSlotRevision(slotId:SaveSlotId):string|null {
-  try {
-    const raw=window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY);
-    const map=raw?JSON.parse(raw) as SaveSlotMap:{};
-    if(map[slotId]?.state)return JSON.stringify(map[slotId]!.state);
-    if(slotId==='slot_1'&&!Object.keys(map).length) {
-      const legacy=window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY)??window.localStorage.getItem(SAVE_STORAGE_KEY);
-      return legacy?JSON.stringify(JSON.parse(legacy)):null;
-    }
-  }catch {/* not durably available */}
-  return null;
-}
-
-/** Compare the canonical inputs to an estate transfer against the stored
- * parent snapshot, not merely the parent ID and annual tick. */
 function estateSnapshot(s:CharacterState): string {
   return JSON.stringify([
     s.id,s.currentYear,s.age,s.eraId,s.timeline?.id??null,s.alive,s.credits,s.designatedHeirId??null,
@@ -399,236 +313,75 @@ function estateSnapshot(s:CharacterState): string {
     s.ownedStarshipIds??[],s.ownedAssetIds??[],
     (s.realEstate?.properties??[]).map(p=>[p.id,p.ownership]),
     (s.ownedVenues??[]).map(v=>[v.id,v.typeId,Boolean(v.companyOwned)]),
-    s.businessEmpire?[s.businessEmpire.companyName,s.businessEmpire.founderEquityPct??100,s.businessEmpire.history?.map(h=>[h.year,h.valuation])??[]]:null,
+    s.businessEmpire?[s.businessEmpire.companyName,s.businessEmpire.founderEquityPct??100,s.businessEmpire.history?.map(h=>[h.year,h.valuation])??[],s.businessEmpire.treasury??null]:null,
     s.tycoonEmpire?[s.tycoonEmpire.consortiumName,s.tycoonEmpire.acquiredSubsidiaryIds??[]]:null,
   ]);
 }
-function persistDynastyTransition(
-  parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode: 'estate' | 'vault_scenario', pendingHall?:HallOfLegendsEntry, expectedRevision?:string|null,
-): boolean {
-  const receipt = next.handoffReceipt;
-  if (getActiveSaveSlotId() !== slotId || parent.id === next.id || (pendingHall && (pendingHall.id!=='legend_'+parent.id||pendingHall.archivedYear!==parent.currentYear))) return false;
-  if (mode==='estate') {
-    if (!receipt || receipt.version!==1 || receipt.parentId !== parent.id || receipt.heirId !== next.id ||
-        receipt.year !== parent.currentYear || next.currentYear !== parent.currentYear) return false;
-  } else {
-    const scenario=next.vaultScenario;
-    if (receipt || !scenario || scenario.version!==1 || scenario.mode!=='vault_scenario'||scenario.parentId!==parent.id||
-        scenario.heirId!==next.id||scenario.sourceYear!==parent.currentYear||scenario.sourceEraId!==parent.eraId||
-        scenario.targetYear!==next.currentYear||scenario.targetEraId!==next.eraId||next.parentEntryId!==parent.id) return false;
+function dynastyTransitionRevision(parent:CharacterState,next:CharacterState,slot:SaveSlotId,mode:'estate'|'vault_scenario',pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null):{valid:boolean;revision:string|null}{
+ const receipt=next.handoffReceipt;
+ if(getActiveSaveSlotId()!==slot||parent.id===next.id||(pendingHall&&(pendingHall.id!=='legend_'+parent.id||pendingHall.archivedYear!==parent.currentYear)))return {valid:false,revision:null};
+ if(mode==='estate'){
+  if(!receipt||receipt.version!==1||receipt.parentId!==parent.id||receipt.heirId!==next.id||receipt.year!==parent.currentYear||next.currentYear!==parent.currentYear)return {valid:false,revision:null};
+ }else{
+  const scenario=next.vaultScenario;
+  if(receipt||!scenario||scenario.version!==1||scenario.mode!=='vault_scenario'||scenario.parentId!==parent.id||scenario.heirId!==next.id||scenario.sourceYear!==parent.currentYear||scenario.sourceEraId!==parent.eraId||scenario.targetYear!==next.currentYear||scenario.targetEraId!==next.eraId||next.parentEntryId!==parent.id)return {valid:false,revision:null};
+ }
+ const map=currentRecords(),r=map[slot],existing=r&&!r.deleted?r.state:undefined;
+ if(!existing||r?.pendingHall||existing.id!==parent.id||(existing.timeline?.id??null)!==(parent.timeline?.id??null))return {valid:false,revision:null};
+ const revision=stateRevision(r);
+ if(expectedRevision!==undefined?(expectedRevision===null||revision!==expectedRevision):estateSnapshot(existing)!==estateSnapshot(parent))return {valid:false,revision:null};
+ return {valid:true,revision};
+}
+function persistDynastyTransition(parent:CharacterState,next:CharacterState,slot:SaveSlotId,mode:'estate'|'vault_scenario',pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null):boolean{
+ const check=dynastyTransitionRevision(parent,next,slot,mode,pendingHall,expectedRevision);
+ if(!check.valid)return false;
+ const result=commitLocal({[slot]:next},{[slot]:check.revision},undefined,pendingHall);
+ if(result.success)removeMirrors();
+ return result.success;
+}
+export function persistSuccessionState(parent:CharacterState,next:CharacterState,slot:SaveSlotId,pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null){return persistDynastyTransition(parent,next,slot,'estate',pendingHall,expectedRevision);}
+export function persistVaultScenarioState(parent:CharacterState,next:CharacterState,slot:SaveSlotId,expectedRevision?:string|null){return persistDynastyTransition(parent,next,slot,'vault_scenario',undefined,expectedRevision);}
+async function persistDynastyTransitionDurable(parent:CharacterState,next:CharacterState,slot:SaveSlotId,mode:'estate'|'vault_scenario',pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null):Promise<SlotWriteResult>{
+ const check=dynastyTransitionRevision(parent,next,slot,mode,pendingHall,expectedRevision);
+ if(!check.valid)return fail('The parent save or succession decision changed. Review before continuing.',getDurableSlotRevision(slot),true);
+ const result=await commitDurable({[slot]:next},{[slot]:check.revision},undefined,pendingHall);
+ if(result.success&&result.durable==='local')removeMirrors();
+ return result;
+}
+export function persistSuccessionStateDurable(parent:CharacterState,next:CharacterState,slot:SaveSlotId,pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null){return persistDynastyTransitionDurable(parent,next,slot,'estate',pendingHall,expectedRevision);}
+export function persistVaultScenarioStateDurable(parent:CharacterState,next:CharacterState,slot:SaveSlotId,expectedRevision?:string|null){return persistDynastyTransitionDurable(parent,next,slot,'vault_scenario',undefined,expectedRevision);}
+export function recoverPendingSuccessionHall(write:(entry:HallOfLegendsEntry)=>boolean){
+ try{
+  const local=localRecords(),map=merge(local.map,idbOnly);
+  for(const slot of SAVE_SLOT_IDS){
+   const old=map[slot];if(!old||old.deleted)continue;
+   const entry=old.pendingHall,receipt=old.state?.handoffReceipt;
+   if(!entry||!receipt||receipt.heirId!==old.state.id||entry.id!=='legend_'+receipt.parentId||entry.archivedYear!==receipt.year||!Number.isFinite(entry.legacyScore)||typeof entry.name!=='string'||!write(entry))continue;
+   const fresh=localRecords(),available=merge(fresh.map,idbOnly);
+   if(recordVersion(available[slot])!==recordVersion(old))continue;
+   const {pendingHall:_,...record}=old;
+   const updated:StoredSaveSlot={...record,updatedAt:nextStamp(slot,old).updatedAt,revision:old.revision??nextStamp(slot,old).revision};
+   const next={...available,[slot]:updated};if(writeLocalMap(next,fresh)){map[slot]=updated;void idbPutSlot(updated);}
   }
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    const map = readSlotMap();
-    const existing = map[slotId]?.state ?? loadRawStateFromSlot(slotId);
-    if (map[slotId]?.pendingHall) return false;
-    if (!existing || existing.id!==parent.id || (existing.timeline?.id??null)!==(parent.timeline?.id??null)) return false;
-    // A validated browser baseline allows pending local actions to be included
-    // directly in the heir save without first overwriting an intervening tab.
-    // Direct callers without a baseline still require exact estate parity.
-    if(expectedRevision!==undefined ? (expectedRevision===null||getDurableSlotRevision(slotId)!==expectedRevision)
-        : estateSnapshot(existing)!==estateSnapshot(parent))return false;
-    const record: StoredSaveSlot = {
-      slotId,
-      updatedAt: new Date(Math.max(Date.now(), (Date.parse(map[slotId]?.updatedAt ?? '') || 0)+1,
-        (Date.parse(memorySlotCache[slotId]?.updatedAt ?? '') || 0)+1)).toISOString(),
-      state: next,
-      pendingHall,
-    };
-    // setItem on a single key is atomic. Do not update the in-memory record
-    // or issue an IndexedDB write until this has succeeded.
-    const serialized = JSON.stringify({ ...map, [slotId]: record });
-    try {
-      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, serialized);
-    } catch {
-      // The old, duplicate mirror can occupy half the quota. Remove it only
-      // when the original parent has an authoritative on-disk slot record.
-      // Never delete the sole durable copy of a legacy-only parent.
-      const disk = JSON.parse(window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY) ?? '{}') as SaveSlotMap;
-      if (disk[slotId]?.state.id !== parent.id) return false;
-      window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);
-      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, serialized);
-    }
-    memorySlotCache[slotId] = record;
-    localStorageWriteFailed = false;
-    void idbPutSlot(record);
-    // The legacy mirror is redundant once the full map is committed.
-    try { window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY); } catch { /* committed slot remains authoritative */ }
-    return true;
-  } catch {
-    return false;
-  }
+ }catch{/* retry from durable outbox */}
 }
-
-export function persistSuccessionState(parent:CharacterState,next:CharacterState,slotId:SaveSlotId,pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null):boolean {
-  return persistDynastyTransition(parent,next,slotId,'estate',pendingHall,expectedRevision);
+export async function insertTimeline(source:SaveSlotId,destination:SaveSlotId,state:CharacterState,expectedSource?:string|null,expectedDestination?:string|null){
+ if(source===destination||!isSlotId(destination)||!isSlotId(source)||!state.timeline||state.timeline.source!==source||state.sandboxRules?.ironman||state.sandboxRules?.challenge!=null||getActiveSaveSlotId()!==source)return false;
+ const map=currentRecords(),original=map[source],target=map[destination];
+ if(!original||original.deleted||!original.state||original.state.id!==state.id||(original.state.timeline?.id??original.state.id)!==state.timeline.parent||original.state.sandboxRules?.ironman||original.state.sandboxRules?.challenge!=null||target&&!target.deleted)return false;
+ const expected:Expectations={[source]:expectedSource===undefined?stateRevision(original):expectedSource,[destination]:expectedDestination===undefined?stateRevision(target):expectedDestination};
+ const res=await commitDurable({[destination]:state},expected);return res.success;
 }
-export function persistVaultScenarioState(parent:CharacterState,next:CharacterState,slotId:SaveSlotId,expectedRevision?:string|null):boolean {
-  return persistDynastyTransition(parent,next,slotId,'vault_scenario',undefined,expectedRevision);
+export function clearInMemorySaveCacheForTests(){confirmed={};idbOnly={};volatileSlot=undefined;hydrationValidator=defaultValidator;}
+export function listSaveSlots(catalog?:GameCatalog):SaveSlotSummary[]{
+ const map=currentRecords(),damaged=localRecords().damaged;
+ return SAVE_SLOT_IDS.map((slot,index)=>{
+  const r=map[slot],base={slotId:slot,slotIndex:index+1,label:'Slot '+(index+1),updatedAt:r?.updatedAt??null};
+  if(!r&&damaged)return {...base,isEmpty:false,characterName:'Unverified slot · local storage damaged',alive:false};
+  if(!r||r.deleted)return {...base,isEmpty:true,updatedAt:null};
+  if(!basicState(r.state))return {...base,isEmpty:false,characterName:'Damaged save (recover or export)',alive:false};
+  const s=r.state;
+  return {...base,isEmpty:false,characterName:s.name,factionId:s.factionId,timelineName:typeof s.timeline?.name==='string'?s.timeline.name:undefined,eraId:s.eraId,eraName:s.galacticState?.activeAlternateEra?.name??catalog?.eras.find(e=>e.id===s.eraId)?.name??s.eraId,age:s.age,currentYear:s.currentYear,credits:s.credits,rankTier:s.highestRankTier??1,generation:s.generation??1,alive:s.alive};
+ });
 }
-/** Recover the exact prepared Hall entry from the committed slot outbox.
- * Deleting an already acknowledged Hall entry cannot be undone on startup. */
-export function recoverPendingSuccessionHall(write:(entry:HallOfLegendsEntry)=>boolean):void {
-  try {
-    if(typeof window==='undefined'||!window.localStorage)return;
-    const raw=window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY);
-    if(!raw)return;
-    const map=JSON.parse(raw) as SaveSlotMap;
-    for(const slotId of SAVE_SLOT_IDS){
-      const old=map[slotId], entry=old?.pendingHall, receipt=old?.state.handoffReceipt;
-      if(!old||!entry||!receipt||receipt.heirId!==old.state.id||entry.id!=='legend_'+receipt.parentId||entry.archivedYear!==receipt.year||
-          !Number.isFinite(entry.legacyScore)||typeof entry.name!=='string')continue;
-      if(!write(entry))continue;
-      const {pendingHall:_,...record}=old;
-      const updated={...record,updatedAt:new Date(Math.max(Date.now(),Date.parse(old.updatedAt)+1)).toISOString()};
-      const proposed={...map,[slotId]:updated};
-      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY,JSON.stringify(proposed));
-      map[slotId]=updated;
-      memorySlotCache[slotId]=updated;
-      void idbPutSlot(updated);
-    }
-  }catch {/* retry on next startup */}
-}
-
-export function loadRawStateFromSlot(slotId: SaveSlotId): CharacterState | null {
-  const map = readSlotMap();
-  if (map[slotId]?.state) {
-    return map[slotId]!.state;
-  }
-  // Backward compatibility: if Slot 1 is empty, fall back to legacy single-slot key
-  if (slotId === 'slot_1' && !Object.keys(map).length) {
-    try {
-      if (typeof window === 'undefined' || !window.localStorage) return null;
-      const legacy = window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY) ?? window.localStorage.getItem(SAVE_STORAGE_KEY);
-      if (!legacy) return null;
-      const parsed = JSON.parse(legacy) as CharacterState;
-      if (parsed && typeof parsed.name === 'string') {
-        return parsed;
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-// Timeline creation never activates a slot or writes the source life. Use add
-// (not put) so even an IndexedDB-only save or another tab wins the race.
-export async function insertTimeline(source: SaveSlotId, destination: SaveSlotId, state: CharacterState) {
-  if (source === destination || !SAVE_SLOT_IDS.includes(destination) || !state.timeline ||
-      state.timeline.source !== source || state.sandboxRules?.ironman ||
-      state.sandboxRules?.challenge != null) return false;
-  const db = await openSaveDatabase();
-  const map = readSlotMap();
-  const original = loadRawStateFromSlot(source);
-  if (getActiveSaveSlotId() !== source || !original || original.id !== state.id ||
-      (original.timeline?.id ?? original.id) !== state.timeline.parent ||
-      original.sandboxRules?.ironman || original.sandboxRules?.challenge != null ||
-      map[destination] || loadRawStateFromSlot(destination)) {
-    db?.close();
-    return false;
-  }
-  const record = { slotId: destination, updatedAt: new Date().toISOString(), state };
-  if (db) {
-    const stored = await new Promise<boolean>(resolve => {
-      try {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.oncomplete = () => resolve(true);
-        tx.onabort = () => resolve(false);
-        tx.objectStore(IDB_STORE).add(record);
-      } catch { resolve(false); }
-    });
-    db.close();
-    if (!stored) return false;
-  } else if (typeof indexedDB !== 'undefined') return false;
-
-  const fresh = readSlotMap();
-  if (fresh[destination]) return false;
-  if (source === 'slot_1' && !fresh.slot_1) {
-    fresh.slot_1 = { slotId: source, updatedAt: record.updatedAt, state: original };
-    void idbPutSlot(fresh.slot_1);
-  }
-  // A failed fork must never compact or evict the original to free up space.
-  try {
-    window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, JSON.stringify({ ...fresh, [destination]: record }));
-  } catch {
-    if (!db) return false;
-    localStorageWriteFailed = true;
-  }
-  memorySlotCache[destination] = record;
-  return true;
-}
-
-export function deleteSaveSlot(slotId: SaveSlotId): void {
-  delete memorySlotCache[slotId];
-  const map = readSlotMap();
-  delete map[slotId];
-  writeSlotMap(map);
-  void idbDeleteSlot(slotId);
-  if (getActiveSaveSlotId() === slotId) {
-    try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);
-      }
-    } catch {
-      // ignore
-    }
-  }
-}
-
-export function clearInMemorySaveCacheForTests(): void {
-  memorySlotCache = {};
-  volatileSlot=undefined;
-}
-
-export function listSaveSlots(catalog?: GameCatalog): SaveSlotSummary[] {
-  const map = readSlotMap();
-  return SAVE_SLOT_IDS.map((slotId, index) => {
-    const record = map[slotId];
-    const fallbackState = !record && slotId === 'slot_1' ? loadRawStateFromSlot('slot_1') : null;
-    const st = record?.state ?? fallbackState;
-    if (!st) {
-      return {
-        slotId,
-        slotIndex: index + 1,
-        label: `Slot ${index + 1}`,
-        isEmpty: true,
-        updatedAt: null,
-      };
-    }
-    const eraName =
-      st.galacticState?.activeAlternateEra?.name ??
-      catalog?.eras.find((e) => e.id === st.eraId)?.name ??
-      st.eraId;
-    return {
-      slotId,
-      slotIndex: index + 1,
-      label: `Slot ${index + 1}`,
-      isEmpty: false,
-      updatedAt: record?.updatedAt ?? null,
-      characterName: st.name,
-      factionId: st.factionId,
-      timelineName: typeof st.timeline?.name === 'string' ? st.timeline.name : undefined,
-      eraId: st.eraId,
-      eraName,
-      age: st.age,
-      currentYear: st.currentYear,
-      credits: st.credits,
-      rankTier: st.highestRankTier ?? 1,
-      generation: st.generation ?? 1,
-      alive: st.alive,
-    };
-  });
-}
-
-export function exportCharacterSaveJson(state: CharacterState): string {
-  return JSON.stringify(
-    {
-      format: 'galactic-chronicle-save',
-      exportedAt: new Date().toISOString(),
-      state,
-    },
-    null,
-    2
-  );
-}
+export function exportCharacterSaveJson(state:CharacterState):string{return JSON.stringify({format:'galactic-chronicle-save',schemaVersion:1,exportedAt:new Date().toISOString(),state},null,2);}
