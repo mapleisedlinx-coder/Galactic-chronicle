@@ -3,7 +3,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
-const port = 4257;
+const port = Number(process.env.PORT || 4257);
 const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
 await mkdir(artifactDir,{recursive:true});
 const server = await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
