@@ -778,13 +778,17 @@ export function renameBusinessEmpire(
   rawName: string,
   customTicker?: string
 ): BusinessActionResult {
-  const lock = checkBusinessEmpireAccess(state, catalog);
+  // Branding an existing lawful charter is cosmetic. A pending board review
+  // must keep targeting that same charter, while all financial commands remain locked.
+  const existing=state.businessEmpire;
+  const gate=existing?checkCompanyManagementAccess(state,(existing.peakTier??0)>=4):undefined;
+  const lock=existing?(gate?.allowed?(treasuryOf(existing).quarantined?'Company treasury is invalid and quarantined; restore a valid backup.':null):gate?.reason):checkBusinessEmpireAccess(state,catalog);
   if (lock) return { state, success: false, message: lock };
   const cleaned = rawName.trim().slice(0, 42);
   if (cleaned.length < 2) {
     return { state, success: false, message: 'Enter a company name of at least 2 characters.' };
   }
-  const emp = ensureBusinessEmpireState(state, catalog);
+  const emp = existing??ensureBusinessEmpireState(state, catalog);
   const ticker = customTicker?.trim()
     ? customTicker.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || deriveCompanyTicker(cleaned)
     : deriveCompanyTicker(cleaned);
