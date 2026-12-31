@@ -191,11 +191,12 @@ test('Pillar 3: Portrait-to-Portrait Character Drama builds 2-beat scenes, mutat
   const available = getAvailableDramaContacts(stateWithCircle);
   assert.equal(available.length, 3);
   const featured = getFeaturedDramaContact(stateWithCircle);
-  assert.equal(featured?.id, 'rel_rival', 'Rival with ledger history should be prioritized');
+  assert.equal(featured?.id, 'rel_rival', 'Rival with actual present-day tension should be prioritized');
 
   const scene = buildCharacterDramaScene(stateWithCircle, catalog, 'rel_rival');
   assert.ok(scene);
   assert.ok(scene.rememberedHistory?.includes('Clashed over freight bay permits'));
+  assert.match(scene.rememberedHistory!,/identity unknown/);
   assert.equal(scene.beat1.choices.length, 3);
 
   const beat2 = getDramaBeat2(scene, scene.beat1.choices[0].id);

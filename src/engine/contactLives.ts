@@ -1,3 +1,4 @@
+import { autonomyPolicy,interwovenRoute } from './people/interwovenModel';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person, ChronicleEntry } from './types';
 import { planetEconomy } from './regions';
 import { historyFor, isParent, isPartner, remember } from './sharedLife';
@@ -23,7 +24,8 @@ const trackKeys=Object.keys(tracks) as ContactTrack[];
 const partnerNames=['Ari','Kellan','Mira','Sora','Ren','Jessa','Orin','Nera','Tovan','Lyra'];
 export type ContactMomentKind='career'|'family'|'move'|'crisis'|'allegiance'|'catchup'|'retirement';
 export interface ContactMoment { year:number; text:string; kind:ContactMomentKind }
-export interface ContactInvitation { id:string; owner:string; year:number; kind:ContactMomentKind; title:string; text:string }
+export interface ContactInvitation { id:string; owner:string; contactId?:string; route?:string; year:number; kind:ContactMomentKind; title:string; text:string }
+export const contactInvitationId=(contactId:string,year:number,route?:string)=>'contact-'+contactId+'-'+year+(route?'-'+encodeURIComponent(route.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,'\uFFFD')):'');
 export interface ContactLife {
   contactId:string; track:ContactTrack; careerStep:number; yearsInRole:number;
   income:number; lastIncome:number; savings:number;
@@ -87,6 +89,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
   const planetIds=new Set(c.planets.map(p=>p.id));
   let morale=0;
   let crisisInvitations=0;
+  const policy=autonomyPolicy(s);
   const relationships=s.relationships.map(r=>{
     const age=ageOf(s,r);
     if(r.alive===false||age<0)return r;
@@ -194,12 +197,13 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
         }
       }
       if(r.isChild){
-        const children=s.relationships.filter(p=>p.role==='Grandchild'&&p.loreBio?.startsWith('Born to '+r.name+' in Generation ')).length;
+        const uniqueName=s.relationships.filter(p=>p.name===r.name).length===1;
+        const children=s.relationships.filter(p=>p.role==='Grandchild'&&(p.coParentId===r.id||uniqueName&&p.loreBio?.startsWith('Born to '+r.name+' in Generation '))).length;
         if(children>profile.children){profile.children=children;add('family',r.name+' welcomed another child into your wider family.');}
       }
       // A company or regime may be changed by the galaxy, not by player proximity.
       const independent=!activeService&&!spouse(r)&&!(isParent(r)&&s.age<18);
-      if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<.18+identity.traits.caution*.002){
+      if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<(.18+identity.traits.caution*.002)*(policy==='minimal'?.5:policy==='gentle'?.75:1)){
         const here=c.planets.find(p=>p.id===planetId);
         const candidates=c.planets.filter(p=>p.id!==planetId&&p.region===here?.region&&quote(p.id).business>=-3);
         const target=pick(candidates,r.id,year,'destination');
@@ -246,9 +250,9 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
         news.find(n=>n.kind==='retirement')??news.at(-1)!;
       const crisisReady=relevant.kind!=='crisis'||(crisisInvitations<1&&(profile.lastCrisisInvitationYear==null||year-profile.lastCrisisInvitationYear>=5));
       // Optional mail arrives without spending AP or changing the player's goals.
-      if(crisisReady&&!s.prison&&s.age>=6&&reachable(s,r)&&r.affinity>=35&&!profile.invitation&&
+      if(policy!=='minimal'&&(policy==='standard'||relevant.kind==='crisis'||roll(r.id,year,'gentle-notice')<.35)&&crisisReady&&!s.prison&&s.age>=6&&reachable(s,r)&&r.affinity>=35&&!profile.invitation&&
           (profile.lastInvitationYear==null||year-profile.lastInvitationYear>=2)){
-        profile.invitation={id:'contact-'+r.id+'-'+year,owner:s.id,year,kind:relevant.kind,title:r.name+' · '+({career:'Career news',family:'Family news',move:'A new home',crisis:'A difficult year',allegiance:'Changing loyalties',catchup:'Checking in',retirement:'A new chapter'}[relevant.kind]),text:relevant.text};
+        profile.invitation={id:contactInvitationId(r.id,year,interwovenRoute(s)),owner:s.id,contactId:r.id,route:interwovenRoute(s),year,kind:relevant.kind,title:r.name+' · '+({career:'Career news',family:'Family news',move:'A new home',crisis:'A difficult year',allegiance:'Changing loyalties',catchup:'Checking in',retirement:'A new chapter'}[relevant.kind]),text:relevant.text};
         profile.lastInvitationYear=year;
         if(relevant.kind==='crisis'){profile.lastCrisisInvitationYear=year;crisisInvitations++;}
       }
@@ -259,9 +263,10 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
 }
 export function contactInvitations(s:Life) {
   if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
+  const idCount=new Map<string,number>();for(const r of s.relationships)idCount.set(r.id,(idCount.get(r.id)??0)+1);
   return s.relationships.flatMap(person=>{
     const invitation=person.autonomousLife?.invitation;
-    return invitation&&invitation.owner===s.id&&invitation.year<=s.currentYear&&s.currentYear-invitation.year<=2&&reachable(s,person)?[{person,invitation}]:[];
+    return invitation&&person.autonomousLife?.contactId===person.id&&invitation.owner===s.id&&(invitation.route===undefined||invitation.route===interwovenRoute(s))&&(invitation.contactId===undefined||invitation.contactId===person.id&&invitation.id===contactInvitationId(person.id,invitation.year,invitation.route))&&idCount.get(person.id)===1&&invitation.year<=s.currentYear&&s.currentYear-invitation.year<=2&&reachable(s,person)?[{person,invitation}]:[];
   }).sort((a,b)=>Number(b.invitation.kind==='crisis')-Number(a.invitation.kind==='crisis')||a.invitation.year-b.invitation.year||b.person.affinity-a.person.affinity);
 }
 export type ContactReply='support'|'listen'|'pass';
@@ -270,7 +275,8 @@ export function contactReplyLocked(s:Life):boolean {
 }
 export function replyToContact(s:Life,id:string,reply:ContactReply):Life {
   if(!['support','listen','pass'].includes(reply)||contactReplyLocked(s))return s;
-  const match=contactInvitations(s).find(x=>x.invitation.id===id);
+  const matches=contactInvitations(s).filter(x=>x.invitation.id===id);
+  const match=matches.length===1?matches[0]:undefined;
   if(!match)return s;
   const {person,invitation}=match;
   const cost=reply==='support'?150:0;
@@ -297,7 +303,7 @@ export function readContactLife(raw:ContactLife|undefined,contactId:string,owner
   const n=(v:number,max:number)=>Number.isFinite(v)?clamp(Math.round(v),0,max):0;
   const i=raw.invitation;
   const kinds=['career','family','move','crisis','allegiance','catchup','retirement'];
-  const invitation=i&&i.owner===owner&&typeof i.id==='string'&&Number.isInteger(i.year)&&i.year<=year&&year-i.year<=2&&
+  const invitation=i&&i.owner===owner&&(i.route===undefined||typeof i.route==='string'&&i.route.length<=512)&&(i.contactId===undefined||i.contactId===contactId&&i.id===contactInvitationId(contactId,i.year,i.route))&&typeof i.id==='string'&&Number.isInteger(i.year)&&i.year<=year&&year-i.year<=2&&
     kinds.includes(i.kind)&&typeof i.title==='string'&&typeof i.text==='string'?{...i,title:i.title.slice(0,150),text:i.text.slice(0,360)}:undefined;
   return {...raw,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
     savings:n(raw.savings,1000000),loyalty:n(raw.loyalty,100),children:n(raw.children,12),

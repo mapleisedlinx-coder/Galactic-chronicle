@@ -1,3 +1,4 @@
+import { hardAnnualContributionBreakdown } from '../difficulty';
 import { ensureDebtState } from '../creditSinks';
 import { addAnnualLine, buildAnnualReceipt, receiptTotal } from '../annualReceipt';
 import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
@@ -189,11 +190,20 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   const {taxAndInterest,adjustedSectorTax}=settleYear(state,openingForTax,detained,salary,
     senateLawFx.taxCostPct-combinedCorporateTaxRelief(business.taxReliefPct,tycoon.taxReliefPct),pension+milestoneStipend,
     assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,assetUpkeep,age);
+  // Only actual recurring personal cash receipts, net of existing operating costs.
+  // Pension and documented family support remain exempt; treasury assets are never counted.
+  const privateNet=assetIncome-assetUpkeep+milestoneStipend+starshipIncome+endgameIncome+crewIncome+strongholdIncome
+    -(lines.find(l=>l.sourceId==='spouse-income')?.amount??0);
+  const extra=hardAnnualContributionBreakdown(state,salary,openingForTax,privateNet,age,detained);
+  const totalTax=adjustedSectorTax+extra.total;
   add('sector-tax','Adjusted sector tax',-adjustedSectorTax);
+  add('difficulty-income-contribution','Harder difficulty contribution · Wages above 16,000 cr',-extra.wages);
+  add('difficulty-passive-contribution','Harder difficulty contribution · Net passive surplus above 8,000 cr',-extra.passive);
+  add('difficulty-wealth-contribution','Harder difficulty contribution · Liquid savings above 75,000 cr',-extra.wealth);
   add('debt-interest','Loan and overdraft interest',-taxAndInterest.debtInterest);
   return {lines, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
-    strongholdIncome,livingCost,sectorTax:adjustedSectorTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:adjustedSectorTax},
-    fleetCost:detained?0:operations.fleetUpkeep,policyAdjustment:livingCost-baseLiving+adjustedSectorTax-taxAndInterest.sectorTax,regional};
+    strongholdIncome,livingCost,sectorTax:totalTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:totalTax},
+    fleetCost:detained?0:operations.fleetUpkeep,policyAdjustment:livingCost-baseLiving+totalTax-taxAndInterest.sectorTax,regional};
 }
 export function quoteYouthIncome(state:CharacterState,age:number,detained:boolean,year:number) {
   const lines: AnnualReceiptLine[]=[];

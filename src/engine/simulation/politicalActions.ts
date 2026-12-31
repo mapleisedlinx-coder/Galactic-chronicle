@@ -176,7 +176,7 @@ export function getPoliticalMenuSummary(
   if (isAtApex) {
     voteUnlockReason = currentJob.rankTier >= 15 ? 'You already hold the supreme executive office of this chamber.' : 'You hold the highest office available through a chamber vote; sovereign ranks require earned career advancement.';
   } else if (eligibleSenator&&!voteProof.met) {
-    voteUnlockReason="Require two distinct successful career outcomes including a substantial one and a completed service year before a chamber leadership vote.";
+    voteUnlockReason=voteProof.required===2&&voteProof.requiredYears===1?"Require two distinct successful career outcomes including a substantial one and a completed service year before a chamber leadership vote.":`Require ${voteProof.required} distinct successful career outcomes including a substantial one across ${voteProof.requiredYears} work years before a chamber leadership vote.`;
   } else if (!canCallVote) {
     let probe: JobData | undefined = currentJob;
     const seen = new Set<string>([currentJob.id]);

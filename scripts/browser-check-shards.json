@@ -31,7 +31,9 @@
     "check-landlord-accountability",
     "check-household-economy",
     "check-local-chapters",
-    "check-small-joys-routines"
+    "check-small-joys-routines",
+    "check-interwoven-lives",
+    "check-difficulty-levels"
   ],
   "shards": {
     "reimagined": [
@@ -51,7 +53,9 @@
       "check-catalog-recovery",
       "check-household-economy",
       "check-local-chapters",
-      "check-small-joys-routines"
+      "check-small-joys-routines",
+      "check-interwoven-lives",
+      "check-difficulty-levels"
     ],
     "journeys": [
       "check-chronicle-navigation",

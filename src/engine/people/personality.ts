@@ -43,9 +43,9 @@ export function identityFor(r:Person):PersonIdentity {
   return {key,traits,values:[valueA,valueB],style,goal,confidenceId:socialHash(key+'/private')%confidences.length};
 }
 export function bondFor(s:Life,r:Person):PersonalBond {
-  if(r.personalBond?.owner===s.id)return r.personalBond;
+  if(r.personalBond?.owner===s.id&&(r.personalBond.contactId===undefined||r.personalBond.contactId===r.id&&r.personalBond.identityKey===identityFor(r).key))return r.personalBond;
   const base=clamp(Math.round(r.affinity*.7+20),0,100);
-  return {owner:s.id,trust:base,grievance:0,lastMeaningfulYear:s.currentYear,confidenceKnown:false,goalSupport:0,memory:[]};
+  return {owner:s.id,contactId:r.id,identityKey:identityFor(r).key,trust:base,grievance:0,lastMeaningfulYear:s.currentYear,confidenceKnown:false,goalSupport:0,memory:[]};
 }
 export const personTraits=(r:Person)=>traitKeys.filter(t=>Math.abs(identityFor(r).traits[t]-50)>=12)
   .sort((a,b)=>Math.abs(identityFor(r).traits[b]-50)-Math.abs(identityFor(r).traits[a]-50))
@@ -107,7 +107,7 @@ export function recordPersonInteraction(s:Life,r:Person,action:string,text:strin
  // attentive conversation, never merely by accumulating an affinity score.
  const reveal=(!b.confidenceKnown&&['deep_talk','listen','confidence'].includes(action)&&nextTrust>=72&&nextGrievance<=25&&s.age>=8&&((r.age??s.age)>=8));
  const msg=text+(reveal?' '+r.name+' trusted you with a personal confidence.':'');
- return {...r,personality:profile,personalBond:{...b,trust:nextTrust,grievance:nextGrievance,
+ return {...r,personality:profile,personalBond:{...b,contactId:r.id,identityKey:profile.key,trust:nextTrust,grievance:nextGrievance,
    confidenceKnown:b.confidenceKnown||reveal,lastMeaningfulYear:s.currentYear,
    goalSupport:action==='encourage'?clamp(b.goalSupport+10,0,100):b.goalSupport,
    memory:[{year:s.currentYear,kind:action,text:msg},...b.memory].slice(0,12),
@@ -121,12 +121,12 @@ export function readPersonIdentity(raw:PersonIdentity|undefined):PersonIdentity|
  !traitKeys.every(k=>Number.isFinite(raw.traits[k])))return;
  return {...raw,traits:Object.fromEntries(traitKeys.map(t=>[t,clamp(Math.round(raw.traits[t]),0,100)])) as PersonIdentity['traits']};
 }
-export function readPersonalBond(raw:PersonalBond|undefined,owner:string,year:number):PersonalBond|undefined {
- if(!raw||raw.owner!==owner||!Number.isInteger(raw.lastMeaningfulYear)||raw.lastMeaningfulYear>year)return;
+export function readPersonalBond(raw:PersonalBond|undefined,owner:string,year:number,contactId?:string,identityKey?:string):PersonalBond|undefined {
+ if(!raw||raw.owner!==owner||raw.contactId!==undefined&&contactId!==undefined&&(raw.contactId!==contactId||raw.identityKey!==identityKey)||!Number.isInteger(raw.lastMeaningfulYear)||raw.lastMeaningfulYear>year)return;
  const number=(n:number)=>Number.isFinite(n)?clamp(Math.round(n),0,100):0;
- return {owner,trust:number(raw.trust),grievance:number(raw.grievance),goalSupport:number(raw.goalSupport),lastMeaningfulYear:raw.lastMeaningfulYear,
-  anchors:readDecisionAnchors(raw.anchors,year),
-  callbackReceipts:readRelationshipCallbackReceipts(raw.callbackReceipts,year),
+ return {owner,contactId:raw.contactId,identityKey:raw.identityKey,trust:number(raw.trust),grievance:number(raw.grievance),goalSupport:number(raw.goalSupport),lastMeaningfulYear:raw.lastMeaningfulYear,
+  anchors:readDecisionAnchors(raw.anchors,year).filter(a=>!contactId||a.id===contactId+'/'+a.kind+'/'+a.year),
+  callbackReceipts:readRelationshipCallbackReceipts(raw.callbackReceipts,year).filter(a=>!contactId||a.anchorId.startsWith(contactId+'/')),
   confidenceKnown:raw.confidenceKnown===true,lastConversationYear:Number.isInteger(raw.lastConversationYear)&&raw.lastConversationYear!<=year?raw.lastConversationYear:undefined,
   memory:Array.isArray(raw.memory)?raw.memory.filter(m=>m&&Number.isInteger(m.year)&&m.year<=year&&typeof m.text==='string'&&typeof m.kind==='string').slice(0,12).map(m=>({...m,text:m.text.slice(0,500),kind:m.kind.slice(0,60)})):[]};
 }

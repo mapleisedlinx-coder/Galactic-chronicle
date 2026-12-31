@@ -1,3 +1,4 @@
+import { difficultyRepeatFactor, isDemandingDifficulty } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
 import type { AnnualApLedger, CharacterState, GameCatalog } from './types';
@@ -284,6 +285,11 @@ export function getDiminishingReturnsMultiplier(
   return Math.max(0.1, Math.round(combined * 100) / 100);
 }
 
+function repeatFactor(state:CharacterState,priorUses:number,overtime:boolean):number {
+  if(!isDemandingDifficulty(state))return getDiminishingReturnsMultiplier(priorUses,overtime);
+  return Math.max(.05,Math.round(difficultyRepeatFactor(state,priorUses)*(overtime?.75:1)*100)/100);
+}
+
 /**
  * Scales positive stat/merit/rep/affinity rewards by the active multiplier.
  * Zero or negative costs/penalties are never softened (prevents risk-free farming).
@@ -313,7 +319,7 @@ export function getActionRepeatPreview(
   const priorUses = ledger.actionUsage[actionKey] ?? 0;
   const nextUseNumber = priorUses + 1;
   const overtimePenalty = Boolean(ledger.overtimeActiveAction);
-  const multiplier = getDiminishingReturnsMultiplier(priorUses, overtimePenalty);
+  const multiplier = repeatFactor(state,priorUses,overtimePenalty);
   const pct = Math.round(multiplier * 100);
   const parts: string[] = [];
   if (priorUses > 0) {
@@ -393,7 +399,7 @@ export function spendActionPoint(
 
   const priorUses = ledger.actionUsage[actionKey] ?? 0;
   const overtimePenaltyApplied = safeCost > 0 && Boolean(ledger.overtimeActiveAction);
-  const multiplier = getDiminishingReturnsMultiplier(priorUses, overtimePenaltyApplied);
+  const multiplier = repeatFactor(state,priorUses,overtimePenaltyApplied);
   const nextLedger: AnnualApLedger = {
     ...ledger,
     overtimeActiveAction: safeCost > 0 ? false : ledger.overtimeActiveAction,
@@ -747,7 +753,6 @@ export function getRepeatedActionPreviews(
   limit = 4
 ): RepeatedActionPreview[] {
   const ledger = ensureAnnualApLedger(state);
-  const overtimeActive = Boolean(ledger.overtimeActiveAction);
   return Object.entries(ledger.actionUsage)
     .filter(([key, uses]) => !key.startsWith('conversation:') && !key.startsWith('everyday:') && typeof uses === 'number' && uses >= 1)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
@@ -756,7 +761,7 @@ export function getRepeatedActionPreviews(
       key,
       label: formatActionUsageLabel(key),
       uses,
-      nextMultiplierPct: Math.round(getDiminishingReturnsMultiplier(uses, overtimeActive) * 100),
+      nextMultiplierPct: getActionRepeatPreview(state,key).pct,
     }));
 }
 

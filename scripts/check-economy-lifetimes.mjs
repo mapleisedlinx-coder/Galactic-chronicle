@@ -21,7 +21,8 @@ import {checkJobEligibility} from '../src/engine/simulation/employment.ts';
 import {getJobById} from '../src/engine/catalogIndex.ts';
 import {trainOnce} from '../src/engine/training.ts';
 const arg=(key,def)=>process.argv.find(a=>a.startsWith('--'+key+'='))?.slice(key.length+3)??def;
-const start=Number(arg('start',0)),count=Number(arg('count',300)),out=arg('out',null),journal=arg('journal',null);
+const start=Number(arg('start',0)),count=Number(arg('count',300)),out=arg('out',null),journal=arg('journal',null),difficulty=arg('difficulty','standard');
+assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
 assert.ok(Number.isSafeInteger(start)&&start>=0&&Number.isSafeInteger(count)&&count>0);
 const cohorts=['low-credit','retirement','household'];
 const catalogs=new Map(BASE_CATALOG.eras.map(e=>[e.id,buildCatalogForEra(e.id)]));
@@ -80,14 +81,14 @@ function settlePending(state,c,rng,label){
  }
  return s;
 }
-const summary={policyVersion:1,base:'run against current working tree; no synthetic jobs, retirement, child records or loans',start,count,completed:0,cohorts:Object.fromEntries(cohorts.map(c=>[c,{started:0,completed:0,adultReached:0,syntheticCashExposures:0,goalsReached:0,negativeYears:0,negativeLives:0,years:0,forecastChecks:0,receiptChecks:0,revisedYears:0,earningsYears:0,employmentLives:0,loanLives:0,loanRepayments:0,loanClearedWithoutBankruptcy:0,bankruptcies:0,overdraftRecovered:0,netDebtRecovered:0,openingNegativeYears:0,pensionYears:0,pensionTotal:0,adoptions:0,householdYears:0,householdSpending:0,housingYears:0,downsizing:0,sourceTotals:{},finalBalances:[],finalDebts:[],purchasingPower:[],reachAges:[],eraStarts:{},finalAges:[]}]))};
+const summary={policyVersion:2,difficulty,base:'run against current working tree; no synthetic jobs, retirement, child records or loans',start,count,completed:0,cohorts:Object.fromEntries(cohorts.map(c=>[c,{started:0,completed:0,adultReached:0,syntheticCashExposures:0,goalsReached:0,negativeYears:0,negativeLives:0,years:0,forecastChecks:0,receiptChecks:0,revisedYears:0,earningsYears:0,employmentLives:0,loanLives:0,loanRepayments:0,loanClearedWithoutBankruptcy:0,bankruptcies:0,overdraftRecovered:0,netDebtRecovered:0,openingNegativeYears:0,pensionYears:0,pensionTotal:0,adoptions:0,householdYears:0,householdSpending:0,housingYears:0,downsizing:0,sourceTotals:{},finalBalances:[],finalDebts:[],purchasingPower:[],reachAges:[],eraStarts:{},finalAges:[]}]))};
 const rows=[];
 try{
 for(let i=start;i<start+count;i++){
  const cohort=cohorts[i%3],era=BASE_CATALOG.eras[Math.floor(i/3)%BASE_CATALOG.eras.length],tot=summary.cohorts[cohort];
  const rng=makeSeededRng(1020400+i);Math.random=rng;let time=1700000000000+i*1000000;Date.now=()=>time++;
  const initialCatalog=catalogs.get(era.id);
- let s=createCharacter(initialCatalog,{name:'Economy '+i,eraId:era.id,speciesId:'human',forceSensitive:false,factionId:'independent_civilian'},rng);
+ let s=createCharacter(initialCatalog,{name:'Economy '+i,eraId:era.id,speciesId:'human',forceSensitive:false,factionId:'independent_civilian',...(difficulty==='standard'?{}:{sandboxRules:{difficulty}})},rng);
  const record={case:i,cohort,startEra:era.id,adultReached:false,syntheticCash:null,employed:false,negativeYears:0,overdraftRecovered:false,netDebtRecovered:false,openingNegativeYears:0,loanOpened:false,loanRepayments:0,loanClearedWithoutBankruptcy:false,bankruptcy:false,pensionYears:0,pensionTotal:0,retiredAge:null,adoptedAge:null,parentAge:null,householdYears:0,householdSpending:0,housingYears:0,downsizing:0,revisedYears:0,years:0,forecastChecks:0,receiptChecks:0,earningsYears:0,minBalance:s.credits,goalsReached:false,goalAge:null};
  tot.started++;tot.eraStarts[era.id]=(tot.eraStarts[era.id]??0)+1;
  let interrupted=0,negativeRun=0;

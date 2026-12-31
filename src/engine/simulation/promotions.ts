@@ -1,3 +1,4 @@
+import { difficultyPolicy } from '../difficulty';
 import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
@@ -213,10 +214,19 @@ function evaluateSinglePromotionTarget(
         : eventFastTrack || underworldTenureDiscount > 0 || trackTargets.extraTenureDiscount > 0
           ? Math.max(1, Math.min(currentJob.promotionPath.yearsRequired, baseYearsRequired) - 1)
           : Math.max(1, Math.min(currentJob.promotionPath.yearsRequired, Math.ceil(baseYearsRequired * 0.5)));
-  const effectiveYearsRequired = Math.max(
-    minFloorYears,
-    baseYearsRequired - totalDiscount
-  );
+  const ordinaryYearsRequired = Math.max(minFloorYears, baseYearsRequired - totalDiscount);
+  const difficulty=difficultyPolicy(state);
+  const harderAdvancement=difficulty.demanding&&targetTier>currentJob.rankTier;
+  // More earned receipts also generate merit; without a non-waivable service
+  // floor, a harder-mode character farming proof can accidentally advance
+  // faster than Standard. Fast-track discounts still count before this floor.
+  // Youngling/Padawan is a formative appointment rather than adult command.
+  const difficultyYears=harderAdvancement?(isJediYounglingToPadawanEarly
+    ? (difficulty.severe?2:1)
+    : difficulty.severe?(targetTier>=6?4:3):(targetTier>=6?3:2)):0;
+  const effectiveYearsRequired=harderAdvancement
+    ? Math.max(ordinaryYearsRequired+difficultyYears,baseYearsRequired+(difficulty.severe?2:1))
+    : ordinaryYearsRequired;
   const fastTrackActive =
     effectiveYearsRequired < baseYearsRequired ||
     eventFastTrack ||
@@ -236,9 +246,8 @@ function evaluateSinglePromotionTarget(
     currentText: `${state.yearsInCurrentJob} yrs`,
     requiredText: `${effectiveYearsRequired} yrs`,
     met: tenureMet,
-    note: fastTrackActive && baseYearsRequired > effectiveYearsRequired
-      ? `Fast-tracked from ${baseYearsRequired} yrs`
-      : undefined,
+    note: harderAdvancement ? `${difficulty.severe?'Survival':'Hard'} service floor · ${effectiveYearsRequired-ordinaryYearsRequired} additional yrs after discounts`
+      : fastTrackActive && baseYearsRequired > effectiveYearsRequired ? `Fast-tracked from ${baseYearsRequired} yrs` : undefined,
     shortcut: tenureMet ? 'none' : 'age_up',
     shortcutLabel: tenureMet
       ? ''
@@ -248,10 +257,9 @@ function evaluateSinglePromotionTarget(
   // Track-scaled Duty Merit requirement (Syndicate discounts via controlled routes; Senate bypasses via coup)
   const baseRequiredMerit = promoBoost >= 40 ? 0 : trackTargets.baseRequiredMerit;
   const underworldMeritDiscount = underworldBonus?.promotionMeritBonus ?? 0;
-  const requiredMerit = Math.max(
-    0,
-    baseRequiredMerit - (eventFastTrack ? 5 : 0) - underworldMeritDiscount
-  );
+  const ordinaryMerit=Math.max(0,baseRequiredMerit-(eventFastTrack?5:0)-underworldMeritDiscount);
+  const difficultyMerit=harderAdvancement&&!isJediYounglingToPadawanEarly?(difficulty.severe?18:10):0;
+  const requiredMerit=Math.min(100,ordinaryMerit+difficultyMerit);
   if (requiredMerit > 0) {
     const meritMet = meritPoints >= requiredMerit;
     if (!meritMet) {
@@ -266,9 +274,8 @@ function evaluateSinglePromotionTarget(
       requiredText: `${requiredMerit}`,
       met: meritMet,
       note:
-        underworldMeritDiscount > 0
-          ? `-${underworldMeritDiscount} from smuggling lanes`
-          : undefined,
+        difficultyMerit>0 ? `${difficulty.severe?'Survival':'Hard'} merit floor · +${requiredMerit-ordinaryMerit} after discounts`
+          : underworldMeritDiscount > 0 ? `-${underworldMeritDiscount} from smuggling lanes` : undefined,
       shortcut: meritMet ? 'none' : 'duty_op',
       shortcutLabel: meritMet ? '' : 'Run Field Op (+Merit)',
     });
@@ -277,8 +284,8 @@ function evaluateSinglePromotionTarget(
   if (targetTier > currentJob.rankTier) {
     if(targetTier>=15){
       const proof=getApexPromotionGate(state,targetTier);
-      if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive.`);
-      checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
+      if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive${proof.requiredYears>1?` across ${proof.requiredYears} work years`:''}.`);
+      checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial${proof.requiredYears>1?` · ${proof.years}/${proof.requiredYears} work years`:''}`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
     }else{
       const proof=getEarnedCareerPromotionGate(state,targetTier);
       const workMet=proof.count>=proof.required&&(!proof.requiresSubstantial||proof.substantive);

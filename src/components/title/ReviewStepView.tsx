@@ -1,4 +1,5 @@
 import { WorldSetup } from '../WorldSetup';
+import { DifficultyControl, difficultyLabel } from '../DifficultyControl';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { Crown, Edit3, Sliders, Users } from 'lucide-react';
 import type { FamilyStructureType } from '../../engine/types';
@@ -51,6 +52,13 @@ export function ReviewStepView({ panel }: { panel: Props }) {
     <>
           {viewMode === 'step3' && (
             <div className="space-y-5" data-testid="creator-step-3">
+              <section className="rounded-lg border border-[#D98A2B]/40 bg-[#14181F] p-4 space-y-2">
+                <h2 className="font-display text-base font-bold text-[#ECEFF4]">Choose your challenge</h2>
+                <DifficultyControl value={sandboxRules.difficulty ?? 'standard'}
+                  onChange={difficulty => setSandboxRules(previous => ({ ...previous, difficulty }))}
+                  testId="creator-difficulty-select" />
+                <p className="text-xs text-[#96A3B3]">Choose before launch. Ordinary lives can change difficulty later in the Game menu.</p>
+              </section>
               {/* Family Background */}
               <CollapsibleSection
                 sectionKey="creator_family_background"
@@ -287,6 +295,12 @@ export function ReviewStepView({ panel }: { panel: Props }) {
                     <div className="text-[#64748B]">World & Species</div>
                     <div className="font-semibold text-[#ECEFF4] truncate">
                       {selectedSpecies?.name} · {homeworld}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[#64748B]">Difficulty</div>
+                    <div data-testid="creator-difficulty-summary" className="font-semibold text-[#ECEFF4]">
+                      {difficultyLabel(sandboxRules.difficulty ?? 'standard')}
                     </div>
                   </div>
                   <div>

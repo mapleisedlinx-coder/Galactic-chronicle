@@ -2,6 +2,7 @@ import React from 'react';
 import { useSyncExternalStore } from 'react';
 import {
   ChevronsDownUp,
+  Gauge,
   ChevronsUpDown,
   Palette,
   RefreshCw,
@@ -26,6 +27,8 @@ import { MusicPlayerControl } from '../MusicPlayerControl';
 import { PWAInstallButton } from '../PWAInstall';
 import { getActiveSaveSlotId } from '../../engine/saveSlots';
 import { DynastyBackupSection } from '../DynastyBackupSection';
+import { ChangeDifficultyPanel, difficultyLabel } from '../DifficultyControl';
+import { getLifeDifficulty, type LifeDifficulty } from '../../engine/difficulty';
 
 interface PauseModalProps {
   open: boolean;
@@ -50,6 +53,7 @@ interface PauseModalProps {
   onToggleReduceMotion: () => void;
   onOpenHallOfFame?: () => void;
   onBackupRestored?: (primaryState: CharacterState | null) => void;
+  onChangeDifficulty?: (mode: LifeDifficulty) => void;
   onResume: () => void;
   onReturnTitle: () => void;
   onResetSave: () => void;
@@ -78,6 +82,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onToggleReduceMotion,
   onOpenHallOfFame,
   onBackupRestored,
+  onChangeDifficulty,
   onResume,
   onReturnTitle,
   onResetSave,
@@ -86,6 +91,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
     'menu_pause_quick_actions',
     false
   );
+  const [openDifficulty, toggleDifficulty] = useCollapsiblePreference('menu_pause_difficulty', false);
   const [openGraphics, toggleGraphics] = useCollapsiblePreference('menu_pause_graphics', false);
   const [openAudio, toggleAudio] = useCollapsiblePreference('menu_pause_audio', false);
   const [openUpdates, toggleUpdates] = useCollapsiblePreference('menu_pause_updates', false);
@@ -104,6 +110,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
     graphicsPrefs.layoutDensity.charAt(0).toUpperCase() + graphicsPrefs.layoutDensity.slice(1);
 
   const destinations = [
+    ['difficulty', 'Difficulty', openDifficulty, toggleDifficulty],
     ['graphics', 'Display', openGraphics, toggleGraphics],
     ['audio', 'Audio', openAudio, toggleAudio],
     ['system', 'Saves', openSystem, toggleSystem],
@@ -148,7 +155,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           </button>
         </div>
 
-        <nav className="sl-menu-links" aria-label="Game menu shortcuts">
+        <nav className="sl-menu-links" aria-label="Game menu shortcuts" style={{ gridTemplateColumns: `repeat(${destinations.length}, minmax(0, 1fr))` }}>
           {destinations.map(([id, label, expanded, toggle]) => (
             <button key={id} type="button" aria-controls={'settings-' + id}
               data-testid={'menu-jump-' + id}
@@ -351,6 +358,21 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               )}
             </div>
           </CollapsibleSection>
+
+          {activeState && onChangeDifficulty && (
+            <CollapsibleSection
+              title="Life difficulty"
+              meta={difficultyLabel(getLifeDifficulty(activeState))}
+              icon={<Gauge className="w-4 h-4 text-[#D98A2B]" aria-hidden="true" />}
+              open={openDifficulty}
+              onToggle={toggleDifficulty}
+              compact
+              id="settings-difficulty"
+              testId="menu-section-difficulty"
+            >
+              <ChangeDifficultyPanel state={activeState} onApply={onChangeDifficulty} />
+            </CollapsibleSection>
+          )}
 
           {/* Display & HUD Settings */}
           <CollapsibleSection

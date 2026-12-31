@@ -46,6 +46,10 @@ export type NpcMemoryKind = 'favor' | 'debt' | 'betrayal' | 'spared' | 'rivalry'
 
 export interface NpcMemoryEntry {
   id: string;
+  contactId?: string;
+  identityKey?: string;
+  owner?: string;
+  route?: string;
   npcName: string;
   role: string;
   factionId: string;

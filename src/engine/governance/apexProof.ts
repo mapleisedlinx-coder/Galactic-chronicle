@@ -1,3 +1,4 @@
+import { difficultyPolicy } from '../difficulty';
 import type { CharacterState } from '../types';
 export type ApexProofKind = 'field' | 'duty' | 'directive';
 /** Historical field name retained for backwards-compatible saves: this is now
@@ -43,9 +44,11 @@ export function recordApexOutcome(s: CharacterState, rank: number, kind: ApexPro
 }
 export function getApexPromotionGate(s: CharacterState, targetTier:number) {
   const outcomes=readApexProof(s)?.outcomes ?? [];
-  const count=new Set(outcomes.map(o=>o.id)).size, required=targetTier>=18?3:2;
+  const p=difficultyPolicy(s);
+  const count=new Set(outcomes.map(o=>o.id)).size, required=p.demanding?3:targetTier>=18?3:2;
   const substantive=outcomes.some(o=>o.substantial);
-  return {count,required,substantive,met:count>=required && substantive};
+  const years=new Set(outcomes.map(o=>o.year)).size,requiredYears=p.severe?3:p.demanding?2:1;
+  return {count,required,substantive,years,requiredYears,met:count>=required && substantive && (!p.demanding||years>=requiredYears)};
 }
 /** Early ranks reward learning by doing; later ranks require breadth and sustained service.
  * This is in addition to existing job, age, stat, merit and standing prerequisites. */
@@ -53,8 +56,9 @@ export function getEarnedCareerPromotionGate(s:CharacterState,targetTier:number)
   const outcomes=readApexProof(s)?.outcomes??[];
   const count=new Set(outcomes.map(o=>o.id)).size;
   const years=new Set(outcomes.map(o=>o.year)).size;
-  const required=targetTier>=11?3:targetTier>=6?2:1;
-  const requiredYears=targetTier>=11?2:1;
+  const p=difficultyPolicy(s);
+  const required=p.demanding?(targetTier>=6?3:2):targetTier>=11?3:targetTier>=6?2:1;
+  const requiredYears=p.severe?(targetTier>=11?3:2):p.demanding?(targetTier>=6?2:1):targetTier>=11?2:1;
   const requiresSubstantial=targetTier>=6;
   const substantive=outcomes.some(o=>o.substantial);
   const completedYear=s.yearsInCurrentJob>=1&&s.currentYear>appointmentStart(s);

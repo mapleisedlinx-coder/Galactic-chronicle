@@ -16,13 +16,50 @@ Competitor research is design evidence, not a claim of market superiority or con
 - [I Was a Teenage Exocolonist](https://northwaygames.com/presskit/sheet.php?p=exocolonist) and [Wildermyth](https://wildermyth.com/press/sheet.php?p=wildermyth): meaningful memories and conditional stories.
 - [Dwarf Fortress](https://www.bay12games.com/dwarves/features.html): persistent world history, scaled here to bounded, relevant effects.
 
+## Difficulty direction — choices with consequences
+
+Player feedback (Dec 31): money/survival, career and politics, relationships and family, and galactic events all need more challenge. Give players **selectable, save-owned difficulty** rather than forcing every existing life to become harder. 10.6 introduces the difficulty foundation: retain the accessible Casual and familiar Standard selections, add Hard, and make Survival a genuinely demanding optional experience. Expose the actual difficulty and effects before starting a life or making an explicit change in an existing life; never silently reclassify a legacy save or reset its accomplishments. Scenario-specific rules remain separately disclosed. Difficulty is not a scorecard, and does not erase the proven 10.5 earned promotion requirements.
+
+- **Casual / Standard:** preserve meaningful choices, basic lawfulness, earned credentials and stable opportunities to recover. Standard is a continuous baseline for existing saves and regression comparisons.
+- **Hard:** stronger pressure on spending, planning, action efficiency and earned success; make strategic adaptation and relationships matter. Substantive setbacks must have specific causes and visible remedies.
+- **Survival:** the highest ordinary-life pressure; setbacks compound if ignored, resources and time are scarcer, and high authority requires sustained work. Maintain lawful recovery, honest previews and age/stage-appropriate routes. No arbitrary surprise bankruptcy, unavoidable death, mandatory romance, or invented transfers.
+
+Every new system should declare which difficulty knobs it supports, use shared policy rather than independently stacking multipliers, and surface significant consequences before irreversible actions. Keep signed household balances, actual ownership and identity, causal event records, and valid player exit paths. Test same-seed Standard/Hard/Survival lives with passive, proactive and low-resource routes; report actual rank attainment, low-resource recovery, repeat success, relationship strain/repair, interruptions and long-term consequences by mode. Distinguish planned effects from shipped mechanics in each release's evidence. Existing critical integrity checks apply equally at every difficulty.
+
+### Owner-approved long-term design priorities
+
+- **Earning wealth must be hard.** Ordinary financial stability, debt repayment and modest saving should remain achievable, but substantial wealth should require years of planning, actual productive activity, opportunity cost and exposure to meaningful loss. Keeping and deploying wealth creates new obligations, investment options, taxes/maintenance and accountable enterprise decisions; money is not only a score. Progress this through the difficulty foundation, 10.8 enterprise, 10.10 causal shocks and 11.x economic institutions.
+- **Careers should feel like distinct games.** Each professional family needs its own meaningful duties, decisions and multi-year arcs, with actual performance reviews, rival candidates, earned advancement, demotion or loss where lawful, and persistent career consequences. 10.8 develops differentiated ordinary careers and enterprise; 10.13 audits reachability and replay/pacing; 11.x deepens institution-specific careers. No fake authority, generic prestige loop or mandatory grind to have a satisfying low-tier life.
+- **People grow independently.** Combine autonomous NPC ambitions, employment and life decisions; meaningful romance, friendship, rivalry and family conflict; and children with distinct personalities who grow into their own lives. Build from 10.6 into 10.7 childhood and 10.13 story rhythm, with actual remembered consequences over years and generations. Consent, age/kinship gates, accessible boundaries and independent NPC agency remain explicit.
+- **My Life priorities change with actual circumstances.** Put urgent decisions, real deadlines and consequential opportunities first, then the ordinary year and concise personal context; let players expand character, career, household and relationship details on demand. Preserve neutral actions, quiet-year flow, accessible navigation and visible pending choices. Refine this through 10.7, 10.13 and 10.14 rather than adding more primary tabs.
+- **Keep annual progression; pause for meaningful multi-step events.** Preserve quick annual age-up for quiet years, while genuinely consequential life, career or galactic arcs can pause advancement at decision points, provide clear exit routes and remember what was decided. Do not introduce mandatory months/seasons or endless modal chains. Build on the 10.1 timeline and 10.2 career arcs in 10.7, 10.8, 10.10 and 10.13.
+- **Natural birth-to-death is the main experience.** Keep the ordinary life loop prominent and improve development from actual childhood into a personally earned career and family. Curated starting scenarios, custom sandbox and direct-start sovereignty remain clearly optional, separate from the default; do not make elite starting roles or wealth necessary for fun.
+- **Sovereign Mode is a life and a governing simulation.** Blend court politics and dynastic succession, strategy-grade finite budgets/diplomacy/regional policies, and a ruler's own relationships and ordinary life. The 10.12 direct-start pilot must be replayable, with the larger 11.6 institutional simulation supporting actual council members, tradeoffs, legitimacy, real loss of office and lawful abdication. No unlimited resources or automatic rule over every polity.
+
+### Competitor benchmarks and improvement without feature growth
+
+Do not judge Galactic Chronicle by its number of systems or jobs. Compare the **experience**, then improve the existing mechanics when they fall short. Competitor examples above are qualitative primary-source design comparisons; their download counts, ratings or feature lists are not evidence of relative player enjoyment. Use the actual game versions and record date, platform, tasks, and measurement conditions for each comparative pass.
+
+| Comparison | What to learn from it | Improve existing Galactic systems first | Evidence / acceptance target |
+|---|---|---|---|
+| BitLife's approachable year loop and compact life summary | Immediate comprehension and quick decisions | Clarify My Life priorities, consolidate redundant buttons and notifications, shorten repetitive text, make actual endings memorable; no added grind | Compare taps/time to first meaningful decision and routine annual play; count duplicate or empty years |
+| The Sims 4 Neighborhood Stories | People changing independently with understandable autonomy | Make existing NPC changes, relationship histories, boundaries and settings more coherent; inspect misleading or repeated events rather than add more | Actual actor/source, real relationship changes, callback variety, autonomy opt-out and perceived coherence |
+| Stardew Valley / Animal Crossing | Ordinary routines, meaningful places, familiarity and ownership | Improve current home/inventory/place presentation and feedback, progression pacing and everyday reasons to care; reuse owned art and actual records | Time to navigate a home/shop, contextual relevance, repeat frequency, ordinary civilian satisfaction |
+| Crusader Kings III | Dynasty, status, coherent motives and political tradeoffs | Refine existing succession, appointments, earned ranks, political decisions, finite institutional budgets and difficulty; avoid shortcut ranks and endless wealth | Paired career/wealth/rank distributions, actual loss/recovery, legal authority, source-based lineage and player understanding |
+| I Was a Teenage Exocolonist / Wildermyth | Legible choices that echo years later | Audit existing scenes for genuine distinct outcomes, remembered promises and callbacks; edit weak story text or pacing before adding templates | Time to callback, variety, recurrence, proportion of decisions with real consequences |
+| Dwarf Fortress | Emergent, persistent causal history | Improve existing world-event consistency and compact chronicle summaries; only expand causal coverage where it resolves a demonstrated gap | Deterministic traces, no duplicate outcomes, worldline isolation, save size and runtime |
+
+**Continuous improvement pass in every milestone:** (1) audit telemetry from seeded lives and current user play feedback; (2) inspect actual mobile navigation, copy, visual cohesion and wait times; (3) identify the highest-impact broken or underperforming existing loop; (4) fix bugs, clarify feedback, tune difficulty/odds/receipts and remove genuinely redundant friction before proposing a new feature; (5) rerun the same seeded cases and real player-facing entry point, retaining unique regression coverage. Publish a concise before/after result rather than claim superiority or invent quantitative retention scores. Use bounded simulation for correctness and balance; only actual human play can establish enjoyment. A release can be solely a polish, balance, accessibility, performance or reliability improvement.
+
+**Recurring scorecard:** correctness/recovery 35%, career/economy and difficulty balance 25%, meaningful choices/replay variety 20%, responsive UX/performance 15%, factual narrative continuity 5%. Hard gates (corruption, invalid authority, impossible/duplicate transfers, softlocks, failing exact release tests) override the score. Track concrete examples, denominators and baseline/version, not a composite figure alone. 10.9 and 10.14 are especially suitable for feature-neutral improvement; do not postpone confirmed friction or correctness problems until those releases.
+
 ## Sequence at a glance
 
 | Version | Working title | Prerequisite / distinct payoff |
 |---|---|---|
 | 10.4 | Making Ends Meet | 10.3 integrity → transparent economy, household and ownership |
 | 10.5 | Living Places & Small Joys | Reliable economy → local belonging and optional routines |
-| 10.6 | Interwoven Lives | Identity, local context → autonomous relationships and boundaries |
+| 10.6 | Interwoven Lives | Identity and local context → autonomous relationships, boundaries and selectable difficulty |
 | 10.7 | Growing Up Galactic | Family, economy and contacts → formative childhood/adolescence |
 | 10.8 | Enterprise & Community | Education and stable budgets → flexible careers, real institutions |
 | 10.9 | Many Ways to Live | Prior state stable → portable saves and deterministic replay foundation |
@@ -69,7 +106,11 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 ## 10.6 — Interwoven Lives
 
+[Implementation and player guide](interwoven-lives.md).
+
 **Player promise:** Friends, coworkers, rivals and family have lives of their own. Choices can change lasting relationships without forced romance. [The Sims 4 Neighborhood Stories](https://www.ea.com/games/the-sims/the-sims-4/news/neighborhood-stories-system) demonstrates adjustable autonomy. Use bounded autonomy and real identity, not its UI or dialogue.
+
+**Difficulty foundation:** Integrate the persisted difficulty policy alongside this release, including player-visible choice, actual mechanics and regression evidence. Relationship autonomy remains a separate setting: harder does not mean forced intimacy or intervention.
 
 **Dependencies:** 10.3 factual continuity, 10.4 signed money, 10.5 local context. Existing personality, values, confidences and autonomous romance/children systems, 48-edge cap, Close Ties multi-year stories, 10.1 callbacks and 10.2 workplace arcs are foundations. The audit tracked 1.49M replies; an earlier scripted checkpoint concentrated 82.8% in career/catch-up/crisis. That is a design lead, not human boredom evidence. Recheck same-name memory and forged/stale/replay reward observations on the current build; ordinary UI exploit was not established.
 
@@ -85,6 +126,8 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 ## 10.7 — Growing Up Galactic
 
+**Difficulty extension:** age-appropriate school workload, missed opportunities and family support, with realistic prerequisites and recovery; do not subject minors to adult-only hazards or make early childhood grind mandatory.
+
 **Player promise:** Childhood and adolescence are formative, not just waiting for adulthood. [I Was a Teenage Exocolonist's developer press kit](https://northwaygames.com/presskit/sheet.php?p=exocolonist) describes experiences, friendships and choices shaping possible futures; adapt the principle rather than its stories or cards.
 
 **Dependencies:** 10.3 factual generational record, 10.4 household money, 10.5 local life, 10.6 identity. Existing age audit includes all 178 planets and 1,620 snapshots (15 eras × 18 ages × 6 seeds); lawful 16–17 work/travel is already supported. Preserve species-specific lifespan, youth, Force and catalog rules; no blanket 18+ rule.
@@ -99,6 +142,8 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 **Gates:** All catalog age boundaries at min−1/min/max+1, prior 178-world and 1,620 age-prompt tests, species/era differences, actual guardianship/adoption, no unauthorized pay/diploma, malformed import, migration and fork. At least 180 stage-stratified lives plus eligible restricted-path cohorts; separately log attempts, lawful reasons, appointments, alternatives, distinct stage choices, adult callbacks, credential timing and zero age-up blockers. Browser at ages 0/5/6/12/16/17/18: education, decline, interruption/re-entry, fast-forward and stage transition. **Non-goals:** mandatory youth gameplay, stereotyped species/origin, artificial qualifications, school-management dashboard.
 ## 10.8 — Enterprise & Community
+
+**Difficulty extension:** earned professional reviews, enterprise cash-flow pressure, operating costs, competition and reputation consequences. Business challenges affect actual enterprise ledgers, not fictitious personal debt; ordinary employment and recovery stay viable.
 
 **Player promise:** Working independently, changing careers, caring for others and serving a community are legitimate ways to lead a successful life. Growth is measured by contribution, relationships, financial resilience and skills as well as rank.
 
@@ -116,6 +161,8 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 ## 10.9 — Many Ways to Live: reliability, portability and replay foundation
 
+**Difficulty extension:** preserve the selected policy across saves, backup/import, forks, scenarios and migration; show difficulty in recaps. Deterministic paired-mode performance and save-growth baselines, no silent changes to old histories.
+
 **Player promise:** Keep a responsive long-lived save across generations, update or migrate safely, and visit different lives without risking the main story.
 
 **Dependencies:** Stable 10.3 handoff, 10.4 financial receipts, established identity/history contracts.
@@ -131,6 +178,10 @@ Competitor research is design evidence, not a claim of market superiority or con
 **Gates:** Five large slots, long dynasties, delete, interrupted writes, quota/unavailable storage, failed migration, force close/reload, offline OTA with last recoverable save intact. Same seed and relevant inputs yield same outcome, no contamination of ordinary achievements/forks. Six templates reach valid quiet, successful or unsuccessful endings via actual choices. Propose p95 age-up ≤500ms and cold interactive ≤3s on same supported physical Android device, investigate >20% regression (cloud only not device evidence). 15-era benchmark and full catalog contracts; paired seeds clarify changed outcomes and runtime. Exact SHA fail-closed release. **Non-goals:** required accounts/network, multiplayer, leaderboards, daily grind, imported executable packs, comprehensive scenario studio.
 
 ## 10.10 — Connected Galaxy
+
+**Difficulty extension:** regional shocks vary by documented severity and exposure, with explicit costs, job/service disruption, local adaptation and bounded worldline consequences. The same causal record drives multiple perspectives; avoid multiplying an effect in each subsystem.
+
+**Galactic crisis severity ladder (player-approved design):** severity, actual exposure and the selected difficulty jointly determine how a real event affects the life. Ordinary disruptions change documented costs, shifts, services or travel, with meaningful ways to adapt. Severe crises can cause loss of a real appointment, status, residence or property only through its lawful owning system, with a clear reason, actual receipts and feasible responses; never confiscate arbitrary inventory through a hidden multiplier. Exceptional divergences may alter actual world control, factions, governments and later history within the player's isolated timeline; use the existing earned high-tier divergence system, not passive years or a forced rewrite of other saves. Difficulty may increase impact and reduce easy rescue, but cannot create a crisis that never occurred. Pilot ordinary/severe regional effects in 10.10, lawful mobility/allegiance and loss/recovery in 10.11, curated alternate histories in 10.12, and mature world/polity-scale causal divergence in 11.x. Measure passive/proactive and low-resource lives at every level before making stronger defaults. Preserve actual outcomes across reload, succession and fork; trace every affected job, property or authority to the event and its responsible subsystem.
 
 **Player promise:** A regional disruption affects a merchant, employee, caregiver and resident differently for one coherent reason. Bounded vertical slice of 11.0 Living Galaxy, not full simulation.
 
@@ -149,6 +200,8 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 ## 10.11 — Allegiances & Mobility
 
+**Difficulty extension:** allegiance and relocation tradeoffs affect actual eligibility, housing, job continuity, relationships and legal exposure. Advance knowledge and lawful alternatives matter more at higher difficulty; don't retroactively confiscate assets or invent authorities.
+
 **Player promise:** Where someone lives and how they respond to change shapes a life without compulsory faction membership or politics. Focused starter slice of 11.1–11.2. [Crusader Kings III](https://www.paradoxinteractive.com/games/crusader-kings-iii/about) emphasizes culture, personality and dynastic choices; [Sims Neighborhood Stories](https://www.ea.com/games/the-sims/the-sims-4/news/neighborhood-stories-system) demonstrates adjustable autonomous life changes.
 
 **Dependencies:** 10.6 identity, 10.8 lawful transitions, 10.9 robust slots/worldlines, 10.10 committed causes.
@@ -162,6 +215,8 @@ Competitor research is design evidence, not a claim of market superiority or con
 
 **Gates:** 15 eras × six paths targeted location/authority fixtures and paired policy simulations; legitimate unavailable cases recorded. Relocation preview equals executed destination, cost, route, year and access or requests renewed confirmation when stale. Guardianship, ownership, remote interactions, real job change, actual travel log. Six scenes with neutral/legal alternatives; ≥1 lawful response each broad path plus independent civilian. No erased history/relationships/property on boundary change, impossible trips, inherited authority; test restrictions, low funds, stale offers, unavailable contacts, returns, reload, diverged timeline. **Non-goals:** mandatory political identity, universal governance, faction currency or full historical rewrite.
 ## 10.12 — Replay Journeys: a different life, not another scorecard
+
+**Difficulty extension:** each curated journey and optional Sovereign Mode declares the applicable policy; offer more demanding scenarios, finite budgets, genuine legitimacy and policy failure, with lawful abdication and ordinary-life continuation.
 
 **Player promise.** Start from a believable situation, explore a choice the first lifetime never took, and remember a different ending. Build on 10.9's stable seed/save contract plus 10.10–11's limited world-event and relocation/allegiance pilots; do not replace the normal unrestricted life loop. Existing `curatedScenarios.ts`, `weeklyChallenge.ts`, `ScenariosModal`, `ScenarioTrackerBanner`, `TitleScreen`, character creation, save slots and `deep_life_systems.json` already support authored starts, goals and weekly seeded challenges. Extend them rather than inventing another scenario mode. BitLife's official material emphasizes the immediate choice/replay loop ([official site](https://bitlifeapp.com/)); Exocolonist's developer describes branching lives and 30 endings ([press kit](https://northwaygames.com/presskit/sheet.php?p=exocolonist)). Neither is evidence our current replay is less fun; borrow the principle, not their stories.
 
@@ -181,6 +236,8 @@ Begin immediately with a short annual agenda: review revenues, expenses and rese
 
 ## 10.13 — Story Rhythm & Coverage: more meaningful decisions per life
 
+**Difficulty extension:** calibrate high-risk decisions, rare career routes and relationship repair by mode, ensure both hard-earned successes and recoverable failure; audit differences by actual choice and exposure rather than random penalties.
+
 **Why:** final pre-update audit ran 15,030 lives/1,053,345 years across all 90 era/path cells, but actual catalog job identities were 2,810/12,652 and Mandalorian Wars exposure just 12/655. 24 missed broad paths primarily Force (Reign of Empire 156/167 and Clone Wars 158/167). Earlier sample had career/catch-up/crisis concentrated replies; these are instrumentation/design leads, not evidence players were bored or individual jobs broken. Source: Final Audit and Long Term Roadmap, Dec 30; don't treat them as measurements of later code. Wildermyth's documented event targeting considers actual personality, relationships and prior event exposure ([developer wiki](https://wildermyth.com/wiki/Event)); Exocolonist links earlier experiences to later meaningful decisions ([developer](https://northwaygames.com/growing-up-in-exocolonist/)). Apply bounded salience and provenance to existing story engines.
 
 **Scope:** build instrumentation in existing deterministic playtest harness, `storyDirector`, `careerArcs`, `dramaticPacing`, `npcMemory`, `relationshipCallbacks`, `turningPoints`, `todayDeck`, `personalAmbition`, and current career route/eligibility helpers. Existing 5-year dramatic turning-point cooldown and current quiet-year affordance are retained: for optional moments only, attach semantic family/context/actor, actual eligibility, last exposure and callback source IDs; rank fresh relevant events and overdue eligible payoffs while suppressing near-identical optional beats. Mandatory historical/life-stage/authority events remain unaffected. A missed callback resolves truthfully once, defers with reason, or becomes archival; quiet years still one tap, never fill a quota with random events. Audit 10.4–12 real authored outcomes; add a small bounded patch (start with 8 existing-arc alternative closure/recovery scenes) ONLY for highest-evidence gaps such as ordinary retirement, missed opportunity, low-resource recovery, isolated guardianship, lawful restricted-role alternatives; use owning systems, no extra currency or generalized world simulation. Make blocked role explanations specific (age, era, qualification, citizenship, appointment, available lawful alternative) rather than making illegal pathways easier. Add separate deterministic high-risk cohorts for low-exposure Mandalorian Wars jobs, restricted Force pathways and low-resource career switchers, spread across surviving eligible seeds and rank bands; no injected titles or force-unlocking in organic runs. Retain all 164,476 pre-update-style exact-job contract checks as separate denominator on current catalog, plus targeted rare-role transitions. Report eligible starts, attempts, real appointments, job years, unique rows, outcomes and rejection causes, plus optional semantic-repeat rate and callback resolution latency by era/policy.
@@ -188,6 +245,8 @@ Begin immediately with a short annual agenda: review revenues, expenses and rese
 **Gate:** paired fixed seeds against 10.12, 90-cell sentinel and larger risk-stratified cohorts; propose after baseline calibration ≥20% relative decrease in near-repeat optional semantic beats and ≥90% of due eligible callbacks delivered or explicitly resolved within their stated window, not counting mandatory events or refusal as a failure; no increase in forced choices/quiet-year taps, zero wrong identity/authority/duplicate rewards. Target ≥95% eligible surviving intended-entry rate (do not hide restricted roles in denominator; publish exact included/excluded counts). For each authored addition test actual lawful prerequisite, alternative outcomes, story/appointment expiry, source actor death/relocation, save/reload, old saves and no available options. Keep mandatory story availability invariant. **Not here:** 1,000 full lives per individual job (12.652M given audit catalog, separate resumable project), new profession catalog rows, mandatory drama, speculative content volume claims, full 11.3 institution/recovery/historical depth or 12.4 universal story library.
 
 ## 10.14 — Cohesion & Confidence: the best version of 10.x
+
+**Difficulty extension:** test all modes on mobile, verify migration, UI descriptions and forecast/execution consistency, and run paired lifetimes plus targeted hardship/recovery profiles. Fix unfair dead ends and unintended exploits without trivializing Survival.
 
 **Player promise.** A quick, comprehensible offline life that remains safe through long dynasties and actual device upgrades. A consolidation milestone, not another mechanic. Build upon 10.9 measurement/portability and 10.12–13 scenario/replay and narrative metrics. Current 9.2 already has display presets, larger reading text, reduced motion, Find ranking; 10.1 has artwork coverage, 10.0.6 recovery, 10.2 careers, 10.3 archive and succession. Improve gaps measured in actual 10.x journeys rather than redoing those systems. Competition principle: BitLife's immediate text loop and official support for settings, progress and stability ([official support](https://bitlifeapp.com/help/)); no claim competitors meet the proposed standards below.
 

@@ -62,6 +62,10 @@ function candidates(c,era,path) {
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
+const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')[1]??'standard';
+assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
+const workPolicy=process.argv.find(a=>a.startsWith('--work-policy='))?.split('=')[1]??'adaptive';
+assert.ok(['adaptive','fixed','passive'].includes(workPolicy),'valid work policy');
 const generationLimit=Number(process.argv.find(a=>a.startsWith('--generations='))?.split('=')[1]??1);
 assert.ok(Number.isSafeInteger(generationLimit)&&generationLimit>=1&&generationLimit<=10,'generation count 1–10');
 const multi=generationLimit>1;
@@ -90,6 +94,7 @@ for (let i = start; i < start + count; i++) {
   let s = createCharacter(catalogs.get(era.id), {
     name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: definitive?path==='force':i % 2 === 0,
     ...(definitive?{factionId:chosen?.faction??(path==='political'?era.defaultFactionId:undefined),homeworld:targetWorld}:{}),
+    ...(difficulty==='standard'?{}:{sandboxRules:{difficulty}}),
   }, rng);
   for(let gen=1;gen<=generationLimit;gen++){
   if(gen>1){cell.started++;entered=false;interrupted=0;}
@@ -192,9 +197,10 @@ for (let i = start; i < start + count; i++) {
       if (s.age % 5 === 1 && s.age >= 6 && interrupted===0) {
         const person = s.relationships.find(r=>canVisit(r)&&!relationshipOffer(s,r,'deep_talk').lock);
         if (person) {
+          const quotedCost=relationshipOffer(s,person,'deep_talk').cost;
           const result = interactWithRelationship(s,person.id,'deep_talk',rng);
           assert.ok(result.success,label);
-          assert.equal(result.state.actionsRemaining,s.actionsRemaining,label);
+          assert.equal(result.state.actionsRemaining,s.actionsRemaining-(s.sandboxRules?.unlimitedActions?0:quotedCost),label+' actual conversation AP matches offer');
           s = result.state;
           assert.equal(relationshipOffer(s,person,'deep_talk').lock,'Done this year',label);
           results.conversations++;
@@ -280,21 +286,22 @@ for (let i = start; i < start + count; i++) {
         }else if(current&&!lifeDecisionBusy(s)&&s.age>=getJobMinimumAge(current)){
           let promotion=checkPromotionEligibility(s,c);
           const target=promotion.options.find(o=>o.targetJob.rankTier>current.rankTier&&track(o.targetJob)===path)?.targetJob;
-          if(target&&s.actionsRemaining>0){
+          if(target&&s.actionsRemaining>0&&workPolicy!=='passive'){
             const gate=target.rankTier>=15?getApexPromotionGate(s,target.rankTier):getEarnedCareerPromotionGate(s,target.rankTier);
-            if(!gate.met){
+            if(workPolicy==='fixed'||!gate.met){
               const proof=readApexProof(s)?.outcomes??[];
               const seen=new Set(proof.map(o=>o.id));
               const ops=getAvailableJobOperations(s,c);
               const needSubstantial=target.rankTier>=6&&!gate.substantive;
               const choices=ops.filter(op=>!proof.some(o=>o.id===op.id&&o.year===s.currentYear));
               const ready=choices.filter(op=>!op.statCheck||(op.statCheck.stat==='forceLevel'?s.forceLevel:s.stats[op.statCheck.stat]??0)>=op.statCheck.threshold-5);
-              const op=(needSubstantial?ready.find(o=>o.riskTier!=='routine'&&!seen.has(o.id)):undefined)
+              const op=workPolicy==='fixed'?(ready.length?ready[(i+s.age)%ready.length]:undefined)
+                :(needSubstantial?ready.find(o=>o.riskTier!=='routine'&&!seen.has(o.id)):undefined)
                 ??ready.find(o=>!seen.has(o.id))??ready.find(o=>o.riskTier==='routine');
               if(op){const work=executeJobOperation(s,op.id,c,rng);if(work.success){s=work.state;if(work.passed)results.fieldProofs++;}}
               // When field expertise is not ready, practice a genuine duty minigame
               // through its engine outcome path, not a synthetic proof mutation.
-              if(s.alive&&s.actionsRemaining>0&&!lifeDecisionBusy(s)){
+              if(workPolicy==='adaptive'&&s.alive&&s.actionsRemaining>0&&!lifeDecisionBusy(s)){
                 const updated=target.rankTier>=15?getApexPromotionGate(s,target.rankTier):getEarnedCareerPromotionGate(s,target.rankTier);
                 if(!updated.met&&!updated.substantive&&target.rankTier>=6){
                   const game=getMinigamesForJob(current,c).find(g=>!seen.has(g.id));
@@ -313,7 +320,7 @@ for (let i = start; i < start + count; i++) {
           const planks=ec.planks.filter(p=>p.regimes.includes(regime.id)).slice(0,2).map(p=>p.id);
           if(tier&&planks.length===2){const election=declareCandidacy(s,tier.id,planks,c,rng);if(election.success){s=election.state;results.elections++;cell.elections++;entered=true;}}
         }
-        if(path==='political'&&s.electionState?.activeCampaign&&s.actionsRemaining>0){
+        if(path==='political'&&s.electionState?.activeCampaign&&s.actionsRemaining>0&&workPolicy!=='passive'){
           const action=runCampaignAction(s,'fundraise',c,rng); if(action.success)s=action.state;
         }
         if(s.businessEmpire&&path==='business'){

@@ -113,6 +113,7 @@ export interface CharacterState {
   storyDirector?: import("../storyDirector/model").DirectorBook;
   careerArcs?: import("../careerArcs/model").CareerArcBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
+  interwoven?: import("../people/interwovenModel").InterwovenBook;
   dynastyLegacy?: import('../dynastyLegacy').DynastyLegacyState;
   unifiedHorizon?: import('../crossSystemRipples').UnifiedHorizonState;
   closeTieArchive?: import('../tieStories').CloseTieArchiveEntry[];

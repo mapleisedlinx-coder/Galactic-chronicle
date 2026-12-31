@@ -230,7 +230,7 @@ export function interactWithRelationship(
       ...(action === 'gift' || action === 'argue'
         ? beginThread(paid, action === 'gift' ? 'gift' : 'argument', moment, { ref: rel.id, subject: rel.name })
         : paid),
-      annualApLedger: offer.cost ? ledger : {
+      annualApLedger: offer.cost && !(action==='deep_talk'&&state.sandboxRules?.challenge==null) ? ledger : {
         ...ledger, actionUsage: { ...ledger.actionUsage, [offer.key]: 1 },
       },
       annualStatGains: relVitals.annualStatGains,

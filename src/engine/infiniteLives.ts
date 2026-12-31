@@ -151,6 +151,7 @@ export function accidentRisk(s:Life, health:number, wartime:boolean) {
   }
   if (s.age<4 && health>=30) return 0;
   if (difficulty==='casual') return health<30 ? 0.007 : wartime ? 0.0005 : 0.0002;
+  if (difficulty==='hard') return health<30 ? 0.027 : wartime ? 0.005 : 0.0025;
   return health<30 ? 0.02 : wartime ? 0.003 : 0.0014;
 }
 

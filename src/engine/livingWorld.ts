@@ -1,3 +1,4 @@
+import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import { position, type Pulse } from './pulseModel';
 import { statement, closeBooks, office, type Board } from './companies';
@@ -261,21 +262,10 @@ export const forkWorld = (s: Player): World => (s.world ? structuredClone(s.worl
 export const bound = (n: number) => Math.max(0, Math.min(100, n));
 export const market = (s: Player) => climates[s.world?.climate ?? 0] ?? climates[0];
 export function livingCostFactor(s: Player) {
-  const difficulty = s.sandboxRules?.difficulty;
-  return (
-    (difficulty === 'casual' ? 0.6 : difficulty === 'survival' ? 1.55 : 1) *
-    (1 + (market(s).price - 1) * 0.35)
-  );
+  return difficultyPolicy(s).livingCost * (1 + (market(s).price - 1) * 0.35);
 }
 export function worldPay(s: Player) {
-  return (
-    market(s).pay *
-    (s.sandboxRules?.difficulty === 'casual'
-      ? 1.25
-      : s.sandboxRules?.difficulty === 'survival'
-        ? 0.85
-        : 1)
-  );
+  return market(s).pay * difficultyPolicy(s).wage;
 }
 export function activateWorld(s: Player, rules: SandboxRulesConfig = s.sandboxRules ?? {}): Player {
   const limit = rules.lifespan;
