@@ -1,0 +1,59 @@
+{
+  "label": "case 0 low-credit age 53 dawn_of_jedi",
+  "job": "civilian_dawn_of_jedi_independent_civilian_independent_civil_utility_cooperative_t1",
+  "steps": [
+    {
+      "year": -24975,
+      "age": 53,
+      "service": 25,
+      "before": 187529.75,
+      "after": 188204.75,
+      "bonus": 675,
+      "pension": 1350
+    },
+    {
+      "year": -24975,
+      "age": 53,
+      "service": 25,
+      "before": 188204.75,
+      "after": 188879.75,
+      "bonus": 675,
+      "pension": 1350,
+      "apBefore": 4,
+      "apAfter": 4
+    },
+    {
+      "year": -24975,
+      "age": 53,
+      "service": 25,
+      "before": 188879.75,
+      "after": 189554.75,
+      "bonus": 675,
+      "pension": 1350,
+      "apBefore": 4,
+      "apAfter": 4
+    },
+    {
+      "year": -24975,
+      "age": 53,
+      "service": 25,
+      "before": 189554.75,
+      "after": 190229.75,
+      "bonus": 675,
+      "pension": 1350,
+      "apBefore": 4,
+      "apAfter": 4
+    },
+    {
+      "year": -24975,
+      "age": 53,
+      "service": 25,
+      "before": 190229.75,
+      "after": 190904.75,
+      "bonus": 675,
+      "pension": 1350,
+      "apBefore": 4,
+      "apAfter": 4
+    }
+  ]
+}

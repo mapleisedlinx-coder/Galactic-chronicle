@@ -1,0 +1,340 @@
+{
+  "opening": {
+    "id": "char_1700090000000_8554",
+    "age": 45,
+    "era": "dawn_of_jedi",
+    "year": -24955,
+    "cash": 237276,
+    "ap": 6,
+    "roster": 0,
+    "prison": null
+  },
+  "closing": {
+    "cash": 432276,
+    "year": -24955,
+    "ap": 6,
+    "roster": 0
+  },
+  "rows": [
+    {
+      "cycle": 0,
+      "command": "hire",
+      "before": 237276,
+      "after": 232776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 0,
+      "command": "bond",
+      "before": 232776,
+      "after": 232776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 0,
+      "command": "stage1 sale",
+      "before": 232776,
+      "after": 256776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 0,
+      "command": "dismiss",
+      "before": 256776,
+      "after": 256776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 1,
+      "command": "hire",
+      "before": 256776,
+      "after": 252276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 1,
+      "command": "bond",
+      "before": 252276,
+      "after": 252276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 1,
+      "command": "stage1 sale",
+      "before": 252276,
+      "after": 276276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 1,
+      "command": "dismiss",
+      "before": 276276,
+      "after": 276276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 2,
+      "command": "hire",
+      "before": 276276,
+      "after": 271776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 2,
+      "command": "bond",
+      "before": 271776,
+      "after": 271776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 2,
+      "command": "stage1 sale",
+      "before": 271776,
+      "after": 295776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 2,
+      "command": "dismiss",
+      "before": 295776,
+      "after": 295776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 3,
+      "command": "hire",
+      "before": 295776,
+      "after": 291276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 3,
+      "command": "bond",
+      "before": 291276,
+      "after": 291276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 3,
+      "command": "stage1 sale",
+      "before": 291276,
+      "after": 315276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 3,
+      "command": "dismiss",
+      "before": 315276,
+      "after": 315276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 4,
+      "command": "hire",
+      "before": 315276,
+      "after": 310776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 4,
+      "command": "bond",
+      "before": 310776,
+      "after": 310776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 4,
+      "command": "stage1 sale",
+      "before": 310776,
+      "after": 334776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 4,
+      "command": "dismiss",
+      "before": 334776,
+      "after": 334776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 5,
+      "command": "hire",
+      "before": 334776,
+      "after": 330276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 5,
+      "command": "bond",
+      "before": 330276,
+      "after": 330276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 5,
+      "command": "stage1 sale",
+      "before": 330276,
+      "after": 354276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 5,
+      "command": "dismiss",
+      "before": 354276,
+      "after": 354276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 6,
+      "command": "hire",
+      "before": 354276,
+      "after": 349776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 6,
+      "command": "bond",
+      "before": 349776,
+      "after": 349776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 6,
+      "command": "stage1 sale",
+      "before": 349776,
+      "after": 373776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 6,
+      "command": "dismiss",
+      "before": 373776,
+      "after": 373776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 7,
+      "command": "hire",
+      "before": 373776,
+      "after": 369276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 7,
+      "command": "bond",
+      "before": 369276,
+      "after": 369276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 7,
+      "command": "stage1 sale",
+      "before": 369276,
+      "after": 393276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 7,
+      "command": "dismiss",
+      "before": 393276,
+      "after": 393276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 8,
+      "command": "hire",
+      "before": 393276,
+      "after": 388776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 8,
+      "command": "bond",
+      "before": 388776,
+      "after": 388776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 8,
+      "command": "stage1 sale",
+      "before": 388776,
+      "after": 412776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 8,
+      "command": "dismiss",
+      "before": 412776,
+      "after": 412776,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 9,
+      "command": "hire",
+      "before": 412776,
+      "after": 408276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 9,
+      "command": "bond",
+      "before": 408276,
+      "after": 408276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 9,
+      "command": "stage1 sale",
+      "before": 408276,
+      "after": 432276,
+      "apBefore": 6,
+      "apAfter": 6
+    },
+    {
+      "cycle": 9,
+      "command": "dismiss",
+      "before": 432276,
+      "after": 432276,
+      "apBefore": 6,
+      "apAfter": 6
+    }
+  ]
+}

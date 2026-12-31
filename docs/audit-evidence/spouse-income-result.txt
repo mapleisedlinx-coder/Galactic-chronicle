@@ -1,0 +1,15 @@
+{
+  "label": "case 0 low-credit age 48 dawn_of_jedi",
+  "spouse": "Zara Marek",
+  "id": "rel_coworker_-24998_4",
+  "plan": "pooled",
+  "gross": 4985,
+  "householdContribution": 4985,
+  "savingsBefore": 18375,
+  "savingsAfter": 19272,
+  "personalSavingDelta": 897,
+  "oldIncome": 5035,
+  "newIncome": 5035,
+  "beforeAge": 48,
+  "afterAge": 49
+}

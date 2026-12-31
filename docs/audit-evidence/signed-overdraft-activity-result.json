@@ -1,0 +1,126 @@
+{
+  "seed": 82377,
+  "opening": {
+    "id": "char_1700082377000_3373",
+    "age": 18,
+    "credits": 2058,
+    "ap": 4
+  },
+  "annual": [
+    {
+      "age": 19,
+      "opening": 1708,
+      "closing": -239,
+      "lines": [
+        {
+          "sourceId": "housing-rent",
+          "reason": "Housing rent after roommate split",
+          "amount": -1316,
+          "owner": "household",
+          "year": -21
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -1381,
+          "owner": "household",
+          "year": -21,
+          "causes": [
+            {
+              "planetId": "tatooine",
+              "sourceId": "region/Outer Rim",
+              "label": "Outer Rim market",
+              "eraId": "clone_wars",
+              "openingYear": -22,
+              "channel": "cost",
+              "percent": -1.0000000000000009,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -21
+        }
+      ]
+    }
+  ],
+  "other": [
+    {
+      "kind": "expansion",
+      "id": "cantina_source_protection",
+      "choice": "shelter_source",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "syndicate_bounty_chain",
+      "choice": "press_informant",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "museum_curator_provenance",
+      "choice": "consult_guild_records",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "xenobiology_terraforming_survey",
+      "choice": "culture_symbiote",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "podracing_team_chief",
+      "choice": "trim_power_coupler",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "rim_smuggler_shadow_trace",
+      "choice": "verify_beacon_drift",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    },
+    {
+      "kind": "expansion",
+      "id": "twilek_ryloth_clan_charter",
+      "choice": "speak_for_self_rule",
+      "expected": -239,
+      "before": -239,
+      "after": 0,
+      "delta": 0
+    }
+  ],
+  "spin": {
+    "before": -239,
+    "after": 0,
+    "delta": 0,
+    "stake": 0,
+    "apBefore": 4,
+    "apAfter": 4,
+    "year": -21,
+    "reported": "No payout this cycle—advance a year for a fresh spin."
+  }
+}
