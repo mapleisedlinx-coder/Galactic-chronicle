@@ -28,7 +28,7 @@ export function VenueDeedMarket({state,catalog,commit,onCompanyHQ}:Props){
       {head?<p className="text-[#9FB0C3]">{head.companyName} · Tier 1 cantina → Tier 2 casino → Tier 4 drydock & branches → Tier 6 refinery.</p>:<p className="text-[#9FB0C3]">Found the Tier 1 Solo Shop in Career → Company HQ to register your first commercial venue. Your current career is never changed automatically.</p>}
       {!head&&onCompanyHQ&&state.age>=16&&<button type="button" onClick={onCompanyHQ} data-testid="venues-open-company" className="min-h-[44px] rounded-lg border border-[#AF8445] bg-[#251D10] px-3 text-[#F4D18C] font-semibold"><Building2 className="inline mr-1" size={14}/> Open Company HQ</button>}
       {branch&&<div className="rounded-lg border border-[#42566C] bg-[#102133] p-2.5 space-y-2">
-        <p>Your company has no branch on {branch.planetName}. A local branch is required before purchasing deeds here.</p>
+        <p>Your company has no branch on {branch.planetName}. A local branch is required before purchasing deeds here. Company reserve funds these costs.</p>
         <button type="button" data-testid="venue-open-local-branch" disabled={!branch.canOpenBranch} onClick={()=>{
           const result=openBusinessBranch(state,catalog,branch.planetId);commit(result.state,result.message,result.success);
         }} className="w-full min-h-[44px] rounded-lg bg-[#24455D] text-[#D9F3FF] font-semibold disabled:opacity-45">
@@ -56,12 +56,12 @@ export function VenueDeedMarket({state,catalog,commit,onCompanyHQ}:Props){
             </div>
             <p className="font-mono-tabular text-xs text-[#82CBAA]">Projected site net receipts +{projected.toLocaleString()} cr/yr · local ×{mult.toFixed(2)}</p>
             {offer.owned?<p className="text-xs font-bold text-[#A8E9BF]" data-testid={'venue-owned-'+def.id}><Check size={14} className="inline"/> Owned on {offer.planetName} · {offer.owned.companyOwned?'Company deed':'Personal deed'}</p>:
-            !offer.allowed?<p className="text-xs text-[#E0B47A]" data-testid={'venue-lock-'+def.id}><Lock size={12} className="inline mr-1"/>{offer.reason}</p>:<p className="text-xs text-[#D3DDE8]">Ready to register · {actionCostLabel(state,0,offer.cost)}{discounted?' · 15% proprietor discount':''}</p>}
+            !offer.allowed?<p className="text-xs text-[#E0B47A]" data-testid={'venue-lock-'+def.id}><Lock size={12} className="inline mr-1"/>{offer.reason}</p>:<p className="text-xs text-[#D3DDE8]">Ready to register · {actionCostLabel(state,0,offer.cost)} from company reserve{discounted?' · 15% proprietor discount':''}</p>}
           </div>
           <button type="button" data-testid={'buy-venue-'+def.id} disabled={!offer.allowed} onClick={()=>{
             const result=acquireVenueBusiness(state,def.id,catalog);commit(result.state,result.summary,result.state!==state);
           }} className="min-h-[44px] rounded-lg bg-[#E0A43E] text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:cursor-not-allowed disabled:bg-[#1B2731] disabled:text-[#A5B3C4]">
-            {offer.owned?'Already owned':offer.allowed?`Acquire · ${actionCostLabel(state,0,offer.cost)}`:`Locked · ${offer.cost.toLocaleString()} cr`}
+            {offer.owned?'Already owned':offer.allowed?`Acquire · ${actionCostLabel(state,0,offer.cost)} (company reserve)`:`Locked · ${offer.cost.toLocaleString()} cr`}
           </button>
         </article>;
       })}

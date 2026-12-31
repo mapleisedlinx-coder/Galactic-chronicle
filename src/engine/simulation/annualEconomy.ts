@@ -1,3 +1,5 @@
+import { workSchedulePayFactor } from '../careerWork';
+import type {BusinessOperatingReceipt} from '../businessTreasury';
 import { hardAnnualContributionBreakdown } from '../difficulty';
 import { ensureDebtState } from '../creditSinks';
 import { addAnnualLine, buildAnnualReceipt, receiptTotal } from '../annualReceipt';
@@ -47,7 +49,7 @@ import {
 } from '../catalogIndex';
 import { getEducationSalaryMultiplier } from './education';
 import { getTycoonAnnualEconomy } from './tycoonEmpire';
-import { computeBusinessEmpireSnapshot, getBusinessEmpireAnnualEffects, getBusinessTierFromJobId } from '../businessEmpire';
+import { buildDefaultBusinessEmpireState,computeBusinessEmpireSnapshot, getBusinessEmpireAnnualEffects, getBusinessTierFromJobId } from '../businessEmpire';
 
 // Underworld crime helpers, endgame projects/charity/ribbons, and lore queries live in ./prisonAndCrime, ./legacyAndCharity, and ./loreQueries.
 
@@ -76,7 +78,7 @@ export function annualHoldings(state:CharacterState, catalog:GameCatalog) {
 }
 
 export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:number|undefined,
-  detained:boolean,eraId:string,baseCost:number, age = state.age+1, payJobId=state.currentJobId) {
+  detained:boolean,eraId:string,baseCost:number, age = state.age+1, payJobId=state.currentJobId,companyReceipt?:BusinessOperatingReceipt) {
   const regional=localEconomy(state,catalog);
   const challengeEco=state.sandboxRules?.challenge!=null?getLivingGalaxy5EconomyEffect(state):undefined;
   const senateLawFx=computeActiveSenateLawEffects(state,catalog);
@@ -88,9 +90,9 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const costMultiplier=alt && Number.isFinite(alt.livingCostModifier)?Math.max(.5,Math.min(2,alt.livingCostModifier)):1;
   const factor=salaryMultiplier*getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+wageRegion.pay/100)*(challengeEco?.salaryMultiplier??1);
   const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
-  const salary=detained || !basePay ? 0 : companyPay?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog).annualOwnerCompensation : Math.max(0,Math.round(basePay *
+  const salary=detained || !basePay ? 0 : companyPay?(companyReceipt??computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog,state.currentYear+1,detained).operatingReceipt).ownerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
-    factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100)));
+    factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100) * workSchedulePayFactor(state,payJobId,catalog)));
   // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? catalog.eras.find(e=>e.id===eraId)?.costOfLivingBase ?? baseCost;
   const residence=registeredResidenceId(state);
@@ -120,14 +122,16 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
  * Values reflect opening ownership/agreements; actual detention and market prices are explicit overrides. */
 export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog,params:{
   age:number; year:number; detained:boolean; payJobId:CharacterState['currentJobId'];
-  eraId:string; baseCost:number; openingForTax:number; marketDividends?:number; decreeRevenue?:number; decreeUpkeep?:number;
+  eraId:string; baseCost:number; openingForTax:number; marketDividends?:number; latePrivateNet?:number; decreeRevenue?:number; decreeUpkeep?:number;
 }) {
   const {age,year,detained,payJobId,eraId,baseCost,openingForTax}=params;
   const lines: AnnualReceiptLine[]=[];
   const add=(id:string,reason:string,amount:number)=>addAnnualLine(lines,year,id,reason,amount);
   const job=getJobById(catalog,payJobId);
   const activeJob=job&&isJobAgeEligible(state.age,job)?job:undefined;
-  const {salary,senateLawFx,regional,livingCost,baseLiving}=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId);
+  const companyOpening=state.businessEmpire??(activeJob&&getBusinessTierFromJobId(activeJob.id)>0?buildDefaultBusinessEmpireState({...state,currentJobId:payJobId},catalog):undefined);
+  const companyReceipt=companyOpening?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId,businessEmpire:companyOpening},catalog,year,detained).operatingReceipt:undefined;
+  const {salary,senateLawFx,regional,livingCost,baseLiving}=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId,companyReceipt);
   const pension=detained?0:getAnnualPensionTotal(state);
   const cabinet=getDoctrineCabinetSummary(state,catalog);
   const decreeRevenue=detained?0:params.decreeRevenue??cabinet.netAnnualRevenue;
@@ -160,7 +164,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   asset('fleet-patrol','Fleet patrol income',operations.fleetPatrolIncome);
   asset('fleet-upkeep','Fleet upkeep',-operations.fleetUpkeep);
   asset('stronghold-upkeep','Stronghold upkeep',-stronghold.upkeep);
-  asset('business-dividend','Business distribution to household',business.annualDividend);
+  asset('business-dividend','Business distribution to household',companyReceipt?.ownerDividend??0);
   asset('dynasty-dividend','Dynasty enterprise distribution',tycoon.annualDividend);
   asset('pet-care','Pet care',-(state.ownedPets??[]).filter(p=>p.age+1<=p.maxLifespan).reduce((total,p)=>total+p.annualUpkeep,0));
   asset('crew-upkeep','Crew upkeep',-crew.annualUpkeep);
@@ -194,14 +198,14 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   // Pension and documented family support remain exempt; treasury assets are never counted.
   const privateNet=assetIncome-assetUpkeep+milestoneStipend+starshipIncome+endgameIncome+crewIncome+strongholdIncome
     -(lines.find(l=>l.sourceId==='spouse-income')?.amount??0);
-  const extra=hardAnnualContributionBreakdown(state,salary,openingForTax,privateNet,age,detained);
+  const extra=hardAnnualContributionBreakdown(state,salary,openingForTax,privateNet+(params.latePrivateNet??0),age,detained);
   const totalTax=adjustedSectorTax+extra.total;
   add('sector-tax','Adjusted sector tax',-adjustedSectorTax);
   add('difficulty-income-contribution','Harder difficulty contribution · Wages above 16,000 cr',-extra.wages);
   add('difficulty-passive-contribution','Harder difficulty contribution · Net passive surplus above 8,000 cr',-extra.passive);
   add('difficulty-wealth-contribution','Harder difficulty contribution · Liquid savings above 75,000 cr',-extra.wealth);
   add('debt-interest','Loan and overdraft interest',-taxAndInterest.debtInterest);
-  return {lines, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
+  return {lines, companyReceipt, companyOpening, privateNet, openingForTax, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
     strongholdIncome,livingCost,sectorTax:totalTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:totalTax},
     fleetCost:detained?0:operations.fleetUpkeep,policyAdjustment:livingCost-baseLiving+totalTax-taxAndInterest.sectorTax,regional};
 }
@@ -220,8 +224,10 @@ export function getAnnualEconomyBreakdown(state:CharacterState,catalog:GameCatal
   catalog=catalogForCharacter(catalog,state);
   const age=state.age+Number(nextYear),year=state.currentYear+Number(nextYear),era=getEraById(catalog,state.eraId)??catalog.eras[0];
   const youth=quoteYouthIncome(state,age,!!state.prison,year);
+  const world=state.world?worldIncome(state,state.world,localEconomy(state,catalog).business):0;
+  const farshore=state.farshore&&!state.prison?production(state.farshore).credits:0;
   const recurring=quoteRecurringHousehold(state,catalog,{age,year,detained:!!state.prison,payJobId:state.currentJobId,eraId:state.eraId,
-    baseCost:era?.costOfLivingBase??1200,openingForTax:state.credits+receiptTotal(youth)});
+    baseCost:era?.costOfLivingBase??1200,openingForTax:state.credits+receiptTotal(youth),latePrivateNet:world+farshore});
   const lines=[...youth,...recurring.lines];
   const add=(source:string,reason:string,amount:number)=>addAnnualLine(lines,year,source,reason,amount);
   if(nextYear&&age>=ADULT_AGE&&!state.prison){
@@ -237,8 +243,6 @@ export function getAnnualEconomyBreakdown(state:CharacterState,catalog:GameCatal
   const insurance=available-district>=premium?premium:0;
   add('district','Neighborhood rent',-district);
   add('insurance','Annual insurance premiums',-insurance);
-  const world=state.world?worldIncome(state,state.world,recurring.regional.business):0;
-  const farshore=state.farshore&&!state.prison?production(state.farshore).credits:0;
   const freight=nextYear?state.winds?.manifest?.quote??0:0;
   add('world-income','World businesses, land and public work',world);
   add('farshore','Farshore production',farshore);

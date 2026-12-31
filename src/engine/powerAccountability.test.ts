@@ -6,7 +6,7 @@ import { tickAuthorityAccountability, authorityAccountabilityStatus, pendingAuth
 import { evaluateDramaticPacingOnAgeUp, buildTurningPointRecord, resolveTurningPointChoice, sanitizePendingTurningPoint } from './dramaticPacing';
 import { classifyMilitaryCareer } from './military/rules';
 import { classifyCareerAuthorityTrack } from './governance/authority';
-import { advanceBusinessEmpireOnAgeUp, companyAuthorityKey, computeBusinessEmpireSnapshot, renameBusinessEmpire, sanitizeBusinessEmpireState } from './businessEmpire';
+import { advanceBusinessEmpireOnAgeUp, companyAuthorityKey, computeBusinessEmpireSnapshot, renameBusinessEmpire, sanitizeBusinessEmpireState,transferBusinessCapital,launchBusinessIPO } from './businessEmpire';
 import { migrateCharacterState } from './simulation/saveGame';
 import { quoteBusinessExit } from './businessExit';
 import { SUBSIDIARY_TARGETS, ensureTycoonEmpireState, getTycoonAnnualEconomy, getConsortiumValuation } from './simulation/tycoonEmpire';
@@ -165,6 +165,10 @@ test('changing company branding never resets confidence or invalidates an actual
  const key=companyAuthorityKey(s.businessEmpire!);
  const renamed=renameBusinessEmpire(s,c,'New Charter Brand','NEW');
  assert.ok(renamed.success,renamed.message);
+ assert.equal(renamed.state.credits,s.credits);assert.equal(renamed.state.actionsRemaining,s.actionsRemaining);
+ assert.equal(renamed.state.businessEmpire!.treasury,s.businessEmpire!.treasury);assert.equal(renamed.state.pendingTurningPoint,s.pendingTurningPoint);
+ assert.equal(transferBusinessCapital(renamed.state,c,'contribute',100).state,renamed.state);
+ assert.equal(launchBusinessIPO(renamed.state,c).state,renamed.state);
  assert.equal(companyAuthorityKey(renamed.state.businessEmpire!),key);
  assert.equal(authorityAccountabilityStatus(renamed.state,c).find(r=>r.kind==='board_confidence')?.pressure,75);
  assert.equal(pendingAuthorityReview(renamed.state,c),'board_confidence');
@@ -172,6 +176,11 @@ test('changing company branding never resets confidence or invalidates an actual
  const takeover={...s,pendingTurningPoint:buildTurningPointRecord('hostile_takeover',s,c)};
  const branded=renameBusinessEmpire(takeover,c,'A different brand','ALT');
  assert.ok(branded.success,branded.message);
+ assert.equal(branded.state.businessEmpire!.treasury,takeover.businessEmpire!.treasury);assert.equal(branded.state.pendingTurningPoint,takeover.pendingTurningPoint);
+ assert.equal(branded.state.credits,takeover.credits);assert.equal(branded.state.actionsRemaining,takeover.actionsRemaining);
+ for(const blocked of [{...takeover,businessEmpire:undefined},{...takeover,age:16},{...takeover,alive:false}])assert.equal(renameBusinessEmpire(blocked,c,'Blocked').state,blocked);
+ const quarantined={...takeover,businessEmpire:{...takeover.businessEmpire!,treasury:{...takeover.businessEmpire!.treasury!,quarantined:true as const}}};
+ assert.equal(renameBusinessEmpire(quarantined,c,'Blocked').state,quarantined);assert.equal(transferBusinessCapital(quarantined,c,'contribute',100).state,quarantined);
  assert.ok(resolveTurningPointChoice(branded.state,'golden_parachute',c).state.businessEmpire!.founderEquityPct < s.businessEmpire!.founderEquityPct);
 });
 

@@ -34,7 +34,8 @@
     "check-small-joys-routines",
     "check-interwoven-lives",
     "check-difficulty-levels",
-    "check-growing-up-galactic"
+    "check-growing-up-galactic",
+    "check-enterprise-community"
   ],
   "shards": {
     "reimagined": [
@@ -76,7 +77,8 @@
       "check-career-network",
       "check-career-ops-routing",
       "check-power-accountability",
-      "check-landlord-accountability"
+      "check-landlord-accountability",
+      "check-enterprise-community"
     ]
   }
 }

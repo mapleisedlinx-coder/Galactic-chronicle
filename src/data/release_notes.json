@@ -1,14 +1,9 @@
 {
-  "version": "10.7.0",
-  "codename": "Growing Up Galactic",
-  "releasedLabel": "Version 10.7.0",
-  "summary": "A life begins with childhood: source-grounded formative chapters, individual interests and relationships, truthful education and apprenticeship pathways, and optional milestone fast-forward with actual consequences.",
+  "version": "10.8.0",
+  "codename": "Enterprise & Community",
+  "releasedLabel": "Version 10.8.0",
+  "summary": "Ordinary civilian work, real company finances and voluntary local service become meaningful paths. Flexible work, earned performance review, bounded corporate cash-flow and actual community contributions connect life choices to real future consequences.",
   "roadmap": [
-    {
-      "version": "10.8",
-      "title": "Enterprise & Community",
-      "goal": "Flexible employment, accountable enterprises, lawful public service and meaningful everyday workplace choices. Stronger earned reviews, cash-flow pressure and accountable consequences by difficulty."
-    },
     {
       "version": "10.9",
       "title": "Many Ways to Live",
@@ -46,6 +41,30 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v108_work",
+      "category": "careers",
+      "title": "A career with actual tradeoffs",
+      "metric": "Flexible schedules and earned review",
+      "summary": "Ordinary eligible civilian appointments can negotiate reduced hours or leave work through lawful routes. Reduced wages and later time benefits are tied to an actual paid year. Current appointment work evidence informs review, probation, recovery or documented Hard/Survival separation.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v108_company",
+      "category": "careers",
+      "title": "A company is not your wallet",
+      "metric": "Corporate cash and real operating receipts",
+      "summary": "Real capital, operating receipts and costs, retained reserves, paid owner compensation and documented distributions belong to the actual company. Losses and arrears have consequences. Contract and funding choices use their real company account, not free household money.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v108_community",
+      "category": "events",
+      "title": "Make your community matter",
+      "metric": "Actual roles and separate public funds",
+      "summary": "Civilian volunteers, donors, institution staff and eligible managers have different lawful opportunities in existing actual local projects. Explicit costs and source-bound receipts describe actual service and public allocations; no fabricated rank or treasury.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v107_formative",
       "category": "events",

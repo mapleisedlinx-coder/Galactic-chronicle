@@ -6,6 +6,8 @@ import {
   abandonSmugglingContract,
   acceptSmugglingContract,
   acquireVenueBusiness,
+  getVenuePurchaseOffer,
+  transferBusinessCapital,
   ageUpYear,
   applyForJob,
   commitPlayableSabaccResult,
@@ -170,7 +172,14 @@ test('Hyperlane Routes, Hyperspace Encounters, and Live Smuggling Contract Settl
   const job=catalog.jobs.find(j=>j.id.endsWith('_civ_business_owner'))!;
   const hired=applyForJob(destState,job.id,catalog);
   assert.ok(hired.success,hired.message);
-  const venueBuy=acquireVenueBusiness(hired.state,'spaceport_cantina',catalog);
+  const gate=getVenuePurchaseOffer(hired.state,'spaceport_cantina',catalog);
+  assert.equal(acquireVenueBusiness(hired.state,'spaceport_cantina',catalog).state,hired.state);
+  const funded=transferBusinessCapital(hired.state,catalog,'contribute',gate.cost);
+  assert.ok(funded.success,funded.message);
+  assert.equal(funded.state.credits,hired.state.credits-gate.cost);
+  const venueBuy=acquireVenueBusiness(funded.state,'spaceport_cantina',catalog);
+  assert.equal(venueBuy.state.credits,funded.state.credits);
+  assert.equal(venueBuy.state.businessEmpire!.treasury!.cash,funded.state.businessEmpire!.treasury!.cash-gate.cost);
   assert.equal(venueBuy.state.ownedVenues?.length,1,venueBuy.summary);
   state={...venueBuy.state,currentPlanetId:originId};
 

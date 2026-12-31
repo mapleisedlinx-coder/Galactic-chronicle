@@ -1,3 +1,4 @@
+import { treasuryNet, treasuryOf } from './businessTreasury';
 import { computeBusinessEmpireSnapshot, getBusinessTierFromJobId } from './businessEmpire';
 import { VENUE_EMPIRE_CATALOG, getCompanyVenues } from './venuePortfolio';
 import { getJobById } from './catalogIndex';
@@ -30,7 +31,7 @@ export function quoteBusinessExit(state: CharacterState, catalog: GameCatalog,
   reason: BusinessExitReason = 'career change', includeReceipts = true): BusinessExitQuote | null {
   const emp = state.businessEmpire;
   const job=getJobById(catalog,state.currentJobId);
-  if (!emp || !state.alive || state.age < 16 || !job || !isJobAgeEligible(state.age,job) || !getBusinessTierFromJobId(job.id)) return null;
+  if (!emp || treasuryOf(emp).quarantined || !state.alive || state.age < 16 || !job || !isJobAgeEligible(state.age,job) || !getBusinessTierFromJobId(job.id)) return null;
   const venues = getCompanyVenues(state, catalog);
   const snap = computeBusinessEmpireSnapshot(state, catalog);
   const yearsOperating = Math.max(0, state.currentYear - emp.foundedYear);
@@ -54,8 +55,8 @@ export function quoteBusinessExit(state: CharacterState, catalog: GameCatalog,
   // These are alternative methods, NOT additive. Current earned net receipts
   // are separate working capital, unless already settled in an annual dividend.
   const receipts = includeReceipts ? snap.annualVenueEventReceipts : 0;
-  const marketValue = Math.round(Math.max(goingConcernValue,liquidationValue) *
-    (reason === 'forced exit' ? .75 : .9)) + receipts;
+  const marketValue = Math.max(0,Math.round(Math.max(goingConcernValue,liquidationValue) *
+    (reason === 'forced exit' ? .75 : .9)) + receipts + treasuryNet(emp));
   const founderEquityPct = Math.max(0,Math.min(100,emp.founderEquityPct ?? 100));
   const grossProceeds = Math.round(marketValue * founderEquityPct / 100);
   // Fictional brokerage, title registration and closing costs; not a real tax rule.
@@ -77,7 +78,8 @@ export function settleBusinessCareerExit(before: CharacterState, after: Characte
   reason: BusinessExitReason = 'career change'): CharacterState {
   if (before.id !== after.id || !after.alive || !after.businessEmpire ||
       getBusinessTierFromJobId(after.currentJobId)) return after;
-  const quote = quoteBusinessExit(before,catalog,reason,after.currentYear===before.currentYear);
+  const valued=before.businessEmpire?{...before,businessEmpire:{...before.businessEmpire,treasury:after.businessEmpire.treasury}}:before;
+  const quote = quoteBusinessExit(valued,catalog,reason,after.currentYear===before.currentYear);
   if (!quote) return after;
   const credits=after.credits+quote.netProceeds;
   // A later founder may reuse the same company name/ticker; historical

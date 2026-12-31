@@ -9,6 +9,7 @@ import {
   ageUpYear,
   applyForJob,
   computeBusinessEmpireSnapshot,
+  transferBusinessCapital,
   getAnnualVenueAndDroidEconomy,
   applyMedicalTreatment,
   buildHallOfFameEntry,
@@ -59,6 +60,7 @@ import {
   EXOTIC_CREATURES_CATALOG,
   VENUE_EMPIRE_CATALOG,
   acquireVenueBusiness,
+  getVenuePurchaseOffer,
   bondWithExoticCreature,
   buildOrPurchaseCustomDroid,
   computeVenueAnnualNetProfit,
@@ -1125,13 +1127,23 @@ test('Personal Droid Workshop, Exotic Creatures, Cantina & Syndicate Venue Empir
   assert.ok(bizJob);
   const hired=applyForJob(bonded.state,bizJob.id,catalog);
   assert.ok(hired.success,hired.message);
-  const venueBought = acquireVenueBusiness(hired.state, 'spaceport_cantina',catalog);
+  const gate=getVenuePurchaseOffer(hired.state,'spaceport_cantina',catalog);
+  assert.equal(acquireVenueBusiness(hired.state,'spaceport_cantina',catalog).state,hired.state);
+  const capital=gate.cost+1600+1000;
+  const funded=transferBusinessCapital(hired.state,catalog,'contribute',capital);
+  assert.ok(funded.success,funded.message);
+  assert.equal(funded.state.credits,hired.state.credits-capital);
+  const venueBought = acquireVenueBusiness(funded.state, 'spaceport_cantina',catalog);
+  assert.equal(venueBought.state.credits,funded.state.credits);
+  assert.equal(venueBought.state.businessEmpire!.treasury!.cash,funded.state.businessEmpire!.treasury!.cash-gate.cost);
   assert.equal(venueBought.state.ownedVenues?.length, 1);
   const venueId = venueBought.state.ownedVenues![0].id;
   const baseProfit = computeVenueAnnualNetProfit(venueBought.state.ownedVenues![0]);
 
   const secUp = manageVenueBusiness(venueBought.state, venueId, 'upgrade_security',catalog);
   assert.equal(secUp.state.ownedVenues?.[0].securityTier, 2);
+  assert.equal(secUp.state.credits,venueBought.state.credits);
+  assert.equal(secUp.state.businessEmpire!.treasury!.cash,venueBought.state.businessEmpire!.treasury!.cash-1600);
   const policyUp = manageVenueBusiness(secUp.state, venueId, 'cycle_policy',catalog);
   assert.equal(policyUp.state.ownedVenues?.[0].operatingPolicy, 'high_roller');
   const upgradedProfit = computeVenueAnnualNetProfit(policyUp.state.ownedVenues![0]);
@@ -1139,12 +1151,19 @@ test('Personal Droid Workshop, Exotic Creatures, Cantina & Syndicate Venue Empir
 
   const gala = manageVenueBusiness(policyUp.state, venueId, 'host_special_event',catalog);
   assert.equal(gala.state.credits,policyUp.state.credits,'Corporate gala is not paid twice as wallet income');
+  assert.equal(gala.state.businessEmpire!.treasury!.cash,policyUp.state.businessEmpire!.treasury!.cash,'Gala receipts settle annually, not immediately');
+  assert.equal(gala.state.actionsRemaining,policyUp.state.actionsRemaining-1);
+  assert.equal(manageVenueBusiness(gala.state,venueId,'host_special_event',catalog).state,gala.state,'No same-year gala replay');
   const company=computeBusinessEmpireSnapshot(gala.state,catalog);
   assert.ok(company.annualVenueEventReceipts>0,'Gala creates company receipts at annual settlement');
   assert.ok(company.annualVenueNetProfit>0,'Venue contributes net operating profit');
   assert.equal(getAnnualVenueAndDroidEconomy(gala.state,catalog).venueIncome,0);
   const econ = getAnnualEconomyBreakdown(gala.state, catalog);
   assert.ok(econ.assetIncome>=company.annualDividend+600,'Annual asset income includes founder dividend and droid income');
+  const operating=company.operatingReceipt;
+  assert.equal(operating.openingCash+operating.lines.reduce((n,l)=>n+l.cashDelta,0),operating.closingCash);
+  assert.equal(operating.openingArrears+operating.lines.reduce((n,l)=>n+l.arrearsDelta,0),operating.closingArrears);
+  assert.equal(operating.lines.reduce((n,l)=>n+l.householdDelta,0),operating.ownerCompensation+operating.ownerDividend);
 
   // 4. Record Personal Jedi Holocron & Attune to Luminous Force Ghost Consciousness
   const recorded = executeHolocronLegacyAction(gala.state, 'record_personal_holocron', catalog);

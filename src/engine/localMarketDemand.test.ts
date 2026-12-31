@@ -4,6 +4,8 @@ import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   acquireVenueBusiness,
+  getVenuePurchaseOffer,
+  transferBusinessCapital,
   applyForJob,
   computeAllPlanetsMarketDemand,
   computePlanetMarketDemand,
@@ -230,10 +232,22 @@ test('Local Market Demand directly influences owned venue profitability and Busi
   owner.credits = 25000;
   owner.currentPlanetId = 'coruscant';
   owner.homeworld = 'Coruscant';
-  owner = applyForJob(owner, 'cw_civ_business_owner', cwCatalog).state;
+  const hired=applyForJob(owner, 'cw_civ_business_owner', cwCatalog);
+  assert.ok(hired.success,hired.message);
+  owner=hired.state;
+  const unfunded=acquireVenueBusiness(owner,'spaceport_cantina',cwCatalog);
+  assert.equal(unfunded.state,owner,'Household wealth alone cannot buy a corporate deed');
+  const cost=getVenuePurchaseOffer(owner,'spaceport_cantina',cwCatalog).cost;
+  const contribution=transferBusinessCapital(owner,cwCatalog,'contribute',cost+1000);
+  assert.ok(contribution.success,contribution.message);
+  assert.equal(contribution.state.credits,owner.credits-cost-1000);
+  assert.equal(contribution.state.businessEmpire!.treasury!.cash,cost+1000);
+  owner=contribution.state;
 
   // Acquire a Spaceport Cantina on Coruscant
   const withCantina = acquireVenueBusiness(owner, 'spaceport_cantina', cwCatalog).state;
+  assert.equal(withCantina.credits,owner.credits,'Corporate acquisition cannot debit household twice');
+  assert.equal(withCantina.businessEmpire!.treasury!.cash,owner.businessEmpire!.treasury!.cash-cost);
   const cantina = withCantina.ownedVenues![0];
   assert.equal(cantina.planet, 'Coruscant');
 

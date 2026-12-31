@@ -1,5 +1,6 @@
 import { scaleRewardByMultiplier } from '../../engine/actionPoints';
-import { computeBusinessEmpireSnapshot, getBusinessTierFromJobId } from '../../engine/businessEmpire';
+import { getBusinessTierFromJobId } from '../../engine/businessEmpire';
+import { getAnnualEconomyBreakdown } from '../../engine/simulation/annualEconomy';
 import { getJobMinigameRewardPreview } from '../../engine/simulation/minigameRewards';
 import { quoteServiceExit, serviceExitText } from '../../engine/serviceObligations';
 import { quoteBusinessExit } from '../../engine/businessExit';
@@ -42,7 +43,6 @@ import {
   computeActiveSenateLawEffects,
   evaluateStatCheck,
   formatGalacticYear,
-  getEffectiveJobSalaryWithTempEvent,
   getPromotionGapAnalysis,
   getRequiredPlanetsForJob,
   getSupremacyThronePerks,
@@ -150,6 +150,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
     [state, catalog]
   );
 
+  const projectedSalary = useMemo(() => currentJob && state.alive ? getAnnualEconomyBreakdown(state,catalog,true).salary : 0,[state,catalog,currentJob]);
   const serviceExit=quoteServiceExit(state,catalog);
   const pendingService=state.serviceObligation?.status==='pending'?catalog.jobs.find(j=>j.id===state.serviceObligation?.entryJobId):null;
   return (
@@ -166,11 +167,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
         }
         meta={
           currentJob
-            ? getBusinessTierFromJobId(currentJob.id)>0
-              ? computeBusinessEmpireSnapshot(state,catalog).annualOwnerCompensation.toLocaleString()+" cr/yr founder compensation"
-              : state.activeTempEvent?.tempSalaryDeltaPct
-              ? `${getEffectiveJobSalaryWithTempEvent(state, currentJob.salary).toLocaleString()} cr/yr (${state.activeTempEvent.tempSalaryDeltaPct > 0 ? '+' : ''}${state.activeTempEvent.tempSalaryDeltaPct}% Era)`
-              : `${currentJob.salary.toLocaleString()} cr/yr`
+            ? `${projectedSalary.toLocaleString()} cr/yr ${getBusinessTierFromJobId(currentJob.id)>0?'owner compensation':'wage'} forecast`
             : state.retirement
               ? `+${state.retirement.annualPension.toLocaleString()} cr/yr`
               : undefined

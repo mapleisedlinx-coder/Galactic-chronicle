@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter,applyForJob,getAnnualEconomyBreakdown,ageUpYear } from './engine';
 import { acquireVenueBusiness,manageVenueBusiness,getVenuePurchaseOffer,getVenueTransferOffer,getAnnualVenueAndDroidEconomy,getBusinessOwnerPortfolioSummary } from './companions/venues';
-import { computeBusinessEmpireSnapshot,openBusinessBranch,syncBusinessEmpireOnJobChange,getBusinessEmpireAnnualDividend,getBusinessTierFromJobId } from './businessEmpire';
+import { computeBusinessEmpireSnapshot,openBusinessBranch,syncBusinessEmpireOnJobChange,getBusinessEmpireAnnualDividend,getBusinessTierFromJobId,transferBusinessCapital } from './businessEmpire';
 import { computeVenueAnnualNetProfit,venueDeedKey,VENUE_EMPIRE_CATALOG } from './venuePortfolio';
 import { getJobMinimumAge } from './ageAndRoleGates';
 import type { CharacterState,OwnedVenueRecord } from './types';
@@ -13,22 +13,23 @@ function base(age=30):CharacterState{
  const s=createCharacter(catalog,{name:'Venue Auditor',eraId:'clone_wars',speciesId:'human',factionId:'independent_civilian',startingAge:Math.min(age,30),homeworld:'Coruscant'},()=>.5);
  return {...s,age,credits:500000,actionsRemaining:5,currentPlanetId:'coruscant',pendingEventId:null,pendingTransitionId:null};
 }
-function founder(tier=1):CharacterState{
+function founder(tier=1,capital=200000):CharacterState{
  const s=base(50),hired=applyForJob(s,jobFor(1).id,catalog);assert.ok(hired.success,hired.message);
- if(tier===1)return hired.state;
+ const funded=capital?transferBusinessCapital(hired.state,catalog,'contribute',capital):hired;assert.ok(funded.success,funded.message);
+ if(tier===1)return funded.state;
  const target=jobFor(tier);assert.ok(target);
  // Synthetic mature-career progression fixture; venue purchases never alter tier.
- return syncBusinessEmpireOnJobChange({...hired.state,currentJobId:target.id,age:Math.max(s.age,getJobMinimumAge(target))},catalog);
+ return syncBusinessEmpireOnJobChange({...funded.state,currentJobId:target.id,age:Math.max(s.age,getJobMinimumAge(target))},catalog);
 }
 test('Company and age gates reject acquisition without changing resources; Tier 1 founder can register one cantina',()=>{
- for(const s of [base(2),base(17),base(30),{...founder(),age:17},{...founder(),credits:0},{...founder(),alive:false}]){
+ for(const s of [base(2),base(17),base(30),{...founder(),age:17},founder(1,0),{...founder(),alive:false}]){
    const res=acquireVenueBusiness(s,'spaceport_cantina',catalog);assert.equal(res.state,s,res.summary);
    assert.equal(getVenuePurchaseOffer(s,'spaceport_cantina',catalog).allowed,false);
  }
  const s=founder(),offer=getVenuePurchaseOffer(s,'spaceport_cantina',catalog);
  assert.ok(offer.allowed,offer.reason??'');assert.equal(offer.cost,Math.round(3500*.85));assert.equal(offer.capacity,1);
  const r=acquireVenueBusiness(s,'spaceport_cantina',catalog),n=r.state;
- assert.notEqual(n,s);assert.equal(n.credits,s.credits-offer.cost);assert.equal(n.actionsRemaining,s.actionsRemaining);
+ assert.notEqual(n,s);assert.equal(n.credits,s.credits);assert.equal(computeBusinessEmpireSnapshot(n,catalog).treasury.cash,computeBusinessEmpireSnapshot(s,catalog).treasury.cash-offer.cost);assert.equal(n.actionsRemaining,s.actionsRemaining);
  assert.equal(n.currentJobId,s.currentJobId);assert.equal(n.businessEmpire?.peakTier,s.businessEmpire?.peakTier);
  assert.equal(n.ownedVenues?.[0].companyOwned,true);assert.equal(n.ownedVenues?.[0].planetId,'coruscant');
  assert.equal(getVenuePurchaseOffer(n,'spaceport_cantina',catalog).allowed,false);

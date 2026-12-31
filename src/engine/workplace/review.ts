@@ -1,3 +1,4 @@
+import {workSchedulePayFactor} from '../careerWork';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { getJobById } from '../catalogIndex';
@@ -57,7 +58,7 @@ export function getPromotionReviewSummary(
 
   const promo = checkPromotionEligibility(state, catalog);
   const nextJob = promo.nextJob ?? promo.options[0]?.targetJob ?? null;
-  const effectiveSalary = Math.round(currentJob.salary * (1 + wp.salaryBonusPct / 100));
+  const effectiveSalary = Math.round(currentJob.salary * (1 + wp.salaryBonusPct / 100) * workSchedulePayFactor(state,currentJob.id,catalog));
   const projectedNextSalary = nextJob
     ? Math.round(nextJob.salary * (1 + wp.salaryBonusPct / 100))
     : effectiveSalary;

@@ -8,7 +8,7 @@ import {
   setBusinessDividendPolicy, hireBusinessStaff, openBusinessBranch, launchBusinessIPO, buybackBusinessShares,
   acquireBusinessRival, hireBusinessExecutive, unlockBusinessPerk, runBusinessPrCampaign,
   runBusinessExpansionDrive, runBusinessGovernmentContract, getBusinessGovernmentContractPreview,
-  getBusinessEmpireAnnualEffects, inheritBusinessEmpireForHeir, syncBusinessEmpireOnJobChange
+  getBusinessEmpireAnnualEffects, inheritBusinessEmpireForHeir, syncBusinessEmpireOnJobChange,transferBusinessCapital
 } from './businessEmpire';
 import { backSenateCandidate, designateAncestralSeat, upgradeAncestralSeat, hostDynasticGala,
   launchConsortiumIpo, launchSubsidiaryAcquisition, enactCommercialCharter, forgeNobleHouseAlliance } from './simulation/tycoonEmpire';
@@ -28,7 +28,8 @@ const job = (tier:number) => getJobsForEra(catalog,era.id).find(j=>getBusinessTi
 function company(tier=10) {
   const founder=applyForJob(life(),job(1).id,catalog);
   assert.ok(founder.success);
-  return syncBusinessEmpireOnJobChange({...founder.state,currentJobId:job(tier).id},catalog);
+  const funded=transferBusinessCapital(founder.state,catalog,'contribute',1_000_000);assert.ok(funded.success,funded.message);
+  return syncBusinessEmpireOnJobChange({...funded.state,currentJobId:job(tier).id},catalog);
 }
 const managementActions = [
   (s:CharacterState)=>renameBusinessEmpire(s,catalog,'New Charter'),
@@ -80,7 +81,8 @@ test('tenders and expansion cost one annual action and cannot duplicate through 
   assert.equal(runBusinessExpansionDrive(noActions,catalog).state,noActions);
   const tender=runBusinessGovernmentContract(s,catalog);
   assert.ok(tender.success);assert.equal(tender.state.actionsRemaining,s.actionsRemaining-1);
-  assert.equal(tender.state.credits-s.credits,preview.payout);
+  assert.equal(tender.state.credits,s.credits);assert.equal(computeBusinessEmpireSnapshot(tender.state,catalog).treasury.cash,computeBusinessEmpireSnapshot(s,catalog).treasury.cash-preview.cost);
+  assert.equal(runBusinessGovernmentContract(tender.state,catalog).state,tender.state);
   const drive=runBusinessExpansionDrive(tender.state,catalog);
   assert.ok(drive.success);assert.equal(drive.state.actionsRemaining,s.actionsRemaining-2);
   const heir=inheritBusinessEmpireForHeir(drive.state,{...life(),currentYear:s.currentYear});

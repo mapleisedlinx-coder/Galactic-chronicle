@@ -63,6 +63,8 @@ import {
 import type { BusinessPerkCategoryId } from '../../engine/types';
 import type { useCareerPanel } from './useCareerPanel';
 import { CompanyDynastyTab } from './CompanyDynastyTab';
+import { CompanyTreasuryCard } from './CompanyTreasuryCard';
+import { actionCostLabel } from '../../engine/actionCostLabel';
 
 const BusinessAnalyticsChart = lazy(() =>
   import('./BusinessAnalyticsChart').then((m) => ({ default: m.BusinessAnalyticsChart }))
@@ -156,7 +158,7 @@ export function BusinessView({
             </div>
             <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-3 gap-y-0.5">
               <span>Val {snapshot.valuation.toLocaleString()} cr</span>
-              <span className="text-[#4EBA87]">+{snapshot.annualDividend.toLocaleString()} cr/yr</span>
+              <span className="text-[#4EBA87]">{snapshot.annualDividend.toLocaleString()} cr/yr dividend forecast</span>
               <span>{snapshot.staffCount.toLocaleString()} staff</span>
               <span>{snapshot.branchCount} br</span>
             </div>
@@ -165,7 +167,7 @@ export function BusinessView({
             type="button"
             data-testid="career-open-company-hq-btn"
             onClick={() => setActiveSubTab('company')}
-            className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 break-words text-right shrink-0"
           >
             <span>Open Company HQ</span>
             <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -207,7 +209,7 @@ export function BusinessView({
               setActiveSubTab('company');
             }
           }}
-          className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+          className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 break-words text-right shrink-0"
         >
           <span>{elig.eligible ? 'Found Solo Shop (Tier 1)' : 'Open Company HQ'}</span>
           <ArrowUpRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -350,6 +352,8 @@ export function BusinessView({
   const advancedManagementLock = checkBusinessEmpireAccess(state, catalog, true);
   const actionsDisabled = Boolean(managementLock) || !onCommitExpansionState;
   const advancedDisabled = actionsDisabled || Boolean(advancedManagementLock);
+  const canFund = (cost:number) => !snapshot.treasury.quarantined && snapshot.treasury.arrears===0 && snapshot.treasury.cash>=cost;
+  const reserveReason = snapshot.treasury.arrears>0?'Pay company arrears first':'Insufficient company reserve';
   const visibleBranches = showAllBranches ? empire.branches : empire.branches.slice(0, 6);
   const nameChanged =
     draftName.trim().length >= 2 && draftName.trim() !== empire.companyName;
@@ -431,7 +435,7 @@ export function BusinessView({
               {snapshot.valuation.toLocaleString()} cr
             </div>
             <div className="text-xs text-[#4EBA87]">
-              +{snapshot.annualDividend.toLocaleString()} cr/yr dividend
+              {snapshot.annualDividend.toLocaleString()} cr/yr owner dividend forecast
             </div>
           </div>
         </div>
@@ -479,6 +483,8 @@ export function BusinessView({
         <p className="text-xs text-[#B3B7C3]">Based on recurring income, trading history, market conditions, transferable assets and your {exitQuote.founderEquityPct}% ownership. Not the full headline valuation. Leaving this career transfers the company, including its corporate deeds.</p>
         {exitQuote.yearsOperating===0 && <p className="text-xs text-[#F4D18C]">A newly founded company has no earned goodwill until it has completed a trading year.</p>}
       </section>}
+      {section === 'overview' && <CompanyTreasuryCard state={state} catalog={catalog} snapshot={snapshot} commit={onCommitExpansionState} />}
+
       {section === 'overview' && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-4">
@@ -510,7 +516,7 @@ export function BusinessView({
                     onClick={() =>
                       commitAction(renameBusinessEmpire(state, catalog, draftName), 'confirm')
                     }
-                    className="min-h-[44px] px-3.5 rounded-lg border border-[#D98A2B]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] disabled:opacity-40 whitespace-nowrap shrink-0"
+                    className="min-h-[44px] px-3.5 rounded-lg border border-[#D98A2B]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] disabled:opacity-40 break-words text-right shrink-0"
                   >
                     Save Name
                   </button>
@@ -535,7 +541,7 @@ export function BusinessView({
             <div data-testid="company-year-opportunity" className="rounded-xl border border-[#253142] bg-[#0C1219] p-3 flex flex-wrap gap-2 items-center justify-between">
               <div className="min-w-0 text-xs">
                 <div className="font-semibold text-white">This year's company opportunity</div>
-                <div className="text-[#94A3B8]">{govContract.canFulfill ? `Government tender · +${govContract.payout.toLocaleString()} cr · 1 AP` : govContract.lockedReason}</div>
+                <div className="text-[#94A3B8]">{govContract.canFulfill ? (govContract.phase==='bid'?`Tender procurement · ${govContract.cost.toLocaleString()} cr company reserve; possible company receipt next year`:`Tender delivery · ${govContract.payout.toLocaleString()} cr to company reserve`) : govContract.lockedReason}</div>
               </div>
               <button type="button" onClick={() => setSection('ops')} className="min-h-[44px] rounded-lg border border-[#253142] px-3 text-xs text-white">View board &amp; tenders</button>
             </div>
@@ -543,7 +549,7 @@ export function BusinessView({
             {/* 4 Tabular KPI Readouts */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-                <div className="text-[11px] text-[#8C9BAE]">Annual Operating Receipts</div>
+                <div className="text-[11px] text-[#8C9BAE]">Projected operating receipts</div>
                 <div
                   data-testid="business-kpi-revenue"
                   className="font-mono-tabular text-base font-bold text-[#E0A43E] mt-0.5"
@@ -552,9 +558,9 @@ export function BusinessView({
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                   {snapshot.annualOperatingLoss>0 ? "Operating loss "+snapshot.annualOperatingLoss.toLocaleString()+" cr" : "Net "+snapshot.annualNetProfit.toLocaleString()+" cr ("+snapshot.profitMarginPct+"% margin)"}
-                  <br />Operating expenses (incl. management): {snapshot.annualOperatingCost.toLocaleString()} cr
+                  <br />Projected operating expenses (incl. management): {snapshot.annualOperatingCost.toLocaleString()} cr
                   <br />{snapshot.annualOwnerCompensation>0 ? "Your compensation" : "Management compensation"}: {snapshot.annualManagementCompensation.toLocaleString()} / {snapshot.managementCompensationTarget.toLocaleString()} cr target
-                  <br />Company venue receipts: {snapshot.annualVenueNetProfit.toLocaleString()} cr{snapshot.annualVenueEventReceipts>0?" + "+snapshot.annualVenueEventReceipts.toLocaleString()+" event cr this year":""}
+                  <br />Projected company venue receipts: {snapshot.annualVenueNetProfit.toLocaleString()} cr{snapshot.annualVenueEventReceipts>0?" + "+snapshot.annualVenueEventReceipts.toLocaleString()+" event cr this year":""}
                   <br />Branch markets: {snapshot.marketAdjustmentPct > 0 ? "+" : ""}{snapshot.marketAdjustmentPct}% core revenue
                 </div>
               </div>
@@ -594,15 +600,15 @@ export function BusinessView({
               </div>
 
               <div className="rounded-xl border border-[#223042] bg-[#0C1219] p-3">
-                <div className="text-[11px] text-[#8C9BAE]">Annual Dividend</div>
+                <div className="text-[11px] text-[#8C9BAE]">Owner dividend forecast</div>
                 <div
                   data-testid="business-kpi-dividend"
                   className="font-mono-tabular text-base font-bold text-[#4EBA87] mt-0.5"
                 >
-                  +{snapshot.annualDividend.toLocaleString()} cr
+                  {snapshot.annualDividend.toLocaleString()} cr
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#64748B]">
-                  {Math.round(snapshot.effectiveDividendRate * 100)}% of profit after compensation · {snapshot.founderEquityPct}% ownership
+                  {Math.round(snapshot.effectiveDividendRate * 100)}% target profit share, subject to company reserves and arrears · {snapshot.founderEquityPct}% ownership
                 </div>
               </div>
             </div>
@@ -623,7 +629,7 @@ export function BusinessView({
             <div className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#8C9BAE]">
-                  Dividend Payout Policy
+                  Dividend policy · subject to reserves
                 </div>
                 <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
                   {Math.round(snapshot.effectiveDividendRate * 100)}% of Profit ·{' '}
@@ -710,7 +716,7 @@ export function BusinessView({
                 disabled={
                   actionsDisabled ||
                   !snapshot.canHire ||
-                  state.credits < snapshot.hireBatchCost
+                  !canFund(snapshot.hireBatchCost)
                 }
                 onClick={() => commitAction(hireBusinessStaff(state, catalog), 'promote')}
                 className="min-h-[56px] rounded-xl border border-[#26384E] bg-[#0E1722] hover:border-[#38BDF8] px-3.5 py-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-3"
@@ -726,13 +732,13 @@ export function BusinessView({
                   </div>
                   <div className="text-[11px] text-[#94A3B8] leading-snug">
                     {snapshot.canHire
-                      ? `Grow workforce toward ${snapshot.maxStaff.toLocaleString()} cap`
+                      ? (canFund(snapshot.hireBatchCost)?`Grow workforce toward ${snapshot.maxStaff.toLocaleString()} cap · 0 AP`:reserveReason)
                       : snapshot.hireLockedReason}
                   </div>
                 </div>
                 {snapshot.canHire && (
-                  <span className="font-mono-tabular text-xs font-bold text-[#7DD3FC] whitespace-nowrap shrink-0">
-                    {snapshot.hireBatchCost.toLocaleString()} cr
+                  <span className="font-mono-tabular text-xs font-bold text-[#7DD3FC] break-words text-right shrink-0">
+                    {snapshot.hireBatchCost.toLocaleString()} cr reserve
                   </span>
                 )}
               </button>
@@ -744,7 +750,7 @@ export function BusinessView({
                 disabled={
                   actionsDisabled ||
                   !snapshot.canOpenBranch ||
-                  state.credits < snapshot.branchOpenCost
+                  !canFund(snapshot.branchOpenCost)
                 }
                 onClick={() => commitAction(openBusinessBranch(state, catalog), 'promote')}
                 className="min-h-[56px] rounded-xl border border-[#3B3021] bg-[#14110B] hover:border-[#E0A43E] px-3.5 py-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-3"
@@ -760,13 +766,13 @@ export function BusinessView({
                   </div>
                   <div className="text-[11px] text-[#94A3B8] leading-snug">
                     {snapshot.canOpenBranch
-                      ? 'Expand off-world footprint & recurring revenue'
+                      ? (canFund(snapshot.branchOpenCost)?'Expand off-world footprint & recurring revenue · 0 AP':reserveReason)
                       : snapshot.branchLockedReason}
                   </div>
                 </div>
                 {snapshot.canOpenBranch && (
-                  <span className="font-mono-tabular text-xs font-bold text-[#E0A43E] whitespace-nowrap shrink-0">
-                    {snapshot.branchOpenCost.toLocaleString()} cr
+                  <span className="font-mono-tabular text-xs font-bold text-[#E0A43E] break-words text-right shrink-0">
+                    {snapshot.branchOpenCost.toLocaleString()} cr reserve
                   </span>
                 )}
               </button>
@@ -787,13 +793,13 @@ export function BusinessView({
                     </div>
                     <div className="text-[11px] text-[#94A3B8] leading-snug">
                       {snapshot.canLaunchIPO
-                        ? 'Float 30% equity on the Galactic Exchange for expansion capital'
+                        ? 'Float 30% equity for company reserve capital, not personal cash · 0 AP'
                         : snapshot.ipoLockedReason}
                     </div>
                   </div>
                   {snapshot.canLaunchIPO && (
-                    <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] whitespace-nowrap shrink-0">
-                      +{snapshot.ipoProceedsEstimate.toLocaleString()} cr
+                    <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] break-words text-right shrink-0">
+                      +{snapshot.ipoProceedsEstimate.toLocaleString()} cr reserve
                     </span>
                   )}
                 </button>
@@ -804,7 +810,7 @@ export function BusinessView({
                   disabled={
                     actionsDisabled ||
                     !snapshot.canBuyback ||
-                    state.credits < snapshot.buybackCost
+                    !canFund(snapshot.buybackCost)
                   }
                   onClick={() => commitAction(buybackBusinessShares(state, catalog), 'credits')}
                   className="min-h-[56px] rounded-xl border border-[#2A4B3E] bg-[#0D1A15] hover:border-[#4EBA87] px-3.5 py-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-3"
@@ -815,18 +821,18 @@ export function BusinessView({
                       <span>
                         {snapshot.canBuyback
                           ? `Buy Back +5% Shares (${snapshot.founderEquityPct}% → ${Math.min(100, snapshot.founderEquityPct + 5)}%)`
-                          : '100% Founder Equity Held'}
+                          : 'Share buyback unavailable'}
                       </span>
                     </div>
                     <div className="text-[11px] text-[#94A3B8] leading-snug">
                       {snapshot.canBuyback
-                        ? 'Lift dividend share, share price, and board control'
+                        ? (canFund(snapshot.buybackCost)?'Lift dividend share and board control · 0 AP':reserveReason)
                         : `Listed as $${empire.ticker} at ${snapshot.sharePrice.toLocaleString()} cr/share`}
                     </div>
                   </div>
                   {snapshot.canBuyback && (
-                    <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] whitespace-nowrap shrink-0">
-                      {snapshot.buybackCost.toLocaleString()} cr
+                    <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] break-words text-right shrink-0">
+                      {snapshot.buybackCost.toLocaleString()} cr reserve
                     </span>
                   )}
                 </button>
@@ -839,7 +845,7 @@ export function BusinessView({
                 disabled={
                   actionsDisabled ||
                   !snapshot.canRunExpansionDrive ||
-                  state.credits < snapshot.expansionDriveCost
+                  !canFund(snapshot.expansionDriveCost)
                 }
                 onClick={() => commitAction(runBusinessExpansionDrive(state, catalog), 'credits')}
                 className="min-h-[56px] rounded-xl border border-[#2E384B] bg-[#0F1520] hover:border-[#A78BFA] px-3.5 py-2.5 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-between gap-3"
@@ -855,13 +861,13 @@ export function BusinessView({
                   </div>
                   <div className="text-[11px] text-[#94A3B8] leading-snug">
                     {snapshot.canRunExpansionDrive
-                      ? `+4 points valuation, +${snapshot.driveMeritReward} Merit, +3 Morale (1 AP, 1/yr)`
+                      ? (canFund(snapshot.expansionDriveCost)?`+4 points valuation, +${snapshot.driveMeritReward} Merit, +3 Morale (${state.sandboxRules?.unlimitedActions?0:1} AP, 1/yr)`:reserveReason)
                       : isOutOfActions(state) ? 'Requires 1 AP' : 'Available again next year'}
                   </div>
                 </div>
                 {snapshot.canRunExpansionDrive && (
-                  <span className="font-mono-tabular text-xs font-bold text-[#C4B5FD] whitespace-nowrap shrink-0">
-                    {snapshot.expansionDriveCost.toLocaleString()} cr
+                  <span className="font-mono-tabular text-xs font-bold text-[#C4B5FD] break-words text-right shrink-0">
+                    {snapshot.expansionDriveCost.toLocaleString()} cr reserve
                   </span>
                 )}
               </button>
@@ -894,7 +900,7 @@ export function BusinessView({
                       {branch.isHeadquarters ? 'Headquarters' : 'Regional Branch'}
                     </span>
                   </div>
-                  <span className="font-mono-tabular text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
+                  <span className="font-mono-tabular text-[11px] text-[#64748B] break-words text-right shrink-0">
                     Market {getCompanyMarketAdjustment(state, catalog, [branch.planetId]) > 0 ? "+" : ""}{getCompanyMarketAdjustment(state, catalog, [branch.planetId])}%
                   </span>
                 </div>
@@ -924,7 +930,7 @@ export function BusinessView({
                       type="button"
                       data-testid="career-open-venues-btn"
                       onClick={onOpenVenues}
-                      className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                      className="min-h-[44px] px-4 rounded-lg bg-[#D98A2B] text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] inline-flex items-center justify-center gap-1.5 break-words text-right shrink-0"
                     >
                       <span>
                         {businessPortfolio.ownedCount > 0 ? 'View Life venues' : 'View Life deed market'}
@@ -956,7 +962,7 @@ export function BusinessView({
                   <div className="font-mono-tabular text-[11px] text-[#8FA0B5]">
                     Company net receipts:{' '}
                     <strong className="text-[#4EBA87]">
-                      +{snapshot.annualVenueNetProfit.toLocaleString()} cr/yr
+                      {snapshot.annualVenueNetProfit.toLocaleString()} cr/yr forecast
                     </strong>{' '}
                     · {snapshot.venueSynergyPct}% core revenue synergy · Deed Discount: {businessPortfolio.deedDiscountPct}%
                   </div>
@@ -974,7 +980,7 @@ export function BusinessView({
                       <button
                         type="button"
                         onClick={onOpenVenues}
-                        className="min-h-[44px] px-4 rounded-lg border border-[#E0A43E]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] whitespace-nowrap shrink-0"
+                        className="min-h-[44px] px-4 rounded-lg border border-[#E0A43E]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] break-words text-right shrink-0"
                       >
                         Browse Venue Deeds
                       </button>
@@ -1020,8 +1026,8 @@ export function BusinessView({
                                 {formatMarketMultiplierPct(venueDemandMult)}) on {venue.planet}
                               </div>
                             </div>
-                            <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] whitespace-nowrap shrink-0">
-                              +{netProfit.toLocaleString()} cr/yr
+                            <span className="font-mono-tabular text-xs font-bold text-[#4EBA87] break-words text-right shrink-0">
+                              {netProfit.toLocaleString()} cr/yr forecast
                             </span>
                           </div>
 
@@ -1032,7 +1038,7 @@ export function BusinessView({
                                 disabled={
                                   state.age<18 ||
                                   venue.securityTier >= 3 ||
-                                  state.credits < secCost ||
+                                  (venue.companyOwned ? !canFund(secCost) : state.credits < secCost) ||
                                   Boolean(state.prison) ||
                                   !state.alive
                                 }
@@ -1048,7 +1054,7 @@ export function BusinessView({
                               >
                                 {venue.securityTier >= 3
                                   ? 'Max Security'
-                                  : `Sec T${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
+                                  : `Sec T${venue.securityTier + 1} (${secCost.toLocaleString()} cr, ${venue.companyOwned ? "company reserve" : "household"})`}
                               </button>
 
                               <button
@@ -1135,7 +1141,7 @@ export function BusinessView({
               </h3>
             </div>
             <div className="font-mono-tabular text-xs text-[#94A3B8]">
-              Current Tier: T{snapshot.tier} · Treasury: {state.credits.toLocaleString()} cr
+              Current Tier: T{snapshot.tier} · Company reserve: {snapshot.treasury.cash.toLocaleString()} cr
             </div>
           </div>
 
@@ -1143,7 +1149,7 @@ export function BusinessView({
             <button
               type="button"
               onClick={() => setPerkFilter('all')}
-              className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
                 perkFilter === 'all'
                   ? 'border-[#D98A2B] bg-[#1F190F] text-[#F8DC9F]'
                   : 'border-[#253142] bg-[#0C1219] text-[#CBD5E1] hover:border-[#3E5068]'
@@ -1157,7 +1163,7 @@ export function BusinessView({
                 type="button"
                 data-testid={`business-perk-filter-${cat.id}`}
                 onClick={() => setPerkFilter(cat.id)}
-                className={`min-h-[40px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] px-3 rounded-lg border text-xs font-semibold transition-colors ${
                   perkFilter === cat.id
                     ? 'border-[#D98A2B] bg-[#1F190F] text-[#F8DC9F]'
                     : 'border-[#253142] bg-[#0C1219] text-[#CBD5E1] hover:border-[#3E5068]'
@@ -1172,7 +1178,7 @@ export function BusinessView({
             {filteredPerks.map((perk) => {
               const owned = unlockedPerksSet.has(perk.id);
               const tierMet = snapshot.tier >= perk.minTier;
-              const canAfford = state.credits >= perk.cost;
+              const canAfford = canFund(perk.cost);
               return (
                 <div
                   key={perk.id}
@@ -1186,7 +1192,7 @@ export function BusinessView({
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-2">
                       <div className="text-xs font-bold text-white">{perk.name}</div>
-                      <span className="font-mono-tabular text-[11px] text-[#8C9BAE] whitespace-nowrap shrink-0">
+                      <span className="font-mono-tabular text-[11px] text-[#8C9BAE] break-words text-right shrink-0">
                         {perk.categoryLabel} · T{perk.minTier}+
                       </span>
                     </div>
@@ -1212,7 +1218,7 @@ export function BusinessView({
                         }
                         className="min-h-[44px] px-3.5 rounded-lg border border-[#D98A2B]/60 bg-[#1B1710] text-xs font-semibold text-[#F4D18C] hover:bg-[#2A2216] disabled:opacity-40 whitespace-nowrap"
                       >
-                        {!tierMet ? `Requires Tier ${perk.minTier}` : 'Unlock Perk'}
+                        {!tierMet ? `Requires Tier ${perk.minTier}` : !canAfford?reserveReason:'Unlock Perk'}
                       </button>
                     )}
                   </div>
@@ -1226,42 +1232,19 @@ export function BusinessView({
       {/* SECTION 4: GOVERNMENT TENDERS, C-SUITE HIRES, RIVAL BUYOUTS & CORPORATE PR */}
       {section === 'ops' && (
         <div className="space-y-4" data-testid="business-ops-panel">
-          {/* Annual Era-Specific Sector Government Contract */}
-          <div
-            className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            data-testid="business-gov-contract-card"
-          >
-            <div className="space-y-1 min-w-0">
-              <div className="font-mono-tabular text-[11px] uppercase tracking-[0.12em] text-[#4EBA87] flex items-center gap-1.5">
-                <FileSignature className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>
-                  Sector Government Tender (1 AP · 1/yr) · {snapshot.contractsFulfilled} Fulfilled
-                </span>
-              </div>
-              <h3 className="text-sm font-bold text-white">{govContract.agencyName}</h3>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                {govContract.deliverable}. Pays{' '}
-                <span className="font-mono-tabular font-semibold text-[#4EBA87]">
-                  +{govContract.payout.toLocaleString()} cr
-                </span>
-                , +{govContract.repReward} standing, +{govContract.meritReward} merit, and +
-                {govContract.cloutReward} House Clout.
-              </p>
-            </div>
-            <button
-              type="button"
-              data-testid="business-fulfill-contract-btn"
-              disabled={actionsDisabled || !govContract.canFulfill}
-              onClick={() =>
-                commitAction(runBusinessGovernmentContract(state, catalog), 'credits')
-              }
-              className="min-h-[44px] px-4 rounded-lg border border-[#2A5A46] bg-[#0D1A15] text-xs font-bold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40 whitespace-nowrap shrink-0"
-            >
-              {govContract.canFulfill
-                ? `Fulfill Tender (+${govContract.payout.toLocaleString()} cr)`
-                : govContract.lockedReason ?? 'Unavailable'}
+          {/* Two-stage government tender, quoting actual company funds. */}
+          <section className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3" data-testid="business-gov-contract-card">
+            <div className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[#95E3CF] inline-flex items-center gap-1.5"><FileSignature size={15} aria-hidden="true" /> Sector government tender · {snapshot.contractsFulfilled} delivered</div>
+            <h3 className="text-sm font-bold text-white">{govContract.agencyName}</h3>
+            <p className="text-xs text-[#CBD5E1]">{govContract.deliverable} · {catalog.planets.find(p=>p.id===govContract.planetId)?.name??'Recorded tender location'}</p>
+            <p className="text-xs leading-relaxed text-[#CBD5E1]" data-testid="business-tender-quote">{govContract.phase==='bid'?`Procure using ${govContract.cost.toLocaleString()} cr from company reserve and ${state.sandboxRules?.unlimitedActions?0:1} AP. Delivery next year may earn ${govContract.payout.toLocaleString()} cr for the company.`:`Delivery due ${govContract.dueYear===undefined?'in the recorded due year':formatGalacticYear(govContract.dueYear)}. Receive ${govContract.payout.toLocaleString()} cr in the company reserve upon lawful delivery, no second procurement fee, ${state.sandboxRules?.unlimitedActions?0:1} AP.`} No immediate household payout.</p>
+            {govContract.lockedReason&&<p className="text-xs text-[#F4D18C]">{govContract.lockedReason}</p>}
+            <button type="button" data-testid="business-fulfill-contract-btn" disabled={actionsDisabled||!govContract.canFulfill}
+              onClick={()=>commitAction(runBusinessGovernmentContract(state,catalog,govContract),'credits')}
+              className="w-full min-h-[44px] px-3 rounded-lg border border-[#2A5A46] bg-[#0D1A15] text-sm font-semibold text-[#86EFAC] disabled:opacity-60">
+              {govContract.phase==='bid'?`Accept tender · ${govContract.cost.toLocaleString()} cr company reserve`:`Deliver tender · ${actionCostLabel(state,1,0)}`}
             </button>
-          </div>
+          </section>
 
           {/* C-Suite Executive Board */}
           <div className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3.5">
@@ -1281,7 +1264,7 @@ export function BusinessView({
               {BUSINESS_EXECUTIVES.map((exec) => {
                 const hired = hiredExecsSet.has(exec.id);
                 const tierMet = snapshot.tier >= exec.minTier;
-                const canAfford = state.credits >= exec.hireCost;
+                const canAfford = canFund(exec.hireCost);
                 return (
                   <div
                     key={exec.id}
@@ -1320,7 +1303,7 @@ export function BusinessView({
                           }
                           className="min-h-[44px] px-3.5 rounded-lg border border-[#2C4B68] bg-[#122232] text-xs font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40 whitespace-nowrap"
                         >
-                          {!tierMet ? `Requires Tier ${exec.minTier}` : `Recruit ${exec.shortTitle}`}
+                          {!tierMet ? `Requires Tier ${exec.minTier}` : !canAfford?reserveReason:`Recruit ${exec.shortTitle}`}
                         </button>
                       )}
                     </div>
@@ -1347,8 +1330,8 @@ export function BusinessView({
                 const acquired = acquiredRivalsSet.has(rival.id);
                 const tierMet = snapshot.tier >= rival.minTier;
                 const hostileCost = Math.round(rival.buyoutCost * 0.8);
-                const canFriendly = tierMet && state.credits >= rival.buyoutCost;
-                const canHostile = tierMet && state.credits >= hostileCost;
+                const canFriendly = tierMet && canFund(rival.buyoutCost);
+                const canHostile = tierMet && canFund(hostileCost);
                 return (
                   <div
                     key={rival.id}
@@ -1451,7 +1434,7 @@ export function BusinessView({
               {BUSINESS_PR_CAMPAIGNS.map((camp) => {
                 const cost = getPrCampaignCost(camp, snapshot.tier);
                 const tierMet = snapshot.tier >= camp.minTier;
-                const canAfford = state.credits >= cost;
+                const canAfford = canFund(cost);
                 return (
                   <div
                     key={camp.id}
@@ -1485,7 +1468,7 @@ export function BusinessView({
                         ? 'Used This Year'
                         : !tierMet
                           ? `Requires Tier ${camp.minTier}`
-                          : `Sponsor (${cost.toLocaleString()} cr)`}
+                          : !canAfford?reserveReason:`Sponsor (${cost.toLocaleString()} cr)`}
                     </button>
                   </div>
                 );

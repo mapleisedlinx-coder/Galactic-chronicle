@@ -111,6 +111,7 @@ export interface CharacterState {
   serviceObligation?: { group: string; factionId: string; entryJobId: string; status: 'pending' | 'active' | 'released'; assignedYear?: number; } ;
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
+  careerWork?: import("../careerWork/model").CareerWorkBook;
   careerArcs?: import("../careerArcs/model").CareerArcBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
   interwoven?: import("../people/interwovenModel").InterwovenBook;
@@ -511,6 +512,7 @@ export interface BusinessHistoryPoint {
 export interface BusinessEmpireState {
   /** Permanent charter identity, independent of company name and ticker. */
   charterId?: string;
+  treasury?: import("../businessTreasury").BusinessTreasuryState;
   companyName: string;
   ticker: string;
   industryId: BusinessIndustryId;

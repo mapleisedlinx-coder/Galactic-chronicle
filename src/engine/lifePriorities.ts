@@ -12,6 +12,8 @@ import { getLivingGalaxy5DashboardBrief } from './livingGalaxy/legacy';
 import { localShift } from './pulseModel';
 import { getEducationStatus } from './simulation/education';
 import { actionCostLabel } from './actionCostLabel';
+import { careerWorkView } from './careerWork';
+import { settlementView } from './settlements';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
 
@@ -68,6 +70,16 @@ export function lifePriorities(
       add('school', 'Study this year', `${education.program.name} · ${actionCostLabel(s, 1, 0)} · Keep progressing`);
     }
   }
+  const work=careerWorkView(s,c);
+  // Re-entry belongs beside actual vacancies; warnings remain optional avenues
+  // for improvement, not forced modals or fake automatic promotion.
+  if(work?.schedule==='paused'&&work.choices.some(v=>v.id==='reenter'&&!v.lock))
+    add('jobs','Return to work or find another role','Your recorded appointment ended. Review ordinary reapplication.');
+  else if(work&&(work.status==='warning'||work.status==='probation')&&work.choices.some(v=>!v.lock))
+    add('role','Review your work record',work.status==='warning'?'Performance warning · Complete actual assigned work':'Probation · Review actual work and schedule options');
+  const local=s.settlements?.worlds[s.currentPlanetId]?.project ? settlementView(s,c) : undefined;
+  if(local&&local.choices.some(v=>['staff','coordinate','volunteer'].includes(v.ticket.action)&&!v.lock))
+    add('local-world','Help your local community',local.planet.name+' · An optional local service contribution');
   const front = frontPriority(s);
   if (front) add('frontlines',front.title,front.detail,front.urgent);
   const estate = housePriority(s);

@@ -1,3 +1,4 @@
+import { treasuryOf } from '../engine/businessTreasury';
 import { VenueDeedMarket } from './VenueDeedMarket';
 import { getUniqueVenues } from '../engine/venuePortfolio';
 import { isOutOfActions } from '../engine/actionPoints';
@@ -389,7 +390,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                               disabled={
                                 state.age < 18 ||
                                 venue.securityTier >= 3 ||
-                                state.credits < secCost ||
+                                (venue.companyOwned ? !state.businessEmpire || treasuryOf(state.businessEmpire).arrears > 0 || treasuryOf(state.businessEmpire).cash < secCost : state.credits < secCost) ||
                                 Boolean(state.prison) ||
                                 !state.alive
                               }
@@ -409,13 +410,13 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                                   'promote',
                                 );
                               }}
-                              className="min-h-[34px] rounded-lg border border-[#2C3E55] bg-[#152130] px-2 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
+                              className="min-h-[44px] rounded-lg border border-[#2C3E55] bg-[#152130] px-2 text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-40"
                             >
                               {venue.securityTier >= 3
                                 ? 'Tier 3 Mando Grid'
                                 : state.age < 18
                                   ? 'Age 18+'
-                                  : `Sec Tier ${venue.securityTier + 1} (${secCost.toLocaleString()} cr)`}
+                                  : `Sec Tier ${venue.securityTier + 1} (${secCost.toLocaleString()} cr, ${venue.companyOwned ? "company reserve" : "household"})`}
                             </button>
 
                             <button
@@ -434,7 +435,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                                   'nav',
                                 );
                               }}
-                              className="min-h-[34px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
+                              className="min-h-[44px] rounded-lg border border-[#3C3222] bg-[#211B12] px-2 text-[11px] font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                             >
                               {state.age < 18 ? 'Age 18+' : 'Cycle Policy'}
                             </button>
@@ -465,7 +466,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                                   'credits',
                                 );
                               }}
-                              className="min-h-[34px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40"
+                              className="min-h-[44px] rounded-lg border border-[#284D42] bg-[#122620] px-2 text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] disabled:opacity-40"
                             >
                               {state.age < 18
                                 ? 'Age 18+'

@@ -25,6 +25,7 @@ import type { CareerPanelProps } from './career/useCareerPanel';
 import { AssignmentView } from './career/AssignmentView';
 import { ReadinessView } from './career/ReadinessView';
 import { JobBoardView } from './career/JobBoardView';
+import { CareerWorkCard } from './career/CareerWorkCard';
 import { WorkplaceDesk } from './WorkplaceDesk';
 
 const AffairsDesk = lazy(() =>
@@ -187,6 +188,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
           </section>
         );
       })()}
+
+      {activeSubTab === 'jobs' && !state.currentJobId && <CareerWorkCard state={state} catalog={catalog} commit={onCommitExpansionState} />}
 
       {activeSubTab === 'jobs' && state.pinnedCareerGoal && (
         <PinnedCareerGoalCard

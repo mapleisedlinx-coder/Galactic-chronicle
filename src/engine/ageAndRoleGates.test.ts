@@ -31,6 +31,9 @@ import {
   commitPlayableSwoopResult,
   getEligiblePersonalArcs,
   acquireVenueBusiness,
+  applyForJob,
+  getVenuePurchaseOffer,
+  transferBusinessCapital,
   buildOrPurchaseCustomDroid,
   tameExoticCreature,
   executeForcePathAction,
@@ -256,6 +259,19 @@ test('0-year-old infant is protected from adult routines, speeder bikes, solo tr
 
   const afterVenueAttempt = acquireVenueBusiness(infant, 'spaceport_cantina', catalog);
   assert.equal((afterVenueAttempt.state.ownedVenues || []).length, 0);
+  assert.equal(afterVenueAttempt.state,infant);
+  // Simulate a minor beneficiary of an actual funded company, not a fabricated
+  // company balance. The age lock remains authoritative over reserve cash.
+  const adult=createCharacter(catalog,{eraId:'age_of_rebellion',name:'Adult founder',speciesId:'human',startingAge:24,factionId:'independent_civilian',homeworld:'Corellia'});
+  const job=catalog.jobs.find(j=>j.id.endsWith('_civ_business_owner'))!;
+  const hired=applyForJob({...adult,credits:25000,actionsRemaining:5,stats:{...adult.stats,intellect:95,charisma:95}},job.id,catalog);
+  assert.ok(hired.success,hired.message);
+  const purchaseCost=getVenuePurchaseOffer(hired.state,'spaceport_cantina',catalog).cost;
+  const funded=transferBusinessCapital(hired.state,catalog,'contribute',purchaseCost);
+  assert.ok(funded.success,funded.message);
+  assert.ok(getVenuePurchaseOffer(funded.state,'spaceport_cantina',catalog).allowed);
+  const minorBeneficiary={...funded.state,age:0,currentJobId:null};
+  assert.equal(acquireVenueBusiness(minorBeneficiary,'spaceport_cantina',catalog).state,minorBeneficiary);
 
   // Cannot undertake lethal Force trials at Age 0, though concealing Force signature is allowed
   const afterForceTrialAttempt = executeForcePathAction(infant, 'attempt_jedi_trial', catalog);
@@ -1327,7 +1343,7 @@ test('comprehensive age locks enforce canonical thresholds across Chronicle, Exc
 import { buildCatalogForEra } from './testCatalog';
 import { AGE_GATES, checkEventAgeAccess, checkPetAdoptionAccess, getJobMinimumAge } from './ageAndRoleGates';
 import { checkActivityEligibility, checkAssetEligibility, checkCrimeEligibility, checkJobMinigameEligibility, getMinigamesForJob } from './catalogIndex';
-import { applyForJob, executeJobOperation, getAvailableJobOperations, applyMinigameOutcome, selectYouthTrack } from './engine';
+import { executeJobOperation, getAvailableJobOperations, applyMinigameOutcome, selectYouthTrack } from './engine';
 import { checkGalacticActivityEligibility } from './simulation/planetActivities';
 import { commitLiveCantinaResult, purchaseFathierTip } from './expansion/cantina';
 import { setYouthFocusTrack, joinYouthClub, selectYouthFirstKeepsake, resolveYouthCaperChoice, resolveYouthDrillOutcome, YOUTH_CAPERS, YOUTH_CLUBS } from './youthEngine';

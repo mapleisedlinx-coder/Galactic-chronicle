@@ -1,3 +1,4 @@
+import { treasuryOf } from '../src/engine/businessTreasury.ts';
 import { getApexPromotionGate, getEarnedCareerPromotionGate, readApexProof } from '../src/engine/governance/apexProof.ts';
 import { acquireVenueBusiness,getVenuePurchaseOffer,getAnnualVenueAndDroidEconomy } from '../src/engine/companions/venues.ts';
 import { settlementBook, settlementView, actSettlement } from '../src/engine/settlements/index.ts';
@@ -337,7 +338,7 @@ for (let i = start; i < start + count; i++) {
           const offer=getVenuePurchaseOffer(s,'spaceport_cantina',c);
           if(offer.allowed){const before=s,oldPersonal=getAnnualVenueAndDroidEconomy(s,c).venueIncome;
             const bought=acquireVenueBusiness(s,'spaceport_cantina',c);assert.notEqual(bought.state,s,label+' company deed');s=bought.state;
-            assert.equal(s.credits,before.credits-offer.cost,label+' disclosed deed price');assert.equal(s.actionsRemaining,before.actionsRemaining,label+' deed no AP');assert.equal(s.currentJobId,before.currentJobId,label+' no fake promotion');
+            assert.equal(s.credits,before.credits,label+' corporate deed leaves household credits unchanged');assert.ok(before.businessEmpire&&s.businessEmpire,label+' actual company');assert.equal(treasuryOf(s.businessEmpire).cash,treasuryOf(before.businessEmpire).cash-offer.cost,label+' disclosed corporate deed price');assert.equal(s.actionsRemaining,before.actionsRemaining,label+' deed no AP');assert.equal(s.currentJobId,before.currentJobId,label+' no fake promotion');
             assert.equal(acquireVenueBusiness(s,'spaceport_cantina',c).state,s,label+' duplicate deed prevented');
             const company=computeBusinessEmpireSnapshot(s,c);assert.ok(company.venueCount>=1&&company.annualVenueNetProfit>0,label+' actual company proceeds');
             assert.equal(getAnnualVenueAndDroidEconomy(s,c).venueIncome,oldPersonal,label+' company receipt not a personal asset payout');
