@@ -70,11 +70,11 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                   Resume a life or manage your backups.
                 </p>
               </div>
-              <button
+              <button style={{minHeight:46}}
                 type="button"
                 aria-label="Close save slots"
                 onClick={() => setSlotsOpen(false)}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-white/[0.12] text-[#96A3B3] hover:text-white"
+                className="min-h-[46px] min-w-[46px] inline-flex items-center justify-center rounded-md border border-white/[0.12] text-[#96A3B3] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -123,11 +123,11 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                         )}
                       </div>
                       {(
-                        <button
+                        <button style={{minHeight:46}}
                           type="button"
                           data-testid={'save-select-'+slotId}
                           onClick={() => handleSelectSlot(slotId)}
-                          className="min-h-[44px] px-2.5 rounded border border-white/[0.12] text-xs font-semibold text-[#CBD5E1]"
+                          className="min-h-[46px] px-2.5 rounded border border-white/[0.12] text-xs font-semibold text-[#CBD5E1]"
                         >
                           {isSelected ? 'Selected' : 'Select'}
                         </button>
@@ -135,19 +135,19 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                     </div>
                     {!slot.isEmpty && (
                       <div className="flex items-center gap-2">
-                        <button
+                        <button style={{minHeight:46}}
                           type="button"
                           onClick={() => handleLoadAndPlaySlot(slotId)}
-                          className="flex-1 min-h-[44px] rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold"
+                          className="flex-1 min-h-[46px] rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold"
                         >
                           Load & Resume
                         </button>
-                        <button
+                        <button style={{minHeight:46}}
                           type="button"
                           data-testid={'save-delete-'+slotId}
                           onClick={() => handleDeleteSlot(slotId)}
                           aria-label={`Clear ${slot.label}`}
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-[#DC4C4C]/40 bg-[#231215] text-[#F5A3A3]"
+                          className="min-h-[46px] min-w-[46px] inline-flex items-center justify-center rounded-md border border-[#DC4C4C]/40 bg-[#231215] text-[#F5A3A3]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

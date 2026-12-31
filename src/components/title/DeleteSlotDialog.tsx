@@ -9,8 +9,8 @@ export function DeleteSlotDialog({snapshot,busy,error,onCancel,onConfirm}:{snaps
    <p className="text-sm break-words">{snapshot.slot.characterName} · Age {snapshot.slot.age} · {snapshot.slot.eraName??snapshot.slot.eraId}{snapshot.slot.timelineName?' · '+snapshot.slot.timelineName:''}. This removes that life from this device. Other slots remain intact.</p>
    {error&&<p role="alert" data-testid="save-delete-error" className="text-sm text-[#F4D18C]">{error}</p>}
    <div className="grid grid-cols-2 gap-2">
-    <button ref={button} type="button" data-testid="save-delete-cancel" disabled={busy} onClick={onCancel} className="min-h-[44px] rounded-lg border border-white/25">Keep save</button>
-    <button type="button" data-testid="save-delete-confirm" disabled={busy} onClick={onConfirm} className="min-h-[44px] rounded-lg bg-[#A64343] text-white font-bold">{busy?'Deleting…':'Delete this save'}</button>
+    <button style={{minHeight:46}} ref={button} type="button" data-testid="save-delete-cancel" disabled={busy} onClick={onCancel} className="min-h-[46px] rounded-lg border border-white/25">Keep save</button>
+    <button style={{minHeight:46}} type="button" data-testid="save-delete-confirm" disabled={busy} onClick={onConfirm} className="min-h-[46px] rounded-lg bg-[#A64343] text-white font-bold">{busy?'Deleting…':'Delete this save'}</button>
    </div>
   </section>
  </div>;
