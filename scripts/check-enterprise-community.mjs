@@ -63,7 +63,7 @@ try{
  await b.page.waitForFunction(key=>{
   const s=JSON.parse(localStorage.getItem(key)).slot_1.state,company=s.businessEmpire,t=company?.treasury;
   return !!company?.charterId?.startsWith('company:'+s.id+':')&&company.peakTier===1&&
-   /civ_business_owner_t1$/.test(s.currentJobId??'')&&t?.charterId===company.charterId&&
+   s.currentJobId==='gcw_civ_business_owner'&&t?.charterId===company.charterId&&
    t.cash===0&&t.arrears===0&&t.contributed===0&&t.returnedCapital===0;
  },key);
  const founded=await b.read(),charter=founded.businessEmpire.charterId;
