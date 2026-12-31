@@ -860,7 +860,7 @@ export function act(s: Life, c: GameCatalog, id: string): Life {
   }
   if(id.startsWith('aid/')||id.startsWith('broker/')){
     const cause=activeRegionalCause(next,port);
-    if(cause?.kind==='recovery')p.interventionReceipts=[{owner:s.id,route:s.timeline?.id??s.id,year:s.currentYear,planet:port,causeId:cause.id,action:id.startsWith('aid/')?'relief':'treaty',amount:next.credits-s.credits,ap:s.actionsRemaining-next.actionsRemaining},...(p.interventionReceipts??[])].slice(0,24);
+    if(cause?.kind==='recovery')p.interventionReceipts=[{owner:s.id,route:s.timeline?.id??s.id,year:s.currentYear,planet:port,causeId:cause.id,action:id.startsWith('aid/')?('relief' as const):('treaty' as const),amount:next.credits-s.credits,ap:s.actionsRemaining-next.actionsRemaining},...(p.interventionReceipts??[])].slice(0,24);
   }
   const report = item(s, c, id, headline, body, port, category);
   p.outbox = [report, ...p.outbox].slice(0, 6);
