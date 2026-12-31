@@ -102,6 +102,11 @@ test('historic, stale and wrong-faction apex ranks cannot authorize mandates; va
    assert.equal(enactReactiveDivergenceFork(noAppointment,catalog,threadId,'fracture_open').success,false);
  }
  assert.equal(getEffectiveDivergenceRankTier(s,catalog),20);
+ const civilian=jobs.find(j=>j.rankTier===20&&j.faction==='independent_civilian');
+ assert.ok(civilian);
+ const alliedCivilian={...s,currentJobId:civilian.id};
+ assert.equal(getEffectiveDivergenceRankTier(alliedCivilian,catalog),20,'earned independent career preserves personal allegiance');
+
  const procedural={...job,id:'alt_cosmic_test',rankTier:20};
  const alternate={...s,currentJobId:procedural.id,galacticState:{...s.galacticState!,activeAlternateEra:{proceduralJobs:[procedural]} as unknown as NonNullable<NonNullable<CharacterState['galacticState']>['activeAlternateEra']>}};
  assert.equal(getEffectiveDivergenceRankTier(alternate,catalog),20);

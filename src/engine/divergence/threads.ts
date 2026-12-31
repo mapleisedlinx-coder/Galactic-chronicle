@@ -188,7 +188,10 @@ export function getEffectiveDivergenceRankTier(
   const activeJob=state.currentJobId&&catalog?findJobInStateOrCatalog(state,catalog,state.currentJobId):undefined;
   if(activeJob){
     const eraValid=activeJob.era.includes(state.eraId);
-    const factionValid=activeJob.faction===state.factionId||Boolean(activeJob.civilianInstitution&&state.factionId==='independent_civilian');
+    // Employment intentionally preserves personal allegiance for independent
+    // civilian and business appointments. A valid independent job is not a
+    // stale sovereign post merely because its holder belongs to a faction.
+    const factionValid=activeJob.faction===state.factionId||activeJob.faction==='independent_civilian'||Boolean(activeJob.civilianInstitution&&state.factionId==='independent_civilian');
     const elected=isElectedOfficeJobId(activeJob.id);
     const rank=activeJob.rankTier;
     const apexJobValid=eraValid&&factionValid&&(!elected||officeIsCurrent&&provenOfficeRank>=GALACTIC_CANON_IMPACT_MIN_TIER);
