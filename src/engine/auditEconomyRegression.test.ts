@@ -41,6 +41,14 @@ test('companion departure and later rehire cannot unlock the same paid quest', (
   assert.ok(recovered.success,recovered.message);
   assert.equal(recovered.state.livingCompanions?.roster[0].stageOneCompleted,true);
   assert.equal(resolveLivingCompanionQuest(recovered.state,id,1,'sell_coords').success,false);
+  // An older save may already have rehired the same companion before updating.
+  const legacyActive = reload({...quest.state,livingCompanions:{
+    roster:[{...quest.state.livingCompanions!.roster[0],stageOneCompleted:false,loyalty:50}],
+    featuredCompanionId:id,lastBanterLine:null,
+  }});
+  const repeated = resolveLivingCompanionQuest(legacyActive,id,1,'sell_coords');
+  assert.equal(repeated.success,false);
+  assert.equal(repeated.state.credits,legacyActive.credits);
 });
 test('consumed companion shield cannot refresh on rehire or save reload', () => {
   const id = 'comp_r7_astromech';

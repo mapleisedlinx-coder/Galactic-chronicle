@@ -41,7 +41,8 @@
     "check-many-ways-to-live",
     "check-connected-galaxy",
     "check-mobility-arrival111",
-    "check-allegiances-mobility"
+    "check-allegiances-mobility",
+    "check-replay-journeys-sovereign"
   ],
   "shards": {
     "reimagined": [
@@ -67,7 +68,8 @@
       "check-growing-up-galactic",
       "check-slot-transactions",
       "check-many-ways-to-live",
-      "check-mobility-arrival111"
+      "check-mobility-arrival111",
+      "check-replay-journeys-sovereign"
     ],
     "journeys": [
       "check-chronicle-navigation",

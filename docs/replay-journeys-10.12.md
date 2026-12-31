@@ -15,7 +15,7 @@ See [pinned earlier findings and reproduction evidence](https://github.com/maple
 
 - Companion dismissal/recruitment preserves actual completed stages and consumed oath; same-year rehire is blocked, subsequent rehiring charges the real fee. Old saves recover only verifiable completion locks from existing history.
 - Retirement commendation is life-owned and not repeated upon a return to work or later retirement. Pension eligibility remains independent.
-- Zero-value gambit or expansion effects preserve signed credits. Actual costs and AP requirements remain in force.
+- Zero-value gambit or expansion effects preserve signed credits. Actual costs and AP requirements remain in force. Additional verified loss-settlement fixes and exact reproductions are in the [signed settlement audit](signed-settlement-audit-10.12.md).
 - Household transfer and spouse retained earnings use the same actual settlement basis, not duplicate gross income.
 - Apex proof checks actual appointment, recognized sources and current-work evidence; no arbitrary imported identifiers.
 - Paid passage attempt identities prevent replaying older canceled boarding tickets. Replay reserve goals are net of liabilities.

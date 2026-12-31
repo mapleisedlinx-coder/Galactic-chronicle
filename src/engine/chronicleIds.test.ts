@@ -1,3 +1,5 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {getJobMinimumAge} from './ageAndRoleGates';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -61,7 +63,7 @@ async function makeHighTierCommander(
     chronicle: makeSeededChronicle(120, year),
   };
 
-  return { state, catalog };
+  return { state:withFixtureAuthorityAppointment({...state,age:Math.max(state.age,getJobMinimumAge(apexJob))},catalog), catalog };
 }
 
 describe('chronicleIds & 120-entry cap uniqueness', () => {

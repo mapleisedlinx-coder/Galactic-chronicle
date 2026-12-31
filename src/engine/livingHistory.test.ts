@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -312,13 +313,13 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
   assert.equal(getDecisionImpactScope(11).canAffectGalaxy, false);
 
   // Tier 12+ unlocks sector/galactic impact
-  const tier12Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_SECTOR_IMPACT_MIN_TIER)!;
-  const tier12Char = {
+  const tier12Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_SECTOR_IMPACT_MIN_TIER&&j.faction===base.factionId)!;
+  const tier12Char = withFixtureAuthorityAppointment({
     ...base,
     age:Math.max(base.age,getJobMinimumAge(tier12Job)),
     currentJobId: tier12Job.id,
     highestRankTier: GALACTIC_SECTOR_IMPACT_MIN_TIER,
-  };
+  },catalog);
   assert.ok(getTierAuthorityProfile(tier12Char, catalog).impactPct >= 25);
   assert.equal(getDecisionImpactScope(GALACTIC_SECTOR_IMPACT_MIN_TIER).canAffectGalaxy, true);
   assert.equal(getDecisionImpactScope(GALACTIC_SECTOR_IMPACT_MIN_TIER).canRewriteCanon, false);
@@ -339,12 +340,12 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
 
   // Tier 14+ unlocks Canon Divergence
   const tier14Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_CANON_IMPACT_MIN_TIER&&j.faction===richTier12.factionId);
-  const richTier14 = {
+  const richTier14 = withFixtureAuthorityAppointment({
     ...richTier12,
     age:Math.max(richTier12.age,tier14Job?getJobMinimumAge(tier14Job):richTier12.age),
     currentJobId: tier14Job ? tier14Job.id : richTier12.currentJobId,
     highestRankTier: GALACTIC_CANON_IMPACT_MIN_TIER,
-  };
+  },catalog);
   const fpStatuses = getCanonFlashpointsForCharacter(richTier14, catalog);
   const order66 = fpStatuses.find((f) => f.def.id === 'stop_order_66');
   assert.ok(

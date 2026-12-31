@@ -175,7 +175,7 @@ export function JobBoardView({ panel }: { panel: Props }) {
                   <div>
                     <span className="font-medium text-[#E6EDF5]">{item.title}</span>
                     <span className="text-xs text-[#94A3B8]">
-                      {' '}· {fac?.shortName ?? item.factionId}
+                      {' '}· {fac?.shortName ?? item.factionId}{item.source==='sovereign-scenario'?' · Scenario appointment (not earned promotion)':''}
                     </span>
                   </div>
                   <div className="font-mono-tabular text-xs text-[#7B8BA0]">

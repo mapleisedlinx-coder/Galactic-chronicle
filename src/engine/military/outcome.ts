@@ -321,7 +321,7 @@ export function applyMilitaryBattleOutcome(
   }
 
   const scaled = applyScaledStatMods(state, statMods);
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const nextMerit = clamp((state.promotionMerit ?? 0) + meritDelta, 0, 100);
   const nextRep = {
     ...state.factionRep,

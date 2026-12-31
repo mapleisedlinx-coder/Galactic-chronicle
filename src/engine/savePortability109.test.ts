@@ -76,9 +76,17 @@ test('actual career schedule and childhood memory retain exact appointment ident
  const candidate=c.jobs.filter(x=>x.rankTier===1&&x.faction==='independent_civilian').find(x=>checkJobEligibility(base,x,c).eligible&&careerWorkView(applyForJob(base,x.id,c).state,c));assert.ok(candidate);
  const hired=applyForJob(base,candidate.id,c);assert.ok(hired.success);const work=careerWorkView(hired.state,c)!;const reduced=resolveCareerWork(hired.state,c,work.ticket,'reduced');assert.equal(workSchedulePayFactor(reduced,candidate.id,c),.6);
  const imported=roundtrip(reduced);assert.deepEqual(json(imported.careerWork!),json(reduced.careerWork!));assert.equal(workSchedulePayFactor(imported,candidate.id,c),.6);
- let child:Life|undefined,memory:ReturnType<typeof activeFormative>;
- for(let i=1;i<=15;i++){const s=ageUpYear(make(8,'human',i),c,()=>.99);const a=activeFormative(s,c);if(a){child=s;memory=a;break;}}
- assert.ok(child&&memory);const formed=resolveFormative(child,c,memory.id,'engage');assert.ok(formed.formative);
+ // Known local caregivers now exist at creation, so the actual age-eight
+ // offer must be answered before aging; skipping correctly records it as ignored.
+ const child=make(8,'human',1),memory=activeFormative(child,c);
+ assert.ok(memory);assert.equal(memory.actor.currentPlanetId,child.currentPlanetId);
+ const skipped=ageUpYear(child,c,()=>.99);assert.equal(skipped.age,child.age+1);
+ assert.ok(skipped.formative?.records.some(r=>r.id===memory.record.id&&r.status==='ignored'));
+ assert.equal(activeFormative(skipped,c),undefined,'the real skipped theme is on its short cooldown');
+ const engaged=resolveFormative(child,c,memory.id,'engage');
+ const completed=engaged.formative?.records.find(r=>r.id===memory.record.id);assert.ok(completed);assert.equal(completed.status,'completed');
+ const formed=ageUpYear(engaged,c,()=>.99);assert.equal(formed.age,child.age+1);
+ assert.deepEqual(formed.formative?.records.find(r=>r.id===memory.record.id),completed);
  const recalled=roundtrip(formed);assert.deepEqual(json(recalled.formative!),json(formed.formative!));
  const fork=forkLife(formed,'slot_1',present(formed),'Portable branch',{history:'adaptive'},'test-portable-branch');assert.ok(fork);const restored=roundtrip(fork);assert.deepEqual(json(restored.timeline!),json(fork.timeline!));assert.deepEqual(json(restored.formative!),json(fork.formative!));
 });

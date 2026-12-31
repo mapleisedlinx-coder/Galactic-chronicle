@@ -60,9 +60,20 @@ export function ensureLivingCompanionState(state: CharacterState): LivingCompani
     }
     return result;
   };
-  roster.push(...sanitize(raw.roster, MAX_ROSTER_SIZE));
-  const departed = raw.departed?.owner === state.id && Array.isArray(raw.departed.entries)
-    ? sanitize(raw.departed.entries, COMPANION_CATALOG.length) : [];
+  const hasHistory = raw.departed?.owner === state.id && Array.isArray(raw.departed.entries);
+  for (const entry of sanitize(raw.roster, MAX_ROSTER_SIZE)) {
+    const def = getLivingCompanionDef(entry.companionId);
+    // A pre-upgrade active roster may already have been dismissed and rehired.
+    // Recover only verified historical completion/consumption locks, not benefits.
+    if (!hasHistory && def) {
+      const known = knownCompanionHistory(state, def);
+      entry.stageOneCompleted ||= known.stageOneCompleted;
+      entry.stageTwoCompleted ||= known.stageTwoCompleted;
+      entry.bloodOathUsed ||= known.bloodOathUsed;
+    }
+    roster.push(entry);
+  }
+  const departed = hasHistory ? sanitize(raw.departed!.entries, COMPANION_CATALOG.length) : [];
   const featuredCompanionId =
     raw.featuredCompanionId && roster.some((r) => r.companionId === raw.featuredCompanionId)
       ? raw.featuredCompanionId

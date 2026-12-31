@@ -85,7 +85,7 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
   ops:boolean;showAllUnlocked:boolean;eligible:boolean;count:number;
 }) {
   const [history,toggle]=useState(false);
-  const last=latestPromotion(s);
+  const recorded=latestPromotion(s),last=recorded?.source==='sovereign-scenario'?undefined:recorded;
   const gates=evaluateAllStrategicGates(s,c,showAllUnlocked);
   const locked=(['fleet_covert','syndicate','sovereignty','supremacy'] as const).filter(k=>!gates[k].unlocked);
   const title=job?.title??s.electionState?.heldOffice?.officeTitle??(s.retirement?'Retired':'Independent civilian');
@@ -119,7 +119,7 @@ export function CareerMenu({s,c,job,tile,select,ops,eligible,count,showAllUnlock
       <b>{last?last.title+' · Tier '+last.rankTier+' · '+formatGalacticYear(last.startYear):'No promotions recorded yet.'}</b>
       {s.commission && <p>{paths[s.commission].name} · {paths[s.commission].reward}</p>}
       <div className="ck-log">{s.careerHistory.slice().reverse().map((j,i)=>
-        <p key={i} className="ck-tabular">{formatGalacticYear(j.startYear)} · {j.title} · T{j.rankTier}</p>)}</div>
+        <p key={i} className="ck-tabular">{formatGalacticYear(j.startYear)} · {j.title} · T{j.rankTier}{j.source==='sovereign-scenario'?' · Scenario appointment':''}</p>)}</div>
     </div>}
     {locked.length>0 && <details><summary>Locked operations · View requirements</summary>
       {locked.map(k=>

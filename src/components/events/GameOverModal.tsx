@@ -93,10 +93,11 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
     [epitaphOpen, state, catalog]
   );
   const faction = getFactionById(catalog, state.factionId);
-  const highestRank = state.careerHistory.reduce(
+  const highestRank = state.careerHistory.filter(row=>row.source!=='sovereign-scenario').reduce(
     (best, cur) => (cur.rankTier > best.rankTier ? cur : best),
     { title: 'Independent Citizen', rankTier: 0 }
   );
+  const scenarioOffice=state.careerHistory.find(row=>row.source==='sovereign-scenario');
   const children = getPlayableChildren(state);
   const dynastySurname =
     state.dynastyName || state.name.trim().split(/\s+/).slice(-1)[0] || 'Voss';
@@ -316,9 +317,10 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               </span>
             </div>
             <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-              <span className="text-[#96A3B3]">Highest Rank Held</span>
+              <span className="text-[#96A3B3]">{scenarioOffice?'Highest earned career rank':'Highest Rank Held'}</span>
               <span className="font-semibold text-[#ECEFF4] truncate">{highestRank.title}</span>
             </div>
+            {scenarioOffice&&<div className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2"><span className="text-[#96A3B3]">Recorded scenario office · not earned rank</span><b>{scenarioOffice.title}</b></div>}
             {state.forceSensitive && (
               <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span className="text-[#96A3B3]">Force Attunement</span>

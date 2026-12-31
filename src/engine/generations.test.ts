@@ -6,7 +6,8 @@ import { ageUpYear, applyForJob, checkEventChoiceAvailable, createCharacter, exe
 import { adoptFoundling, continueAsChild } from './dynastySuccession';
 import { getPlayableChildren } from './enginePrimitives';
 import { test } from 'node:test';
-import { invalidSaveShape } from './saves/importSave';
+import { invalidSaveShape, parseImportedSaveJson } from './saves/importSave';
+import { exportCharacterSaveJson } from './saves/slots';
 import { resolveTurningPointChoice } from './dramaticPacing';
 import { dismissPendingElectionResolution } from './elections';
 import { acceptGrant, chooseGoal, settle, takeRest } from './infiniteLives';
@@ -21,7 +22,7 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
   let catalog = buildCatalogForEra(eraId);
   let s = createCharacter(catalog,{name:'Ari Vale',speciesId:'human',eraId,startingAge:0},rng);
   s.sandboxRules={difficulty};
-  let years=0, steps=0, maxBytes=0, lives=0, decisions=0, grants=0, repeated=0;
+  let years=0, steps=0, maxBytes=0, lives=0, decisions=0, grants=0, repeated=0, guardians=0;
   const endings=new Set<string>();
   const times:number[]=[];
   for(let g=1;g<=generations;g++){
@@ -64,6 +65,11 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
         s=resolveTurningPointChoice(s,choice.id,catalog).state;
         assert.equal(s.pendingTurningPoint,null,point.title+' actually resolved');
         assert.equal(s.currentYear,before.currentYear,point.title+' decision does not age the character');
+        if(point.kind==='guardian_rescue'){
+          assert.ok(choice.id.startsWith('stabilize/'),'the harness explicitly chooses safe emergency stabilization');
+          assert.equal(s.alive,true);assert.equal(s.age,before.age);assert.equal(s.credits,before.credits);assert.equal(s.actionsRemaining,before.actionsRemaining);
+          assert.equal(s.guardianRescue,undefined);assert.equal(s.guardianRescueReceipts?.[0]?.choice,'stabilize');guardians++;
+        }
         continue;
       }
       if(s.pendingCareerMilestoneId) {
@@ -116,6 +122,9 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
       if(years%10===0) {
         const save=JSON.stringify(s);
         maxBytes=Math.max(maxBytes,Buffer.byteLength(save));
+        const portable=parseImportedSaveJson(exportCharacterSaveJson(s));
+        assert.ok(portable.success&&portable.state,'Portable single-life export must remain importable: '+portable.error);
+        assert.equal(portable.state.id,s.id);assert.equal(portable.state.currentYear,s.currentYear);
         const parsed=JSON.parse(save);
         const restored=migrateCharacterState(parsed);
         assert.ok(restored,'Save roundtrip failed at age '+s.age+' year '+s.currentYear+': '+(invalidSaveShape(parsed)??'migration rejected valid shape'));
@@ -140,17 +149,23 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
     assert.equal(s.currentYear,year);
     assert.equal(s.lifeLine?.goal,undefined);
   }
-  assert.ok(maxBytes<500_000, 'a single save should fit comfortably in a multi-slot profile');
+  // In the current IDB-backed storage, don't impose the old pre-IDB 500k
+  // local mirror assumption on a rich life. The published 10.11 audit already
+  // has valid 566k saves. Keep a stricter fixture ceiling than the real 2MB
+  // portable import cap, and verify actual portable exports each decade above.
+  assert.ok(maxBytes<750_000, 'this sampled full-life save exceeds the 750k compact-byte regression budget: '+maxBytes);
   const p95=times.sort((a,b)=>a-b)[Math.floor(times.length*.95)];
   console.log({seed,eraId,difficulty,lives,years,decisions,grants,repeated,maxBytes,p95ms:+p95.toFixed(2),endings:[...endings]});
-  return {lives,years,grants,decisions,repeated};
+  return {lives,years,grants,decisions,repeated,guardians};
   } finally { Date.now=savedNow; }
 }
 
 test('complete lives survive decisions, death, reload and succession across eras',()=>{
-  // A Survival accident can end the line before the first decision.
+  // The same Survival seed that used to die without a choice now has a
+  // genuine childhood rescue; it can safely continue into actual later lives.
   const early=runLine(115,'age_of_rebellion','survival',3);
-  assert.equal(early.lives,1);
+  assert.ok(early.guardians>0,'the formerly fatal seed must exercise real guardian care');
+  assert.ok(early.lives>=1&&early.years>=18,'the rescued founder reaches subsequent years and a factual ending');
   assert.equal(early.grants,0);
   const runs=[
     runLine(42,'age_of_rebellion','standard',3),

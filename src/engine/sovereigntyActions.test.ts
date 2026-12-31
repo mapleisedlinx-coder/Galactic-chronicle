@@ -1,3 +1,5 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {getJobMinimumAge} from './ageAndRoleGates';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -68,7 +70,7 @@ async function makeCommanderState(options: {
     },
   };
 
-  return { state, catalog };
+  return { state:options.unassigned?state:withFixtureAuthorityAppointment({...state,age:Math.max(state.age,getJobMinimumAge(chosenJob))},catalog), catalog };
 }
 
 describe('Sovereignty Statecraft Actions', () => {

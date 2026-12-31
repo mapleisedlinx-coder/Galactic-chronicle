@@ -537,7 +537,7 @@ export function applySupremacyAscensionAck(
   const reaction = evaluateSupremacyGalaxyReaction(state, catalog, 'ascension', state.currentYear, rng);
   const gState = ensureGalacticTimelineState(state, catalog);
 
-  const nextCredits = Math.max(0, state.credits + (reaction?.tributeDelta ?? 0));
+  const nextCredits = state.credits + (reaction?.tributeDelta ?? 0);
   const nextStability = clamp(gState.galacticStability + (reaction?.stabilityDelta ?? 0), 0, 100);
   const nextPower = { ...gState.factionPowerBalance };
   nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + (milestone >= 20 ? 10 : 6), 5, 100);

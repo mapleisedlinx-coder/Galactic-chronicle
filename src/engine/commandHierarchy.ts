@@ -772,7 +772,7 @@ export function issueSubordinateOrder(
     lastOrderYear: state.currentYear,
   };
 
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const nextRep = {
     ...state.factionRep,
     [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + repDelta, -100, 100),
@@ -1188,7 +1188,7 @@ export function tickCommandHierarchyYear(
     return state;
   }
 
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const scaled = applyScaledStatMods(state, statMods);
   const nextRep = {
     ...state.factionRep,

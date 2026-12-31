@@ -230,7 +230,7 @@ export function commitConvoyOutcome(
     year: state.currentYear,
   };
 
-  const nextCredits = Math.max(0, state.credits + session.netProfit);
+  const nextCredits = state.credits + session.netProfit;
   const convoyStatPatch = applyAttributeModPatch(state, { intellect: 1 });
   let next: CharacterState = {
     ...state,
