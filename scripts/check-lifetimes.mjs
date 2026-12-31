@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { treasuryOf } from '../src/engine/businessTreasury.ts';
 import {REGIONAL_RECORD_LIMIT,REGIONAL_EFFECT_LIMIT} from '../src/engine/regionalLedger.ts';
 import { getApexPromotionGate, getEarnedCareerPromotionGate, readApexProof } from '../src/engine/governance/apexProof.ts';
@@ -66,6 +67,15 @@ function candidates(c,era,path) {
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
+const indicesFile=process.argv.find(a=>a.startsWith('--indices-file='))?.split('=')[1];
+const explicitIndices=indicesFile?JSON.parse(fs.readFileSync(indicesFile,'utf8')):null;
+if(explicitIndices)assert.ok(Array.isArray(explicitIndices)&&explicitIndices.length>0&&new Set(explicitIndices).size===explicitIndices.length&&explicitIndices.every(i=>Number.isSafeInteger(i)&&i>=0),'valid unique founder index list');
+const seedAmbient=process.argv.includes('--seed-ambient');
+const auditPin=process.argv.find(a=>a.startsWith('--audit-pin='))?.split('=')[1];
+const auditJournal=process.argv.find(a=>a.startsWith('--audit-journal='))?.split('=')[1];
+const auditYearly=process.argv.find(a=>a.startsWith('--audit-yearly='))?.split('=')[1];
+const auditSaveDir=process.argv.find(a=>a.startsWith('--audit-save-dir='))?.split('=')[1];
+if(auditSaveDir)fs.mkdirSync(auditSaveDir,{recursive:true});
 const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')[1]??'standard';
 assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
 const workPolicy=process.argv.find(a=>a.startsWith('--work-policy='))?.split('=')[1]??'adaptive';
@@ -80,7 +90,10 @@ const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.
 const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0,causalLedgerYears:0,causalNoNewSourceYears:0,causalRecordCapYears:0,causalEffectCapYears:0,causalRecordsObserved:0,causalEffectsObserved:0 };
 const stride=Number(process.argv.find(a=>a.startsWith("--stride="))?.split("=")[1]??1);
 assert.ok(Number.isSafeInteger(stride)&&stride>0);
-for (let offset=0;offset<count;offset++){const i=start+offset*stride;
+const founderIndices=explicitIndices??Array.from({length:count},(_,offset)=>start+offset*stride);
+const nativeRandom=Math.random;
+for (const i of founderIndices){
+  if(seedAmbient)Math.random=makeSeededRng(197000000+i);
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
@@ -102,6 +115,7 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
     ...(definitive?{factionId:chosen?.faction??(path==='political'?era.defaultFactionId:undefined),homeworld:targetWorld}:{}),
     ...(difficulty==='standard'?{}:{sandboxRules:{difficulty}}),
   }, rng);
+  const audit={case:i,seed:82000+i,ambientSeed:seedAmbient?197000000+i:null,pin:auditPin??null,initialAge:s.age,initialOwner:s.id,era:era.id,path,difficulty,workPolicy,initialCredits:s.credits,initialPlanet:s.currentPlanetId,initialFaction:s.factionId,years:0,receipts:0,missingReceipts:0,negativeYears:0,receiptsRevised:0,annualSalary:0,annualPension:0,annualPropertyNet:0,annualCompanyDividends:0,annualPassiveContribution:0,annualWealthContribution:0,annualLiving:0,companyArrearsYears:0,highestActualRank:0,apexYears:0,careerReviewWarnings:0,careerDisruptionClosures:0,actualDismissals:0,allegianceTransitions:0,actualAppointmentChanges:0,annualRecords:0,anomalies:[],firstJobAge:null,firstJobId:null,maxCash:s.credits,minCash:s.credits};
   for(let gen=1;gen<=generationLimit;gen++){
   if(gen>1){cell.started++;entered=false;interrupted=0;}
   assert.equal(s.generation??1,gen,'generation number matches actual handoff');
@@ -552,6 +566,26 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
       results.causalRecordCapYears+=Number(ledger.records.length===REGIONAL_RECORD_LIMIT);
       results.causalEffectCapYears+=Number(ledger.effects.length===REGIONAL_EFFECT_LIMIT);
     }
+    if(auditJournal){
+      if(auditSaveDir&&i%6===0&&[45,60].includes(s.age))fs.writeFileSync(auditSaveDir+'/'+difficulty+'-'+i+'-'+s.age+'.json',JSON.stringify(s));
+      if(auditYearly)fs.appendFileSync(auditYearly,JSON.stringify({i,age:next.age,year:next.currentYear,era:next.eraId,opening:s.credits,closing:next.credits,job:s.currentJobId,nextJob:next.currentJobId,housing:s.housingTierId,planet:s.currentPlanetId,alive:next.alive,health:next.stats.health,loans:next.debtState?.activeLoans,lines:next.lastBudget?.receipt?.lines,chronicle:next.chronicle.filter(x=>x.year===next.currentYear).slice(0,12),history:next.careerHistory.slice(0,4)})+'\n');
+      const receipt=next.lastBudget?.receipt,cents=x=>Math.round(x*100),source=id=>receipt?.lines.filter(l=>l.sourceId===id).reduce((n,l)=>n+l.amount,0)??0;
+      audit.years++;audit.maxCash=Math.max(audit.maxCash,next.credits,s.credits);audit.minCash=Math.min(audit.minCash,next.credits,s.credits);audit.negativeYears+=Number(next.credits<0);
+      if(receipt?.year===next.currentYear){
+        audit.receipts++;audit.receiptsRevised+=Number(receipt.revised);
+        const sum=receipt.lines.reduce((n,l)=>n+cents(l.amount),0);
+        if(receipt.ownerId!==s.id||cents(receipt.openingCredits)!==cents(s.credits)||cents(receipt.closingCredits)!==cents(next.credits)||sum!==cents(receipt.closingCredits)-cents(receipt.openingCredits))audit.anomalies.push({kind:'annual-receipt-reconcile',year:next.currentYear,age:next.age,opening:s.credits,receiptOpening:receipt.openingCredits,closing:next.credits,receiptClosing:receipt.closingCredits,sum,owner:receipt.ownerId,stateOwner:s.id});
+        audit.annualSalary+=source('salary');audit.annualPension+=source('pension');audit.annualPropertyNet+=source('property-net');audit.annualCompanyDividends+=source('business-dividend');audit.annualPassiveContribution-=source('difficulty-passive-contribution');audit.annualWealthContribution-=source('difficulty-wealth-contribution');audit.annualLiving-=source('living-cost');
+      }else{audit.missingReceipts++;if(next.alive)audit.anomalies.push({kind:'missing-live-annual-receipt',year:next.currentYear,age:next.age});}
+      const job=getJobById(c,s.currentJobId,s),actualRank=job?.rankTier??0;
+      if(job&&!audit.firstJobId){audit.firstJobId=job.id;audit.firstJobAge=s.age;}
+      audit.highestActualRank=Math.max(audit.highestActualRank,actualRank);audit.apexYears+=Number(actualRank>=15);
+      audit.actualAppointmentChanges+=Number(s.currentJobId!==next.currentJobId);audit.allegianceTransitions+=Number(s.factionId!==next.factionId);
+      audit.companyArrearsYears+=Number((next.businessEmpire?.treasury?.arrears??0)>0);
+      const disruption=next.careerNetwork?.lastDisruption;if(disruption?.year===next.currentYear&&disruption.outcome==='closed')audit.careerDisruptionClosures++;
+      const review=next.careerWork?.reviews?.at(-1);if(review?.year===next.currentYear){audit.careerReviewWarnings+=Number(review.status==='warning'||review.status==='probation');audit.actualDismissals+=Number(review.status==='dismissed');}
+      audit.annualRecords+=Number(!!next.regionalCauses);
+    }
     s = next;
     results.years++;cell.years++;
   }
@@ -616,7 +650,16 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   if(!nextHeir||gen===generationLimit)break;
   s=nextHeir;
   }
+  if(auditJournal){
+    audit.finalOwner=s.id;audit.terminal=s.alive===false;
+    audit.finalAge=s.age;audit.finalYear=s.currentYear;audit.finalEra=s.eraId;audit.finalFaction=s.factionId;audit.finalPlanet=s.currentPlanetId;audit.finalCash=s.credits;audit.peakCredits=s.peakCredits;audit.highestHistoryTier=s.highestRankTier;audit.finalJob=s.currentJobId;audit.entered=entered;audit.alive=s.alive;audit.totalCareerHistory=s.careerHistory.length;audit.totalLoans=s.debtState?.activeLoans?.reduce((v,l)=>v+l.principalRemaining,0)??null;audit.stateBytes=Buffer.byteLength(JSON.stringify(s));
+    const m=migrateCharacterState(JSON.parse(JSON.stringify(s)),false);
+    if(!m||m.id!==s.id||m.credits!==s.credits||m.currentYear!==s.currentYear||m.eraId!==s.eraId||m.factionId!==s.factionId) audit.anomalies.push({kind:'terminal-save-migration',id:s.id,credits:s.credits,restoredCredits:m?.credits,year:s.currentYear,restoredYear:m?.currentYear});
+    if(explicitIndices){assert.equal(audit.initialAge,0,'ordinary birth');assert.equal(audit.alive,false,'actual terminal state');assert.equal(audit.initialOwner,audit.finalOwner,'same founder');}
+    fs.appendFileSync(auditJournal,JSON.stringify(audit)+'\n');
+  }
   results.dynasties++;
   if (results.dynasties % 25 === 0) console.log(JSON.stringify(results));
 }
+Math.random=nativeRandom;
 if (results.dynasties % 25) console.log(JSON.stringify(results));
