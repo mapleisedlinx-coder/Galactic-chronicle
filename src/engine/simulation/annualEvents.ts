@@ -1,10 +1,11 @@
+import { addAnnualLine } from '../annualReceipt';
 import { checkEventAgeAccess } from '../ageAndRoleGates';
 import { rememberDraw } from '../infiniteLives';
 import { evaluateLivingArcEvent } from './livingArcs';
 import { tickSagaExpansionYear } from '../saga/chapters';
 import { tickStoryEngineYear } from '../storyEngine';
 import { tickChronicleSystemsOnAgeUp } from '../chronicleSystems';
-import type { CharacterState, EventData, GameCatalog } from '../types';
+import type { AnnualReceiptLine, CharacterState, EventData, GameCatalog } from '../types';
 import { evaluateAutomatedDivergenceTurningPointEvent } from '../canonDivergence';
 import { evaluateNemesisRetaliationEvent } from '../shadowGalaxyRivals';
 import { evaluateLuckyBreakEvent, tickMomentumYear } from './addictiveLoops';
@@ -85,18 +86,22 @@ function resolveAftermath(s: CharacterState, catalog: GameCatalog, rng: RngFn, y
 
 export function resolveAnnualEvents(
   previous: CharacterState, s: CharacterState, catalog: GameCatalog, rng: RngFn,
-  eligible: boolean, crisisEvent: EventData | undefined, stabilityDelta: number,
+  eligible: boolean, crisisEvent: EventData | undefined, stabilityDelta: number, annualLines:AnnualReceiptLine[] = [],
 ): CharacterState {
   const age = previous.age + 1;
+  const stage=(source:string,reason:string,after:CharacterState)=>{
+    addAnnualLine(annualLines,previous.currentYear+1,source,reason,after.credits-s.credits);
+    return after;
+  };
   if (eligible) {
-    s = tickLivingCastYear(s, catalog, rng);
-    s = firstEvent(s, catalog, rng, crisisEvent, age, previous.sandboxRules?.frequency ?? 1);
+    s = stage("living-cast","Living cast annual effects",tickLivingCastYear(s, catalog, rng));
+    s = stage("first-event","Annual event selection effects",firstEvent(s, catalog, rng, crisisEvent, age, previous.sandboxRules?.frequency ?? 1));
   }
-  s = tickSagaExpansionYear(previous, s, catalog);
+  s = stage("saga","Saga chapter annual effects",tickSagaExpansionYear(previous, s, catalog));
   if (!eligible) return { ...s, pendingPromotionOffer: null };
 
   const story = tickStoryEngineYear(s, catalog, rng);
-  s = story.state;
+  s = stage("story-ripples","Matured story ripple consequences",story.state);
   if (available(s) && age >= 4) s = queueEvent(s, story.emergentEvent, catalog);
   if (available(s) && age >= 12) s = queueEvent(s, evaluateReactiveConsequenceEvent(s, catalog, rng), catalog);
 
@@ -105,17 +110,17 @@ export function resolveAnnualEvents(
       (!s.pendingEventId || (!s.pendingProceduralEvent && rng() < 0.45))) {
     s = queueEvent(s, evaluateLivingArcEvent(s, catalog, rng), catalog);
   }
-  s = tickMomentumYear(s);
-  s = tickTycoonEmpireYear(s);
-  s = tickNpcAutonomyYear(s, rng);
+  s = stage("momentum","Annual momentum effects",tickMomentumYear(s));
+  s = stage("tycoon","Tycoon annual effects",tickTycoonEmpireYear(s));
+  s = stage("npc-autonomy","Autonomous contacts annual effects",tickNpcAutonomyYear(s, rng));
   if (available(s) && age >= 16) s = queueEvent(s, evaluateLuckyBreakEvent(s, catalog, rng), catalog);
   if (available(s) && age >= 5 && age <= 17 && rng() < 0.94) {
     s = queueEvent(s, evaluateChildhoodPulseEvent(s, catalog, rng), catalog);
   }
-  if (available(s) && age >= 16) s = resolveAftermath(s, catalog, rng, previous.currentYear + 1);
-  s = tickChronicleSystemsOnAgeUp(s, catalog, rng);
+  if (available(s) && age >= 16) s = stage("aftermath","Divergence aftermath",resolveAftermath(s, catalog, rng, previous.currentYear + 1));
+  s = stage("fleet-logistics","Actual fleet logistics upkeep",tickChronicleSystemsOnAgeUp(s, catalog, rng));
   if (stabilityDelta !== 0) {
     s = { ...s, sovereignAgenda: applyRegimeStabilityBoost(s, catalog, stabilityDelta) };
   }
-  return applyAgeUpPromotionCheck(s, catalog);
+  return stage("career-promotion","Annual career promotion effects",applyAgeUpPromotionCheck(s, catalog));
 }

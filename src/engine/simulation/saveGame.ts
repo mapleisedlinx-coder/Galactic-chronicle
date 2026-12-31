@@ -1,3 +1,4 @@
+import { sanitizeAnnualReceipt } from '../annualReceipt';
 import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
 import { readCareerArcs } from '../careerArcs/state';
 import { sanitizeAuthorityDismissals } from '../reappointment';
@@ -347,7 +348,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     apprenticeship: schoolFor(parsed as CharacterState) && Number.isInteger(parsed.apprenticeship?.year) ?
       parsed.apprenticeship : undefined,
     lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
-      parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? parsed.lastBudget : undefined,
+      parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? {...parsed.lastBudget,receipt:sanitizeAnnualReceipt(parsed.lastBudget.receipt,parsed.id??"",parsed.lastBudget.year,parsed.lastBudget.actual)} : undefined,
     homecoming: readHome(parsed.homecoming),
     mail: loadMail(parsed.mail),
     serviceRecord: restoreServiceRecord(parsed.serviceRecord),

@@ -1,6 +1,7 @@
 import { clampInteger } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getFactionById, getJobById } from './catalogIndex';
+import { GAME_CATALOG } from './catalog';
 import type {
   CharacterState,
   GameCatalog,
@@ -47,6 +48,8 @@ export interface DramaBeat {
 
 export interface CharacterDramaScene {
   id: string;
+  ownerId: string;
+  routeKey: string;
   contactId: string;
   contactName: string;
   contactRole: string;
@@ -72,7 +75,7 @@ export interface CharacterDramaResolution {
 }
 
 function isLivingContact(rel: RelationshipRecord): boolean {
-  return rel.alive !== false && Boolean(rel.id) && Boolean(rel.name);
+  return rel.alive !== false && !rel.detained && Boolean(rel.id) && Boolean(rel.name);
 }
 
 export function hasHadDramaSceneThisYear(state: CharacterState, contactId: string): boolean {
@@ -101,7 +104,7 @@ export function classifyDramaArchetype(rel: RelationshipRecord): DramaArchetypeI
 
 export function getAvailableDramaContacts(state: CharacterState): RelationshipRecord[] {
   if (!state.alive || state.prison || state.age < 8) return [];
-  const living = (state.relationships ?? []).filter(isLivingContact);
+  const living = (state.relationships ?? []).filter(rel => isLivingContact(rel) && (!rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId));
   return living
     .filter((rel) => !hasHadDramaSceneThisYear(state, rel.id))
     .sort((a, b) => {
@@ -165,10 +168,11 @@ export function buildCharacterDramaScene(
   catalog: GameCatalog,
   contactId: string
 ): CharacterDramaScene | null {
-  const rel = (state.relationships ?? []).find((r) => r.id === contactId && isLivingContact(r));
+  const rel = getAvailableDramaContacts(state).find((r) => r.id === contactId);
   if (!rel) return null;
 
   const archetype = classifyDramaArchetype(rel);
+  const routeKey = JSON.stringify([state.currentYear,state.age,state.currentPlanetId,state.homeworld,state.factionId,state.currentJobId,rel.currentPlanetId,rel.affinity,rel.role]);
   const world = state.homeworld || 'Coruscant';
   const factionName = getFactionById(catalog, state.factionId)?.name ?? 'local sector authorities';
   const jobTitle = getJobById(catalog, state.currentJobId)?.title ?? (state.age < 18 ? 'student' : 'citizen');
@@ -179,6 +183,7 @@ export function buildCharacterDramaScene(
   if (archetype === 'rival_confrontation') {
     return {
       id: `drama_${state.currentYear}_${rel.id}`,
+      ownerId: state.id, routeKey,
       contactId: rel.id,
       contactName: rel.name,
       contactRole: rel.role,
@@ -350,6 +355,7 @@ export function buildCharacterDramaScene(
   if (archetype === 'romantic_crossroads') {
     return {
       id: `drama_${state.currentYear}_${rel.id}`,
+      ownerId: state.id, routeKey,
       contactId: rel.id,
       contactName: rel.name,
       contactRole: rel.role,
@@ -515,6 +521,7 @@ export function buildCharacterDramaScene(
   if (archetype === 'family_hearth') {
     return {
       id: `drama_${state.currentYear}_${rel.id}`,
+      ownerId: state.id, routeKey,
       contactId: rel.id,
       contactName: rel.name,
       contactRole: rel.role,
@@ -707,6 +714,7 @@ export function buildCharacterDramaScene(
 
   return {
     id: `drama_${state.currentYear}_${rel.id}`,
+      ownerId: state.id, routeKey,
     contactId: rel.id,
     contactName: rel.name,
     contactRole: rel.role,
@@ -878,22 +886,27 @@ export function buildCharacterDramaScene(
 }
 
 export function getDramaBeat2(scene: CharacterDramaScene, beat1ChoiceId: string): DramaBeat {
-  return (
-    scene.beat2ByFirstChoice[beat1ChoiceId] ??
-    Object.values(scene.beat2ByFirstChoice)[0]
-  );
+  const beat = Object.hasOwn(scene.beat2ByFirstChoice, beat1ChoiceId) ? scene.beat2ByFirstChoice[beat1ChoiceId] : undefined;
+  if (!beat) throw new Error('Invalid first dialogue choice.');
+  return beat;
 }
 
 export function resolveCharacterDramaScene(
   state: CharacterState,
   scene: CharacterDramaScene,
   beat1ChoiceId: string,
-  beat2ChoiceId: string
+  beat2ChoiceId: string,
+  catalog: GameCatalog = GAME_CATALOG
 ): CharacterDramaResolution | null {
-  const c1 = scene.beat1.choices.find((c) => c.id === beat1ChoiceId) ?? scene.beat1.choices[0];
-  const beat2 = getDramaBeat2(scene, c1.id);
-  const c2 = beat2.choices.find((c) => c.id === beat2ChoiceId) ?? beat2.choices[0];
-  if (!c1 || !c2) return null;
+  // Only resolve current, lawful, unclaimed scenes. Never trust submitted effect objects.
+  const canonical = buildCharacterDramaScene(state, catalog, scene.contactId);
+  if (!canonical || canonical.ownerId !== scene.ownerId || canonical.id !== scene.id
+    || canonical.routeKey !== scene.routeKey || JSON.stringify(canonical) !== JSON.stringify(scene)) return null;
+  scene = canonical;
+  const c1 = scene.beat1.choices.find(c => c.id === beat1ChoiceId);
+  if (!c1) return null;
+  const c2 = getDramaBeat2(scene, c1.id).choices.find(c => c.id === beat2ChoiceId);
+  if (!c2) return null;
 
   const bondDelta = c1.effect.bondDelta + c2.effect.bondDelta;
   const moraleDelta = c1.effect.moraleDelta + c2.effect.moraleDelta;
@@ -910,7 +923,7 @@ export function resolveCharacterDramaScene(
     return { ...rel, affinity: newBond };
   });
 
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const nextPeakCredits = Math.max(state.peakCredits ?? nextCredits, nextCredits);
 
   const memorySummary = c2.effect.memorySummary || c1.effect.memorySummary;

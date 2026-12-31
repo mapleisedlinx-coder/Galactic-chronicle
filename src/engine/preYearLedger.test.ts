@@ -44,6 +44,10 @@ test('buildPreYearLedger matches getAnnualEconomyBreakdown net and closing balan
   assert.equal(report.projectedClosing, life.credits + econ.net);
   assert.equal(report.totalIncome, report.incomeLines.reduce((s, l) => s + l.amount, 0));
   assert.equal(report.totalExpenses, report.expenseLines.reduce((s, l) => s + l.amount, 0));
+  assert.deepEqual(report.incomeLines.map(l=>[l.id,l.amount]),econ.receipt.lines.filter(l=>l.amount>0).map(l=>[l.sourceId,l.amount]));
+  assert.deepEqual(report.expenseLines.map(l=>[l.id,-l.amount]),econ.receipt.lines.filter(l=>l.amount<0).map(l=>[l.sourceId,l.amount]));
+  assert.ok(Math.abs(report.totalIncome-report.totalExpenses-report.projectedNet)<.001);
+
 });
 
 test('mothballing a capital fleet from Pre-Year Ledger slashes annual upkeep by 85%', () => {

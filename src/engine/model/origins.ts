@@ -33,7 +33,23 @@ export interface MinigameStatsRecord {
   bestScoreByType: Partial<Record<MinigameType, number>>;
 }
 
+export interface AnnualReceiptLine {
+  sourceId: string;
+  reason: string;
+  amount: number;
+  owner: 'household';
+  year: number;
+}
+export interface AnnualHouseholdReceipt {
+  year: number;
+  ownerId: string;
+  openingCredits: number;
+  closingCredits: number;
+  lines: AnnualReceiptLine[];
+  revised: boolean;
+}
 export interface AnnualEconomyBreakdown {
+  receipt: AnnualHouseholdReceipt;
   freight: number;
   fleetCost: number;
   policyAdjustment: number;

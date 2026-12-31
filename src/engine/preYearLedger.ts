@@ -8,6 +8,7 @@ import {
   resolveCourtMartialAppeal,
 } from './recoveryArcs';
 import { getAnnualEconomyBreakdown } from './simulation/annualEconomy';
+import { creditPrecision } from './annualReceipt';
 import type {
   ActiveLoanRecord,
   CharacterState,
@@ -76,119 +77,28 @@ export function buildPreYearLedger(
     ? Math.max(0, fleetReport.baseAnnualUpkeep - Math.round(fleetReport.baseAnnualUpkeep * 0.15))
     : 0;
 
+  // This modal is another presentation of the same household forecast, not a
+  // second budget model. Preserve every canonical source and amount exactly.
   const incomeLines: LedgerLineItem[] = [];
-  if (econ.salary > 0) {
-    incomeLines.push({ id: 'salary', label: 'Career salary', amount: econ.salary, category: 'income' });
-  }
-  if (econ.pension > 0) {
-    incomeLines.push({ id: 'pension', label: 'Retirement & service pension', amount: econ.pension, category: 'income' });
-  }
-  if (econ.milestoneStipend > 0) {
-    incomeLines.push({ id: 'stipends', label: 'Stipends, office & decrees', amount: econ.milestoneStipend, category: 'income' });
-  }
-  const holdingTotal =
-    (econ.assetIncome ?? 0) +
-    (econ.starshipIncome ?? 0) +
-    (econ.endgameIncome ?? 0) +
-    (econ.crewIncome ?? 0) +
-    (econ.strongholdIncome ?? 0);
-  if (holdingTotal > 0) {
-    incomeLines.push({
-      id: 'holdings',
-      label: 'Ventures, properties & fleet patrols',
-      amount: holdingTotal,
-      category: 'income',
-    });
-  }
-  if (econ.freight > 0) {
-    incomeLines.push({
-      id: 'freight',
-      label: 'Scheduled freight delivery',
-      amount: econ.freight,
-      category: 'income',
-      note: 'Estimated on arrival',
-    });
-  }
-
   const expenseLines: LedgerLineItem[] = [];
-  if (econ.livingCost > 0) {
-    const policyNote =
-      econ.policyAdjustment > 60
-        ? `Includes +${econ.policyAdjustment.toLocaleString()} cr regional/war surcharge`
-        : econ.policyAdjustment < -60
-          ? `Includes ${econ.policyAdjustment.toLocaleString()} cr local relief`
-          : undefined;
-    expenseLines.push({
-      id: 'living',
-      label: 'Planetary living costs',
-      amount: econ.livingCost,
-      category: 'expense',
-      note: policyNote,
-      spike: econ.policyAdjustment >= 250,
-    });
+  for(const line of econ.receipt.lines) {
+    const expense=line.amount<0;
+    const fleet=line.sourceId==='fleet-upkeep';
+    const living=line.sourceId==='living-cost';
+    const debt=line.sourceId==='debt-interest';
+    const note=line.sourceId==='freight'?'Estimated on arrival':
+      fleet ? (fleetReport.mothballed?'85% upkeep reduction active':`Mothballing saves ${mothballSavings.toLocaleString()} cr/yr`) :
+      living && econ.policyAdjustment>60 ? `Includes +${econ.policyAdjustment.toLocaleString()} cr regional/war surcharge` :
+      living && econ.policyAdjustment < -60 ? `Includes ${econ.policyAdjustment.toLocaleString()} cr local relief`:undefined;
+    const item:LedgerLineItem={id:line.sourceId,label:line.reason,amount:Math.abs(line.amount),category:expense?'expense':'income',note,
+      spike:expense&&(debt&&-line.amount>=200||living&&econ.policyAdjustment>=250||fleet&&!fleetReport.mothballed&&-line.amount>=1200&&econ.net<0)};
+    (expense?expenseLines:incomeLines).push(item);
   }
-
-  const nonFleetUpkeep = Math.max(0, econ.assetUpkeep - econ.fleetCost);
-  if (nonFleetUpkeep > 0) {
-    expenseLines.push({
-      id: 'upkeep',
-      label: 'Housing, assets & crew upkeep',
-      amount: nonFleetUpkeep,
-      category: 'expense',
-      spike: nonFleetUpkeep >= 2500 && econ.net < 0,
-    });
-  }
-  if (econ.fleetCost > 0) {
-    expenseLines.push({
-      id: 'fleet',
-      label: fleetReport.mothballed ? 'Fleet drydock storage (mothballed)' : 'Active capital fleet upkeep',
-      amount: econ.fleetCost,
-      category: 'expense',
-      note: fleetReport.mothballed
-        ? '85% upkeep reduction active'
-        : `Mothballing saves ${mothballSavings.toLocaleString()} cr/yr`,
-      spike: !fleetReport.mothballed && econ.fleetCost >= 1200 && econ.net < 0,
-    });
-  }
-  if ((econ.sectorTax ?? 0) > 0) {
-    expenseLines.push({
-      id: 'tax',
-      label: 'Sector income tax & tithe',
-      amount: econ.sectorTax ?? 0,
-      category: 'expense',
-    });
-  }
-  if ((econ.debtInterest ?? 0) > 0) {
-    expenseLines.push({
-      id: 'debt',
-      label: 'Debt interest & overdraft fees',
-      amount: econ.debtInterest ?? 0,
-      category: 'expense',
-      spike: (econ.debtInterest ?? 0) >= 200,
-    });
-  }
-  if (econ.district > 0) {
-    expenseLines.push({
-      id: 'district',
-      label: 'District rent & civic dues',
-      amount: econ.district,
-      category: 'expense',
-    });
-  }
-  if (econ.insurance > 0) {
-    expenseLines.push({
-      id: 'insurance',
-      label: 'Medical & hull insurance',
-      amount: econ.insurance,
-      category: 'expense',
-    });
-  }
-
-  const totalIncome = incomeLines.reduce((sum, item) => sum + item.amount, 0);
-  const totalExpenses = expenseLines.reduce((sum, item) => sum + item.amount, 0);
-  const projectedNet = econ.net;
-  const openingCredits = state.credits;
-  const projectedClosing = openingCredits + projectedNet;
+  const totalIncome=creditPrecision(incomeLines.reduce((sum,item)=>sum+item.amount,0));
+  const totalExpenses=creditPrecision(expenseLines.reduce((sum,item)=>sum+item.amount,0));
+  const openingCredits=econ.receipt.openingCredits;
+  const projectedClosing=econ.receipt.closingCredits;
+  const projectedNet=creditPrecision(projectedClosing-openingCredits);
   const deficitWarning = projectedClosing < 0 || projectedNet <= -1000;
 
   let spikeReason: string | null = null;
@@ -200,7 +110,9 @@ export function buildPreYearLedger(
     } else if (econ.policyAdjustment >= 200) {
       spikeReason = `Regional blockades or wartime taxes added +${econ.policyAdjustment.toLocaleString()} cr to your yearly expenses.`;
     } else {
-      spikeReason = `Projected expenses (${totalExpenses.toLocaleString()} cr) exceed income (${totalIncome.toLocaleString()} cr) by ${(totalExpenses - totalIncome).toLocaleString()} cr.`;
+      spikeReason = totalExpenses>totalIncome ?
+        `Projected expenses (${totalExpenses.toLocaleString()} cr) exceed income (${totalIncome.toLocaleString()} cr) by ${creditPrecision(totalExpenses-totalIncome).toLocaleString()} cr.` :
+        `Opening debt remains after the projected ${projectedNet.toLocaleString()} cr net change.`;
     }
   }
 

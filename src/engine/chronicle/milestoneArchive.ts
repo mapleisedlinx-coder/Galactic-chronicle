@@ -22,6 +22,9 @@ const historic = /\b(?:Turning Point|Divergence Fork|New Galactic Era|Allegiance
 function importance(entry: ChronicleEntry): number {
   if (entry.type === 'death' || origin.test(entry.title) || family.test(entry.title) || historic.test(entry.title)) return 3;
   if (ambient.test(entry.title)) return 0;
+  // Retain recorded moving and ownership history, not the assets themselves.
+  if (entry.type === 'life' && (/^chron_house_/.test(entry.id)&&/^Relocated:/.test(entry.title) ||
+      /^re_(?:buy|sell|primary)_/.test(entry.id)&&/^(?:Purchased |Leased |Sold |Ended Lease:|Primary Residence:)/.test(entry.title))) return 2;
   if (entry.type === 'milestone' || (entry.type === 'career' && (career.test(entry.title) ||
       /^(?:job|promo|resign|retire|company_handover|profession_review|clubHire)_/.test(entry.id))) ||
       (entry.type === 'faction' && /^(?:defect|allegiance|transition)_/.test(entry.id))) return 2;

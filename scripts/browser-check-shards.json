@@ -28,7 +28,8 @@
     "check-career-network",
     "check-career-ops-routing",
     "check-power-accountability",
-    "check-landlord-accountability"
+    "check-landlord-accountability",
+    "check-household-economy"
   ],
   "shards": {
     "reimagined": [
@@ -45,7 +46,8 @@
       "check-foldable-navigation",
       "check-service-obligations",
       "check-career-arcs",
-      "check-catalog-recovery"
+      "check-catalog-recovery",
+      "check-household-economy"
     ],
     "journeys": [
       "check-chronicle-navigation",

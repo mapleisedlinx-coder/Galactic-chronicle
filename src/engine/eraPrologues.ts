@@ -309,7 +309,7 @@ export function applyEraPrologueCarryoversOnAgeUp(
   };
 
   for (const rec of due) {
-    const updatedCredits = Math.max(0, nextState.credits + (rec.carryoverCredits ?? 0));
+    const updatedCredits = nextState.credits + (rec.carryoverCredits ?? 0);
     const updatedFactionRep = {
       ...(nextState.factionRep ?? {}),
       [nextState.factionId]: clamp(

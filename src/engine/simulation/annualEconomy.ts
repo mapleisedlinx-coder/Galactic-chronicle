@@ -1,3 +1,7 @@
+import { ensureDebtState } from '../creditSinks';
+import { addAnnualLine, buildAnnualReceipt, receiptTotal } from '../annualReceipt';
+import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
+import { getSupremacyThronePerks } from '../governance/supremacy';
 import { catalogForCharacter } from '../governance/registry';
 import { employerWagePlanetId, localIndustryPremium } from '../planetIdentity';
 import { careerCredentialMultiplier } from '../lifeSaga/career';
@@ -17,7 +21,7 @@ import { getAnnualOfficeStipend } from '../elections';
 import { getAnnualYouthClubProgression } from '../youthEngine';
 import { getAnnualInsurancePremiumTotal } from '../deepLifeEngine';
 import { getEraAdjustedLivingCost } from '../livingHistory';
-import type { AnnualEconomyBreakdown, CharacterState, GameCatalog } from '../types';
+import type { AnnualEconomyBreakdown, AnnualReceiptLine, CharacterState, GameCatalog } from '../types';
 import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { districtBill } from '../everydayExpanded';
 import { getActiveTempSalaryMultiplier } from './eraCycle.js';
@@ -111,120 +115,124 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw)};
 }
 
-/**
- * Computes a complete itemized breakdown of annual credits income & upkeep matching ageUpYear().
- */
-export function getAnnualEconomyBreakdown(
-  state: CharacterState,
-  catalog: GameCatalog,
-  nextYear = false
-): AnnualEconomyBreakdown {
-  catalog = catalogForCharacter(catalog,state);
-  const age=state.age+Number(nextYear);
-  const era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
-  const assignedJob = getJobById(catalog, state.currentJobId);
-  const activeJob = state.prison || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
-  const {salary,senateLawFx,regional,livingCost,baseLiving} =
-    annualRates(state,catalog,activeJob?.salary,!!state.prison,state.eraId,era?.costOfLivingBase??1200,age);
-  const pension = state.prison ? 0 : getAnnualPensionTotal(state);
-  const cabinet = getDoctrineCabinetSummary(state, catalog);
-  const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
-  const decreeUpkeep = state.prison ? 0 : cabinet.netAnnualUpkeep;
-  const senateAndSithStipends = state.prison
-    ? 0
-    : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
-      senateLawFx.annualStipendDelta +
-      getAnnualTreatyDividendTotal(state) +
-      getAnnualOfficeStipend(state);
-  const milestoneStipend = state.prison
-    ? 0
-    : getMilestoneAnnualStipendTotal(state) + decreeRevenue + senateAndSithStipends;
-
-  const holdings=annualHoldings(state,catalog);
-  const {starshipIncome,endgameIncome}=holdings;
-  let {assetUpkeep,assetIncome}=holdings;
-  assetUpkeep+=decreeUpkeep;
-  const strongholdEco = getStrongholdAnnualEconomy(state);
-  const venueDroidEco = getAnnualVenueAndDroidEconomy(state, catalog);
-  const systems27Eco = getAnnualSystems2To7Economy(state);
-  const tycoonEco = getTycoonAnnualEconomy(state);
-  const businessEco = getBusinessEmpireAnnualEffects(state, catalog);
-  assetUpkeep += strongholdEco.upkeep + venueDroidEco.creatureUpkeep + systems27Eco.fleetUpkeep;
-  assetIncome +=
-    venueDroidEco.venueIncome +
-    venueDroidEco.droidIncome +
-    systems27Eco.sponsorshipIncome +
-    systems27Eco.hyperlaneRoyalties +
-    systems27Eco.fleetPatrolIncome +
-    tycoonEco.annualDividend +
-    businessEco.annualDividend;
-
-  for (const pet of state.ownedPets ?? []) {
-    if(pet.age+1<=pet.maxLifespan) assetUpkeep += pet.annualUpkeep;
+/** Canonical recurring household settlement used by both preview and actual age-up.
+ * Values reflect opening ownership/agreements; actual detention and market prices are explicit overrides. */
+export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog,params:{
+  age:number; year:number; detained:boolean; payJobId:CharacterState['currentJobId'];
+  eraId:string; baseCost:number; openingForTax:number; marketDividends?:number; decreeRevenue?:number; decreeUpkeep?:number;
+}) {
+  const {age,year,detained,payJobId,eraId,baseCost,openingForTax}=params;
+  const lines: AnnualReceiptLine[]=[];
+  const add=(id:string,reason:string,amount:number)=>addAnnualLine(lines,year,id,reason,amount);
+  const job=getJobById(catalog,payJobId);
+  const activeJob=job&&isJobAgeEligible(state.age,job)?job:undefined;
+  const {salary,senateLawFx,regional,livingCost,baseLiving}=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId);
+  const pension=detained?0:getAnnualPensionTotal(state);
+  const cabinet=getDoctrineCabinetSummary(state,catalog);
+  const decreeRevenue=detained?0:params.decreeRevenue??cabinet.netAnnualRevenue;
+  const decreeUpkeep=detained?0:params.decreeUpkeep??cabinet.netAnnualUpkeep;
+  let milestoneStipend=0, assetIncome=0, assetUpkeep=0;
+  const stipend=(id:string,label:string,amount:number)=>{if(!detained){milestoneStipend+=amount;add(id,label,amount);}};
+  const asset=(id:string,label:string,amount:number)=>{if(!detained){if(amount>=0)assetIncome+=amount;else assetUpkeep-=amount;add(id,label,amount);}};
+  add('salary','Employment wages or lawful owner compensation',salary);
+  add('pension','Retirement pension',pension);
+  stipend('milestone-stipends','Career and milestone stipends',getMilestoneAnnualStipendTotal(state));
+  stipend('decree-revenue','Authorized personal decree receipts',decreeRevenue);
+  stipend('senate-stipend','Senate and active law stipends',(state.senateChamberState?.annualSenateStipendBonus??0)+senateLawFx.annualStipendDelta);
+  stipend('treaty-dividend','Diplomatic treaty dividend',getAnnualTreatyDividendTotal(state));
+  stipend('office-stipend','Elected office stipend',getAnnualOfficeStipend(state));
+  const supremacy=getSupremacyThronePerks(state,catalog);
+  stipend('supremacy-stipend','Sovereign appointment stipend',supremacy?.isActive?supremacy.annualStipendCredits:0);
+  const charter=computeBandCharterAnnualEffects(state);
+  stipend('charter-stipend','Sworn charter salary bonus',Math.round(salary*charter.annualStipendBonusPct/100));
+  const holdings=annualHoldings(state,catalog),crew=getCrewPassiveBonuses(state),stronghold=getStrongholdAnnualEconomy(state);
+  const venue=getAnnualVenueAndDroidEconomy(state,catalog),operations=getAnnualSystems2To7Economy(state);
+  const tycoon=getTycoonAnnualEconomy(state),business=getBusinessEmpireAnnualEffects(state,catalog);
+  asset('asset-income','Owned assets, estate and workshop income',holdings.assetIncome);
+  asset('asset-upkeep','Owned asset and ship upkeep',-holdings.assetUpkeep);
+  asset('decree-upkeep','Personal decree obligations',-decreeUpkeep);
+  asset('venue-income','Venue income',venue.venueIncome);
+  asset('droid-income','Droid income',venue.droidIncome);
+  asset('creature-upkeep','Owned creature upkeep',-venue.creatureUpkeep);
+  asset('sponsorship','Sponsorship income',operations.sponsorshipIncome);
+  asset('hyperlane-royalties','Hyperlane royalties',operations.hyperlaneRoyalties);
+  asset('fleet-patrol','Fleet patrol income',operations.fleetPatrolIncome);
+  asset('fleet-upkeep','Fleet upkeep',-operations.fleetUpkeep);
+  asset('stronghold-upkeep','Stronghold upkeep',-stronghold.upkeep);
+  asset('business-dividend','Business distribution to household',business.annualDividend);
+  asset('dynasty-dividend','Dynasty enterprise distribution',tycoon.annualDividend);
+  asset('pet-care','Pet care',-(state.ownedPets??[]).filter(p=>p.age+1<=p.maxLifespan).reduce((total,p)=>total+p.annualUpkeep,0));
+  asset('crew-upkeep','Crew upkeep',-crew.annualUpkeep);
+  if(age>=ADULT_AGE&&!detained){
+    const property=annualPropertyQuote(state),family=familyBudgetQuote(state,age);
+    asset('housing-rent','Housing rent after roommate split',property?.localHome?0:-getEffectiveAnnualHousingCost(state,catalog).effectiveCost);
+    asset('family-care','Household child-care allocation',-family.amount);
+    asset('custody-support','Agreed custody and child support',-family.support);
+    asset('property-net','Real estate rental yield less costs',property?.net??0);
+    const routine=getDailyRoutines(catalog).find(r=>r.id===state.dailyLife?.routineId);
+    asset('daily-routine','Selected daily routine',routine?.annualDeltas.credits??0);
+    asset('spouse-income','Spouse household income',getSpouseHouseholdIncome(state,catalog));
+    asset('diplomatic-trade','Personal diplomatic trade receipts',Math.max(0,state.galacticState?.diplomaticTradeIncome??0));
   }
-
-  const crewBonus = getCrewPassiveBonuses(state);
-  assetUpkeep += crewBonus.annualUpkeep;
-  const crewIncome = crewBonus.annualCargoIncome;
-
-  const housingRent = getEffectiveAnnualHousingCost(state);
-  if (age >= ADULT_AGE && !state.prison) {
-    const property = annualPropertyQuote(state);
-    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount + familyBudgetQuote(state).support;
-    if (property) {
-      if (property.net>0) assetIncome+=property.net;
-      else assetUpkeep-=property.net;
-    }
-    if (state.dailyLife) {
-      const activeRoutine = getDailyRoutines(catalog).find(
-        (r) => r.id === state.dailyLife?.routineId
-      );
-      if (activeRoutine?.annualDeltas.credits) {
-        if (activeRoutine.annualDeltas.credits > 0) {
-          assetIncome += activeRoutine.annualDeltas.credits;
-        } else {
-          assetUpkeep += Math.abs(activeRoutine.annualDeltas.credits);
-        }
-      }
-    }
-    assetIncome += getSpouseHouseholdIncome(state,catalog);
-    assetIncome += state.galacticState?.diplomaticTradeIncome ?? 0;
-  } else if (age < ADULT_AGE && !state.prison) {
-    assetIncome += getAnnualYouthClubProgression(state,age).creditsDelta;
+  const marketDividends=params.marketDividends??(catalog.life.galacticMarket??[]).reduce((sum,security)=>{
+    const holding=state.portfolio?.[security.id];
+    return sum+(holding&&holding.shares>0?Math.round(holding.shares*(state.marketPrices?.[security.id]??security.basePrice)*security.dividendYield):0);
+  },0);
+  asset('market-dividends','Investment dividends',marketDividends);
+  const starshipIncome=detained?0:holdings.starshipIncome,endgameIncome=detained?0:holdings.endgameIncome,
+    crewIncome=detained?0:crew.annualCargoIncome,strongholdIncome=detained?0:stronghold.income;
+  add('starship-hauling','Personal starship freight earnings',starshipIncome);
+  add('endgame-projects','Owned project income',endgameIncome);
+  add('crew-cargo','Crew cargo income',crewIncome);
+  add('stronghold-income','Stronghold income',strongholdIncome);
+  add('living-cost','Annual groceries, utilities and living costs',-livingCost);
+  const {taxAndInterest,adjustedSectorTax}=settleYear(state,openingForTax,detained,salary,
+    senateLawFx.taxCostPct-combinedCorporateTaxRelief(business.taxReliefPct,tycoon.taxReliefPct),pension+milestoneStipend,
+    assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,assetUpkeep,age);
+  add('sector-tax','Adjusted sector tax',-adjustedSectorTax);
+  add('debt-interest','Loan and overdraft interest',-taxAndInterest.debtInterest);
+  return {lines, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
+    strongholdIncome,livingCost,sectorTax:adjustedSectorTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:adjustedSectorTax},
+    fleetCost:detained?0:operations.fleetUpkeep,policyAdjustment:livingCost-baseLiving+adjustedSectorTax-taxAndInterest.sectorTax,regional};
+}
+export function quoteYouthIncome(state:CharacterState,age:number,detained:boolean,year:number) {
+  const lines: AnnualReceiptLine[]=[];
+  if(age<ADULT_AGE){
+    if(age>=4)addAnnualLine(lines,year,'child-allowance','Childhood annual allowance',120);
+    addAnnualLine(lines,year,'youth-club','Youth club annual earnings',getAnnualYouthClubProgression(state,age).creditsDelta);
   }
-  if (!state.prison) assetIncome += getEligibleYouthTrack(state)?.annualCreditsDelta ?? 0;
-  if (state.world) assetIncome += worldIncome(state, state.world, regional.business);
-  if (state.farshore && !state.prison) assetIncome += production(state.farshore).credits;
-  const effectiveUpkeep = state.prison ? 0 : assetUpkeep;
-  const strongholdIncome = state.prison ? 0 : strongholdEco.income;
-  const freight=nextYear ? state.winds?.manifest?.quote??0 : 0;
-  const {taxAndInterest, adjustedSectorTax, net:recurring}=settleYear(state,state.credits,!!state.prison,
-    salary,senateLawFx.taxCostPct - combinedCorporateTaxRelief(businessEco.taxReliefPct, tycoonEco.taxReliefPct),pension+milestoneStipend,
-    assetIncome+starshipIncome+endgameIncome+crewIncome+strongholdIncome,livingCost,effectiveUpkeep,age);
-  // Rent and premiums settle before freight arrives and only if affordable.
-  const available=state.credits+recurring;
+  if(!detained)addAnnualLine(lines,year,'youth-track','Youth education or work track',getEligibleYouthTrack(state)?.annualCreditsDelta??0);
+  return lines;
+}
+
+/** Forecast is immutable. Actual market, detention, incidents and earned payouts may differ. */
+export function getAnnualEconomyBreakdown(state:CharacterState,catalog:GameCatalog,nextYear=false):AnnualEconomyBreakdown {
+  catalog=catalogForCharacter(catalog,state);
+  const age=state.age+Number(nextYear),year=state.currentYear+Number(nextYear),era=getEraById(catalog,state.eraId)??catalog.eras[0];
+  const youth=quoteYouthIncome(state,age,!!state.prison,year);
+  const recurring=quoteRecurringHousehold(state,catalog,{age,year,detained:!!state.prison,payJobId:state.currentJobId,eraId:state.eraId,
+    baseCost:era?.costOfLivingBase??1200,openingForTax:state.credits+receiptTotal(youth)});
+  const lines=[...youth,...recurring.lines];
+  const add=(source:string,reason:string,amount:number)=>addAnnualLine(lines,year,source,reason,amount);
+  if(nextYear&&age>=ADULT_AGE&&!state.prison){
+    const loans=ensureDebtState(state).activeLoans;
+    const principal=loans.filter(loan=>!loan.isSyndicate&&loan.yearsElapsed+1>=3).reduce((sum,loan)=>sum+Math.min(loan.principalRemaining,Math.max(800,Math.round(loan.principalRemaining*.25))),0);
+    add('debt-principal','Delinquent loan principal garnishment',-principal);
+    const certainCartel=loans.filter(loan=>loan.isSyndicate&&loan.yearsElapsed+1>=4).reduce((sum,loan)=>sum+Math.max(1200,Math.round(loan.principalRemaining*.22)),0);
+    add('debt-collections','Debt collection penalties',-certainCartel);
+  }
+  const available=state.credits+receiptTotal(lines);
   const district=nextYear?districtBill({...state,age,credits:available}):0;
   const premium=nextYear?getAnnualInsurancePremiumTotal(state):0;
   const insurance=available-district>=premium?premium:0;
-  const net=recurring+freight-district-insurance;
-  return {
-    district,insurance,freight,
-    fleetCost:state.prison?0:systems27Eco.fleetUpkeep,
-    policyAdjustment:livingCost-baseLiving+adjustedSectorTax-taxAndInterest.sectorTax,
-    salary,
-    pension,
-    milestoneStipend,
-    decreeRevenue,
-    decreeUpkeep,
-    assetIncome:state.prison?0:assetIncome,
-    starshipIncome:state.prison?0:starshipIncome,
-    endgameIncome:state.prison?0:endgameIncome,
-    crewIncome: state.prison ? 0 : crewIncome,
-    strongholdIncome,
-    livingCost,
-    assetUpkeep: effectiveUpkeep,
-    sectorTax: adjustedSectorTax,
-    debtInterest: taxAndInterest.debtInterest,
-    net,
-  };
+  add('district','Neighborhood rent',-district);
+  add('insurance','Annual insurance premiums',-insurance);
+  const world=state.world?worldIncome(state,state.world,recurring.regional.business):0;
+  const farshore=state.farshore&&!state.prison?production(state.farshore).credits:0;
+  const freight=nextYear?state.winds?.manifest?.quote??0:0;
+  add('world-income','World businesses, land and public work',world);
+  add('farshore','Farshore production',farshore);
+  add('freight','Expected freight delivery proceeds',freight);
+  const receipt=buildAnnualReceipt(state,year,lines);
+  return {...recurring,assetIncome:recurring.assetIncome+receiptTotal(youth)+world+farshore,freight,district,insurance,net:receiptTotal(lines),receipt};
 }

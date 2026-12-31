@@ -1,4 +1,5 @@
 import { getBusinessTierFromJobId } from '../engine/businessEmpire';
+import { AnnualReceiptCard } from './AnnualReceiptCard';
 import {visibleScars} from '../engine/starlight';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -517,6 +518,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             data-testid="annual-budget-ledger"
             className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
+            {economy.receipt ? <AnnualReceiptCard receipt={economy.receipt} ownerId={state.id} kind="forecast"/> : <>
             <div className="flex justify-between gap-2">
               <span>
                 {getBusinessTierFromJobId(job?.id)>0 ? 'Founder compensation (company-funded)' : <>{'Salary (w/ Edu'}{state.activeTempEvent?.tempSalaryDeltaPct ? ', '+(state.activeTempEvent.tempSalaryDeltaPct>0?'+':'')+state.activeTempEvent.tempSalaryDeltaPct+'% Era Event' : ''}{')'}</>}
@@ -560,9 +562,11 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
               </div>
             )}
             <p className="text-[#acbfd2]">Events, market prices and changes of job can alter the outcome.</p>
-            {state.lastBudget && <div className="border-t border-slate-700 pt-2 space-y-1" data-testid="budget-result">
+            </>}
+            {state.lastBudget?.receipt ? <AnnualReceiptCard receipt={state.lastBudget.receipt} ownerId={state.id} kind="settled" compact/> : state.lastBudget && <div className="border-t border-slate-700 pt-2 space-y-1" data-testid="budget-result">
               <b>Last year · {state.lastBudget.actual.toLocaleString()} cr net</b>
               <p>Projected {state.lastBudget.expected.toLocaleString()} · Difference {(state.lastBudget.actual-state.lastBudget.expected).toLocaleString()} cr</p>
+              <p className="text-[#9FB0C3]">Older save: summary only; no itemized receipt was recorded.</p>
               <p>Regular {state.lastBudget.recurring.toLocaleString()} · Freight {state.lastBudget.shipment.toLocaleString()} · Events {state.lastBudget.events.toLocaleString()} · Other {(state.lastBudget.actual-state.lastBudget.recurring-state.lastBudget.shipment-state.lastBudget.events).toLocaleString()} cr</p>
             </div>}
           </div>

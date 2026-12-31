@@ -365,6 +365,8 @@ export function setPrimaryResidence(
   const target = re.properties.find((p) => p.id === propertyId);
   if (!target) return { state, success: false, message: 'Property not found.' };
 
+  const previous = re.properties.find(p=>p.id===re.primaryPropertyId);
+  const changed = re.primaryPropertyId!==target.id;
   const updatedProps = re.properties.map((p) => {
     if (p.id === propertyId) {
       return { ...p, mode: 'residence' as const };
@@ -381,6 +383,10 @@ export function setPrimaryResidence(
     state: {
       ...state,
       housingTierId: mapTierToLegacyHousingId(target.tier),
+      chronicle: changed ? appendPropertyChronicle(state,'re_primary',
+        `Primary Residence: ${target.name}`,
+        previous ? `Changed primary residence from ${previous.name} to ${target.name}. Existing deeds and leases are unchanged.` :
+          `Designated ${target.name} as the primary residence.`) : state.chronicle,
       realEstate: {
         ...re,
         primaryPropertyId: target.id,

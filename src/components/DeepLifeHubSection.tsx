@@ -1,3 +1,4 @@
+import { getBankruptcyQuote } from '../engine/personal/finances';
 import { divorceSettlementQuote } from '../engine/familyRealism';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import React, { useMemo, useState } from 'react';
@@ -155,6 +156,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
     [state.relationships]
   );
 
+  const bankruptcyQuote = useMemo(() => getBankruptcyQuote(state), [state]);
   const totalDebt = useMemo(
     () => (state.debtState?.activeLoans ?? []).reduce((sum, l) => sum + l.principalRemaining, 0),
     [state.debtState]
@@ -707,11 +709,12 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                   {isChild
                     ? 'Available once you reach Age 18.'
                     : `Active Loans: ${totalDebt.toLocaleString()} cr · Filings: ${dl.bankruptciesFiled}`}
+                  {!isChild && <div className="text-[11px] text-[#96A3B3]">{bankruptcyQuote.reason ?? `0 AP · Pay ${bankruptcyQuote.cashContribution.toLocaleString()} cr · Discharge ${bankruptcyQuote.forgiven.toLocaleString()} cr · Remaining cash ${bankruptcyQuote.closingCredits.toLocaleString()} cr · −4 Charisma · +5 Morale · 5-year cooldown`}</div>}
                 </div>
               </div>
               <button
                 type="button"
-                disabled={isChild || !state.alive || (totalDebt <= 0 && state.credits >= 500)}
+                disabled={!bankruptcyQuote.allowed}
                 onClick={() => handleActionResult(fileGalacticBankruptcy(state))}
                 className="min-h-[44px] px-3.5 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-bold text-[#FCA5A5] disabled:opacity-40 whitespace-nowrap shrink-0"
               >

@@ -20,8 +20,8 @@ export function tickChronicleSystemsOnAgeUp(
   const inFamilyTrust = character.age < AGE_GATES.FLEET_COMMAND;
   const upkeepPaid = inFamilyTrust ? 0 : fleetReport.effectiveAnnualUpkeep;
   const extraUpkeepToDeduct =
-    inFamilyTrust || character.fleetCommand ? 0 : Math.min(character.credits, upkeepPaid);
-  const nextCredits = Math.max(0, character.credits - extraUpkeepToDeduct);
+    inFamilyTrust || character.fleetCommand ? 0 : Math.min(Math.max(0,character.credits), upkeepPaid);
+  const nextCredits = character.credits - extraUpkeepToDeduct;
   const crDelta =
     inFamilyTrust || fleetReport.mothballed
       ? 0
@@ -38,7 +38,7 @@ export function tickChronicleSystemsOnAgeUp(
       fleetLogistics: {
         ...sys.fleetLogistics,
         combatReadiness: nextCr,
-        lastUpkeepPaid: upkeepPaid,
+        lastUpkeepPaid: character.fleetCommand ? upkeepPaid : extraUpkeepToDeduct,
       },
     },
   };
