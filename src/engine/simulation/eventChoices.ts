@@ -1,3 +1,4 @@
+import {childHazardAt,queueGuardianRescue} from '../childMortality';
 import {replayActionRng} from '../replay/model';
 import { checkJobEligibility } from './employment';
 import { checkPromotionEligibility } from './promotions';
@@ -75,6 +76,7 @@ export function resolveEventChoice(
   catalog: GameCatalog,
   rng: RngFn = replayActionRng(state,"event:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string; checkPassed?: boolean } {
+  if(state.guardianRescue)return {state,success:false,message:'Resolve the childhood emergency first.'};
   catalog = catalogForCharacter(catalog,state);
   const event =
     getEventById(catalog, state.pendingEventId, state) ??
@@ -413,6 +415,7 @@ export function resolveEventChoice(
 
     let alive = state.alive;
     let causeOfDeath = state.causeOfDeath;
+    let minorDanger=false;
     const medEvacGuard =
       !state.prison &&
       state.age < 56 &&
@@ -420,7 +423,8 @@ export function resolveEventChoice(
       state.sandboxRules?.difficulty !== 'survival' &&
       state.sandboxRules?.challenge == null;
     if (outcome.death_chance > 0 && rng() * 100 < outcome.death_chance) {
-      if (medEvacGuard && outcome.death_chance < 55) {
+      if(childHazardAt(state.age)){minorDanger=true;health=1;}
+      else if (medEvacGuard && outcome.death_chance < 55) {
         health = 22;
         const evacFee = Math.min(Math.max(0, credits), 1000);
         credits -= evacFee;
@@ -438,7 +442,8 @@ export function resolveEventChoice(
         causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
       }
     } else if (health <= 0) {
-      if (medEvacGuard && outcome.death_chance < 55) {
+      if(childHazardAt(state.age)){minorDanger=true;health=1;}
+      else if (medEvacGuard && outcome.death_chance < 55) {
         health = 22;
         const evacFee = Math.min(Math.max(0, credits), 1000);
         credits -= evacFee;
@@ -616,6 +621,7 @@ export function resolveEventChoice(
     if(voluntaryExit)nextState=settleServiceExit(state,nextState,catalog,nextState.factionId!==state.factionId?null:getJobById(catalog,nextState.currentJobId));
     nextState = syncServicePosting(settleBusinessCareerExit(state,nextState,catalog,'forced exit'),catalog);
     if(nextState.alive && nextState.currentJobId!==state.currentJobId) nextState=syncBusinessEmpireOnJobChange(nextState,catalog);
+    if(minorDanger)nextState=queueGuardianRescue(nextState,{kind:'authored-event',sourceId:event.id,label:'Serious danger during '+event.title,hazardAge:state.age},catalog);
     return {
       success: true,
       checkPassed: statEval.passed,
@@ -682,6 +688,7 @@ export function resolveEventChoice(
 
   let alive = state.alive;
   let causeOfDeath = state.causeOfDeath;
+  let legacyMinorDanger=false;
   const legacyMedEvacGuard =
     !state.prison &&
     state.age < 56 &&
@@ -689,7 +696,8 @@ export function resolveEventChoice(
     state.sandboxRules?.difficulty !== 'survival' &&
     state.sandboxRules?.challenge == null;
   if (eff.fatalChance && rng() < eff.fatalChance) {
-    if (legacyMedEvacGuard && eff.fatalChance < 0.55) {
+    if(childHazardAt(state.age)){legacyMinorDanger=true;health=1;}
+    else if (legacyMedEvacGuard && eff.fatalChance < 0.55) {
       health = 22;
     } else {
       health = 0;
@@ -697,7 +705,8 @@ export function resolveEventChoice(
       causeOfDeath = `Perished during "${event.title}" (${formatGalacticYear(state.currentYear)}).`;
     }
   } else if (health <= 0) {
-    if (legacyMedEvacGuard && (eff.fatalChance ?? 0) < 0.55) {
+    if(childHazardAt(state.age)){legacyMinorDanger=true;health=1;}
+    else if (legacyMedEvacGuard && (eff.fatalChance ?? 0) < 0.55) {
       health = 22;
     } else {
       alive = false;
@@ -787,6 +796,7 @@ export function resolveEventChoice(
     legacyNextState=settleServiceExit(state,legacyNextState,catalog);
   legacyNextState = syncServicePosting(settleBusinessCareerExit(state,legacyNextState,catalog,'forced exit'),catalog);
   if(legacyNextState.alive && legacyNextState.currentJobId!==state.currentJobId) legacyNextState=syncBusinessEmpireOnJobChange(legacyNextState,catalog);
+  if(legacyMinorDanger)legacyNextState=queueGuardianRescue(legacyNextState,{kind:'legacy-event',sourceId:event.id,label:'Serious danger during '+event.title,hazardAge:state.age},catalog);
   return {
     success: true,
     message: divLegacyOutcome.overrideMessage ?? outcomeText,

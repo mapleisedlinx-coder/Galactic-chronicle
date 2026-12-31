@@ -1,3 +1,4 @@
+import {ChangeChildMortalityPanel,type ChildMortalityMode} from '../ChildMortalityControl';
 import React from 'react';
 import { PlayingSaveBadge } from '../PlayingSaveBadge';
 import type { PlayingSaveStatus } from '../../context/GameStateContext';
@@ -59,6 +60,7 @@ interface PauseModalProps {
   onBackupRestored?: (primaryState: CharacterState | null) => void;
   beforeRestore?: () => Promise<boolean>;
   onChangeDifficulty?: (mode: LifeDifficulty) => void;
+  onChangeChildMortality?: (mode:ChildMortalityMode)=>void;
   onResume: () => void;
   onReturnTitle: () => void;
   onResetSave: () => void;
@@ -90,7 +92,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   onOpenHallOfFame,
   onBackupRestored,
   beforeRestore,
-  onChangeDifficulty,
+  onChangeDifficulty,onChangeChildMortality,
   onResume,
   onReturnTitle,
   onResetSave,
@@ -380,6 +382,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               testId="menu-section-difficulty"
             >
               <ChangeDifficultyPanel state={activeState} onApply={onChangeDifficulty} />
+              {onChangeChildMortality&&<ChangeChildMortalityPanel state={activeState} onApply={onChangeChildMortality}/>}
             </CollapsibleSection>
           )}
 

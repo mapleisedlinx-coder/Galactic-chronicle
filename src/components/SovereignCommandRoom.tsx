@@ -1,3 +1,4 @@
+import {SovereignScenarioPanel} from './SovereignScenarioPanel';
 import React, { useMemo } from 'react';
 import {
   AlertTriangle,
@@ -91,7 +92,7 @@ const STABILITY_TONE_STYLES = {
   },
 } as const;
 
-export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
+const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
   state,
   catalog,
   currentJob,
@@ -672,3 +673,6 @@ export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
     </section>
   );
 };
+
+/** A scenario office uses its owning public account, never generic private rank powers. */
+export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = props=>props.state.sovereignScenario?<SovereignScenarioPanel state={props.state} catalog={props.catalog} commit={props.onCommitExpansionState}/>:<LegacySovereignCommandRoom {...props}/>;

@@ -1,10 +1,11 @@
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import { clampRange as clamp } from '../limits';
 import {apexMandate,rippleMandate,mandateIsEnforced,mandateYearEffects} from './apex';
 import {findJobInStateOrCatalog} from '../governance/registry';
 import {getElectionCatalog} from '../elections/rules';
 import {isElectedOfficeJobId} from '../elections/office';
 import historicalThreadsJson from '../../data/historical_threads.json';
-import { AGE_GATES } from '../ageAndRoleGates';
+import { AGE_GATES,isJobAgeEligible } from '../ageAndRoleGates';
 import {
   GALACTIC_CANON_IMPACT_MIN_TIER,
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
@@ -175,7 +176,7 @@ export function getEffectiveDivergenceRankTier(
   state: CharacterState,
   catalog?: GameCatalog | null
 ): number {
-  if(state.age<18||state.prison||!state.alive)return 0;
+  if(state.age<18||state.prison||!state.alive||isScenarioCurrentJob(state))return 0;
   const office=state.electionState?.heldOffice;
   const officeIsCurrent=!!office&&office.eraId===state.eraId&&office.factionId===state.factionId&&office.termYearsLeft>0;
   const oldOfficeRank=officeIsCurrent?office?.unlockedPoliticalRankTier??0:0;
@@ -194,8 +195,9 @@ export function getEffectiveDivergenceRankTier(
     const factionValid=activeJob.faction===state.factionId||activeJob.faction==='independent_civilian'||Boolean(activeJob.civilianInstitution&&state.factionId==='independent_civilian');
     const elected=isElectedOfficeJobId(activeJob.id);
     const rank=activeJob.rankTier;
-    const apexJobValid=eraValid&&factionValid&&(!elected||officeIsCurrent&&provenOfficeRank>=GALACTIC_CANON_IMPACT_MIN_TIER);
-    const activeRank=rank>=GALACTIC_CANON_IMPACT_MIN_TIER?(apexJobValid?(elected?Math.min(rank,provenOfficeRank):rank):GALACTIC_CANON_IMPACT_MIN_TIER-1):rank;
+    const actualAppointment=state.careerHistory.some(h=>h.source!=='sovereign-scenario'&&h.jobId===activeJob.id&&h.factionId===activeJob.faction&&h.rankTier===rank&&h.endYear===null&&Number.isSafeInteger(h.startYear)&&h.startYear<=state.currentYear);
+    const apexJobValid=!state.retirement&&eraValid&&factionValid&&isJobAgeEligible(state.age,activeJob)&&(elected?officeIsCurrent&&provenOfficeRank>=GALACTIC_SECTOR_IMPACT_MIN_TIER:actualAppointment);
+    const activeRank=rank>=GALACTIC_SECTOR_IMPACT_MIN_TIER?(apexJobValid?(elected?Math.min(rank,provenOfficeRank):rank):GALACTIC_SECTOR_IMPACT_MIN_TIER-1):rank;
     return clamp(Math.max(activeRank,officeRank),0,20);
   }
   if(state.retirement)return clamp(Math.max(Math.min(state.retirement.formerRankTier,REGIONAL_INFLUENCE_MIN_TIER),officeRank),0,20);

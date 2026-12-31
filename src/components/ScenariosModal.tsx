@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { ArrowRight, Compass, ShieldAlert, Sparkles, X } from 'lucide-react';
 import type { CreateCharacterOptions, GameCatalog, ScenarioDef } from '../engine/types';
 import { getAllCuratedScenarios } from '../engine/curatedScenarios';
@@ -8,25 +8,29 @@ import { playDatapadTone } from '../engine/sound';
 
 interface ScenariosModalProps {
   open: boolean;
+  suspended?:boolean;
   catalog: GameCatalog;
   onLaunchScenario: (scenarioId: string) => void;
-  onLaunchReplay: (options: CreateCharacterOptions) => void;
+  onLaunchReplay: (options: CreateCharacterOptions,fingerprint?:string) => void;
   onClose: () => void;
 }
 
 type DifficultyFilter = 'all' | 'Standard' | 'Hard';
 
 export const ScenariosModal: React.FC<ScenariosModalProps> = ({
-  open,
+  open,suspended=false,
   catalog,
   onLaunchScenario,onLaunchReplay,
   onClose,
 }) => {
   const [filter, setFilter] = useState<DifficultyFilter>('all');
   const scenarios = useMemo(() => getAllCuratedScenarios(), []);
+  const opener=useRef<HTMLElement|null>(null),wasSuspended=useRef(false);
+  const remember=()=>{opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null;};
+  useEffect(()=>{if(wasSuspended.current&&!suspended)opener.current?.focus();wasSuspended.current=suspended;},[suspended]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open||suspended) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -35,7 +39,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open,suspended,onClose]);
 
   if (!open) return null;
 
@@ -48,8 +52,10 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5"
+      style={suspended?{display:'none'}:undefined}
+      aria-hidden={suspended||undefined}
       role="dialog"
-      aria-modal="true"
+      aria-modal={!suspended}
       aria-label="Curated Scenarios"
       data-testid="scenarios-modal"
       onClick={onClose}
@@ -85,6 +91,10 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
           </button>
         </header>
 
+        {/* Scenario Cards Grid */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+          <ReplayTemplatesPanel catalog={catalog} onLaunch={(options,fingerprint)=>{remember();onLaunchReplay(options,fingerprint);}}/>
+          <h3 className="font-semibold text-sm text-[#CBD5E1] mb-3">Existing curated scenarios</h3>
         {/* Interactive Difficulty Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0C1420] px-4 py-2.5 sm:px-6">
           <div className="flex items-center gap-2" role="group" aria-label="Filter scenarios by difficulty">
@@ -116,10 +126,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
           </span>
         </div>
 
-        {/* Scenario Cards Grid */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <ReplayTemplatesPanel catalog={catalog} onLaunch={onLaunchReplay}/>
-          <h3 className="font-semibold text-sm text-[#CBD5E1] mb-3">Existing curated scenarios</h3>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {filtered.map((scenario) => (
               <article
@@ -178,7 +185,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
                   data-testid={`launch-scenario-${scenario.id}`}
                   onClick={() => {
                     playDatapadTone('confirm');
-                    onLaunchScenario(scenario.id);
+                    remember();onLaunchScenario(scenario.id);
                   }}
                   className="w-full min-h-[44px] px-4 rounded-lg bg-[#D98A2B] hover:bg-[#EBBA61] text-[#090B0E] text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors"
                 >

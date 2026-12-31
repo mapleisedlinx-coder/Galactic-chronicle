@@ -98,3 +98,23 @@ test('minor separated from an unmarried co-parent receives support; death return
  assert.equal(setCustodyPlan(safe,'young','shared',c),safe);
  assert.equal(custodySupportQuote(safe).amount,480);
 });
+
+test('actual annual spouse transfer and personal savings reconcile from the same opening gross under each agreement',()=>{
+ for(const plan of ['pooled','shared_expenses','separate'] as const){
+  const before=life();
+  const funded:Life={...before,relationships:before.relationships.map(r=>r.id===spouse.id?{...r,autonomousLife:{contactId:r.id,track:'technical',careerStep:4,yearsInRole:5,income:5035,lastIncome:5035,savings:18375,factionId:before.factionId,loyalty:65,controller:before.factionId,lastYear:before.currentYear,children:0,history:[]}}:r)};
+  const s=setFamilyFinance(funded,plan);
+  const forecast=getAnnualEconomyBreakdown(s,c,true).receipt.lines.find(x=>x.sourceId==='spouse-income')!.amount;
+  const after=ageUpYear(s,c,()=>.82);
+  const actual=after.lastBudget!.receipt!.lines.find(x=>x.sourceId==='spouse-income')!.amount;
+  const profile=after.relationships.find(r=>r.id===spouse.id)!.autonomousLife!;
+  const receipt=profile.householdSettlement!;
+  assert.equal(forecast,actual);assert.equal(receipt.owner,s.id);assert.equal(receipt.contactId,spouse.id);assert.equal(receipt.year,after.currentYear);
+  assert.equal(receipt.transferred,actual);assert.equal(receipt.retained+receipt.transferred,receipt.gross);
+  assert.equal(receipt.savingsBefore,18375);assert.equal(receipt.savingsAfter,profile.savings);
+  assert.ok(receipt.savingsAfter-receipt.savingsBefore<=Math.round(receipt.retained*.18));
+  if(plan==='pooled'){assert.equal(receipt.retained,0);assert.ok(profile.savings<=18375);}
+  const restored=migrateCharacterState(JSON.parse(JSON.stringify(after)),false);
+  assert.ok(restored);assert.deepEqual(restored.relationships.find(r=>r.id===spouse.id)?.autonomousLife?.householdSettlement,receipt);
+ }
+});

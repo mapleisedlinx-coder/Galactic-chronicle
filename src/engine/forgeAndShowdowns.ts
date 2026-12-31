@@ -566,7 +566,8 @@ export function applyTacticalShowdownOutcome(
     };
   }
   const won = Boolean(session.won);
-  const creditsDelta = won ? session.stakeCredits : -Math.min(state.credits, Math.round(session.stakeCredits * 0.25));
+  const boundedLoss = Math.min(Math.max(0,state.credits), Math.round(session.stakeCredits * 0.25));
+  const creditsDelta = won ? session.stakeCredits : boundedLoss > 0 ? -boundedLoss : 0;
   const meritDelta = won ? 10 : 2;
   const prevStats: TacticalShowdownStats = state.tacticalShowdownStats ?? {
     totalWins: 0,
@@ -594,7 +595,7 @@ export function applyTacticalShowdownOutcome(
     ? `Won the ${modeTitle[session.mode]} against ${session.opponentName} (${session.playerMomentum}% momentum), securing +${creditsDelta.toLocaleString()} cr and +${meritDelta} Duty Merit.`
     : `Lost the ${modeTitle[session.mode]} against ${session.opponentName} (${session.playerMomentum}% momentum), dropping ${Math.abs(creditsDelta).toLocaleString()} cr.`;
 
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const statPatch = applyAttributeModPatch(state, {
     combat: won && (session.mode === 'duel' || session.mode === 'blockade') ? 2 : 0,
     charisma: won && (session.mode === 'senate' || session.mode === 'sabacc') ? 2 : 0,

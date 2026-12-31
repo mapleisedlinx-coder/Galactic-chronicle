@@ -1,3 +1,4 @@
+import {validChildMortality} from '../childMortality';
 import { readReplayRun } from '../replay/model';
 import type { CharacterState, EventData, JobData } from '../types';
 import { SAVE_SCHEMA_VERSION } from '../enginePrimitives';
@@ -33,6 +34,7 @@ function invalidAgeOrLifespan(value:Record<string,unknown>):string|null {
   if(!Number.isSafeInteger(value.age)||Number(value.age)<0||Number(value.age)>=Number.MAX_SAFE_INTEGER)return 'invalid character age';
   if(!Number.isSafeInteger(value.lifespanMin)||!Number.isSafeInteger(value.lifespanMax)||Number(value.lifespanMin)<1||Number(value.lifespanMax)<Number(value.lifespanMin)||Number(value.lifespanMax)>=Number.MAX_SAFE_INTEGER)return 'invalid lifespan';
   const rules=record(value.sandboxRules)?value.sandboxRules:undefined;
+  if(rules?.childMortality!=null&&!validChildMortality(rules.childMortality))return 'invalid child mortality setting';
   if(rules&&(!optionalBooleans(rules,['noAgeLimit','extraLives','ironman'])||(rules.lifespan!=null&&(!Number.isSafeInteger(rules.lifespan)||Number(rules.lifespan)<0||Number(rules.lifespan)>=Number.MAX_SAFE_INTEGER))))return 'invalid longevity rules';
   const unlimited=rules?.noAgeLimit===true,extraLives=rules?.extraLives===true&&rules?.ironman!==true;
   const speciesMax=typeof value.speciesId==='string'?speciesAgeBounds.get(value.speciesId)??0:0;

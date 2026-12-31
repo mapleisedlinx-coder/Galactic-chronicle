@@ -261,20 +261,29 @@ export function getSpouseCareerInfo(state: CharacterState, catalog?: GameCatalog
   if (!spouse || (spouse.age ?? state.age) < 18) return null;
   const idx=hashString(`${spouse.id}:${spouse.name}`)%SPOUSE_OCCUPATION_POOL.length;
   const tpl=SPOUSE_OCCUPATION_POOL[idx];
-  const baseline=state.spouseCareer?.spouseName===spouse.name ? state.spouseCareer : {
+  const legacy=state.spouseCareer?.spouseId===undefined&&state.spouseCareer?.spouseName===spouse.name&&state.relationships.filter(r=>r.name===spouse.name).length===1;
+  const baseline=state.spouseCareer&&Number.isFinite(state.spouseCareer.annualIncome)&&state.spouseCareer.annualIncome>=0&&state.spouseCareer.annualIncome<=100000&&(state.spouseCareer.spouseId===spouse.id||legacy) ? state.spouseCareer : {
     spouseName:spouse.name,occupation:tpl.occupation,sector:tpl.sector,
     annualIncome:Math.round((tpl.baseIncome*(0.8+clamp(spouse.affinity,20,100)/100*.45))/100)*100,
   };
   // Store the baseline, not the crisis-adjusted quote, so a long blockade cannot compound.
   const profile=spouse.autonomousLife;
-  const income=profile && profile.careerStep!==0 ? profile.income : baseline.annualIncome;
+  const income=profile?.contactId===spouse.id&&Number.isFinite(profile.income)&&profile.income>=0&&profile.income<=100000 ? profile.income : baseline.annualIncome;
   const market=catalog && state.sandboxRules?.challenge==null ? planetEconomy(state,catalog,spouse.currentPlanetId??state.currentPlanetId).pay : 0;
-  return {...baseline,occupation:spouse.occupation??baseline.occupation,annualIncome:Math.max(0,Math.round(income*(1+market/100)))};
+  return {...baseline,spouseId:spouse.id,occupation:spouse.occupation??baseline.occupation,annualIncome:Math.max(0,Math.round(income*(1+market/100)))};
 }
 
+export interface SpouseIncomeSettlement { owner:string; contactId:string; year:number; gross:number; transferred:number; }
+/** The same opening year's actual pay basis feeds household and contact books. */
+export function quoteSpouseIncome(state:CharacterState,catalog?:GameCatalog,year=state.currentYear+1):SpouseIncomeSettlement|undefined {
+  if(state.prison||!state.alive||state.age<18)return;
+  const agreement=financeQuote(state), career=getSpouseCareerInfo(state,catalog);
+  if(!agreement||!career||career.spouseId!==agreement.spouse.id||!Number.isFinite(career.annualIncome))return;
+  const gross=career.annualIncome;
+  return {owner:state.id,contactId:agreement.spouse.id,year,gross,transferred:Math.round(gross*agreement.fraction)};
+}
 export function getSpouseHouseholdIncome(state: CharacterState, catalog?: GameCatalog): number {
-  if (state.prison || !state.alive || state.age<18) return 0;
-  return Math.round((getSpouseCareerInfo(state,catalog)?.annualIncome ?? 0)*(financeQuote(state)?.fraction??1));
+  return quoteSpouseIncome(state,catalog)?.transferred??0;
 }
 
 export function createInjuryForCharacter(

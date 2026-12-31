@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -202,7 +203,7 @@ test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl p
   // Use a qualified character so this test always exercises the timeline.
   const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
   const apexCatalog={...catalog,jobs:[appointment]};
-  let state:CharacterState={...makeReadyCharacter(()=>0.5),age:50,currentJobId:appointment.id};
+  let state:CharacterState=withFixtureAuthorityAppointment({...makeReadyCharacter(()=>0.5),age:50,currentJobId:appointment.id},apexCatalog);
   state = recruitLivingCompanion(state, 'comp_r7_astromech').state;
   state = forgeBeskarArmorSet(state, {
     alloyId: 'pure_beskar',

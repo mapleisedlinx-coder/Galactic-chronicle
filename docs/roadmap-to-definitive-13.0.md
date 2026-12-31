@@ -57,6 +57,8 @@ Use a fixed task script for baseline/after on the same hardware and settings, re
 
 ### 10.12 Replay Journeys
 
+Implementation and known scope: [10.12 Replay Journeys contract](replay-journeys-10.12.md). Broader polity coverage, deeper diplomacy, cabinet expansion and remaining worldline work stay on the roadmap.
+
 **Experience:** Start as a child in ordinary play, or choose a separate alternate journey. A caregiver chooses work hours or support, a newcomer chooses relocation or staying near a friend, an artisan chooses mentorship/specialization, a displaced family rebuilds, strained kin seek repair or boundaries, a retiree chooses community or quiet. Each journey supports at least two substantive factual endpoints, including one without elite career/wealth. Failed or partial goals yield honest reflections, not forced tasks. All can abandon goals and continue freely. Replay compares initial setup and earned outcome, not points.
 
 **Build:** Extend `curatedScenarios.ts`, `weeklyChallenge.ts`, `replay/{setup,model,progress}.ts`, current scenario selector/preview/tracker, title screen and Chronicle. Record explicit scenario/definition version, hydrated era/world/eligible actor, seed and difficulty; no fabricated family ties or work years. A replay creates a new slot or an explicit revision-bound replacement. Same pinned definition/catalog/version and command sequence should match normalized state, excluding only documented presentation metadata. Enforce ordinary natural progression for the main start; no scenario-only rewards imported elsewhere. UX: optional scenario list and brief honest preview of initial conditions/goal/payoff, separate replay/normal play, free-play/abandon button. Reuse existing actual appointments, household and budget receipts.

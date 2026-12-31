@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { custodyAfterDivorce } from '../familyRealism';
 import { isRemoteContact } from '../personal/relationships';
 import { bondFor } from '../people/personality';
@@ -17,8 +18,9 @@ export function interactWithRelationship(
   state: CharacterState,
   relId: string,
   action: RelationshipInteractionType,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"relationship:"+state.relationships.findIndex(r=>r.id===relId)+":"+action)
 ): { state: CharacterState; success: boolean; message: string } {
+  if(state.guardianRescue)return {state,success:false,message:'Resolve the childhood emergency first.'};
   if (!state.alive) {
     return { state, success: false, message: 'Character is deceased.' };
   }

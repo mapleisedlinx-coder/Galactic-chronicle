@@ -55,7 +55,7 @@ export const canVisit = (r: Person) => r.alive !== false && !r.detained;
 
 export function socialLock(s: Life): string | undefined {
   if (!s.alive || s.prison) return 'Unavailable right now.';
-  if (s.pendingEventId || s.pendingTransitionId || s.pendingCareerMilestoneId || s.pendingTurningPoint ||
+  if (s.pendingEventId || s.pendingTransitionId || s.pendingCareerMilestoneId || s.pendingTurningPoint || s.guardianRescue ||
       s.electionState?.pendingResolution || s.worldStory?.pendingArrival || s.pendingPromotionOffer ||
       s.frontier?.pendingTransit || (s.fleetCommand?.activeBattle && s.fleetCommand.activeBattle.phase <= 3)) {
     return 'Finish the current decision first.';

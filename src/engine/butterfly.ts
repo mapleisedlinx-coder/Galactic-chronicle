@@ -1,3 +1,7 @@
+import {forkGuardianRescue} from './childMortality';
+import {forkSovereignScenario} from './sovereignScenario/model';
+import {forkSovereignTreasury} from './sovereignScenario/treasury';
+import {forkCareerProof} from './governance/apexProof';
 import {forkElectionJurisdiction} from './elections/jurisdiction';
 import {forkAllegianceReview} from './allegianceReview';
 import {forkMobility} from './mobilityTickets';
@@ -87,6 +91,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   let life = structuredClone(before);
   life.timeline = timeline;
+  if(before.guardianRescue){const rescued=forkGuardianRescue(before,life);life.guardianRescue=rescued.guardianRescue;life.pendingTurningPoint=rescued.pendingTurningPoint;}
   life = forkMobility(before,life);
   life.electionState=forkElectionJurisdiction(before,life);
   life.regionalCauses=forkRegionalLedger(before,life);
@@ -94,6 +99,9 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   life.allegianceReview=forkAllegianceReview(before,life);
   const replay=replayRun(before);
   if(replay)life.replay={...replay,route:timeline.id};
+  life.sovereignScenario=forkSovereignScenario(before,life);
+  life.sovereignTreasury=forkSovereignTreasury(before,life);
+  life.apexPromotionProof=forkCareerProof(before,life);
   life.interwoven = forkInterwoven(before,life);
   life.formative = forkFormative(before,life);
   life.relationships=life.relationships.map(r=>{

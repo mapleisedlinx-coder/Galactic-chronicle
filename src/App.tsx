@@ -1,3 +1,5 @@
+import {describeReplayStart} from './engine/replay';
+import {sovereignAppointment} from './engine/sovereignScenario/model';
 import { PlayingSaveBadge } from './components/PlayingSaveBadge';
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { MenuDirectory } from './components/MenuDirectory';
@@ -294,7 +296,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const [launchError, setLaunchError] = useState<string | null>(null);
   const catalogReady = Boolean(state && loadedEraId === state.eraId && !eraLoading);
 
-  const [launchDraft,setLaunchDraft] = useState<{options:CreateCharacterOptions;slots:LaunchSlotSnapshot[];defaultSlot:SaveSlotId}|null>(null);
+  const [launchDraft,setLaunchDraft] = useState<{options:CreateCharacterOptions;fingerprint?:string;slots:LaunchSlotSnapshot[];defaultSlot:SaveSlotId}|null>(null);
   const [launchBusy,setLaunchBusy]=useState(false);
   const [launchDraftError,setLaunchDraftError]=useState<string|null>(null);
   const [launchRetry,setLaunchRetry]=useState(false);
@@ -308,14 +310,14 @@ function AppInner({ resume }: { resume: boolean }) {
     const defaultSlot=(slots.find(x=>x.slot.isEmpty)?.slot.slotId??getActiveSaveSlotId()) as SaveSlotId;
     return {slots,defaultSlot};
   },[catalog]);
-  const handleStartNew=useCallback(async (options:CreateCharacterOptions)=>{
+  const handleStartNew=useCallback(async (options:CreateCharacterOptions,fingerprint?:string)=>{
     if(launchCommitRef.current)return;
     ++launchRequestRef.current;
     lastLaunchRef.current=null;setLaunchError(null);setLaunchDraftError(null);setLaunchRetry(false);
     if(!await flushPendingSave()){const message='The previous life could not be saved. Keep it open or export a backup before starting another life.';setLaunchError(message);showFeedback(message);return;}
     const snapshot=snapshotLaunchSlots();
     if(!snapshot){setLaunchError('Save slots changed while reviewing. Try again; no life was replaced.');return;}
-    setLaunchDraft({options,...snapshot});
+    setLaunchDraft({options,fingerprint,...snapshot});
   },[flushPendingSave,snapshotLaunchSlots,showFeedback]);
   const cancelLaunch=useCallback(()=>{
     if(launchCommitRef.current)return;
@@ -340,13 +342,17 @@ function AppInner({ resume }: { resume: boolean }) {
       if(!hydrated||request!==launchRequestRef.current){setLaunchDraftError('Unable to load the complete era data. Your saved life has not been changed.');setLaunchRetry(true);return;}
       const challenge=options.sandboxRules?.challenge;
       const fresh=createCharacter(hydrated,{...options,livingGalaxy:true},challenge==null?Math.random:seeded(challenge));
+      if(launchDraft.fingerprint&&describeReplayStart(fresh,hydrated)?.fingerprint!==launchDraft.fingerprint){setLaunchDraftError('The actual starting life no longer matches your preview. Cancel and review the current replay before choosing any save slot again. No life was replaced.');return;}
+      if(fresh.sovereignScenario&&!sovereignAppointment(fresh,hydrated)){setLaunchDraftError('The scenario office could not be legally verified. No life was replaced.');return;}
       const result=await saveGameStateDurable(fresh,slot,true,selected.revision);
       if(!result.success){setLaunchDraftError(result.error??'This life could not be saved safely. Export a backup or try another slot.');return;}
       // Activate, reset transient state and enter only after a verified commit.
       if(!setState(fresh,result.revision)){setLaunchDraftError('The new life was saved, but the session changed. Resume its slot from the title.');return;}
       setSavedState(fresh);setLaunchDraft(null);setLaunchDraftError(null);
       scrollCacheRef.current={};setNavStack([]);setInlineJumpLabel(null);
-      const [tab,view]:[PrimaryTabId,string]=['self','overview'];
+      const directRuler=!!sovereignAppointment(fresh,hydrated);
+      const [tab,view]:[PrimaryTabId,string]=directRuler?['path','supremacy']:['self','overview'];
+      if(directRuler)setLastCareerSubTab('supremacy');
       setActiveTab(tab);setNavPrefs(prev=>saveLastSubTab(prev,tab,view));
       setFeedback(null);setActiveEventSignal(null);setUnreadEventNotice(null);setPhase('playing');entered=true;
       if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
@@ -392,8 +398,10 @@ function AppInner({ resume }: { resume: boolean }) {
     requestedResume.current = openPriority ? resumeFocus(target)?.key : undefined;
     if(!setState(target,revision)){setLaunchError('The save is intact, but the session changed. Choose the slot again.');return;}
     setSavedState(target);
-    setActiveTab(target.alive ? 'self' : 'chronicle');
-    setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
+    const resumeRuler=target.alive&&!openPriority&&!!sovereignAppointment(target,hydrated);
+    setActiveTab(target.alive?(resumeRuler?'path':'self'):'chronicle');
+    setNavPrefs(prev=>resumeRuler?saveLastSubTab(prev,'path','supremacy'):saveLastSubTab(prev,'self','overview'));
+    if(resumeRuler)setLastCareerSubTab('supremacy');
     setActiveEventSignal(null);
     setUnreadEventNotice(null);
     setPhase(target.alive ? 'playing' : 'gameover');
@@ -759,6 +767,7 @@ function AppInner({ resume }: { resume: boolean }) {
           <TitleScreen
             catalog={catalog}
             savedState={savedState}
+            launchChooserOpen={!!launchDraft}
             onStartNew={handleStartNew}
             onContinue={handleContinue}
             onSaveSlotChanged={(next) => { ++launchRequestRef.current; lastLaunchRef.current = null; setLaunchError(null); setSavedState(next); }}

@@ -409,7 +409,9 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                 </div>
               ) : (
                 availableToRecruit.map((def, defIdx) => {
-                  const canAfford = state.credits >= def.hireCost && sys.roster.length < 4 && state.age >= 14;
+                  const former = sys.departed?.entries.find(r => r.companionId === def.id);
+                  const cooldown = former?.lastRecruitYear === state.currentYear;
+                  const canAfford = !cooldown && state.credits >= def.hireCost && sys.roster.length < 4 && state.age >= 14;
                   const recruitGallery = availableToRecruit.map((d) => ({
                     kind: 'svg' as const,
                     svgVariant: 'companion' as const,
@@ -461,7 +463,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                         className="min-h-[44px] px-4 rounded-xl bg-[#E0A43E] text-[#090D12] text-xs font-bold whitespace-nowrap shrink-0 disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
                       >
                         <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Recruit ({def.hireCost.toLocaleString()} cr)</span>
+                        <span>{cooldown ? 'Available next year' : `${former ? 'Rehire' : 'Recruit'} (${def.hireCost.toLocaleString()} cr)`}</span>
                       </button>
                     </article>
                   );

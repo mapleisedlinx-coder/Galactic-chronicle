@@ -1,3 +1,4 @@
+import {replayActionRng,replayRun,replayHash,simulationIdentityKey} from '../replay/model';
 import { prependChronicle } from '../chronicle/entries';
 import { afterInteraction } from '../sharedLife';
 import { scaleRewardByMultiplier, spendActionPoint } from '../actionPoints';
@@ -15,7 +16,7 @@ export function performLifeActivity(
   state: CharacterState,
   activityId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"life-activity:"+activityId)
 ): { state: CharacterState; success: boolean; message: string } {
   const activity: LifeActivity | undefined = catalog.life.activities.find(
     (a) => a.id === activityId
@@ -63,13 +64,21 @@ export function performLifeActivity(
 
   const relationships = [...state.relationships];
   let companionNote = '';
+  const companionId=()=>{
+    if(!replayRun(state))return `rel_${Date.now()}_${relationships.length}`;
+    const key=simulationIdentityKey(state)+'/'+state.currentYear+'/'+activity.id+'/'+relationships.length;
+    const base='rel_replay_'+replayHash(key);
+    let id=base,collision=0;
+    while(relationships.some(r=>r.id===id))id=base+'_'+(++collision);
+    return id;
+  };
   if (activity.canMeetCompanion && rng() < 0.55) {
     const existingNames = new Set(relationships.map((r) => r.name));
     const candidates = catalog.life.companionPool.filter((c) => !existingNames.has(c.name));
     if (candidates.length > 0 && rng() < 0.72) {
       const pick = candidates[Math.floor(rng() * candidates.length)];
       relationships.push({
-        id: `rel_${Date.now()}_${relationships.length}`,
+        id: companionId(),
         name: pick.name,
         role: pick.role,
         species: pick.species,
@@ -112,7 +121,7 @@ export function performLifeActivity(
       if (procName) {
         const role = procRoles[Math.floor(rng() * procRoles.length)];
         relationships.push({
-          id: `rel_${Date.now()}_${relationships.length}`,
+          id: companionId(),
           name: procName,
           role,
           species: chosenSp.name,

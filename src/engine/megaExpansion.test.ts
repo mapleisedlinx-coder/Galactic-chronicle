@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -171,7 +172,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   // 3. Tier 15+ True Supremacy unlocks full Lore Master causal steering & Canon Divergence Forks
   const apexJob=(JSON.parse(readFileSync('public/data/jobs_dawn_of_jedi.json','utf8')) as JobData[]).find(j=>j.id==='doj_rep_first_chancellor_t15')!;
   const apexCatalog={...BASE_CATALOG,jobs:[apexJob]};
-  let ch = makeTestCharacter({ age: 40, highestRankTier: 15,currentJobId:apexJob.id });
+  let ch = withFixtureAuthorityAppointment(makeTestCharacter({ age: 40, highestRankTier: 15,currentJobId:apexJob.id }),apexCatalog);
   const initialDiv = ensureReactiveDivergenceState(ch);
   assert.equal(initialDiv.threads.length, 18);
 

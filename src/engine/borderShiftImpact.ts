@@ -104,6 +104,15 @@ function getEffectiveControllerRespectingCanon(
   };
 }
 
+/** Narrow read for legal/contraband pricing. The market needs only the same
+ * actual controller flip and display name; do not build employment transfer
+ * options, inspection risk, or diplomatic summaries for every destination. */
+export function marketBorderStatus(state:CharacterState,catalog:GameCatalog,planetId:string=state.currentPlanetId):{isFlipped:boolean;controllerName:string}{
+ const {controllerFactionId,isFlipped}=getEffectiveControllerRespectingCanon(state,planetId,catalog);
+ const faction=getFactionById(catalog,controllerFactionId);
+ return {isFlipped,controllerName:faction?.shortName??faction?.name??controllerFactionId};
+}
+
 export function evaluateBorderShiftImpact(
   state: CharacterState,
   catalog: GameCatalog,

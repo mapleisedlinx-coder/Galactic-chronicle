@@ -152,11 +152,11 @@ export function getSupremacyTrackProfile(
 }
 
 export function getSupremacyEffectiveTier(
-  state: Pick<CharacterState, 'currentJobId' | 'highestRankTier'>,
+  state: Pick<CharacterState, 'currentJobId' | 'highestRankTier'|'sovereignScenario'>,
   catalog: GameCatalog
 ): number {
   const job = findJobInStateOrCatalog(state as CharacterState, catalog, state.currentJobId);
-  const jobTier = job && typeof job.rankTier === 'number' ? job.rankTier : 0;
+  const jobTier = job && (state.sovereignScenario?.endedYear!==undefined||state.sovereignScenario?.jobId!==state.currentJobId) && typeof job.rankTier === 'number' ? job.rankTier : 0;
   return clamp(Math.max(jobTier, state.highestRankTier ?? 0), 0, 20);
 }
 
@@ -537,7 +537,7 @@ export function applySupremacyAscensionAck(
   const reaction = evaluateSupremacyGalaxyReaction(state, catalog, 'ascension', state.currentYear, rng);
   const gState = ensureGalacticTimelineState(state, catalog);
 
-  const nextCredits = Math.max(0, state.credits + (reaction?.tributeDelta ?? 0));
+  const nextCredits = state.credits + (reaction?.tributeDelta ?? 0);
   const nextStability = clamp(gState.galacticStability + (reaction?.stabilityDelta ?? 0), 0, 100);
   const nextPower = { ...gState.factionPowerBalance };
   nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + (milestone >= 20 ? 10 : 6), 5, 100);

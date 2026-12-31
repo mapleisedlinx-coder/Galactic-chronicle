@@ -253,7 +253,7 @@ export function resolveYearlySovereignAgenda(
   const gState = ensureGalacticTimelineState(state, catalog);
   const nextStability = clamp(prevAgenda.stabilityScore + choice.stabilityDelta, 0, 100);
   const nextStreak = nextStability >= 55 ? prevAgenda.stableYearsStreak + 1 : 0;
-  const nextCredits = Math.max(0, state.credits + choice.creditDelta);
+  const nextCredits = state.credits + choice.creditDelta;
   const nextHegemony = clamp(
     (gState.factionPowerBalance[state.factionId] ?? 50) + choice.hegemonyDelta,
     5,

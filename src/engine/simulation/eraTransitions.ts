@@ -1,3 +1,6 @@
+import {childHazardAt,queueGuardianRescue} from '../childMortality';
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
+import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {reconcileElectionEraTransition} from '../elections/transition';
 import {replayActionRng} from '../replay/model';
 import { foundingImpact } from '../governance/divergenceImpact';
@@ -395,6 +398,8 @@ export function resolveEraTransition(
     };
   }
 
+  // A historical transition cannot carry a replay-granted office into a new regime.
+  if(isScenarioCurrentJob(state)&&!choice.isFactionPreservation&&!choice.isTimelineDivergence)state=reconcileSovereignAppointment(state,catalog,true);
   const updatedVitals = applyScaledStatMods(
     state,
     choice.stat_changes,
@@ -677,6 +682,7 @@ export function resolveEraTransition(
   let alive = state.alive;
   let causeOfDeath = state.causeOfDeath;
   let health = updatedVitals.stats.health;
+  let minorDanger=false;
 
   if (isYouthDependentTransition) {
     // Young children / youth dependents transition safely with their families rather than
@@ -688,12 +694,14 @@ export function resolveEraTransition(
       health = 25;
     }
   } else if (choice.death_chance > 0 && rng() * 100 < choice.death_chance) {
-    alive = false;
+    if(childHazardAt(state.age)){minorDanger=true;health=1;}
+    else {alive = false;
     health = 0;
-    causeOfDeath = `Perished during ${transition.title} (${formatGalacticYear(state.currentYear)}).`;
+    causeOfDeath = `Perished during ${transition.title} (${formatGalacticYear(state.currentYear)}).`;}
   } else if (health <= 0) {
-    alive = false;
-    causeOfDeath = `Died from wounds suffered during ${transition.title} (${formatGalacticYear(state.currentYear)}).`;
+    if(childHazardAt(state.age)){minorDanger=true;health=1;}
+    else {alive = false;
+    causeOfDeath = `Died from wounds suffered during ${transition.title} (${formatGalacticYear(state.currentYear)}).`;}
   }
 
   const triggeredTransitions = Array.from(
@@ -756,7 +764,7 @@ export function resolveEraTransition(
 
   const guardedTransitionState = !transitionedState.alive
     ? tryConsumeBloodOathShield(transitionedState)
-    : transitionedState;
+    : minorDanger?queueGuardianRescue(transitionedState,{kind:'era-transition',sourceId:transition.id,label:'Serious danger during '+transition.title,hazardAge:state.age},catalog):transitionedState;
   const survivedTransition = guardedTransitionState.alive;
 
   if (survivedTransition && nextJobId) {

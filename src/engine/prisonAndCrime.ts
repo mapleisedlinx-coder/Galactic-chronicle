@@ -1,3 +1,4 @@
+import {childHazardAt,queueGuardianRescue} from './childMortality';
 import { settleBusinessCareerExit } from './businessExit';
 import { prependChronicle } from './chronicle/entries';
 import { checkCreditLaunderingAccess } from './ageAndRoleGates';
@@ -169,6 +170,7 @@ export function commitCrimeSidegig(
 
   // Crime failed -> check premature death, then arrest, else narrow escape
   if (rng() < crime.deathChanceOnFail) {
+    if(childHazardAt(state.age))return {success:false,message:'A serious youth emergency requires care.',state:queueGuardianRescue({...baseState,stats:{...baseState.stats,health:1}},{kind:'youth-risk',sourceId:crime.id,label:'Serious danger during '+crime.name,hazardAge:state.age},catalog)};
     const cause = `Killed by sector security during a botched ${crime.name} (${formatGalacticYear(state.currentYear)}).`;
     const entry: ChronicleEntry = {
       id: makeLogId('death', state.currentYear, state.age, state.chronicle.length + 1),
@@ -408,6 +410,7 @@ export function attemptPrisonEscape(
   // Failed escape -> fatal risk on riot, otherwise solitary + sentence extension
   const fatalChance = method === 'riot' ? 0.22 : method === 'slice' ? 0.04 : 0.01;
   if (rng() < fatalChance) {
+    if(childHazardAt(state.age))return {success:false,message:'A serious youth emergency requires care.',state:queueGuardianRescue({...baseState,stats:{...baseState.stats,health:1}},{kind:'youth-risk',sourceId:'detention-emergency',label:'Serious danger while detained',hazardAge:state.age},catalog)};
     const cause = `Gunned down by detention wardens during a failed escape from ${prison.facilityName} (${formatGalacticYear(state.currentYear)}).`;
     const entry: ChronicleEntry = {
       id: makeLogId('death', state.currentYear, state.age, state.chronicle.length + 1),

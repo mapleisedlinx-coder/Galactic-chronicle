@@ -1,3 +1,7 @@
+import {readGuardianReceipts,restoreGuardianRescue} from '../childMortality';
+import {sovereignScenarioRecord} from '../sovereignScenario/model';
+import {readSovereignTreasury} from '../sovereignScenario/treasury';
+import {readApexProof} from '../governance/apexProof';
 import {readAllegianceReview} from '../allegianceReview';
 import {restoreRealEstateState} from '../propertyIntegrity';
 import {sanitizePendingMobility} from '../mobilityTickets';
@@ -330,7 +334,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
       1,
       holdsAltSovereign ? 15 : 1,
       typeof parsed.highestRankTier === 'number' ? parsed.highestRankTier : 1,
-      ...upgradedCareerHistory.map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
+      ...upgradedCareerHistory.filter(e=>e.source!=='sovereign-scenario').map((e) => (typeof e?.rankTier === 'number' ? e.rankTier : 1))
     ),
     retirement: parsed.retirement ?? null,
     minigameStats: parsed.minigameStats ?? emptyMinigameStats(),
@@ -442,16 +446,25 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.careerWork = readCareerWork(parsed.careerWork,restored);
   restored.formative = readFormativeBook(parsed.formative,restored);
   if(parsed.replay!==undefined){const replay=readReplayRun(parsed.replay,restored);if(!replay)return null;restored.replay=replay;}
+  if(parsed.sovereignScenario!==undefined){
+    const record=sovereignScenarioRecord(restored);
+    if(!record)return null;
+    restored.sovereignScenario=record;
+    restored.highestRankTier=Math.max(1,...restored.careerHistory.filter(h=>h.source!=='sovereign-scenario').map(h=>h.rankTier));
+    const treasury=readSovereignTreasury(parsed.sovereignTreasury,restored);if(!treasury)return null;
+    restored.sovereignTreasury=treasury;
+  }else if(parsed.sovereignTreasury!==undefined||restored.careerHistory.some(h=>h.source==='sovereign-scenario')||(['sovereign_emperor','sovereign_chancellor'].includes(restored.replay?.templateId??'')&&restored.replay?.mode!=='free'))return null;
   if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
   restored.annualApLedger = sanitizedAp.annualApLedger;
   restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
   restored.actionsRemaining = sanitizedAp.actionsRemaining;
+  restored.apexPromotionProof=readApexProof(restored);
   // Do not decide whether an event is obsolete using an unloaded or unrelated
   // era registry. The hydrated-era recovery step will resolve or dismiss it.
   const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
-  const safe = sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps(aligned.state),undefined,aligned.discarded));
+  const safe = restoreGuardianRescue(sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps({...aligned.state,guardianRescueReceipts:readGuardianReceipts(parsed.guardianRescueReceipts,aligned.state)}),undefined,aligned.discarded)));
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

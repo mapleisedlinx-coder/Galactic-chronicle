@@ -60,12 +60,15 @@ function makeCharacter(rankTier: number, age = 28): CharacterState {
     },
     () => 0.42
   );
+  const job=rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction==='galactic_republic'):undefined;
   return {
     ...base,
+    age:Math.max(base.age,job?.requirements.minAge??0),
     credits: 120000,
     actionsRemaining: 5,
     highestRankTier: rankTier,
-    currentJobId:rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction==='galactic_republic')!.id:base.currentJobId,
+    currentJobId:job?.id??base.currentJobId,
+    careerHistory:job?[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]:base.careerHistory,
     stats: {
       ...base.stats,
       intellect: 88,

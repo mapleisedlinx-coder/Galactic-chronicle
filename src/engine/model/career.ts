@@ -5,6 +5,8 @@ import type { EligibilityResult } from './story';
 import type { SenateLawApplicabilityScope, SenateLawPolicyEffects } from './sandbox';
 
 export interface CareerHistoryEntry {
+  /** Explicit optional replay appointment, not organic rank evidence. */
+  source?: 'sovereign-scenario';
   promoted?: boolean;
   jobId: string;
   title: string;

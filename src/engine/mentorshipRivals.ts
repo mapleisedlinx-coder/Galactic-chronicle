@@ -430,7 +430,7 @@ export function executeRivalChapterStep(
       message: msg,
       state: {
         ...apPrecheck.state,
-        credits: Math.max(0, state.credits + (creditDelta > 0 ? scaleRewardByMultiplier(creditDelta, apPrecheck.multiplier) : creditDelta)),
+        credits: state.credits + (creditDelta > 0 ? scaleRewardByMultiplier(creditDelta, apPrecheck.multiplier) : creditDelta),
         stats: {
           ...state.stats,
           health: clamp(state.stats.health + healthDelta, 1, 100),

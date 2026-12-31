@@ -39,6 +39,7 @@ function makeHighTierSovereign(tier: number) {
     currentJobId: job.id,
     factionId: job.faction,
     highestRankTier: Math.max(base.highestRankTier ?? 1, job.rankTier ?? tier),
+    careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}],
   };
 }
 

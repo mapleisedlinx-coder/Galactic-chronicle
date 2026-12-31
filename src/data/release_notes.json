@@ -1,14 +1,9 @@
 {
-  "version": "10.11.0",
-  "codename": "Allegiances & Mobility",
-  "releasedLabel": "Version 10.11.0",
-  "summary": "Where you live, work and belong should matter. Review exact travel, household, property and allegiance decisions without automatically moving other people or inheriting authority. Keep legitimate history and property, and recover through lawful choices.",
+  "version": "10.12.0",
+  "codename": "Replay Journeys",
+  "releasedLabel": "Version 10.12.0",
+  "summary": "Experience different lives through optional seeded journeys, start directly in one of two scoped ruler offices, and choose childhood mortality independently. Prioritizes coherent decisions, legitimate authority and meaningful economic consequences over repeat rewards.",
   "roadmap": [
-    {
-      "version": "10.12",
-      "title": "Replay Journeys",
-      "goal": "Curated alternate histories, difficulty-aware journeys and optional direct-start Emperor/Sovereign scenarios with era-appropriate authority; major worldline divergence matures in 11.x."
-    },
     {
       "version": "10.13",
       "title": "Story Rhythm & Coverage",
@@ -26,6 +21,54 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1012_journeys",
+      "category": "life",
+      "title": "Six more ways to live",
+      "metric": "Optional journeys, actual choices",
+      "summary": "Natural birth remains the main experience. New optional journeys begin with disclosed conditions, have factual route outcomes, and let you continue freely without chasing a score.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1012_sovereign",
+      "category": "careers",
+      "title": "Rule the Empire or New Republic",
+      "metric": "Two offices · three starting situations",
+      "summary": "Start directly as an adult in a documented scenario appointment. Established, fragile and inherited-crisis starts offer distinct constraints, not earned promotion credit. Review actual public resources and lawfully leave office.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1012_treasury",
+      "category": "upgrades",
+      "title": "Your treasury is not your wallet",
+      "metric": "Public income, costs and arrears",
+      "summary": "The public account has finite resources, documented annual obligations, council-approved or lawful compensation and explicit consequences for corrupt diversion. Household wealth remains separate.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1012_guardian",
+      "category": "life",
+      "title": "Childhood danger, meaningful rescue",
+      "metric": "Default · Reduced · Off",
+      "summary": "Choose childhood mortality independently. A serious danger can trigger real local guardian care or medical help, while injuries, costs and other consequences still matter.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1012_earned",
+      "category": "careers",
+      "title": "Earn rewards once, not through loopholes",
+      "metric": "Receipts, actual duties and signed credit",
+      "summary": "Companion missions and retirement commendations no longer refill after dismissal or reentry. Free outcomes cannot erase signed debt, and apex advancement checks recognized evidence.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1012_replay",
+      "category": "upgrades",
+      "title": "Clearer replay and travel decisions",
+      "metric": "Pinned seed, route, actual terms",
+      "summary": "Seeded runs preserve the rule settings and offer a factual opening preview before selecting a save slot. Travel attempts have distinct identities so a canceled paid route cannot silently authorize a later attempt.",
+      "jumpTarget": "galaxy"
+    },
     {
       "id": "v1011_passage",
       "category": "upgrades",

@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import { quoteServiceExit, settleServiceExit } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
@@ -32,6 +33,7 @@ export function resolveCareerMilestone(
   choiceId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string; unlockedItem?: UnlockedMilestoneItem } {
+  if(isScenarioCurrentJob(state))return {state,success:false,message:'Opening scenario appointment has no earned career ceremony.'};
   const milestone = getCareerMilestoneById(catalog, state.pendingCareerMilestoneId);
   if (!milestone) {
     return { state, success: false, message: 'No active career milestone ceremony.' };
@@ -140,6 +142,7 @@ export function canDefectToFaction(
 ): EligibilityResult {
   catalog=catalogForCharacter(catalog,state);
   const reasons: string[] = [];
+  if(isScenarioCurrentJob(state))reasons.push('Leave the scenario office before changing allegiance.');
   if (state.alive&&!state.prison&&(lifeDecisionBusy(state)||state.pendingProceduralEvent)) reasons.push('Resolve the current decision first');
   if(readAllegianceReview(state.allegianceReview,state)?.year===state.currentYear) reasons.push('You already reviewed your allegiance this year');
   if (!state.alive) reasons.push('Character is no longer living');

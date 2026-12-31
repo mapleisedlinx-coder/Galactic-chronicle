@@ -1,3 +1,4 @@
+import {SovereignScenarioPanel} from './SovereignScenarioPanel';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { StorySagaCard } from './StorySagaCard';
 import { LifePathCard } from './LifePathCard';
@@ -570,7 +571,8 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
 
       {/* Active Curated Scenario Tracker */}
       {s.activeScenario && <ScenarioTrackerBanner state={s} />}
-      <ReplayProgressCard state={s}/>
+      <ReplayProgressCard state={s} commit={props.commit}/>
+      {s.sovereignScenario&&<SovereignScenarioPanel state={s} catalog={c} commit={props.commit} archiveOnly/>}
 
       {/* Contextual Portrait-to-Portrait Character Drama Callout */}
       {featuredDramaContact && !s.prison && (

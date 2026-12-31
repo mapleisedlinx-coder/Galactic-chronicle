@@ -44,6 +44,7 @@ function firstEvent(
   if (crisisEvent) {
     return { ...s, pendingEventId: crisisEvent.id, pendingProceduralEvent: crisisEvent };
   }
+  if(s.guardianRescue)return s;
   const turningPoint = evaluateAutomatedDivergenceTurningPointEvent(s, catalog);
   if (turningPoint) return queueEvent(turningPoint.stateWithCooldown, turningPoint.event, catalog);
   if (age >= 18) {
@@ -66,7 +67,7 @@ function firstEvent(
 }
 
 function available(s: CharacterState) {
-  return !s.pendingEventId && !s.pendingTransitionId;
+  return !s.pendingEventId && !s.pendingTransitionId&&!s.guardianRescue;
 }
 
 function resolveAftermath(s: CharacterState, catalog: GameCatalog, rng: RngFn, year: number) {
@@ -106,7 +107,7 @@ export function resolveAnnualEvents(
   if (available(s) && age >= 12) s = queueEvent(s, evaluateReactiveConsequenceEvent(s, catalog, rng), catalog);
 
   // A living arc may supersede a regular draw, but never a procedural crisis.
-  if (!s.pendingTransitionId && age >= 10 && !crisisEvent &&
+  if (!s.pendingTransitionId&&!s.guardianRescue && age >= 10 && !crisisEvent &&
       (!s.pendingEventId || (!s.pendingProceduralEvent && rng() < 0.45))) {
     s = queueEvent(s, evaluateLivingArcEvent(s, catalog, rng), catalog);
   }
@@ -122,5 +123,5 @@ export function resolveAnnualEvents(
   if (stabilityDelta !== 0) {
     s = { ...s, sovereignAgenda: applyRegimeStabilityBoost(s, catalog, stabilityDelta) };
   }
-  return stage("career-promotion","Annual career promotion effects",applyAgeUpPromotionCheck(s, catalog));
+  return s.guardianRescue?s:stage("career-promotion","Annual career promotion effects",applyAgeUpPromotionCheck(s, catalog));
 }

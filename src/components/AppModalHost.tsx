@@ -1,3 +1,5 @@
+import {setChildMortality,readGuardianRescue,guardianTurningPoint} from '../engine/childMortality';
+import {childMortalityLabel} from './ChildMortalityControl';
 import React, { Suspense, lazy } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { setLifeDifficulty } from '../engine/difficulty';
@@ -396,6 +398,8 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   } = useGameState();
 
   if (!state) return null;
+  const guardian=readGuardianRescue(state.guardianRescue,state);
+  const turningPoint=guardian?guardianTurningPoint(state,guardian,catalog):state.pendingTurningPoint;
 
   return (
     <>
@@ -422,16 +426,16 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
 
         {!pendingTransition &&
           !pendingCareerMilestone &&
-          state.pendingTurningPoint &&
+          turningPoint &&
           phase === 'playing' && (
             <TurningPointSpotlight
-              turningPoint={state.pendingTurningPoint}
+              turningPoint={turningPoint}
               characterName={state.name}
+              guardianContext={guardian?{planet:catalog.planets.find(p=>p.id===guardian.planetId)?.name??guardian.planetId,policy:childMortalityLabel(guardian.mode),source:guardian.label}:undefined}
               onResolveChoice={(choiceId) => {
-                const res = resolveTurningPointChoice(state, choiceId, catalog);
-                playDatapadTone('confirm');
-                triggerBurstFromDiff(state, res.state, { source: 'event' });
-                commitState(res.state);
+                const latest=latestStateRef.current;if(latest!==state){showFeedback('The decision changed. Review the current terms before choosing.');return;}
+                const res = resolveTurningPointChoice(latest, choiceId, catalog);
+                if(res.state!==latest){playDatapadTone('confirm');triggerBurstFromDiff(latest,res.state,{source:'event'});commitState(res.state);}
                 showFeedback(res.summary);
                 announceLive?.(res.summary);
               }}
@@ -1064,6 +1068,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                 void flushPendingSave();
               }
             }}
+            onChangeChildMortality={mode=>{const latest=latestStateRef.current;if(!latest||latest.id!==state.id){showFeedback('The active life changed. Reopen the menu to review the childhood mortality setting.');return;}const result=setChildMortality(latest,mode);showFeedback(result.message);if(result.success&&result.state!==latest){commitState(result.state);void flushPendingSave();}}}
             onResume={() => setPhase('playing')}
             onReturnTitle={async () => { if (await flushPendingSave() && setState(null)) setPhase('title'); }}
             onResetSave={handleResetSave}

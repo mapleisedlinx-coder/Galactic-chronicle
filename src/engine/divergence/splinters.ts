@@ -293,7 +293,7 @@ export function interactWithDivergenceSplinter(
     return t;
   });
 
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const nextHeat = clamp((state.galactic_heat ?? 0) + heatDelta, 0, 100);
   const nextGalacticState =
     state.galacticState && stabilityDelta !== 0

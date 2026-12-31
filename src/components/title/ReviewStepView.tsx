@@ -1,3 +1,4 @@
+import { ChildMortalityControl } from '../ChildMortalityControl';
 import { WorldSetup } from '../WorldSetup';
 import { DifficultyControl, difficultyLabel } from '../DifficultyControl';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -57,6 +58,7 @@ export function ReviewStepView({ panel }: { panel: Props }) {
                 <DifficultyControl value={sandboxRules.difficulty ?? 'standard'}
                   onChange={difficulty => setSandboxRules(previous => ({ ...previous, difficulty }))}
                   testId="creator-difficulty-select" />
+                <ChildMortalityControl value={sandboxRules.childMortality??'difficulty-default'} onChange={childMortality=>setSandboxRules(previous=>({...previous,childMortality}))} testId="creator-child-mortality-select"/>
                 <p className="text-xs text-[#96A3B3]">Choose before launch. Ordinary lives can change difficulty later in the Game menu.</p>
               </section>
               {/* Family Background */}

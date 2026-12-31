@@ -40,6 +40,11 @@ export interface SaveSlotSummary {
   isEmpty: boolean;
   updatedAt: string | null;
   characterName?: string;
+  mode?:'ordinary'|'curated'|'replay'|'sovereign'|'isolated';
+  modeTitle?:string;
+  difficulty?:'casual'|'standard'|'hard'|'survival';
+  seed?:number;
+  appointmentTitle?:string;
   eraId?: string;
   eraName?: string;
   age?: number;

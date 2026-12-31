@@ -1,3 +1,4 @@
+import {validChildMortality} from '../childMortality';
 import {canonicalReplayOptions,finishReplayStart} from '../replay/setup';
 import {replaySeeded,uniqueReplayOwner} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
@@ -67,6 +68,7 @@ export function createCharacter(
 ): CharacterState {
   const replay=canonicalReplayOptions(options);
   if(replay){options=replay.options;rng=replaySeeded(replay.launch.seed);}
+  if(options.sandboxRules?.childMortality!==undefined&&!validChildMortality(options.sandboxRules.childMortality))throw Error('Choose a valid child mortality setting.');
   const launchScenario=options.scenarioId?getScenarioById(options.scenarioId):null;
   if(launchScenario&&!options.sandboxRules?.difficulty)options={...options,sandboxRules:{...options.sandboxRules,difficulty:launchScenario.difficulty==='Hard'?'hard':'standard'}};
   const era = getEraById(catalog, options.eraId) ?? catalog.eras[0];
@@ -130,7 +132,8 @@ export function createCharacter(
       ? options.forceSensitive
       : rng() < 0.22 + species.forceAffinityBonus + (origin?.forceAffinityBonus ?? 0);
 
-  const startingAge = clamp(options.startingAge ?? 0, 0, 30);
+  // Only a verified canonical replay definition can use its authored adult age.
+  const startingAge = replay ? replay.template.startingAge : clamp(options.startingAge ?? 0, 0, 30);
   const isChild = startingAge < ADULT_AGE;
 
   const rollStat = (base: number, mod = 0) =>
@@ -250,6 +253,7 @@ export function createCharacter(
     causeOfDeath: p.causeOfDeath,
     birthPlanetId,
     birthHomeworld: homeworld,
+    ...(isChild&&p.alive?{currentPlanetId:birthPlanetId,currentHomeworld:homeworld}:{}),
   }));
 
   const initialChronicle: ChronicleEntry[] = [
@@ -532,7 +536,7 @@ export function createCharacter(
     worldStory: hydratedWorldStory,
     deepLife: createInitialDeepLifeState(species.id),
     sandboxRules: options.sandboxRules,
-    replay: replay?{...replay.launch,owner:baseCharacter.id,route:baseCharacter.id,version:1,startedAge:baseCharacter.age,startedYear:baseCharacter.currentYear,completedGoalIds:[]}:undefined,
+    replay: replay?{...replay.launch,owner:baseCharacter.id,route:baseCharacter.id,version:2,launchSeed:replay.launch.seed,mode:'active',startedAge:baseCharacter.age,startedYear:baseCharacter.currentYear,completedGoalIds:[]}:undefined,
     activeScenario: options.scenarioId ? createScenarioInitialProgress(options.scenarioId) : null,
     chronicle: enrichedChronicle,
     storyEngine: createInitialStoryEngineState(baseCharacter),

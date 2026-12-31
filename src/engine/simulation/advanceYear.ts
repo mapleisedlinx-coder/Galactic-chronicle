@@ -1,3 +1,6 @@
+import {childHazardAt,queueGuardianRescue,restoreGuardianRescue,type ChildHazard} from '../childMortality';
+import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
+import {settleSovereignAnnual} from '../sovereignScenario/treasury';
 import {hasPendingMobility} from '../lifeAvailability';
 import {replayAnnualRng} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
@@ -547,6 +550,8 @@ export function ageUpYear(
 
   let alive = true;
   let causeOfDeath: string | null = null;
+  let childDanger:ChildHazard|undefined;
+  const childIncident=(kind:ChildHazard['kind'],sourceId:string,label:string)=>{childDanger={kind,sourceId,label,hazardAge:state.age};health=1;};
 
   // Job annual growth & occupational hazard checks (mitigated by Force combat survival & starship rating)
   if (activeJob) {
@@ -673,7 +678,8 @@ export function ageUpYear(
       if (rng() < fatalityChance) {
         const rescueHealthThreshold =
           difficulty.severe ? 65 : difficulty.mode==='hard' ? (nextAge<56?30:48) : nextAge < 56 ? 15 : 38;
-        if (health >= rescueHealthThreshold) {
+        if(childHazardAt(state.age)){childIncident('annual-occupation',activeJob.id,'A serious '+(state.age<16?'supervised training':'youth work')+' injury during '+activeJob.title);}
+        else if (health >= rescueHealthThreshold) {
           // Second-chance survival: healthy characters survive a lethal career roll with a severe wound instead of instant death
           const severeWound = 16 + Math.floor(rng() * 8);
           health = Math.max(22, health - severeWound);
@@ -708,7 +714,7 @@ export function ageUpYear(
   }
 
   // Lore-accurate premature death & natural aging checks (skipped during fixed era crisis pause)
-  if (alive && !matchedTransition) {
+  if (alive && !matchedTransition&&!childDanger) {
     const wartimeEras = ['mandalorian_wars', 'clone_wars', 'age_of_rebellion', 'rise_of_first_order'];
     const isWartime = wartimeEras.includes(nextEraId);
     const prematureRisk = accidentRisk(state,health,isWartime);
@@ -719,7 +725,8 @@ export function ageUpYear(
         state.sandboxRules?.challenge == null &&
         nextAge < 58 &&
         health >= 28;
-      if (canSurviveNearMiss) {
+      if(childHazardAt(state.age)){childIncident('annual-accident','accident/'+nextEraId,'A serious childhood health or local safety emergency');}
+      else if (canSurviveNearMiss) {
         const injuryHit = 12 + Math.floor(rng() * 8);
         health = clamp(health - injuryHit, 30, 100);
         morale = clamp(morale - 6, 0, 100);
@@ -752,7 +759,7 @@ export function ageUpYear(
     }
   }
 
-  if (alive && !state.sandboxRules?.noAgeLimit && nextAge >= state.lifespanMin - 15) {
+  if (alive && !childDanger && !state.sandboxRules?.noAgeLimit && nextAge >= state.lifespanMin - 15) {
     const diff = state.sandboxRules?.difficulty;
     const baseAgeDecay = nextAge >= state.lifespanMin ? 6 : 2;
     const ageDecay =
@@ -764,17 +771,19 @@ export function ageUpYear(
     const naturalMult = diff === 'casual' ? 0.7 : diff === 'survival' ? 1.45 : 1;
     health = clamp(health - ageDecay, 0, 100);
     if (health <= 0 || nextAge >= state.lifespanMax) {
-      alive = false;
+      if(childHazardAt(state.age))childIncident('annual-lifespan','lifespan-limit','A serious childhood health crisis');
+      else {alive = false;
       causeOfDeath = `Passed peacefully at age ${nextAge} in ${formatGalacticYear(nextYear)}, leaving behind a lasting galactic legacy.`;
-      pushLog('death', 'Into the Force', causeOfDeath);
+      pushLog('death', 'Into the Force', causeOfDeath);}
     } else if (nextAge >= state.lifespanMin) {
       const span = Math.max(1, state.lifespanMax - state.lifespanMin);
       const naturalChance = ((nextAge - state.lifespanMin) / span) * 0.38 * naturalMult;
       if (rng() < naturalChance) {
-        alive = false;
+        if(childHazardAt(state.age))childIncident('annual-lifespan','lifespan-limit','A serious childhood health crisis');
+        else {alive = false;
         health = 0;
         causeOfDeath = `Passed peacefully of old age at ${nextAge} in ${formatGalacticYear(nextYear)}.`;
-        pushLog('death', 'Into the Force', causeOfDeath);
+        pushLog('death', 'Into the Force', causeOfDeath);}
       }
     }
   }
@@ -985,7 +994,7 @@ export function ageUpYear(
   for (const rlog of rippleTick.logs) chronicle.unshift(rlog);
 
   const capacity = calculateYearlyApCapacity({
-    age: nextAge, highestRankTier: state.highestRankTier, currentJobId: nextJobId,
+    age: nextAge, highestRankTier: state.highestRankTier, currentJobId: nextJobId, sovereignScenario:state.sovereignScenario,
   }, catalog);
   const nextState: CharacterState = {
     ...state,
@@ -1051,7 +1060,9 @@ export function ageUpYear(
   };
 
 
-  const earlyArchive = captureMilestoneArchive(nextState,state,chronicle);
+  const publicSettled=settleSovereignAnnual(state,nextState,catalog,settlement.publicReceipt);
+  const prepared=childDanger?queueGuardianRescue(publicSettled,childDanger,catalog):publicSettled;
+  const earlyArchive = captureMilestoneArchive(prepared,state,chronicle);
   const systems = tickAnnualSystems(
     state, earlyArchive, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta, annualLines,
   );
@@ -1066,7 +1077,7 @@ export function ageUpYear(
   const beforeSettlement = captureMilestoneArchive(end,annualState);
   const settled = finishYear(state, beforeSettlement, catalog, {
     transition,
-    annualLines, openingForecast,
+    annualLines, openingForecast, spousePayment:settlement.spousePayment,
     recurringPrivateNet:settlement.privateNet,recurringDetained:!!nextPrison,
     recurring: netCredits - systems.districtAndInsurance,
     events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
@@ -1077,6 +1088,8 @@ export function ageUpYear(
   // The named execution stages are the receipt: never invent cash to force a match.
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
   archived=recordRegionalCauses(state,archived,catalog);
+  archived=reconcileSovereignAppointment(archived,catalog);
   archived=tickReplayProgress(archived);
+  if(archived.guardianRescue)archived=restoreGuardianRescue(archived,catalog);
   return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

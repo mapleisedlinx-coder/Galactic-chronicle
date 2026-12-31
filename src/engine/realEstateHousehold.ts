@@ -697,11 +697,12 @@ function performPropertyAction(state:CharacterState,action:PropertyAction,id:str
  * residence, date, affordability and all relevant tenure/condition terms. */
 export function quotePropertyAction(state:CharacterState,action:PropertyAction,id:string):PropertyActionQuote{
  const result=performPropertyAction(state,action,id);
- const listing=REAL_ESTATE_LISTINGS.find(l=>l.id===id),property=usablePropertyRecords(state).find(p=>p.id===id)??ensureRealEstateState(state).properties.find(p=>p.id===id);
+ const records=usablePropertyRecords(state);
+ const listing=REAL_ESTATE_LISTINGS.find(l=>l.id===id),property=records.find(p=>p.id===id);
  const cost=action==='buy'?listing?.purchasePrice??0:action==='lease'?listing?.leaseCostAnnual??0:0;
  const proceeds=action==='sell'&&property?propertySaleProceeds(property):0;
  return {owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,planetId:state.currentPlanetId,action,id,cost,proceeds,ap:0,eligible:result.success,reason:result.message,
- signature:JSON.stringify([state.eraId,propertyResidencePlanet(state),state.credits,state.actionsRemaining,state.realEstate?.primaryPropertyId,state.housingTierId,state.realEstate?.accommodationTier,usablePropertyRecords(state).map(p=>[p.id,p.ownership,p.mode,p.condition,p.purchaseValue]),action==='buy'||action==='lease'?listing:property])};
+ signature:JSON.stringify([state.eraId,propertyResidencePlanet(state),state.credits,state.actionsRemaining,state.realEstate?.primaryPropertyId,state.housingTierId,state.realEstate?.accommodationTier,records.map(p=>[p.id,p.ownership,p.mode,p.condition,p.purchaseValue]),action==='buy'||action==='lease'?listing:property])};
 }
 export function executePropertyAction(state:CharacterState,quote:PropertyActionQuote){
  const current=quotePropertyAction(state,quote.action,quote.id);

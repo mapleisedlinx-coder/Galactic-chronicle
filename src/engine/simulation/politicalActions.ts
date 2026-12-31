@@ -1,3 +1,4 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { getEarnedCareerPromotionGate, recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -149,7 +150,7 @@ export function getPoliticalMenuSummary(
   const corruptionRisk = clamp(state.politicalCorruption ?? 0, 0, 100);
   const promotionBoost = clamp(state.politicalPromotionBoost ?? 0, 0, 60);
 
-  if (!isPoliticalRole || !currentJob) {
+  if (!isPoliticalRole || !currentJob || isScenarioCurrentJob(state)) {
     return {
       isPoliticalRole: false,
       currentJob,
@@ -169,7 +170,7 @@ export function getPoliticalMenuSummary(
   const apexJob = getPoliticalApexJob(currentJob, catalog);
   const isAtApex = Boolean(apexJob && apexJob.id === currentJob.id);
   const eligibleSenator = !isAtApex && isSenatorTierOrHigher(currentJob, catalog);
-  const voteProof=getEarnedCareerPromotionGate(state,6);
+  const voteProof=getEarnedCareerPromotionGate(state,6,catalog,currentJob);
   const canCallVote = eligibleSenator&&voteProof.met;
 
   let voteUnlockReason: string | null = null;
@@ -328,7 +329,7 @@ export function performPoliticalAction(
         stats: scaled.stats,
         statProgress: scaled.statProgress,
         chronicle: prependChronicle(entry, state.chronicle),
-      },job.rankTier,"directive","politics:campaign-lobby",false),
+      },job.rankTier,"directive","politics:campaign-lobby",false,catalog,job),
     };
   }
 
@@ -546,7 +547,7 @@ export function performPoliticalAction(
         statProgress: scaled.statProgress,
         chronicle: prependChronicle(entry, state.chronicle),
       };
-      enactedState = recordApexOutcome(enactedState,job.rankTier,"directive","politics:bill:"+(selectedBill?.id??"default"),true);
+      enactedState = recordApexOutcome(enactedState,job.rankTier,"directive","politics:bill:"+(selectedBill?.id??"default"),true,catalog,job);
       enactedState = recordGameplayDivergenceSignal(
         enactedState,
         {

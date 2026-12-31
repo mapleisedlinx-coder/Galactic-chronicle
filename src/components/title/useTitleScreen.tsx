@@ -64,7 +64,8 @@ type TitleViewMode = 'landing' | 'step1' | 'step2' | 'step3';
 export interface TitleScreenProps {
   catalog: GameCatalog;
   savedState: CharacterState | null;
-  onStartNew: (options: CreateCharacterOptions) => void;
+  launchChooserOpen?:boolean;
+  onStartNew: (options: CreateCharacterOptions,fingerprint?:string) => void;
   onContinue: (overrideState?: CharacterState, openPriority?: boolean, expectedRevision?:string|null) => void;
   onSaveSlotChanged?: (nextState: CharacterState | null) => void;
 }
@@ -78,6 +79,7 @@ export const STEP_META: Array<{ id: Exclude<TitleViewMode, 'landing'>; num: stri
 export function useTitleScreen({
   catalog,
   savedState,
+  launchChooserOpen=false,
   onStartNew,
   onContinue,
   onSaveSlotChanged,
@@ -663,6 +665,7 @@ export function useTitleScreen({
   return {
     catalog,
     savedState,
+    launchChooserOpen,
     onStartNew,
     onContinue:handleContinueCurrent,
     onSaveSlotChanged,

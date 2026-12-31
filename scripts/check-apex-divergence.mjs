@@ -10,6 +10,7 @@ const artifactDir=process.env.GC_BROWSER_ARTIFACT_DIR||'ui-checks';mkdirSync(art
 const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
 let browser;
 const fixture=JSON.parse(readFileSync('scripts/fixtures/fleet.json','utf8'));
+const jobs=JSON.parse(readFileSync('public/data/jobs_age_of_rebellion.json','utf8'));
 const key='sw_life_sim_save_slots_v2',results=[];
 try{
  browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -17,7 +18,11 @@ try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin||r.request().url().startsWith('data:')?r.continue():r.abort());
   const t={id:'diplomatic_reform',label:'Diplomatic Reform',domainSummary:'Civic reform',progress:70,stage:'critical',forkChoice:null,forkYear:null,keynoteShift:'Verified pressure',counterPressure:0};
-  const life={...fixture,name:'Apex QA Tier '+tier,age:48,currentJobId:'age_of_rebellion_rebel_alliance_tier12_sovereign_t'+tier,highestRankTier:tier,acknowledgedSupremacyTier:tier,credits:100000,peakCredits:100000,actionsRemaining:5,maxActionsPerYear:5,careerHistory:[],retirement:null,livingGalaxy5:undefined,activeInjury:null,fleetCommand:null,activeSieges:[],relationships:[],pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingProceduralEvent:null,pendingTurningPoint:null,chronicle:[],alive:true,prison:null,divergenceEngine:{divergenceIndex:20,timelineBranchTitle:'QA trajectory',threads:[t],ripples:[],inputLog:[],lastAftermathYear:null,aftermathCount:0}};
+  const job=jobs.find(j=>j.id==='age_of_rebellion_rebel_alliance_tier12_sovereign_t'+tier);
+  assert.ok(job&&job.rankTier===tier&&job.faction===fixture.factionId&&job.era.includes(fixture.eraId));
+  // Controlled already-held appointment; no earned work or earlier promotion is invented.
+  const history=[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:fixture.currentYear,endYear:null,yearsServed:0}];
+  const life={...fixture,name:'Apex QA Tier '+tier,age:48,currentJobId:job.id,highestRankTier:tier,acknowledgedSupremacyTier:tier,credits:100000,peakCredits:100000,actionsRemaining:5,maxActionsPerYear:5,careerHistory:history,yearsInCurrentJob:0,apexPromotionProof:undefined,retirement:null,livingGalaxy5:undefined,activeInjury:null,fleetCommand:null,activeSieges:[],relationships:[],pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingProceduralEvent:null,pendingTurningPoint:null,chronicle:[],alive:true,prison:null,divergenceEngine:{divergenceIndex:20,timelineBranchTitle:'QA trajectory',threads:[t],ripples:[],inputLog:[],lastAftermathYear:null,aftermathCount:0}};
   await context.addInitScript(({key,life})=>{Math.random=()=>.99;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:life}}));},{key,life});
   const page=await context.newPage();page.setDefaultTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin);await page.getByTestId('title-continue-btn').click();await page.getByTestId('life-story').waitFor();

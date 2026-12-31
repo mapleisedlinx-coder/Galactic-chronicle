@@ -1,7 +1,9 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { catalogForCharacter } from '../governance/registry';
 import { dischargeService } from '../serviceObligations';
 import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
+import { readMilestoneArchive } from '../chronicle/milestoneArchive';
 import { allowance } from '../frontlines';
 import { ensureElectionState } from '../elections';
 import type {
@@ -22,21 +24,36 @@ import {
 import { getJobById, getTotalCareerYearsServed } from '../catalogIndex';
 import { evaluateLifeRibbons } from '../legacyAndCharity';
 
+function previousRetirementAward(state: CharacterState): CharacterState['retirementAward'] {
+  const prior = state.retirementAward;
+  if (prior?.owner === state.id && Number.isSafeInteger(prior.year) && prior.year <= state.currentYear &&
+      (prior.amount === null || Number.isSafeInteger(prior.amount) && prior.amount >= 0)) return prior;
+  if (state.retirement && Number.isSafeInteger(state.retirement.retiredYear) &&
+      state.retirement.retiredYear <= state.currentYear) {
+    return { owner: state.id, year: state.retirement.retiredYear, amount: null };
+  }
+  const record = [...state.chronicle,
+    ...(readMilestoneArchive(state.milestoneArchive, state.id, state.currentYear, state.age)?.entries ?? [])]
+    .find(e => e.type === 'career' && e.id.startsWith('retire_') && e.year <= state.currentYear &&
+      e.title.startsWith('Retired from Active Service:'));
+  return record ? { owner: state.id, year: record.year, amount: null } : undefined;
+}
+
 export function checkRetirementEligibility(
   state: CharacterState,
   catalog: GameCatalog
 ): RetirementEligibilityResult {
   catalog = catalogForCharacter(catalog,state);
   const reasons: string[] = [];
-  const currentJob = getJobById(catalog, state.currentJobId);
+  const currentJob = isScenarioCurrentJob(state)?undefined:getJobById(catalog, state.currentJobId);
   const totalYearsServed = getTotalCareerYearsServed(state);
 
   // Determine reference role & salary (prefer active job; otherwise highest-tier/latest career record)
   let referenceJobTitle: string | null = currentJob?.title ?? null;
   let referenceSalary = currentJob?.salary ?? 0;
 
-  if (!currentJob && state.careerHistory.length > 0) {
-    const bestHistoryEntry = state.careerHistory.reduce((best, entry) =>
+  if (!currentJob && state.careerHistory.some(h=>h.source!=='sovereign-scenario')) {
+    const bestHistoryEntry = state.careerHistory.filter(h=>h.source!=='sovereign-scenario').reduce((best, entry) =>
       entry.rankTier >= best.rankTier ? entry : best
     );
     referenceJobTitle = bestHistoryEntry.title;
@@ -47,12 +64,13 @@ export function checkRetirementEligibility(
   const pensionRate = Math.min(0.75, 0.25 + totalYearsServed * 0.02);
   const estimatedAnnualPension =
     (referenceSalary > 0 ? Math.max(600, Math.round(referenceSalary * pensionRate)) : 0) + allowance(state);
-  const estimatedBonus = Math.round(estimatedAnnualPension * 0.5);
+  const estimatedBonus = previousRetirementAward(state) ? 0 : Math.round(estimatedAnnualPension * 0.5);
 
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Cannot retire while incarcerated');
   if (state.retirement) reasons.push('Already retired');
-  if (!currentJob && state.careerHistory.length === 0) {
+  if (isScenarioCurrentJob(state)) reasons.push('Leave the scenario office before ordinary retirement.');
+  if (!currentJob && !state.careerHistory.some(h=>h.source!=='sovereign-scenario')) {
     reasons.push('Must hold a career role before retiring');
   }
   if (
@@ -90,10 +108,10 @@ export function retireFromCareer(
     };
   }
 
-  const currentJob = getJobById(catalog, state.currentJobId);
+  const currentJob = isScenarioCurrentJob(state)?undefined:getJobById(catalog, state.currentJobId);
   const bestHistoryEntry =
-    state.careerHistory.length > 0
-      ? state.careerHistory.reduce((best, entry) =>
+    state.careerHistory.some(h=>h.source!=='sovereign-scenario')
+      ? state.careerHistory.filter(h=>h.source!=='sovereign-scenario').reduce((best, entry) =>
           entry.rankTier >= best.rankTier ? entry : best
         )
       : null;
@@ -110,6 +128,7 @@ export function retireFromCareer(
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   const annualPension = check.estimatedAnnualPension;
   const retirementBonus = check.estimatedBonus;
+  const previousAward = previousRetirementAward(state);
   const nextCredits = state.credits + retirementBonus;
 
   const retirement: RetirementState = {
@@ -128,7 +147,7 @@ export function retireFromCareer(
     age: state.age,
     type: 'career',
     title: `Retired from Active Service: ${formerJobTitle}`,
-    body: `After ${check.totalYearsServed} year${check.totalYearsServed === 1 ? '' : 's'} of service, you retired with honors, receiving a ${retirementBonus.toLocaleString()} cr commendation bonus and an annual pension of ${annualPension.toLocaleString()} cr/yr.`,
+    body: `After ${check.totalYearsServed} year${check.totalYearsServed === 1 ? '' : 's'} of service, you retired with honors, ${previousAward ? 'resuming pension without a repeat commendation' : `receiving a ${retirementBonus.toLocaleString()} cr commendation bonus`}, with an annual pension of ${annualPension.toLocaleString()} cr/yr.`,
   };
 
   const prevHeldOffice = state.electionState?.heldOffice ?? null;
@@ -146,6 +165,7 @@ export function retireFromCareer(
     promotionMerit: 0,
     highestRankTier: Math.max(state.highestRankTier ?? 1, formerRankTier),
     retirement,
+    retirementAward: previousAward ?? { owner: state.id, year: state.currentYear, amount: retirementBonus },
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
     electionState: nextElectionState,
@@ -153,7 +173,7 @@ export function retireFromCareer(
     peakCredits: Math.max(state.peakCredits, nextCredits),
     stats: {
       ...state.stats,
-      morale: clamp(state.stats.morale + 12, 0, 100),
+      morale: clamp(state.stats.morale + (previousAward ? 0 : 12), 0, 100),
     },
     careerHistory: updatedHistory,
     chronicle: prependChronicle(entry, state.chronicle),
@@ -164,7 +184,7 @@ export function retireFromCareer(
     success: true,
     annualPension,
     retirementBonus,
-    message: `Retired as ${formerJobTitle}! +${retirementBonus.toLocaleString()} cr bonus & ${annualPension.toLocaleString()} cr/yr pension.${sale ? " " + businessExitMessage(sale) : ""}`,
+    message: `Retired as ${formerJobTitle}! ${previousAward ? 'Commendation already awarded; ' : `+${retirementBonus.toLocaleString()} cr bonus & `}${annualPension.toLocaleString()} cr/yr pension.${sale ? " " + businessExitMessage(sale) : ""}`,
     state: dischargeService(retiredState),
   };
 }
@@ -183,6 +203,7 @@ export function endRetirement(state: CharacterState): CharacterState {
   return {
     ...state,
     retirement: null,
+    retirementAward: previousRetirementAward(state),
     chronicle: prependChronicle(entry, state.chronicle),
   };
 }

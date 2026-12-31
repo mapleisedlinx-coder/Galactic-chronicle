@@ -148,10 +148,13 @@ export interface RecruitedLivingCompanion {
   inheritedFromGeneration?: number;
   lastBanterYear?: number;
   lastInteractionYear?: number;
+  lastRecruitYear?: number;
 }
 
 export interface LivingCompanionSystemState {
   roster: RecruitedLivingCompanion[];
+  /** Former companions of this life, bounded by the catalog. */
+  departed?: { owner: string; entries: RecruitedLivingCompanion[] };
   featuredCompanionId: string | null;
   lastBanterLine: string | null;
 }

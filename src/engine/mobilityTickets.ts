@@ -1,22 +1,36 @@
 import type {CharacterState as Life,PendingWorldArrival,PendingHyperspaceTransit,HyperlaneRouteId} from './types';
 export const mobilityRoute=(s:Life)=>s.timeline?.id??s.id;
 export type ArrivalEpisode={version:1;owner:string;route:string;era:string;year:number;origin:string|null;destination:string;visit:number;controller:string;priorController?:string;reason:'first_visit'|'regime_change'};
-export type TransitEpisode={version:1;owner:string;route:string;era:string;year:number;origin:string;destination:string;visit:number;hyperlane:HyperlaneRouteId;encounter:string;fare:number;ap:number};
+export type LegacyTransitEpisode={version:1;owner:string;route:string;era:string;year:number;origin:string;destination:string;visit:number;hyperlane:HyperlaneRouteId;encounter:string;fare:number;ap:number};
+export type TransitEpisode=Omit<LegacyTransitEpisode,'version'>&{version:2;attempt:number};
+export type VoyageAttemptLedger={version:1;owner:string;route:string;era:string;year:number;count:number};
+const MAX_VOYAGE_ATTEMPTS=1_000_000;
 export type MobilityChoiceTicket={episode:string;choiceId:string;terms:string};
 const obj=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==='object'&&!Array.isArray(x);
 const text=(x:unknown,n=800):x is string=>typeof x==='string'&&x.length>0&&x.length<=n;
 const int=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x);
 const route=(x:unknown):x is HyperlaneRouteId=>x==='safe_core'||x==='rim_shortcut'||x==='shadow_run';
 const identity=(s:Life)=>({owner:s.id,route:mobilityRoute(s),era:s.eraId,year:s.currentYear});
-export const mobilityKey=(e:ArrivalEpisode|TransitEpisode)=>JSON.stringify('hyperlane' in e?[e.version,e.owner,e.route,e.era,e.year,e.origin,e.destination,e.visit,e.hyperlane,e.encounter,e.fare,e.ap]:[e.version,e.owner,e.route,e.era,e.year,e.origin,e.destination,e.visit,e.controller,e.priorController??null,e.reason]);
+export const mobilityKey=(e:ArrivalEpisode|TransitEpisode)=>JSON.stringify('hyperlane' in e?[e.version,e.owner,e.route,e.era,e.year,e.origin,e.destination,e.visit,e.hyperlane,e.encounter,e.fare,e.ap,e.attempt]:[e.version,e.owner,e.route,e.era,e.year,e.origin,e.destination,e.visit,e.controller,e.priorController??null,e.reason]);
 export const sameMobilityTicket=(a:unknown,b:MobilityChoiceTicket)=>obj(a)&&a.episode===b.episode&&a.choiceId===b.choiceId&&a.terms===b.terms;
 export function mintArrivalEpisode(s:Life,destination:string,visit:number,controller:string,reason:ArrivalEpisode['reason'],priorController?:string):ArrivalEpisode{
  return {version:1,...identity(s),origin:s.currentPlanetId,destination,visit,controller,reason,...(priorController?{priorController}:{})};
 }
-export function mintTransitEpisode(s:Life,destination:string,hyperlane:HyperlaneRouteId,encounter:string,fare:number,ap:number):TransitEpisode{
- return {version:1,...identity(s),origin:s.currentPlanetId,destination,visit:(s.worldStory?.worldRecords?.[destination]?.visits??0)+1,hyperlane,encounter,fare,ap};
+export function voyageAttemptLedger(s:Life):VoyageAttemptLedger|undefined{
+ const raw=s.frontier?.voyageAttempts;
+ return obj(raw)&&exactIdentity(raw,s)&&int(raw.count)&&raw.count>=1&&raw.count<=MAX_VOYAGE_ATTEMPTS?{version:1,...identity(s),count:raw.count}:undefined;
 }
-function exactIdentity(x:Record<string,unknown>,s:Life){return x.version===1&&x.owner===s.id&&x.route===mobilityRoute(s)&&x.era===s.eraId&&x.year===s.currentYear;}
+export function nextVoyageAttempt(s:Life):number|null{
+ const count=voyageAttemptLedger(s)?.count??0;
+ return count<MAX_VOYAGE_ATTEMPTS?count+1:null;
+}
+export function recordVoyageAttempt(s:Life,count:number):VoyageAttemptLedger{
+ return {version:1,...identity(s),count};
+}
+export function mintTransitEpisode(s:Life,destination:string,hyperlane:HyperlaneRouteId,encounter:string,fare:number,ap:number,attempt:number):TransitEpisode{
+ return {version:2,...identity(s),origin:s.currentPlanetId,destination,visit:(s.worldStory?.worldRecords?.[destination]?.visits??0)+1,hyperlane,encounter,fare,ap,attempt};
+}
+function exactIdentity(x:Record<string,unknown>,s:Life,version=1){return x.version===version&&x.owner===s.id&&x.route===mobilityRoute(s)&&x.era===s.eraId&&x.year===s.currentYear;}
 export function arrivalEpisode(s:Life,p:PendingWorldArrival):ArrivalEpisode|undefined{
  if(!obj(p)||p.recoveryOnly||p.planetId!==s.currentPlanetId)return;
  const record=s.worldStory?.worldRecords?.[s.currentPlanetId];
@@ -41,8 +55,13 @@ export function transitEpisode(s:Life,p:PendingHyperspaceTransit):TransitEpisode
  const visit=(s.worldStory?.worldRecords?.[p.destinationPlanetId]?.visits??0)+1;
  if(p.episode!==undefined){
   const x=p.episode;
-  if(!obj(x)||!exactIdentity(x,s)||x.origin!==s.currentPlanetId||x.destination!==p.destinationPlanetId||x.hyperlane!==p.routeId||x.encounter!==p.encounterId||x.fare!==p.fareCredits||!int(x.ap)||x.ap<0||x.ap>1||x.visit!==visit)return;
-  return mintTransitEpisode(s,p.destinationPlanetId,p.routeId,p.encounterId,p.fareCredits,x.ap);
+  if(!obj(x)||(x.version!==1&&x.version!==2)||!exactIdentity(x,s,x.version)||x.origin!==s.currentPlanetId||x.destination!==p.destinationPlanetId||x.hyperlane!==p.routeId||x.encounter!==p.encounterId||x.fare!==p.fareCredits||!int(x.ap)||x.ap<0||x.ap>1||x.visit!==visit)return;
+  const ledger=voyageAttemptLedger(s);
+  // The valid 10.11 boarding becomes the first observed attempt of the new
+  // schema. Old unrecorded cancelled attempts are unknown, not reconstructed.
+  const attempt=x.version===1&&!ledger?1:x.version===2?x.attempt:undefined;
+  if(!int(attempt)||attempt<1||(x.version===2&&ledger?.count!==attempt)||(x.version===1&&ledger))return;
+  return mintTransitEpisode(s,p.destinationPlanetId,p.routeId,p.encounterId,p.fareCredits,x.ap,attempt);
  }
  // Legacy transit has no independent destination, owner or paid-fare
  // receipt. Do not guess a boarding episode from a mutable pending payload.
@@ -62,15 +81,17 @@ export function sanitizePendingMobility(s:Life):Life{
  if(t){
   const episode=transitEpisode(s,t);
   const safe:PendingHyperspaceTransit={destinationPlanetId:bounded(t.destinationPlanetId,'unknown',100),destinationPlanetName:bounded(t.destinationPlanetName,'Unknown destination'),routeId:route(t.routeId)?t.routeId:'safe_core',encounterId:bounded(t.encounterId,'unknown'),fareCredits:int(t.fareCredits)&&t.fareCredits>=0?t.fareCredits:0,hasContraband:t.hasContraband===true,...(episode?{episode}:{recoveryOnly:true})};
-  next={...next,frontier:{...s.frontier!,pendingTransit:safe}};
+  next={...next,frontier:{...s.frontier!,...(episode?{voyageAttempts:recordVoyageAttempt(s,episode.attempt)}:{}),pendingTransit:safe}};
  }
  return next;
 }
 export function forkMobility(before:Life,next:Life):Life{
  let out=next;
+ const counter=voyageAttemptLedger(before);
+ if(counter&&next.frontier)out={...out,frontier:{...next.frontier,voyageAttempts:recordVoyageAttempt(next,counter.count)}};
  const p=before.worldStory?.pendingArrival;
  if(p&&next.worldStory){const e=arrivalEpisode(before,p);out={...out,worldStory:{...next.worldStory,pendingArrival:{...p,...(e?{episode:{...e,owner:next.id,route:mobilityRoute(next)}}:{recoveryOnly:true})}}};}
  const t=before.frontier?.pendingTransit;
- if(t&&next.frontier){const e=transitEpisode(before,t);out={...out,frontier:{...next.frontier,pendingTransit:{...t,...(e?{episode:{...e,owner:next.id,route:mobilityRoute(next)}}:{recoveryOnly:true})}}};}
+ if(t&&next.frontier){const e=transitEpisode(before,t);out={...out,frontier:{...out.frontier!,...(e?{voyageAttempts:recordVoyageAttempt(next,e.attempt)}:{}),pendingTransit:{...t,...(e?{episode:{...e,owner:next.id,route:mobilityRoute(next)}}:{recoveryOnly:true})}}};}
  return out;
 }

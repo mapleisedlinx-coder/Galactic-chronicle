@@ -17,9 +17,11 @@ import type {CharacterState,GameCatalog,PlanetData,DivergenceThreadId,JobData} f
 const jobs=JSON.parse(readFileSync('public/data/jobs_clone_wars.json','utf-8')) as JobData[];
 const catalog:GameCatalog={...BASE_CATALOG,jobs,planets:JSON.parse(readFileSync('public/data/planets.json','utf-8')) as PlanetData[]};
 const threadId='diplomatic_reform' as const;
+const held=(s:CharacterState,j:JobData)=>[{jobId:j.id,title:j.title,factionId:j.faction,rankTier:j.rankTier,startYear:s.currentYear,endYear:null,yearsServed:0}];
 function fixture(rank:number,id:DivergenceThreadId=threadId,progress=70){
  let s=createCharacter(catalog,{name:'Apex Fixture',speciesId:'human',gender:'male',eraId:'clone_wars',factionId:'galactic_republic',forceSensitive:false,startingAge:35},()=>0.42);
- s={...s,currentJobId:rank>=15?jobs.find(j=>j.rankTier===rank&&j.faction==='galactic_republic')!.id:null,careerHistory:[],highestRankTier:rank,credits:100000,actionsRemaining:5,galactic_heat:35,factionRep:{...s.factionRep,galactic_republic:30}};
+ const job=rank>=15?jobs.find(j=>j.rankTier===rank&&j.faction==='galactic_republic'):undefined;
+ s={...s,age:Math.max(s.age,job?.requirements.minAge??0),currentJobId:job?.id??null,careerHistory:job?held(s,job):[],highestRankTier:rank,credits:100000,actionsRemaining:5,galactic_heat:35,factionRep:{...s.factionRep,galactic_republic:30}};
  s.galacticState={...ensureGalacticTimelineState(s,catalog),galacticStability:65,factionPowerBalance:{galactic_republic:30}};
  const div=ensureReactiveDivergenceState(s);
  s.divergenceEngine={...div,divergenceIndex:20,threads:div.threads.map(t=>t.id===id?{...t,progress,counterPressure:60}:t.id===getThreadMeta(id).counterThreadId?{...t,counterPressure:60}:t)};
@@ -70,7 +72,8 @@ test('fork paths differ, same-year spam and unfunded or premature reversal rejec
  const year=r.state.currentYear;
  const sameYearState={...r.state,divergenceEngine:{...r.state.divergenceEngine!,threads:r.state.divergenceEngine!.threads.map(t=>t.id===threadId?{...t,progress:70}:t)}};
  const sameYear=enactReactiveDivergenceFork(sameYearState,catalog,threadId,'stabilize_canon');assert.equal(sameYear.success,false);assert.equal(sameYear.state,sameYearState);assert.match(sameYear.message,/One apex mandate/);
- const cooled=enactReactiveDivergenceFork({...r.state,currentJobId:null,currentYear:year+1,highestRankTier:14},catalog,id,'stabilize_canon');assert.equal(cooled.success,false);assert.match(cooled.message,/cooling-off/);
+ const sectorJob=jobs.find(j=>j.rankTier===14&&j.faction===s.factionId)!;
+ const cooled=enactReactiveDivergenceFork({...r.state,currentJobId:sectorJob.id,careerHistory:held(r.state,sectorJob),currentYear:year+1,highestRankTier:14},catalog,id,'stabilize_canon');assert.equal(cooled.success,false);assert.match(cooled.message,/cooling-off/);
  const empty={...s,credits:0};assert.equal(enactReactiveDivergenceFork(empty,catalog,id,'fracture_open').state,empty);
  const unlimited={...s,sandboxRules:{...s.sandboxRules,unlimitedActions:true} as NonNullable<CharacterState['sandboxRules']>};
  const steered=steerDivergenceThread(unlimited,catalog,id);assert.ok(steered.success);assert.equal(steerDivergenceThread(steered.state,catalog,threadId).success,false);
@@ -93,7 +96,7 @@ test('historic, stale and wrong-faction apex ranks cannot authorize mandates; va
  const s=fixture(20);
  const job=jobs.find(j=>j.id===s.currentJobId)!;
  for(const noAppointment of [
-  {...s,currentJobId:null}, {...s,currentJobId:'missing-apex'}, {...s,factionId:'jedi_order'},
+  {...s,currentJobId:null}, {...s,careerHistory:[]}, {...s,currentJobId:'missing-apex'}, {...s,factionId:'jedi_order'},
   {...s,eraId:'high_republic'}, {...s,retirement:{formerRankTier:20} as NonNullable<CharacterState['retirement']>,currentJobId:null},
  ]){
    assert.ok(getEffectiveDivergenceRankTier(noAppointment,catalog)<15);
@@ -102,13 +105,14 @@ test('historic, stale and wrong-faction apex ranks cannot authorize mandates; va
    assert.equal(enactReactiveDivergenceFork(noAppointment,catalog,threadId,'fracture_open').success,false);
  }
  assert.equal(getEffectiveDivergenceRankTier(s,catalog),20);
+ assert.equal(getEffectiveDivergenceRankTier({...s,careerHistory:s.careerHistory.map(h=>({...h,title:'Historical display title'}))},catalog),20,'exact job identity survives title revision');
  const civilian=jobs.find(j=>j.rankTier===20&&j.faction==='independent_civilian');
  assert.ok(civilian);
- const alliedCivilian={...s,currentJobId:civilian.id};
+ const alliedCivilian={...s,age:Math.max(s.age,civilian.requirements.minAge),currentJobId:civilian.id,careerHistory:held(s,civilian)};
  assert.equal(getEffectiveDivergenceRankTier(alliedCivilian,catalog),20,'earned independent career preserves personal allegiance');
 
  const procedural={...job,id:'alt_cosmic_test',rankTier:20};
- const alternate={...s,currentJobId:procedural.id,galacticState:{...s.galacticState!,activeAlternateEra:{proceduralJobs:[procedural]} as unknown as NonNullable<NonNullable<CharacterState['galacticState']>['activeAlternateEra']>}};
+ const alternate={...s,currentJobId:procedural.id,careerHistory:held(s,procedural),galacticState:{...s.galacticState!,activeAlternateEra:{proceduralJobs:[procedural]} as unknown as NonNullable<NonNullable<CharacterState['galacticState']>['activeAlternateEra']>}};
  assert.equal(getEffectiveDivergenceRankTier(alternate,catalog),20);
  const retired={...s,currentJobId:null,careerHistory:[]};assert.equal(getEffectiveDivergenceRankTier(retired,catalog),14);
 });

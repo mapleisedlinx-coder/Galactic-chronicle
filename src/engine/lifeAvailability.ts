@@ -6,7 +6,7 @@ export function hasPendingRoutineDecision(state: CharacterState): boolean {
     state.pendingEventId ||
       state.pendingTransitionId ||
       state.pendingCareerMilestoneId ||
-      state.pendingTurningPoint ||
+      state.pendingTurningPoint || state.guardianRescue ||
       state.electionState?.pendingResolution ||
       hasPendingMobility(state)
   );

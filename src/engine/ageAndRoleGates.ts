@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from './sovereignScenario/model';
 import { heldOfficeJurisdictionLock } from './elections/jurisdiction';
 import { ADULT_AGE, isChildRelationship } from './enginePrimitives';
 import type {
@@ -400,6 +401,7 @@ export function checkSenateFloorDutyAccess(
   state: CharacterState,
   catalog?: GameCatalog
 ): GateCheckResult {
+  if(isScenarioCurrentJob(state))return {allowed:false,reason:'Use the scenario public office decisions; private legislative and diplomatic rewards are not available.'};
   if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
     return {
       allowed: false,
@@ -458,6 +460,7 @@ export function checkDiplomaticSummitAccess(
   state: CharacterState,
   catalog?: GameCatalog
 ): GateCheckResult {
+  if(isScenarioCurrentJob(state))return {allowed:false,reason:'Use the scenario public office decisions; private legislative and diplomatic rewards are not available.'};
   if (!state.alive) {
     return { allowed: false, reason: 'Character is deceased.' };
   }

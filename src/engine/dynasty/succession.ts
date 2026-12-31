@@ -38,7 +38,9 @@ import { getHeirloomById } from '../expandedSystems';
 import { inheritSector } from '../farshore';
 import { inheritForgeAssetsForHeir } from '../forgeAndShowdowns';
 import { ensureFrontierState } from '../frontier/state';
-import { getSupremacyThronePerks } from '../governance/supremacy';
+import { getSupremacyThronePerks,getSupremacyTrackProfile } from '../governance/supremacy';
+import {classifyCareerAuthorityTrack} from '../governance/authority';
+import {findJobInStateOrCatalog} from '../governance/registry';
 import { inheritHorizons } from '../horizonAtlas';
 import { inheritSettlements } from '../settlements';
 import { inheritHouse } from '../bloodlines';
@@ -401,6 +403,13 @@ export function continueAsChild(
 
   const parentBestTier = parentState.highestRankTier ?? 1;
   const parentSupremacyPerks = getSupremacyThronePerks(parentState, catalog);
+  // Current command ceases at death. An already acknowledged, genuinely earned
+  // appointment can still explain a historical heir title without restoring power.
+  const earnedTitleSource=parentState.careerHistory.filter(h=>h.source!=='sovereign-scenario'&&h.rankTier>=15&&h.rankTier<=(parentState.acknowledgedSupremacyTier??0)).sort((a,b)=>b.rankTier-a.rankTier)[0];
+  const earnedTitleJob=earnedTitleSource?findJobInStateOrCatalog(parentState,catalog,earnedTitleSource.jobId):undefined;
+  const historicalTrack=earnedTitleJob&&earnedTitleJob.rankTier===earnedTitleSource?.rankTier&&earnedTitleJob.faction===earnedTitleSource.factionId
+    ?getSupremacyTrackProfile(classifyCareerAuthorityTrack(earnedTitleJob).trackCategory,parentState.forceAlignment):undefined;
+  const historicalTitle=historicalTrack?(earnedTitleSource!.rankTier>=18?historicalTrack.heirTitleApex:historicalTrack.heirTitleBase):null;
   const inheritedApexTier = Math.max(
     1,
     parentState.heirAppointedTier ?? 1,
@@ -408,7 +417,7 @@ export function continueAsChild(
     parentBestTier >= 20 ? 12 : parentBestTier >= 18 ? 8 : parentBestTier >= 15 ? 5 : 1
   );
   const inheritedSupremacyTitle =
-    parentSupremacyPerks.heirTitle ?? parentState.inheritedSupremacyTitle ?? null;
+    parentSupremacyPerks.heirTitle ?? historicalTitle ?? parentState.inheritedSupremacyTitle ?? null;
 
   const openingEntry: ChronicleEntry = {
     id: makeLogId('heir', parentState.currentYear, childAge, 1),
@@ -548,6 +557,7 @@ export function continueAsChild(
     // Keep campaign settings without replaying the founder's starting bonuses or challenge.
     sandboxRules: parentState.sandboxRules && {
       difficulty: parentState.sandboxRules.difficulty,
+      childMortality:parentState.sandboxRules.childMortality,
       history: parentState.sandboxRules.history,
       frequency: parentState.sandboxRules.frequency,
       instability: parentState.sandboxRules.instability,
@@ -616,6 +626,7 @@ export function continueAsChild(
         ...ensureFrontierState(parentState),
         activeContracts: [],
         pendingTransit: null,
+        voyageAttempts: undefined,
         activePersonalArcs: [],
         modularLoadoutsByShipId: inheritedLoadouts,
       };

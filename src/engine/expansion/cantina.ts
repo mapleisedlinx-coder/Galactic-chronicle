@@ -215,7 +215,7 @@ export function commitSabaccOutcome(
     return { state, success: false, message: gate.reason ?? 'Cannot play Sabacc right now.' };
   }
   const exp = ensureGalacticExpansionState(state);
-  const nextCredits = Math.max(0, state.credits + session.payoutDelta);
+  const nextCredits = state.credits + session.payoutDelta;
   const heatDelta = session.outcome === 'caught' ? 14 : session.cheated ? 4 : 0;
   const moraleDelta = session.outcome === 'win' ? 5 : session.outcome === 'caught' ? -8 : -2;
 
@@ -259,7 +259,7 @@ export function commitLiveCantinaResult(
   if (!gate.allowed) return {state,success:false,message:gate.reason ?? 'Wager unavailable.'};
   if (!Number.isFinite(result.payoutDelta)) return {state,success:false,message:'Invalid wager result.'};
   const exp = ensureGalacticExpansionState(state);
-  const credits = Math.max(0,state.credits+result.payoutDelta);
+  const credits = state.credits+result.payoutDelta;
   const next = pushExpansionChronicle({
     ...state,
     credits,

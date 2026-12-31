@@ -383,7 +383,7 @@ test('Crew passive bonuses still allow promotion checks when base personal stat 
     ],
   };
 
-  const check = checkPromotionEligibility(withFixtureCareerProof(cappedWithSupport,2), catalog);
+  const check = checkPromotionEligibility(withFixtureCareerProof(cappedWithSupport,2,catalog), catalog);
   assert.equal(
     check.eligible,
     true,

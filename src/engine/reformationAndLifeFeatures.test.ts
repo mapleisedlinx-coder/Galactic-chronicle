@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -145,7 +146,7 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
   const highJob =
     catalog.jobs.find((j) => j.rankTier >= 15 && j.faction === 'galactic_republic') ??
     catalog.jobs.find((j) => j.rankTier >= 15)!;
-  state = {
+  state = withFixtureAuthorityAppointment({
     ...state,
     age: 38,
     credits: 150000,
@@ -153,7 +154,7 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
     highestRankTier: highJob.rankTier,
     stats: { ...state.stats, charisma: 90, intellect: 90, combat: 85 },
     factionRep: { ...state.factionRep, [state.factionId]: 95 },
-  };
+  },catalog);
   const div = executeGalacticDirective(state, 'diverge_timeline', catalog, () => 0.1);
   assert.equal(div.success, true);
   assert.ok(div.state.galacticState?.activeAlternateEra);
@@ -216,7 +217,7 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
     speciesId: 'human',
     factionId: 'galactic_republic',
   });
-  state = {
+  state = withFixtureAuthorityAppointment({
     ...state,
     age: 40,
     currentYear: -22,
@@ -226,7 +227,7 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
     pendingTransitionId: 'trans_22_bby_geonosis',
     stats: { ...state.stats, charisma: 92, intellect: 90, combat: 80 },
     factionRep: { ...state.factionRep, galactic_republic: 95 },
-  };
+  },catalog);
 
   const scenarios = getAvailableDivergenceScenarios(state, catalog);
   assert.ok(
@@ -261,7 +262,7 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
     speciesId: 'human',
     factionId: 'galactic_republic',
   });
-  state = {
+  state = withFixtureAuthorityAppointment({
     ...state,
     age: 42,
     credits: 250000,
@@ -270,7 +271,7 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
     highestRankTier: chancellorJob.rankTier,
     stats: { ...state.stats, charisma: 92, intellect: 92, combat: 88 },
     factionRep: { ...state.factionRep, galactic_republic: 95 },
-  };
+  },catalog);
 
   const first = executeGalacticDirective(
     state,
@@ -317,10 +318,10 @@ test('Preservation and actual adult succession retain crisis history without tra
   assert.equal(officerAttempt.success, false);
   assert.equal(officerAttempt.state, preserved.state);
   const apex = catalog.jobs.find(j => j.rankTier === 15 && j.faction === 'galactic_empire')!;
-  const ruler = { ...officer, currentJobId: apex.id, highestRankTier: 15, currentYear: 1,
+  const ruler = withFixtureAuthorityAppointment({ ...officer, currentJobId: apex.id, highestRankTier: 15, currentYear: 1,
     relationships: [{ id: 'qa-child', name: 'Adult child', role: 'Child', species: 'Human',
       affinity: 80, isChild: true, age: 20, birthYear: -19, speciesId: 'human', alive: true }],
-  };
+  },catalog);
   const divergence = executeGalacticDirective(ruler, 'diverge_timeline', catalog, () => 0.1);
   assert.equal(divergence.success, true);
   const heir = continueAsChild(divergence.state, 'qa-child', catalog, () => 0.5);
@@ -345,7 +346,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
     speciesId: 'human',
     factionId: apexJob.faction,
   });
-  state = {
+  state = withFixtureAuthorityAppointment({
     ...state,
     age: 40,
     credits: 300000,
@@ -385,7 +386,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
         yearsActive: 1,
       },
     ],
-  };
+  },catalog);
 
   const div = executeGalacticDirective(state, 'diverge_timeline', catalog, () => 0.1);
   assert.equal(div.success, true);
@@ -463,14 +464,14 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
   const tier20Job = catalog.jobs.find((j) => j.rankTier === 20 && j.faction === 'galactic_empire')!;
   assert.ok(tier20Job);
-  const t20State = {
+  const t20State = withFixtureAuthorityAppointment({
     ...st3.state,
     currentJobId: tier20Job.id,
     highestRankTier: 20,
     credits: 300000,
     actionsRemaining: 5,
     heirAppointedTier: 0,
-  };
+  },catalog);
   const mythicAll = getMythicSovereignActions(t20State, catalog);
   assert.equal(mythicAll.length, 7);
   assert.ok(mythicAll.every((m) => m.unlocked), 'All 7 Mythic Powers unlocked at Tier 20');
@@ -735,7 +736,7 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
     speciesId: 'human',
     factionId: 'galactic_republic',
   });
-  parent = {
+  parent = withFixtureAuthorityAppointment({
     ...parent,
     age: 45,
     credits: 200000,
@@ -758,7 +759,7 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
         speciesId: 'human',
       },
     ],
-  };
+  },catalog);
   const div = executeGalacticDirective(parent, 'diverge_timeline', catalog, () => 0.1, {
     scenarioId: 'div_lr_reformed_republic',
   });

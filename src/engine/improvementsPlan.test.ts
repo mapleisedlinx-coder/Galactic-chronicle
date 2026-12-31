@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -75,7 +76,7 @@ test('getEraHorizonForecast projects approaching transition, faction transformat
   assert.equal(generalForecast.canClaimSupremeThrone, false);
 
   const apexForecast = getEraHorizonForecast(
-    { ...rookie, age:Math.max(rookie.age,getJobMinimumAge(repChancellor)), currentJobId: repChancellor.id },
+    withFixtureAuthorityAppointment({ ...rookie, age:Math.max(rookie.age,getJobMinimumAge(repChancellor)), currentJobId: repChancellor.id },cwCatalog),
     cwCatalog
   );
   assert.ok(apexForecast);
@@ -139,10 +140,10 @@ test('getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+
   const blocked = executeRegimeStabilityAction(char, cwCatalog, () => 0.5);
   assert.equal(blocked.success, false);
 
-  const underageApex = { ...char, age:getJobMinimumAge(apexJob)-1, currentJobId:apexJob.id };
+  const underageApex = withFixtureAuthorityAppointment({ ...char, age:getJobMinimumAge(apexJob)-1, currentJobId:apexJob.id },cwCatalog);
   assert.equal(getRegimeStabilitySummary(underageApex,cwCatalog).canFortifySector,false);
   assert.equal(executeRegimeStabilityAction(underageApex,cwCatalog,()=>0.5).state,underageApex);
-  const sovereignChar = { ...char, age:Math.max(char.age,getJobMinimumAge(apexJob)), currentJobId: apexJob.id, currentPlanetId: 'nar_shaddaa' };
+  const sovereignChar = withFixtureAuthorityAppointment({ ...char, age:Math.max(char.age,getJobMinimumAge(apexJob)), currentJobId: apexJob.id, currentPlanetId: 'nar_shaddaa' },cwCatalog);
   const sovSummary = getRegimeStabilitySummary(sovereignChar, cwCatalog);
   assert.equal(sovSummary.canFortifySector, true);
   assert.equal(sovSummary.isSupremeSovereign, true);

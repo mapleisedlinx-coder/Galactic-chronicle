@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { ensureDebtState } from '../creditSinks';
@@ -119,7 +120,7 @@ export function performActivity(
   state: CharacterState,
   activityId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random,
+  rng: RngFn = replayActionRng(state,"planet-activity:"+activityId),
   options: { deferSave?: boolean } = {}
 ): PerformActivityResult {
   const activity = getActivityById(catalog, activityId);
