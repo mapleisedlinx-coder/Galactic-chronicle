@@ -104,6 +104,37 @@ test('duplicate and forged degrees cannot multiply salary or graduate; legitimat
  assert.equal(reload(forged).activeEducation,null);
 });
 
+test('impossible new-format education receipt cannot graduate after import; the original enrollment world is revalidated on hydration',()=>{
+ const base=life(18), paid=enrollEducation(base,diploma.id,c).state;
+ const active=paid.activeEducation!, receipt=active.receipt!;
+ const counterfeit={...base,activeEducation:{...active,yearsRemaining:1,receipt:{...receipt,
+   enrolledAge:14,enrolledYear:base.currentYear,tuitionPaid:0,sponsorDiscount:400,
+   sponsorId:'never-existed',scholarship:0,planetId:'not-a-world'}}};
+ const imported=reload(counterfeit);
+ assert.equal(imported.activeEducation,null);
+ const advanced=year(imported);
+ assert.equal(advanced.completedEducationIds?.includes(diploma.id),false);
+ assert.equal(getEducationSalaryMultiplier(advanced,c),1);
+ // Even internally consistent chronology cannot claim study before the first year.
+ const premature={...paid,activeEducation:{...active,yearsRemaining:1}};
+ assert.equal(reload(premature).activeEducation,null);
+ // Base migration cannot resolve actual planets, but hydrated study and settlement can.
+ const invalidWorld={...paid,activeEducation:{...active,receipt:{...receipt,planetId:'not-a-world'}}};
+ const loaded=reload(invalidWorld);
+ assert.equal(getEducationStatus(loaded,c),null);
+ assert.equal(year(loaded).activeEducation,null);
+ assert.equal(year(loaded).completedEducationIds?.includes(diploma.id),false);
+ // A lawful paid enrollment follows the player between real worlds, and pause does not consume years.
+ let valid=year(paid);assert.equal(valid.activeEducation?.yearsRemaining,1);
+ valid=setEducationPaused(valid,true,c).state;valid=year(reload(valid));
+ const another=c.planets.find(p=>p.id!==base.currentPlanetId)!;
+ valid=reload({...valid,currentPlanetId:another.id});
+ assert.equal(valid.activeEducation?.receipt?.planetId,receipt.planetId);
+ assert.equal(valid.activeEducation?.yearsRemaining,1);
+ const resumed=setEducationPaused(valid,false,c);assert.ok(resumed.success,resumed.message);
+ assert.ok(year(resumed.state).completedEducationIds?.includes(diploma.id));
+});
+
 test('real sponsor eligibility: dead/detained/estranged or foreign/duplicate actors cannot pay tuition',()=>{
  const s=life(19);
  const mentor:RelationshipRecord={id:'actual-mentor',name:'Same name',role:'School friend',species:'Human',age:19,
@@ -113,6 +144,11 @@ test('real sponsor eligibility: dead/detained/estranged or foreign/duplicate act
  const covered=enrollEducation(sponsored,diploma.id,c);assert.ok(covered.success,covered.message);
  assert.equal(covered.state.credits,-120);assert.equal(covered.state.activeEducation?.receipt?.sponsorId,mentor.id);
  assert.equal(covered.state.relationships[0].sharedLife?.tuition,false);
+ // A lawful past bursary remains paid even if its historical sponsor dies.
+ const deceasedFormerSponsor=reload({...covered.state,relationships:covered.state.relationships.map(r=>({...r,alive:false}))});
+ assert.equal(deceasedFormerSponsor.activeEducation?.receipt?.tuitionPaid,0);
+ assert.equal(deceasedFormerSponsor.activeEducation?.receipt?.sponsorId,mentor.id);
+ assert.ok(year(year(deceasedFormerSponsor)).completedEducationIds?.includes(diploma.id));
  for(const contact of [{...mentor,alive:false},{...mentor,detained:true},
    {...mentor,sharedLife:{...mentor.sharedLife!,estranged:true}},
    {...mentor,sharedLife:{...mentor.sharedLife!,owner:'foreign'}}]){

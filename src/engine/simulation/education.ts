@@ -35,14 +35,21 @@ export function readActiveEducation(
     if (!q || typeof q !== 'object' || q.owner !== state.id ||
       !isInteger(q.enrolledYear) || q.enrolledYear > state.currentYear ||
       !isInteger(q.enrolledAge) || q.enrolledAge < program.minAge || q.enrolledAge > state.age ||
+      // Year and age advance together even across era transitions; paid progress
+      // cannot precede enrollment. Paused/detained years may be any subset.
+      state.currentYear - q.enrolledYear !== state.age - q.enrolledAge ||
       program.years - r.yearsRemaining > state.age - q.enrolledAge ||
+      program.years - r.yearsRemaining > state.currentYear - q.enrolledYear ||
       q.originalTuition !== program.cost ||
       !isInteger(q.tuitionPaid) || q.tuitionPaid < 0 ||
       !isInteger(q.sponsorDiscount) || (q.sponsorDiscount !== 0 && q.sponsorDiscount !== Math.min(500, program.cost)) ||
       (q.sponsorDiscount > 0 ? typeof q.sponsorId !== 'string' || !q.sponsorId : q.sponsorId !== undefined) ||
       !isInteger(q.scholarship) || (q.scholarship !== 0 && q.scholarship !== Math.min(300, program.cost-q.sponsorDiscount)) ||
       q.tuitionPaid + q.sponsorDiscount + q.scholarship !== q.originalTuition ||
-      typeof q.planetId !== 'string' || !q.planetId) return null;
+      typeof q.planetId !== 'string' || !q.planetId ||
+      // The base save reader intentionally has no hydrated planets. Recheck
+      // the historical enrollment world before any subsequent study benefit.
+      (catalog.planets.length > 0 && !catalog.planets.some(p => p.id === q.planetId))) return null;
     out.receipt = { ...q };
   }
   if (r.studiedYear !== undefined) {
