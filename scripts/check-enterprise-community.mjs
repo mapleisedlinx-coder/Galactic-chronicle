@@ -58,13 +58,30 @@ try{
  await w.context.close();
  const b=await create({eraId:'age_of_rebellion',currentYear:1,currentPlanetId:'coruscant',homeworld:'Coruscant'});
  await b.path('company');await b.id('business-start-solo-btn').tap();await b.id('business-company-treasury').waitFor();
+ // The DOM updates before deferred persistence. Wait for the actual durable
+ // charter, not just a rendered treasury, before taking monetary baselines.
+ await b.page.waitForFunction(key=>{
+  const s=JSON.parse(localStorage.getItem(key)).slot_1.state,company=s.businessEmpire,t=company?.treasury;
+  return !!company?.charterId?.startsWith('company:'+s.id+':')&&company.peakTier===1&&
+   /civ_business_owner_t1$/.test(s.currentJobId??'')&&t?.charterId===company.charterId&&
+   t.cash===0&&t.arrears===0&&t.contributed===0&&t.returnedCapital===0;
+ },key);
+ const founded=await b.read(),charter=founded.businessEmpire.charterId;
  const treasury=b.id('business-company-treasury');await sizes(b,treasury,b.id('business-capital-transfer').locator('button'));
- const founded=await b.read();await b.id('business-transfer-amount').fill('15000');await b.id('business-transfer-confirm').tap();
- await b.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.businessEmpire?.treasury?.contributed===15000,key);
+ await b.id('business-transfer-amount').fill('15000');await b.id('business-transfer-confirm').tap();
+ await b.page.waitForFunction(({key,charter,founded})=>{
+  const s=JSON.parse(localStorage.getItem(key)).slot_1.state,t=s.businessEmpire?.treasury;
+  return t?.charterId===charter&&t.contributed===15000&&t.cash===founded.businessEmpire.treasury.cash+15000&&
+   s.id===founded.id&&s.currentJobId===founded.currentJobId&&s.credits===founded.credits-15000&&s.actionsRemaining===founded.actionsRemaining-1;
+ },{key,charter,founded});
  const contribution=await b.read();assert.equal(contribution.credits,founded.credits-15000);assert.equal(contribution.businessEmpire.treasury.cash,founded.businessEmpire.treasury.cash+15000);assert.equal(contribution.actionsRemaining,founded.actionsRemaining-1);
  await b.id('business-transfer-kind-return-capital').tap();await b.id('business-transfer-amount').fill('1000');assert.ok(await b.id('business-transfer-confirm').isEnabled());await b.id('business-transfer-confirm').tap();
- await b.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.businessEmpire.treasury.returnedCapital===1000,key);
- const returned=await b.read();assert.equal(returned.credits,contribution.credits+1000);assert.equal(returned.businessEmpire.treasury.cash,contribution.businessEmpire.treasury.cash-1000);
+ await b.page.waitForFunction(({key,charter,contribution})=>{
+  const s=JSON.parse(localStorage.getItem(key)).slot_1.state,t=s.businessEmpire?.treasury;
+  return t?.charterId===charter&&t.returnedCapital===1000&&t.cash===contribution.businessEmpire.treasury.cash-1000&&
+   s.id===contribution.id&&s.currentJobId===contribution.currentJobId&&s.credits===contribution.credits+1000&&s.actionsRemaining===contribution.actionsRemaining-1;
+ },{key,charter,contribution});
+ const returned=await b.read();assert.equal(returned.credits,contribution.credits+1000);assert.equal(returned.businessEmpire.treasury.cash,contribution.businessEmpire.treasury.cash-1000);assert.equal(returned.actionsRemaining,contribution.actionsRemaining-1);
  await b.reload();await b.path('company');await b.id('business-company-treasury').waitFor();assert.match(await b.id('business-treasury-cash').innerText(),/14,000/);
  const companyYear=await b.advance(),receipt=companyYear.businessEmpire.treasury.lastAnnual;
  assert.ok(receipt&&receipt.year===companyYear.currentYear);assert.equal(receipt.openingCash+receipt.lines.reduce((n,x)=>n+x.cashDelta,0),receipt.closingCash);assert.equal(receipt.openingArrears+receipt.lines.reduce((n,x)=>n+x.arrearsDelta,0),receipt.closingArrears);
