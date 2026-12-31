@@ -4,10 +4,11 @@ import { Weather } from './Weather';
 import React, { useMemo } from 'react';
 import { Compass, ShieldAlert, Sparkles } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { computeWorldChoiceChance, resolveWorldArrivalChoice, ageAppropriateWorldArrival } from '../engine/worldStoryEngine';
+import { computeWorldChoiceChance, resolveWorldArrivalChoice, getWorldArrivalView } from '../engine/worldStoryEngine';
 import { resolvePlanetBiomeVisual } from '../engine/visualAtmosphere';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
 import { SceneBackdropBanner } from './SceneBackdropBanner';
+import {useGameState} from '../context/GameStateContext';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
 interface WorldArrivalVignetteModalProps {
@@ -35,7 +36,8 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
   catalog,
   onCommitState,
 }) => {
-  const arrival = useMemo(() => state.worldStory?.pendingArrival ? ageAppropriateWorldArrival(state, state.worldStory.pendingArrival) : null, [state]);
+  const {latestStateRef,showFeedback}=useGameState();
+  const arrival = useMemo(() => getWorldArrivalView(state,catalog), [state,catalog]);
 
   const biomeVisual = useMemo(() => {
     if (!arrival) return null;
@@ -46,12 +48,13 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
 
   const forecast=conditions(arrival.planetId,state.currentYear);
   const frictionTone = FRICTION_TONE[arrival.frictionLevel] ?? 'text-[#94A3B8]';
-  const reasonLabel =
+  const reasonLabel = arrival.recovery?'Review interrupted arrival':
     arrival.reason === 'regime_change' ? 'Regime Shifted Since Last Visit' : 'First Landing';
 
-  const handleChoose = (choiceId: string) => {
-    const res = resolveWorldArrivalChoice(state, choiceId, catalog);
-    onCommitState(res.state, res.message, res.success ? 'confirm' : 'alert');
+  const handleChoose = (choice: NonNullable<typeof arrival>['choices'][number]) => {
+    if(latestStateRef.current!==state){showFeedback('The arrival has changed. Review the current options.');return;}
+    const res = resolveWorldArrivalChoice(state, choice.ticket, catalog);
+    if(res.success)onCommitState(res.state,res.message,'confirm');else showFeedback(res.message);
   };
 
   return (
@@ -103,7 +106,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
             <div className="text-xs text-[#B6C5D6] leading-relaxed">
               <div className={`font-semibold ${frictionTone}`}>{arrival.checkpointNote}</div>
               <div className="mt-0.5 text-[#8FA0B5]">
-                {state.age < AGE_GATES.SOLO_TRAVEL
+                {arrival.recovery?'Keep your recorded journey and continue from your actual location.':state.age < AGE_GATES.SOLO_TRAVEL
                   ? 'Your guardians help your family get settled.'
                   : state.age < AGE_GATES.PLANETARY_STORYLINE
                     ? `Get oriented and make a first impression. Local civic stories unlock at age ${AGE_GATES.PLANETARY_STORYLINE}.`
@@ -122,7 +125,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
 
             {arrival.choices.map((choice) => {
               const cost = choice.costCredits ?? 0;
-              const canAfford = state.credits >= cost;
+              const canAfford = cost <= 0 || state.credits >= cost;
               const chance = choice.statCheck
                 ? computeWorldChoiceChance(state, choice.statCheck)
                 : null;
@@ -136,7 +139,7 @@ export const WorldArrivalVignetteModal: React.FC<WorldArrivalVignetteModalProps>
                   type="button"
                   data-testid={`world-arrival-choice-${choice.id}`}
                   disabled={!canAfford}
-                  onClick={() => handleChoose(choice.id)}
+                  onClick={() => handleChoose(choice)}
                   className="min-h-[52px] w-full rounded-xl border border-[#26374B] bg-[#111926] px-3.5 py-3 text-left hover:border-[#E0A43E]/80 hover:bg-[#172233] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">

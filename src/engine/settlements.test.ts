@@ -8,7 +8,7 @@ import { actSettlement,inheritSettlements,noteSettlementArrival,recordSettlement
 import { institutionKinds,readSettlementBook,settlementEconomy } from './settlements/model';
 import { planetEconomy } from './regions';
 import { yearAgenda } from './yearAgenda';
-import { resolveWorldArrivalChoice } from './worldStoryEngine';
+import { resolveCurrentWorldArrivalChoice } from './worldStoryEngine';
 import { createEmptyAnnualApLedger } from './actionPoints';
 import type { CharacterState as Life,RelationshipRecord } from './types';
 const c=buildCatalogForEra('clone_wars');
@@ -45,7 +45,7 @@ test('Travel is not a permanent move; an explicit household move preserves birth
  const s=start();const known=(id:string,role:string,age:number):RelationshipRecord=>({id,name:id,role,age,affinity:70,species:'Human',speciesId:'human',alive:true,currentPlanetId:'coruscant',currentHomeworld:'Coruscant',birthPlanetId:'coruscant',isChild:role==='Child',married:role==='Spouse'});
  const original={...s,relationships:[known('spouse','Spouse',30),known('child','Child',9),known('friend','Friend',35),known('adult-child','Child',20)]};
  const moved=travelToPlanet(original,'naboo',c,rng);assert.ok(moved.success,moved.message);let landed=moved.state;assert.equal(landed.currentPlanetId,'naboo');assert.equal(settlementBook(landed,c).residence.planet,'coruscant');assert.equal(landed.birthPlanetId,'coruscant');assert.equal(landed.settlements!.worlds.naboo.visits,1);assert.equal(landed.relationships[0].currentPlanetId,'coruscant');
- if(landed.worldStory?.pendingArrival){const option=landed.worldStory.pendingArrival.choices[0];assert.ok(choice(landed,'household').lock);landed=resolveWorldArrivalChoice(landed,option.id,c,rng).state;}
+ if(landed.worldStory?.pendingArrival){const option=landed.worldStory.pendingArrival.choices[0];assert.ok(choice(landed,'household').lock);landed=resolveCurrentWorldArrivalChoice(landed,option.id,c,rng).state;}
  const selected=choice(landed,'household');const n=perform(landed,'household');assert.equal(n.currentPlanetId,'naboo');assert.equal(n.settlements!.residence.planet,'naboo');assert.equal(n.credits,landed.credits-selected.credits);assert.equal(n.actionsRemaining,landed.actionsRemaining-1);assert.equal(n.birthPlanetId,landed.birthPlanetId);assert.equal(n.currentJobId,landed.currentJobId);
  for(const id of ['spouse','child'])assert.equal(n.relationships.find(r=>r.id===id)!.currentPlanetId,'naboo');for(const id of ['friend','adult-child'])assert.equal(n.relationships.find(r=>r.id===id)!.currentPlanetId,'coruscant');assert.equal(actSettlement(n,c,selected.ticket),n);
  const heir={...start(4),id:'heir',currentPlanetId:'naboo',currentYear:n.currentYear};const inherited=inheritSettlements(n,heir,c);assert.equal(inherited.settlements!.owner,'heir');assert.equal(inherited.settlements!.residence.planet,'naboo');assert.equal(inherited.settlements!.residence.years,0);assert.equal(inherited.settlements!.residence.former.length,0);assert.ok(inherited.settlements!.worlds.coruscant);

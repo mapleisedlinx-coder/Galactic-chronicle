@@ -8,7 +8,9 @@ import type {
   RelationshipRecord,
 } from './types';
 import { ensureGalacticExpansionState } from './travelLog';
-import { evaluateMultiDecadeCallbackEvent } from './npcMemory';
+import { evaluateMultiDecadeCallbackEvent,recordNpcMemory } from './npcMemory';
+import { identityFor,recordPersonInteraction } from './people/personality';
+import { interwovenRoute } from './people/interwovenModel';
 
 function clampVal(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -38,45 +40,41 @@ export function applyDefectionRelationshipRipples(
   relationships: RelationshipRecord[];
   expansionState: NonNullable<CharacterState['expansionState']>;
   rippleNote: string;
+  memorySubjects:RelationshipRecord[];oldFactionId:string;newFactionId:string;
 } {
-  const darkShift =
-    newFaction.id === 'sith_empire' ||
-    newFaction.id === 'galactic_empire' ||
-    newFaction.id === 'first_order' ||
-    newFaction.id === 'hutt_cartel';
-
+  const neutral=(id:string)=>['independent_civilian','independent','neutral','unaligned'].includes(id);
+  const oldPolitical=!neutral(oldFaction.id),newPolitical=!neutral(newFaction.id);
+  const memorySubjects:RelationshipRecord[]=[];
   let strainedName: string | null = null;
   const nextRelationships = (state.relationships ?? []).map((rel) => {
-    if (rel.alive === false || rel.isChild) return rel;
-    const isPartnerOrMentor =
-      isLivingSpouseRelationship(rel) || rel.role === 'Mentor' || rel.role === 'Parent';
-    if (!isPartnerOrMentor) return rel;
-    const delta = darkShift ? -8 : -4;
-    if (!strainedName) strainedName = rel.name;
-    return {
-      ...rel,
-      affinity: clampVal(rel.affinity + delta, 0, 100),
-    };
+    if(rel.alive===false||rel.detained||rel.isChild||(rel.age??0)<18||state.relationships.filter(x=>x.id===rel.id).length!==1)return rel;
+    const allegiance=rel.serviceIdentity?.factionId??rel.autonomousLife?.factionId;
+    const loyalty=rel.autonomousLife?.loyalty??(rel.serviceIdentity?.factionId?70:0);
+    if(!oldPolitical||allegiance!==oldFaction.id||loyalty<50)return rel;
+    const conflict=newPolitical&&(oldFaction.rivals.includes(newFaction.id)||newFaction.rivals.includes(oldFaction.id));
+    const delta=conflict?-8:-4;
+    memorySubjects.push(rel);
+    if(!strainedName)strainedName=rel.name;
+    return recordPersonInteraction(state,{...rel,affinity:clampVal(rel.affinity+delta,0,100)},'argue','Your change of allegiance conflicted with their documented affiliation.');
   });
-
-  const prevExp = ensureGalacticExpansionState(state);
-  const nextExpansion: NonNullable<CharacterState['expansionState']> = {
+  const prevExp=ensureGalacticExpansionState(state);
+  const nextExpansion:NonNullable<CharacterState['expansionState']>={
     ...prevExp,
-    factionsServed: Array.from(new Set([...(prevExp.factionsServed ?? []), newFaction.id])),
-    factionsBetrayed: Array.from(
-      new Set([...(prevExp.factionsBetrayed ?? []), oldFaction.id])
-    ),
+    factionsServed:Array.from(new Set([...(prevExp.factionsServed??[]).filter(id=>!neutral(id)),...(newPolitical?[newFaction.id]:[])])),
+    factionsBetrayed:Array.from(new Set([...(prevExp.factionsBetrayed??[]).filter(id=>!neutral(id)),...(oldPolitical?[oldFaction.id]:[])])),
   };
+  return {relationships:nextRelationships,expansionState:nextExpansion,memorySubjects,oldFactionId:oldFaction.id,newFactionId:newFaction.id,
+    rippleNote:strainedName?' '+strainedName+' disagrees with your change of affiliation.':''};
 
-  const rippleNote = strainedName
-    ? ` News of the break with ${oldFaction.shortName} shook ${strainedName}, leaving hard conversations waiting at home.`
-    : '';
+}
 
-  return {
-    relationships: nextRelationships,
-    expansionState: nextExpansion,
-    rippleNote,
-  };
+/** Only actual known contacts with stable owner/worldline identity can remember this change. */
+export function applyDefectionSocialMemory(next:CharacterState,ripples:ReturnType<typeof applyDefectionRelationshipRipples>):CharacterState {
+ const actual=ripples.memorySubjects.find(r=>next.relationships.some(x=>x.id===r.id&&x.alive!==false&&identityFor(x).key===identityFor(r).key));
+ if(!actual)return next;
+ return recordNpcMemory(next,{npcName:actual.name,role:actual.occupation??actual.role,factionId:ripples.oldFactionId,planetId:actual.currentPlanetId??next.currentPlanetId,
+  contactId:actual.id,identityKey:identityFor(actual).key,owner:next.id,route:interwovenRoute(next),kind:'rivalry',intensity:50,originAge:next.age,originYear:next.currentYear,
+  summary:'A change of political affiliation caused disagreement with '+actual.name+'.'});
 }
 
 /**
@@ -95,7 +93,7 @@ export function evaluateReactiveConsequenceEvent(
 
   // 1. Faction Defection Confrontation (highest narrative urgency after betrayal)
   const betrayedIds = state.expansionState?.factionsBetrayed ?? [];
-  const latestBetrayedId = betrayedIds[betrayedIds.length - 1];
+  const latestBetrayedId = betrayedIds.filter(id=>!['independent_civilian','independent','neutral','unaligned'].includes(id)&&id!==state.factionId).at(-1);
   if (latestBetrayedId && confidant) {
     const evId = `reactive_defection_${latestBetrayedId}`;
     if (!seen.has(evId)) {
@@ -115,18 +113,18 @@ export function evaluateReactiveConsequenceEvent(
         force_sensitive_only: false,
         unique: true,
         weight: 22,
-        prompt: `Late at night, ${relationDesc} sets down an encrypted HoloNet dispatch detailing your defection from ${oldName} to ${newName}. "Every badge you burn puts a target on our doorstep," ${confidant.name} says quietly. "Tell me why I should stand beside this new banner."`,
+        prompt: `Late at night, ${relationDesc} asks about your decision to leave ${oldName} to ${newName}. "What does this change mean for us?" ${confidant.name} says quietly. "We can talk without sharing the same allegiance."`,
         choices: [
           {
             id: `${evId}_c1`,
-            label: `Bring ${confidant.name} Into Your Confidence & Rally Their Loyalty`,
-            risk_hint: 'Charisma check · Deepens bond & faction standing',
+            label: `Listen to ${confidant.name} and explain your decision`,
+            risk_hint: 'Charisma check · Honest conversation',
             stat_check: { stat: 'charisma', threshold: 42 },
             success_outcome: {
-              text: `You lay bare the truth behind leaving ${oldName}. By dawn, ${confidant.name} clasps your hand and swears to face ${newName}'s uncertain road together.`,
+              text: `You lay bare the truth behind leaving ${oldName}. By dawn, ${confidant.name} recognizes your decision. Their own affiliation remains their choice.`,
               stat_changes: { charisma: 5, morale: 10 },
               credits_delta: 0,
-              reputation_delta: { [state.factionId]: 12 },
+              reputation_delta: {},
               death_chance: 0,
             },
             fail_outcome: {
@@ -139,20 +137,20 @@ export function evaluateReactiveConsequenceEvent(
           },
           {
             id: `${evId}_c2`,
-            label: 'Establish a Neutral Safe-House to Shield Family From Politics',
+            label: 'Discuss a neutral household and leave politics outside',
             risk_hint: 'Intellect check · Protects household stability',
             stat_check: { stat: 'intellect', threshold: 38 },
             success_outcome: {
-              text: `You arrange false transit registries and a quiet refuge far from ${oldName}'s retribution squads, easing ${confidant.name}'s fears.`,
+              text: `You discuss keeping household decisions separate from politics. No move, new lease or change of allegiance is made.`,
               stat_changes: { intellect: 4, morale: 6 },
-              credits_delta: -600,
-              reputation_delta: { independent_civilian: 10 },
+              credits_delta: 0,
+              reputation_delta: {},
               death_chance: 0,
             },
             fail_outcome: {
-              text: `The hurried relocation drains credits and leaves ${confidant.name} rattled by the sudden upheaval.`,
+              text: `You disagree on how much politics should enter household decisions. No move or payment occurs.`,
               stat_changes: { morale: -4 },
-              credits_delta: -900,
+              credits_delta: 0,
               reputation_delta: {},
               death_chance: 0,
             },
@@ -339,7 +337,7 @@ export function evaluateReactiveConsequenceEvent(
                 text: `Senior officers and artisans take an immediate liking to ${child.name}, promising a recommendation when they come of age.`,
                 stat_changes: { charisma: 5, morale: 11 },
                 credits_delta: 0,
-                reputation_delta: { [state.factionId]: 12 },
+                reputation_delta: {},
                 death_chance: 0,
               },
               fail_outcome: {

@@ -1,7 +1,6 @@
 import { quoteServiceExit, settleServiceExit } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
-import { generateRandomCitizenName } from '../characterRandomizer';
 import { ensureElectionState, isElectedOfficeJobId } from '../elections';
 import type {
   CharacterState,
@@ -13,8 +12,12 @@ import type {
   UnlockedMilestoneItem,
 } from '../types';
 import { recordDivergenceInput } from '../divergenceEngine';
-import { applyDefectionRelationshipRipples } from '../reactiveConsequences';
-import { recordNpcMemory } from '../npcMemory';
+import { applyDefectionRelationshipRipples,applyDefectionSocialMemory } from '../reactiveConsequences';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {actualCareerStation,clearCareerAppointment} from '../careerNetwork';
+import {catalogForCharacter} from '../governance/registry';
+import {readAllegianceReview,type AllegianceReviewChoice} from '../allegianceReview';
+import {replayActionRng} from '../replay/model';
 import { applyScaledStatMods } from '../statGrowth';
 import { MIN_DEFECTION_AGE, clamp, closeCurrentCareerEntry, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
@@ -135,7 +138,10 @@ export function canDefectToFaction(
   targetFactionId: string,
   catalog: GameCatalog
 ): EligibilityResult {
+  catalog=catalogForCharacter(catalog,state);
   const reasons: string[] = [];
+  if (state.alive&&!state.prison&&(lifeDecisionBusy(state)||state.pendingProceduralEvent)) reasons.push('Resolve the current decision first');
+  if(readAllegianceReview(state.allegianceReview,state)?.year===state.currentYear) reasons.push('You already reviewed your allegiance this year');
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Cannot defect while incarcerated');
   if (state.factionId === targetFactionId) reasons.push('Already aligned with this faction');
@@ -151,6 +157,7 @@ export function canDefectToFaction(
     return { eligible: false, reasons: ['Unknown faction'] };
   }
 
+  if(state.world?.collapsed.includes(targetFactionId)&&targetFactionId!=='independent_civilian')reasons.push('This political institution has dissolved');
   if (!targetFaction.eras.includes(state.eraId)) {
     reasons.push('Faction is not active in the current era');
   }
@@ -170,12 +177,41 @@ export function canDefectToFaction(
   return { eligible: reasons.length === 0, reasons };
 }
 
+export type AllegianceTicket={owner:string;route:string;year:number;fromFactionId:string;targetFactionId:string;signature:string};
+export function quoteAllegianceChange(state:CharacterState,targetFactionId:string,raw:GameCatalog){
+ const catalog=catalogForCharacter(raw,state),check=canDefectToFaction(state,targetFactionId,catalog), old=getFactionById(catalog,state.factionId), next=getFactionById(catalog,targetFactionId);
+ const job=getJobById(catalog,state.currentJobId,state),office=state.electionState?.heldOffice;
+ const officeExit=!!office&&office.factionId===state.factionId&&targetFactionId!==state.factionId;
+ const linkedOfficeJob=officeExit&&!!state.currentJobId&&(state.currentJobId===office?.linkedJobId||isElectedOfficeJobId(state.currentJobId));
+ const closesJob=linkedOfficeJob||!!job&&!!next&&targetFactionId!==state.factionId&&(job.civilianInstitution?next.rivals.includes(job.faction):job.faction===state.factionId);
+ const serviceExit=targetFactionId===state.factionId?null:quoteServiceExit(state,catalog);
+ const previous=readAllegianceReview(state.allegianceReview,state);
+ const canReconcile=check.eligible&&!!previous&&(previous.choice==='change'||previous.choice==='reconcile'||previous.choice==='commission')&&previous.fromFactionId===targetFactionId&&targetFactionId!=='independent_civilian';
+ const reviewEligible=state.alive&&!state.prison&&state.age>=MIN_DEFECTION_AGE&&!lifeDecisionBusy(state)&&!state.pendingProceduralEvent&&!!old&&!!next&&next.eras.includes(state.eraId)&&readAllegianceReview(state.allegianceReview,state)?.year!==state.currentYear;
+ const ticket:AllegianceTicket={owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,fromFactionId:state.factionId,targetFactionId,signature:JSON.stringify([state.age,state.eraId,state.currentPlanetId,state.currentJobId,state.careerNetwork?.active?.id,state.careerHistory.at(-1),state.credits,state.factionRep[state.factionId],state.factionRep[targetFactionId],state.galactic_heat,state.stats.health,state.serviceObligation,office?.linkedJobId,office?.factionId,state.electionState?.activeCampaign?.id,serviceExit,closesJob,officeExit,reviewEligible,canReconcile,old?.defectionRules.repPenaltyToOld,old?.defectionRules.desertionRisk,check.reasons])};
+ return {...check,ticket,reviewEligible,canReconcile,serviceExit,closesJob,officeExit,oldFactionPenalty:old&&old.id!=='independent_civilian'&&targetFactionId!==state.factionId?old.defectionRules.repPenaltyToOld:0,jobTitle:job?.title??(linkedOfficeJob?office?.officeTitle:undefined),officeTitle:office?.officeTitle};
+}
+export function resolveAllegianceReview(state:CharacterState,catalog:GameCatalog,ticket:AllegianceTicket,choice:AllegianceReviewChoice,rng:RngFn=replayActionRng(state,'allegiance:'+ticket?.targetFactionId)):{state:CharacterState;success:boolean;message:string}{
+ const q=quoteAllegianceChange(state,ticket?.targetFactionId,catalog);
+ if(!ticket||JSON.stringify(q.ticket)!==JSON.stringify(ticket)||!q.reviewEligible||!['remain','reconsider','change','reconcile'].includes(choice))return {state,success:false,message:'Allegiance review has changed or is unavailable. Review the current options.'};
+ if(choice==='change')return defectToFaction(state,ticket.targetFactionId,catalog,rng);
+ if(choice==='reconcile'){
+  if(!q.canReconcile)return {state,success:false,message:'No documented former affiliation is available for this reconciliation.'};
+  const r=defectToFaction(state,ticket.targetFactionId,catalog,rng);
+  return r.success&&r.state.allegianceReview?{...r,state:{...r.state,allegianceReview:{...r.state.allegianceReview,choice:'reconcile'}}}:r;
+ }
+ const message=choice==='remain'?'You chose to keep your present affiliation. No rank or standing changed.':'You took time to reconsider your affiliation. No membership or standing changed.';
+ return {success:true,message,state:{...state,allegianceReview:{version:1,owner:state.id,route:ticket.route,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:ticket.targetFactionId,choice,jobId:state.currentJobId,closedJob:false,closedOffice:false,releaseCredits:0},chronicle:prependChronicle({id:makeLogId('allegiance_review',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction',title:'Personal allegiance review',body:message},state.chronicle)}};
+}
+
 export function defectToFaction(
   state: CharacterState,
   targetFactionId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,'allegiance:'+targetFactionId)
 ): { state: CharacterState; success: boolean; message: string } {
+  catalog=catalogForCharacter(catalog,state);
+  const quote=quoteAllegianceChange(state,targetFactionId,catalog);
   const check = canDefectToFaction(state, targetFactionId, catalog);
   if (!check.eligible) {
     return { state, success: false, message: check.reasons[0] ?? 'Cannot defect.' };
@@ -185,19 +221,16 @@ export function defectToFaction(
   const newFaction = getFactionById(catalog, targetFactionId)!;
 
   const nextRep = { ...state.factionRep };
-  nextRep[oldFaction.id] = clamp(
-    (nextRep[oldFaction.id] ?? 0) - oldFaction.defectionRules.repPenaltyToOld,
-    -100,
-    100
-  );
-  nextRep[newFaction.id] = clamp(Math.max((nextRep[newFaction.id] ?? 0) + 18, 15), -100, 100);
+  if(oldFaction.id!=='independent_civilian') nextRep[oldFaction.id] = clamp((nextRep[oldFaction.id] ?? 0) - quote.oldFactionPenalty,-100,100);
+  // Membership is not reputation. Earn standing through the existing actions; no automatic +18 or minimum floor.
 
   let health = state.stats.health;
   let incidentNote = '';
-  if (rng() < oldFaction.defectionRules.desertionRisk) {
+  if (quote.serviceExit&&oldFaction.id!=='independent_civilian'&&rng() < oldFaction.defectionRules.desertionRisk) {
     const dmg = 10 + Math.floor(rng() * 14);
-    health = clamp(health - dmg, 5, 100);
-    incidentNote = ` Pursuers from ${oldFaction.shortName} intercepted your transit shuttle, costing you ${dmg} Health before you escaped into hyperspace.`;
+    health = Math.min(health,clamp(health - dmg, 5, 100));
+    const actualDamage=state.stats.health-health;
+    incidentNote = actualDamage>0?` The stress of leaving assigned service cost ${actualDamage} Health. No journey was recorded.`:` Leaving assigned service caused stress but no further Health loss. No journey was recorded.`;
   }
 
   let currentJobId = state.currentJobId;
@@ -275,6 +308,7 @@ export function defectToFaction(
         }
       : prevElection;
 
+  const closedJob=state.currentJobId!==currentJobId;
   let defectedState: CharacterState = {
     ...state,
     factionId: newFaction.id,
@@ -283,40 +317,28 @@ export function defectToFaction(
     currentJobId,
     yearsInCurrentJob,
     careerHistory,
+    ...(closedJob?{promotionMerit:0,apexPromotionProof:undefined,politicalPromotionBoost:0,pendingPromotionOffer:null}:{}),
     electionState: nextElectionState,
     relationships: ripples.relationships,
     expansionState: ripples.expansionState,
     chronicle: prependChronicle(entry, state.chronicle),
   };
 
-  defectedState = recordDivergenceInput(defectedState, {
-    source: 'decree',
-    threadId: defectThread,
-    pressureDelta: 10,
-    divergenceDelta: 5,
-    summary: `${state.name} defected from ${oldFaction.name} to ${newFaction.name}.`,
-  });
-
-  const betrayedHandlerName = generateRandomCitizenName(undefined, rng, {
-    factionId: oldFaction.id,
-    eraId: state.eraId,
-    style: 'species_era',
-  });
-  defectedState = recordNpcMemory(defectedState, {
-    npcName: betrayedHandlerName,
-    role: `${oldFaction.shortName} Sector Commander`,
-    factionId: oldFaction.id,
-    planetId: state.currentPlanetId,
-    kind: 'betrayal',
-    intensity: 82,
-    originAge: state.age,
-    originYear: state.currentYear,
-    summary: `Walked away from ${oldFaction.name} in favor of ${newFaction.shortName}.`,
-  });
+  // Ordinary personal affiliation is not a sovereign decree. The relevant
+  // institutional pressure is recorded only for an actual active appointment.
+  if(closedJob&&activeJob&&!activeJob.civilianInstitution&&oldFaction.id!=='independent_civilian'&&actualCareerStation(state,catalog))defectedState=recordDivergenceInput(defectedState,{
+    source:'event',threadId:defectThread,pressureDelta:3,divergenceDelta:0,
+    summary:`${state.name} left an active ${oldFaction.name} appointment.`,planetId:state.currentPlanetId,factionId:oldFaction.id,
+  },catalog);
+  defectedState=applyDefectionSocialMemory(defectedState,ripples);
+  if(closedJob)defectedState=clearCareerAppointment(defectedState);
+  const businessSettled=settleBusinessCareerExit(state,defectedState,catalog);
+  defectedState=settleServiceExit(state,businessSettled,catalog);
+  defectedState={...defectedState,allegianceReview:{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:oldFaction.id,targetFactionId:newFaction.id,choice:'change',jobId:state.currentJobId,closedJob,closedOffice:losingElectedOffice,releaseCredits:businessSettled.credits-defectedState.credits}};
 
   return {
     success: true,
     message: `${newFaction.id === 'independent_civilian' ? 'You are now unaligned.' : 'Defected to '+newFaction.shortName+'.'}${incidentNote}${ripples.rippleNote}`,
-    state: settleServiceExit(state,settleBusinessCareerExit(state,defectedState,catalog),catalog),
+    state: defectedState,
   };
 }

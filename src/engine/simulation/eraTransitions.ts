@@ -1,3 +1,4 @@
+import {reconcileElectionEraTransition} from '../elections/transition';
 import {replayActionRng} from '../replay/model';
 import { foundingImpact } from '../governance/divergenceImpact';
 import { catalogForCharacter } from '../governance/registry';
@@ -785,7 +786,7 @@ export function resolveEraTransition(
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: beginThread(syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog), 'era', transition.title + ' · ' + choice.label,
+    state: beginThread(reconcileElectionEraTransition(state,syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog),catalog), 'era', transition.title + ' · ' + choice.label,
       { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

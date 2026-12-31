@@ -13,6 +13,7 @@ import {
   resolveLocalizedOfficeTitle,
   ensureElectionState,
 } from './rules';
+import { filingJurisdictionLock,heldOfficeJurisdictionLock } from './jurisdiction';
 import { getRegisteredElectedOfficeJob, computeElectedOfficeSalaryEquivalent } from './office';
 
 function getCharacterCareerRankTier(state: CharacterState, catalog: GameCatalog): number {
@@ -25,19 +26,19 @@ function getCharacterCareerRankTier(state: CharacterState, catalog: GameCatalog)
 
 export function getHighestWonElectionTier(state: CharacterState): number {
   const es = ensureElectionState(state);
-  let best = es.heldOffice?.tierNumber ?? 0;
+  let best = es.heldOffice?.factionId===state.factionId&&es.heldOffice.eraId===state.eraId?es.heldOffice.tierNumber:0;
   for (const h of es.history) {
-    if (h.won && h.tierNumber > best) {
+    if (h.won&&h.factionId===state.factionId&&(!h.eraId||h.eraId===state.eraId)&&(!h.owner||h.owner===state.id)&&h.tierNumber > best) {
       best = h.tierNumber;
     }
   }
   return best;
 }
 
-export function getAnnualOfficeStipend(state: Pick<CharacterState, 'prison' | 'electionState'>): number {
+export function getAnnualOfficeStipend(state: CharacterState,catalog?:GameCatalog): number {
   if (state.prison) return 0;
   const held = state.electionState?.heldOffice;
-  if (!held) return 0;
+  if (!held || !catalog || heldOfficeJurisdictionLock(state,catalog,held)) return 0;
   // Elected offices now act as the player's full-time career job paying their full salary equivalent,
   // avoiding double-dipping; legacy additive mandates retain their stipend fallback.
   return held.inductedAsJob ? 0 : held.annualStipend;
@@ -72,6 +73,8 @@ export function evaluateElectionTierEligibility(
   const fame = state.celebrity?.fame ?? 0;
   const reasons: string[] = [];
 
+  const jurisdiction=filingJurisdictionLock(state,catalog);
+  if(jurisdiction)reasons.push(jurisdiction);
   if (!state.alive) reasons.push('Character is deceased.');
   if (state.prison) reasons.push('Cannot run for office while incarcerated.');
 
@@ -173,7 +176,7 @@ export function getElectionOverview(
     tiers,
     availablePlanks,
     highestHeldTierNumber: getHighestWonElectionTier(state),
-    effectiveAnnualMandateStipend: getAnnualOfficeStipend(state),
+    effectiveAnnualMandateStipend: getAnnualOfficeStipend(state,catalog),
     canVoteNow: Boolean(
       electionState.activeCampaign &&
         !electionState.pendingResolution &&

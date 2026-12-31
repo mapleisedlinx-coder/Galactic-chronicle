@@ -1,3 +1,5 @@
+import {heldOfficeJurisdictionLock} from './elections/jurisdiction';
+import {isolatedCivicWorld} from './civicGeography';
 import { regionalEmergency } from './regionalCauses';
 // Local civic life is simulated from geography, services and named-world traditions.
 // Profiles are authored interpretations, not assertions of a universal canon law.
@@ -64,10 +66,10 @@ function classify(p:PlanetData):Kind{
  if(/ecumenopolis|city.planet|metropolis|urban/.test(d)||p.region.toLowerCase().includes('core'))return 'urban';
  return 'frontier';
 }
-const isolatedWorlds=new Set(['mortis','exegol','malachor','hoth','dagobah','ilum','tanalorr','peridea','ahch_to','polis_massa','crait','d_qar','ajan_kloss','atollon','narkina_5','bogano','dxun','yavin_4']);
+
 export function planetIdentity(p:PlanetData){
  const override=overrides[p.id],kind=override?.kind??classify(p),base=profiles[kind],named=namedWorldIdentity[p.id];
- const isolated=isolatedWorlds.has(p.id);
+ const isolated=isolatedCivicWorld(p.id);
  return {...base,...named,...override,kind,planet:p.id,isolated,schoolName:isolated?'Guided field study':p.name+' learning network',festivalName:p.name+' · '+(override?.festival??named?.festival??base.festival)};
 }
 /** New ordinary public civic works are not founded at isolated field stations
@@ -84,6 +86,16 @@ export function localIdentityPolicy(s:CharacterState,p:PlanetData,controller:str
    'Public programme clearance denied: reduce Heat below 60 and improve local authority reputation to −40 or higher.':'';
  return {profile,siege,restricted,permitRequired,permitLock,
    law: siege?'Emergency shelter rules: ordinary public programmes paused during siege; existing clinic relief remains available.':(permitRequired?'Adult public programmes require clearance during this administration. ':'')+profile.statute};
+}
+/** Civilian registration does not grant citizenship, public office or property seizure.
+ * A documented local emergency may suspend ordinary registration, but political
+ * hostility alone is not a civil confiscation or exclusion policy. */
+export function residenceRegistrationPolicy(s:CharacterState,p:PlanetData,controller:string):{lock:string;status:'open'|'humanitarian'|'restricted';detail:string}{
+ const local=localIdentityPolicy(s,p,controller);
+ if(local.profile.isolated)return {status:'restricted',lock:'No independent household residence available at this remote location.',detail:'No registered civilian housing authority is available.'};
+ if(local.siege)return {status:'restricted',lock:'New residence registrations are paused during siege.',detail:'Existing residence remains recorded; seek safety on a lawful route.'};
+ if(local.permitLock)return {status:'humanitarian',lock:'',detail:'Civilian registration remains available independently of public programme clearance. It grants no citizenship, political authority or work permit.'};
+ return {status:'open',lock:'',detail:'Civilian registration records the household address only; it does not change faction, property ownership or employment.'};
 }
 function hash(s:string){let n=0;for(const c of s)n=(Math.imul(n,31)+c.charCodeAt(0))>>>0;return n;}
 export function generatedLocalFestival(p:PlanetData,s:CharacterState):PlanetaryFestivalDef|null {
@@ -111,6 +123,10 @@ const industryJobs:Record<Kind,RegExp>={
  * Only a current matching appointment can supply this location; older saves without
  * a network and actual transfers fall back to the current work station. */
 export function employerWagePlanetId(s:CharacterState,c:GameCatalog,job:JobData|undefined):string{
+ const held=s.electionState?.heldOffice;
+ // A lawful elected office has a permanent wage station. Ordinary travel does
+ // not move its jurisdiction or expose its pay to the visitor's local market.
+ if(job&&held&&held.inductedAsJob&&s.currentJobId===job.id&&job.id===held.linkedJobId&&job.id.startsWith('elected_')&&!heldOfficeJurisdictionLock(s,c,held))return held.planetId;
  const active=s.careerNetwork?.owner===s.id?s.careerNetwork.active:undefined;
  if(job&&active&&active.factionId===job.faction&&active.specialty===getMeritSpecialty(job,getJobArchetype(job))&&c.planets.some(p=>p.id===active.planetId))return active.planetId;
  return s.currentPlanetId;

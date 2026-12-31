@@ -19,6 +19,7 @@ import type {
 import { ADULT_POLITICAL_FLOOR_AGE, getElectionCatalog, resolveElectionRegimeMode, ensureElectionState } from './rules';
 import type { RngFn } from './rules';
 import { evaluateElectionTierEligibility } from './candidacy';
+import { campaignJurisdictionLock } from './jurisdiction';
 
 export function getPlankRegimeBonus(plank: ElectionPlankDef, regime: ElectionRegimeMode): number {
   switch (regime) {
@@ -102,7 +103,7 @@ export function declareCandidacy(
   const campaignId = `elec_${state.currentYear}_${tierDef.id}_${Math.floor(rng() * 10000)}`;
 
   const activeCampaign: ActiveElectionCampaign = {
-    id: campaignId,
+    id: campaignId,owner:state.id,route:state.timeline?.id??state.id,
     tierId: tierDef.id,
     tierNumber: tierDef.tierNumber,
     tierRoman: tierDef.roman,
@@ -222,7 +223,7 @@ export function runCampaignAction(
     return { state, success: false, message: 'No active political campaign underway.' };
   }
 
-  const ageLock = campaignAgeLock(state, campaign, catalog);
+  const ageLock = campaignAgeLock(state, campaign, catalog)||campaignJurisdictionLock(state,catalog,campaign,'action');
   if (ageLock) return { state, success: false, message: ageLock };
 
   const ec = getElectionCatalog(catalog);
@@ -398,7 +399,7 @@ export function withdrawFromCampaign(
   if (!campaign) {
     return { state, success: false, message: 'No active campaign to withdraw from.' };
   }
-  const ageLock = campaignAgeLock(state, campaign, catalog);
+  const ageLock = campaignAgeLock(state, campaign, catalog)||campaignJurisdictionLock(state,catalog,campaign,'action');
   if (ageLock) return { state, success: false, message: ageLock };
   const regime = resolveElectionRegimeMode(campaign.factionId, catalog);
   const entry: ChronicleEntry = {

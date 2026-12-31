@@ -143,13 +143,13 @@ export function resolvePlanetControllerId(
   planetId: string,
   catalog?: GameCatalog
 ): string {
-  const override = state.galacticState?.planetControlOverrides?.[planetId];
+  const override = state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.planetControlOverrides?.[planetId];
   if (override) return override;
   const planet = resolvePlanetFromCatalog(planetId, catalog);
   if (planet?.controlling_faction_by_era?.[state.eraId]) {
     return planet.controlling_faction_by_era[state.eraId];
   }
-  if (state.galacticState?.activeAlternateEra?.rulingFactionId) {
+  if (state.sandboxRules?.history!=='fixed'&&state.galacticState?.activeAlternateEra?.rulingFactionId) {
     return state.galacticState.activeAlternateEra.rulingFactionId;
   }
   return 'independent';

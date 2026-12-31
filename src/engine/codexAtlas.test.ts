@@ -11,7 +11,7 @@ import {
   createCharacter,
   hydrateCatalogForEra,
   travelToPlanet,
-  resolveWorldArrivalChoice,
+  resolveCurrentWorldArrivalChoice,
 } from './engine';
 import { ensureGalacticExpansionState } from './galacticExpansion';
 import { ensureSagaExpansionState } from './sagaExpansionEngine';
@@ -80,7 +80,7 @@ test('travelToPlanet updates chronological travelHistory, waypoints, and legs on
   const blocked=travelToPlanet(hop1.state,'tatooine',catalog);
   assert.equal(blocked.success,false);
   assert.strictEqual(blocked.state,hop1.state);
-  const resolved=resolveWorldArrivalChoice(hop1.state,arrival.choices[0].id,catalog,()=>.99);
+  const resolved=resolveCurrentWorldArrivalChoice(hop1.state,arrival.choices[0].id,catalog,()=>.99);
   assert.ok(resolved.success,resolved.message);
   const hop2 = travelToPlanet(resolved.state, 'tatooine', catalog);
   assert.equal(hop2.success, true);

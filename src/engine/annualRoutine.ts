@@ -1,3 +1,4 @@
+import {hasPendingMobility} from './lifeAvailability';
 import { runUsualRoutine, getUsualRoutine } from './daily/routines';
 import { affairsAlert } from './shadows';
 import { legendAlert } from './legends';
@@ -487,6 +488,7 @@ export function runSmartYears(
   let pauseReason: string | undefined;
 
   while (reports.length < targetYears) {
+    if(hasPendingMobility(cur)){pauseReason="Resolve the current passage or arrival before advancing.";break;}
     const decision = affairsAlert(cur) ?? boardAlert(cur) ?? alertFarshore(cur) ?? legendAlert(cur);
     if (decision) { pauseReason = decision; break; }
     const waiting = due(cur);

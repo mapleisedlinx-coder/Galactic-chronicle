@@ -1,3 +1,5 @@
+import {getWorldArrivalView,resolveCurrentWorldArrivalChoice} from './worldStory/arrivals';
+import {getTravelCost} from './simulation/travel';
 import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -222,7 +224,7 @@ test('0-year-old infant is protected from adult routines, speeder bikes, solo tr
   assert.equal(afterTravelAttempt.success, false);
   assert.equal(afterTravelAttempt.state.currentPlanetId, infant.currentPlanetId);
 
-  const afterHyperspaceAttempt = initiateHyperspaceVoyage(infant, 'corellia', 500, 'safe_core', catalog);
+  const afterHyperspaceAttempt = initiateHyperspaceVoyage(infant, 'corellia', getTravelCost(infant,'corellia',catalog), 'safe_core', catalog);
   assert.equal(afterHyperspaceAttempt.success, false);
   assert.equal(afterHyperspaceAttempt.state.currentPlanetId, infant.currentPlanetId);
 
@@ -798,9 +800,19 @@ test('playthrough integration: Age 16 starship registration, Unknown Regions ref
   assert.equal(postRefitTravel.success, true);
   assert.equal(postRefitTravel.state.currentPlanetId, unknownPlanet.id);
 
+  // Complete the actual lawful arrival before starting independent career checks.
+  // A pending local encounter is not an open appointment or a completed arrival dialogue.
+  const arrival = getWorldArrivalView(postRefitTravel.state, catalogWithUnknown);
+  assert.ok(arrival, 'The refitted jump creates a real arrival visit.');
+  const settledArrival = resolveCurrentWorldArrivalChoice(postRefitTravel.state, 'arrival_continue', catalogWithUnknown);
+  assert.equal(settledArrival.success, true);
+  assert.equal(settledArrival.state.currentPlanetId, unknownPlanet.id);
+  assert.equal(settledArrival.state.credits, postRefitTravel.state.credits);
+  assert.equal(settledArrival.state.worldStory?.pendingArrival, null);
+
   // 2. Unified effective stats across checkJobEligibility, checkPromotionEligibility, and checkEventChoiceAvailable
   const adultLowStats = {
-    ...postRefitTravel.state,
+    ...settledArrival.state,
     age: 24,
     stats: {
       health: 80,
@@ -875,7 +887,7 @@ test('playthrough integration: Age 16 starship registration, Unknown Regions ref
 
   // Base intellect is 50, but neural_implant_mk3 + holocron_archive + bacta_suite + hyperdrive_coils push effective intellect well above 60
   const jobElig = checkJobEligibility(adultLowStats, highIntellectJob, catalogWithTestJobs);
-  assert.equal(jobElig.eligible, true);
+  assert.equal(jobElig.eligible, true, jobElig.reasons.join("; "));
 
   const employedState = {
     ...adultLowStats,

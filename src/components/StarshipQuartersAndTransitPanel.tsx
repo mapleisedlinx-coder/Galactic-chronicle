@@ -1,3 +1,4 @@
+import {useGameState} from '../context/GameStateContext';
 import { DeckTour } from './DeckTour';
 import { deckArt } from '../engine/starlight';
 import React, { useMemo, useState } from 'react';
@@ -1389,7 +1390,7 @@ interface HyperspaceEncounterModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   onResolve: (
-    res: { state: CharacterState; success: boolean; passed: boolean; message: string }
+    res: { state: CharacterState; success: boolean; passed: boolean; message: string;neutral?:true }
   ) => void;
 }
 
@@ -1398,6 +1399,7 @@ export const HyperspaceEncounterModal: React.FC<HyperspaceEncounterModalProps> =
   catalog,
   onResolve,
 }) => {
+  const {latestStateRef,showFeedback}=useGameState();
   const view = useMemo(
     () => getActiveHyperspaceEncounterView(state, catalog),
     [state, catalog]
@@ -1442,9 +1444,11 @@ export const HyperspaceEncounterModal: React.FC<HyperspaceEncounterModalProps> =
                 type="button"
                 data-testid={`hyperspace-choice-${choice.id}`}
                 disabled={!choice.canAfford}
-                onClick={() =>
-                  onResolve(resolveHyperspaceEncounter(state, choice.id, catalog))
-                }
+                onClick={() => {
+                  if(latestStateRef.current!==state){showFeedback('The voyage has changed. Review the current options.');return;}
+                  const result=resolveHyperspaceEncounter(state,choice.ticket,catalog);
+                  if(result.success)onResolve(result);else showFeedback(result.message);
+                }}
                 className="min-h-[48px] w-full rounded-xl border border-[#2C4059] bg-[#141E2B] px-4 py-3 text-left hover:border-[#E0A43E] disabled:opacity-45 transition-colors"
               >
                 <div className="flex items-center justify-between gap-3">

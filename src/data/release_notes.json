@@ -1,14 +1,9 @@
 {
-  "version": "10.10.0",
-  "codename": "Connected Galaxy",
-  "releasedLabel": "Version 10.10.0",
-  "summary": "Regional changes matter to the life you actually live: local conditions can affect your employment, household budget, independent company and passage. Follow the factual cause, see the real owner’s receipt, choose a lawful response, or continue a quiet year.",
+  "version": "10.11.0",
+  "codename": "Allegiances & Mobility",
+  "releasedLabel": "Version 10.11.0",
+  "summary": "Where you live, work and belong should matter. Review exact travel, household, property and allegiance decisions without automatically moving other people or inheriting authority. Keep legitimate history and property, and recover through lawful choices.",
   "roadmap": [
-    {
-      "version": "10.11",
-      "title": "Allegiances & Mobility",
-      "goal": "Credible relocation and allegiance, lawful loss/recovery of real status or property from severe crises, and role-appropriate historical responses."
-    },
     {
       "version": "10.12",
       "title": "Replay Journeys",
@@ -31,6 +26,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1011_passage",
+      "category": "upgrades",
+      "title": "Travel and arrival you can trust",
+      "metric": "Exact route, fare and arrival",
+      "summary": "Review current passage terms and a real destination. Old, stale or unavailable options request renewed review or neutral recovery without a fictitious trip, refund or reward.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v1011_household",
+      "category": "life",
+      "title": "A household belongs to real people",
+      "metric": "Registered residence and actual members",
+      "summary": "Review actual household members, custody and transport costs. Your spouse or dependent does not teleport merely because you travel; remote relationships retain lawful correspondence.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1011_deed",
+      "category": "upgrades",
+      "title": "Own, occupy and recover lawfully",
+      "metric": "Actual deeds and exact terms",
+      "summary": "Property ownership, occupancy and household costs are separate. Valid deeds survive relocation; invalid imported terms cannot mint money or disappear legitimate history.",
+      "jumpTarget": "assets"
+    },
+    {
+      "id": "v1011_allegiance",
+      "category": "careers",
+      "title": "Commitments, not instant rank",
+      "metric": "Remain · reconsider · change",
+      "summary": "Make a deliberate allegiance choice with actual service and work obligations. Neutral civilian life remains valid; moving or changing affiliation never automatically transfers authority.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1011_civic",
+      "category": "events",
+      "title": "Political authority has a jurisdiction",
+      "metric": "Actual seat and scheduled term",
+      "summary": "A real campaign belongs to a lawful world and actual residence. Historical offices and contacts are remembered without granting new authority or inventing betrayal memories.",
+      "jumpTarget": "galaxy"
+    },
     {
       "id": "v1010_connected",
       "category": "events",

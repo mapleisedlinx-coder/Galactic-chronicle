@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, Compass, Lock, Minus, Package, X } from 'lucide-react';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
+import { lifeDecisionBusy } from '../engine/lifeAvailability';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   buyGalacticCommodity,
@@ -196,6 +197,9 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
               </span>
             </div>
           )}
+          {lifeDecisionBusy(state) && state.alive && !state.prison && (
+            <p data-testid="exchange-decision-lock" className="rounded-xl border border-[#3B2E1E] bg-[#18130C] px-3.5 py-2.5 text-xs text-[#F4D18C]">Complete the current decision or voyage before trading cargo. Market quotes remain available to review.</p>
+          )}
           {feedback && (
             <div className="rounded-xl border border-[#2B4360] bg-[#101B2A] px-3.5 py-2.5 text-xs text-[#E6EDF5]">
               {feedback}
@@ -342,10 +346,10 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
               const freeSpace = hold.capacity - hold.used;
               const itemAgeLocked = exchangeAgeLocked || (Boolean(q.def.illegal) && contrabandAgeLocked);
               const canBuy1 =
-                !itemAgeLocked && freeSpace >= 1 && state.credits >= q.unitPrice && state.alive && !state.prison;
+                !itemAgeLocked && freeSpace >= 1 && state.credits >= q.unitPrice && !lifeDecisionBusy(state);
               const canBuy5 =
-                !itemAgeLocked && freeSpace >= 5 && state.credits >= q.unitPrice * 5 && state.alive && !state.prison;
-              const canSell = !itemAgeLocked && q.ownedUnits >= 1 && state.alive && !state.prison;
+                !itemAgeLocked && freeSpace >= 5 && state.credits >= q.unitPrice * 5 && !lifeDecisionBusy(state);
+              const canSell = !itemAgeLocked && q.ownedUnits >= 1 && !lifeDecisionBusy(state);
               const trendColor =
                 q.trend === 'surge'
                   ? 'text-[#6EE7B7]'
@@ -466,7 +470,7 @@ export const GalacticExchangeView: React.FC<GalacticExchangeViewProps> = ({
                             key={pct}
                             type="button"
                             data-testid={`exchange-buy-pct-${q.def.id}-${pct}`}
-                            disabled={itemAgeLocked || qtyPct < 1 || !state.alive || Boolean(state.prison)}
+                            disabled={itemAgeLocked || qtyPct < 1 || lifeDecisionBusy(state)}
                             onClick={() => handleBuy(q.def.id, qtyPct)}
                             className="min-h-[38px] rounded-lg border border-[#21344A] bg-[#0B1524] font-mono-tabular text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] disabled:opacity-35"
                           >

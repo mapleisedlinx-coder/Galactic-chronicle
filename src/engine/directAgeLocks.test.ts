@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BASE_CATALOG } from './catalog';
+import {buildCatalogForEra} from './testCatalog';
 import { createCharacter, interactWithRelationship } from './engine';
 import {
   buyOrLeaseProperty, hostHouseholdActivity, installHomeFurnishing,
@@ -91,23 +92,27 @@ test('Infants cannot independently borrow, give paid gifts, mentor a child, or s
 });
 
 test('Political campaign actions and voting recheck the exact authored office age',()=>{
-  const tier=getElectionCatalog(c).tiers[0];
-  const adult=player(tier.minAge);
-  const regime=resolveElectionRegimeMode(adult.factionId,c);
-  const planks=getElectionCatalog(c).planks.filter(p=>p.regimes.includes(regime.id)).slice(0,2).map(p=>p.id);
-  const declared=declareCandidacy(adult,tier.id,planks,c,rng);
+  const catalog=buildCatalogForEra('clone_wars');
+  const tier=getElectionCatalog(catalog).tiers[0];
+  const adult={...createCharacter(catalog,{name:'Civic age boundary',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:tier.minAge},rng),credits:100000,actionsRemaining:5,stats:{health:100,morale:90,intellect:90,combat:90,charisma:90}};
+  const regime=resolveElectionRegimeMode(adult.factionId,catalog);
+  const planks=getElectionCatalog(catalog).planks.filter(p=>p.regimes.includes(regime.id)).slice(0,2).map(p=>p.id);
+  const declared=declareCandidacy(adult,tier.id,planks,catalog,rng);
   assert.ok(declared.success,declared.message);
-  const poised={...declared.state,currentYear:declared.state.electionState!.activeCampaign!.electionYear};
+  const due=declared.state.electionState!.activeCampaign!.electionYear;
+  const poised={...declared.state,currentYear:due,age:declared.state.age+due-declared.state.currentYear};
   for(const age of [2,tier.minAge-1]){
-    const under={...poised,age};
-    const action=runCampaignAction(under,'rally',c,rng);
+    const under={...declared.state,age};
+    const action=runCampaignAction(under,'rally',catalog,rng);
     assert.equal(action.success,false);
     assert.strictEqual(action.state,under);
-    const tally=resolveElectionDay(under,c,rng);
+    assert.strictEqual(withdrawFromCampaign(under,catalog).state,under);
+    const underVote={...poised,age};
+    const tally=resolveElectionDay(underVote,catalog,rng);
     assert.equal(tally.resolution,null);
-    assert.strictEqual(tally.state,under);
-    assert.strictEqual(withdrawFromCampaign(under,c).state,under);
+    assert.strictEqual(tally.state,underVote);
   }
-  assert.ok(runCampaignAction(poised,'rally',c,rng).success);
-  assert.ok(resolveElectionDay(poised,c,rng).resolution);
+  assert.ok(runCampaignAction(declared.state,'rally',catalog,rng).success);
+  assert.ok(resolveElectionDay(poised,catalog,rng).resolution);
+  assert.equal(runCampaignAction(poised,'rally',catalog,rng).state,poised,'campaign closes on Election Day');
 });

@@ -30,6 +30,8 @@ import {
   isPoliticalCatalogJob,
   jobMatchesEra,
 } from './office';
+import { campaignJurisdictionLock,civicController,civicSeatLock } from './jurisdiction';
+import { lifeDecisionBusy } from '../lifeAvailability';
 import { campaignAgeLock, getPlankRegimeBonus, requiredElectionCampaignActions, completedElectionCampaignActions } from './campaign';
 
 export function findMatchingPoliticalJobForOffice(
@@ -78,9 +80,25 @@ export function resolveElectionDay(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; won: boolean; resolution: PendingElectionResolution | null } {
-  const es = ensureElectionState(state);
-  const campaign = es.activeCampaign;
-  if (!campaign || !state.alive || state.prison || campaignAgeLock(state, campaign, catalog)) {
+  return resolveElectionDayCore(state,catalog,rng,false);
+}
+
+/** Internal annual settlement seam: only an actual adjacent annual turn from a
+ * decision-free opening state can tally an election alongside a newly due scene.
+ * A public/manual resolution continues to reject every pending decision. */
+export function resolveScheduledElectionDay(before:CharacterState,state:CharacterState,catalog:GameCatalog,rng:RngFn){
+ const prior=before.electionState?.activeCampaign,active=state.electionState?.activeCampaign;
+ const route=(s:CharacterState)=>s.timeline?.id??s.id;
+ if(!prior||!active||prior.id!==active.id||before.id!==state.id||route(before)!==route(state)||state.currentYear!==before.currentYear+1||state.age!==before.age+1||
+  active.electionYear!==state.currentYear||prior.electionYear!==state.currentYear||lifeDecisionBusy(before)||before.pendingProceduralEvent||state.electionState?.pendingResolution)
+  return {state,won:false,resolution:null};
+ return resolveElectionDayCore(state,catalog,rng,true);
+}
+
+function resolveElectionDayCore(state:CharacterState,catalog:GameCatalog,rng:RngFn,annualSettlement:boolean):{state:CharacterState;won:boolean;resolution:PendingElectionResolution|null}{
+  const es=ensureElectionState(state),campaign=es.activeCampaign;
+  const lock=campaign&&(annualSettlement?civicSeatLock(state,catalog,campaign)||state.currentYear!==campaign.electionYear||!!es.pendingResolution:campaignJurisdictionLock(state,catalog,campaign,'resolution'));
+  if (!campaign || !state.alive || state.prison || campaignAgeLock(state, campaign, catalog) || lock) {
     return { state, won: false, resolution: null };
   }
 
@@ -194,6 +212,7 @@ export function resolveElectionDay(
     }
 
     nextHeldOffice = {
+      owner:state.id,route:state.timeline?.id??state.id,sourceCampaignId:campaign.id,
       tierId: campaign.tierId,
       tierNumber: campaign.tierNumber,
       tierRoman: campaign.tierRoman,
@@ -306,7 +325,7 @@ export function resolveElectionDay(
   };
 
   const historyEntry = {
-    id: campaign.id,
+    id: campaign.id,owner:state.id,route:state.timeline?.id??state.id,eraId:state.eraId,planetId:campaign.planetId,controllerId:civicController(state,catalog,campaign.planetId),
     year: state.currentYear,
     tierId: campaign.tierId,
     tierNumber: campaign.tierNumber,
@@ -355,7 +374,7 @@ export function resolveElectionDay(
       activeCampaign: null,
       heldOffice: nextHeldOffice,
       pendingResolution,
-      history: [historyEntry, ...es.history].slice(0, 30),
+      history: [historyEntry, ...es.history].slice(0, 30),authorityTransitions:es.authorityTransitions,
     },
     chronicle: prependChronicle(chronicleEntry, state.chronicle),
   };

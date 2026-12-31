@@ -19,7 +19,7 @@ import {
   getWorldFootprintsSummary,
   inheritWorldStoryForHeir,
   recordWorldArrivalOnTravel,
-  resolveWorldArrivalChoice,
+  resolveCurrentWorldArrivalChoice,
   resolveWorldProfile,
   tickAnnualWorldStory,
 } from './worldStoryEngine';
@@ -198,7 +198,7 @@ test('travel triggers arrival vignette on first visit, skips on routine repeat, 
 
   // Resolve arrival vignette
   state = { ...state, currentPlanetId: 'tatooine', worldStory: firstTrip.worldStory };
-  const resolved = resolveWorldArrivalChoice(
+  const resolved = resolveCurrentWorldArrivalChoice(
     state,
     firstTrip.worldStory.pendingArrival!.choices[0].id,
     mockCatalog,
@@ -251,15 +251,15 @@ test('local chapter and arrival outcomes preserve signed household balances', ()
   // Stress the arrival settlement after the actual vignette is generated.
   // An indebted life may have a legitimate outstanding arrival on reload.
   const arrival = {...indebted, currentPlanetId:'tatooine', worldStory:trip.worldStory};
-  const result = resolveWorldArrivalChoice(arrival, free.id, mockCatalog, () => 0);
+  const result = resolveCurrentWorldArrivalChoice(arrival, free.id, mockCatalog, () => 0);
   assert.equal(result.success, true);
   assert.equal(result.state.credits, -621);
   assert.equal(result.state.worldStory?.pendingArrival, null);
-  const repeat = resolveWorldArrivalChoice(result.state, free.id, mockCatalog, () => 0);
+  const repeat = resolveCurrentWorldArrivalChoice(result.state, free.id, mockCatalog, () => 0);
   assert.equal(repeat.success, false);
   assert.equal(repeat.state.credits, -621);
   const paid = pending.choices.find(c => (c.costCredits ?? 0)>0)!;
-  const blocked = resolveWorldArrivalChoice(arrival, paid.id, mockCatalog, () => 0);
+  const blocked = resolveCurrentWorldArrivalChoice(arrival, paid.id, mockCatalog, () => 0);
   assert.equal(blocked.success, false);
   assert.equal(blocked.state.credits, -741);
 });

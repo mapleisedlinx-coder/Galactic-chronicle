@@ -192,6 +192,8 @@ export interface ActivePersonalArcRecord {
 }
 
 export interface PendingHyperspaceTransit {
+  episode?: import('../mobilityTickets').TransitEpisode;
+  recoveryOnly?: boolean;
   destinationPlanetId: string;
   destinationPlanetName: string;
   routeId: HyperlaneRouteId;

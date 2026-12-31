@@ -184,6 +184,8 @@ test('jobs naming a specific planet require the player to travel to that planet 
     checkJobEligibility,
     getJobById,
     getRequiredPlanetsForJob,
+    getWorldArrivalView,
+    resolveWorldArrivalChoice,
     travelToPlanet,
   } = await import('./engine');
 
@@ -245,13 +247,23 @@ test('jobs naming a specific planet require the player to travel to that planet 
   assert.notEqual(blockedApply.state.currentJobId, narShaddaaJob.id);
 
   // Travel to Nar Shaddaa and verify eligibility & application succeed
-  const traveled = travelToPlanet(state, 'nar_shaddaa', catalog);
+  const traveled = travelToPlanet(state, 'nar_shaddaa', catalog, fixedRng(.99));
+  assert.ok(traveled.success,traveled.message);
   assert.equal(traveled.state.currentPlanetId, 'nar_shaddaa');
-
-  const eligibleCheck = checkJobEligibility(traveled.state, narShaddaaJob, catalog);
+  const arrival=getWorldArrivalView(traveled.state,catalog);
+  assert.ok(arrival,'The real first visit requires an arrival decision.');
+  assert.equal(checkJobEligibility(traveled.state,narShaddaaJob,catalog).eligible,false);
+  assert.strictEqual(applyForJob(traveled.state,narShaddaaJob.id,catalog).state,traveled.state);
+  const choice=arrival.choices.find(o=>o.id==='arrival_continue');assert.ok(choice);
+  const landed=resolveWorldArrivalChoice(traveled.state,choice.ticket,catalog,fixedRng(.99));
+  assert.ok(landed.success,landed.message);
+  assert.equal(landed.state.credits,traveled.state.credits);
+  assert.equal(landed.state.actionsRemaining,traveled.state.actionsRemaining);
+  const eligibleCheck = checkJobEligibility(landed.state, narShaddaaJob, catalog);
   assert.equal(eligibleCheck.eligible, true, `Unexpected reasons: ${eligibleCheck.reasons.join(' | ')}`);
 
-  const applied = applyForJob(traveled.state, narShaddaaJob.id, catalog);
+  const applied = applyForJob(landed.state, narShaddaaJob.id, catalog);
+  assert.ok(applied.success,applied.message);
   assert.equal(applied.state.currentJobId, narShaddaaJob.id);
 });
 

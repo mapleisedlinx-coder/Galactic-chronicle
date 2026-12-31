@@ -12,8 +12,9 @@ export function ensureGalacticExpansionState(
   if (state.currentPlanetId) visitedSet.add(state.currentPlanetId);
   if (state.birthPlanetId) visitedSet.add(state.birthPlanetId);
 
-  const servedSet = new Set<string>(existing?.factionsServed ?? []);
-  if (state.factionId) servedSet.add(state.factionId);
+  const isPolitical=(id:string)=>!['independent_civilian','independent','neutral','unaligned'].includes(id);
+  const servedSet = new Set<string>((existing?.factionsServed ?? []).filter(isPolitical));
+  if (state.factionId&&isPolitical(state.factionId)) servedSet.add(state.factionId);
 
   const initialTravelHistory: TravelLogRecord[] =
     existing?.travelHistory && existing.travelHistory.length > 0
@@ -85,7 +86,7 @@ export function ensureGalacticExpansionState(
     visitedPlanetIds: Array.from(visitedSet),
     travelHistory: initialTravelHistory,
     factionsServed: Array.from(servedSet),
-    factionsBetrayed: existing?.factionsBetrayed ?? [],
+    factionsBetrayed: (existing?.factionsBetrayed ?? []).filter(isPolitical),
   };
 }
 

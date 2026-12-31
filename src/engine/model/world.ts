@@ -95,6 +95,8 @@ export interface PendingWorldArrivalChoice {
 }
 
 export interface PendingWorldArrival {
+  episode?: import('../mobilityTickets').ArrivalEpisode;
+  recoveryOnly?: boolean;
   planetId: string;
   planetName: string;
   region: string;

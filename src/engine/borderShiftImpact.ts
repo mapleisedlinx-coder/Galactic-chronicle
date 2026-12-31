@@ -1,7 +1,9 @@
 import {actualCareerStation} from './careerNetwork';
 import {getJobArchetype} from './careerCategories';
 import {lifeDecisionBusy} from './lifeAvailability';
-import {resignFromJob} from './simulation/employment';
+import {resignFromJob,applyForJob,checkJobEligibility} from './simulation/employment';
+import {catalogForCharacter} from './governance/registry';
+import {getMeritSpecialty} from './simulation/jobMeritProfiles';
 import {getBusinessTierFromJobId} from './businessEmpire';
 import { clampRange as clamp } from './limits';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
@@ -28,6 +30,7 @@ export interface DisplacedCareerOption {
   targetFactionName?: string;
   available: boolean;
   unavailableReason?: string;
+  ticket?:MobilityCareerTicket;
 }
 
 export interface BorderShiftImpact {
@@ -226,20 +229,20 @@ export function evaluateBorderShiftImpact(
     const civilian=ordinaryDeparture(state,currentJob);
     const busy=lifeDecisionBusy(state)||!!state.pendingProceduralEvent;
     transferOptions.push({
-      id:'transfer_regime',label:'Transfer accreditation (not yet available)',
-      summary:'A new regime does not automatically recognize your qualifications or appoint you. Use the lawful job board instead.',
-      costCredits:0,available:false,unavailableReason:'Automatic cross-regime appointments are disabled until a lawful transfer process exists.',
+      id:'transfer_regime',label:'Review local career alternatives',
+      summary:'Only open, qualified civilian positions can be applied for after arrival. No rank, employer or membership is transferred automatically.',
+      costCredits:0,available:false,unavailableReason:'Choose a specific lawful posting in the career mobility options; no automatic appointments.',
     });
     transferOptions.push({
       id:'go_independent',label:'Leave this posting',
       summary:'Close the actual civilian appointment through ordinary resignation. Your affiliation, qualifications and signed household balance are preserved.',
-      costCredits:0,available:civilian&&!busy,
+      costCredits:0,available:civilian&&!busy,ticket:mobilityTicket(state,station!, 'leave'),
       unavailableReason:busy?'Resolve the current decision first.':civilian?undefined:'This protected service, business or authority appointment requires its normal lawful release.',
     });
     transferOptions.push({
       id:'relocate_allied',label:'Travel to another world',
-      summary:'Use the ordinary Travel and Job boards to arrange a lawful new posting; a journey alone never transfers an appointment.',
-      costCredits:0,available:false,unavailableReason:'Automatic posting relocation is disabled until a lawful transfer process exists.',
+      summary:'Plan a lawful route through Travel. A visit alone never transfers an appointment; apply for an eligible local job after arrival.',
+      costCredits:0,available:false,unavailableReason:'Use the existing Travel board for the actual route and fare.',
     });
   }
 
@@ -278,8 +281,44 @@ function ordinaryDeparture(state:CharacterState,job:import('./types').JobData):b
  !job.requirements.force.requiredSensitive&&!job.requirements.force_sensitivity&&
  (job.faction==='independent_civilian'||!!job.civilianInstitution)&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
 }
+export type MobilityCareerTicket={owner:string;route:string;year:number;kind:'leave'|'apply';destination:string;jobId:string;employerId:string;historyIndex:number;startedYear:number;targetJobId?:string;signature:string};
+type Station=NonNullable<ReturnType<typeof actualCareerStation>>;
+function mobilityTicket(s:CharacterState,station:Station,kind:MobilityCareerTicket['kind'],targetJobId?:string):MobilityCareerTicket{
+ return {owner:s.id,route:s.timeline?.id??s.id,year:s.currentYear,kind,destination:s.currentPlanetId,jobId:station.job.id,employerId:station.employer.id,historyIndex:station.historyIndex,startedYear:station.startedYear,targetJobId,
+ signature:JSON.stringify([s.eraId,s.factionId,s.currentPlanetId,s.credits,s.actionsRemaining,s.serviceObligation,s.electionState?.heldOffice?.linkedJobId,s.careerHistory[station.historyIndex],s.factionRep,s.stats,s.forceSensitive,s.forceLevel,s.forceAlignment,s.speciesId,s.originId,s.galacticState?.planetControlOverrides,s.galacticState?.diplomaticPacts,s.activeSieges,s.livingGalaxy5?.worldConditions,s.world?.pulse,s.sandboxRules?.history,s.sandboxRules?.difficulty])};
+}
+/** An actual appointment remains at its documented station. Offer a new local
+ * civilian appointment only through canonical eligibility; same line elsewhere
+ * is another employer and its previously unearned rank is never assumed. */
+export function mobilityCareerView(state:CharacterState,raw:GameCatalog){
+ const catalog=catalogForCharacter(raw,state),station=actualCareerStation(state,catalog);if(!station)return;
+ const impact=evaluateBorderShiftImpact(state,catalog,station.employer.planetId),here=state.currentPlanetId===station.employer.planetId;
+ const local=evaluateBorderShiftImpact(state,catalog,state.currentPlanetId),ordinary=ordinaryDeparture(state,station.job),busy=lifeDecisionBusy(state)||!!state.pendingProceduralEvent;
+ const relevant=impact.currentJobDisplaced||!here;
+ const specialty=station.employer.specialty;
+ const allowed=ordinary&&!busy&&relevant;
+ const jobs=allowed?catalog.jobs.filter(j=>j.id!==station.job.id&&j.rankTier<=station.job.rankTier&&j.era.includes(state.eraId)&&
+   !!j.civilianInstitution&&getMeritSpecialty(j,getJobArchetype(j))===specialty&&
+   (j.faction==='independent_civilian'||j.faction===local.controllerFactionId||j.faction===station.job.faction)&&
+   checkJobEligibility(state,j,catalog).eligible).sort((a,b)=>Number(b.faction===local.controllerFactionId)-Number(a.faction===local.controllerFactionId)||b.rankTier-a.rankTier||a.id.localeCompare(b.id)).slice(0,4):[];
+ return {station,impact,here,ordinary,relevant,reason:busy?'Finish the current decision first.':!ordinary?'This protected appointment requires its owning lawful release.':undefined,
+  candidateJobs:jobs.map(job=>({job,ticket:mobilityTicket(state,station,'apply',job.id)})),
+  departureTicket:allowed?mobilityTicket(state,station,'leave'):undefined};
+}
+export function resolveCareerMobility(state:CharacterState,catalog:GameCatalog,ticket:MobilityCareerTicket):{state:CharacterState;success:boolean;message:string}{
+ const v=mobilityCareerView(state,catalog);const expected=ticket?.kind==='leave'?v?.departureTicket:v?.candidateJobs.find(j=>j.job.id===ticket?.targetJobId)?.ticket;
+ if(!expected||JSON.stringify(expected)!==JSON.stringify(ticket))return {state,success:false,message:'Posting or mobility quote changed. Review the current options.'};
+ if(ticket.kind==='leave'){
+   const next=resignFromJob(state,catalog);if(next.currentJobId||next.factionId!==state.factionId||next.credits!==state.credits)return {state,success:false,message:'Appointment could not be closed without unrelated changes.'};
+   return {state:next,success:true,message:'Closed the documented civilian appointment; affiliation and signed household balance unchanged.'};
+ }
+ const r=applyForJob(state,ticket.targetJobId!,catalog);
+ if(!r.success||r.state.factionId!==state.factionId||r.state.currentPlanetId!==state.currentPlanetId||r.state.currentJobId!==ticket.targetJobId||r.state.credits!==state.credits)
+   return {state,success:false,message:'This appointment requires a separate lawful hiring or consultation through the job board.'};
+ return r;
+}
 export function resolveDisplacedCareerAction(
- state:CharacterState,catalog:GameCatalog,action:DisplacedCareerActionId
+ state:CharacterState,catalog:GameCatalog,action:DisplacedCareerActionId,ticket?:MobilityCareerTicket
 ):{state:CharacterState;success:boolean;message:string}{
  const station=actualCareerStation(state,catalog);
  if(!station||lifeDecisionBusy(state)||state.pendingProceduralEvent)return {state,success:false,message:'No confirmed posting, or a current decision must be resolved first.'};
@@ -287,7 +326,5 @@ export function resolveDisplacedCareerAction(
  const option=impact.transferOptions.find(o=>o.id===action);
  if(!impact.currentJobDisplaced||!option?.available||action!=='go_independent'||!ordinaryDeparture(state,station.job))
  return {state,success:false,message:option?.unavailableReason??'Your confirmed posting is not under a qualifying regime change.'};
- const next=resignFromJob(state,catalog);
- if(next.currentJobId||next.factionId!==state.factionId||next.credits!==state.credits)return {state,success:false,message:'Ordinary posting closure could not be confirmed without unrelated changes.'};
- return {state:next,success:true,message:'Closed the documented civilian appointment. Your affiliation and signed balance are unchanged.'};
+ return resolveCareerMobility(state,catalog,ticket??mobilityTicket(state,station,'leave'));
 }

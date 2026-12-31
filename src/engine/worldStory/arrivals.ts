@@ -1,3 +1,4 @@
+import {arrivalEpisode,mintArrivalEpisode,mobilityKey,mobilityRoute,sameMobilityTicket,type MobilityChoiceTicket} from '../mobilityTickets';
 import {replayActionRng} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import type { RngFn } from '../enginePrimitives';
@@ -238,13 +239,13 @@ export function recordWorldArrivalOnTravel(
 
   const pendingArrival =
     state.age >= AGE_GATES.SOLO_TRAVEL && (isFirstVisit || isRegimeChange)
-      ? buildPendingWorldArrival(
+      ? {...buildPendingWorldArrival(
           { ...state, worldStory: ws },
           targetPlanetId,
           isFirstVisit ? 'first_visit' : 'regime_change',
           prevControllerId,
           catalog
-        )
+        ),episode:mintArrivalEpisode(state,targetPlanetId,updatedRecord.visits,regime.controllerId,isFirstVisit?'first_visit':'regime_change',prevControllerId)}
       : null;
 
   const isReturningHome = targetPlanetId === ws.homeworldPlanetId;
@@ -269,23 +270,41 @@ export function recordWorldArrivalOnTravel(
   };
 }
 
+export type WorldArrivalView = Omit<PendingWorldArrival,'choices'> & {choices:(PendingWorldArrivalChoice&{ticket:MobilityChoiceTicket})[];recovery:boolean};
+/** The only actionable view: never display or execute persisted choice payloads. */
+export function getWorldArrivalView(state:CharacterState,catalog?:GameCatalog):WorldArrivalView|null {
+ const p=state.worldStory?.pendingArrival;if(!p)return null;
+ const actual=arrivalEpisode(state,p);
+ const planet=resolvePlanetFromCatalog(state.currentPlanetId,catalog);
+ const regime=assessWorldRegime(state,state.currentPlanetId,catalog);
+ const valid=actual&&planet?.id===state.currentPlanetId&&actual.controller===regime.controllerId&&state.alive&&!state.prison;
+ const base=buildPendingWorldArrival(state,state.currentPlanetId,actual?.reason??'first_visit',actual?.priorController,catalog);
+ const neutral:PendingWorldArrivalChoice={id:'arrival_continue',label:valid?'Continue without a local commitment':'Finish the old arrival safely',hint:'No cost, reward or new travel record',standingDelta:0,creditsDelta:0,moraleDelta:0,repDelta:0,heatDelta:0,outcomeText:'You continue from your actual current location.'};
+ const key=actual?mobilityKey(actual):JSON.stringify(['arrival-recovery',state.id,mobilityRoute(state),state.eraId,state.currentYear,state.currentPlanetId]);
+ const choices=valid?[...base.choices,neutral]:[neutral];
+ return {...base,recovery:!valid,...(!valid?{introProse:'This arrival no longer matches the current life, time, world or lawful entry conditions. Your existing journey remains recorded. Continue without any additional effects.',checkpointNote:'No new journey or reward will be recorded.'}:{}),
+  choices:choices.map(choice=>({...choice,ticket:{episode:key,choiceId:choice.id,terms:JSON.stringify([state.factionId,state.age,regime.controllerId,regime.frictionLevel,choice.costCredits??0,choice.statCheck??null,computeWorldChoiceChance(state,choice.statCheck),choice.standingDelta,choice.creditsDelta,choice.moraleDelta,choice.repDelta,choice.heatDelta])}}))};
+}
+/** Fixture/simulation helper intentionally selects the CURRENT view, never a previously displayed choice. */
+export function resolveCurrentWorldArrivalChoice(state:CharacterState,choiceId:string,catalog?:GameCatalog,rng?:RngFn){
+ const choice=getWorldArrivalView(state,catalog)?.choices.find(c=>c.id===choiceId);
+ return choice?resolveWorldArrivalChoice(state,choice.ticket,catalog,rng):{state,success:false,message:'Invalid current arrival choice.'};
+}
+
 export function resolveWorldArrivalChoice(
   state: CharacterState,
-  choiceId: string,
+  ticket: MobilityChoiceTicket,
   catalog?: GameCatalog,
-  rng: RngFn = replayActionRng(state,"arrival:"+choiceId)
+  rng: RngFn = replayActionRng(state,"arrival:"+ticket?.choiceId)
 ): { state: CharacterState; success: boolean; message: string } {
-  const ws = ensureWorldStoryState(state, catalog);
-  const pending = ws.pendingArrival && ageAppropriateWorldArrival(state, ws.pendingArrival);
-  if (!pending) {
-    return { state, success: false, message: 'No planetary arrival is currently awaiting your decision.' };
+  const pending=getWorldArrivalView(state,catalog);
+  const choice=pending?.choices.find(c=>sameMobilityTicket(ticket,c.ticket));
+  if(!pending||!choice)return {state,success:false,message:'This arrival option changed. Review the current arrival before choosing.'};
+  if(choice.id==='arrival_continue'){
+    return {state:{...state,worldStory:{...state.worldStory!,pendingArrival:null}},success:true,message:'Arrival closed. Your existing journey, location, resources and history are unchanged.'};
   }
-
-  if (!state.alive || state.prison) return { state, success: false, message: 'Cannot make arrival decisions right now.' };
-  const choice = pending.choices.find((c) => c.id === choiceId);
-  if (!choice) {
-    return { state, success: false, message: 'Invalid arrival option.' };
-  }
+  if(pending.recovery||!state.alive||state.prison)return {state,success:false,message:'Cannot make arrival decisions right now.'};
+  const ws=ensureWorldStoryState(state,catalog);
 
   const cost = choice.costCredits ?? 0;
   if (cost > 0 && state.credits < cost) {

@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { BASE_CATALOG } from './catalog';
+import { BASE_CATALOG as RAW_BASE } from './catalog';
+import {readFileSync} from 'node:fs';
+const BASE_CATALOG={...RAW_BASE,planets:JSON.parse(readFileSync('public/data/planets.json','utf8'))} as GameCatalog;
 import {
   ageUpYear,
   applyForJob,
@@ -17,7 +19,7 @@ import {
   getAnnualEconomyBreakdown,
   getAnnualOfficeStipend,
   getCampaignActionCost,
-  getElectionOverview,
+  getElectionOverview,getEventById,checkEventChoiceAvailable,
   getJobById,
   getLegislativeBills,
   getRallyApplausePhrases,
@@ -37,6 +39,8 @@ import {
   withdrawFromCampaign,
 } from './engine';
 import { performMilitaryLifeAction } from './livingGalaxyOverhaul';
+import {annualRates} from './simulation/annualEconomy';
+import {catalogForCharacter} from './governance/registry';
 import {
   checkDiplomaticSummitAccess,
   checkSenateFloorDutyAccess,
@@ -95,7 +99,7 @@ test('Adult citizen can run for Tier I/II, while Tiers III-VI enforce dual-gate 
   const repChar = createCharacter(BASE_CATALOG, {
     name: 'Bail Test',
     eraId: 'clone_wars',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',
     startingAge: 22,
   }, () => 0.4);
   repChar.credits = 20000;
@@ -123,7 +127,7 @@ test('Adult citizen can run for Tier I/II, while Tiers III-VI enforce dual-gate 
   const huttChar = createCharacter(BASE_CATALOG, {
     name: 'Ziro Test',
     eraId: 'clone_wars',
-    factionId: 'hutt_cartel',
+    factionId: 'hutt_cartel',homeworld:'Nal Hutta',
     startingAge: 24,
   }, () => 0.4);
   huttChar.credits = 20000;
@@ -138,7 +142,7 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   let state = createCharacter(catalog, {
     name: 'Padme Test',
     eraId: 'clone_wars',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',
     startingAge: 28,
   }, () => 0.5);
   state.credits = 60000;
@@ -228,8 +232,17 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   assert.equal(electedJob?.title, state.electionState?.heldOffice?.officeTitle);
   assert.ok((electedJob?.salary ?? 0) >= 24000, 'Tier IV elected office salary meets executive floor');
   const breakdown = getAnnualEconomyBreakdown(state, catalog);
-  assert.equal(getAnnualOfficeStipend(state), 0, 'Inducted elected office does not double-dip an additive stipend');
-  assert.ok(breakdown.salary >= (electedJob?.salary ?? 0), 'Annual economy pays the elected office full-time salary');
+  assert.equal(getAnnualOfficeStipend(state,catalog), 0, 'Inducted elected office does not double-dip an additive stipend');
+  const scoped=catalogForCharacter(catalog,state);
+  const exact=annualRates(state,scoped,electedJob!.salary,false,state.eraId,
+    scoped.eras.find(era=>era.id===state.eraId)?.costOfLivingBase??1200,state.age,state.currentJobId);
+  assert.ok(breakdown.salary>0,'A lawful full-time elected job pays real wages');
+  assert.equal(breakdown.salary,exact.salary,'The elected salary is settled once through the canonical local/education/policy wage formula, not an unadjusted minimum');
+  const salaryLines=breakdown.receipt.lines.filter(line=>line.sourceId==='salary');
+  assert.equal(salaryLines.length,1);assert.equal(salaryLines[0].amount,exact.salary);assert.equal(salaryLines[0].owner,'household');
+  assert.deepEqual(salaryLines[0].causes,exact.wageSites.length?exact.wageSites:undefined);
+  assert.equal(breakdown.receipt.lines.filter(line=>line.sourceId==='office-stipend').reduce((sum,line)=>sum+line.amount,0),0);
+  assert.equal(breakdown.receipt.openingCredits+breakdown.receipt.lines.reduce((sum,line)=>sum+line.amount,0),breakdown.receipt.closingCredits);
 
   // Do not advance through a pending election result, even outside the UI.
   assert.equal(ageUpYear(state,catalog,()=>0.7),state,'year advance must await acknowledgement');
@@ -237,6 +250,13 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
   state = dismissPendingElectionResolution(state);
   assert.equal(state.electionState?.pendingResolution, null);
 
+  // Any other annual decision must be dealt with before fresh candidacy.
+  if(state.pendingEventId){
+    assert.equal(declareCandidacy(state,'municipal',['hyperlane_prosperity','civic_relief'],catalog).success,false);
+    const event=getEventById(catalog,state.pendingEventId,state)!;
+    const choice=event.choices.find(v=>checkEventChoiceAvailable(state,v,catalog,event).eligible)!;
+    const resolved=resolveEventChoice(state,choice.id,catalog,()=>.1);assert.ok(resolved.success,resolved.message);state=resolved.state;
+  }
   // Withdraw test on fresh campaign
   state.credits = 20000;
   const secondRun = declareCandidacy(
@@ -246,7 +266,7 @@ test('Campaign filing, 5 maneuvers, war chest spending, withdraw, and Election D
     catalog,
     () => 0.2
   );
-  assert.equal(secondRun.success, true);
+  assert.equal(secondRun.success, true,secondRun.message);
   const wd = withdrawFromCampaign(secondRun.state, catalog);
   assert.equal(wd.success, true);
   assert.equal(wd.state.electionState?.activeCampaign, null);
@@ -257,7 +277,7 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   let admiral = createCharacter(catalog, {
     name: 'Wullf Yularen',
     eraId: 'clone_wars',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',
     startingAge: 34,
   }, () => 0.4);
   admiral.credits = 50000;
@@ -288,11 +308,11 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   // A stale or modified saved campaign cannot manufacture an apex appointment.
   const oldCampaign = campaigning.electionState!.activeCampaign!;
   const altered = {...campaigning,electionState:{...campaigning.electionState!,activeCampaign:{...oldCampaign,unlockedPoliticalRankTier:20}}};
-  const stale = resolveElectionDay(altered,catalog,()=>0.9);
+  const stale = resolveElectionDay({...altered,currentYear:altered.electionState!.activeCampaign!.electionYear,age:altered.age+1},catalog,()=>0.9);
   assert.equal(stale.won,true);
   assert.equal(stale.state.electionState?.heldOffice?.unlockedPoliticalRankTier,2);
   assert.equal(stale.state.highestRankTier,campaigning.highestRankTier);
-  const resolved = resolveElectionDay(campaigning, catalog, () => 0.9);
+  const resolved = resolveElectionDay({...campaigning,currentYear:campaigning.electionState!.activeCampaign!.electionYear,age:campaigning.age+1}, catalog, () => 0.9);
   assert.equal(resolved.won, true);
   // Winning ANY election ALWAYS automatically resigns the prior job (even a high-tier Admiral)
   // and inducts the player into the exact elected office title with an equivalent career salary.
@@ -300,7 +320,7 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   assert.equal(isElectedOfficeJobId(resolved.state.currentJobId), true);
   assert.equal(resolved.state.electionState?.heldOffice?.inductedAsJob, true);
   assert.equal(resolved.resolution?.resignedPriorJobTitle, navalJob.title);
-  assert.equal(getAnnualOfficeStipend(resolved.state), 0);
+  assert.equal(getAnnualOfficeStipend(resolved.state,catalog), 0);
 
   const electedJob = getJobById(catalog, resolved.state.currentJobId, resolved.state);
   assert.ok(electedJob, 'Elected office must resolve via getJobById');
@@ -309,7 +329,7 @@ test('High-tier non-political admiral retains career rank and gains additive civ
 
   // Defection clears old-faction office AND vacates the elected job
   resolved.state.factionRep.cis_separatists = 0;
-  const defected = defectToFaction(resolved.state, 'cis_separatists', catalog, () => 0.99);
+  const defected = defectToFaction(dismissPendingElectionResolution(resolved.state), 'cis_separatists', catalog, () => 0.99);
   assert.equal(defected.success, true);
   assert.equal(defected.state.electionState?.heldOffice, null);
   assert.equal(defected.state.currentJobId, null);
@@ -348,7 +368,7 @@ test('Final-year re-election reminders fire across Chronicle/Advisor/FastForward
       name: 'Bail Antilles-Test',
       eraId: 'clone_wars',
       speciesId: 'human',
-      factionId: 'galactic_republic',
+      factionId: 'galactic_republic',homeworld:'Coruscant',
       startingAge: 30,
     },
     () => 0.5
@@ -369,7 +389,7 @@ test('Final-year re-election reminders fire across Chronicle/Advisor/FastForward
   assert.equal(filed.success, true);
   let campaigning = runCampaignAction(filed.state, 'rally', catalog, () => 0.85).state;
   campaigning = runCampaignAction(campaigning, 'debate', catalog, () => 0.9).state;
-  const wonRes = resolveElectionDay(campaigning, catalog, () => 0.9);
+  const wonRes = resolveElectionDay({...campaigning,currentYear:campaigning.electionState!.activeCampaign!.electionYear,age:campaigning.age+1}, catalog, () => 0.9);
   assert.equal(wonRes.won, true);
   state = dismissPendingElectionResolution(wonRes.state);
   const officeJobId = state.currentJobId;
@@ -442,7 +462,8 @@ test('Final-year re-election reminders fire across Chronicle/Advisor/FastForward
   assert.equal(reelected.currentJobId, officeJobId, 'Re-elected incumbent keeps active elected job seamlessly');
 
   // Branch C: Voluntarily resigning from job vacates heldOffice
-  const resigned = resignFromJob(reelected, catalog);
+  const acknowledgedReelected=dismissPendingElectionResolution(reelected);
+  const resigned = resignFromJob(acknowledgedReelected, catalog);
   assert.equal(resigned.currentJobId, null);
   assert.equal(resigned.electionState?.heldOffice, null);
 
@@ -455,7 +476,7 @@ test('Final-year re-election reminders fire across Chronicle/Advisor/FastForward
       j.era.includes('clone_wars')
   );
   if (regularJob) {
-    const switched = applyForJob(reelected, regularJob.id, catalog);
+    const switched = applyForJob(acknowledgedReelected, regularJob.id, catalog);
     if (switched.success) {
       assert.equal(switched.state.currentJobId, regularJob.id);
       assert.equal(switched.state.electionState?.heldOffice, null);
@@ -481,7 +502,7 @@ test('Rally action returns pollGain/actionLabel and regime-specific applause phr
       name: 'Bail Organa-Test',
       eraId: 'clone_wars',
       speciesId: 'human',
-      factionId: 'galactic_republic',
+      factionId: 'galactic_republic',homeworld:'Coruscant',
       startingAge: 28,
     },
     () => 0.5
@@ -524,7 +545,7 @@ test('Draft Legislation supports 4 selectable catalog bills with bigger rewards 
       name: 'Padme Amidala-Test',
       eraId: 'clone_wars',
       speciesId: 'human',
-      factionId: 'galactic_republic',
+      factionId: 'galactic_republic',homeworld:'Coruscant',
       startingAge: 28,
     },
     () => 0.5
@@ -706,7 +727,7 @@ test('Enacted Senate floor bills and Draft Legislation statutes live-modify play
       name: 'Mon Mothma-Test',
       eraId: 'clone_wars',
       speciesId: 'human',
-      factionId: 'galactic_republic',
+      factionId: 'galactic_republic',homeworld:'Coruscant',
       startingAge: 30,
     },
     () => 0.5
@@ -888,7 +909,7 @@ test('Retiring, event firing/impeachment, and AWOL vacate heldOffice cleanly', a
       name: 'Bail Retire-Test',
       eraId: 'clone_wars',
       speciesId: 'human',
-      factionId: 'galactic_republic',
+      factionId: 'galactic_republic',homeworld:'Coruscant',
       startingAge: 62,
     },
     () => 0.5
@@ -909,7 +930,7 @@ test('Retiring, event firing/impeachment, and AWOL vacate heldOffice cleanly', a
   assert.equal(filed.success, true);
   let campaigning = runCampaignAction(filed.state, 'rally', catalog, () => 0.9).state;
   campaigning = runCampaignAction(campaigning, 'debate', catalog, () => 0.95).state;
-  const won = resolveElectionDay(campaigning, catalog, () => 0.9);
+  const won = resolveElectionDay({...campaigning,currentYear:campaigning.electionState!.activeCampaign!.electionYear,age:campaigning.age+1}, catalog, () => 0.9);
   assert.equal(won.won, true);
 
   const officeHolder = dismissPendingElectionResolution({

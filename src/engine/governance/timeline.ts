@@ -52,9 +52,9 @@ export function getEffectivePlanetController(
   catalog: GameCatalog
 ): string {
   const planet = catalog.planets.find((p) => p.id === planetId);
-  const overrides=state.galacticState?.planetControlOverrides;
+  const overrides=state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.planetControlOverrides;
   if (!planet) return overrides?.[planetId] ?? state.factionId;
-  return resolvePlanetFactionController(planet,state.eraId,overrides,state.galacticState?.activeAlternateEra?.rulingFactionId);
+  return resolvePlanetFactionController(planet,state.eraId,overrides,state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.activeAlternateEra?.rulingFactionId);
 }
 
 /**

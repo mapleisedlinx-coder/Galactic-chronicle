@@ -128,8 +128,9 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
   // Defection ripples record betrayed faction & shift spouse affinity
   const ripples = applyDefectionRelationshipRipples(withFamily, oldFaction, newFaction);
   assert.ok(ripples.expansionState?.factionsBetrayed.includes('galactic_republic'));
-  assert.equal(ripples.relationships[0].affinity, 77);
-  assert.ok(ripples.rippleNote.includes('Talen Sol'));
+  assert.equal(ripples.relationships[0].affinity, 85,'Unknown spouse allegiance cannot be invented');
+  assert.equal(ripples.memorySubjects.length,0);
+  assert.equal(ripples.relationships[1].affinity,90);
 
   // 1. Defection confrontation event fires first
   const afterDefection = {

@@ -1,4 +1,4 @@
-import { registeredResidenceId } from './settlements/model';
+import {propertyIntegrityReason,restoreRealEstateState,deedSaleProceeds,usablePropertyRecords,propertyResidencePlanet,knownPropertyPlanet} from './propertyIntegrity';
 import { beginThread } from './turningPoints/record';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -51,58 +51,17 @@ function mapTierToLegacyHousingId(tier: 1 | 2 | 3 | 4): HousingTierId {
   }
 }
 
-function mapLegacyHousingTierToListingId(tierId: HousingTierId | undefined): string | null {
-  switch (tierId) {
-    case 'sector_apartment':
-      return 'sector_sky_apartment';
-    case 'core_spire':
-      return 'cloud_spire_suite';
-    case 'planetary_estate':
-      return 'republica_manor';
-    default:
-      return null;
-  }
-}
-
 export function ensureRealEstateState(state: CharacterState): RealEstateState {
   if (state.realEstate) {
-    return {
-      ...state.realEstate,
-      properties: state.realEstate.properties.map((p) => ({
-        ...p,
-        installedFurnishings: [...(p.installedFurnishings ?? [])],
-      })),
-    };
+    return restoreRealEstateState(state.realEstate,state.currentYear,state.housingTierId)!;
   }
 
-  const migratedProperties: OwnedPropertyRecord[] = [];
-  const legacyListingId = mapLegacyHousingTierToListingId(state.housingTierId);
-  if (legacyListingId) {
-    const def = REAL_ESTATE_LISTINGS.find((l) => l.id === legacyListingId);
-    if (def) {
-      migratedProperties.push({
-        id: `prop_migrated_${def.id}`,
-        listingId: def.id,
-        name: def.name,
-        planetId: state.currentPlanetId,
-        planetName: formatPlanetName(state.currentPlanetId),
-        tier: def.tier,
-        ownership: 'leased',
-        mode: 'residence',
-        condition: 90,
-        purchaseValue: def.purchasePrice,
-        annualUpkeep: def.leaseCostAnnual,
-        baseAnnualRent: def.baseAnnualRent,
-        installedFurnishings: [],
-        acquiredYear: state.currentYear,
-        tenantHappiness: 80,
-      });
-    }
-  }
-
+  // A legacy tier is an independent accommodation choice, not evidence of a
+  // signed catalog deed or lease. Do not invent one when browsing or buying.
   return {
-    properties: migratedProperties,
-    primaryPropertyId: migratedProperties[0]?.id ?? null,
+    accommodationTier:state.housingTierId??'spacer_berth',
+    properties: [],
+    primaryPropertyId: null,
     stewardAutoCollect: Boolean(state.livingOverhaul?.estateStewardEnabled),
     lastHouseholdActivityYear: null,
     sharedDinnersHosted: 0,
@@ -113,7 +72,7 @@ export function ensureRealEstateState(state: CharacterState): RealEstateState {
 /** Neglected rentals must be habitable before tenants return. No rent is
  * collected on a vacant property; upkeep remains payable. */
 export function rentalCondition(p: OwnedPropertyRecord): 'occupied' | 'at-risk' | 'vacant' | 'private' {
-  if (p.mode !== 'rental' || p.ownership !== 'owned') return 'private';
+  if (propertyIntegrityReason(p)||p.mode !== 'rental' || p.ownership !== 'owned') return 'private';
   if (p.condition < 45 || p.tenantHappiness < 35) return 'vacant';
   if (p.condition < 65 || p.tenantHappiness < 55) return 'at-risk';
   return 'occupied';
@@ -121,33 +80,27 @@ export function rentalCondition(p: OwnedPropertyRecord): 'occupied' | 'at-risk' 
 
 export function propertyAnnualGrossRent(p: OwnedPropertyRecord): number {
   const status = rentalCondition(p);
-  if (status === 'private' || status === 'vacant') return 0;
+  if (propertyIntegrityReason(p)||status === 'private' || status === 'vacant') return 0;
   const rentBoostPct = p.installedFurnishings.reduce(
     (sum, fid) => sum + (HOME_FURNISHINGS.find(f => f.id === fid)?.rentBoostPct ?? 0), 0);
   return Math.round(p.baseAnnualRent * (1 + rentBoostPct / 100) *
     Math.max(0.45, p.condition / 100) * (0.85 + p.tenantHappiness / 100 * 0.25));
 }
 
-export function propertySaleProceeds(p: OwnedPropertyRecord): number {
-  if (p.ownership !== 'owned') return 0;
-  const conditionDiscount = 0.72 + p.condition / 100 * 0.28;
-  // A neglected building needs repairs whether it is listed for tenants or private.
-  const remediationDiscount = p.condition < 45 ? 0.7 : p.condition < 65 ? 0.88 : 1;
-  return Math.round(p.purchaseValue * conditionDiscount * remediationDiscount);
-}
+export function propertySaleProceeds(p: OwnedPropertyRecord): number {return deedSaleProceeds(p);}
 
 export function rentalRepairQuote(state: CharacterState, id: string) {
-  const p = state.realEstate?.properties.find(prop => prop.id === id);
+  const p = usablePropertyRecords(state).find(prop=>prop.id===id);
   if (!p || rentalCondition(p) === 'private' || rentalCondition(p) === 'occupied') return null;
   const cost = Math.max(120, Math.round(p.annualUpkeep * 0.75 + p.purchaseValue * (Math.max(0, 85 - p.condition) / 100) * 0.12));
   const reason = propertyManagementLock(state) || (lifeDecisionBusy(state) || state.sandboxRules?.challenge != null ? 'Finish current decisions first.' :
     isOutOfActions(state) ? 'Requires 1 AP.' : state.credits < cost ? 'Insufficient credits.' : '');
-  return { cost, reason, owner: state.id, year: state.currentYear, propertyId: p.id };
+  return {cost,reason,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,planetId:state.currentPlanetId,propertyId:p.id,signature:JSON.stringify(p),ap:state.sandboxRules?.unlimitedActions?0:1};
 }
 
 export function restoreRentalProperty(state: CharacterState, quote: NonNullable<ReturnType<typeof rentalRepairQuote>>) {
   const current = rentalRepairQuote(state, quote.propertyId);
-  if (!current || current.reason || quote.owner !== current.owner || quote.year !== current.year || quote.cost !== current.cost)
+  if (!current || current.reason || quote.owner !== current.owner || quote.year !== current.year || quote.route!==current.route||quote.planetId!==current.planetId||quote.signature!==current.signature||quote.ap!==current.ap||quote.cost !== current.cost)
     return { state, success: false, message: current?.reason || 'This repair quote is no longer available.' };
   const spent = spendActionPoint(state, 'rental-restoration', 1);
   if (!spent.allowed) return { state, success: false, message: spent.message };
@@ -176,8 +129,8 @@ export function getPropertyAnnualYieldAndBonuses(
 } {
   const re = ensureRealEstateState(state);
   const primaryHome =
-    re.properties.find((p) => p.id === re.primaryPropertyId && p.mode === 'residence') ??
-    re.properties.find((p) => p.mode === 'residence') ??
+    re.properties.find((p) => p.id === re.primaryPropertyId && p.mode === 'residence' && p.planetId===(propertyResidencePlanet(state))) ??
+    re.properties.find((p) => p.mode === 'residence' && p.planetId===(propertyResidencePlanet(state))) ??
     null;
 
   let grossRent = 0;
@@ -253,14 +206,15 @@ export function buyOrLeaseProperty(
   listingId: string,
   ownership: 'owned' | 'leased'
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Cannot acquire real estate while detained.' };
+  const lock=propertyManagementLock(state);if(lock)return {state,success:false,message:lock};
+  if(ownership!=='owned'&&ownership!=='leased')return {state,success:false,message:'Select a valid ownership or lease agreement.'};
 
   const gate = checkIndependentHousingAccess(state.age);
   if (!gate.allowed) {
     return { state, success: false, message: gate.reason ?? 'Requires adulthood to acquire property.' };
   }
 
+  if(!knownPropertyPlanet(state.currentPlanetId))return {state,success:false,message:'An actual charted world is required for a deed or lease.'};
   const listing = REAL_ESTATE_LISTINGS.find((l) => l.id === listingId);
   if (!listing) return { state, success: false, message: 'Property listing not found.' };
   if (state.age < listing.minAge) {
@@ -296,7 +250,7 @@ export function buyOrLeaseProperty(
     planetName,
     tier: listing.tier,
     ownership,
-    mode: re.primaryPropertyId ? 'rental' : 'residence',
+    mode: re.primaryPropertyId||((re.accommodationTier??state.housingTierId??'spacer_berth')!=='spacer_berth') ? 'rental' : 'residence',
     condition: 100,
     purchaseValue: listing.purchasePrice,
     annualUpkeep: ownership === 'owned' ? listing.annualUpkeep : listing.leaseCostAnnual,
@@ -311,9 +265,11 @@ export function buyOrLeaseProperty(
     newProp.mode = 'residence';
   }
 
-  const primaryPropertyId = re.primaryPropertyId ?? newProp.id;
+  const primaryPropertyId = re.primaryPropertyId ?? (newProp.mode==='residence'?newProp.id:null);
+  const occupiesNewHome=primaryPropertyId===newProp.id&&newProp.planetId===propertyResidencePlanet(state);
   const nextRe: RealEstateState = {
     ...re,
+    accommodationTier:occupiesNewHome?'spacer_berth':re.accommodationTier??state.housingTierId??'spacer_berth',
     properties: [...re.properties, newProp],
     primaryPropertyId,
   };
@@ -321,7 +277,7 @@ export function buyOrLeaseProperty(
   const title = ownership === 'owned' ? `Purchased ${listing.name}` : `Leased ${listing.name}`;
   const body =
     ownership === 'owned'
-      ? `Closed deed on ${newProp.name} for ${cost.toLocaleString()} cr (${newProp.mode === 'rental' ? `Available to rent for ~${listing.baseAnnualRent.toLocaleString()} cr/yr` : 'Designated as your primary residence'}).`
+      ? `Closed deed on ${newProp.name} for ${cost.toLocaleString()} cr (${newProp.mode === 'rental' ? `Available to rent for ~${listing.baseAnnualRent.toLocaleString()} cr/yr` : occupiesNewHome?'Designated as your primary residence':'Private quarters; your registered household is unchanged'}).`
       : `Signed lease on ${newProp.name} for ${cost.toLocaleString()} cr/yr.`;
 
   return {
@@ -333,7 +289,7 @@ export function buyOrLeaseProperty(
       }),
       credits: state.credits - cost,
       housingTierId:
-        primaryPropertyId === newProp.id
+        primaryPropertyId === newProp.id && newProp.planetId===(propertyResidencePlanet(state))
           ? mapTierToLegacyHousingId(listing.tier)
           : state.housingTierId,
       stats: {
@@ -352,6 +308,7 @@ export function buyOrLeaseProperty(
 function propertyManagementLock(state: CharacterState): string | null {
   if (!state.alive) return 'Character is deceased.';
   if (state.prison) return 'Unavailable while detained.';
+  if(lifeDecisionBusy(state)||state.sandboxRules?.challenge!=null)return 'Resolve current decisions before changing housing or deeds.';
   return checkIndependentHousingAccess(state.age).reason;
 }
 
@@ -364,6 +321,7 @@ export function setPrimaryResidence(
   const re = ensureRealEstateState(state);
   const target = re.properties.find((p) => p.id === propertyId);
   if (!target) return { state, success: false, message: 'Property not found.' };
+  if(target.planetId!==(propertyResidencePlanet(state)))return {state,success:false,message:'Register your household on that world before designating an occupied primary home.'};
 
   const previous = re.properties.find(p=>p.id===re.primaryPropertyId);
   const changed = re.primaryPropertyId!==target.id;
@@ -382,7 +340,7 @@ export function setPrimaryResidence(
     message: `${target.name} is now your primary household residence.`,
     state: {
       ...state,
-      housingTierId: mapTierToLegacyHousingId(target.tier),
+      housingTierId: target.planetId===(propertyResidencePlanet(state))?mapTierToLegacyHousingId(target.tier):re.accommodationTier??'spacer_berth',
       chronicle: changed ? appendPropertyChronicle(state,'re_primary',
         `Primary Residence: ${target.name}`,
         previous ? `Changed primary residence from ${previous.name} to ${target.name}. Existing deeds and leases are unchanged.` :
@@ -390,6 +348,7 @@ export function setPrimaryResidence(
       realEstate: {
         ...re,
         primaryPropertyId: target.id,
+        accommodationTier:'spacer_berth',
         properties: updatedProps,
       },
     },
@@ -424,10 +383,11 @@ export function togglePropertyRentalMode(
         : `${target.name} switched back to private personal quarters.`,
     state: {
       ...state,
-      housingTierId: nextPrimary ? mapTierToLegacyHousingId(re.properties.find(p=>p.id===nextPrimary)!.tier) : 'spacer_berth',
+      housingTierId: nextPrimary&&re.properties.find(p=>p.id===nextPrimary)?.planetId===(propertyResidencePlanet(state)) ? mapTierToLegacyHousingId(re.properties.find(p=>p.id===nextPrimary)!.tier) : re.accommodationTier??'spacer_berth',
       realEstate: {
         ...re,
         primaryPropertyId: nextPrimary,
+        accommodationTier: nextMode==='residence'&&nextPrimary===target.id&&target.planetId===propertyResidencePlanet(state)?'spacer_berth':re.accommodationTier,
         properties: re.properties.map((p) => (p.id === propertyId ? { ...p, mode: nextMode } : p)),
       },
     },
@@ -508,6 +468,8 @@ export function sellOrTerminateProperty(
   const nextPrimary =
     re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence')?.id ?? null) : re.primaryPropertyId;
   const primaryObj = remaining.find((p) => p.id === nextPrimary);
+  const linkedLegacyLease=prop.ownership==='leased'&&prop.id===`prop_migrated_${prop.listingId}`&&re.accommodationTier===mapTierToLegacyHousingId(prop.tier);
+  const accommodationTier=linkedLegacyLease?'spacer_berth':re.accommodationTier??'spacer_berth';
 
   return {
     success: true,
@@ -518,11 +480,12 @@ export function sellOrTerminateProperty(
     state: {
       ...state,
       credits: state.credits + saleProceeds,
-      housingTierId: primaryObj ? mapTierToLegacyHousingId(primaryObj.tier) : 'spacer_berth',
+      housingTierId: primaryObj&&primaryObj.planetId===(propertyResidencePlanet(state)) ? mapTierToLegacyHousingId(primaryObj.tier) : accommodationTier,
       realEstate: {
         ...re,
         properties: remaining,
         primaryPropertyId: nextPrimary,
+        accommodationTier,
       },
       chronicle: appendPropertyChronicle(
         state,
@@ -543,6 +506,7 @@ export function hostHouseholdActivity(
   const lock = propertyManagementLock(state);
   if (lock) return { state, success: false, message: lock };
 
+  if(propertyResidencePlanet(state)!==state.currentPlanetId)return {state,success:false,message:'Return to your actual household before hosting a home activity.'};
   const re = ensureRealEstateState(state);
   if (re.lastHouseholdActivityYear === state.currentYear) {
     return {
@@ -553,7 +517,7 @@ export function hostHouseholdActivity(
   }
   const act = HOUSEHOLD_ACTIVITIES.find((a) => a.id === activityId);
   if (!act) return { state, success: false, message: 'Household activity not found.' };
-  if (state.credits < act.costCredits) {
+  if (act.costCredits>0&&state.credits < act.costCredits) {
     return {
       state,
       success: false,
@@ -567,15 +531,15 @@ export function hostHouseholdActivity(
 
   const nextProps =
     act.id === 'chore_day'
-      ? re.properties.map((p) => ({
+      ? re.properties.map((p) => p.planetId===state.currentPlanetId&&p.mode==='residence'?({
           ...p,
           condition: clamp(p.condition + 22, 0, 100),
           tenantHappiness: clamp(p.tenantHappiness + 6, 0, 100),
-        }))
+        }):p)
       : re.properties;
 
   const nextRels = state.relationships.map((r) => {
-    if (r.alive === false || r.detained) return r;
+    if (r.alive === false || r.detained||r.currentPlanetId!==state.currentPlanetId) return r;
     return {
       ...r,
       affinity: clamp(r.affinity + act.affinityDelta, 0, 100),
@@ -589,7 +553,7 @@ export function hostHouseholdActivity(
   });
 
   const homeLabel =
-    re.properties.find((p) => p.id === re.primaryPropertyId)?.name ??
+    re.properties.find((p) => p.id === re.primaryPropertyId&&p.planetId===state.currentPlanetId&&p.mode==='residence')?.name ??
     `your ${formatPlanetName(state.currentPlanetId)} quarters`;
 
   return {
@@ -639,11 +603,11 @@ export const estateStewardAnnualFee = (estate: RealEstateState) => 220 * estate.
 
 // Use the same immutable start-of-year quote for the ledger and the actual settlement.
 export function annualPropertyQuote(state:CharacterState) {
-  if(!state.alive||state.age<16||state.prison||state.sandboxRules?.challenge!=null||!state.realEstate?.properties.length)return undefined;
+  if(!state.alive||state.age<16||state.prison||state.sandboxRules?.challenge!=null||!Array.isArray(state.realEstate?.properties)||!state.realEstate?.properties.length)return undefined;
   const info=getPropertyAnnualYieldAndBonuses(state);
-  const fee = estateStewardAnnualFee(state.realEstate);
+  const fee = estateStewardAnnualFee(ensureRealEstateState(state));
   const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=fee;
-  const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===(registeredResidenceId(state)??state.currentPlanetId);
+  const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===(propertyResidencePlanet(state));
   return {net:info.netAnnualRent-(steward?fee:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
 }
 
@@ -652,7 +616,7 @@ export function tickAnnualRealEstate(
   rng: RngFn = Math.random,
   settled?: ReturnType<typeof annualPropertyQuote> | null
 ): CharacterState {
-  if (!state.alive || state.age < 16 || state.prison || state.sandboxRules?.challenge != null || settled === null || !state.realEstate || state.realEstate.properties.length === 0) {
+  if (!state.alive || state.age < 16 || state.prison || state.sandboxRules?.challenge != null || settled === null || !state.realEstate || !Array.isArray(state.realEstate.properties)||state.realEstate.properties.length === 0) {
     return state;
   }
 
@@ -690,7 +654,7 @@ export function tickAnnualRealEstate(
 
   return enforceAttributeHardCaps({
     ...state,
-    credits: settled ? state.credits : Math.max(0, state.credits + netCreditsDelta),
+    credits: settled ? state.credits : state.credits + netCreditsDelta,
     galactic_heat: Math.max(0, (state.galactic_heat ?? 0) - yieldInfo.heatShield),
     stats: scaled.stats,
     forceLevel: scaled.forceLevel,
@@ -713,4 +677,48 @@ export function tickAnnualRealEstate(
       return entries;
     }, state.chronicle),
   });
+}
+
+export type PropertyAction='buy'|'lease'|'sell'|'primary'|'rental';
+export interface PropertyActionQuote {
+ owner:string;route:string;year:number;planetId:string;action:PropertyAction;id:string;signature:string;cost:number;proceeds:number;ap:number;eligible:boolean;reason:string;
+}
+function performPropertyAction(state:CharacterState,action:PropertyAction,id:string){
+ switch(action){
+ case 'buy':return buyOrLeaseProperty(state,id,'owned');
+ case 'lease':return buyOrLeaseProperty(state,id,'leased');
+ case 'sell':return sellOrTerminateProperty(state,id);
+ case 'primary':return setPrimaryResidence(state,id);
+ case 'rental':return togglePropertyRentalMode(state,id);
+ default:return {state,success:false,message:'Unknown property action.'};
+ }
+}
+/** Pure quote ticket is bound to the actual deed or listing, current route,
+ * residence, date, affordability and all relevant tenure/condition terms. */
+export function quotePropertyAction(state:CharacterState,action:PropertyAction,id:string):PropertyActionQuote{
+ const result=performPropertyAction(state,action,id);
+ const listing=REAL_ESTATE_LISTINGS.find(l=>l.id===id),property=usablePropertyRecords(state).find(p=>p.id===id)??ensureRealEstateState(state).properties.find(p=>p.id===id);
+ const cost=action==='buy'?listing?.purchasePrice??0:action==='lease'?listing?.leaseCostAnnual??0:0;
+ const proceeds=action==='sell'&&property?propertySaleProceeds(property):0;
+ return {owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,planetId:state.currentPlanetId,action,id,cost,proceeds,ap:0,eligible:result.success,reason:result.message,
+ signature:JSON.stringify([state.eraId,propertyResidencePlanet(state),state.credits,state.actionsRemaining,state.realEstate?.primaryPropertyId,state.housingTierId,state.realEstate?.accommodationTier,usablePropertyRecords(state).map(p=>[p.id,p.ownership,p.mode,p.condition,p.purchaseValue]),action==='buy'||action==='lease'?listing:property])};
+}
+export function executePropertyAction(state:CharacterState,quote:PropertyActionQuote){
+ const current=quotePropertyAction(state,quote.action,quote.id);
+ if(!current.eligible||!quote.eligible||quote.owner!==current.owner||quote.route!==current.route||quote.year!==current.year||quote.planetId!==current.planetId||quote.signature!==current.signature||quote.cost!==current.cost||quote.proceeds!==current.proceeds||quote.ap!==current.ap)
+   return {state,success:false,message:current.eligible?'Property terms or circumstances changed. Review the fresh quote.':current.reason};
+ return performPropertyAction(state,quote.action,quote.id);
+}
+/** A warning, not a fictional arrears ledger. Paid annual obligations already
+ * appear in the signed household receipt. No funds, title, or tenancy are
+ * seized here; the player chooses lawful affordable accommodation/disposal. */
+export function housingPressureQuote(state:CharacterState){
+ const r=state.lastBudget?.receipt;
+ if(!state.alive||state.age<18||state.prison||state.credits>=0||!r||r.ownerId!==state.id||r.year!==state.currentYear||r.closingCredits>=0)return null;
+ const rentalPaid=Math.max(0,-r.lines.filter(l=>l.sourceId==='housing-rent').reduce((n,l)=>n+l.amount,0));
+ const estateNet=Math.max(0,-r.lines.filter(l=>l.sourceId==='property-net').reduce((n,l)=>n+l.amount,0));
+ if(!rentalPaid&&!estateNet)return null;
+ const owned=usablePropertyRecords(state);
+ return {owner:state.id,route:state.timeline?.id??state.id,year:r.year,planetId:propertyResidencePlanet(state),
+   closingDebt:-r.closingCredits,rentalPaid,estateNet,propertyIds:owned.map(p=>p.id),message:'Housing obligations contributed to last year’s signed deficit. Review affordable accommodation, a lawful lease termination, rental repairs or sale. Your existing property rights remain intact.'};
 }

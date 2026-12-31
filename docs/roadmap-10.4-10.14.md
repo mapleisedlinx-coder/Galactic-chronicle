@@ -179,7 +179,7 @@ Do not judge Galactic Chronicle by its number of systems or jobs. Compare the **
 
 ## 10.10 — Connected Galaxy
 
-**Implementation reference (10.10 candidate):** [Connected Galaxy expansion contract](connected-galaxy-contract.md) · [Independent causal QA and full-life evidence](connected-world-qa-10.10.md). The bounded regional pilot reuses existing household, company, travel, employment and relief owners; unsafe automatic regime transfers are deliberately held until a lawful 10.11 mobility route is implemented.
+**Implementation reference (10.10 published):** [Connected Galaxy expansion contract](connected-galaxy-contract.md) · [Independent causal QA and full-life evidence](connected-world-qa-10.10.md). The bounded regional pilot reuses existing household, company, travel, employment and relief owners; unsafe automatic regime transfers are deliberately held until a lawful 10.11 mobility route is implemented.
 
 **Difficulty extension:** regional shocks vary by documented severity and exposure, with explicit costs, job/service disruption, local adaptation and bounded worldline consequences. The same causal record drives multiple perspectives; avoid multiplying an effect in each subsystem.
 
@@ -202,6 +202,8 @@ Do not judge Galactic Chronicle by its number of systems or jobs. Compare the **
 
 ## 10.11 — Allegiances & Mobility
 
+**Implementation reference (10.11 candidate):** [Expansion and mobility contract](mobility-contract-10.11.md) · [Independent mobility QA evidence](mobility-qa-10.11.md). Existing lawful systems own all movements, finances, membership and authority; not every historical or imported claim is a real appointment.
+
 **Difficulty extension:** allegiance and relocation tradeoffs affect actual eligibility, housing, job continuity, relationships and legal exposure. Advance knowledge and lawful alternatives matter more at higher difficulty; don't retroactively confiscate assets or invent authorities.
 
 **Player promise:** Where someone lives and how they respond to change shapes a life without compulsory faction membership or politics. Focused starter slice of 11.1–11.2. [Crusader Kings III](https://www.paradoxinteractive.com/games/crusader-kings-iii/about) emphasizes culture, personality and dynastic choices; [Sims Neighborhood Stories](https://www.ea.com/games/the-sims/the-sims-4/news/neighborhood-stories-system) demonstrates adjustable autonomous life changes.
@@ -217,6 +219,8 @@ Do not judge Galactic Chronicle by its number of systems or jobs. Compare the **
 
 **Gates:** 15 eras × six paths targeted location/authority fixtures and paired policy simulations; legitimate unavailable cases recorded. Relocation preview equals executed destination, cost, route, year and access or requests renewed confirmation when stale. Guardianship, ownership, remote interactions, real job change, actual travel log. Six scenes with neutral/legal alternatives; ≥1 lawful response each broad path plus independent civilian. No erased history/relationships/property on boundary change, impossible trips, inherited authority; test restrictions, low funds, stale offers, unavailable contacts, returns, reload, diverged timeline. **Non-goals:** mandatory political identity, universal governance, faction currency or full historical rewrite.
 ## 10.12 — Replay Journeys: a different life, not another scorecard
+
+See the [full detailed roadmap to 13.0 Definitive Edition](roadmap-to-definitive-13.0.md) for release-by-release design, dependencies, measured acceptance and expansion contracts from 10.12 onward.
 
 **Difficulty extension:** each curated journey and optional Sovereign Mode declares the applicable policy; offer more demanding scenarios, finite budgets, genuine legitimacy and policy failure, with lawful abdication and ordinary-life continuation.
 

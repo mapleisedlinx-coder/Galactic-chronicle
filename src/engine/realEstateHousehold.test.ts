@@ -33,12 +33,12 @@ function makeAdult(credits = 50000) {
 }
 
 describe('realEstateHousehold engine', () => {
-  it('migrates legacy housingTierId into a leased property without losing state', () => {
+  it('preserves a legacy accommodation tier without inventing a catalog lease', () => {
     const legacy = { ...makeAdult(), housingTierId: 'core_spire' as const };
     const re = ensureRealEstateState(legacy);
-    assert.equal(re.properties.length, 1);
-    assert.equal(re.properties[0].ownership, 'leased');
-    assert.equal(re.primaryPropertyId, re.properties[0].id);
+    assert.equal(re.properties.length,0);
+    assert.equal(re.primaryPropertyId,null);
+    assert.equal(re.accommodationTier,'core_spire');
   });
 
   it('buys properties, switches primary residence, toggles tenant rental, installs furnishings, and collects annual rent', () => {

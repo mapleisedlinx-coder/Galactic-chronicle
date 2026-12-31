@@ -1,3 +1,4 @@
+import {getTravelCost} from './simulation/travel';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -306,7 +307,7 @@ test('Ship Modular Upgrades: gameplay integration across shipyard stats, fleet p
   const jumpBase = initiateHyperspaceVoyage(
     baseRunner,
     destPlanet.id,
-    200,
+    getTravelCost(baseRunner,destPlanet.id,catalog),
     'safe_core',
     catalog,
     fixedRng(0.99)
@@ -314,7 +315,7 @@ test('Ship Modular Upgrades: gameplay integration across shipyard stats, fleet p
   const jumpStealth = initiateHyperspaceVoyage(
     stealthRunner,
     destPlanet.id,
-    200,
+    getTravelCost(stealthRunner,destPlanet.id,catalog),
     'safe_core',
     catalog,
     fixedRng(0.99)
@@ -333,46 +334,29 @@ test('Ship Modular Upgrades: gameplay integration across shipyard stats, fleet p
     0,
     catalog
   ).state;
+  const pirateRng=()=>{let n=0;return ()=>n++===0?.01:.5;};
   const encBase = initiateHyperspaceVoyage(
     baseRunner,
     destPlanet.id,
-    200,
+    getTravelCost(baseRunner,destPlanet.id,catalog),
     'shadow_run',
     catalog,
-    fixedRng(0.01)
+    pirateRng()
   );
   const encMod = initiateHyperspaceVoyage(
     combatAndStealth,
     destPlanet.id,
-    200,
+    getTravelCost(combatAndStealth,destPlanet.id,catalog),
     'shadow_run',
     catalog,
-    fixedRng(0.01)
+    pirateRng()
   );
   assert.equal(encBase.triggeredEncounter, true);
   assert.equal(encMod.triggeredEncounter, true);
-  // Check encounter view directly on identical pending encounter ID
-  const forcedPending = ensureFrontierState(encBase.state).pendingTransit!;
-  const viewBase = getActiveHyperspaceEncounterView(
-    {
-      ...baseRunner,
-      frontier: {
-        ...ensureFrontierState(baseRunner),
-        pendingTransit: { ...forcedPending, encounterId: 'enc_pirate_toll' },
-      },
-    },
-    catalog
-  )!;
-  const viewMod = getActiveHyperspaceEncounterView(
-    {
-      ...combatAndStealth,
-      frontier: {
-        ...ensureFrontierState(combatAndStealth),
-        pendingTransit: { ...forcedPending, encounterId: 'enc_pirate_toll' },
-      },
-    },
-    catalog
-  )!;
+  const viewBase=getActiveHyperspaceEncounterView(encBase.state,catalog)!;
+  const viewMod=getActiveHyperspaceEncounterView(encMod.state,catalog)!;
+  assert.equal(viewBase.encounterId,'enc_pirate_toll');
+  assert.equal(viewMod.encounterId,'enc_pirate_toll');
   const combatChoiceBase = viewBase.choices.find((c) => c.id === 'outfly_raiders')!;
   const combatChoiceMod = viewMod.choices.find((c) => c.id === 'outfly_raiders')!;
   assert.ok(

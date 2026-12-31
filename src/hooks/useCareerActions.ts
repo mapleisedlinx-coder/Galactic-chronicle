@@ -7,7 +7,6 @@ import {
   applyForJob,
   buildHallOfFameEntry,
   declareCandidacy,
-  defectToFaction,
   dismissPendingElectionResolution,
   endRetirement,
   executeGalacticDirective,
@@ -36,6 +35,8 @@ import type {
   PoliticalActionId,
 } from '../engine/types';
 import { buildFactionDefectionTransition } from '../engine/cinematicTransitions';
+import {resolveAllegianceReview,type AllegianceTicket} from '../engine/simulation/careerChanges';
+import type {AllegianceReviewChoice} from '../engine/allegianceReview';
 
 export function useCareerActions() {
   const {
@@ -378,29 +379,15 @@ export function useCareerActions() {
   );
 
   const handleDefect = useCallback(
-    (targetFactionId: string) => {
-      if (!state) return;
-      const res = defectToFaction(state, targetFactionId, catalog);
-      if (res.success) {
-        reviewServiceExit(state,'Change allegiance',()=>{
-        setActiveCinematicTransition(
-          buildFactionDefectionTransition({
-            prevState: state,
-            nextState: res.state,
-            targetFactionId,
-            catalog,
-            summaryMessage: res.message,
-          })
-        );
-        commitState(res.state);
-        showFeedback(res.message);
-        });
-      } else {
-        playDatapadTone('alert');
-        showFeedback(res.message);
-      }
-    },
-    [state, catalog, commitState, showFeedback,reviewServiceExit]
+    (ticket:AllegianceTicket,choice:AllegianceReviewChoice) => {
+      const before=latestStateRef.current;
+      if(!before)return;
+      const res=resolveAllegianceReview(before,catalog,ticket,choice);
+      if(res.success){
+        if(res.state.factionId!==before.factionId)setActiveCinematicTransition(buildFactionDefectionTransition({prevState:before,nextState:res.state,targetFactionId:res.state.factionId,catalog,summaryMessage:res.message}));
+        commitState(res.state);showFeedback(res.message);
+      }else{playDatapadTone('alert');showFeedback(res.message);}
+    },[catalog,latestStateRef,commitState,showFeedback,setActiveCinematicTransition]
   );
 
   return {

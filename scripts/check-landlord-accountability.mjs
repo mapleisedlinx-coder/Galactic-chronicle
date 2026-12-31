@@ -9,8 +9,16 @@ let browser;
 try {
   browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
   const base=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
-  const home={id:'home-qa',listingId:'moisture_homestead',name:'Moisture Homestead',planetId:base.currentPlanetId,planetName:'Local',tier:1,ownership:'owned',mode:'residence',condition:100,purchaseValue:10000,annualUpkeep:100,baseAnnualRent:500,installedFurnishings:[],acquiredYear:base.currentYear-2,tenantHappiness:90};
-  const rental={...home,id:'rental-qa',listingId:'sector_sky_apartment',name:'Sector Sky Apartment',tier:2,mode:'rental',condition:35,tenantHappiness:25,purchaseValue:20000,annualUpkeep:300,baseAnnualRent:2000};
+  // Use the actual authored deed terms, not an invented purchase price or rent.
+  // The intended fixture is a legitimately owned, neglected rental.
+  const {listings}=JSON.parse(await readFile('src/data/real_estate.json','utf8'));
+  const world=JSON.parse(await readFile('public/data/planets.json','utf8')).find(p=>p.id===base.currentPlanetId);assert.ok(world);
+  const deed=(id,listingId,mode,condition,tenantHappiness)=>{
+    const listing=listings.find(p=>p.id===listingId);assert.ok(listing);
+    return {id,listingId,name:listing.name,planetId:base.currentPlanetId,planetName:world.name,tier:listing.tier,ownership:'owned',mode,condition,purchaseValue:listing.purchasePrice,annualUpkeep:listing.annualUpkeep,baseAnnualRent:listing.baseAnnualRent,installedFurnishings:[],acquiredYear:base.currentYear-2,tenantHappiness};
+  };
+  const home=deed('home-qa','moisture_homestead','residence',100,90);
+  const rental=deed('rental-qa','sector_sky_apartment','rental',35,25);
   const state={...base,age:34,credits:80000,actionsRemaining:4,activeInjury:null,prison:null,frontier:undefined,fleetCommand:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null,pendingTurningPoint:null,worldStory:undefined,realEstate:{properties:[home,rental],primaryPropertyId:home.id,stewardAutoCollect:false,lastHouseholdActivityYear:null,sharedDinnersHosted:0,totalRentCollected:0}};
   const errors=[],page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:'reduce'});
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
@@ -34,11 +42,14 @@ try {
   }
   const cost=Number((await repair.innerText()).match(/([\d,]+) cr/)[1].replaceAll(',',''));
   const before=await stored();
+  assert.equal(before.realEstate.quarantinedProperties?.length??0,0);
+  assert.deepEqual(before.realEstate.properties.map(p=>[p.id,p.purchaseValue,p.annualUpkeep,p.baseAnnualRent]),[home,rental].map(p=>[p.id,p.purchaseValue,p.annualUpkeep,p.baseAnnualRent]));
   await repair.tap();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.realEstate.properties.find(p=>p.id==='rental-qa').condition>=85);
   const after=await stored();
   assert.equal(after.credits,before.credits-cost);
   assert.equal(after.actionsRemaining,before.actionsRemaining-1);
+  assert.deepEqual(after.realEstate.properties.map(p=>[p.id,p.purchaseValue,p.annualUpkeep,p.baseAnnualRent]),before.realEstate.properties.map(p=>[p.id,p.purchaseValue,p.annualUpkeep,p.baseAnnualRent]));
   assert.match(await card.innerText(),/Rented Out/);
   assert.doesNotMatch(await card.innerText(),/Gross Rent 0 cr\/yr/);
   assert.equal(await repair.count(),0);

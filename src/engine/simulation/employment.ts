@@ -1,3 +1,5 @@
+import {readAllegianceReview} from '../allegianceReview';
+import {lifeDecisionBusy} from '../lifeAvailability';
 import {careerWorkDismissalLock} from '../careerWork/model';
 import { getJobArchetype } from '../careerCategories';
 import { getMeritSpecialty } from './jobMeritProfiles';
@@ -36,6 +38,7 @@ import type {
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
 import {
   clamp,
+  MIN_DEFECTION_AGE,
   closeCurrentCareerEntry,
   getForceAlignmentTag,
   makeLogId,
@@ -67,6 +70,14 @@ export interface JobRequirementItem {
   met: boolean;
   gapText: string | null;
 }
+/** A civilian institution never changes affiliation. A voluntary sworn
+ * appointment may, and its consequence is shown in the same eligibility view. */
+export function jobAffiliationChange(state:CharacterState,job:JobData){
+ if(job.civilianInstitution||job.faction==='independent_civilian'||job.faction===state.factionId)return;
+ const guardianInduction=state.age<18&&job.faction==='jedi_order'&&job.rankTier<=2&&/youngling|padawan|journeyer/i.test(job.title);
+ const annualReview=state.age>=MIN_DEFECTION_AGE&&!guardianInduction;
+ return {fromFactionId:state.factionId,targetFactionId:job.faction,guardianInduction,annualReview,locked:annualReview&&readAllegianceReview(state.allegianceReview,state)?.year===state.currentYear};
+}
 type EffectiveJobStat = 'intellect' | 'charisma' | 'combat' | 'forceLevel';
 type StatReader = (stat: EffectiveJobStat) => number;
 interface JobEligibilityReport extends EligibilityResult { items: JobRequirementItem[] }
@@ -86,11 +97,14 @@ function inspectJobEligibility(
     if (!met) reasons.push(reason);
     if (includeItems) items.push({id,label,currentText,requiredText,met,gapText:met?null:gapText});
   };
+  if(state.alive&&!state.prison&&(lifeDecisionBusy(state)||state.pendingProceduralEvent))add('pending','Current decision','Pending','Resolved',false,'Resolve the current decision before changing appointments');
   if (!state.alive) add('alive','Life status','Deceased','Living',false,'Character is no longer living');
   if (state.prison) add('prison','Legal status','Incarcerated','Free',false,'Cannot apply while incarcerated');
   if (state.world?.collapsed.includes(job.faction)) add('government','Government','Dissolved','Active',false,'This government has dissolved');
   if (!job.era.includes(state.eraId)) add('era','Era','Other era','Current era',false,'Unavailable in the current galactic era');
   if (state.currentJobId === job.id) add('active','Assignment','Current role','Different assignment',false,'Current active assignment');
+  const allegiance=jobAffiliationChange(state,job);
+  if(allegiance)add('membership','Affiliation on appointment',getFactionById(catalog,allegiance.fromFactionId)?.shortName??allegiance.fromFactionId,getFactionById(catalog,allegiance.targetFactionId)?.shortName??allegiance.targetFactionId,!allegiance.locked,'You already reviewed or changed affiliation this year. A sworn appointment must wait until next year.');
   const companyTier=getBusinessTierFromJobId(job.id);
   const companyCap=Math.max(1,state.businessEmpire?.peakTier??0,getBusinessTierFromJobId(state.currentJobId));
   if (companyTier > companyCap) {
@@ -307,6 +321,7 @@ export function applyForJob(
       : `Accepted a ${job.rankLabel} post with ${faction?.name ?? job.faction} at ${job.salary.toLocaleString()} credits per year.`,
   };
 
+  const allegiance=jobAffiliationChange(state,job);
   const nextFactionId =
     job.faction !== 'independent_civilian' && !job.civilianInstitution ? job.faction : state.factionId;
 
@@ -398,20 +413,23 @@ export function applyForJob(
   );
 
   const prevHeldOffice = state.electionState?.heldOffice ?? null;
+  const campaignEnds=!!allegiance&&state.electionState?.activeCampaign?.factionId===state.factionId;
+  const affiliationNote=allegiance?` This appointment includes affiliation with ${faction?.name??job.faction}.`+(campaignEnds?' Your former affiliation campaign closed.':''):'';
   const vacatedOfficeNote = prevHeldOffice
     ? ` Taking this post automatically vacated your elected seat as ${prevHeldOffice.officeTitle}.`
     : '';
   const finalEntry: ChronicleEntry = {
     ...newEntry,
-    body: `${newEntry.body}${bandClause}${vacatedOfficeNote}${
+    body: `${newEntry.body}${bandClause}${vacatedOfficeNote}${affiliationNote}${
       escortedPlanet ? ` Jedi Seekers escorted you to the Temple enclave on ${escortedPlanet.name}.` : ''
     }`,
   };
 
-  const nextElectionState = prevHeldOffice
+  const nextElectionState = prevHeldOffice||campaignEnds
     ? {
         ...ensureElectionState(state),
-        heldOffice: null,
+        heldOffice: prevHeldOffice?null:state.electionState?.heldOffice??null,
+        ...(campaignEnds?{activeCampaign:null}:{}),
       }
     : state.electionState;
 
@@ -459,7 +477,9 @@ export function applyForJob(
   const sale = !getBusinessTierFromJobId(job.id) ? quoteBusinessExit(state,catalog) : null;
   nextState = syncBusinessEmpireOnJobChange(settleBusinessCareerExit(state,nextState,catalog), catalog);
 
+  const beforeService=nextState;
   nextState=settleServiceExit(state,nextState,catalog,job);
+  if(allegiance?.annualReview)nextState={...nextState,allegianceReview:{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:nextFactionId,choice:'commission',jobId:state.currentJobId,commissionJobId:job.id,closedJob:!!state.currentJobId,closedOffice:!!prevHeldOffice,releaseCredits:beforeService.credits-nextState.credits}};
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
     nextState.pendingCareerMilestoneId = triggeredMilestone.id;
@@ -484,7 +504,7 @@ export function resignFromJob(
   catalog: GameCatalog
 ): CharacterState {
   catalog = catalogForCharacter(catalog,state);
-  if (!state.currentJobId || !state.alive || state.prison || (state.age<18&&quoteServiceExit(state,catalog))) return state;
+  if (!state.currentJobId || lifeDecisionBusy(state)||state.pendingProceduralEvent || (state.age<18&&quoteServiceExit(state,catalog))) return state;
   const oldJob = getJobById(catalog, state.currentJobId);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   const prevHeldOffice = state.electionState?.heldOffice ?? null;

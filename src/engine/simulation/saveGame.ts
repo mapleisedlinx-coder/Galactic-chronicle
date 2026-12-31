@@ -1,3 +1,6 @@
+import {readAllegianceReview} from '../allegianceReview';
+import {restoreRealEstateState} from '../propertyIntegrity';
+import {sanitizePendingMobility} from '../mobilityTickets';
 import { readRegionalLedger } from '../regionalLedger';
 import { restoreFreightManifest } from '../freightManifest';
 import { readReplayRun } from '../replay/model';
@@ -341,6 +344,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     statProgress:
       parsed.statProgress && typeof parsed.statProgress === 'object' ? parsed.statProgress : {},
     housingTierId: parsed.housingTierId ?? 'spacer_berth',
+    realEstate:restoreRealEstateState(parsed.realEstate,parsed.currentYear!,parsed.housingTierId),
     dailyLife: parsed.dailyLife
       ? ensureDailyLifeState(parsed as CharacterState)
       : undefined,
@@ -432,6 +436,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   };
   restored.regionalCauses=readRegionalLedger(parsed.regionalCauses,restored);
   restored.winds=restoreFreightManifest(restored);
+  restored.allegianceReview=readAllegianceReview(parsed.allegianceReview,restored);
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.careerWork = readCareerWork(parsed.careerWork,restored);
@@ -446,7 +451,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   // Do not decide whether an event is obsolete using an unloaded or unrelated
   // era registry. The hydrated-era recovery step will resolve or dismiss it.
   const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
-  const safe = captureMilestoneArchive(enforceAttributeHardCaps(aligned.state),undefined,aligned.discarded);
+  const safe = sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps(aligned.state),undefined,aligned.discarded));
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

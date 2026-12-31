@@ -39,7 +39,9 @@
     "check-slot-transactions",
     "check-save-session109",
     "check-many-ways-to-live",
-    "check-connected-galaxy"
+    "check-connected-galaxy",
+    "check-mobility-arrival111",
+    "check-allegiances-mobility"
   ],
   "shards": {
     "reimagined": [
@@ -64,7 +66,8 @@
       "check-difficulty-levels",
       "check-growing-up-galactic",
       "check-slot-transactions",
-      "check-many-ways-to-live"
+      "check-many-ways-to-live",
+      "check-mobility-arrival111"
     ],
     "journeys": [
       "check-chronicle-navigation",
@@ -86,7 +89,8 @@
       "check-landlord-accountability",
       "check-enterprise-community",
       "check-save-session109",
-      "check-connected-galaxy"
+      "check-connected-galaxy",
+      "check-allegiances-mobility"
     ]
   }
 }

@@ -1,4 +1,6 @@
 import type { CharacterState } from './types';
+/** An unresolved passage/landfall is a mandatory current-year choice. */
+export const hasPendingMobility = (state:CharacterState):boolean => !!(state.frontier?.pendingTransit || state.worldStory?.pendingArrival);
 export function hasPendingRoutineDecision(state: CharacterState): boolean {
   return Boolean(
     state.pendingEventId ||
@@ -6,7 +8,7 @@ export function hasPendingRoutineDecision(state: CharacterState): boolean {
       state.pendingCareerMilestoneId ||
       state.pendingTurningPoint ||
       state.electionState?.pendingResolution ||
-      state.worldStory?.pendingArrival
+      hasPendingMobility(state)
   );
 }
-export const lifeDecisionBusy = (s: CharacterState) => !s.alive || !!s.prison || hasPendingRoutineDecision(s) || !!s.pendingPromotionOffer || !!s.frontier?.pendingTransit || !!(s.fleetCommand?.activeBattle && s.fleetCommand.activeBattle.phase <= 3);
+export const lifeDecisionBusy = (s: CharacterState) => !s.alive || !!s.prison || hasPendingRoutineDecision(s) || !!s.pendingPromotionOffer || !!(s.fleetCommand?.activeBattle && s.fleetCommand.activeBattle.phase <= 3);

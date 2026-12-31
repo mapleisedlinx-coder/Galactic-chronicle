@@ -119,10 +119,12 @@ test('career breadth and political campaigns require more actual work, without f
  assert.ok(canonical.effectiveYearsRequired<harder.effectiveYearsRequired&&harder.effectiveYearsRequired<severer.effectiveYearsRequired);
  assert.ok(canonical.requiredMerit<harder.requiredMerit&&harder.requiredMerit<severer.requiredMerit);
  assert.match(harder.checklist.find(o=>o.kind==='tenure')?.note??'',/Hard service floor/);
- const candidate=hard({...createCharacter(c,{name:'Candidate',eraId:'clone_wars',factionId:'galactic_republic',startingAge:35},()=>.5),
+ const candidate=hard({...createCharacter(c,{name:'Candidate',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:35},()=>.5),
   credits:100000,stats:{health:90,morale:90,intellect:90,combat:90,charisma:85},factionRep:{galactic_republic:80},actionsRemaining:8});
  const filed=declareCandidacy(candidate,'municipal',['hyperlane_prosperity','civic_relief'],c,()=>.5);assert.ok(filed.success,filed.message);
- const leading=(state:CharacterState)=>({...state,electionState:{...state.electionState!,activeCampaign:{...state.electionState!.activeCampaign!,playerPollPct:80,rivalPollPct:15,electionYear:state.currentYear}}});
+ // Controlled leading-poll boundary isolates required actual campaign actions;
+ // use the genuine scheduled filing year, not a rewritten election date.
+ const leading=(state:CharacterState)=>{const year=state.electionState!.activeCampaign!.electionYear;return {...state,currentYear:year,age:state.age+year-state.currentYear,electionState:{...state.electionState!,activeCampaign:{...state.electionState!.activeCampaign!,playerPollPct:80,rivalPollPct:15}}};};
  assert.equal(requiredElectionCampaignActions(1,candidate),2);
  const rally=runCampaignAction(filed.state,'rally',c,()=>.5);assert.ok(rally.success,rally.message);
  assert.equal(resolveElectionDay(leading(rally.state),c,()=>.5).won,false);

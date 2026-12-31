@@ -574,14 +574,20 @@ test('Feature 5: Everyday Life (Housing Tiers, Youth Tracks, Spouse Career Incom
     'Youth Preparatory Academy grants annual Intellect growth on ageUpYear'
   );
 
+  // The preceding real youth year can open an age-appropriate decision.
+  // Do not artificially turn that interrupted child into a 26-year-old or
+  // bypass its pending decision just to exercise independent adult housing.
+  const adultBase = createCharacter(catalog, {
+    name: 'Talia Household QA', eraId: 'late_republic', speciesId: 'togruta',
+    factionId: 'independent', startingAge: 26,
+  }, () => 0.5);
   let adult: CharacterState = {
-    ...aged,
-    age: 26,
+    ...adultBase,
     credits: 80000,
     actionsRemaining: 4,
-    stats: { ...aged.stats, health: 60 },
+    stats: { ...adultBase.stats, health: 60 },
     relationships: [
-      ...aged.relationships,
+      ...adultBase.relationships,
       {
         id: 'rel_spouse_1',
         name: 'Talia Vos',
@@ -589,6 +595,10 @@ test('Feature 5: Everyday Life (Housing Tiers, Youth Tracks, Spouse Career Incom
         species: 'Human',
         affinity: 88,
         married: true,
+        age: 26,
+        alive: true,
+        currentPlanetId: adultBase.currentPlanetId,
+        currentHomeworld: adultBase.homeworld,
       },
     ],
   };
@@ -602,9 +612,21 @@ test('Feature 5: Everyday Life (Housing Tiers, Youth Tracks, Spouse Career Incom
     `Married annual net (${econMarried.net}) exceeds single (${econSingle.net}) via spouse shared income`
   );
 
+  const spouseLine = getAnnualEconomyBreakdown(adult, catalog, true).receipt.lines.find(l=>l.sourceId==='spouse-income');
+  const settledHousehold = ageUpYear(adult, catalog, () => 0.5);
+  assert.ok(spouseLine && spouseLine.amount > 0);
+  assert.equal(settledHousehold.lastBudget?.receipt?.lines.find(l=>l.sourceId==='spouse-income')?.amount,spouseLine.amount);
+
+  const busy = {...adult,pendingEventId:'qa-pending-decision'};
+  const denied = selectHousingTier(busy,'core_spire');
+  assert.equal(denied.success,false);
+  assert.equal(denied.state,busy);
   const hRes = selectHousingTier(adult, 'core_spire');
-  assert.equal(hRes.success, true);
-  assert.equal(getHousingTierById(hRes.state.housingTierId).id, 'core_spire');
+  assert.equal(hRes.success, true,hRes.message);
+  const tier=getHousingTierById(hRes.state.housingTierId);
+  assert.equal(tier.id, 'core_spire');
+  assert.equal(adult.credits-hRes.state.credits,Math.round(tier.annualCost*.25));
+  assert.equal(hRes.state.realEstate?.properties.length??0,0,'An independent tier does not manufacture a property deed');
   adult = hRes.state;
   const econAfterHouse = getAnnualEconomyBreakdown(adult, catalog);
   assert.ok(

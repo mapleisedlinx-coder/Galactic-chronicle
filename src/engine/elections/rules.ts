@@ -88,5 +88,6 @@ export function ensureElectionState(
     heldOffice: raw.heldOffice ?? null,
     pendingResolution: raw.pendingResolution ?? null,
     history: Array.isArray(raw.history) ? raw.history : [],
+    authorityTransitions:Array.isArray(raw.authorityTransitions)?raw.authorityTransitions.slice(0,40).filter(r=>r&&[r.owner,r.route,r.eraId,r.planetId,r.factionId,r.controllerId,r.sourceId,r.reason].every(v=>typeof v==='string'&&v.length>0&&v.length<=400)&&Number.isSafeInteger(r.year)&&['office-ended','campaign-ended'].includes(r.kind)).map(r=>({owner:r.owner,route:r.route,eraId:r.eraId,year:r.year,planetId:r.planetId,factionId:r.factionId,controllerId:r.controllerId,sourceId:r.sourceId,kind:r.kind,reason:r.reason})):undefined,
   };
 }

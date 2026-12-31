@@ -90,7 +90,17 @@ try{
  await arrival.waitFor();
  assert.match(await arrival.innerText(),/Local civic stories unlock at age 18/);
  assert.doesNotMatch(await arrival.innerText(),/opens this world.s 3-chapter storyline/);
- assert.equal(await arrival.locator('button[data-testid^="world-arrival-choice-"]').count(),2);
+ // The two original youth-only orientation options remain; the third is
+ // the new canonical neutral finish, never an adult civic/role/story choice.
+ const youthChoices=arrival.locator('button[data-testid^="world-arrival-choice-"]');
+ assert.equal(await youthChoices.count(),3);
+ assert.deepEqual((await youthChoices.evaluateAll(buttons=>buttons.map(b=>b.dataset.testid))).sort(),[
+  'world-arrival-choice-arrival_continue','world-arrival-choice-arrival_youth_guide','world-arrival-choice-arrival_youth_papers'
+ ]);
+ const neutral=arrival.getByTestId('world-arrival-choice-arrival_continue');
+ assert.ok(await neutral.isEnabled());assert.match(await neutral.innerText(),/Continue without a local commitment/);assert.match(await neutral.innerText(),/No cost, reward or new travel record/);
+ assert.ok(await arrival.getByTestId('world-arrival-choice-arrival_youth_papers').isEnabled());
+ assert.ok(await arrival.getByTestId('world-arrival-choice-arrival_youth_guide').isEnabled());
  const beforeOrientation=await read(visitor);
  await arrival.getByTestId('world-arrival-choice-arrival_youth_guide').click();
  await arrival.waitFor({state:'hidden'});

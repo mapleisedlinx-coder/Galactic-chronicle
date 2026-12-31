@@ -1,3 +1,5 @@
+import {lifeDecisionBusy} from './lifeAvailability';
+import {physicalMeetingLock} from './personal/relationships';
 import {simulationIdentityKey} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, RelationshipRecord } from './types';
@@ -24,6 +26,8 @@ type Choice = {
   votes?: number;
   calm?: number;
   free?: boolean;
+  meetingLock?: string;
+  remote?: true;
 };
 type Scene = { title: string; prompt: string; years: number; first: Choice; second: Choice };
 const ambitions: Record<Path, [string, string, Skill]> = {
@@ -342,6 +346,21 @@ function scenes(name: string, dream: string, share: number) {
   } satisfies Record<string, Scene>;
 }
 type Kind = keyof ReturnType<typeof scenes>;
+/** A lawful remote reply is not a shared physical visit. Preserve genuine
+ * correspondence branches, but never award an event that happened elsewhere. */
+function remoteChoice(kind:Kind,scene:Scene):Choice {
+ const second=scene.second;
+ if(['parent','partner','reunion','workshop'].includes(kind))return {...second,remote:true};
+ if(kind==='contest')return {...second,remote:true,text:'You send a written refusal of the proposed settlement. No meeting took place.',echo:'The correspondence remains filed with the family estate.'};
+ if(kind==='vows')return {...second,remote:true,text:'You decline the public alliance over a call and keep your own vows private.',echo:'The archived call still records your shared choice.'};
+ if(kind==='child')return {...second,remote:true,label:'Discuss their plans over a call',text:'You explain the household ledger over the call, without pretending to share a workshop.',echo:'Your child sends an update about the plans you discussed.'};
+ return {label:'Keep in touch over the HoloNet',text:'You send a friendly message and stay in touch from different worlds.',echo:'A later message recalls your correspondence.',bond:2,morale:3,standing:0,free:true,remote:true};
+}
+function remoteContactLock(s:Life,id:string):string{
+ const contact=s.relationships.find(r=>r.id===id);
+ return contact?physicalMeetingLock(s,contact):'';
+}
+
 type Moment = { visit?: boolean; year: number; who: string; title: string; text: string };
 type Thread = {
   kind: Kind;
@@ -351,6 +370,7 @@ type Thread = {
   due: number;
   settled: boolean;
   helped?: boolean;
+  remote?: true;
 };
 export type Homecoming = {
   lastYear?: number;
@@ -391,7 +411,7 @@ export function readHome(h?: Homecoming): Homecoming | undefined {
           typeof t.settled === 'boolean' &&
           (t.choice === 'first' || t.choice === 'second'),
       )
-      .slice(0, 120),
+      .slice(0, 120).map(t=>{const {remote,...rest}=t;return remote===true?{...rest,remote:true as const}:rest;}),
     album: h.album
       .filter((m) => m && int(m.year) && [m.who, m.title, m.text].every(str))
       .slice(0, 40),
@@ -411,8 +431,10 @@ export function invitations(s: Life): Invitation[] {
     if (h.threads.some((t) => t.kind === kind && t.id === (person?.id ?? ''))) return;
     const dream = r && childDream(s, r);
     const scene = scenes(person?.name ?? '', dream?.ambition ?? '', h.dispute?.share ?? 0)[kind];
+    const remote=person?remoteContactLock(s,person.id):'';
     list.push({
       ...scene,
+      ...(remote?{prompt:person!.name+' is on another world. You can meet after arranging real travel, or stay in touch remotely.',first:{...scene.first,meetingLock:remote},second:remoteChoice(kind,scene)}:{}),
       key: kind + '/' + (person?.id ?? ''),
       kind,
       person,
@@ -463,7 +485,8 @@ export function invitations(s: Life): Invitation[] {
   return list.sort((a, b) => priority(a) - priority(b));
 }
 export function lockReason(s: Life, c: Choice) {
-  if (mailLocked(s, 0)) return 'Resolve the current alert first';
+  if(c.meetingLock)return c.meetingLock;
+  if (lifeDecisionBusy(s)||mailLocked(s, 0)) return 'Resolve the current alert or voyage first';
   if (s.homecoming?.lastYear === s.currentYear) return 'One visit per year';
   if (c.price && s.credits < c.price) return 'Not enough credits';
   if (!c.free && !s.sandboxRules?.unlimitedActions && s.actionsRemaining < 1)
@@ -507,6 +530,7 @@ export function visitHome(s: Life, key: string, decision: Decision): Life {
         choice: decision,
         due: s.currentYear + years,
         settled: false,
+        ...(c.remote?{remote:true as const}:{}),
       },
       ...old.threads,
     ].slice(0, 120),
@@ -580,7 +604,7 @@ export function visitHome(s: Life, key: string, decision: Decision): Life {
           },
     );
   }
-  return remember(next, person ? title + ' · ' + person.name : title, c.text, true);
+  return remember(next, person ? title + ' · ' + person.name : title, c.text, !c.remote);
 }
 
 export function advanceHome(s: Life): Life {
@@ -597,7 +621,7 @@ export function advanceHome(s: Life): Life {
   };
   for (const t of ready) {
     const scene = scenes(t.name, '', 0)[t.kind],
-      c = scene[t.choice];
+      c = t.remote?remoteChoice(t.kind,scene):scene[t.choice];
     const person = t.id ? contacts(next).find((p) => p.id === t.id) : undefined;
     const apart =
       (t.id && !person) ||
@@ -623,7 +647,7 @@ export function advanceHome(s: Life): Life {
 
 // A good visit can unlock one shared day of care after its follow-up.
 export function supportFrom(s: Life) {
-  if (mailLocked(s) || s.deepLife?.lastWellnessYear === s.currentYear) return;
+  if (lifeDecisionBusy(s)||mailLocked(s) || s.deepLife?.lastWellnessYear === s.currentYear) return;
   if (
     s.stats.morale >= 95 &&
     (s.deepLife?.stress ?? 0) < 10 &&
@@ -632,7 +656,7 @@ export function supportFrom(s: Life) {
     return;
   const people = contacts(s);
   for (const t of home(s).threads) {
-    if (!t.id || t.helped || !t.settled || t.choice !== 'first') continue;
+    if (!t.id || t.helped || !t.settled || t.choice !== 'first' || t.remote || remoteContactLock(s,t.id)) continue;
     const p = people.find((v) => v.id === t.id && v.bond >= 70);
     if (
       p &&

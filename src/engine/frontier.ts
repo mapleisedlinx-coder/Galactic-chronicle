@@ -43,8 +43,11 @@ export {
   getActiveHyperspaceEncounterView,
   initiateHyperspaceVoyage,
   resolveHyperspaceEncounter,
+  resolveCurrentHyperspaceEncounter,
+  boardQuotedVoyage,
+  quoteHyperspaceVoyage,
 } from './frontier/hyperspace';
-export type { ResolvedHyperspaceEncounterView } from './frontier/hyperspace';
+export type { ResolvedHyperspaceEncounterView,VoyageTicket,VoyageQuote } from './frontier/hyperspace';
 export { commitShadowAuctionOutcome, getSeasonalAuctionLot } from './frontier/auctions';
 export {
   getActivePersonalArcView,

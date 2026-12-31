@@ -1,3 +1,4 @@
+import {usablePropertyRecords} from '../propertyIntegrity';
 import { treasuryNet, treasuryOf } from '../businessTreasury';
 import { getConsortiumValuation } from '../simulation/tycoon/valuation';
 import { VENUE_EMPIRE_CATALOG } from '../venuePortfolio';
@@ -311,7 +312,7 @@ export function calculateChildInheritance(
   const heritableAssetIds = [...new Set(parent.ownedAssetIds ?? [])].filter(
     (id) => id !== 'spaceport_bunk'
   );
-  const ownedRealEstateIds = (parent.realEstate?.properties ?? [])
+  const ownedRealEstateIds = usablePropertyRecords(parent)
     .filter((p) => p.ownership === 'owned')
     .map((p) => p.id);
   const ownedVenueIds = (parent.ownedVenues ?? []).filter(v=>!v.companyOwned).map((v) => v.id);
@@ -515,7 +516,7 @@ export function getSuccessionReadinessPreview(
     starshipsCount: new Set(parent.ownedStarshipIds ?? []).size,
     assetsCount:
       new Set((parent.ownedAssetIds ?? []).filter((id) => id !== 'spaceport_bunk')).size +
-      (parent.realEstate?.properties ?? []).filter((p) => p.ownership === 'owned').length +
+      usablePropertyRecords(parent).filter((p) => p.ownership === 'owned').length +
       (parent.ownedVenues ?? []).length,
     hasStronghold: Boolean(parent.stronghold),
     testamentTrustCredits: Math.max(0, Math.round(parent.sovereignHorizon?.testament?.trustReserveCredits ?? 0)),

@@ -38,7 +38,6 @@ import {
   getPlanetById,
   getStarshipById,
 } from '../catalogIndex';
-import {isAdultCompanion,isLivingSpouseRelationship} from '../personal/relationships';
 
 // UNKNOWN_REGIONS_MAX_HYPERDRIVE & getBestHyperdriveShip live in ./enginePrimitives and ./catalogIndex.
 
@@ -251,8 +250,6 @@ export function travelToPlanet(
     ? `aboard your ${bestShip.name} (Class ${bestShipEff?.hyperdriveRating ?? bestShip.hyperdrive_rating})`
     : 'via commercial starliner';
   const worldArrival = recordWorldArrivalOnTravel(state, planet.id, catalog);
-  const activeRoommateId = state.dailyLife?.roommateRelationshipId ?? null;
-  const accompanyingSpouse=state.relationships.find(rel=>rel.id===activeRoommateId&&isLivingSpouseRelationship(rel)&&isAdultCompanion(rel)&&rel.currentPlanetId===state.currentPlanetId);
   const entry: ChronicleEntry = {
     id: makeLogId('travel', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -261,27 +258,15 @@ export function travelToPlanet(
     title: `Arrived on ${planet.name} (${planet.region})`,
     body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. Travel does not change your registered residence. ${restriction?'The quoted '+cost+' cr fare includes a '+restriction.surchargePct+'% '+restriction.label+' premium at '+restriction.planetId+'. ':''}${worldArrival.returnProse}${
       planet.force_nexus ? ' A potent Force Nexus resonates across this world.' : ''
-    }${accompanyingSpouse?' '+accompanyingSpouse.name+' accompanied this journey.':''}`,
+    }`,
   };
-
-  const landedRelationships = accompanyingSpouse
-    ? state.relationships.map((rel) =>
-        rel.id === accompanyingSpouse.id
-          ? {
-              ...rel,
-              currentPlanetId: planet.id,
-              currentHomeworld: planet.name,
-            }
-          : rel
-      )
-    : state.relationships;
 
   const landedState: CharacterState = {
     ...state,
     currentPlanetId: planet.id,
     credits: state.credits - cost,
     stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
-    relationships: landedRelationships,
+    relationships: state.relationships,
     worldStory: worldArrival.worldStory,
     chronicle: prependChronicle(entry, state.chronicle),
     expansionState: logArrival(state, planet.id, catalog),

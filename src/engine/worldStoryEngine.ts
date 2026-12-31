@@ -24,6 +24,8 @@ export {
   ageAppropriateWorldArrival,
   recordWorldArrivalOnTravel,
   resolveWorldArrivalChoice,
+  getWorldArrivalView,
+  resolveCurrentWorldArrivalChoice,
 } from './worldStory/arrivals';
 export { getActiveWorldStoryChapter, advanceWorldStoryChapter } from './worldStory/chapters';
 export type { ActiveWorldStoryStatus } from './worldStory/chapters';

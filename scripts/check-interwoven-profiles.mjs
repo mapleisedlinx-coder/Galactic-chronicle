@@ -9,6 +9,7 @@ import { resolveTurningPointChoice } from '../src/engine/dramaticPacing.ts';
 import { dismissPendingElectionResolution } from '../src/engine/elections.ts';
 import { socialBook } from '../src/engine/people/network.ts';
 import { identityFor } from '../src/engine/people/personality.ts';
+import {resolveCurrentWorldArrivalChoice} from '../src/engine/worldStory/arrivals.ts';
 const count=Number(process.argv[2]??60),start=Number(process.argv[3]??0);
 const catalogs=new Map();
 function cat(era){if(!catalogs.has(era))catalogs.set(era,buildCatalogForEra(era));return catalogs.get(era);}
@@ -62,7 +63,7 @@ for(let i=start;i<start+count;i++){
    if(p){const choice=y%7===5?'argue':y%3===0?'deep_talk':'compliment';const v=interactWithRelationship(s,p.id,choice,rng);if(v.success){s=v.state;r.ordinaryInteractions++;}}
   }
   if(profile==='social'&&y%7===3){
-   const world=cc.planets.find(p=>p.id!==s.currentPlanetId&&['coruscant','naboo','corellia','alderaan'].includes(p.id));if(world){const v=travelToPlanet(s,world.id,cc,rng);if(v.success){s=v.state;r.moveSuccess++;}}
+   const world=cc.planets.find(p=>p.id!==s.currentPlanetId&&['coruscant','naboo','corellia','alderaan'].includes(p.id));if(world){const v=travelToPlanet(s,world.id,cc,rng);if(v.success){s=v.state;r.moveSuccess++;if(s.worldStory?.pendingArrival){const arrival=resolveCurrentWorldArrivalChoice(s,'arrival_continue',cc,rng);assert.ok(arrival.success,'actual neutral arrival');s=arrival.state;}}}
   }
   const previous=s,ar=ageUpYear(s,cc,rng);s=ar;
   if(s.currentYear===previous.currentYear){r.ended='interruption';break;}

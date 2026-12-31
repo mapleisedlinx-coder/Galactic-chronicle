@@ -80,11 +80,12 @@ test('past high rank alone cannot grant a novel unrelated high tier; prior exact
 });
 test('exceptional elected office requires actual campaign participation even when polling favors an inactive candidate',async()=>{
  const {declareCandidacy,runCampaignAction,resolveElectionDay}=await import('./elections');
- const seed=createCharacter(c,{name:'Civic QA',eraId:'clone_wars',factionId:'galactic_republic',startingAge:35},()=>.5);
+ const seed=createCharacter(c,{name:'Civic QA',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:35},()=>.5);
  const ready={...seed,credits:100000,stats:{...seed.stats,charisma:85},factionRep:{...seed.factionRep,galactic_republic:80},actionsRemaining:8};
  const filed=declareCandidacy(ready,'municipal',['hyperlane_prosperity','civic_relief'],c,()=>.5);
  assert.ok(filed.success,filed.message);
- const leading=(state:CharacterState)=>({...state,electionState:{...state.electionState!,activeCampaign:{...state.electionState!.activeCampaign!,playerPollPct:80,rivalPollPct:15,electionYear:state.currentYear}}});
+ const leading=(state:CharacterState)=>{const campaign=state.electionState!.activeCampaign!,delta=campaign.electionYear-state.currentYear;return {...state,currentYear:campaign.electionYear,age:state.age+delta,electionState:{...state.electionState!,activeCampaign:{...campaign,playerPollPct:80,rivalPollPct:15}}};};
+ assert.equal(resolveElectionDay(filed.state,c,()=>.5).resolution,null,'cannot settle before the documented election year');
  const idle=resolveElectionDay(leading(filed.state),c,()=>.5);
  assert.equal(idle.won,false);assert.match(idle.resolution?.summary??'',/0\/1 required campaign actions/);
  const active=runCampaignAction(filed.state,'rally',c,()=>.5);

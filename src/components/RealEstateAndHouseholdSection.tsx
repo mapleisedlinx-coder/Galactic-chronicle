@@ -14,15 +14,12 @@ import {
   HOME_FURNISHINGS,
   HOUSEHOLD_ACTIVITIES,
   REAL_ESTATE_LISTINGS,
-  buyOrLeaseProperty,
+  quotePropertyAction,executePropertyAction,
   ensureRealEstateState,
   getPropertyAnnualYieldAndBonuses,
-  propertyAnnualGrossRent, propertySaleProceeds, rentalCondition, rentalRepairQuote, restoreRentalProperty, estateStewardAnnualFee,
+  propertyAnnualGrossRent, rentalCondition, rentalRepairQuote, restoreRentalProperty, estateStewardAnnualFee,
   hostHouseholdActivity,
   installHomeFurnishing,
-  sellOrTerminateProperty,
-  setPrimaryResidence,
-  togglePropertyRentalMode,
   toggleRealEstateSteward,
 } from '../engine/realEstateHousehold';
 import { checkIndependentHousingAccess } from '../engine/ageAndRoleGates';
@@ -51,6 +48,22 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
 
   const [tab, setTab] = useState<'portfolio' | 'listings' | 'household'>('portfolio');
   const [furnishTargetId, setFurnishTargetId] = useState<string | null>(null);
+  type Quote=ReturnType<typeof quotePropertyAction>;
+  const [propertyReview,setPropertyReview]=useState<Quote>();
+  const [propertyNotice,setPropertyNotice]=useState('');
+  const makeQuote=(action:Quote['action'],id:string)=>quotePropertyAction(state,action,id);
+  const propertyActions={buy:'Buy deed',lease:'Begin annual lease',sell:'Sell deed or terminate lease',primary:'Register local primary home',rental:'Change rental mode'} as const;
+  const propertyReviewCard=(id:string)=>{
+    if(!propertyReview||propertyReview.id!==id)return null;
+    const now=makeQuote(propertyReview.action,id),stable=JSON.stringify(now)===JSON.stringify(propertyReview);
+    const property=re.properties.find(p=>p.id===id),site=property?.planetName??propertyReview.planetId.replaceAll('_',' ');
+    return <div data-testid="property-review" className="rounded-lg border border-[#D79A58]/60 p-3 text-xs text-[#CBD5E1] space-y-2 min-w-0">
+      <h4 className="font-bold text-white">{propertyActions[propertyReview.action]}</h4><p>Site: {site} · Current station: {state.currentPlanetId.replaceAll('_',' ')}. A deed and a registered household address are separate records; neither your job nor family travels automatically.</p>
+      <p>Exact cost {propertyReview.cost.toLocaleString()} cr · Personal proceeds {propertyReview.proceeds.toLocaleString()} cr · {propertyReview.ap} AP.</p>{!now.eligible&&<p className="text-[#F5A3A3]">{now.reason}</p>}
+      {!stable&&<p role="status">Terms changed. Refresh before confirming.</p>}
+      <div className="flex gap-2 flex-wrap"><button type="button" data-testid="property-confirm" disabled={!stable||!now.eligible} onClick={()=>{const result=executePropertyAction(state,propertyReview);setPropertyReview(undefined);setPropertyNotice(result.message);onRunExpansion(result,'confirm');if(result.success&&(propertyReview.action==='buy'||propertyReview.action==='lease'))setTab('portfolio');}} className="min-h-[46px] rounded-lg bg-[#725225] px-3 py-2 font-bold text-[#F9EACF] disabled:opacity-45">Confirm exact terms</button><button data-testid="property-cancel" type="button" onClick={()=>setPropertyReview(undefined)} className="min-h-[46px] rounded-lg border border-white/15 px-3 py-2">Cancel</button>{!stable&&<button data-testid="property-refresh" type="button" onClick={()=>setPropertyReview(now)} className="min-h-[46px] rounded-lg border border-white/15 px-3 py-2">Refresh quote</button>}</div>
+    </div>;
+  };
 
   const locked = !state.alive || Boolean(state.prison) || !housingGate.allowed;
   const actionsLocked = locked || isOutOfActions(state);
@@ -88,6 +101,8 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
             {housingGate.reason} Inherited homes remain in family trust; property management and hosting unlock at the independent housing age.
           </p>
         )}
+        {propertyNotice&&<p role="status" data-testid="property-action-notice" className="rounded-lg border border-white/15 p-2 text-xs text-[#CBD5E1]">{propertyNotice}</p>}
+        {!!re.quarantinedProperties?.length&&<aside data-testid="property-quarantine" className="rounded-lg border border-[#D79A58]/55 p-3 text-xs space-y-1"><b>Unverified property records ({re.quarantinedProperties.length})</b><p>These legacy records are preserved for recovery, not treated as transferable homes or rental income. No confiscation or sale has occurred.</p><ul className="list-disc pl-4">{re.quarantinedProperties.slice(0,5).map((record,i)=><li key={i}>{record.reason}</li>)}</ul></aside>}
         {/* Top Metrics Strip & Estate Steward Switch */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-white/[0.08]">
           <div className="font-mono-tabular text-xs text-[#CBD5E1] flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -204,6 +219,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                 const showFurnish = furnishTargetId === prop.id;
                 const tenantStatus = rentalCondition(prop);
                 const repair = rentalRepairQuote(state, prop.id);
+                const primary=makeQuote('primary',prop.id),rent=makeQuote('rental',prop.id),sale=makeQuote('sell',prop.id);
                 return (
                   <article
                     key={prop.id}
@@ -217,7 +233,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                     <HousingIllustration listingId={prop.listingId} label={prop.name} />
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-white truncate">{prop.name}</div>
+                        <div className="text-sm font-bold text-white truncate">{prop.name}</div><p className="text-xs text-[#93D5FF] break-words">{prop.planetName} · {prop.planetId===state.currentPlanetId?'At current station':'Offworld holding'}</p>
                         <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-0.5">
                           {isPrimary
                             ? 'Primary Residence'
@@ -266,8 +282,9 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                       {!isPrimary && (
                         <button
                           type="button"
-                          disabled={locked}
-                          onClick={() => onRunExpansion(setPrimaryResidence(state, prop.id), 'confirm')}
+                          disabled={!primary.eligible}
+                          data-testid={`primary-property-${prop.listingId}`}
+                          onClick={() => setPropertyReview(primary)}
                           className="min-h-[44px] px-3 rounded-lg border border-[#D98A2B]/55 bg-[#1C160E] text-xs font-semibold text-[#F4D18C] hover:border-[#D98A2B] disabled:opacity-45 whitespace-nowrap"
                         >
                           Set Primary Home
@@ -277,10 +294,8 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                         <button
                           type="button"
                           data-testid={`toggle-rent-${prop.listingId}`}
-                          disabled={locked}
-                          onClick={() =>
-                            onRunExpansion(togglePropertyRentalMode(state, prop.id), 'credits')
-                          }
+                          disabled={!rent.eligible}
+                          onClick={() => setPropertyReview(rent)}
                           className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/45 bg-[#0F2030] text-xs font-semibold text-[#93D5FF] hover:border-[#38BDF8] disabled:opacity-45 whitespace-nowrap"
                         >
                           {prop.mode === 'rental' ? 'Switch to Personal' : 'Rent to Tenants'}
@@ -298,16 +313,17 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                       </button>
                       <button
                         type="button"
-                        disabled={locked}
-                        onClick={() =>
-                          onRunExpansion(sellOrTerminateProperty(state, prop.id), 'credits')
-                        }
+                        disabled={!sale.eligible}
+                        data-testid={`sell-property-${prop.listingId}`}
+                        onClick={() => setPropertyReview(sale)}
                         className="min-h-[44px] px-3 rounded-lg border border-[#4A252C] bg-[#1A1014] text-xs font-semibold text-[#FCA5A5] hover:border-[#EF4444] disabled:opacity-45 whitespace-nowrap"
                       >
-                        {prop.ownership === 'owned' ? `Sell Deed · ${propertySaleProceeds(prop).toLocaleString()} cr` : 'End Lease'}
+                        {prop.ownership === 'owned' ? `Sell Deed · ${sale.proceeds.toLocaleString()} cr` : 'End Lease'}
                       </button>
                     </div>
 
+                    {(!isPrimary&&!primary.eligible||!rent.eligible&&prop.ownership==='owned'||!sale.eligible)&&<p className="text-xs text-[#F4D18C]">{[!isPrimary&&!primary.eligible?primary.reason:null,!rent.eligible&&prop.ownership==='owned'?rent.reason:null,!sale.eligible?sale.reason:null].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}</p>}
+                    {propertyReviewCard(prop.id)}
                     {showFurnish && (
                       <div className="pt-2 border-t border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {HOME_FURNISHINGS.map((furn) => {
@@ -365,9 +381,8 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {REAL_ESTATE_LISTINGS.map((listing) => {
-                const ageOk = housingGate.allowed && state.age >= listing.minAge;
-                const canBuy = !locked && ageOk && state.credits >= listing.purchasePrice;
-                const canLease = !locked && ageOk && state.credits >= listing.leaseCostAnnual;
+                const buy=makeQuote('buy',listing.id),lease=makeQuote('lease',listing.id);
+                const canBuy=buy.eligible,canLease=lease.eligible;
                 return (
                   <div
                     key={listing.id}
@@ -404,30 +419,24 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                         type="button"
                         data-testid={`lease-property-${listing.id}`}
                         disabled={!canLease}
-                        onClick={() => {
-                          const res = buyOrLeaseProperty(state, listing.id, 'leased');
-                          onRunExpansion(res, 'confirm');
-                          if (res.success) setTab('portfolio');
-                        }}
+                        onClick={() => setPropertyReview(lease)}
                         className="min-h-[44px] rounded-lg border border-[#38BDF8]/50 bg-[#0F2030] px-2.5 text-xs font-semibold text-[#93D5FF] hover:bg-[#163048] disabled:opacity-40 whitespace-nowrap"
                       >
                         <KeyRound className="w-3 h-3 inline mr-1" aria-hidden="true" />
-                        Lease {listing.leaseCostAnnual.toLocaleString()}
+                        Lease {lease.cost.toLocaleString()}
                       </button>
                       <button
                         type="button"
                         data-testid={`buy-property-${listing.id}`}
                         disabled={!canBuy}
-                        onClick={() => {
-                          const res = buyOrLeaseProperty(state, listing.id, 'owned');
-                          onRunExpansion(res, 'credits');
-                          if (res.success) setTab('portfolio');
-                        }}
+                        onClick={() => setPropertyReview(buy)}
                         className="min-h-[44px] rounded-lg bg-[#E0A43E] px-2.5 text-xs font-bold text-[#090B0E] hover:bg-[#EBBA61] disabled:opacity-40 whitespace-nowrap"
                       >
-                        Buy {listing.purchasePrice.toLocaleString()}
+                        Buy {buy.cost.toLocaleString()}
                       </button>
                     </div>
+                    {(!canBuy||!canLease)&&<p className="text-xs text-[#F4D18C]">{[!canBuy?buy.reason:null,!canLease?lease.reason:null].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · ')}</p>}
+                    {propertyReviewCard(listing.id)}
                   </div>
                 );
               })}

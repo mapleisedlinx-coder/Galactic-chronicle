@@ -1,3 +1,4 @@
+import type {HousingTierId} from './progression';
 import type { ApprenticeDoctrineId } from './sandbox';
 import type { ShipDutyStationId, ShipRoomId } from './divergence';
 
@@ -75,6 +76,10 @@ export interface OwnedPropertyRecord {
 }
 
 export interface RealEstateState {
+  /** Explicit independent accommodation, separate from deed designation. */
+  accommodationTier?:HousingTierId;
+  /** Original invalid records are retained for review/export; no financial rights. */
+  quarantinedProperties?:Array<{record:unknown;reason:string}>;
   properties: OwnedPropertyRecord[];
   primaryPropertyId: string | null;
   stewardAutoCollect: boolean;

@@ -32,6 +32,7 @@ export { createCharacter } from './simulation/characterCreation';
 export {
   applyForJob,
   checkJobEligibility,
+  jobAffiliationChange,
   createJobEligibilityChecker,
   buildJobRequirementChecklist,
   getDirectJobBandDilemma,
@@ -56,7 +57,7 @@ export {
   isSenatorTierOrHigher,
   performPoliticalAction,
 } from './simulation/politicalActions';
-export { canDefectToFaction, defectToFaction, resolveCareerMilestone } from './simulation/careerChanges';
+export { canDefectToFaction, defectToFaction, quoteAllegianceChange, resolveAllegianceReview, resolveCareerMilestone } from './simulation/careerChanges';
 export { applyMinigameOutcome } from './simulation/minigameRewards';
 export { bondWithRelationship, performLifeActivity } from './simulation/lifeActivities';
 export { purchaseAsset, sellAsset } from './simulation/assets';
@@ -203,6 +204,8 @@ export {
   inheritWorldStoryForHeir,
   recordWorldArrivalOnTravel,
   resolveWorldArrivalChoice,
+  getWorldArrivalView,
+  resolveCurrentWorldArrivalChoice,
   resolveWorldProfile,
   tickAnnualWorldStory,
 } from './worldStoryEngine';
@@ -644,6 +647,9 @@ export {
   isFleetFormationUnlocked,
   renameFlagship,
   resolveHyperspaceEncounter,
+  resolveCurrentHyperspaceEncounter,
+  boardQuotedVoyage,
+  quoteHyperspaceVoyage,
   resolvePersonalArcChapter,
   selectFleetFormation,
   selectHyperlaneRoute,

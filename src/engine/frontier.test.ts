@@ -1,3 +1,4 @@
+import {getTravelCost} from './simulation/travel';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -189,7 +190,7 @@ test('Hyperlane Routes, Hyperspace Encounters, and Live Smuggling Contract Settl
   const voyage = initiateHyperspaceVoyage(
     state,
     chosen.destinationPlanetId,
-    baseFare,
+    getTravelCost(state,chosen.destinationPlanetId,catalog),
     'shadow_run',
     catalog,
     fixedRng(0.05)
@@ -206,7 +207,7 @@ test('Hyperlane Routes, Hyperspace Encounters, and Live Smuggling Contract Settl
   // Resolve the encounter -> should land at destination AND settle matching smuggling contract!
   const resolved = resolveHyperspaceEncounter(
     state,
-    encView.choices[0].id,
+    encView.choices[0].ticket,
     catalog,
     fixedRng(0.05)
   );

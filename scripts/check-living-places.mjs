@@ -7,7 +7,7 @@ import {buildCatalogForEra,makeSeededRng,jobsForEra,TRANSITIONS,MILESTONES} from
 import {createCharacter,ageUpYear,resolveEventChoice,getEventById,resolveEraTransition,getTransitionOutcomeForCharacter,resolveCareerMilestone,applyForJob,getJobsForEra} from '../src/engine/engine.ts';
 import {resolveTurningPointChoice} from '../src/engine/dramaticPacing.ts';
 import {deferPromotionReminder} from '../src/engine/simulation/promotionOffer.ts';
-import {resolveWorldArrivalChoice} from '../src/engine/worldStory/arrivals.ts';
+import {resolveCurrentWorldArrivalChoice,getWorldArrivalView} from '../src/engine/worldStory/arrivals.ts';
 import {dismissPendingElectionResolution} from '../src/engine/elections.ts';
 import {getTravelCost,travelToPlanet} from '../src/engine/simulation/travel.ts';
 import {settlementView,actSettlement} from '../src/engine/settlements/index.ts';
@@ -56,7 +56,7 @@ function settlePending(state,c,rng,label){
  }
  if(s.pendingPromotionOffer)s=deferPromotionReminder(s);
  if(s.worldStory?.pendingArrival&&s.alive&&!s.prison){
-  for(const choice of s.worldStory.pendingArrival.choices){const a=resolveWorldArrivalChoice(s,choice.id,c,rng);if(a.success){s=a.state;break;}}
+  for(const choice of getWorldArrivalView(s,c)?.choices??[]){const a=resolveCurrentWorldArrivalChoice(s,choice.id,c,rng);if(a.success){s=a.state;break;}}
  }
  return s;
 }

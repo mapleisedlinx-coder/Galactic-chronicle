@@ -1,3 +1,4 @@
+import {getTravelCost} from './simulation/travel';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -213,7 +214,7 @@ test('Fleet Formations: tactical bonuses affect combat power, fuel fares, and sm
   const voyageSolo = initiateHyperspaceVoyage(
     acceptedSolo.state,
     contract.destinationPlanetId,
-    180,
+    getTravelCost(acceptedSolo.state,contract.destinationPlanetId,catalog),
     'safe_core',
     catalog,
     fixedRng(0.99)
@@ -221,7 +222,7 @@ test('Fleet Formations: tactical bonuses affect combat power, fuel fares, and sm
   const voyageDiamond = initiateHyperspaceVoyage(
     acceptedDiamond.state,
     contract.destinationPlanetId,
-    180,
+    getTravelCost(acceptedDiamond.state,contract.destinationPlanetId,catalog),
     'safe_core',
     catalog,
     fixedRng(0.99)

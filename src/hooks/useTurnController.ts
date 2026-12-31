@@ -1,3 +1,4 @@
+import {hasPendingMobility} from '../engine/lifeAvailability';
 import { useCallback, useRef } from 'react';
 import {
   ageUpYear,
@@ -74,6 +75,7 @@ export function useTurnController({
     Boolean(
       !target ||
         !target.alive ||
+        hasPendingMobility(target) ||
         target.pendingEventId ||
         target.pendingTransitionId ||
         target.pendingCareerMilestoneId ||

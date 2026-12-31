@@ -1,3 +1,4 @@
+import {deedHousingTier,restoreRealEstateState} from '../propertyIntegrity';
 import { stewardProjectBonus } from '../unwritten/institutions';
 import type { CharacterState as Life, GameCatalog, PlanetData, RelationshipRecord } from '../types';
 import type { Story } from '../lifeStories';
@@ -10,7 +11,7 @@ import { makeChronicle,prependChronicle } from '../chronicle/entries';
 import { landmark } from '../horizonAtlas';
 import { historyFor, isPartner } from '../sharedLife';
 import { applyScaledStatMods } from '../statGrowth';
-import { canOpenCivicProject, localIdentityPolicy } from '../planetIdentity';
+import { canOpenCivicProject, localIdentityPolicy, residenceRegistrationPolicy } from '../planetIdentity';
 import { localProjectAppointment,projectBudget,annualProjectBudget,spendProjectMaterials } from './projectService';
 import { recordPersonInteraction } from '../people/personality';
 
@@ -80,8 +81,8 @@ export function inheritSettlements(parent:Life,heir:Life,c:GameCatalog):Life {
  return {...heir,settlements:trim({...old,owner:heir.id,year:heir.currentYear,residence,moves:undefined,reports:old.reports.filter(r=>r.year<=heir.currentYear),projectReceipts:old.projectReceipts?.filter(r=>r.year<=heir.currentYear),projectCompletions:old.projectCompletions?.filter(r=>r.year<=heir.currentYear),worlds,identityExperienceYear:undefined},heir.currentPlanetId)};
 }
 export type SettlementAction='listen'|'start'|'volunteer'|'fund'|'settle'|'household'|'experience'|'staff'|'coordinate'|'decline';
-export type SettlementTicket={planet:string;year:number;owner:string;action:SettlementAction;kind?:InstitutionKind;project?:string};
-function householdMembers(s:Life,b:SettlementBook){return s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===b.residence.planet&&(isPartner(r)&&!historyFor(s,r).estranged||r.isChild&&(r.age??99)<18&&(!r.custody||r.custody.plan==='primary')));}
+export type SettlementTicket={planet:string;year:number;owner:string;action:SettlementAction;kind?:InstitutionKind;project?:string;move?:string};
+function householdMembers(s:Life,b:SettlementBook){return s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===b.residence.planet&&(isPartner(r)&&(r.age??0)>=18&&!historyFor(s,r).estranged||r.isChild&&(r.age??99)<18&&(!r.custody||r.custody.plan==='primary'))).sort((a,b)=>a.id.localeCompare(b.id));}
 export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const p=planet(c,id);if(!p)return;const b=settlementBook(s,c),r=recordAt(s,c,id,b)!;const q=planetEconomy(s,c,id);const local=localPeople(s,id);
  const institutions=institutionKinds.map(k=>({kind:k,...names[k],districtName:(landmark(p.id)?.place??p.name)+' · '+names[k].role,score:r.metrics[k],status:rank(r.metrics[k]),completed:r.improvements[k],contact:local.find(x=>x.autonomousLife?.track===names[k].track)}));
@@ -91,12 +92,14 @@ export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const familyFare=Math.max(75,Math.round((distance*.45+(oldWorld?.region!==p.region?90:30))*(1+q.cost/100))); 
  const busy=lifeDecisionBusy(s)||s.sandboxRules?.challenge!=null?'Finish current decisions or travel first.':id!==s.currentPlanetId?'Visit this world first.':'';
  const holdAP=!hasActionPoints(s)?'Need 1 AP.':'';
- const current=r.project;const identity=localIdentityPolicy(s,p,q.controller);const experienceContact=s.age>=18?local.find(x=>!x.isChild&&!historyFor(s,x).estranged&&x.autonomousLife?.track===experienceTrack[identity.profile.kind]):undefined;
+ const current=r.project;const identity=localIdentityPolicy(s,p,q.controller);const registration=residenceRegistrationPolicy(s,p,q.controller);const experienceContact=s.age>=18?local.find(x=>!x.isChild&&!historyFor(s,x).estranged&&x.autonomousLife?.track===experienceTrack[identity.profile.kind]):undefined;
  const choices:{ticket:SettlementTicket;label:string;detail:string;ap:number;credits:number;lock:string}[]=[];
  const appointment=current&&localProjectAppointment(s,c,id,current.kind);
  const budget=current&&projectBudget(current,s.currentYear);
  const projectSignature=JSON.stringify([s.eraId,s.sandboxRules?.difficulty??'standard',!!s.sandboxRules?.unlimitedActions,q.controller,identity.permitLock,identity.siege,current?[current.started,current.kind,current.progress,current.lastContribution,budget,appointment,s.credits,s.actionsRemaining]:[projectKind(r),r.metrics,r.improvements,s.credits,s.actionsRemaining]]);
- function add(action:SettlementAction,label:string,detail:string,ap:number,credits:number,lock:string,kind?:InstitutionKind){choices.push({ticket:{planet:id,owner:s.id,year:s.currentYear,action,kind,...(['start','volunteer','fund','staff','coordinate','decline'].includes(action)?{project:projectSignature}:{})},label,detail,ap,credits,lock:busy||lock||(ap?holdAP:'')||(credits>0&&s.credits<credits?'Need '+credits+' cr.':'')});}
+  const moveSignature=(action:SettlementAction,ap:number,credits:number)=>JSON.stringify([s.timeline?.id??s.id,s.id,s.eraId,s.currentYear,b.residence.planet,b.residence.lastMoveYear,id,action,credits,s.sandboxRules?.unlimitedActions?0:ap,s.sandboxRules?.difficulty??'standard',q.controller,identity.siege,identity.permitLock,registration.status,registration.lock,
+ action==='household'?members.map(r=>[r.id,r.age,r.role,r.currentPlanetId,r.custody??null,r.coParentId??null,r.alive!==false,r.detained??false]):[]]);
+ function add(action:SettlementAction,label:string,detail:string,ap:number,credits:number,lock:string,kind?:InstitutionKind){choices.push({ticket:{planet:id,owner:s.id,year:s.currentYear,action,kind,...(['start','volunteer','fund','staff','coordinate','decline'].includes(action)?{project:projectSignature}:{}),...(['settle','household'].includes(action)?{move:moveSignature(action,ap,credits)}:{})},label,detail,ap,credits,lock:busy||lock||(ap?holdAP:'')||(credits>0&&s.credits<credits?'Need '+credits+' cr.':'')});}
  const age=(n:number)=>s.age<n?'Age '+n+'+.':'';
  if(r.lastReadYear!==s.currentYear)add('listen','Read the local bulletin','See what residents are dealing with. No resource change.',0,0,age(6));
  if(!current){const k=projectKind(r);if(r.improvements[k]<3)add('start','Propose '+names[k].project.toLowerCase(),'Start a local improvement; it still takes years and actual community work.',1,0,age(18)||(!canOpenCivicProject(s,p)?identity.siege?'New projects are paused during siege.':'No independent civic project authority at this remote location.':'')||identity.permitLock,k);}
@@ -112,12 +115,12 @@ export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const mentor=s.age>=6&&s.age<18?'A local educator guides this school visit.':'A local association offers a practical community shift.';
  const access=identity.profile.isolated?'No open community programme at this isolated station.':identity.siege?'Public programmes are suspended during the siege.':identity.permitLock|| (identity.restricted&&vulnerableProgram(identity.profile.kind)&&q.severity>=10?'The local administration has suspended public gatherings.':'');
  add('experience',experienceLabel,mentor+' '+identity.profile.custom+' +2 '+identity.profile.skill+' training effort (subject to growth and cap).'+(experienceContact?' '+experienceContact.name+' joins you: up to +2 bond.':''),1,0,age(6)||(b.identityExperienceYear===s.currentYear?'You already took part in a local experience this year.':'')||access);
- if(id!==b.residence.planet){const used=identity.profile.isolated?'No independent household residence available at this remote location.':identity.siege?'New residence registrations are paused during siege.':b.residence.lastMoveYear===s.currentYear?'One residential move per year.':'';add('settle','Establish residence here','Register your own household address. Existing property and employment do not transfer.',1,moveCost,age(16)||used);if(members.length)add('household','Relocate household here','Arrange transport for '+members.map(x=>x.name).join(', ')+' ('+familyFare+' cr/person); unrelated contacts remain where they live.',1,moveCost+members.length*familyFare,age(18)||used);}
+ if(id!==b.residence.planet){const used=registration.lock||(b.residence.lastMoveYear===s.currentYear?'One residential move per year.':'');add('settle','Establish residence here','Register your own household address. Existing property and employment do not transfer. '+registration.detail,1,moveCost,age(16)||used);if(members.length)add('household','Relocate household here','Arrange transport for '+members.map(x=>x.name).join(', ')+' ('+familyFare+' cr/person); unrelated contacts remain where they live. '+registration.detail,1,moveCost+members.length*familyFare,age(18)||used);}
  return {planet:p,identity,experienceContact,projectBudget:budget,projectAppointment:appointment,site:landmark(id),record:r,book:b,quote:q,impact:settlementEconomy(s,id),institutions,previous,choices,residence:b.residence,members,here:id===s.currentPlanetId,resident:id===b.residence.planet,local,migration:r.migration?.year===s.currentYear?r.migration:{year:s.currentYear,arrivals:0,departures:0}};
 }
 export function actSettlement(s:Life,c:GameCatalog,t: SettlementTicket):Life {
  if(t.owner!==s.id||t.year!==s.currentYear||t.planet!==s.currentPlanetId||lifeDecisionBusy(s))return s;
- const v=settlementView(s,c,t.planet);const o=v?.choices.find(x=>x.ticket.action===t.action&&x.ticket.kind===t.kind&&x.ticket.project===t.project);if(!v||!o||o.lock)return s;
+ const v=settlementView(s,c,t.planet);const o=v?.choices.find(x=>x.ticket.action===t.action&&x.ticket.kind===t.kind&&x.ticket.project===t.project&&x.ticket.move===t.move);if(!v||!o||o.lock)return s;
  const spend=o.ap?spendActionPoint(s,'settlement:'+t.action):undefined;if(spend&&!spend.allowed)return s;
  let next=spend?.state??s;let b={...v.book,year:s.currentYear};let r={...v.record,lastSeen:s.currentYear};let text='';let receipt:ProjectReceipt|undefined;let residence=b.residence;let relationships=s.relationships;
  if(t.action==='listen'){r.lastReadYear=s.currentYear;text='You read the local bulletin on '+v.planet.name+'. No personal commitment was made.';}
@@ -134,7 +137,11 @@ export function actSettlement(s:Life,c:GameCatalog,t: SettlementTicket):Life {
   const contact=v.institutions.find(i=>i.kind===p.kind)?.contact;if(contact&&amount>0){relationships=relationships.map(x=>x.id===contact.id?recordPersonInteraction(s,{...x,affinity:limit(x.affinity+2)},'listen','You worked toward the same local community improvement.'):x);text+=' '+contact.name+' appreciated your support.';}
  }
  else if(t.action==='experience'){const identity=v.identity.profile; b.identityExperienceYear=s.currentYear;const growth=applyScaledStatMods(next,{[identity.skill]:2}); next={...next,stats:growth.stats,statProgress:growth.statProgress,annualStatGains:growth.annualStatGains,forceLevel:growth.forceLevel}; const contact=v.experienceContact;if(contact&&s.age>=18){relationships=relationships.map(x=>x.id===contact.id?recordPersonInteraction(s,{...x,affinity:limit(x.affinity+2)},'listen','You shared a local community experience.'):x);}text='You completed a locally guided '+(s.age<18?'school project':'community shift')+' on '+v.planet.name+': '+o.label+'. '+identity.custom+' Local livelihoods: '+identity.industry+'.'+(contact?' '+contact.name+' shared the experience with you.':'');}
- else {const from=b.residence.planet;residence={planet:t.planet,since:s.currentYear,years:0,former:[...new Set([from,...b.residence.former])].slice(0,12),lastMoveYear:s.currentYear};if(t.action==='household'){const ids=new Set(v.members.map(x=>x.id));relationships=relationships.map(x=>ids.has(x.id)?{...x,currentPlanetId:t.planet,currentHomeworld:v.planet.name}:x);}text='You registered residence on '+v.planet.name+' after leaving '+label(c,from)+(t.action==='household'?' with '+v.members.map(x=>x.name).join(', '):' independently')+'. Birthplace, owned property and job history are unchanged.';}
+ else {const from=b.residence.planet;residence={planet:t.planet,since:s.currentYear,years:0,former:[...new Set([from,...b.residence.former])].slice(0,12),lastMoveYear:s.currentYear};if(t.action==='household'){const ids=new Set(v.members.map(x=>x.id));relationships=relationships.map(x=>ids.has(x.id)?{...x,currentPlanetId:t.planet,currentHomeworld:v.planet.name}:x);}const estate=restoreRealEstateState(s.realEstate,s.currentYear,s.housingTierId);
+   if(estate){const local=estate.properties.find(p=>p.id===estate.primaryPropertyId&&p.planetId===t.planet&&p.mode==='residence')??estate.properties.find(p=>p.planetId===t.planet&&p.mode==='residence');
+     next={...next,housingTierId:local?deedHousingTier(local.tier):'spacer_berth',realEstate:{...estate,accommodationTier:'spacer_berth',primaryPropertyId:local?.id??estate.primaryPropertyId}};
+   }else next={...next,housingTierId:'spacer_berth'};
+   text='You registered residence on '+v.planet.name+' after leaving '+label(c,from)+(t.action==='household'?' with '+v.members.map(x=>x.name).join(', '):' independently')+'. Birthplace, owned property and job history are unchanged.';}
  if(t.action==='start'&&r.project?.budget)receipt={owner:s.id,era:s.eraId,planet:r.planet,year:s.currentYear,kind:r.project.kind,started:r.project.started,action:'start',role:'participant',ap:spend?.spentCost??0,...(o.ap&&s.sandboxRules?.unlimitedActions?{apWaived:true}:{}),personalCredits:0,publicBefore:r.project.budget.balance,publicSpent:0,publicAfter:r.project.budget.balance,progressBefore:0,progressAfter:0};
  if(receipt)b={...b,projectReceipts:[receipt,...(b.projectReceipts??[])].slice(0,72)};
  b={...b,residence,worlds:{...b.worlds,[r.planet]:r}};if(t.action==='start'||t.action==='settle'||t.action==='household')b=report(b,{year:s.currentYear,planet:r.planet,kind:t.action==='start'?'started':'residence',text});

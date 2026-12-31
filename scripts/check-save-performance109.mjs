@@ -8,7 +8,7 @@ import {buildCatalogForEra,makeSeededRng,jobsForEra,TRANSITIONS,MILESTONES} from
 import {createCharacter,ageUpYear,resolveEventChoice,getEventById,resolveEraTransition,getTransitionOutcomeForCharacter,resolveCareerMilestone,applyForJob,migrateCharacterState,hydrateCatalogForEra} from '../src/engine/engine.ts';
 import {resolveTurningPointChoice} from '../src/engine/dramaticPacing.ts';
 import {deferPromotionReminder} from '../src/engine/simulation/promotionOffer.ts';
-import {resolveWorldArrivalChoice} from '../src/engine/worldStory/arrivals.ts';
+import {resolveCurrentWorldArrivalChoice,getWorldArrivalView} from '../src/engine/worldStory/arrivals.ts';
 import {dismissPendingElectionResolution} from '../src/engine/elections.ts';
 import {checkJobEligibility} from '../src/engine/simulation/employment.ts';
 import {clearEraDataCaches} from '../src/engine/simulation/catalogLoader.ts';
@@ -25,7 +25,7 @@ function settle(s,rng){let c=cats.get(s.eraId);
  if(s.pendingCareerMilestoneId){const m=MILESTONES.find(m=>m.id===s.pendingCareerMilestoneId);if(m)s=resolveCareerMilestone(s,m.choices[0].id,c).state}
  for(let j=0;s.alive&&s.pendingEventId&&j<10;j++){const event=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;if(!event)break;let ok=false;for(const o of event.choices){const a=resolveEventChoice(s,o.id,c,rng);if(a.success||!a.state.pendingEventId){s=a.state;ok=true;break}}if(!ok)break}
  if(s.pendingPromotionOffer)s=deferPromotionReminder(s);
- if(s.worldStory?.pendingArrival&&s.alive&&!s.prison){for(const o of s.worldStory.pendingArrival.choices){const a=resolveWorldArrivalChoice(s,o.id,c,rng);if(a.success){s=a.state;break}}}
+ if(s.worldStory?.pendingArrival&&s.alive&&!s.prison){for(const o of getWorldArrivalView(s,c)?.choices??[]){const a=resolveCurrentWorldArrivalChoice(s,o.id,c,rng);if(a.success){s=a.state;break}}}
  return s;
 }
 const annual=[],migration=[],importTiming=[],serial=[],initial=[],final=[],states=[],pairs=[],idempotent=[],starts=[],failures=[],cold=[],warm=[],revisions=[];
