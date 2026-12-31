@@ -29,7 +29,9 @@
     "check-career-ops-routing",
     "check-power-accountability",
     "check-landlord-accountability",
-    "check-household-economy"
+    "check-household-economy",
+    "check-local-chapters",
+    "check-small-joys-routines"
   ],
   "shards": {
     "reimagined": [
@@ -47,7 +49,9 @@
       "check-service-obligations",
       "check-career-arcs",
       "check-catalog-recovery",
-      "check-household-economy"
+      "check-household-economy",
+      "check-local-chapters",
+      "check-small-joys-routines"
     ],
     "journeys": [
       "check-chronicle-navigation",

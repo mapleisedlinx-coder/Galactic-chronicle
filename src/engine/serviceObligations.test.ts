@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra, makeSeededRng, jobsForEra } from './testCatalog';
@@ -23,7 +24,7 @@ test('service ladder promotions are free; adult departure costs credits and stan
  let s=clone(18);s={...s,credits:10000,stats:{...s.stats,combat:90,intellect:90,charisma:90},factionRep:{...s.factionRep,galactic_republic:95},yearsInCurrentJob:5,promotionMerit:100};
  const p=c.jobs.find(j=>j.id==='cw_rep_clone_corporal')!;
  assert.equal(quoteServiceExit(s,c,p),null);
- const promoted=promoteCharacter(s,c,p.id);assert.ok(promoted.success,promoted.message);assert.equal(promoted.state.serviceObligation?.status,'active');
+ s=doCareerOperation(withFixtureTenure(s),c);const promoted=promoteCharacter(s,c,p.id);assert.ok(promoted.success,promoted.message);assert.equal(promoted.state.serviceObligation?.status,'active');
  s=promoted.state;const q=quoteServiceExit(s,c)!;
  const departed=resignFromJob(s,c);assert.equal(departed.credits,s.credits-q.credits);assert.equal(departed.serviceObligation?.status,'released');
  assert.equal(departed.factionRep.galactic_republic,s.factionRep.galactic_republic-35);assert.equal(departed.currentJobId,null);assert.equal(quoteServiceExit(departed,c),null);assert.equal(syncServicePosting(departed,c).currentJobId,null);

@@ -1,5 +1,6 @@
 import { generatedLocalFestival, planetIdentity, localIdentityPolicy } from '../planetIdentity';
 import { planetEconomy } from '../regions';
+import { isAdultCompanion } from '../personal/relationships';
 import { registeredResidenceId } from '../settlements/model';
 import { clampInteger as clamp } from '../limits';
 import type {
@@ -120,7 +121,9 @@ export interface PlanetaryLivingAlmanac {
 }
 
 export interface ResolvedDailySceneView {
+  /** Unique current life/year/place offer, not the reusable authored scene ID. */
   id: string;
+  templateId:string;
   category: DailySceneDef['category'];
   categoryLabel: string;
   title: string;
@@ -128,6 +131,7 @@ export interface ResolvedDailySceneView {
   choices: Array<
     DailySceneChoiceDef & {
       checkChancePct: number | null;
+      requiredCredits:number;
     }
   >;
 }
@@ -176,6 +180,25 @@ export function hashSeed(input: string): number {
   return h >>> 0;
 }
 
+const knownInterest = (h:unknown)=>['swoop_racing','sabacc_nights','holodramas','tinkering'].includes(String(h));
+const validLocalYear = (year:unknown,state:CharacterState)=>Number.isSafeInteger(year)&&Number(year)<=state.currentYear;
+const nonempty = (s:unknown)=>typeof s==='string'&&s.length>0&&s.length<=240;
+function readLocalCustoms(state:CharacterState, existing:DailyLifeState):Partial<DailyLifeState> {
+  const g=existing.annualInterest;
+  const annualInterest=g?.ownerId===state.id && g.year===state.currentYear && knownInterest(g.hobbyId)
+    && nonempty(g.planetId) && ['active','completed','declined'].includes(g.status) ? {...g} : undefined;
+  const u=existing.usualRoutine;
+  const usualRoutine=u?.ownerId===state.id && (u.routineId===null||['rest','club','family_checkin','interest_practice'].includes(u.routineId))
+    ? {...u,lastRunYear:validLocalYear(u.lastRunYear,state)?u.lastRunYear:undefined,recap:typeof u.recap==='string'?u.recap.slice(0,400):undefined}:undefined;
+  const seen=new Set<string>();
+  const interestMementos=Array.isArray(existing.interestMementos)?existing.interestMementos.filter(m=>{
+    if(!m||m.ownerId!==state.id||!validLocalYear(m.year,state)||!knownInterest(m.hobbyId)||!nonempty(m.planetId)||!nonempty(m.planetName)
+       ||!nonempty(m.title)||!nonempty(m.evidenceId)||seen.has(m.evidenceId)) return false;
+    seen.add(m.evidenceId); return (!m.contactId&&!m.contactName)||(nonempty(m.contactId)&&nonempty(m.contactName));
+  }).slice(0,12).map(m=>({...m})):undefined;
+  return {annualInterest,usualRoutine,interestMementos};
+}
+
 export function ensureDailyLifeState(state: CharacterState): DailyLifeState {
   const age = state.age ?? 18;
   const existing = state.dailyLife;
@@ -188,6 +211,7 @@ export function ensureDailyLifeState(state: CharacterState): DailyLifeState {
     };
   }
   return {
+    ...readLocalCustoms(state,existing),
     routineId: normalizeRoutineIdForAge(existing.routineId, age),
     roommateRelationshipId:
       age >= AGE_GATES.ROOMMATE_SHARING ? existing.roommateRelationshipId ?? null : null,
@@ -214,12 +238,15 @@ export function getDailyLifeData(catalog?: GameCatalog): DailyLifeCatalogData | 
 
 export function resolveCurrentPlanet(state: CharacterState, catalog?: GameCatalog): PlanetData | null {
   if (!catalog?.planets?.length) return null;
-  return (
-    catalog.planets.find((p) => p.id === state.currentPlanetId) ??
-    catalog.planets.find((p) => p.name.toLowerCase() === state.homeworld.toLowerCase()) ??
-    catalog.planets[0] ??
-    null
-  );
+  // A current location ID is authoritative. An unresolved ID must not turn
+  // into a visit to the birthplace or whichever catalog row appears first.
+  if(state.currentPlanetId)return catalog.planets.find((p)=>p.id===state.currentPlanetId)??null;
+  return catalog.planets.find((p)=>p.name.toLowerCase()===state.homeworld.toLowerCase())??null;
+}
+
+export function localActivityLocationLock(state:CharacterState,catalog?:GameCatalog){
+  if(catalog?.planets?.length&&!resolveCurrentPlanet(state,catalog))return 'Current world is unresolved; no local visit can be recorded.';
+  return '';
 }
 
 export function getPlanetLivingProfile(
@@ -331,7 +358,7 @@ export function getActiveRoommate(state: CharacterState): RelationshipRecord | n
   const daily = ensureDailyLifeState(state);
   if (!daily.roommateRelationshipId) return null;
   const rel = state.relationships.find((r) => r.id === daily.roommateRelationshipId) ?? null;
-  if (!rel || rel.isChild || isParentRel(rel) || rel.alive === false) return null;
+  if (!rel || rel.isChild || isParentRel(rel) || !isAdultCompanion(rel)) return null;
   if (rel.currentPlanetId && rel.currentPlanetId !== state.currentPlanetId) return null;
   return rel;
 }
@@ -376,6 +403,7 @@ export function getPlanetaryLivingAlmanac(
   catalog?: GameCatalog
 ): PlanetaryLivingAlmanac {
   const planet = resolveCurrentPlanet(state, catalog);
+  const planetName=planet?.name??(catalog?.planets?.length&&state.currentPlanetId?'Unresolved location':state.homeworld);
   const profile = getPlanetLivingProfile(planet, catalog);
   const eraCivic = getEraCivicProfile(state.eraId, catalog);
   const data = getDailyLifeData(catalog);
@@ -428,7 +456,7 @@ export function getPlanetaryLivingAlmanac(
 
   return {
     planetId: planet?.id ?? state.currentPlanetId,
-    planetName: planet?.name ?? state.homeworld,
+    planetName,
     region: planet?.region ?? 'Outer Rim',
     weather,
     streetSight,

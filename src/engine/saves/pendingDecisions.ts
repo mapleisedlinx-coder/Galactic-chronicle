@@ -1,3 +1,4 @@
+import { getPromotionOptions } from '../simulation/promotions';
 import type { CharacterState, EventData, GameCatalog } from '../types';
 import { checkEventAgeAccess } from '../ageAndRoleGates';
 import { checkEventChoiceAvailable } from '../simulation/eventSelection';
@@ -55,6 +56,18 @@ export function recoverPendingDecisions(state: CharacterState, catalog: GameCata
   } else if (state.pendingProceduralEvent) {
     changes.pendingProceduralEvent = null;
     reasons.push('An obsolete event payload was cleared.');
+  }
+  if(state.pendingPromotionOffer){
+    const offer=state.pendingPromotionOffer;
+    const eligible=offer.fromJobId===state.currentJobId
+      ?getPromotionOptions(state,catalog).filter(option=>option.eligible&&Array.isArray(offer.eligibleJobIds)&&offer.eligibleJobIds.includes(option.targetJob.id)).map(option=>option.targetJob.id):[];
+    if(!eligible.length){
+      changes.pendingPromotionOffer=null;
+      reasons.push('An outdated promotion reminder was cleared. Complete the current appointment’s earned career outcomes to qualify again.');
+    }else if(eligible.length!==offer.eligibleJobIds.length){
+      changes.pendingPromotionOffer={...offer,eligibleJobIds:eligible};
+      reasons.push('Promotion choices were refreshed to reflect current earned qualifications.');
+    }
   }
   if (state.pendingTransitionId && !getTransitionById(catalog, state.pendingTransitionId)) {
     changes.pendingTransitionId = null;

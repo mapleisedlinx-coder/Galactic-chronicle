@@ -5,6 +5,8 @@ import { enforceAttributeHardCaps } from '../statGrowth';
 import type { CharacterState, GameCatalog, HobbyId, HobbyTrackDef } from '../types';
 import { checkHobbyAccess } from '../ageAndRoleGates';
 import { makeChronicle } from '../chronicle/entries';
+import { recordInterestPractice } from './interest';
+export { readAnnualInterest, setAnnualInterest, readInterestMementos, getInterestContacts, shareAnnualInterest, practiceQuietInterest, getQuietInterestBlock, interestAvailability } from './interest';
 import {
   applyFactionRepDelta,
   ensureDailyLifeState,
@@ -121,7 +123,7 @@ export function practiceHobby(
   }
 
   return {
-    state: enforceAttributeHardCaps({
+    state: recordInterestPractice(state,enforceAttributeHardCaps({
       ...apSpend.state,
       credits: adjustedCredits,
       stats: cappedStats,
@@ -142,7 +144,7 @@ export function practiceHobby(
         makeChronicle(state, `hobby_${hobbyId}`, 'life', headline, detail),
         ...state.chronicle,
       ],
-    }),
+    }),hobbyId,catalog),
     success: true,
     message: detail,
   };

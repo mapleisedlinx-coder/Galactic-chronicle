@@ -11,6 +11,7 @@ import { formatGalacticYear } from '../engine/enginePrimitives';
 import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import { lifeDecisionBusy } from '../engine/lifeAvailability';
 import { landscape } from '../engine/reimagined';
+import { LocalChapterCard } from './LocalChapterCard';
 import type { CharacterState,GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
@@ -41,6 +42,7 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
  const heading=<><Globe2 size={19}/><span className="min-w-0"><strong className="block text-sm">Your local world · {p.name}</strong><small className="block text-[#A7BCCB] break-words">{summarySub}</small></span></>;
  const content=<div data-testid={pid+'-body'} className="space-y-3 pt-2">
   <div className="relative rounded-xl overflow-hidden min-h-[105px] bg-[#152238]" style={{isolation:'isolate'}}><img src={landscape(p)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover -z-10"/><div className="min-h-[105px] flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/50 to-black/10 p-3"><small>{p.region} · {c.factions.find(f=>f.id===quote.controller)?.name??'Independent'}</small><h3 className="text-lg font-bold">{p.name}</h3><p className="text-xs">{v.site?.place??'Local district'} · {quote.label??'Ordinary local conditions'}</p></div></div>
+  <LocalChapterCard state={s} catalog={c} commit={commit} scope={pid}/>
   {ancestorLegacy?.inheritedMark && (
    <div data-testid={pid+'-ancestor-footprint'} className="rounded-xl border border-[#E0A43E]/40 bg-[#17130B] p-3 space-y-2 text-xs">
     <div className="flex flex-wrap items-baseline justify-between gap-2">

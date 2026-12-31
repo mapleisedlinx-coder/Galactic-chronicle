@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
@@ -31,7 +32,7 @@ test('All 564 civilian career ladders permit independent employment, age locks, 
    assert.equal(hired.state.currentJobId,j.id);assert.ok(activeEmployer(hired.state,c)?.name.startsWith(j.civilianInstitution!.employerName),j.id);
    assert.equal(getTierAuthorityProfile(hired.state,c).effectiveAuthorityTier,0);
    assert.ok(getMinigamesForJob(j,c).length>=3,j.id);assert.ok(getAvailableJobOperations(hired.state,c).length>=3,j.id);
-   const promotedBase={...hired.state,yearsInCurrentJob:8,promotionMerit:99999};
+   const promotedBase=doCareerOperation(withFixtureTenure({...hired.state,promotionMerit:99999},8),c);
    const opts=getPromotionOptions(promotedBase,c);assert.ok(opts.some(o=>o.targetJob.id===j.promotionPath?.nextJobId),j.id);
    const promotion=promoteCharacter(promotedBase,c,j.promotionPath?.nextJobId??undefined);
    assert.ok(promotion.success,j.id+' '+promotion.message);assert.equal(promotion.state.factionId,'independent_civilian');assert.equal(activeEmployer(promotion.state,c)?.id,activeEmployer(hired.state,c)?.id);

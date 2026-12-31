@@ -32,7 +32,7 @@ import {
   getFactionById,
   getJobById,
 } from '../engine/engine';
-import { campaignAgeLock } from '../engine/elections/campaign';
+import { campaignAgeLock, requiredElectionCampaignActions, completedElectionCampaignActions } from '../engine/elections/campaign';
 import { CINEMATIC_SCENES } from '../engine/visualAtmosphere';
 import { RallyCelebrationOverlay } from './RallyCelebrationOverlay';
 
@@ -329,6 +329,9 @@ export const ElectionHubCard: React.FC<ElectionHubCardProps> = ({
               </div>
               <div className="font-mono-tabular text-[#E6EDF5]">
                 War Chest: <span className="text-[#4EBA87]">{activeCampaign.warChestCredits.toLocaleString()} cr</span>
+              </div>
+              <div data-testid="election-earned-actions" className="font-mono-tabular text-[#E6EDF5]">
+                Campaign work: {completedElectionCampaignActions(activeCampaign.totalActionsTaken)}/{requiredElectionCampaignActions(activeCampaign.tierNumber)} actions required for office. An inactive campaign cannot win.
               </div>
               <div className="font-mono-tabular text-[#94A3B8]">
                 Scandal: <span className={activeCampaign.scandalExposure >= 25 ? 'text-[#F87171]' : 'text-[#CBD5E1]'}>{activeCampaign.scandalExposure}%</span> · Debates Won: {activeCampaign.debatesWon}

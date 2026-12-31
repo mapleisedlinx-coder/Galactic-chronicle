@@ -1,4 +1,4 @@
-import { getApexPromotionGate } from '../governance/apexProof';
+import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -64,8 +64,8 @@ export function getBranchTargetIds(job: JobData, catalog: GameCatalog): string[]
   // Keep established lower-tier branches; add only valid adjacent alternatives from stale metadata.
   return Array.from(new Set([...preferred, ...adjacent])).filter(id => {
     const target = getJobById(catalog, id);
-    // The old branch metadata is not allowed to skip an apex appointment.
-    return !!target && (target.rankTier < 15 || target.rankTier === job.rankTier + 1);
+    // Legacy branch metadata must never jump over a higher appointment.
+    return !!target && (target.rankTier < 15 ? target.rankTier >= job.rankTier && target.rankTier <= job.rankTier + 1 : target.rankTier === job.rankTier + 1);
   });
 }
 
@@ -274,10 +274,20 @@ function evaluateSinglePromotionTarget(
     });
   }
 
-  if (targetTier >= 15 && targetTier > currentJob.rankTier) {
-    const proof = getApexPromotionGate(state,targetTier);
-    if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive.`);
-    checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
+  if (targetTier > currentJob.rankTier) {
+    if(targetTier>=15){
+      const proof=getApexPromotionGate(state,targetTier);
+      if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive.`);
+      checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
+    }else{
+      const proof=getEarnedCareerPromotionGate(state,targetTier);
+      const workMet=proof.count>=proof.required&&(!proof.requiresSubstantial||proof.substantive);
+      const yearsMet=proof.years>=proof.requiredYears&&proof.completedYear;
+      if(!proof.met)reasons.push(`Earn career advancement: ${proof.count}/${proof.required} distinct successful outcomes, ${proof.years}/${proof.requiredYears} service years${proof.requiresSubstantial?', including one tactical operation or exemplary duty':''}. Complete at least one year in this appointment.`);
+      checklist.push({kind:'merit',label:'Earned Career Outcomes',currentText:`${proof.count}/${proof.required} distinct · ${proof.years}/${proof.requiredYears} work years${proof.requiresSubstantial?(proof.substantive?' · substantial earned':' · substantial needed'):''}`,
+        requiredText:`${proof.required} distinct successful outcomes${proof.requiresSubstantial?' incl. substantial':''} across ${proof.requiredYears} work year${proof.requiredYears===1?'':'s'}`,met:proof.met,shortcut:proof.met?'none':!workMet?'duty_op':!yearsMet?'age_up':'duty_op',
+        shortcutLabel:proof.met?'':!workMet?'Complete a career operation or duty':!yearsMet?'Continue service into another year':'Complete qualifying duty'});
+    }
   }
 
   // Track-scaled faction standing floor

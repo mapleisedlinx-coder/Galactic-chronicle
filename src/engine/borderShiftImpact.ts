@@ -1,6 +1,6 @@
 import { settleBusinessCareerExit } from './businessExit';
 import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
-import { MIN_DEFECTION_AGE } from './enginePrimitives';
+import { MIN_DEFECTION_AGE, closeCurrentCareerEntry } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
 import { getFactionById } from './catalogIndex';
@@ -354,7 +354,7 @@ export function resolveDisplacedCareerAction(
     const equivalentJob = catalog.jobs.find(
       (j) =>
         j.faction === newFacId && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
-        (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
+        (j.rankTier<=(currentJob?.rankTier??1)&&j.rankTier>=Math.max(1,(currentJob?.rankTier??1)-1)) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)
     );
@@ -377,6 +377,10 @@ export function resolveDisplacedCareerAction(
         credits: nextCredits,
         factionId: newFacId,
         currentJobId: equivalentJob ? equivalentJob.id : state.currentJobId,
+        yearsInCurrentJob: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.yearsInCurrentJob:0,
+        promotionMerit: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.promotionMerit:0,
+        apexPromotionProof: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.apexPromotionProof:undefined,
+        careerHistory: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.careerHistory:[...closeCurrentCareerEntry(state.careerHistory,state.currentYear),...(equivalentJob?[{jobId:equivalentJob.id,title:equivalentJob.title,factionId:equivalentJob.faction,rankTier:equivalentJob.rankTier,startYear:state.currentYear,endYear:null,yearsServed:0}]:[])],
         factionRep: nextFactionRep,
         chronicle: [entry, ...state.chronicle].slice(0, 140),
       },catalog,'forced exit'),
@@ -392,7 +396,7 @@ export function resolveDisplacedCareerAction(
     const independentJob = catalog.jobs.find(
       (j) =>
         (j.faction === 'independent_civilian' || j.faction === 'independent') && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
-        (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
+        (j.rankTier<=(currentJob?.rankTier??1)&&j.rankTier>=Math.max(1,(currentJob?.rankTier??1)-1)) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)
     );
@@ -410,6 +414,10 @@ export function resolveDisplacedCareerAction(
         ...state,
         factionId: 'independent_civilian',
         currentJobId: independentJob ? independentJob.id : null,
+        yearsInCurrentJob: independentJob?.id===state.currentJobId?state.yearsInCurrentJob:0,
+        promotionMerit: independentJob?.id===state.currentJobId?state.promotionMerit:0,
+        apexPromotionProof: independentJob?.id===state.currentJobId?state.apexPromotionProof:undefined,
+        careerHistory: independentJob?.id===state.currentJobId?state.careerHistory:[...closeCurrentCareerEntry(state.careerHistory,state.currentYear),...(independentJob?[{jobId:independentJob.id,title:independentJob.title,factionId:independentJob.faction,rankTier:independentJob.rankTier,startYear:state.currentYear,endYear:null,yearsServed:0}]:[])],
         factionRep: nextFactionRep,
         chronicle: [entry, ...state.chronicle].slice(0, 140),
       },catalog,'forced exit'),

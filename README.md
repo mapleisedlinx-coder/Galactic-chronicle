@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [10.5 · Living Places & Small Joys](docs/living-places.md) builds meaningful optional habits, local stories and connections to the places your character actually inhabits.
+
 - [10.4 · Making Ends Meet](docs/making-ends-meet.md) connects annual household receipts, practical recovery decisions and actual possessions.
 
 - [10.3 · Legacy](docs/legacy.md) makes family history and succession more truthful and durable.

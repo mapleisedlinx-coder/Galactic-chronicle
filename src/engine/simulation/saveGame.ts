@@ -25,6 +25,7 @@ import { readLine } from '../infiniteLives';
 import { readPersonalAmbition } from '../personalAmbition';
 import { readCards } from '../immersion';
 import { readHorizons } from '../horizonAtlas';
+import { readLocalChapterBook } from '../daily/localChapters';
 import { readSettlementBook } from '../settlements/model';
 import { readFront } from '../frontlines';
 import { readHouse } from '../bloodlines';
@@ -212,6 +213,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     settlements: readSettlementBook(parsed.settlements),
+    localChapters: readLocalChapterBook(parsed.localChapters,parsed.id??"",parsed.currentYear??0),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
     closeTieArchive: sanitizeCloseTieArchive(parsed.closeTieArchive),

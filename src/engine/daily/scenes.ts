@@ -1,3 +1,6 @@
+import {planetIdentity,localIdentityPolicy} from '../planetIdentity';
+import {planetEconomy} from '../regions';
+import {registeredResidenceId} from '../settlements/model';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
@@ -16,6 +19,8 @@ import {
   ensureDailyLifeState,
   getDailyLifeData,
   getPlanetaryLivingAlmanac,
+  resolveCurrentPlanet,
+  localActivityLocationLock,
 } from './almanac';
 import type { PlanetaryLivingAlmanac, ResolvedDailySceneView } from './almanac';
 
@@ -54,7 +59,7 @@ export function getAnnualSliceOfLifeScene(
   state: CharacterState,
   catalog?: GameCatalog
 ): ResolvedDailySceneView | null {
-  if (lifeDecisionBusy(state)) return null;
+  if (lifeDecisionBusy(state)||localActivityLocationLock(state,catalog)) return null;
   const daily = ensureDailyLifeState(state);
   if (daily.resolvedSceneYear === state.currentYear) return null;
 
@@ -62,7 +67,17 @@ export function getAnnualSliceOfLifeScene(
   if (!data || data.scenes.length === 0) return null;
 
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
+  const world=resolveCurrentPlanet(state,catalog);
+  const policy=world&&catalog?localIdentityPolicy(state,world,planetEconomy(state,catalog,world.id).controller):undefined;
+  const homeId=registeredResidenceId(state);
+  const atHome=!homeId||homeId===state.currentPlanetId;
+  const privateScene=(scene:DailySceneDef)=>scene.id.startsWith('scene_infant_')||scene.id==='scene_child_bedtime_holofable'||scene.id==='scene_child_astromech_playtime'||scene.category==='roommate_home';
   const eligible = data.scenes.filter((scene) => {
+    // These authored scenes describe civic streets, public venues and
+    // neighbourhood institutions, not an isolated field station.
+    if(world&&planetIdentity(world).isolated&&!privateScene(scene))return false;
+    if(privateScene(scene)&&!atHome)return false;
+    if(policy&&(policy.siege||policy.permitLock)&&!privateScene(scene)&&scene.category!=='checkpoint_law')return false;
     if (state.age < 18 && scene.minAge === undefined) return false;
     if (state.age < 3 && scene.category !== 'family_childhood') return false;
     if (scene.minAge !== undefined && state.age < scene.minAge) return false;
@@ -101,17 +116,21 @@ export function getAnnualSliceOfLifeScene(
   }
 
   return {
-    id: chosen.id,
+    id: chosen.id+':'+JSON.stringify([state.id,state.currentYear,state.currentPlanetId,state.age,almanac.roommate?.id??null,almanac.activeFestival?.id??null,almanac.curfewLevel]),
+    templateId:chosen.id,
     category: chosen.category,
     categoryLabel: SCENE_CATEGORY_LABELS[chosen.category] ?? 'Everyday Life',
     title: interpolateSceneText(chosen.title, almanac),
-    prompt: interpolateSceneText(chosen.prompt, almanac),
+    prompt: interpolateSceneText(state.age<18&&chosen.id==='scene_holodrama_watch_party'?chosen.prompt.replace('Every cantina holoprojector','Public plaza holoscreens'):chosen.prompt, almanac),
     choices: chosen.choices.map((c) => ({
       ...c,
       label: interpolateSceneText(c.label, almanac),
       successText: interpolateSceneText(c.successText, almanac),
       failText: interpolateSceneText(c.failText, almanac),
       checkChancePct: computeChoiceCheckChance(state, c.statCheck),
+      // A child purchasing a toy cannot take on undisclosed extra debt for
+      // the possible replacement cells. Preserve adult fines as signed costs.
+      requiredCredits:state.age<18&&(c.creditCost??0)>0?Math.max(c.creditCost??0,-(c.successEffects.credits??0),-(c.failEffects.credits??0)):Math.max(0,c.creditCost??0),
     })),
   };
 }
@@ -129,7 +148,7 @@ function applySceneEffects(
   const daily = ensureDailyLifeState(state);
 
   if (effects.credits) {
-    credits = Math.max(0, credits + effects.credits);
+    credits += effects.credits;
     deltaTags.push(`${effects.credits > 0 ? '+' : ''}${effects.credits} cr`);
   }
   if (effects.health) {
@@ -173,6 +192,7 @@ function applySceneEffects(
     nextState: enforceAttributeHardCaps({
       ...state,
       credits,
+      peakCredits:Math.max(state.peakCredits??state.credits,credits),
       factionRep,
       galactic_heat: heat,
       stats: nextStats,
@@ -202,7 +222,7 @@ export function resolveSliceOfLifeScene(
   if (!choice) {
     return { state, success: false, passed: false, message: 'Choice not found.' };
   }
-  const upfrontCost = Math.max(0, choice.creditCost ?? 0);
+  const upfrontCost = choice.requiredCredits;
   if (upfrontCost > 0 && state.credits < upfrontCost) {
     return {
       state,

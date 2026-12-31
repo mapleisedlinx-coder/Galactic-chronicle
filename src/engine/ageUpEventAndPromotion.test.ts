@@ -1,3 +1,4 @@
+import {doCareerOperation} from '../testing/careerProofFixture';
 import { applyAgeUpPromotionCheck, deferPromotionReminder, isPromotionReminderDeferred } from './simulation/promotionOffer';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -274,7 +275,7 @@ test('Age Up automatically checks promotion eligibility, populates pendingPromot
 
   // Set yearsInCurrentJob high enough that advancing 1 year meets tenure
   const preAgeUp: CharacterState = {
-    ...applied.state,
+    ...doCareerOperation(applied.state,catalog),
     yearsInCurrentJob: 3,
     pendingPromotionOffer: null,
   };

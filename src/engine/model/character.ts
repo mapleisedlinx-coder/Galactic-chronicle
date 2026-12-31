@@ -135,6 +135,7 @@ export interface CharacterState {
   homecoming?: import('../homecoming').Homecoming;
   horizons?: import('../horizonAtlas').Horizons;
   settlements?: import('../settlements/model').SettlementBook;
+  localChapters?: import('../daily/localChapters').LocalChapterBook;
   frontlines?: import('../frontlines').Frontlines;
   mail?: import('../letters').Mail;
   serviceRecord?: import('../serviceRecord').ServiceRecord;

@@ -22,6 +22,7 @@ const historic = /\b(?:Turning Point|Divergence Fork|New Galactic Era|Allegiance
 function importance(entry: ChronicleEntry): number {
   if (entry.type === 'death' || origin.test(entry.title) || family.test(entry.title) || historic.test(entry.title)) return 3;
   if (ambient.test(entry.title)) return 0;
+  if(entry.type==='life'&&/^interest_memento/.test(entry.id)&&/^Interest kept:/.test(entry.title)) return 2;
   // Retain recorded moving and ownership history, not the assets themselves.
   if (entry.type === 'life' && (/^chron_house_/.test(entry.id)&&/^Relocated:/.test(entry.title) ||
       /^re_(?:buy|sell|primary)_/.test(entry.id)&&/^(?:Purchased |Leased |Sold |Ended Lease:|Primary Residence:)/.test(entry.title))) return 2;
@@ -30,6 +31,7 @@ function importance(entry: ChronicleEntry): number {
       (entry.type === 'faction' && /^(?:defect|allegiance|transition)_/.test(entry.id))) return 2;
   // Real resolved encounter choices; not every annual ambient dispatch.
   if (entry.type === 'event' && /^ev_/.test(entry.id)) return 1;
+  if (entry.type === 'life' && /^local-chapter_/.test(entry.id) && /^Local chapter (?:joined|closed|ended)/.test(entry.title)) return 2;
   if (entry.type === 'life' && /^director_/.test(entry.id)) return 1;
   return 0;
 }

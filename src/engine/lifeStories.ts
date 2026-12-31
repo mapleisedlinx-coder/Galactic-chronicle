@@ -1,6 +1,7 @@
 import { careerArcStories } from './careerArcs';
 import { unwrittenStories } from './unwritten';
 import { rentalCondition, rentalRepairQuote, restoreRentalProperty } from './realEstateHousehold';
+import { localChapterStories } from './daily/localChapters';
 import { settlementStories } from './settlements';
 import { actionCostLabel } from './actionCostLabel';
 import { peopleStories } from './people/stories';
@@ -343,5 +344,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:()=>replyToContact(s,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...careerArcStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...lifePathStories(s,c),...sagaStories(s,c),...careerArcStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c),...localChapterStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

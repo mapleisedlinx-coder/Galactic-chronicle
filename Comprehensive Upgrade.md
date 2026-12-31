@@ -1,5 +1,7 @@
 # Galactic Chronicle — Comprehensive Upgrade Roadmap
 
+[10.5 Living Places & Small Joys](docs/living-places.md) · Optional local chapters, actual people and places, interests and everyday rhythms.
+
 [10.4 Making Ends Meet](docs/making-ends-meet.md) · Signed annual household receipts, practical recovery and an optional factual home showcase.
 
 [10.3 Legacy](docs/legacy.md) · Family dossier, durable succession, source-backed memories and independent endings.

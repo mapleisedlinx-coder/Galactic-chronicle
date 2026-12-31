@@ -1,3 +1,4 @@
+import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -865,9 +866,10 @@ test('playthrough integration: Age 16 starship registration, Unknown Regions ref
     currentJobId: highIntellectJob.id,
     yearsInCurrentJob: 3,
   };
-  const promoCheck = checkPromotionEligibility(employedState, catalogWithTestJobs);
+  const provedEmployed=withFixtureCareerProof(employedState,2);
+  const promoCheck = checkPromotionEligibility(provedEmployed, catalogWithTestJobs);
   assert.equal(promoCheck.eligible, true);
-  const gapAnalysis = getPromotionGapAnalysis(employedState, catalogWithTestJobs);
+  const gapAnalysis = getPromotionGapAnalysis(provedEmployed, catalogWithTestJobs);
   assert.ok(gapAnalysis);
   assert.equal(
     gapAnalysis.gaps.some((g) => g.kind === 'stat'),

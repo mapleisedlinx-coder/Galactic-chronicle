@@ -32,3 +32,46 @@ assert set(required).issubset(main.get(attr('configChanges'), '').split('|'))
 assert main.get(attr('resizeableActivity')) == 'true'
 assert main.get(attr('screenOrientation')) == 'unspecified'
 print('Android MainActivity supports resize, fold posture and both orientations.')
+
+# The launcher belongs to the Android package, not the OTA web bundle.
+# Materialize original app icon resources every time Capacitor generates a fresh project.
+import shutil
+import struct
+
+icon_source = Path(__file__).resolve().parent.parent / 'resources' / 'android-icons'
+res = path.parent / 'res'
+
+def png_size(p):
+    data = p.read_bytes()[:24]
+    if len(data) != 24 or data[:8] != b'\x89PNG\r\n\x1a\n' or data[12:16] != b'IHDR':
+        raise SystemExit(f'Not a valid launcher PNG: {p}')
+    return struct.unpack('>II', data[16:24])
+
+def install_png(source, target, dimension):
+    assert png_size(source) == (dimension, dimension), f'Wrong launcher size: {source}'
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    assert target.read_bytes() == source.read_bytes()
+
+for density, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+    for name in ['ic_launcher', 'ic_launcher_round']:
+        install_png(icon_source / f'{name}_{density}.png', res / f'mipmap-{density}' / f'{name}.png', size)
+
+for layer in ['foreground', 'background']:
+    file = f'galactic_launcher_{layer}.png'
+    install_png(icon_source / file, res / 'drawable-nodpi' / file, 512)
+
+adaptive = res / 'mipmap-anydpi-v26'
+adaptive.mkdir(parents=True, exist_ok=True)
+adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/galactic_launcher_background" />
+    <foreground android:drawable="@drawable/galactic_launcher_foreground" />
+</adaptive-icon>
+'''
+for name in ['ic_launcher', 'ic_launcher_round']:
+    (adaptive / (name + '.xml')).write_text(adaptive_xml, encoding='utf-8')
+application.set(attr('icon'), '@mipmap/ic_launcher')
+application.set(attr('roundIcon'), '@mipmap/ic_launcher_round')
+tree.write(path, encoding='utf-8', xml_declaration=True)
+print('Verified Galactic Chronicle legacy and adaptive Android launcher assets.')

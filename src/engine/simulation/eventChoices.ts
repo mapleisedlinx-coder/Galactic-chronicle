@@ -1,3 +1,5 @@
+import { checkJobEligibility } from './employment';
+import { checkPromotionEligibility } from './promotions';
 import { catalogForCharacter } from '../governance/registry';
 import { syncServicePosting, quoteServiceExit, settleServiceExit, serviceExitText } from '../serviceObligations';
 import { isGarCloneJob } from '../serviceJobCatalog';
@@ -182,7 +184,12 @@ export function resolveEventChoice(
     let nextPendingPromotionOffer = state.pendingPromotionOffer;
     if (outcome.assign_job_id) {
       const assignedJob = findJobInStateOrCatalog(state, catalog, outcome.assign_job_id);
-      if (assignedJob && (assignedJob.rankTier < 15 || assignedJob.id === state.currentJobId) && isJobAgeEligible(state.age,assignedJob) && (!isGarCloneJob(assignedJob)||state.speciesId==='clone') && (!assignedJob.requirements.species?.length||assignedJob.requirements.species.includes(state.speciesId)) && (!assignedJob.requirements.originId||assignedJob.requirements.originId===state.originId)) {
+      const priorJob=getJobById(catalog,state.currentJobId);
+      const lawfulAppointment=assignedJob&&(assignedJob.id===state.currentJobId||assignedJob.rankTier===1||(
+        priorJob&&assignedJob.rankTier>priorJob.rankTier
+          ? checkPromotionEligibility(state,catalog,assignedJob.id).eligible
+          : assignedJob.rankTier<15&&checkJobEligibility(state,assignedJob,catalog).eligible));
+      if (assignedJob && lawfulAppointment && isJobAgeEligible(state.age,assignedJob) && (!isGarCloneJob(assignedJob)||state.speciesId==='clone') && (!assignedJob.requirements.species?.length||assignedJob.requirements.species.includes(state.speciesId)) && (!assignedJob.requirements.originId||assignedJob.requirements.originId===state.originId)) {
         if (currentJobId && currentJobId !== assignedJob.id) {
           careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         }
@@ -200,8 +207,8 @@ export function resolveEventChoice(
         if (assignedJob.faction !== 'independent_civilian' && !assignedJob.civilianInstitution) {
           factionId = assignedJob.faction;
         }
+        if(currentJobId!==assignedJob.id){yearsInCurrentJob=0;promotionMerit=0;}
         currentJobId = assignedJob.id;
-        yearsInCurrentJob = 0;
         nextHighestRankTier = Math.max(nextHighestRankTier, assignedJob.rankTier);
         nextRetirement = null;
         nextPendingPromotionOffer = null;
@@ -516,6 +523,7 @@ export function resolveEventChoice(
       forceAlignment: vitals.forceAlignment,
       forcePathState: nextForcePathState,
       currentJobId,
+      apexPromotionProof: currentJobId===state.currentJobId?state.apexPromotionProof:undefined,
       yearsInCurrentJob,
       highestRankTier: nextHighestRankTier,
       retirement: nextRetirement,

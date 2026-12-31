@@ -110,8 +110,86 @@ try {
   await aid('job-op-btn-tactical').click();
   assert.match(await checklist.innerText(),/2 · substantial outcome recorded/);
   await apexContext.close();
+  // The same actual Career entry must block a highly qualified but passive mid-tier life.
+  const mid=apexJobs.find(j=>j.rankTier===5&&j.faction==='rebel_alliance'&&j.promotionPath.nextJobId);
+  assert.ok(mid);
+  const midContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  await midContext.route('**/*',r=>r.request().url().startsWith(base)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
+  await midContext.addInitScript(state=>{
+    localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
+    localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
+  },{...apexLife,currentJobId:mid.id,highestRankTier:5,acknowledgedSupremacyTier:0});
+  const midPage=await midContext.newPage();midPage.setDefaultTimeout(25000);midPage.on('pageerror',e=>errors.push(e.message));
+  const midId=n=>midPage.getByTestId(n);
+  await midPage.goto(base);await midId('title-continue-btn').click();await midId('mobile-tab-path').click();
+  if(!(await midId('promotion-branches-section').count()))await midId('path-subtab-duty').click();
+  const midCheck=midId('promotion-checklist-'+mid.promotionPath.nextJobId);await midCheck.waitFor();
+  assert.match(await midCheck.innerText(),/Earned Career Outcomes/);
+  assert.match(await midCheck.innerText(),/0\/2 distinct/);
+  assert.equal(await midId('promote-branch-btn-'+mid.promotionPath.nextJobId).isEnabled(),false);
+  await midId('job-op-btn-routine').click();
+  assert.match(await midCheck.innerText(),/1\/2 distinct/);
+  await midId('job-op-btn-routine').click();
+  assert.match(await midCheck.innerText(),/1\/2 distinct/);
+  await midId('job-op-btn-tactical').click();
+  assert.match(await midCheck.innerText(),/2\/2 distinct/);
+  assert.match(await midCheck.innerText(),/substantial earned/);
+  await midContext.close();
+  console.log('Ordinary career checklist blocks passive promotion and repeated trivial work; tactical success earns distinct evidence.');
+
   assert.deepEqual(errors,[]);
   console.log('Apex progress checklist blocks passive promotion and records two real operations.');
+  // Ordinary and mid-career roles must also earn actual current-appointment work.
+  for(const [jobId,targetId,required] of [
+    ['gcw_reb_trooper','gcw_reb_corporal',1],
+    ['gcw_reb_1st_lt','gcw_reb_captain',2],
+  ]){
+    const job=apexJobs.find(j=>j.id===jobId),target=apexJobs.find(j=>j.id===targetId);
+    assert.ok(job&&target);
+    const state={...life,currentJobId:job.id,highestRankTier:job.rankTier,yearsInCurrentJob:12,promotionMerit:100,
+      actionsRemaining:6,maxActionsPerYear:6,careerHistory:[],apexPromotionProof:undefined,
+      completedEducationIds:[...new Set([...(life.completedEducationIds??[]),job.requirements.education,target.requirements.education].filter(Boolean))],
+      stats:{...life.stats,intellect:95,combat:95,charisma:95,health:95,morale:95},
+      statProfile:life.statProfile?{...life.statProfile,caps:{intellect:100,combat:100,charisma:100,forceLevel:100}}:undefined,
+      factionRep:{...life.factionRep,rebel_alliance:100}};
+    const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+    await ctx.route('**/*',r=>r.request().url().startsWith(base)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
+    await ctx.addInitScript(state=>{
+      // Seed only once; a later reload must retain the actual earned work.
+      if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
+      localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
+    },state);
+    const p=await ctx.newPage();p.setDefaultTimeout(25000);p.on('pageerror',e=>errors.push(e.message));
+    const id=n=>p.getByTestId(n);
+    async function openCareer(){await id('title-continue-btn').click();await id('mobile-tab-path').click();if(!(await id('promotion-branches-section').count()))await id('path-subtab-duty').click();}
+    await p.goto(base);await openCareer();
+    const checklist=id('promotion-checklist-'+targetId),promote=id('promote-branch-btn-'+targetId);
+    await checklist.waitFor();
+    assert.match(await checklist.innerText(),/Earned Career Outcomes/);
+    assert.match(await checklist.innerText(),new RegExp('0/'+required+' distinct'));
+    assert.equal(await promote.isEnabled(),false);
+    await id('job-op-btn-routine').click();
+    assert.match(await checklist.innerText(),new RegExp('1/'+required+' distinct'));
+    if(required>1){
+      assert.equal(await promote.isEnabled(),false);
+      await id('job-op-btn-routine').click();
+      assert.match(await checklist.innerText(),/1\/2 distinct/,'Repeat duty is not a second skill');
+      await id('job-op-btn-tactical').click();
+      assert.match(await checklist.innerText(),/2\/2 distinct/);
+    }
+    await p.reload();await openCareer();await checklist.waitFor();
+    assert.match(await checklist.innerText(),new RegExp(required+'/'+required+' distinct'));
+    assert.equal(await promote.isEnabled(),true,'All original prerequisites plus earned outcomes should qualify');
+    await promote.click();
+    if(required>1){await id('band-ascension-modal').waitFor();await id('band-ascension-confirm-btn').click();}
+    await p.waitForFunction(target=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentJobId===target,targetId);
+    const promoted=await p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+    assert.equal(promoted.apexPromotionProof,undefined,'Old proof must not carry into the new appointment');
+    await ctx.close();
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Ordinary and mid-career promotions require real work, reject repeat proof, survive reload, and reset proof on actual promotion.');
+
 
 } finally {
   await browser?.close();

@@ -34,7 +34,7 @@ import {
   getPlanetById,
   getStarshipById,
 } from '../catalogIndex';
-import { isLivingSpouseRelationship } from '../deepLifeEngine';
+import {isAdultCompanion,isLivingSpouseRelationship} from '../personal/relationships';
 
 // UNKNOWN_REGIONS_MAX_HYPERDRIVE & getBestHyperdriveShip live in ./enginePrimitives and ./catalogIndex.
 
@@ -237,6 +237,8 @@ export function travelToPlanet(
     ? `aboard your ${bestShip.name} (Class ${bestShipEff?.hyperdriveRating ?? bestShip.hyperdrive_rating})`
     : 'via commercial starliner';
   const worldArrival = recordWorldArrivalOnTravel(state, planet.id, catalog);
+  const activeRoommateId = state.dailyLife?.roommateRelationshipId ?? null;
+  const accompanyingSpouse=state.relationships.find(rel=>rel.id===activeRoommateId&&isLivingSpouseRelationship(rel)&&isAdultCompanion(rel)&&rel.currentPlanetId===state.currentPlanetId);
   const entry: ChronicleEntry = {
     id: makeLogId('travel', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -245,13 +247,12 @@ export function travelToPlanet(
     title: `Arrived on ${planet.name} (${planet.region})`,
     body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. Travel does not change your registered residence. ${worldArrival.returnProse}${
       planet.force_nexus ? ' A potent Force Nexus resonates across this world.' : ''
-    }`,
+    }${accompanyingSpouse?' '+accompanyingSpouse.name+' accompanied this journey.':''}`,
   };
 
-  const activeRoommateId = state.dailyLife?.roommateRelationshipId ?? null;
-  const landedRelationships = activeRoommateId
+  const landedRelationships = accompanyingSpouse
     ? state.relationships.map((rel) =>
-        rel.id === activeRoommateId && isLivingSpouseRelationship(rel)
+        rel.id === accompanyingSpouse.id
           ? {
               ...rel,
               currentPlanetId: planet.id,

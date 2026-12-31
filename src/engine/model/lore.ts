@@ -244,7 +244,24 @@ export interface WeddingRecord {
   styleId: WeddingStyleId;
 }
 
+export interface AnnualInterestGoal {
+  ownerId:string; year:number; planetId:string; hobbyId:HobbyId;
+  status:'active'|'completed'|'declined';
+}
+export interface InterestMemento {
+  ownerId:string; year:number; planetId:string; planetName:string; hobbyId:HobbyId;
+  title:string; evidenceId:string; contactId?:string; contactName?:string;
+}
+export type UsualRoutineId = 'rest'|'club'|'family_checkin'|'interest_practice';
+export interface UsualRoutinePreference {
+  ownerId:string; routineId:UsualRoutineId|null;
+  lastRunYear?:number; recap?:string;
+}
+
 export interface DailyLifeState {
+  annualInterest?:AnnualInterestGoal;
+  interestMementos?:InterestMemento[];
+  usualRoutine?:UsualRoutinePreference;
   routineId: DailyRoutineId;
   roommateRelationshipId: string | null;
   hobbyMastery: Record<HobbyId, number>;

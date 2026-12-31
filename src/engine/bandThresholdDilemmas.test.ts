@@ -1,3 +1,4 @@
+import {withFixtureCareerProof,withPreviouslyHeldJob} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -144,12 +145,13 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   });
 
   const jobT5 = makeDummyJob('test_mil_t5', 5, 'galactic_republic');
-  jobT5.promotionPath = { nextJobId: 'test_mil_t7_skip', yearsRequired: 1 };
-  const jobT7 = makeDummyJob('test_mil_t7_skip', 7, 'galactic_republic');
-  jobT7.promotionPath = { nextJobId: 'test_mil_t14', yearsRequired: 1 };
+  const jobT7 = makeDummyJob('test_mil_t6', 6, 'galactic_republic');
   const jobT14 = makeDummyJob('test_mil_t14', 14, 'galactic_republic');
-  jobT14.promotionPath = { nextJobId: 'test_mil_t15', yearsRequired: 1 };
   const jobT15 = makeDummyJob('test_mil_t15', 15, 'galactic_republic');
+  const intermediate=Array.from({length:7},(_,i)=>makeDummyJob('test_mil_t'+(i+7),i+7,'galactic_republic'));
+  const syntheticLadder=[jobT5,jobT7,...intermediate,jobT14,jobT15];
+  syntheticLadder.slice(0,-1).forEach((j,i)=>{j.promotionPath={nextJobId:syntheticLadder[i+1].id,yearsRequired:1};});
+  for(const j of intermediate)j.title='Fleet Command Tier '+j.rankTier;
   // Force military track via title keywords
   jobT5.title = 'Fleet Captain';
   jobT7.title = 'Sector Commodore';
@@ -158,7 +160,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
 
   const catalog: GameCatalog = {
     ...baseCatalog,
-    jobs: [...baseCatalog.jobs, jobT5, jobT7, jobT14, jobT15],
+    jobs: [...baseCatalog.jobs, ...syntheticLadder],
   };
 
   let state: CharacterState = createCharacter(
@@ -184,14 +186,14 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
     },
   };
 
-  // Skipped-tier promotion (T5 -> T7) triggers Tier 6 Military Band Dilemma
+  // Adjacent promotion T5 -> T6 triggers Tier 6 Military Band Dilemma; skipped-rank metadata is no longer legal.
   const opts6 = getPromotionOptions(state, catalog);
   assert.equal(opts6.length, 1);
   assert.equal(opts6[0].rewardPreview?.dilemma?.bandThresholdTier, 6);
   assert.equal(opts6[0].rewardPreview?.dilemma?.trackId, 'military');
 
   const prevHegemony = state.galacticState?.factionPowerBalance?.galactic_republic ?? 45;
-  const res6 = promoteCharacter(state, catalog, jobT7.id, 'b6_military_bastion');
+  const res6 = promoteCharacter(withFixtureCareerProof(state,6), catalog, jobT7.id, 'b6_military_bastion');
   assert.equal(res6.success, true, res6.message);
   assert.equal(res6.state.swornBandCharters?.[6]?.title, 'Bastion Defense Doctrine');
   assert.equal(res6.state.sovereignAgenda?.stabilityScore, 68);
@@ -205,13 +207,20 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   const repeatDilemma = buildPromotionDilemma('military', makeDummyJob('repeat_t6', 6), res6.state, 5);
   assert.equal(repeatDilemma.bandThresholdTier, undefined);
 
+  // Work through each contiguous rank in this synthetic charter test.
+  let intermediateState=res6.state;
+  for(const job of intermediate){
+    const advanced=promoteCharacter(withFixtureCareerProof({...intermediateState,yearsInCurrentJob:10,promotionMerit:100},job.rankTier),catalog,job.id);
+    assert.ok(advanced.success,advanced.message);
+    intermediateState=advanced.state;
+  }
   // Advance to Tier 14 (Threshold of Supremacy)
   const ready14: CharacterState = {
-    ...res6.state,
+    ...intermediateState,
     yearsInCurrentJob: 10,
     promotionMerit: 100,
   };
-  const res14 = promoteCharacter(ready14, catalog, jobT14.id, 'b14_military_dreadnought_levy');
+  const res14 = promoteCharacter(withFixtureCareerProof(ready14,14), catalog, jobT14.id, 'b14_military_dreadnought_levy');
   assert.equal(res14.success, true, res14.message);
   assert.equal(res14.state.swornBandCharters?.[14]?.title, 'Admiralty Fleet Treasury');
   assert.equal(res14.state.sovereignAgenda?.stabilityScore, 71);
@@ -289,6 +298,8 @@ test('direct job application crossing a band threshold triggers Band Dilemma and
     },
   };
 
+  assert.equal(getDirectJobBandDilemma(state,directSenateT14.id,catalog),null,'A global rank number is not reappointment evidence');
+  state=withPreviouslyHeldJob(state,directSenateT14);
   const ctx = getDirectJobBandDilemma(state, directSenateT14.id, catalog);
   assert.ok(ctx, 'Direct application from unassigned to Tier 14 should detect Band 14');
   assert.equal(ctx!.dilemma.bandThresholdTier, 14);

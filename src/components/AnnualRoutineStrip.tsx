@@ -1,3 +1,4 @@
+import {UsualRoutineControls} from './LocalInterestsCard';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo } from 'react';
 import { Check, ChevronDown, FastForward, SlidersHorizontal, Zap } from 'lucide-react';
@@ -266,6 +267,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
           </div>
         )}
 
+        {stripOpen&&onCommitExpansionState&&<UsualRoutineControls surface="autopilot-" state={state} catalog={catalog} run={r=>onCommitExpansionState(r.state,r.message,r.success?'confirm':'hazard')}/>}
         {/* 1-Tap Autopilot Presets */}
         {stripOpen && onCommitExpansionState && (
           <div

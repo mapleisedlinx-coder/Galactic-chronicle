@@ -1,3 +1,4 @@
+import {planetIdentity} from '../planetIdentity';
 import { physicalMeetingLock } from '../personal/relationships';
 import { romanceReady } from '../people/personality';
 import type { RngFn } from '../enginePrimitives';
@@ -30,6 +31,7 @@ import {
   applyFactionRepDelta,
   ensureDailyLifeState,
   resolveCurrentPlanet,
+  localActivityLocationLock,
   getPlanetLivingProfile,
   getPlanetaryLivingAlmanac,
 } from './almanac';
@@ -50,8 +52,11 @@ export function meetLocalNeighbor(
   if (daily.lastNeighborYear === state.currentYear) {
     return { state, success: false, message: 'You already made a new neighborhood acquaintance this year.' };
   }
-  const almanac = getPlanetaryLivingAlmanac(state, catalog);
+  const locationLock=localActivityLocationLock(state,catalog);
+  if(locationLock)return {state,success:false,message:locationLock};
   const planet = resolveCurrentPlanet(state, catalog);
+  if(planet&&planetIdentity(planet).isolated)return {state,success:false,message:'No open neighborhood programme at this isolated station.'};
+  const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const profile = getPlanetLivingProfile(planet, catalog);
 
   const existingNames = new Set(state.relationships.map((r) => r.name.toLowerCase()));
@@ -82,6 +87,7 @@ export function meetLocalNeighbor(
     name: picked.name,
     role: isChildFriend ? 'Neighborhood Friend' : `Neighbor · ${picked.occupation}`,
     species: picked.species,
+    age:isChildFriend?state.age:Math.max(18,Math.min(50,state.age)),
     affinity: 52,
     currentPlanetId: almanac.planetId,
     currentHomeworld: almanac.planetName,
@@ -128,10 +134,12 @@ export function toggleRoommate(
   }
   const daily = ensureDailyLifeState(state);
   const rel = state.relationships.find((r) => r.id === relationshipId);
-  if (!rel || rel.isChild || isParentRel(rel) || rel.alive === false) {
+  if (!rel || rel.isChild || isParentRel(rel) || !isAdultCompanion(rel)) {
     return { state, success: false, message: 'Select an eligible friend or neighbor to share quarters.' };
   }
 
+  const locationLock=localActivityLocationLock(state,catalog);
+  if(locationLock)return {state,success:false,message:locationLock};
   const isSpouse = isLivingSpouseRelationship(rel);
   const samePlanet = !rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId;
 
@@ -226,6 +234,8 @@ export function goOnPlanetaryDate(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot go on a date right now.' };
   }
+  const locationLock=localActivityLocationLock(state,catalog);
+  if(locationLock)return {state,success:false,message:locationLock};
   const dateGate = checkPlanetaryDateAccess(state.age);
   if (!dateGate.allowed) {
     return { state, success: false, message: dateGate.reason! };
@@ -298,6 +308,8 @@ export function hostCulturalWedding(
   if (state.age < 18) {
     return { state, success: false, message: 'Must be at least Age 18 to host a wedding ceremony.' };
   }
+  const locationLock=localActivityLocationLock(state,catalog);
+  if(locationLock)return {state,success:false,message:locationLock};
   const rel = state.relationships.find((r) => r.id === relationshipId);
   if (!rel || !isAdultCompanion(rel) || isKinIneligibleForRomance(rel)) {
     return { state, success: false, message: 'Select an eligible partner or spouse.' };
@@ -333,10 +345,9 @@ export function hostCulturalWedding(
   const tradition = almanac.weddingTradition;
   const isRenewal = Boolean(rel.married);
 
-  const guestNames = state.relationships
-    .filter((r) => r.id !== relationshipId && r.alive !== false)
-    .slice(0, 4)
-    .map((r) => r.name);
+  const guests=state.relationships.filter(r=>r.id!==relationshipId&&r.alive!==false&&!r.detained&&!!r.currentPlanetId&&r.currentPlanetId===state.currentPlanetId).slice(0,4);
+  const guestIds=new Set(guests.map(r=>r.id));
+  const guestNames=guests.map(r=>r.name);
   const guestLine =
     guestNames.length > 0
       ? ` Guests including ${guestNames.join(', ')} raised their glasses in celebration.`
@@ -357,7 +368,7 @@ export function hostCulturalWedding(
         affinity: clamp(r.affinity + style.affinityDelta, 0, 100),
       }, 'wedding', body);
     }
-    if (r.alive !== false) {
+    if (guestIds.has(r.id)) {
       return { ...r, affinity: clamp(r.affinity + 4, 0, 100) };
     }
     return r;

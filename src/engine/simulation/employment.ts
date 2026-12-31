@@ -1,3 +1,5 @@
+import { getJobArchetype } from '../careerCategories';
+import { getMeritSpecialty } from './jobMeritProfiles';
 import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { clearCareerAppointment, recordCareerHire, savePreparedInterview, type InterviewApproach } from '../careerNetwork';
@@ -105,12 +107,15 @@ function inspectJobEligibility(
   }
 
   const isDirectJediPadawanEntry = job.faction === 'jedi_order' && job.rankTier === 2 &&
-    /padawan|journeyer/i.test(job.title) && state.forceSensitive && state.age >= 12;
+    /padawan|journeyer/i.test(job.title) && state.forceSensitive && state.age >= 12 &&
+    !state.careerHistory.some(r=>r.factionId==='jedi_order') && getJobById(catalog,state.currentJobId)?.faction!=='jedi_order';
   if(job.rankTier > 1 || job.rankTier > playerTier) add('tier','Rank Tier',`T${playerTier}`,`T${job.rankTier}`,
     job.rankTier <= playerTier || isDirectJediPadawanEntry,
     `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
-  if(job.rankTier>=15 && !state.careerHistory.some(r=>r.jobId===job.id && r.rankTier>=job.rankTier)){
-    add('apex_appointment','Sovereign appointment','Not previously held','Earn this appointment',false,'This sovereign rank belongs to a specific career ladder. Earn it through promotion; a past title in another career cannot grant it.');
+  const current=getJobById(catalog,state.currentJobId);
+  const earnedEquivalent=job.rankTier<15&&current&&current.rankTier>=job.rankTier&&current.faction===job.faction&&resolvePromotionTrack(current)===resolvePromotionTrack(job)&&getMeritSpecialty(current,getJobArchetype(current))===getMeritSpecialty(job,getJobArchetype(job));
+  if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>r.jobId===job.id && r.rankTier>=job.rankTier)){
+    add('apex_appointment','Earned appointment','Not previously held','Earn this appointment',false,'This rank belongs to a specific career ladder. Earn it through promotion; a past title in an unrelated career cannot grant it.');
   }
   const reappointment=authorityReappointmentLock(state,catalog,job);
   if(reappointment)add('authority_reappointment','Institutional review','Restricted','Eligible',false,reappointment);

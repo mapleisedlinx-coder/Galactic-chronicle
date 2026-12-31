@@ -1,3 +1,4 @@
+import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
@@ -332,7 +333,7 @@ test('promoteCharacter applies chosen dilemma deltas, signing bonus multiplier, 
   });
 
   const baseBonus = getTrackSigningBonus('syndicate', SYNDICATE_PAIR[1]);
-  const res = promoteCharacter(startState, catalog, 'syn_t3', 'syn_demand_tribute');
+  const res = promoteCharacter(withFixtureCareerProof(startState,3), catalog, 'syn_t3', 'syn_demand_tribute');
   assert.equal(res.success, true);
   assert.equal(res.state.currentJobId, 'syn_t3');
 
@@ -366,7 +367,7 @@ test('promoteCharacter defaults cleanly to isDefault dilemma stance when dilemma
   const defaultChoice = resolveDilemmaChoice(dilemma, undefined);
   assert.equal(defaultChoice.id, 'sen_bipartisan_pact');
 
-  const res = promoteCharacter(startState, catalog, 'sen_t5');
+  const res = promoteCharacter(withFixtureCareerProof(startState,5), catalog, 'sen_t5');
   assert.equal(res.success, true);
   assert.equal(res.state.currentJobId, 'sen_t5');
   // Bipartisan pact reduces political corruption by 5
@@ -388,7 +389,7 @@ test('force promotion dark-side choice shifts alignment and applies forbidden do
     promotionMerit: 75,
   });
 
-  const res = promoteCharacter(startState, catalog, 'frc_t3', 'frc_forbidden_doctrine');
+  const res = promoteCharacter(withFixtureCareerProof(startState,3), catalog, 'frc_t3', 'frc_forbidden_doctrine');
   assert.equal(res.success, true);
   assert.equal(res.state.forceAlignment, -2); // 10 - 12
   assert.equal(res.state.galactic_heat, 8);

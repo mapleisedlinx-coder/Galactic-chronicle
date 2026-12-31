@@ -1,3 +1,4 @@
+import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -382,7 +383,7 @@ test('Crew passive bonuses still allow promotion checks when base personal stat 
     ],
   };
 
-  const check = checkPromotionEligibility(cappedWithSupport, catalog);
+  const check = checkPromotionEligibility(withFixtureCareerProof(cappedWithSupport,2), catalog);
   assert.equal(
     check.eligible,
     true,

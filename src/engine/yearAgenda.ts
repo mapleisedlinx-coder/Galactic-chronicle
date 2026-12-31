@@ -33,7 +33,7 @@ export function yearMomentCategory(moment: YearMoment): YearMomentCategory {
   if (/^(saga-career-|profession-|career-|service-reunion-|commission$|squad$|vocation$|shift$|firm$|business$|workshop$|port$)/.test(id)) return 'career';
   if (/^(household-|saga-heir-|visit$|charts$|estate$|file$|errand$|rental:)/.test(id)) return 'home';
   if (/^(school-|youth$)/.test(id)) return 'education';
-  if (/^(settlement-|world$|ground$|dispatch$|council$|vote$|orders$|treaty$|warrant$|intel$|sources$)/.test(id)) return 'galaxy';
+  if (/^(settlement-|local-chapter\/|world$|ground$|dispatch$|council$|vote$|orders$|treaty$|warrant$|intel$|sources$)/.test(id)) return 'galaxy';
   return 'adventure';
 }
 
@@ -87,7 +87,7 @@ export function yearAgenda(s: CharacterState, c: GameCatalog, answered: readonly
   const moments: YearMoment[] = [];
   function add(story: Story) {
     moments.push({ id: 'story/' + story.id, title: story.title, story,
-      label: story.id.startsWith('career-arc-') ? 'Career journey' : story.id.startsWith('unwritten-') ? 'Living consequences' : story.id.startsWith('settlement-') ? 'Your local world' : story.id.startsWith('people-') ? 'People of the Galaxy' : story.id.startsWith('director-') ? (story.cause?'Living history':'Galaxy of Stories') : story.id.startsWith('saga-') ? 'Your story' : story.id.startsWith('school-') ? 'School & education' : story.id.startsWith('profession-') ? 'Your profession' : story.id.startsWith('household-') ? 'Family & home' : story.id.startsWith('contact-') ? 'Your circle' : story.cause ? 'The Butterfly Effect' : story.priority === 0 ? 'Before the year ends' : 'Your choice' });
+      label: story.id.startsWith('career-arc-') ? 'Career journey' : story.id.startsWith('unwritten-') ? 'Living consequences' : story.id.startsWith('local-chapter/') ? 'Living Places' : story.id.startsWith('settlement-') ? 'Your local world' : story.id.startsWith('people-') ? 'People of the Galaxy' : story.id.startsWith('director-') ? (story.cause?'Living history':'Galaxy of Stories') : story.id.startsWith('saga-') ? 'Your story' : story.id.startsWith('school-') ? 'School & education' : story.id.startsWith('profession-') ? 'Your profession' : story.id.startsWith('household-') ? 'Family & home' : story.id.startsWith('contact-') ? 'Your circle' : story.cause ? 'The Butterfly Effect' : story.priority === 0 ? 'Before the year ends' : 'Your choice' });
   }
   const deadline = (v: Story) => v.priority === 0;
   const mailUnlocked = !socialLock(s);

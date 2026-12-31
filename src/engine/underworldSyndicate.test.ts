@@ -1,3 +1,4 @@
+import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -283,7 +284,7 @@ test('audit regression: smuggling promotionMeritBonus lowers required Duty Merit
     factionRep: { ...baseChar.factionRep, black_sun: 90 },
     underworldNetwork: undefined,
   };
-  const baseOpt = getPromotionOptions(withoutBonus, catalog)[0];
+  const baseOpt = getPromotionOptions(withFixtureCareerProof(withoutBonus,9), catalog)[0];
   assert.equal(baseOpt.eligible, false);
   assert.ok(baseOpt.reasons.some((r) => r.includes('Duty Merit')));
 
@@ -296,7 +297,9 @@ test('audit regression: smuggling promotionMeritBonus lowers required Duty Merit
       monopolyCount: 1,
     },
   };
-  const boostedOpt = getPromotionOptions(withDominance, catalog)[0];
+  const passiveOpt=getPromotionOptions(withDominance,catalog)[0];
+  assert.equal(passiveOpt.eligible,false,'Route leverage alone is not earned appointment work');
+  const boostedOpt = getPromotionOptions(withFixtureCareerProof(withDominance,9), catalog)[0];
   assert.equal(boostedOpt.eligible, true);
 });
 

@@ -30,7 +30,7 @@ import {
   isPoliticalCatalogJob,
   jobMatchesEra,
 } from './office';
-import { campaignAgeLock, getPlankRegimeBonus } from './campaign';
+import { campaignAgeLock, getPlankRegimeBonus, requiredElectionCampaignActions, completedElectionCampaignActions } from './campaign';
 
 export function findMatchingPoliticalJobForOffice(
   tierNumber: number,
@@ -115,6 +115,10 @@ export function resolveElectionDay(
   if (finalPlayerSharePct === 50) {
     finalPlayerSharePct = netEdge >= 0 ? 51 : 49;
   }
+  const requiredCampaignActions=requiredElectionCampaignActions(campaign.tierNumber);
+  const completedCampaignActions=completedElectionCampaignActions(campaign.totalActionsTaken);
+  const neglectedCampaign=completedCampaignActions<requiredCampaignActions;
+  if(neglectedCampaign)finalPlayerSharePct=Math.min(49,finalPlayerSharePct);
   const finalRivalSharePct = 100 - finalPlayerSharePct;
   const won = finalPlayerSharePct > finalRivalSharePct;
   const marginPct = Math.abs(finalPlayerSharePct - finalRivalSharePct);
@@ -273,7 +277,7 @@ export function resolveElectionDay(
             ? ` Re-elected to Term #${nextHeldOffice.termsServed} as ${campaign.officeTitle} (${salaryText}).`
             : ` Assumed full-time office as ${campaign.officeTitle} (${salaryText}).`
       }`
-    : `Fell short at ${finalPlayerSharePct}% against ${campaign.rival.name}'s ${finalRivalSharePct}%. Your public profile grew (+2 Charisma), leaving a mark for future campaigns.`;
+    : `Fell short at ${finalPlayerSharePct}% against ${campaign.rival.name}'s ${finalRivalSharePct}%. Your public profile grew (+2 Charisma), leaving a mark for future campaigns.`+(neglectedCampaign?` You completed ${completedCampaignActions}/${requiredCampaignActions} required campaign actions; an inactive campaign cannot secure office.`:'');
 
   const pendingResolution: PendingElectionResolution = {
     campaignId: campaign.id,
@@ -333,6 +337,7 @@ export function resolveElectionDay(
   let nextState: CharacterState = {
     ...state,
     currentJobId: nextJobId,
+    apexPromotionProof: nextJobId===state.currentJobId?state.apexPromotionProof:undefined,
     yearsInCurrentJob: nextYearsInJob,
     careerHistory: nextCareerHistory,
     retirement: nextRetirement,

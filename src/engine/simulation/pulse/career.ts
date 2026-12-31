@@ -1,3 +1,4 @@
+import { getEarnedCareerPromotionGate } from '../../governance/apexProof';
 import { getBusinessTierFromJobId } from '../../businessEmpire';
 import { getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
@@ -6,6 +7,7 @@ import { getJobById } from '../../catalogIndex';
 import type { CharacterState, EventData, GameCatalog, JobData } from '../../types';
 import { pick, makePulseChoice } from './choices';
 import { createJobEligibilityChecker } from '../employment';
+import { checkPromotionEligibility } from '../promotions';
 
 function declaredPromotionTargets(job: JobData): string[] {
   return [...new Set([
@@ -18,16 +20,16 @@ function findNextPromotionJob(currentJob: JobData, catalog: GameCatalog): JobDat
   // A role without an explicit promotion path is not a ladder to an unrelated
   // job of the same faction and next tier.
   return declaredPromotionTargets(currentJob).map(id => getJobById(catalog,id))
-    .find(job => job && job.rankTier < 15 && !getBusinessTierFromJobId(job.id)) ?? null;
+    .find(job => job && job.rankTier === currentJob.rankTier+1 && job.rankTier < 15 && !getBusinessTierFromJobId(job.id)) ?? null;
 }
 
 /** A stale review may never appoint somebody outside the declared current-role path. */
 export function isOrganicPromotionTarget(state: CharacterState, targetId: string, catalog: GameCatalog): boolean {
   const current = getJobById(catalog,state.currentJobId);
   const target = getJobById(catalog,targetId);
-  return Boolean(current && target && target.rankTier < 15 && !getBusinessTierFromJobId(current.id) &&
+  return Boolean(current && target && target.rankTier===current.rankTier+1 && target.rankTier < 15 && getEarnedCareerPromotionGate(state,target.rankTier).met && !getBusinessTierFromJobId(current.id) &&
     !getBusinessTierFromJobId(target.id) && isJobAgeEligible(state.age,current) &&
-    isJobAgeEligible(state.age,target) && declaredPromotionTargets(current).includes(targetId));
+    isJobAgeEligible(state.age,target) && declaredPromotionTargets(current).includes(targetId) && checkPromotionEligibility(state,catalog,targetId).eligible);
 }
 
 /**
@@ -105,7 +107,7 @@ export function evaluateOrganicCareerEvent(
   const coworker = (state.relationships ?? []).find((r) => r.alive !== false && r.role === 'Coworker');
   const bossName = boss?.name ?? 'Your Division Director';
   const candidate = findNextPromotionJob(currentJob, catalog);
-  const nextJob = candidate && isJobAgeEligible(state.age,candidate) ? candidate : null;
+  const nextJob = candidate && isOrganicPromotionTarget(state,candidate.id,catalog) ? candidate : null;
 
   const merit = state.promotionMerit ?? 0;
   const tenure = state.yearsInCurrentJob ?? 0;

@@ -216,7 +216,24 @@ export function resolveTransitionContinuationJob(
     };
   }
 
-  const seedCheck = evaluateTransitionJobEligibility(state, choiceJobId, catalog, destJobs);
+  let seedCheck = evaluateTransitionJobEligibility(state, choiceJobId, catalog, destJobs);
+  const continuityCap=previousRankTier??1;
+  if(seedCheck.eligible&&seedCheck.job&&seedCheck.job.rankTier>continuityCap){
+    const desired=seedCheck.job;
+    // Prefer the actual entry/predecessor of the advertised career ladder over
+    // an arbitrary role in the destination faction.
+    const ancestors=new Set<string>([desired.id]);let frontier=[desired.id];
+    while(frontier.length){
+      const predecessors=destJobs.filter(j=>j.faction===targetFactionId&&!ancestors.has(j.id)&&
+        [j.promotionPath.nextJobId,...(j.promotionPath.branchJobIds??[])].some(id=>id&&frontier.includes(id)));
+      frontier=predecessors.map(j=>j.id);for(const id of frontier)ancestors.add(id);
+    }
+    const entry=destJobs.filter(j=>j.faction===targetFactionId&&j.rankTier<=continuityCap&&evaluateTransitionJobEligibility(state,j.id,catalog,destJobs).eligible)
+      .sort((a,b)=>Number(ancestors.has(b.id))-Number(ancestors.has(a.id))||
+        Number(classifyCareerAuthorityTrack(b).trackCategory===classifyCareerAuthorityTrack(desired).trackCategory)-Number(classifyCareerAuthorityTrack(a).trackCategory===classifyCareerAuthorityTrack(desired).trackCategory)||
+        Number(getJobArchetype(b)===getJobArchetype(desired))-Number(getJobArchetype(a)===getJobArchetype(desired))||b.rankTier-a.rankTier||a.id.localeCompare(b.id))[0];
+    seedCheck=entry?evaluateTransitionJobEligibility(state,entry.id,catalog,destJobs):{...seedCheck,eligible:false,reason:'Cannot gain an unearned rank through an era transition.'};
+  }
   if(state.speciesId==='clone'&&state.serviceObligation?.group==='clone'&&state.serviceObligation.status==='active'&&targetEraId&&targetFactionId!=='independent_civilian'&&state.age>=10){
     const root=servicePostingId(targetEraId,'clone',targetFactionId);
     const available=destJobs.filter(j=>j.id===root||j.id.startsWith(root+'_t')).filter(j=>evaluateTransitionJobEligibility(state,j.id,catalog,destJobs).eligible).sort((a,b)=>b.rankTier-a.rankTier);
@@ -271,7 +288,7 @@ export function resolveTransitionContinuationJob(
 
   // Gather all eligible destination jobs in targetFactionId
   const eligibleFactionJobs = destJobs.filter((candidate) => {
-    if (candidate.faction !== targetFactionId) return false;
+    if (candidate.faction !== targetFactionId||candidate.rankTier>previousRankTier) return false;
     return evaluateTransitionJobEligibility(state, candidate.id, catalog, destJobs).eligible;
   });
 
@@ -638,6 +655,8 @@ export function resolveEraTransition(
           ? `, retaining ${retainedTenureYears} yr${retainedTenureYears === 1 ? '' : 's'} of service tenure`
           : '';
       resolvedNarrative = `${choice.outcome_text} Continuing at your rank tier as ${targetJob.title} (Tier ${targetJob.rankTier}${tenureClause}).`;
+    } else if(targetJob&&targetJob.id!==choice.new_job_id){
+      resolvedNarrative=`The transition opens a new path under ${getFactionById(catalog,choice.new_faction_id)?.name??choice.new_faction_id}. Your actual posting is ${targetJob.title} (Tier ${targetJob.rankTier}); higher ranks must be earned through your career.`;
     }
   } else if (choice.new_job_id && continuation.reason) {
     const targetFactionName =
@@ -712,6 +731,7 @@ export function resolveEraTransition(
     factionId: choice.new_faction_id,
     factionRep,
     currentJobId: nextJobId,
+    apexPromotionProof: nextJobId===state.currentJobId?state.apexPromotionProof:undefined,
     highestRankTier: Math.max(
       state.highestRankTier ?? 1,
       nextJobId ? transitionedRankTier : 1,

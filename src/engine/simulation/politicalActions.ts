@@ -1,3 +1,4 @@
+import { getEarnedCareerPromotionGate, recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
@@ -167,11 +168,15 @@ export function getPoliticalMenuSummary(
 
   const apexJob = getPoliticalApexJob(currentJob, catalog);
   const isAtApex = Boolean(apexJob && apexJob.id === currentJob.id);
-  const canCallVote = !isAtApex && isSenatorTierOrHigher(currentJob, catalog);
+  const eligibleSenator = !isAtApex && isSenatorTierOrHigher(currentJob, catalog);
+  const voteProof=getEarnedCareerPromotionGate(state,6);
+  const canCallVote = eligibleSenator&&voteProof.met;
 
   let voteUnlockReason: string | null = null;
   if (isAtApex) {
     voteUnlockReason = currentJob.rankTier >= 15 ? 'You already hold the supreme executive office of this chamber.' : 'You hold the highest office available through a chamber vote; sovereign ranks require earned career advancement.';
+  } else if (eligibleSenator&&!voteProof.met) {
+    voteUnlockReason="Require two distinct successful career outcomes including a substantial one and a completed service year before a chamber leadership vote.";
   } else if (!canCallVote) {
     let probe: JobData | undefined = currentJob;
     const seen = new Set<string>([currentJob.id]);
@@ -315,7 +320,7 @@ export function performPoliticalAction(
       success: true,
       outcome: 'success',
       message: `Campaign succeeded! ${facName} Rep +${repGain}, Promotion Leverage +${nextBoost}% (-${summary.campaignCost.toLocaleString()} cr).${polRepeatNote}`,
-      state: {
+      state: recordApexOutcome({
         ...apPol.state,
         credits: nextCredits,
         factionRep: nextRep,
@@ -323,7 +328,7 @@ export function performPoliticalAction(
         stats: scaled.stats,
         statProgress: scaled.statProgress,
         chronicle: prependChronicle(entry, state.chronicle),
-      },
+      },job.rankTier,"directive","politics:campaign-lobby",false),
     };
   }
 
@@ -541,6 +546,7 @@ export function performPoliticalAction(
         statProgress: scaled.statProgress,
         chronicle: prependChronicle(entry, state.chronicle),
       };
+      enactedState = recordApexOutcome(enactedState,job.rankTier,"directive","politics:bill:"+(selectedBill?.id??"default"),true);
       enactedState = recordGameplayDivergenceSignal(
         enactedState,
         {
@@ -629,6 +635,7 @@ export function performPoliticalAction(
       factionId: apexJob.faction !== 'independent_civilian' ? apexJob.faction : state.factionId,
       factionRep: nextRep,
       currentJobId: apexJob.id,
+      apexPromotionProof: undefined,
       highestRankTier: Math.max(state.highestRankTier ?? 1, apexJob.rankTier),
       yearsInCurrentJob: 0,
       politicalPromotionBoost: 0,

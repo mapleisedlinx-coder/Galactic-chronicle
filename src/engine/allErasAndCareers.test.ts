@@ -194,6 +194,7 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
 
       const promoCandidate: CharacterState = {
         ...ch,
+        careerHistory: [],
         currentJobId: job.id,
         yearsInCurrentJob: 20,
         promotionMerit: 100,
@@ -205,24 +206,29 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
       for (const id of declaredIds) {
         const target = jobs.find(j => j.id === id);
         if (!target) continue;
-        if (target.rankTier >= 15 && target.rankTier !== job.rankTier + 1) {
-          assert.equal(actualIds.has(id), false, `[${era.id}] Invalid apex rank jump ${job.id} -> ${id}`);
+        if (target.rankTier < job.rankTier || target.rankTier > job.rankTier + 1 || (target.rankTier >=15 && target.rankTier !== job.rankTier+1)) {
+          assert.equal(actualIds.has(id), false, `[${era.id}] Invalid rank jump ${job.id} -> ${id}`);
           assert.equal(promoteCharacter(promoCandidate, catalog, id).success, false);
         } else if (target.rankTier === job.rankTier + 1) {
           assert.ok(actualIds.has(id), `[${era.id}] Adjacent promotion hidden ${job.id} -> ${id}`);
         }
       }
-      const apexOptions = options.filter(opt => opt.targetJob.rankTier >= 15 && opt.targetJob.rankTier > job.rankTier);
+      const upwardOptions = options.filter(opt => opt.targetJob.rankTier > job.rankTier);
       let earnedProof = promoCandidate.apexPromotionProof;
-      if (apexOptions.length > 0) {
+      if (upwardOptions.length > 0) {
         let working: CharacterState = { ...promoCandidate, actionsRemaining: 15, highestRankTier: job.rankTier };
         const operations = getAvailableJobOperations(working, catalog);
-        const requiredCount = apexOptions.some(opt => opt.targetJob.rankTier >= 18) ? 3 : 2;
+        const targetTier=Math.max(...upwardOptions.map(opt=>opt.targetJob.rankTier));
+        const requiredCount=targetTier>=18||targetTier>=11&&targetTier<15?3:targetTier>=6?2:1;
+        const sustained=targetTier>=11&&targetTier<15;
         const substantial = operations.find(op => op.riskTier !== 'routine');
-        assert.ok(substantial, `[${era.id}] No meaningful operation for ${job.id}`);
-        const selections = [substantial, ...operations.filter(op => op.id !== substantial.id)].slice(0, requiredCount);
+        if(targetTier>=6)assert.ok(substantial, `[${era.id}] No meaningful operation for ${job.id}`);
+        const selections = (targetTier>=6?[substantial!, ...operations.filter(op => op.id !== substantial!.id)]:operations).slice(0, requiredCount);
         assert.equal(selections.length, requiredCount, `[${era.id}] Insufficient distinct operations for ${job.id}`);
-        for (const op of selections) {
+        if(sustained)working={...working,currentYear:working.currentYear-1,yearsInCurrentJob:working.yearsInCurrentJob-1};
+        for (const [index,op] of selections.entries()) {
+          // Synthetic maximally qualified catalog fixture spans actual separate work years.
+          if(sustained&&index===1)working={...working,currentYear:promoCandidate.currentYear,yearsInCurrentJob:promoCandidate.yearsInCurrentJob,actionsRemaining:15};
           // Reapply synthetic max qualifications after real work clamps stats.
           const result = executeJobOperation({ ...working, stats: promoCandidate.stats, forceLevel: promoCandidate.forceLevel }, op.id, catalog, () => 0);
           assert.ok(result.success && result.passed, `[${era.id}] Operation ${op.id}: ${result.message}`);
@@ -246,10 +252,10 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
           currentPlanetId:
             tReqPlanets.length > 0 ? tReqPlanets[0].id : promoCandidate.currentPlanetId,
         };
-        if (target.rankTier >= 15 && target.rankTier > job.rankTier) {
+        if (target.rankTier > job.rankTier) {
           const passive = checkPromotionEligibility(readyState, catalog, target.id);
           assert.equal(passive.eligible, false, `[${era.id}] Passive merit unlocked ${job.id} -> ${target.id}`);
-          assert.ok(passive.reasons.some(reason => reason.includes('Earn sovereign advancement')));
+          assert.ok(passive.reasons.some(reason => reason.includes(target.rankTier>=15?'Earn sovereign advancement':'Earn career advancement')));
           // Keep the original fully-qualified fixture intact: operations can clamp synthetic max stats.
           readyState.apexPromotionProof = earnedProof;
         }

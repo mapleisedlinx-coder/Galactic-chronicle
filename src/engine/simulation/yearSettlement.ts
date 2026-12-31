@@ -5,6 +5,7 @@ import { tickFamilyRealism } from '../familyRealism';
 import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
 import { tickSocialGalaxy } from '../people/network';
+import { tickLocalChapters } from '../daily/localChapters';
 import { tickSettlements,recordSettlementMigration } from '../settlements';
 import { tickStoryDirector } from '../storyDirector';
 import { syncServicePeople } from '../lifeSaga/service';
@@ -79,6 +80,7 @@ export function finishYear(
   end = stage("residence-migration","Residence migration effects",recordSettlementMigration(state,end,catalog));
   end = stage("life-path","Life path effects",tickLifePath(state,end));
   end = stage("family-realism","Family annual effects",tickFamilyRealism(state,end,catalog));
+  end = stage("local-chapters","Local chapter follow-up",tickLocalChapters(state,end,catalog));
   end = stage("story-director","Story director effects",tickStoryDirector(end,catalog));
   end = stage("career-arcs","Career arc effects",tickCareerArcs(end,catalog));
 
