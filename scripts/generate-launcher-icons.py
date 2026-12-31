@@ -37,7 +37,13 @@ def render(infile,out):
 render(p,tmp/'full.png');render(tmp/'foreground.svg',tmp/'foreground.png');render(tmp/'background.svg',tmp/'background.png')
 full=Image.open(tmp/'full.png').convert('RGBA')
 for name,size in [('apple-touch-icon.png',180),('pwa-192x192.png',192),('pwa-512x512.png',512),('pwa-maskable-512x512.png',512)]:
- full.resize((size,size),Image.Resampling.LANCZOS).save(Path('public')/name,optimize=True)
+ img=full.resize((size,size),Image.Resampling.LANCZOS)
+ # The unrestricted web icon has rounded transparent corners; the maskable
+ # version must remain fully opaque with safe-area artwork.
+ if name in ('pwa-192x192.png','pwa-512x512.png'):
+  shape=Image.new('L',(1024,1024),0);ImageDraw.Draw(shape).rounded_rectangle((0,0,1023,1023),radius=224,fill=255)
+  img.putalpha(shape.resize((size,size),Image.Resampling.LANCZOS))
+ img.save(Path('public')/name,optimize=True)
  dest=Path('resources/android-icons')
 for name in ['foreground','background']:
  Image.open(tmp/(name+'.png')).convert('RGBA').resize((512,512),Image.Resampling.LANCZOS).save(dest/('galactic_launcher_'+name+'.png'),optimize=True)
