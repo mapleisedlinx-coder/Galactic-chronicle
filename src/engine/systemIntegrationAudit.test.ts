@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -79,7 +80,7 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     startingAge: 28,
     forceSensitive: true,
   });
-  state = {
+  state = withFixtureAuthorityAppointment({
     ...state,
     credits: 450_000,
     highestRankTier: 16,
@@ -98,7 +99,7 @@ test('Full End-to-End Integration: every game system connects across combat, tra
       health: 95,
       morale: 85,
     },
-  };
+  },catalog);
   const initialLegacyScore = getLegacyScore(state, catalog);
 
   // 2. Forge Beskar Armor + Install Starship Deck Modules

@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -92,7 +93,7 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
 
   const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
   const apexCatalog={...catalog,jobs:[appointment]};
-  const state={...makeBaseCharacter({eraId:'clone_wars',factionId:'galactic_republic'}),age:50,currentJobId:appointment.id};
+  const state=withFixtureAuthorityAppointment({...makeBaseCharacter({eraId:'clone_wars',factionId:'galactic_republic'}),age:50,currentJobId:appointment.id},apexCatalog);
   const statuses = getCanonFlashpointsForCharacter(state, apexCatalog);
   const order66 = statuses.find((s) => s.def.id === 'stop_order_66');
   assert.ok(order66, 'Expected stop_order_66 flashpoint');

@@ -1,3 +1,5 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {getJobMinimumAge} from './ageAndRoleGates';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -59,12 +61,14 @@ function makeLeader(eraId: string, factionId: string, name: string, rankTier = 1
     },
     () => 0.45
   );
-  return {
+  const job=rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction===factionId&&j.era.includes(eraId)):undefined;
+  const state:CharacterState={
     ...base,
+    age:Math.max(base.age,job?getJobMinimumAge(job):base.age),
     credits: 250000,
     actionsRemaining: 6,
     highestRankTier: rankTier,
-    currentJobId:rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction===factionId&&j.era.includes(eraId))!.id:base.currentJobId,
+    currentJobId:job?.id??base.currentJobId,
     stats: {
       ...base.stats,
       intellect: 92,
@@ -80,6 +84,7 @@ function makeLeader(eraId: string, factionId: string, name: string, rankTier = 1
       [factionId]: 85,
     },
   };
+  return job?withFixtureAuthorityAppointment(state,TEST_CATALOG):state;
 }
 
 describe('Automated Hands-Free Divergence Engine', () => {
@@ -192,7 +197,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
   it('auto-fires Turning-Point Story Events for eligible Era Flashpoints and Critical 65%+ Threads, and resolves them in resolveEventChoice', () => {
     // 1. Eligible Era Canon Flashpoint erupts naturally on ageUpYear
-    let leader = {...makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15),age:50,currentJobId:'cw_rep_supreme_chancellor_t15'};
+    let leader = withFixtureAuthorityAppointment({...makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15),age:50,currentJobId:'cw_rep_supreme_chancellor_t15'},TEST_CATALOG);
     const aged = ageUpYear(leader, TEST_CATALOG, () => 0.99);
     assert.ok(
       aged.pendingEventId?.startsWith('proc_div_flashpoint_'),
