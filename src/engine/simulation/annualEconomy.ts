@@ -78,12 +78,16 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const payJob=getJobById(catalog,payJobId);
   const wagePlanet=employerWagePlanetId(state,catalog,payJob);
   const wageRegion=wagePlanet===state.currentPlanetId?regional:planetEconomy(state,catalog,wagePlanet);
-  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+wageRegion.pay/100)*(challengeEco?.salaryMultiplier??1);
+  const alt=state.galacticState?.timelineMode==='divergent'?state.galacticState.activeAlternateEra:null;
+  const salaryMultiplier=alt && Number.isFinite(alt.salaryMultiplier)?Math.max(.5,Math.min(2,alt.salaryMultiplier)):1;
+  const costMultiplier=alt && Number.isFinite(alt.livingCostModifier)?Math.max(.5,Math.min(2,alt.livingCostModifier)):1;
+  const factor=salaryMultiplier*getOverhaulSalaryMultiplier(state)*worldPay(state)*(1+wageRegion.pay/100)*(challengeEco?.salaryMultiplier??1);
   const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const salary=detained || !basePay ? 0 : companyPay?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog).annualOwnerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100)));
-  const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? baseCost;
+  // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.
+  const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? catalog.eras.find(e=>e.id===eraId)?.costOfLivingBase ?? baseCost;
   const residence=registeredResidenceId(state);
   const home=residence&&residence!==state.currentPlanetId?catalog.planets.find(p=>p.id===residence):undefined;
   // A retained address still incurs household groceries/utilities while away.
@@ -100,7 +104,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
       : Math.max(0,rankTier-3)*650;
   const wealthLifestyle=age<ADULT_AGE || detained ? 0 :
     Math.round(Math.max(0,state.credits-250000)*0.03);
-  const raw=age<ADULT_AGE || detained ? 0 : basicExpenses *
+  const raw=age<ADULT_AGE || detained ? 0 : costMultiplier*basicExpenses *
     livingCostFactor(state)*getDistrictLivingCostMultiplier(state)*(challengeEco?.livingCostMultiplier??1) +
     rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));

@@ -1,3 +1,5 @@
+import {previewReactiveApexFork} from '../engine/divergence/forks';
+import {apexMandate} from '../engine/divergence/apex';
 import { StoryDirectorArchive } from './StoryDirectorArchive';
 import { localTimelineShock,threadExistsInEra } from '../engine/divergence/context';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -200,7 +202,10 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   const totalAnnualDividend = bonusSummary.annualDividend + worldEffects.annualRippleDividend;
   const splinterCount = divState.splinters?.length ?? 0;
   const unlimitedAp = Boolean(state.sandboxRules?.unlimitedActions);
-  const steeredThisYear = !unlimitedAp && divState.lastManeuverYear === state.currentYear;
+  const apex=apexMandate(gateSummary.rankTier);
+  const apexPreviews=apex?(['stabilize_canon','shadow_compromise','fracture_open'] as const).map(choice=>({choice,preview:previewReactiveApexFork(state,catalog,selectedThread.id,choice)})):[];
+  const signed=(n:number)=>n>0?'+'+n:String(n);
+  const steeredThisYear = (!unlimitedAp||apex!=null) && divState.lastManeuverYear === state.currentYear;
 
   const commitHubState = (nextState: CharacterState, message: string) => {
     setFeedback(message);
@@ -570,6 +575,19 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                       </button>
                     </div>
 
+                    {apex&&<div className="rounded-lg border border-[#38BDF8]/30 p-3 text-xs text-[#BAE6FD]" data-testid="apex-mandate-preview">
+                      <strong>Tier {apex.tier} · {apex.label}</strong><p>Steering: up to +{apex.steer} pressure, +{apex.index} timeline index and −{apex.counter} opposing pressure. {apex.tier>=17?'Related threads may also respond.':''} One steering maneuver and one settlement per year.</p>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-3">{apexPreviews.map(({choice,preview:p})=>p&&<div key={choice} className="rounded border border-white/10 p-2">
+                        <strong className="block text-white">{choice==='stabilize_canon'?'Stabilize':choice==='shadow_compromise'?'Compromise':'Fracture'}</strong>
+                        <p>{p.fee.toLocaleString()} cr · {p.actionCost} AP · {p.worldIds.length} worlds · {p.years} years</p>
+                        <p>Immediate: stability {signed(p.immediate.stability)}, heat {signed(p.immediate.heat)}, standing {signed(p.immediate.standing)}, faction power {signed(p.immediate.power)}.</p>
+                        <p>Timeline {signed(p.indexDelta)} · counter pressure {signed(p.counterDelta)}.</p>
+                        <p>Annual influence (before global caps): stability {signed(p.yearly.stability)}, heat {signed(p.yearly.heat)}, standing {signed(p.yearly.standing)}; no personal dividend.</p>
+                        {p.localEnabled?<p>Local market shock: wages {signed(p.local.pay)}%, living cost {signed(p.local.cost)}%, business {signed(p.local.business)}%, cargo {signed(p.local.cargo)}%.</p>:<p>Local market shocks disabled in this mode.</p>}
+                        <p className="mt-1 text-[#94A3B8]">Worlds: {p.worldIds.map(id=>catalog.planets.find(w=>w.id===id)?.name??id).join(', ')||'No hydrated worlds'}. Reversal cooldown: {p.cooldown} years.</p>
+                        {p.blocked&&<p className="mt-1 text-[#FDE68A]">{p.blocked}</p>}
+                      </div>)}</div>
+                    </div>}
                     {/* Tier 14 / 15 Three-Way Fork Controls */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 border-t border-white/[0.08]">
                       <button
@@ -578,7 +596,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         disabled={
                           !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canStabilizeFork ||
                           selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'stabilize_canon'
+                          selectedThread.forkChoice === 'stabilize_canon' || Boolean(apexPreviews[0]?.preview?.blocked)
                         }
                         onMouseEnter={() => setPreviewAction('stabilize')}
                         onMouseLeave={() => setPreviewAction(null)}
@@ -599,7 +617,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         disabled={
                           !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
                           selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'shadow_compromise'
+                          selectedThread.forkChoice === 'shadow_compromise' || Boolean(apexPreviews[1]?.preview?.blocked)
                         }
                         onMouseEnter={() => setPreviewAction('compromise')}
                         onMouseLeave={() => setPreviewAction(null)}
@@ -620,7 +638,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         disabled={
                           !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
                           selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'fracture_open'
+                          selectedThread.forkChoice === 'fracture_open' || Boolean(apexPreviews[2]?.preview?.blocked)
                         }
                         onMouseEnter={() => setPreviewAction('fracture')}
                         onMouseLeave={() => setPreviewAction(null)}

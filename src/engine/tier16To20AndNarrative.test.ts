@@ -5,6 +5,8 @@ import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import {
   createCharacter,
+  executeJobOperation,
+  getAvailableJobOperations,
   getApexJobLadderForCharacter,
   getFactionSagaEpigraph,
   composeEraDispatchNarrative,
@@ -155,7 +157,7 @@ test('getApexJobLadderForCharacter resolves full Tier XVI–XX ladder for Tier 1
   );
 
   // Case 1: Qualified Tier 15 character ready to promote to Tier 16
-  const readyT15: CharacterState = {
+  let readyT15: CharacterState = {
     ...base,
     age: 42,
     currentJobId: republicT15.id,
@@ -176,6 +178,15 @@ test('getApexJobLadderForCharacter resolves full Tier XVI–XX ladder for Tier 1
     promotionMerit: 100,
   };
 
+  assert.equal(getApexJobLadderForCharacter(readyT15,catalogWithEraJobs)[0].eligibleToPromote,false,'passive merit and tenure no longer suffice');
+  readyT15={...readyT15,actionsRemaining:10};
+  const available=getAvailableJobOperations(readyT15,catalogWithEraJobs);
+  for(const op of available.slice(0,2)){
+    const settled=executeJobOperation(readyT15,op.id,catalogWithEraJobs,()=>0);
+    assert.ok(settled.success && settled.passed,op.id);readyT15=settled.state;
+  }
+  // Preserve this synthetic ladder fixture’s explicitly qualified stats after exercising real settlement.
+  readyT15={...readyT15,stats:{...readyT15.stats,combat:99,intellect:99,charisma:99}};
   const ladderFromT15 = getApexJobLadderForCharacter(readyT15, catalogWithEraJobs);
   assert.equal(ladderFromT15.length, 5);
   assert.deepEqual(

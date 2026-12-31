@@ -1,3 +1,5 @@
+import { recordApexOutcome } from './apexProof';
+import { foundingImpact } from './divergenceImpact';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -106,7 +108,7 @@ export function executeGalacticDirective(
 
   const nextPower = { ...gState.factionPowerBalance };
   const nextOverrides = { ...gState.planetControlOverrides };
-  const nextDecrees = [...gState.activeGalacticDecrees];
+  let nextDecrees = [...gState.activeGalacticDecrees];
   const nextLoreLog = [...gState.proceduralLoreLog];
   const nextRep = { ...state.factionRep };
 
@@ -258,28 +260,17 @@ export function executeGalacticDirective(
       };
     }
 
-    const altEra = generateProceduralAlternateEra(
+    const generatedEra = generateProceduralAlternateEra(
       state,
       catalog,
       options?.scenarioId,
       rng
     );
-    nextPower[state.factionId] = clamp(
-      (nextPower[state.factionId] ?? 50) + directive.factionPowerShift,
-      10,
-      100
-    );
-
-    // Flip current planet + up to 2 contested planets to the player's newly ascendant order
-    const flippedNames: string[] = [];
-    for (const p of catalog.planets) {
-      if (flippedNames.length >= 3) break;
-      const ctrl = getEffectivePlanetController(state, p.id, catalog);
-      if (ctrl !== state.factionId || p.id === state.currentPlanetId) {
-        nextOverrides[p.id] = state.factionId;
-        flippedNames.push(p.name);
-      }
-    }
+    const founding=foundingImpact(state,catalog,generatedEra,profile.rankTier);
+    const altEra=founding.alt;
+    nextPower[state.factionId]=clamp((nextPower[state.factionId]??50)+founding.power,10,100);
+    for(const p of founding.worlds) nextOverrides[p.id]=state.factionId;
+    const flippedNames=founding.names;
 
     const sovereignJob = altEra.proceduralJobs[0];
     const newLoreEntry: LoreEntry = {
@@ -305,11 +296,13 @@ export function executeGalacticDirective(
       enactedByTitle: sovereignJob?.title ?? currentJob?.title ?? 'Supreme Sovereign',
       factionId: state.factionId,
       rankTier: Math.max(profile.rankTier, sovereignTier),
-      impactPct: 100,
-      summary: altEra.summary,
-      annualCreditModifier: 5500,
+      impactPct: founding.impactPct,
+      summary: founding.summary,
+      annualCreditModifier: founding.annual,
       statBonus: { charisma: 4, intellect: 4, combat: 3, morale: 12 },
     };
+    // Founding charters replace prior founding fiscal commitments; the history remains in lore.
+    nextDecrees=nextDecrees.filter(d=>!d.id.startsWith('decree_div_')&&!d.id.startsWith('dec_trans_'));
     nextDecrees.unshift(newDecree);
 
     const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
@@ -348,7 +341,7 @@ export function executeGalacticDirective(
     const nextGalacticState: GalacticTimelineState = {
       timelineMode: 'divergent',
       divergenceCount: gState.divergenceCount + 1,
-      galacticStability: clamp(gState.galacticStability + 12, 0, 100),
+      galacticStability: clamp(gState.galacticStability + founding.stability, 0, 100),
       activeAlternateEra: altEra,
       planetControlOverrides: nextOverrides,
       factionPowerBalance: nextPower,
@@ -371,6 +364,8 @@ export function executeGalacticDirective(
         ...apDir.state,
         ...divStatPatch,
         currentJobId: assignSovereignId,
+        apexPromotionProof: undefined,
+        yearsInCurrentJob: 0,
         highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
         careerHistory,
         credits: netCredits,
@@ -912,7 +907,7 @@ export function executeGalacticDirective(
     success: true,
     outcome: 'success',
     message: `${directive.title} succeeded!${extraNarrative} (${facName} Hegemony +${effectivePowerShift}%, +${meritEarned} Merit, +${directive.rewardCredits.toLocaleString()} cr)`,
-    state: {
+    state: recordApexOutcome({
       ...apDir.state,
       credits: netCredits,
       peakCredits: Math.max(state.peakCredits, netCredits),
@@ -941,6 +936,6 @@ export function executeGalacticDirective(
         proceduralLoreLog: nextLoreLog.slice(0, 20),
       },
       chronicle: prependChronicle(entry, state.chronicle),
-    },
+    },profile.rankTier,'directive',directive.id,directive.minTier>=7),
   };
 }

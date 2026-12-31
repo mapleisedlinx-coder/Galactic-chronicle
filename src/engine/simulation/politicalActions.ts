@@ -101,7 +101,7 @@ export function getPoliticalApexJob(
     const nextId = current.promotionPath.nextJobId;
     if (!nextId || visited.has(nextId)) break;
     const nextJob = getJobById(catalog, nextId);
-    if (!nextJob || !isPoliticalJob(nextJob)) break;
+    if (!nextJob || !isPoliticalJob(nextJob) || nextJob.rankTier >= 15) break;
     visited.add(nextJob.id);
     current = nextJob;
     hops += 1;
@@ -171,7 +171,7 @@ export function getPoliticalMenuSummary(
 
   let voteUnlockReason: string | null = null;
   if (isAtApex) {
-    voteUnlockReason = 'You already hold the supreme executive office of this chamber.';
+    voteUnlockReason = currentJob.rankTier >= 15 ? 'You already hold the supreme executive office of this chamber.' : 'You hold the highest office available through a chamber vote; sovereign ranks require earned career advancement.';
   } else if (!canCallVote) {
     let probe: JobData | undefined = currentJob;
     const seen = new Set<string>([currentJob.id]);
@@ -588,7 +588,7 @@ export function performPoliticalAction(
   }
 
   // Action 4: Call Vote of No Confidence (Senator tier or higher)
-  if (!summary.canCallVoteOfNoConfidence || !summary.apexJob) {
+  if (!summary.canCallVoteOfNoConfidence || !summary.apexJob || summary.apexJob.rankTier >= 15) {
     return {
       state,
       success: false,
@@ -629,6 +629,7 @@ export function performPoliticalAction(
       factionId: apexJob.faction !== 'independent_civilian' ? apexJob.faction : state.factionId,
       factionRep: nextRep,
       currentJobId: apexJob.id,
+      highestRankTier: Math.max(state.highestRankTier ?? 1, apexJob.rankTier),
       yearsInCurrentJob: 0,
       politicalPromotionBoost: 0,
       careerHistory: updatedHistory,

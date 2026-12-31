@@ -53,7 +53,7 @@ function findShortestLadderToTier(
 
   while (queue.length > 0) {
     const current = queue.shift()!;
-    const branchIds = getBranchTargetIds(current.job);
+    const branchIds = getBranchTargetIds(current.job, catalog);
     for (const nextId of branchIds) {
       if (visited.has(nextId)) continue;
       visited.add(nextId);

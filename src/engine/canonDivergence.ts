@@ -1,3 +1,4 @@
+import {previewReactiveApexFork} from './divergence/forks';
 import { latestCatalyst,threadExistsInEra,factionCurrent } from './divergence/context';
 import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp } from './limits';
@@ -495,6 +496,20 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
         },
       ];
 
+  // Apex story decisions use the same quote as the manual hub. A player who
+  // cannot fund a settlement can still play through the year by deferring it.
+  const signed=(n:number)=>n>0?'+'+n:String(n);
+  const apexChoices:EventChoice[]=rankTier>=GALACTIC_CANON_IMPACT_MIN_TIER
+    ? choices.flatMap(choice=>{
+        if(choice.id.startsWith('div_fork_defer::'))return [];
+        const kind:DivergenceForkChoice=choice.id.startsWith('div_fork_fracture::')?'fracture_open':choice.id.startsWith('div_fork_compromise::')?'shadow_compromise':'stabilize_canon';
+        const quote=previewReactiveApexFork(state,catalog,criticalThread.id,kind);
+        if(!quote||quote.blocked)return [];
+        return [{...choice,label:`${choice.label} · ${quote.fee.toLocaleString()} cr · ${quote.actionCost} AP · ${quote.worldIds.length} worlds · ${quote.years} years`,
+          outcomeText:`${choice.outcomeText} Immediate: stability ${signed(quote.immediate.stability)}, heat ${signed(quote.immediate.heat)}, faction power ${signed(quote.immediate.power)}, standing ${signed(quote.immediate.standing)}. No personal network dividend.`}];
+      }).concat([{id:`div_fork_defer::${criticalThread.id}`,label:'Defer settlement; let momentum build',outcomeText:'You kept the budget and action capacity available for a later decision. Institutions continue shaping the thread independently.',effects:{}}])
+    : state.sandboxRules?.history==='fixed'?choices.filter(c=>c.id.startsWith('div_fork_stabilize::')):choices;
+
   const event: EventData = {
     id: `proc_div_fork_${criticalThread.id}_${state.currentYear}`,
     title: `Timeline Turning Point: ${meta.label}`,
@@ -505,7 +520,7 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
     maxAge: 120,
     weight: 10,
     unique: false,
-    choices:state.sandboxRules?.history==='fixed'?choices.filter(c=>c.id.startsWith('div_fork_stabilize::')):choices,
+    choices:apexChoices,
   };
 
   return {

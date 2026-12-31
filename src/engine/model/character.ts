@@ -249,6 +249,7 @@ export interface CharacterState {
   minigameStats?: MinigameStatsRecord;
   /** 0-100: Promotion merit points earned from duty minigames, directives, and heroic service (reduces tenure surcharge) */
   promotionMerit?: number;
+  apexPromotionProof?: import('../governance/apexProof').ApexProofRecord;
   /** Tier-scaled galactic authority & procedural Canon/Legends alternate timeline state */
   galacticState?: GalacticTimelineState;
   /** Persistent Rivals & Bounty Hunters tracking the character */

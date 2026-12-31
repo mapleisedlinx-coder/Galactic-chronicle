@@ -81,6 +81,38 @@ try {
   }
   assert.deepEqual(errors,[]);
   console.log('Sovereign, Syndicate and Fleet selections work and persist across actual Career navigation and five layouts.');
+  // A Tier XV life with full passive merit and tenure still needs actual work.
+  const apexJobs=JSON.parse(await readFile('public/data/jobs_age_of_rebellion.json','utf8'));
+  const apex=apexJobs.find(j=>j.rankTier===15&&j.faction==='rebel_alliance'&&j.promotionPath.nextJobId);
+  assert.ok(apex);
+  const apexLife={...life,currentJobId:apex.id,highestRankTier:15,yearsInCurrentJob:12,promotionMerit:100,
+    actionsRemaining:10,maxActionsPerYear:10,stats:{...life.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},
+    factionRep:{...life.factionRep,rebel_alliance:100},careerHistory:[], apexPromotionProof:undefined,acknowledgedSupremacyTier:15};
+  const apexContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
+  await apexContext.route('**/*',r=> r.request().url().startsWith(base)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
+  await apexContext.addInitScript(state=>{
+    localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
+    localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
+  },apexLife);
+  const apexPage=await apexContext.newPage();apexPage.setDefaultTimeout(25000);
+  apexPage.on('pageerror',e=>errors.push(e.message));
+  const aid=n=>apexPage.getByTestId(n);
+  await apexPage.goto(base);await aid('title-continue-btn').click();
+  await aid('mobile-tab-path').click();
+  if(!(await aid('promotion-branches-section').count()))await aid('path-subtab-duty').click();
+  const checklist=aid('promotion-checklist-'+apex.promotionPath.nextJobId);
+  await checklist.waitFor();
+  assert.match(await checklist.innerText(),/Earned Sovereign Outcomes/);
+  assert.match(await checklist.innerText(),/substantial outcome needed/);
+  assert.equal(await aid('promote-branch-btn-'+apex.promotionPath.nextJobId).isEnabled(),false);
+  await aid('job-op-btn-routine').click();
+  assert.match(await checklist.innerText(),/1 · substantial outcome needed/);
+  await aid('job-op-btn-tactical').click();
+  assert.match(await checklist.innerText(),/2 · substantial outcome recorded/);
+  await apexContext.close();
+  assert.deepEqual(errors,[]);
+  console.log('Apex progress checklist blocks passive promotion and records two real operations.');
+
 } finally {
   await browser?.close();
   await new Promise(r=>server.httpServer.close(r));

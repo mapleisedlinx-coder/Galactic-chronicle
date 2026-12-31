@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter } from './engine';
 import {
@@ -53,7 +54,7 @@ import {
   setEstateWillPlan,
 } from './everydayExpanded';
 import { exportCharacterSaveJson, parseImportedSaveJson } from './saveSlots';
-import type { CharacterState } from './types';
+import type { CharacterState,JobData } from './types';
 
 function makeTestCharacter(overrides: Partial<CharacterState> = {}): CharacterState {
   const era = BASE_CATALOG.eras[0];
@@ -168,7 +169,9 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   assert.equal(allowedTier14Stabilize.success, true, 'Tier 14 Threshold can enact Stabilize Canon');
 
   // 3. Tier 15+ True Supremacy unlocks full Lore Master causal steering & Canon Divergence Forks
-  let ch = makeTestCharacter({ age: 28, highestRankTier: 15 });
+  const apexJob=(JSON.parse(readFileSync('public/data/jobs_dawn_of_jedi.json','utf8')) as JobData[]).find(j=>j.id==='doj_rep_first_chancellor_t15')!;
+  const apexCatalog={...BASE_CATALOG,jobs:[apexJob]};
+  let ch = makeTestCharacter({ age: 40, highestRankTier: 15,currentJobId:apexJob.id });
   const initialDiv = ensureReactiveDivergenceState(ch);
   assert.equal(initialDiv.threads.length, 18);
 
@@ -180,7 +183,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
 
   const res = consultLoreMasterOnDivergence(
     ch,
-    BASE_CATALOG,
+    apexCatalog,
     'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary',
     'auto'
   );
@@ -202,7 +205,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   assert.ok(rimThread.progress > 0);
   assert.equal(ch.localLoreMaster?.transcripts.length, 1);
 
-  const narration = buildDivergenceNarrationScript(ch, BASE_CATALOG);
+  const narration = buildDivergenceNarrationScript(ch, apexCatalog);
   assert.ok(narration.includes(ch.name));
   assert.ok(narration.includes('Rank Tier 15'));
   assert.ok(narration.includes(afterDiv.timelineBranchTitle));
@@ -216,9 +219,9 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
       pressureDelta: 65,
       summary: 'Sanctuary Exodus completed',
     },
-    BASE_CATALOG
+    apexCatalog
   );
-  const forkRes = enactReactiveDivergenceFork(ch, BASE_CATALOG, 'order_survival', 'fracture_open');
+  const forkRes = enactReactiveDivergenceFork(ch, apexCatalog, 'order_survival', 'fracture_open');
   assert.equal(forkRes.success, true);
   ch = forkRes.state;
   const fractured = ensureReactiveDivergenceState(ch);
@@ -230,9 +233,9 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   );
 
   // Advance and verify aftermath + heir inheritance
-  const aged = advanceReactiveDivergenceOnAgeUp(ch, BASE_CATALOG);
+  const aged = advanceReactiveDivergenceOnAgeUp(ch, apexCatalog);
   assert.ok(aged.divergenceEngine);
-  const aftermath = evaluateDivergenceAftermathEvent(ch, BASE_CATALOG, () => 0.01);
+  const aftermath = evaluateDivergenceAftermathEvent(ch, apexCatalog, () => 0.01);
   assert.ok(aftermath === null || typeof aftermath.title === 'string');
 
   const inheritedDiv = inheritDivergenceEngineForHeir(ch);

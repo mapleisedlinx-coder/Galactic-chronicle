@@ -109,6 +109,9 @@ function inspectJobEligibility(
   if(job.rankTier > 1 || job.rankTier > playerTier) add('tier','Rank Tier',`T${playerTier}`,`T${job.rankTier}`,
     job.rankTier <= playerTier || isDirectJediPadawanEntry,
     `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
+  if(job.rankTier>=15 && !state.careerHistory.some(r=>r.jobId===job.id && r.rankTier>=job.rankTier)){
+    add('apex_appointment','Sovereign appointment','Not previously held','Earn this appointment',false,'This sovereign rank belongs to a specific career ladder. Earn it through promotion; a past title in another career cannot grant it.');
+  }
   const reappointment=authorityReappointmentLock(state,catalog,job);
   if(reappointment)add('authority_reappointment','Institutional review','Restricted','Eligible',false,reappointment);
   const minAge = getJobMinimumAge(job);
@@ -412,6 +415,7 @@ export function applyForJob(
     yearsInCurrentJob: 0,
     // Promotion readiness belongs to the prior assignment; accumulated rank and experience remain.
     promotionMerit: 0,
+    apexPromotionProof: undefined,
     highestRankTier: Math.max(unlockedTier, job.rankTier),
     retirement: null,
     politicalPromotionBoost: 0,
@@ -505,6 +509,7 @@ export function resignFromJob(
     currentJobId: null,
     yearsInCurrentJob: 0,
     promotionMerit: 0,
+    apexPromotionProof: undefined,
     politicalPromotionBoost: 0,
     pendingPromotionOffer: null,
     electionState: nextElectionState,

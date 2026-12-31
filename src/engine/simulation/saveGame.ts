@@ -59,7 +59,7 @@ import {
   saveCharacterToSlot,
 } from '../saves/slots';
 import type { SaveSlotId } from '../saves/slots';
-import { invalidSaveShape, parseImportedSaveJson } from '../saves/importSave';
+import { invalidSaveShape, parseImportedSaveJson, repairLegacyStoryletSave } from '../saves/importSave';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import { ensureDailyLifeState } from '../dailyLife';
 import { ensureFrontierState } from '../frontier/state';
@@ -79,14 +79,15 @@ import { sanitizeDramaticPacingState, sanitizePendingTurningPoint } from '../dra
 export function migrateCharacterState(parsed: Partial<CharacterState> | null | undefined, register = true): CharacterState | null {
   // A malformed nested legacy field must never throw past the save boundary.
   try {
-    if (!parsed || invalidSaveShape(parsed) || !parsed.id || !parsed.speciesId ||
-        !parsed.speciesName || !parsed.factionId || typeof parsed.alive !== 'boolean' ||
-        !Number.isFinite(parsed.currentYear) || !Number.isFinite(parsed.lifespanMin) ||
-        !Number.isFinite(parsed.lifespanMax) || !Number.isFinite(parsed.credits) ||
-        !parsed.stats || !['health','morale','intellect','combat','charisma'].every(
-          stat => Number.isFinite(parsed.stats![stat as keyof CharacterState['stats']])
+    const repaired=repairLegacyStoryletSave(parsed);
+    if (!repaired || invalidSaveShape(repaired) || !repaired.id || !repaired.speciesId ||
+        !repaired.speciesName || !repaired.factionId || typeof repaired.alive !== 'boolean' ||
+        !Number.isFinite(repaired.currentYear) || !Number.isFinite(repaired.lifespanMin) ||
+        !Number.isFinite(repaired.lifespanMax) || !Number.isFinite(repaired.credits) ||
+        !repaired.stats || !['health','morale','intellect','combat','charisma'].every(
+          stat => Number.isFinite(repaired.stats![stat as keyof CharacterState['stats']])
         )) return null;
-    return migrateValidatedCharacterState(parsed, register);
+    return migrateValidatedCharacterState(repaired, register);
   } catch {
     return null;
   }

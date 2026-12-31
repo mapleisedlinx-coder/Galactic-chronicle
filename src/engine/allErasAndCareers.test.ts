@@ -199,6 +199,37 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
         promotionMerit: 100,
       };
       const options = getPromotionOptions(promoCandidate, catalog);
+      const actualIds = new Set(options.map(opt => opt.targetJob.id));
+      const declaredIds = new Set([...(job.promotionPath.branchJobIds ?? []), ...(job.promotion_paths ?? []),
+        ...(job.promotionPath.nextJobId ? [job.promotionPath.nextJobId] : [])]);
+      for (const id of declaredIds) {
+        const target = jobs.find(j => j.id === id);
+        if (!target) continue;
+        if (target.rankTier >= 15 && target.rankTier !== job.rankTier + 1) {
+          assert.equal(actualIds.has(id), false, `[${era.id}] Invalid apex rank jump ${job.id} -> ${id}`);
+          assert.equal(promoteCharacter(promoCandidate, catalog, id).success, false);
+        } else if (target.rankTier === job.rankTier + 1) {
+          assert.ok(actualIds.has(id), `[${era.id}] Adjacent promotion hidden ${job.id} -> ${id}`);
+        }
+      }
+      const apexOptions = options.filter(opt => opt.targetJob.rankTier >= 15 && opt.targetJob.rankTier > job.rankTier);
+      let earnedProof = promoCandidate.apexPromotionProof;
+      if (apexOptions.length > 0) {
+        let working: CharacterState = { ...promoCandidate, actionsRemaining: 15, highestRankTier: job.rankTier };
+        const operations = getAvailableJobOperations(working, catalog);
+        const requiredCount = apexOptions.some(opt => opt.targetJob.rankTier >= 18) ? 3 : 2;
+        const substantial = operations.find(op => op.riskTier !== 'routine');
+        assert.ok(substantial, `[${era.id}] No meaningful operation for ${job.id}`);
+        const selections = [substantial, ...operations.filter(op => op.id !== substantial.id)].slice(0, requiredCount);
+        assert.equal(selections.length, requiredCount, `[${era.id}] Insufficient distinct operations for ${job.id}`);
+        for (const op of selections) {
+          // Reapply synthetic max qualifications after real work clamps stats.
+          const result = executeJobOperation({ ...working, stats: promoCandidate.stats, forceLevel: promoCandidate.forceLevel }, op.id, catalog, () => 0);
+          assert.ok(result.success && result.passed, `[${era.id}] Operation ${op.id}: ${result.message}`);
+          working = result.state;
+        }
+        earnedProof = working.apexPromotionProof;
+      }
       for (const opt of options) {
         const target = opt.targetJob;
         const tReq = target.requirements;
@@ -215,6 +246,13 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
           currentPlanetId:
             tReqPlanets.length > 0 ? tReqPlanets[0].id : promoCandidate.currentPlanetId,
         };
+        if (target.rankTier >= 15 && target.rankTier > job.rankTier) {
+          const passive = checkPromotionEligibility(readyState, catalog, target.id);
+          assert.equal(passive.eligible, false, `[${era.id}] Passive merit unlocked ${job.id} -> ${target.id}`);
+          assert.ok(passive.reasons.some(reason => reason.includes('Earn sovereign advancement')));
+          // Keep the original fully-qualified fixture intact: operations can clamp synthetic max stats.
+          readyState.apexPromotionProof = earnedProof;
+        }
         const pel = checkPromotionEligibility(readyState, catalog, target.id);
         assert.equal(
           pel.eligible,
@@ -231,6 +269,18 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
 
   assert.ok(totalHires >= 100, `Expected 100+ Tier 1 hires verified, got ${totalHires}`);
   assert.ok(totalPromos >= 1200, `Expected 1200+ promotion edges verified, got ${totalPromos}`);
+});
+
+test('New Jedi Order legacy stale branch cannot skip from Tier 11 to 15 or hide canonical Tier 12', () => {
+  const catalog = buildCatalogForEra('new_jedi_order');
+  const job = catalog.jobs.find(j => j.id === 'njo_jedi_reborn_council_master')!;
+  const character = createCharacter(catalog, { name: 'Order Auditor', eraId: 'new_jedi_order', startingAge: 55, forceSensitive: true });
+  const state: CharacterState = { ...character, currentJobId: job.id, yearsInCurrentJob: 20, promotionMerit: 100 };
+  const target = 'new_jedi_order_jedi_mythic_whills_grand_master';
+  const options = getPromotionOptions(state, catalog);
+  assert.ok(options.some(opt => opt.targetJob.id === job.promotionPath.nextJobId && opt.targetJob.rankTier === 12));
+  assert.ok(!options.some(opt => opt.targetJob.id === target));
+  assert.equal(promoteCharacter(state, catalog, target).success, false);
 });
 
 test('All Galactic Era Transitions: faction/job validity, non-Force filtering, and child transition safety', () => {

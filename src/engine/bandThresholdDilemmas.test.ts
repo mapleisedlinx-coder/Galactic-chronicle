@@ -222,6 +222,19 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
     yearsInCurrentJob: 10,
     promotionMerit: 100,
   };
+  // This isolated charter fixture uses synthetic jobs, so seed exact appointment-linked outcomes.
+  const appointment = [...ready15.careerHistory].reverse().find(record => record.jobId === jobT14.id && record.endYear === null);
+  assert.ok(appointment);
+  assert.equal(promoteCharacter(ready15, catalog, jobT15.id, 'b15_military_pax_armada').success, false);
+  ready15.apexPromotionProof = {
+    owner: ready15.id,
+    jobId: jobT14.id,
+    startedYear: appointment.startYear,
+    outcomes: [
+      { id: 'test-charter-field', kind: 'field', year: ready15.currentYear, substantial: true },
+      { id: 'test-charter-duty', kind: 'duty', year: ready15.currentYear, substantial: false },
+    ],
+  };
   const res15 = promoteCharacter(ready15, catalog, jobT15.id, 'b15_military_pax_armada');
   assert.equal(res15.success, true, res15.message);
   assert.equal(res15.state.swornBandCharters?.[15]?.title, 'Pax Armada Decree');

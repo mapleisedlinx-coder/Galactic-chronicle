@@ -1,5 +1,6 @@
 import type { CharacterState, DivergenceThreadId, DivergenceCausalThread, DivergenceForkChoice, GameCatalog, DivergenceInputRecord, ReactiveDivergenceRipple } from '../types';
 import { getThreadMeta } from './threads';
+import {mandateLocalImpact,rippleMandate} from './apex';
 import { resolvePlanetFactionController } from '../galacticCrises';
 
 // The world has institutions and interests of its own. These are game-world
@@ -72,11 +73,7 @@ export function chooseWorldFork(s:CharacterState,t:DivergenceCausalThread, evide
 }
 
 export function rippleLocalImpact(r:ReactiveDivergenceRipple) {
-  const category=getThreadMeta(r.threadId).category;
-  if(r.forkChoice==='stabilize_canon')return {pay:4,cost:-4,business:5,cargo:-3};
-  if(r.forkChoice==='shadow_compromise')return category==='commerce'?{pay:2,cost:3,business:7,cargo:5}:{pay:2,cost:2,business:3,cargo:2};
-  if(['syndicate_dominance','imperial_doctrine','warlord_splinter_factions','fringe_corsair_armadas','corporate_hegemony','sith_ascendancy','forbidden_sith_archives'].includes(r.threadId))return {pay:-6,cost:9,business:-8,cargo:7};
-  return {pay:5,cost:-3,business:6,cargo:-2};
+  return mandateLocalImpact(r.threadId,r.forkChoice,getThreadMeta(r.threadId).category,rippleMandate(r)?.scale??1);
 }
 
 // The quote gets one bounded shock, keyed to the actual affected world. Global
@@ -84,7 +81,7 @@ export function rippleLocalImpact(r:ReactiveDivergenceRipple) {
 export function localTimelineShock(s:CharacterState,planetId:string) {
   if(s.sandboxRules?.history==='fixed'||s.sandboxRules?.challenge!=null)return;
   const div=s.divergenceEngine;
-  const candidates=(div?.ripples??[]).filter(r=>r.active&&(r.planetId===planetId||r.affectedPlanetIds?.includes(planetId))&&r.enactedYear<=s.currentYear&&s.currentYear-r.enactedYear<12)
+  const candidates=(div?.ripples??[]).filter(r=>r.active&&(r.planetId===planetId||r.affectedPlanetIds?.includes(planetId))&&r.enactedYear<=s.currentYear&&s.currentYear-r.enactedYear<(rippleMandate(r)?.years??12))
     .sort((a,b)=>b.enactedYear-a.enactedYear||a.id.localeCompare(b.id));
   const r=candidates[0];
   if(r){const fx=rippleLocalImpact(r);return {id:'timeline/'+r.id,label:r.title,...fx,severity:Math.abs(fx.business)+Math.max(0,fx.cost)};}

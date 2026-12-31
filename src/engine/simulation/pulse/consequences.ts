@@ -39,7 +39,7 @@ export function applyLivingPulsePostChoice(
     const parts = eventId.split('__');
     const targetJobId = decodeURIComponent(parts[1] ?? '');
     const targetJob = getJobById(catalog, targetJobId);
-    if (state.age < ADULT_AGE || !targetJob || !isJobAgeEligible(state.age,targetJob)) return state;
+    if (state.age < ADULT_AGE || !targetJob || targetJob.rankTier >= 15 || !isJobAgeEligible(state.age,targetJob)) return state;
     const isEntry = eventId.startsWith('living_career_entry__');
     const companyTier=getBusinessTierFromJobId(targetJob.id);
     const activeCompanyTier=getBusinessTierFromJobId(state.currentJobId);

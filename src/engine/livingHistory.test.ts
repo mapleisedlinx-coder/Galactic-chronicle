@@ -338,7 +338,7 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
   );
 
   // Tier 14+ unlocks Canon Divergence
-  const tier14Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_CANON_IMPACT_MIN_TIER);
+  const tier14Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_CANON_IMPACT_MIN_TIER&&j.faction===richTier12.factionId);
   const richTier14 = {
     ...richTier12,
     age:Math.max(richTier12.age,tier14Job?getJobMinimumAge(tier14Job):richTier12.age),

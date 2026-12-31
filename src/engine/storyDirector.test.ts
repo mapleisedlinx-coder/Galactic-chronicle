@@ -115,7 +115,7 @@ test('ordinary characters cannot turn routine choices into world-scale forks; au
  assert.equal(impossible,old);
 });
 test('Oracle what-if is advisory, actual directives once a year, retired characters cannot claim apex authority',()=>{
- const s={...make(),highestRankTier:15};
+ const base=make(50);const job=c.jobs.find(j=>j.rankTier===15&&j.faction===base.factionId)!;const s={...base,highestRankTier:15,currentJobId:job.id};
  const prompt='What if the Republic opened a sanctuary?';
  const preview=previewOracleDirectiveRipple(s,c,prompt)!;
  assert.equal(preview.projectedPrimaryDelta,0);
@@ -127,7 +127,7 @@ test('Oracle what-if is advisory, actual directives once a year, retired charact
  const second=consultLoreMasterOnDivergence(first.state,c,'Protect Jedi archives and establish an independent sanctuary');
  assert.equal(second.entry?.pressureApplied,0);
  assert.deepEqual(ensureReactiveDivergenceState(second.state),ensureReactiveDivergenceState(first.state));
- const retired={...s,retirement:{retiredYear:s.currentYear,retiredAge:s.age,formerJobTitle:'Former leader',formerFactionId:s.factionId,formerRankTier:15,totalYearsServed:25,annualPension:500}};
+ const retired={...s,currentJobId:null,retirement:{retiredYear:s.currentYear,retiredAge:s.age,formerJobTitle:'Former leader',formerFactionId:s.factionId,formerRankTier:15,totalYearsServed:25,annualPension:500}};
  assert.ok(getEffectiveDivergenceRankTier(retired,c)<14);
 });
 

@@ -182,7 +182,7 @@ export function resolveEventChoice(
     let nextPendingPromotionOffer = state.pendingPromotionOffer;
     if (outcome.assign_job_id) {
       const assignedJob = findJobInStateOrCatalog(state, catalog, outcome.assign_job_id);
-      if (assignedJob && isJobAgeEligible(state.age,assignedJob) && (!isGarCloneJob(assignedJob)||state.speciesId==='clone') && (!assignedJob.requirements.species?.length||assignedJob.requirements.species.includes(state.speciesId)) && (!assignedJob.requirements.originId||assignedJob.requirements.originId===state.originId)) {
+      if (assignedJob && (assignedJob.rankTier < 15 || assignedJob.id === state.currentJobId) && isJobAgeEligible(state.age,assignedJob) && (!isGarCloneJob(assignedJob)||state.speciesId==='clone') && (!assignedJob.requirements.species?.length||assignedJob.requirements.species.includes(state.speciesId)) && (!assignedJob.requirements.originId||assignedJob.requirements.originId===state.originId)) {
         if (currentJobId && currentJobId !== assignedJob.id) {
           careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
         }

@@ -908,6 +908,9 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               {galacticState.activeAlternateEra.loreTradition} — Active Crisis Vector:{' '}
               <strong>{galacticState.activeAlternateEra.crisisVector}</strong>.
             </p>
+            <p className="text-xs text-[#F4D18C]" data-testid="alternate-era-founding-consequences">
+              {galacticState.activeAlternateEra.summary}
+            </p>
 
             {onCommitExpansionState &&
               (() => {

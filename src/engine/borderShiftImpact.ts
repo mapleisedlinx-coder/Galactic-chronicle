@@ -238,8 +238,8 @@ export function evaluateBorderShiftImpact(
       costCredits: state.credits >= transferFee ? transferFee : 0,
       targetFactionId: controllerFactionId,
       targetFactionName: controllerName,
-      available: state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison && !NEUTRAL_FACTION_IDS.has(controllerFactionId),
-      unavailableReason: state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : NEUTRAL_FACTION_IDS.has(controllerFactionId)
+      available: currentJob.rankTier < 15 && state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison && !NEUTRAL_FACTION_IDS.has(controllerFactionId),
+      unavailableReason: currentJob.rankTier >= 15 ? 'Sovereign authority cannot transfer by local accreditation. Relocate or resign to operate independently.' : state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : NEUTRAL_FACTION_IDS.has(controllerFactionId)
         ? 'World is currently under independent administration.'
         : undefined,
     });
@@ -353,7 +353,7 @@ export function resolveDisplacedCareerAction(
     // Attempt to map to an equivalent tier job under the new controller; if none exists, retain current job title & update allegiance
     const equivalentJob = catalog.jobs.find(
       (j) =>
-        j.faction === newFacId && isJobAgeEligible(state.age,j) &&
+        j.faction === newFacId && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
         (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)
@@ -391,7 +391,7 @@ export function resolveDisplacedCareerAction(
     nextFactionRep.independent_civilian = clamp((nextFactionRep.independent_civilian ?? 0) + 4, -100, 100);
     const independentJob = catalog.jobs.find(
       (j) =>
-        (j.faction === 'independent_civilian' || j.faction === 'independent') && isJobAgeEligible(state.age,j) &&
+        (j.faction === 'independent_civilian' || j.faction === 'independent') && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
         (!currentJob || Math.abs((j.rankTier ?? 1) - (currentJob.rankTier ?? 1)) <= 1) &&
         (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
           state.forceSensitive)

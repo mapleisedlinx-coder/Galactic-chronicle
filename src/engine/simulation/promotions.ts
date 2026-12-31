@@ -1,3 +1,4 @@
+import { getApexPromotionGate } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -53,16 +54,19 @@ import {
   resolvePromotionTrack,
 } from './promotionTracks';
 
-export function getBranchTargetIds(job: JobData): string[] {
-  const list =
-    job.promotionPath.branchJobIds && job.promotionPath.branchJobIds.length > 0
-      ? job.promotionPath.branchJobIds
-      : job.promotion_paths && job.promotion_paths.length > 0
-        ? job.promotion_paths
-        : job.promotionPath.nextJobId
-          ? [job.promotionPath.nextJobId]
-          : [];
-  return Array.from(new Set(list));
+export function getBranchTargetIds(job: JobData, catalog: GameCatalog): string[] {
+  const declared = job.promotionPath.branchJobIds ?? [];
+  const legacy = job.promotion_paths ?? [];
+  const next = job.promotionPath.nextJobId;
+  const preferred = declared.length ? declared : legacy.length ? legacy : next ? [next] : [];
+  const adjacent = [...declared, ...legacy, ...(next ? [next] : [])]
+    .filter(id => getJobById(catalog, id)?.rankTier === job.rankTier + 1);
+  // Keep established lower-tier branches; add only valid adjacent alternatives from stale metadata.
+  return Array.from(new Set([...preferred, ...adjacent])).filter(id => {
+    const target = getJobById(catalog, id);
+    // The old branch metadata is not allowed to skip an apex appointment.
+    return !!target && (target.rankTier < 15 || target.rankTier === job.rankTier + 1);
+  });
 }
 
 function evaluateSinglePromotionTarget(
@@ -270,6 +274,12 @@ function evaluateSinglePromotionTarget(
     });
   }
 
+  if (targetTier >= 15 && targetTier > currentJob.rankTier) {
+    const proof = getApexPromotionGate(state,targetTier);
+    if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive.`);
+    checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
+  }
+
   // Track-scaled faction standing floor
   const reqRep = Math.max(
     currentJob.promotionPath.minFactionRep ?? -100,
@@ -464,7 +474,7 @@ export function getPromotionOptions(
   catalog = catalogForCharacter(catalog,state);
   const currentJob = getJobById(catalog, state.currentJobId);
   if (!currentJob) return [];
-  const targetIds = getBranchTargetIds(currentJob);
+  const targetIds = getBranchTargetIds(currentJob, catalog);
   const options: PromotionBranchOption[] = [];
   for (const tid of targetIds) {
     const targetJob = getJobById(catalog, tid);
@@ -725,6 +735,7 @@ export function promoteCharacter(
     pendingPromotionOffer: null,
     politicalPromotionBoost: 0,
     promotionMerit: momentumMerit,
+    apexPromotionProof: undefined,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     factionRep: nextRep,

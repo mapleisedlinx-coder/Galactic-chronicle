@@ -1,3 +1,4 @@
+import { recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { recordMasteryDutyProof } from '../professionMastery';
 import { prependChronicle } from '../chronicle/entries';
@@ -238,7 +239,7 @@ export function applyMinigameOutcome(
     message: payload.won
       ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}${repeatNote}.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit)${repeatNote}.`,
-    state: (payload.won ? recordMasteryDutyProof : (s: CharacterState) => s)({
+    state: (payload.won ? (s: CharacterState) => recordApexOutcome(recordMasteryDutyProof(s,job,mg,payload.score),job.rankTier,'duty',mg.id,payload.score>=90) : (s: CharacterState) => s)({
       ...apMg.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -250,6 +251,6 @@ export function applyMinigameOutcome(
       forceAlignment: updated.forceAlignment,
       minigameStats: recordMinigameStats(state.minigameStats, mg.type, payload.won, payload.score),
       chronicle: prependChronicle(entry, state.chronicle),
-    }, job, mg, payload.score),
+    }),
   };
 }
