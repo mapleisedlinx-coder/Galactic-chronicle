@@ -1,4 +1,8 @@
 import { clampRange as clamp } from '../limits';
+import {apexMandate,rippleMandate,mandateIsEnforced,mandateYearEffects} from './apex';
+import {findJobInStateOrCatalog} from '../governance/registry';
+import {getElectionCatalog} from '../elections/rules';
+import {isElectedOfficeJobId} from '../elections/office';
 import historicalThreadsJson from '../../data/historical_threads.json';
 import { AGE_GATES } from '../ageAndRoleGates';
 import {
@@ -171,17 +175,33 @@ export function getEffectiveDivergenceRankTier(
   state: CharacterState,
   catalog?: GameCatalog | null
 ): number {
-  const activeJob = state.currentJobId
-    ? catalog?.jobs.find((j) => j.id === state.currentJobId)
-    : undefined;
   if(state.age<18||state.prison||!state.alive)return 0;
   const office=state.electionState?.heldOffice;
-  const officeRank=office&&office.eraId===state.eraId&&office.factionId===state.factionId&&office.termYearsLeft>0?office.unlockedPoliticalRankTier??0:0;
-  if(activeJob)return clamp(Math.max(activeJob.rankTier,officeRank),0,20);
+  const officeIsCurrent=!!office&&office.eraId===state.eraId&&office.factionId===state.factionId&&office.termYearsLeft>0;
+  const oldOfficeRank=officeIsCurrent?office?.unlockedPoliticalRankTier??0:0;
+  // Legacy lower-band office values are retained, but apex authority requires
+  // an actual term whose rank is supported by the election definition.
+  const officeDef=officeIsCurrent?getElectionCatalog(catalog??undefined).tiers.find(t=>t.id===office!.tierId&&t.tierNumber===office!.tierNumber):undefined;
+  const provenOfficeRank=officeDef&&office!.electedYear<=state.currentYear&&office!.termYearsLeft<=office!.termYears?Math.min(oldOfficeRank,officeDef.unlockedPoliticalRankTier):0;
+  const officeRank=oldOfficeRank>=GALACTIC_CANON_IMPACT_MIN_TIER?Math.max(Math.min(oldOfficeRank,GALACTIC_CANON_IMPACT_MIN_TIER-1),provenOfficeRank):oldOfficeRank;
+
+  const activeJob=state.currentJobId&&catalog?findJobInStateOrCatalog(state,catalog,state.currentJobId):undefined;
+  if(activeJob){
+    const eraValid=activeJob.era.includes(state.eraId);
+    const factionValid=activeJob.faction===state.factionId||Boolean(activeJob.civilianInstitution&&state.factionId==='independent_civilian');
+    const elected=isElectedOfficeJobId(activeJob.id);
+    const rank=activeJob.rankTier;
+    const apexJobValid=eraValid&&factionValid&&(!elected||officeIsCurrent&&provenOfficeRank>=GALACTIC_CANON_IMPACT_MIN_TIER);
+    const activeRank=rank>=GALACTIC_CANON_IMPACT_MIN_TIER?(apexJobValid?(elected?Math.min(rank,provenOfficeRank):rank):GALACTIC_CANON_IMPACT_MIN_TIER-1):rank;
+    return clamp(Math.max(activeRank,officeRank),0,20);
+  }
   if(state.retirement)return clamp(Math.max(Math.min(state.retirement.formerRankTier,REGIONAL_INFLUENCE_MIN_TIER),officeRank),0,20);
   // A known former post grants respect, not the powers of a vacant office.
   if(!state.currentJobId&&state.careerHistory.length)return clamp(Math.max(Math.min(state.highestRankTier??1,REGIONAL_INFLUENCE_MIN_TIER),officeRank),0,20);
-  return clamp(Math.max(state.highestRankTier??1,officeRank),0,20);
+  // Older fixture/save histories can contain a rank without a corresponding
+  // appointment. Keep their historical rank intact, but never authorize apex
+  // mandates or Tier 15+ forks solely from that cached record.
+  return clamp(Math.max(Math.min(state.highestRankTier??1,GALACTIC_CANON_IMPACT_MIN_TIER-1),officeRank),0,20);
 }
 
 export function getReactiveDivergenceGateSummary(
@@ -230,6 +250,9 @@ export function getReactiveDivergenceGateSummary(
     authorityNotice = `Regional Influence (Tier ${rankTier}): Can steer threads up to ${REGIONAL_THREAD_PRESSURE_CAP}% and sign Regional Compacts (50%+). Reach Tier ${GALACTIC_SECTOR_IMPACT_MIN_TIER}+ to stabilize sector threads and Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to fracture Galactic Canon.`;
   } else if (rankTier < GALACTIC_CANON_IMPACT_MIN_TIER) {
     authorityNotice = `Sector High Command (Tier ${rankTier}): Can steer threads to 100% and enact Stabilize Canon. Reach Apex Tier ${GALACTIC_CANON_IMPACT_MIN_TIER}+ to permanently fracture Galactic Canon.`;
+  } else {
+    const mandate=apexMandate(rankTier);
+    if(mandate)authorityNotice=`Tier ${rankTier} · ${mandate.label}: up to ${mandate.worlds} worlds, ${mandate.years} years of bounded economic and political consequences; one mandate per year. Implementation consumes credits and actions; settlement reversal cools off for ${mandate.cooldown} years.`;
   }
 
   return {
@@ -340,7 +363,7 @@ export function computeActiveDivergenceWorldEffects(
   const activeSplinters = current.splinters ?? [];
   const counterTensionCount = current.threads.filter((t) => (t.counterPressure ?? 0) >= 35).length;
 
-  const fundedRipples=activeRipples.filter(r=>!r.automated&&!r.id.startsWith('canon/')&&(!r.actorId||r.actorId===state.id)&&state.age>=18);
+  const fundedRipples=activeRipples.filter(r=>!rippleMandate(r)&&!r.automated&&!r.id.startsWith('canon/')&&(!r.actorId||r.actorId===state.id)&&state.age>=18);
   const relevantCompacts=state.age>=18?activeCompacts.filter(c=>!c.ownerId||c.ownerId===state.id):[];
   const compactDividend = Math.min(
     1500,
@@ -359,9 +382,19 @@ export function computeActiveDivergenceWorldEffects(
   let stabilityAnnualDrift = 0;
   let repSwayBonus = 0;
 
+  const enforcingMandates=activeRipples.filter(r=>mandateIsEnforced(state,r));
   for (const r of activeRipples) {
     const relevant=state.age>=18&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId||!r.actorFactionId&&!r.automated);
     const exposed=r.planetId===state.currentPlanetId||r.affectedPlanetIds?.includes(state.currentPlanetId)||relevant;
+    const mandate=rippleMandate(r);
+    if(mandate){
+      if(!mandateIsEnforced(state,r))continue;
+      const fx=mandateYearEffects(mandate.tier,r.forkChoice,r.threadId);
+      stabilityAnnualDrift+=fx.stability;
+      annualHeatDrift+=exposed?fx.heat:0;
+      repSwayBonus+=relevant?fx.standing:0;
+      continue;
+    }
     if (r.forkChoice === 'stabilize_canon') {
       stabilityAnnualDrift += 2;
       annualHeatDrift -= exposed?1:0;
@@ -402,11 +435,15 @@ export function computeActiveDivergenceWorldEffects(
     stabilityAnnualDrift -= Math.min(2, hostileSplinters.length);
   }
 
-  annualHeatDrift = clamp(annualHeatDrift, -4, 4);
-  stabilityAnnualDrift = clamp(stabilityAnnualDrift, -4, 4);
-  repSwayBonus = clamp(repSwayBonus, 0, 6);
+  annualHeatDrift = clamp(annualHeatDrift, enforcingMandates.length?-8:-4, enforcingMandates.length?8:4);
+  stabilityAnnualDrift = clamp(stabilityAnnualDrift, enforcingMandates.length?-8:-4, enforcingMandates.length?8:4);
+  repSwayBonus = clamp(repSwayBonus, enforcingMandates.length?-6:0, enforcingMandates.length?8:6);
 
   const activeModifiers: string[] = [];
+  for(const ripple of enforcingMandates){
+    const mandate=rippleMandate(ripple)!;
+    activeModifiers.push(`Tier ${mandate.tier} ${mandate.label} · ${ripple.affectedPlanetIds?.length??0} worlds · ${mandate.years-(state.currentYear-ripple.enactedYear)} years remaining`);
+  }
   if (annualRippleDividend > 0) {
     activeModifiers.push(`+${annualRippleDividend.toLocaleString()} cr/yr Timeline Network Dividend`);
   }
@@ -420,8 +457,8 @@ export function computeActiveDivergenceWorldEffects(
   } else if (stabilityAnnualDrift < 0) {
     activeModifiers.push(`${stabilityAnnualDrift} Galactic Stability/yr (Era Upheaval)`);
   }
-  if (repSwayBonus > 0) {
-    activeModifiers.push(`+${repSwayBonus} Annual Faction Standing Sway`);
+  if (repSwayBonus !== 0) {
+    activeModifiers.push(`${repSwayBonus>0?'+':''}${repSwayBonus} Annual Faction Standing Sway`);
   }
   if (activeCompacts.length > 0) {
     activeModifiers.push(

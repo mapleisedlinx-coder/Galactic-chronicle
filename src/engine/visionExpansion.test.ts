@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {buildCatalogForEra} from './testCatalog';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -89,13 +90,15 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   const allFlashpoints = getAllCanonFlashpoints();
   assert.ok(allFlashpoints.length >= 8, 'Expected at least 8 canon flashpoints in data catalog');
 
-  const state = makeBaseCharacter({ eraId: 'clone_wars', factionId: 'galactic_republic' });
-  const statuses = getCanonFlashpointsForCharacter(state, catalog);
+  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
+  const apexCatalog={...catalog,jobs:[appointment]};
+  const state={...makeBaseCharacter({eraId:'clone_wars',factionId:'galactic_republic'}),age:50,currentJobId:appointment.id};
+  const statuses = getCanonFlashpointsForCharacter(state, apexCatalog);
   const order66 = statuses.find((s) => s.def.id === 'stop_order_66');
   assert.ok(order66, 'Expected stop_order_66 flashpoint');
   assert.equal(order66.eligible, true, `Expected eligible flashpoint, got unmet: ${order66.unmetReasons.join(', ')}`);
 
-  const res = triggerCanonDivergence(state, catalog, 'stop_order_66');
+  const res = triggerCanonDivergence(state, apexCatalog, 'stop_order_66');
   assert.equal(res.success, true);
   assert.ok(res.record);
   assert.equal(res.state.canonDivergences?.length, 1);
@@ -106,7 +109,7 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   );
 
   // Re-triggering same flashpoint is blocked
-  const dup = triggerCanonDivergence(res.state, catalog, 'stop_order_66');
+  const dup = triggerCanonDivergence(res.state, apexCatalog, 'stop_order_66');
   assert.equal(dup.success, false);
 
   // Bonus summary reflects active divergence
@@ -116,12 +119,12 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   assert.equal(summary.showdownCloutBonus, 4);
 
   // Age up preserves divergence record cleanly
-  const aged = ageUpYear(res.state, catalog, () => 0.5);
+  const aged = ageUpYear(res.state, apexCatalog, () => 0.5);
   assert.equal(aged.canonDivergences?.length, 1);
 
   // Heir inherits parent's canon divergences permanently
   const withChild = addPlayableChild(res.state, 'child_heir_div', 'Lyra Voss');
-  const heirRes = continueAsChild(withChild, 'child_heir_div', catalog);
+  const heirRes = continueAsChild(withChild, 'child_heir_div', apexCatalog);
   assert.equal(heirRes.success, true);
   assert.equal(heirRes.state.canonDivergences?.length, 1);
   assert.equal(heirRes.state.canonDivergences?.[0].flashpointId, 'stop_order_66');

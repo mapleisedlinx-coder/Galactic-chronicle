@@ -149,6 +149,8 @@ export function resolveElectionDay(
       getRegisteredElectedOfficeJob(state.currentJobId,state,catalog)
     : undefined;
   const tierDef = ec.tiers.find((t) => t.id === campaign.tierId);
+  // Office grants come from the canonical election tier, not an old campaign payload.
+  const electedRank = clamp(tierDef?.unlockedPoliticalRankTier ?? campaign.unlockedPoliticalRankTier, 1, 14);
 
   let nextRep = { ...state.factionRep };
   let nextCharisma = state.stats.charisma;
@@ -202,7 +204,7 @@ export function resolveElectionDay(
       termYearsLeft: campaign.termYears,
       annualStipend: campaign.annualStipend,
       equivalentSalary,
-      unlockedPoliticalRankTier: campaign.unlockedPoliticalRankTier,
+      unlockedPoliticalRankTier: electedRank,
       approvalRating: clamp(54 + Math.round(marginPct * 0.6), 46, 94),
       inductedAsJob: true,
       linkedJobId: electedJobId,
@@ -236,7 +238,7 @@ export function resolveElectionDay(
     nextHighestRank = Math.max(
       nextHighestRank,
       officeJob.rankTier,
-      campaign.unlockedPoliticalRankTier
+      electedRank
     );
     inductedJobTitle = officeJob.title;
 

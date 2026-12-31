@@ -144,7 +144,9 @@ export function checkEventChoiceAvailable(
     if(!job) reasons.push('This career offer is no longer available. You can decline it.');
     else {
       ageFloor=Math.max(ageFloor,getJobMinimumAge(job));
-      if (isBusinessOwnerJob(job.id) || (promotionOffer && isBusinessOwnerJob(state.currentJobId))) {
+      if (job.rankTier >= 15) {
+        reasons.push('Sovereign appointments require earned advancement through your current career.');
+      } else if (isBusinessOwnerJob(job.id) || (promotionOffer && isBusinessOwnerJob(state.currentJobId))) {
         reasons.push('Company ownership and progression must be managed through Company HQ.');
       } else if (entryOffer && state.currentJobId) {
         reasons.push('You already have a role; this entry offer is no longer available.');
@@ -167,6 +169,7 @@ export function checkEventChoiceAvailable(
       ageFloor = Math.max(ageFloor, AGE_GATES.SOLO_TRAVEL);
     if (outcome.assign_job_id) {
       const job = catalog && getJobById(catalog, outcome.assign_job_id);
+      if(job&&job.rankTier>=15&&job.id!==state.currentJobId) reasons.push('Sovereign appointments require earned advancement through your current career.');
       if(job&&((isGarCloneJob(job)&&state.speciesId!=='clone')||(job.requirements.species?.length&&!job.requirements.species.includes(state.speciesId))||(job.requirements.originId&&job.requirements.originId!==state.originId))) reasons.push('This posting requires a different species or service upbringing.');
       if(job&&catalog&&quoteServiceExit(state,catalog,job)&&!guardianJediInduction) ageFloor=Math.max(ageFloor,18);
       ageFloor = Math.max(ageFloor, job ? getJobMinimumAge(job) : ADULT_AGE);

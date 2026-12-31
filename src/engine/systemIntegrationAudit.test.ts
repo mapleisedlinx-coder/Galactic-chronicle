@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {buildCatalogForEra} from './testCatalog';
 import { BASE_CATALOG } from './catalog';
 import {
   ageUpYear,
@@ -61,8 +62,10 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     ],
   };
 
+  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
   const catalog: GameCatalog = {
     ...BASE_CATALOG,
+    jobs:[appointment],
     events: [...BASE_CATALOG.events, lethalTestEvent],
   };
 
@@ -80,6 +83,8 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     ...state,
     credits: 450_000,
     highestRankTier: 16,
+    currentJobId:appointment.id,
+    age:50,
     // Trading enforces rolled stat caps. Keep the fixture's 90 intellect valid
     // so the later flashpoint can satisfy its 68-intellect prerequisite.
     statProfile: { ...state.statProfile!, caps: { ...state.statProfile!.caps, intellect: 90 } },

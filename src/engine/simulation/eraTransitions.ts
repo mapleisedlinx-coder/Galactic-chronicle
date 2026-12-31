@@ -1,3 +1,4 @@
+import { foundingImpact } from '../governance/divergenceImpact';
 import { catalogForCharacter } from '../governance/registry';
 import { servicePostingId } from '../serviceJobCatalog';
 import { syncServicePosting } from '../serviceObligations';
@@ -486,7 +487,7 @@ export function resolveEraTransition(
       };
     }
 
-    const altEra = generateProceduralAlternateEra(
+    const generatedEra = generateProceduralAlternateEra(
       state,
       catalog,
       choice.divergenceScenarioId,
@@ -495,11 +496,10 @@ export function resolveEraTransition(
     const gState = ensureGalacticTimelineState(state, catalog);
     const nextOverrides = { ...gState.planetControlOverrides };
     const nextPower = { ...gState.factionPowerBalance };
-    nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 55) + 22, 10, 100);
-
-    for (const p of catalog.planets.slice(0, 3)) {
-      nextOverrides[p.id] = state.factionId;
-    }
+    const founding=foundingImpact(state,catalog,generatedEra,profile.rankTier);
+    const altEra=founding.alt;
+    nextPower[state.factionId]=clamp((nextPower[state.factionId]??55)+founding.power,10,100);
+    for(const p of founding.worlds) nextOverrides[p.id]=state.factionId;
 
     const sovereignJob = altEra.proceduralJobs[0];
     const sovereignTier = sovereignJob?.rankTier ?? 15;
@@ -549,6 +549,7 @@ export function resolveEraTransition(
       factionId: choice.new_faction_id,
       factionRep,
       currentJobId: nextJobId,
+      apexPromotionProof: undefined,
       highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
       yearsInCurrentJob: preservedSovereignTenure,
       promotionMerit: state.promotionMerit,
@@ -562,7 +563,7 @@ export function resolveEraTransition(
       galacticState: {
         timelineMode: 'divergent',
         divergenceCount: gState.divergenceCount + 1,
-        galacticStability: clamp(gState.galacticStability + 15, 0, 100),
+        galacticStability: clamp(gState.galacticStability + founding.stability, 0, 100),
         activeAlternateEra: altEra,
         planetControlOverrides: nextOverrides,
         factionPowerBalance: nextPower,
@@ -576,12 +577,12 @@ export function resolveEraTransition(
             enactedByTitle: sovereignJob?.title ?? 'Supreme Sovereign',
             factionId: state.factionId,
             rankTier: sovereignTier,
-            impactPct: 100,
-            summary: choice.outcome_text,
-            annualCreditModifier: 5000,
+            impactPct: founding.impactPct,
+            summary: founding.summary,
+            annualCreditModifier: founding.annual,
             statBonus: { charisma: 5, intellect: 5, combat: 4, morale: 12 },
           },
-          ...gState.activeGalacticDecrees,
+          ...gState.activeGalacticDecrees.filter(d=>!d.id.startsWith('decree_div_')&&!d.id.startsWith('dec_trans_')),
         ].slice(0, 12),
         proceduralLoreLog: [newLore, ...gState.proceduralLoreLog].slice(0, 20),
       },

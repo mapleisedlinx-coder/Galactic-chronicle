@@ -1202,7 +1202,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   const senatorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_galactic_senator');
   const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor');
 
-  const chancellorApexJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15');
+  const chancellorApexJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t14');
   assert.equal(isPoliticalJob(cloneJob), false);
   assert.equal(isPoliticalJob(droidJob), false);
   assert.equal(isPoliticalJob(aideJob), true);
@@ -1210,7 +1210,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   assert.equal(isPoliticalJob(chancellorJob), true);
   assert.equal(isPoliticalJob(chancellorApexJob), true);
 
-  assert.equal(getPoliticalApexJob(aideJob, cwCatalog)?.id, 'cw_rep_supreme_chancellor_t15');
+  assert.equal(getPoliticalApexJob(aideJob, cwCatalog)?.id, 'cw_rep_supreme_chancellor_t14');
   assert.equal(isSenatorTierOrHigher(aideJob, cwCatalog), false);
   assert.equal(isSenatorTierOrHigher(senatorJob, cwCatalog), true);
   assert.equal(isSenatorTierOrHigher(chancellorApexJob, cwCatalog), false); // already at apex
@@ -1231,7 +1231,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   const aideMenu = getPoliticalMenuSummary(politician, cwCatalog);
   assert.equal(aideMenu.isPoliticalRole, true);
   assert.equal(aideMenu.canCallVoteOfNoConfidence, false);
-  assert.equal(aideMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t15');
+  assert.equal(aideMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t14');
 
   // Blocked Vote of No Confidence at Tier 1/2
   const blockedVote = performPoliticalAction(politician, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
@@ -1297,7 +1297,7 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   assert.ok(audited.prison !== null, 'High corruption scandal should indict and incarcerate politician');
   assert.equal(audited.currentJobId, null, 'Indicted politician should be expelled from office');
 
-  // 3) Galactic Senator tier: unlocks high-risk Call Vote of No Confidence -> early promotion to Supreme Chancellor
+  // 3) Galactic Senator tier: unlocks high-risk Call Vote of No Confidence -> early appointment to the highest non-sovereign office
   let senator = createCharacter(
     cwCatalog,
     { name: 'Palpatine', eraId: 'clone_wars', factionId: 'galactic_republic', startingAge: 38 },
@@ -1314,15 +1314,15 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
 
   const senMenu = getPoliticalMenuSummary(senator, cwCatalog);
   assert.equal(senMenu.canCallVoteOfNoConfidence, true);
-  assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t15');
+  assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t14');
   assert.ok(senMenu.voteSuccessChance >= 8 && senMenu.voteSuccessChance <= 78);
 
-  // Winning Vote of No Confidence jumps directly from Senator -> Tier 15 Sovereign Apex!
+  // Winning Vote of No Confidence appoints the highest non-sovereign office, never Tier 15.
   const voncWin = performPoliticalAction(senator, 'vote_no_confidence', cwCatalog, fixedRng(0.01));
   assert.equal(voncWin.outcome, 'success');
-  assert.equal(voncWin.state.currentJobId, 'cw_rep_supreme_chancellor_t15');
+  assert.equal(voncWin.state.currentJobId, 'cw_rep_supreme_chancellor_t14');
   assert.equal(voncWin.state.politicalPromotionBoost, 0);
-  // Once at Supreme Chancellor, Vote of No Confidence is marked as already holding Supreme Office
+  // Once at the highest chamber-vote office, an additional vote cannot raise the rank
   const apexMenu = getPoliticalMenuSummary(voncWin.state, cwCatalog);
   assert.equal(apexMenu.isAtApex, true);
   assert.equal(apexMenu.canCallVoteOfNoConfidence, false);

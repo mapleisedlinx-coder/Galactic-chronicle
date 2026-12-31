@@ -34,13 +34,15 @@ import {
   previewOracleDirectiveRipple,
 } from './divergenceRippleTrace';
 import { resolveFlashpointThreadId } from './canonDivergence';
-import type { CharacterState, PlanetData } from './types';
+import type { CharacterState, PlanetData, JobData } from './types';
 
 const loadedPlanets: PlanetData[] = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/planets.json'), 'utf8')
 );
+const apexJobs=JSON.parse(readFileSync(resolve(process.cwd(),'public/data/jobs_clone_wars.json'),'utf8')) as JobData[];
 const TEST_CATALOG = {
   ...BASE_CATALOG,
+  jobs:apexJobs,
   planets: loadedPlanets,
 };
 
@@ -63,6 +65,7 @@ function makeCharacter(rankTier: number, age = 28): CharacterState {
     credits: 120000,
     actionsRemaining: 5,
     highestRankTier: rankTier,
+    currentJobId:rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction==='galactic_republic')!.id:base.currentJobId,
     stats: {
       ...base.stats,
       intellect: 88,

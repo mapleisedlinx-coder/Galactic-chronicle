@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCatalogForEra } from './testCatalog';
+import { createCharacter, migrateCharacterState } from './engine';
+import { ensureStoryEngineState, tryGenerateEmergentStorylet, QBN_STORYLETS } from './storyEngine';
+import { isSavedEventData, parseImportedSaveJson } from './saves/importSave';
+
+test('generated storylet standing deltas are faction records; older pending storylets recover without weakening validation',()=>{
+  const catalog=buildCatalogForEra('age_of_rebellion');
+  const base=createCharacter(catalog,{name:'Story Save QA',eraId:'age_of_rebellion',startingAge:35,factionId:'rebel_alliance'},()=>.5);
+  const state={...base,age:35,storyEngine:{...ensureStoryEngineState(base),usedStoryletIds:QBN_STORYLETS.filter(q=>q.id!=='qbn_shadow_broker_blackmail').map(q=>q.id)}};
+  const result=tryGenerateEmergentStorylet(state,catalog,()=>.5,true);
+  assert.ok(result.event);
+  assert.match(result.event.id,/^story_qbn_shadow_broker_blackmail_/);
+  assert.deepEqual(result.event.choices[0].effects?.factionRep,{rebel_alliance:6});
+  assert.ok(isSavedEventData(result.event));
+  const pending={...result.state,pendingEventId:result.event.id,pendingProceduralEvent:result.event};
+  assert.ok(migrateCharacterState(JSON.parse(JSON.stringify(pending))));
+  const old=JSON.parse(JSON.stringify(pending));
+  old.pendingProceduralEvent.choices[0].effects.factionRep=6;
+  assert.equal(isSavedEventData(old.pendingProceduralEvent),false);
+  const restored=migrateCharacterState(old);
+  assert.ok(restored);
+  assert.deepEqual(restored.pendingProceduralEvent?.choices[0].effects?.factionRep,{rebel_alliance:6});
+  const imported=parseImportedSaveJson(JSON.stringify({format:'galactic-chronicle-save',state:old}));
+  assert.ok(imported.success,imported.error??undefined);
+  assert.deepEqual(imported.state?.pendingProceduralEvent?.choices[0].effects?.factionRep,{rebel_alliance:6});
+  old.pendingProceduralEvent.choices[0].effects.factionRep='invalid';
+  assert.equal(migrateCharacterState(old),null);
+  assert.equal(parseImportedSaveJson(JSON.stringify(old)).success,false);
+});

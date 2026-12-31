@@ -285,6 +285,13 @@ test('High-tier non-political admiral retains career rank and gains additive civ
   let campaigning = runCampaignAction(filed.state, 'rally', catalog, () => 0.8).state;
   campaigning = runCampaignAction(campaigning, 'debate', catalog, () => 0.95).state;
 
+  // A stale or modified saved campaign cannot manufacture an apex appointment.
+  const oldCampaign = campaigning.electionState!.activeCampaign!;
+  const altered = {...campaigning,electionState:{...campaigning.electionState!,activeCampaign:{...oldCampaign,unlockedPoliticalRankTier:20}}};
+  const stale = resolveElectionDay(altered,catalog,()=>0.9);
+  assert.equal(stale.won,true);
+  assert.equal(stale.state.electionState?.heldOffice?.unlockedPoliticalRankTier,2);
+  assert.equal(stale.state.highestRankTier,campaigning.highestRankTier);
   const resolved = resolveElectionDay(campaigning, catalog, () => 0.9);
   assert.equal(resolved.won, true);
   // Winning ANY election ALWAYS automatically resigns the prior job (even a high-tier Admiral)

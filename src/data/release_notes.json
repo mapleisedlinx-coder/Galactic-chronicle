@@ -1,8 +1,8 @@
 {
-  "version": "10.3.0",
-  "codename": "Legacy",
-  "releasedLabel": "Version 10.3.0",
-  "summary": "A more truthful family history, a transparent and durable child succession, dated memory bequests, independent choices, and a clear roadmap for the next eleven updates.",
+  "version": "10.3.1",
+  "codename": "Earned Sovereignty",
+  "releasedLabel": "Version 10.3.1",
+  "summary": "High ranks must be earned through real career outcomes. Tier XV–XX divergences now reshape more worlds for longer, with visible economic and political consequences; all Legacy family improvements remain.",
   "roadmap": [
     {
       "version": "10.4",
@@ -61,6 +61,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1031_earned_apex",
+      "title": "Earn the sovereign ranks",
+      "metric": "2–3 distinct successful outcomes per rank",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "From Tier XV onward, tenure and passive merit are not enough. Complete distinct field operations, exemplary duty or strategic directives within your current appointment, including a substantial outcome. Each promotion starts a fresh record."
+    },
+    {
+      "id": "v1031_real_divergence",
+      "title": "Change an actual galaxy",
+      "metric": "2–32 worlds · 12–27 years",
+      "category": "events",
+      "jumpTarget": "butterfly",
+      "summary": "Apex canon forks affect real era worlds, wages, costs, commerce, stability and standing. Compare exact prices, affected worlds and political tradeoffs before making a choice. Reversal cooldowns and annual limits prevent repeated farming."
+    },
+    {
+      "id": "v1031_founding",
+      "title": "Found an era with consequences",
+      "metric": "Tier-scaled charter and world alignment",
+      "category": "careers",
+      "jumpTarget": "career",
+      "summary": "Founding a divergent era preserves earned rank and changes actual world control, salary, costs and charter obligations according to your authority and the new era’s conditions. Existing appointments and save history remain intact."
+    },
+    {
+      "id": "v1031_story_save_recovery",
+      "title": "Keep pending stories playable",
+      "metric": "Old pending-save recovery",
+      "category": "upgrades",
+      "jumpTarget": "chronicle",
+      "summary": "Generated storylets now record standing with the correct faction. Older saves containing a pending storylet with the legacy standing format can reload and resolve normally."
+    },
     {
       "id": "v103_durable_handoff",
       "title": "Pass the torch safely",

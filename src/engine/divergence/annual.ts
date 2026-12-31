@@ -266,7 +266,7 @@ export function advanceReactiveDivergenceOnAgeUp(
     worldFx.annualRippleDividend > 0 ||
     worldFx.annualHeatDrift !== 0 ||
     worldFx.stabilityAnnualDrift !== 0 ||
-    worldFx.repSwayBonus > 0
+    worldFx.repSwayBonus !== 0
   ) {
     const nextCredits = stepped.credits + worldFx.annualRippleDividend;
     const nextHeat = clamp((stepped.galactic_heat ?? 0) + worldFx.annualHeatDrift, 0, 100);
@@ -282,7 +282,7 @@ export function advanceReactiveDivergenceOnAgeUp(
           }
         : stepped.galacticState;
     const nextFactionRep =
-      worldFx.repSwayBonus > 0 && stepped.factionId !== 'independent_civilian'
+      worldFx.repSwayBonus !== 0 && stepped.factionId !== 'independent_civilian'
         ? {
             ...stepped.factionRep,
             [stepped.factionId]: clamp(

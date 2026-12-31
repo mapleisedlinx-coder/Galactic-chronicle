@@ -1,3 +1,5 @@
+import {spendActionPoint} from '../actionPoints';
+import {apexMandate} from './apex';
 import { clampRange as clamp } from '../limits';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { makeMonotonicChronicleId } from '../chronicleIds';
@@ -560,7 +562,8 @@ export function steerDivergenceThread(
 
   const current = ensureReactiveDivergenceState(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
-  if (!unlimited && current.lastManeuverYear === state.currentYear) {
+  const apex=apexMandate(rankTier);
+  if ((!unlimited||apex) && current.lastManeuverYear === state.currentYear) {
     return {
       state,
       success: false,
@@ -573,8 +576,9 @@ export function steerDivergenceThread(
 
   const meta = getThreadMeta(threadId);
   const cap = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 100 : REGIONAL_THREAD_PRESSURE_CAP;
-  const boost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 14 : 11;
-  const divBoost = rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 3 : 1;
+  const boost = apex?.steer??(rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 14 : 11);
+  const divBoost = apex?.index??(rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 3 : 1);
+  const secondary=apex&&rankTier>=17?DIVERGENCE_THREAD_META.find(m=>m.id!==threadId&&m.id!==meta.counterThreadId&&m.category===meta.category&&threadExistsInEra(m.id,state.eraId))?.id:null;
 
   const target = current.threads.find((t) => t.id === threadId && threadExistsInEra(t.id,state.eraId));
   if (!target) {
@@ -593,23 +597,29 @@ export function steerDivergenceThread(
     {
       source: 'regional_maneuver',
       threadId,
+      ...(secondary?{secondaryThreadId:secondary}:{}),
       pressureDelta: boost,
       divergenceDelta: divBoost,
-      summary: `Directed ${rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 'sector' : 'regional'} leverage onto ${meta.label}.`,
+      summary: apex?`Directed Tier ${rankTier} ${apex.label} leverage onto ${meta.label}.`:`Directed ${rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER ? 'sector' : 'regional'} leverage onto ${meta.label}.`,
     },
     catalog
   );
 
+  if(apex){
+    const paid=spendActionPoint(next,'apex:divergence:steer',unlimited?0:1);
+    if(!paid.allowed)return {state,success:false,message:paid.message};
+    next=paid.state;
+  }
   const nextDiv = ensureReactiveDivergenceState(next);
   const dampenedThreads = nextDiv.threads.map((t) =>
     t.id === threadId || t.id === meta.counterThreadId
-      ? { ...t, counterPressure: clamp((t.counterPressure ?? 0) - 10, 0, 100) }
+      ? { ...t, counterPressure: clamp((t.counterPressure ?? 0) - (apex?.counter??10), 0, 100) }
       : t
   );
 
   next = {
     ...next,
-    actionsRemaining: unlimited ? next.actionsRemaining : Math.max(0, next.actionsRemaining - 1),
+    actionsRemaining: apex||unlimited ? next.actionsRemaining : Math.max(0, next.actionsRemaining - 1),
     divergenceEngine: {
       ...nextDiv,
       threads: dampenedThreads,
@@ -621,7 +631,7 @@ export function steerDivergenceThread(
   return {
     state: next,
     success: true,
-    message: `Steered ${meta.label} to ${updatedThread?.progress ?? target.progress}% and eased opposing counter-pressure.`,
+    message: `Steered ${meta.label} to ${updatedThread?.progress ?? target.progress}% and eased opposing counter-pressure.${apex?` Tier ${rankTier} mandate${secondary?' also influenced '+getThreadMeta(secondary).label:''}.`:''}`,
   };
 }
 

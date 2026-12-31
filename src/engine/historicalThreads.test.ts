@@ -1,5 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 
 import erasJson from '../data/eras.json';
 import { BASE_CATALOG } from './catalog';
@@ -25,7 +26,7 @@ import {
   detectDivergenceThreadsFromSpeech,
   getCounterThreadFor,
 } from './localLoreMaster';
-import type { CharacterState, DivergenceThreadId } from './types';
+import type { CharacterState, DivergenceThreadId, JobData } from './types';
 
 function makeChar(eraId: string, factionId: string, name: string): CharacterState {
   return createCharacter(
@@ -230,26 +231,29 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
 
     // Enact a Clone Wars flashpoint and verify it boosts clone_emancipation
     const base = makeChar('clone_wars', 'galactic_republic', 'Senator Padme Korr');
+    const apexJobs=['clone_wars','new_republic'].flatMap(era=>JSON.parse(readFileSync('public/data/jobs_'+era+'.json','utf8')) as JobData[]);
+    const apexCatalog={...BASE_CATALOG,jobs:apexJobs};
     const highCommand: CharacterState = {
       ...base,
       age: 34,
       credits: 200000,
       highestRankTier: 16,
+      currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='galactic_republic'&&j.era.includes('clone_wars'))!.id,
       stats: { ...base.stats, charisma: 84, intellect: 84, combat: 80 },
     };
 
-    const statuses = getCanonFlashpointsForCharacter(highCommand, BASE_CATALOG);
+    const statuses = getCanonFlashpointsForCharacter(highCommand, apexCatalog);
     const cloneFp = statuses.find((s) => s.def.id === 'ratify_clone_emancipation_act');
     assert.ok(cloneFp && cloneFp.eligible, 'Clone Emancipation flashpoint should be eligible in Clone Wars');
 
-    const enacted = triggerCanonDivergence(highCommand, BASE_CATALOG, 'ratify_clone_emancipation_act');
+    const enacted = triggerCanonDivergence(highCommand, apexCatalog, 'ratify_clone_emancipation_act');
     assert.equal(enacted.success, true);
     const divAfter = ensureReactiveDivergenceState(enacted.state);
     const cloneThread = divAfter.threads.find((t) => t.id === 'clone_emancipation')!;
     assert.ok(cloneThread.progress >= 18, 'Enacting Clone Emancipation flashpoint should boost clone_emancipation thread');
 
     // Enact a deep-cut fringe flashpoint (open_hapes_transitory_mists) in Clone Wars
-    const hapesRes = triggerCanonDivergence(enacted.state, BASE_CATALOG, 'open_hapes_transitory_mists');
+    const hapesRes = triggerCanonDivergence(enacted.state, apexCatalog, 'open_hapes_transitory_mists');
     assert.equal(hapesRes.success, true);
     const hapesThread = ensureReactiveDivergenceState(hapesRes.state).threads.find(
       (t) => t.id === 'hapes_corellian_fringe'
@@ -260,8 +264,10 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
     const nrScholar: CharacterState = {
       ...highCommand,
       eraId: 'new_republic',
+      factionId:'new_republic',
+      currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='new_republic'&&j.era.includes('new_republic'))!.id,
     };
-    const ossusRes = triggerCanonDivergence(nrScholar, BASE_CATALOG, 'unseal_ossus_tython_vaults');
+    const ossusRes = triggerCanonDivergence(nrScholar, apexCatalog, 'unseal_ossus_tython_vaults');
     assert.equal(ossusRes.success, true);
     const ossusThread = ensureReactiveDivergenceState(ossusRes.state).threads.find(
       (t) => t.id === 'lost_jedi_archives'
@@ -278,9 +284,9 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
         divergenceDelta: 15,
         summary: 'Csilla navigators chart Chaos routes.',
       },
-      BASE_CATALOG
+      apexCatalog
     );
-    const forked = enactReactiveDivergenceFork(pushed, BASE_CATALOG, 'unknown_regions', 'fracture_open');
+    const forked = enactReactiveDivergenceFork(pushed, apexCatalog, 'unknown_regions', 'fracture_open');
     assert.equal(forked.success, true);
     assert.equal(
       ensureReactiveDivergenceState(forked.state).threads.find((t) => t.id === 'unknown_regions')?.forkChoice,

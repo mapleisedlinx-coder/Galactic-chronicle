@@ -1,3 +1,4 @@
+import { recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { getCompanyVenues } from '../venuePortfolio';
@@ -338,7 +339,7 @@ export function executeJobOperation(
       );
     }
 
-    nextState = recordMasteryFieldProof(nextState,job,op);
+    nextState = recordApexOutcome(recordMasteryFieldProof(nextState,job,op),job.rankTier,'field',op.id,op.riskTier!=='routine');
 
     return {
       success: true,

@@ -6,6 +6,7 @@ import { ageUpYear, applyForJob, checkEventChoiceAvailable, createCharacter, exe
 import { adoptFoundling, continueAsChild } from './dynastySuccession';
 import { getPlayableChildren } from './enginePrimitives';
 import { test } from 'node:test';
+import { invalidSaveShape } from './saves/importSave';
 import { resolveTurningPointChoice } from './dramaticPacing';
 import { dismissPendingElectionResolution } from './elections';
 import { acceptGrant, chooseGoal, settle, takeRest } from './infiniteLives';
@@ -115,7 +116,9 @@ function runLine(seed:number, eraId:string, difficulty:SandboxRulesConfig['diffi
       if(years%10===0) {
         const save=JSON.stringify(s);
         maxBytes=Math.max(maxBytes,Buffer.byteLength(save));
-        const restored=migrateCharacterState(JSON.parse(save))!;
+        const parsed=JSON.parse(save);
+        const restored=migrateCharacterState(parsed);
+        assert.ok(restored,'Save roundtrip failed at age '+s.age+' year '+s.currentYear+': '+(invalidSaveShape(parsed)??'migration rejected valid shape'));
         assert.equal(restored.pendingEventId,s.pendingEventId);
         assert.equal(restored.currentYear,s.currentYear);
         assert.equal(restored.lifeLine?.reward,s.lifeLine?.reward);

@@ -171,3 +171,22 @@ test('resolveDisplacedCareerAction supports transfer_regime, go_independent, and
   assert.equal(postRelocImpact.controllerFactionId, 'galactic_republic');
   assert.equal(postRelocImpact.currentJobDisplaced, false);
 });
+
+test('regime transfer cannot turn a Tier 14 credential into an unearned Tier 15 appointment',()=>{
+ const base=makeAdultRepublicOfficer(), source=catalog.jobs.find(j=>j.rankTier===14&&j.faction==='galactic_republic'&&!j.requirements.force.requiredSensitive)!;
+ const target=catalog.jobs.find(j=>j.rankTier===15&&j.faction==='cis_separatists'&&!j.requirements.force.requiredSensitive)!;
+ assert.ok(source&&target);
+ const c={...catalog,jobs:[source,target,...catalog.jobs.filter(j=>j.id!==source.id&&j.id!==target.id)]};
+ const flipped:CharacterState={...base,age:40,highestRankTier:14,currentJobId:source.id,galacticState:{timelineMode:'divergent',divergenceCount:1,galacticStability:50,activeAlternateEra:null,planetControlOverrides:{coruscant:'cis_separatists'},factionPowerBalance:{},activeGalacticDecrees:[],proceduralLoreLog:[]}};
+ const result=resolveDisplacedCareerAction(flipped,c,'transfer_regime');
+ assert.ok(result.success);
+ assert.notEqual(result.state.currentJobId,target.id);
+ assert.ok((c.jobs.find(j=>j.id===result.state.currentJobId)?.rankTier??0)<15);
+ const held=catalog.jobs.find(j=>j.rankTier===15&&j.faction==='galactic_republic'&&!j.requirements.force.requiredSensitive)!;
+ const sovereign={...flipped,currentJobId:held.id,highestRankTier:15};
+ const denied=resolveDisplacedCareerAction(sovereign,c,'transfer_regime');
+ assert.equal(denied.success,false);assert.equal(denied.state,sovereign);
+ const resigned=resolveDisplacedCareerAction(sovereign,c,'go_independent');
+ assert.ok(resigned.success);assert.notEqual(resigned.state.currentJobId,held.id);
+
+});

@@ -110,6 +110,27 @@ export function isSavedEventData(value: unknown): value is EventData {
     optionalBooleans(value,['force_sensitive_only','requiresForceSensitive','unique']);
 }
 
+/**
+ * Older generated QBN storylets copied their scalar standing delta into an
+ * EventChoice (which requires a per-faction record). Repair only that known
+ * authored legacy shape; the ordinary event validator still rejects other
+ * malformed fields and non-finite values.
+ */
+export function repairLegacyStoryletSave<T>(value:T):T {
+  if(!record(value)||!string(value.factionId)||FORBIDDEN_IMPORT_KEYS.has(value.factionId))return value;
+  const event=value.pendingProceduralEvent;
+  if(!record(event)||!string(event.id)||!event.id.startsWith('story_')||!record(event.narrativeMeta)||
+     !['qbn_storylet','memory_callback','scar_callback','legend_cameo','delayed_ripple'].includes(String(event.narrativeMeta.sourceKind))||
+     !Array.isArray(event.choices))return value;
+  let changed=false;
+  const choices=event.choices.map(choice=>{
+    if(!record(choice)||!record(choice.effects)||!finite(choice.effects.factionRep))return choice;
+    changed=true;
+    return {...choice,effects:{...choice.effects,factionRep:{[value.factionId as string]:choice.effects.factionRep}}};
+  });
+  return changed?{...value,pendingProceduralEvent:{...event,choices}} as T:value;
+}
+
 /** Validate types before migration; optional legacy fields may be absent. */
 export function invalidSaveShape(value: unknown): string | null {
   if (!record(value) || !string(value.name) || !string(value.eraId) || !finite(value.age) ||
@@ -160,10 +181,10 @@ export function parseImportedSaveJson(rawJson: string): {
     const parsed = JSON.parse(trimmed, (key, value) =>
       FORBIDDEN_IMPORT_KEYS.has(key) ? undefined : value
     ) as { format?: string; state?: CharacterState } & Partial<CharacterState>;
-    const candidate =
+    const candidate = repairLegacyStoryletSave(
       parsed && parsed.format === 'galactic-chronicle-save' && parsed.state
         ? parsed.state
-        : (parsed as CharacterState);
+        : (parsed as CharacterState));
     const invalid = invalidSaveShape(candidate);
     if (invalid) {
       return { success: false, state: null, error: 'Invalid save format: ' + invalid + '.' };

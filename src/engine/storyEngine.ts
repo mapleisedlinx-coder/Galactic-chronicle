@@ -28,7 +28,7 @@ interface RawQbnChoice {
   id: string;
   label: string;
   tags: string[];
-  effects?: EventChoice['effects'];
+  effects?: Omit<NonNullable<EventChoice['effects']>, 'factionRep'> & { factionRep?: number | Record<string, number> };
   outcomeText: string;
   grantScarId?: string;
   spawnRipple?: {
@@ -592,6 +592,9 @@ export function tryGenerateEmergentStorylet(
   const choiceEffectsMeta: NonNullable<EventNarrativeMeta['choiceEffectsMeta']> = {};
 
   const choices: EventChoice[] = chosen.choices.map((c) => {
+    const rawEffects=c.effects;
+    const factionRep=rawEffects?.factionRep;
+    const effects: EventChoice['effects']=rawEffects?{...rawEffects,factionRep:typeof factionRep==='number'?{[state.factionId]:factionRep}:factionRep}:undefined;
     choiceTagsByChoiceId[c.id] = c.tags;
     choiceEffectsMeta[c.id] = {
       grantScarId: c.grantScarId,
@@ -606,7 +609,7 @@ export function tryGenerateEmergentStorylet(
     return {
       id: c.id,
       label: fillSlots(c.label, slots),
-      effects: c.effects,
+      effects,
       outcomeText: fillSlots(c.outcomeText, slots),
     };
   });

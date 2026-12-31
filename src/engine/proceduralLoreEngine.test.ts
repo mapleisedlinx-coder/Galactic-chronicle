@@ -9,6 +9,8 @@ import {
   createCharacter,
   evaluateDivergenceEngine,
   executeGalacticDirective,
+  executeJobOperation,
+  getAvailableJobOperations,
   getAnnualEconomyBreakdown,
   getAvailableDecreeDoctrines,
   getAvailableDivergenceScenarios,
@@ -883,6 +885,13 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
   // Player continues promoting through the Imperial ladder from Tier 9 -> Tier 15 True Supremacy
   let risingImp = { ...preservedRes.state, actionsRemaining: 10 };
   while ((getJobById(gcwCatalog, risingImp.currentJobId!, risingImp)?.rankTier ?? 0) < 15) {
+    if((getJobById(gcwCatalog,risingImp.currentJobId!,risingImp)?.rankTier??0)===14){
+      const qualifiedStats=risingImp.stats;
+      risingImp={...risingImp,actionsRemaining:10,pendingCareerMilestoneId:null,pendingEventId:null,pendingTransitionId:null,stats:{...qualifiedStats,intellect:100,combat:100,charisma:100}};
+      const duties=getAvailableJobOperations(risingImp,gcwCatalog).slice(0,2);
+      for(const duty of duties){const outcome=executeJobOperation(risingImp,duty.id,gcwCatalog,()=>0);assert.ok(outcome.success&&outcome.passed,duty.id);risingImp=outcome.state;}
+      risingImp={...risingImp,stats:qualifiedStats};
+    }
     const opts = getPromotionOptions({ ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100 }, gcwCatalog);
     assert.ok(opts.length > 0, `Expected promotion options from ${risingImp.currentJobId}`);
     const nextOpt = opts.sort((a, b) => b.targetJob.rankTier - a.targetJob.rankTier)[0];

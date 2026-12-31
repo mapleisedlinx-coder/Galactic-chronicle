@@ -30,13 +30,15 @@ import {
   swearMandalorianCreed,
 } from './sagaExpansionEngine';
 import { ensureForcePathState, executeForcePathAction } from './forceAndSenate';
-import type { CharacterState, PlanetData } from './types';
+import type { CharacterState, PlanetData, JobData } from './types';
 
 const loadedPlanets: PlanetData[] = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/planets.json'), 'utf8')
 );
+const apexJobs=['clone_wars','high_republic'].flatMap(era=>JSON.parse(readFileSync(resolve(process.cwd(),'public/data/jobs_'+era+'.json'),'utf8')) as JobData[]).filter(j=>j.rankTier>=15);
 const TEST_CATALOG = {
   ...BASE_CATALOG,
+  jobs:apexJobs,
   planets: loadedPlanets,
 };
 
@@ -59,6 +61,7 @@ function makeLeader(eraId: string, factionId: string, name: string, rankTier = 1
     credits: 250000,
     actionsRemaining: 6,
     highestRankTier: rankTier,
+    currentJobId:rankTier>=15?apexJobs.find(j=>j.rankTier===rankTier&&j.faction===factionId&&j.era.includes(eraId))!.id:base.currentJobId,
     stats: {
       ...base.stats,
       intellect: 92,
@@ -181,8 +184,8 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
   it('auto-fires Turning-Point Story Events for eligible Era Flashpoints and Critical 65%+ Threads, and resolves them in resolveEventChoice', () => {
     // 1. Eligible Era Canon Flashpoint erupts naturally on ageUpYear
-    let leader = makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15);
-    const aged = ageUpYear(leader, BASE_CATALOG, () => 0.99);
+    let leader = {...makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15),age:50,currentJobId:'cw_rep_supreme_chancellor_t15'};
+    const aged = ageUpYear(leader, TEST_CATALOG, () => 0.99);
     assert.ok(
       aged.pendingEventId?.startsWith('proc_div_flashpoint_'),
       `Expected Canon Turning Point story event, got: ${aged.pendingEventId}`
@@ -192,7 +195,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
     );
     assert.ok(enactChoice, 'Turning Point offers direct Rewrite Galactic Canon choice');
 
-    const resolvedFp = resolveEventChoice(aged, enactChoice!.id, BASE_CATALOG, () => 0.5);
+    const resolvedFp = resolveEventChoice(aged, enactChoice!.id, TEST_CATALOG, () => 0.5);
     assert.equal(resolvedFp.success, true);
     assert.ok(
       (resolvedFp.state.canonDivergences?.length ?? 0) >= 1,
@@ -202,7 +205,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
     // 2. Critical (65%+) Causal Thread erupts as a Turning-Point Story Event
     let commander = makeLeader('high_republic', 'jedi_order', 'Avar Kriss', 15);
-    commander = { ...commander, credits: 100 }; // Too poor for costly flashpoints so Thread Turning Point takes priority
+    commander = { ...commander, credits: 100 }; // Too poor for any apex settlement or flashpoint
     commander = recordDivergenceInput(
       commander,
       {
@@ -212,9 +215,14 @@ describe('Automated Hands-Free Divergence Engine', () => {
         divergenceDelta: 20,
         summary: 'Consolidated Jedi Frontier Beacons',
       },
-      BASE_CATALOG
+      TEST_CATALOG
     );
-    const tp = evaluateAutomatedDivergenceTurningPointEvent(commander, BASE_CATALOG);
+    const poorTp=evaluateAutomatedDivergenceTurningPointEvent(commander,TEST_CATALOG);
+    assert.ok(poorTp);
+    assert.ok(!poorTp.event.choices.some(c=>c.id.startsWith('div_fork_fracture::')));
+    assert.ok(poorTp.event.choices.some(c=>c.id.startsWith('div_fork_defer::')));
+    commander={...commander,credits:8000}; // Enough for the Tier 15 fracture (5,600) but not costly flashpoints
+    const tp = evaluateAutomatedDivergenceTurningPointEvent(commander, TEST_CATALOG);
     assert.ok(tp, 'Critical 65%+ thread produces an organic Turning-Point Story Event');
     assert.ok(tp!.event.id.startsWith('proc_div_fork_order_survival_'));
 
@@ -227,15 +235,17 @@ describe('Automated Hands-Free Divergence Engine', () => {
       c.id.startsWith('div_fork_fracture::')
     );
     assert.ok(fractureChoice);
-    const forked = resolveEventChoice(primed, fractureChoice!.id, BASE_CATALOG, () => 0.5);
+    assert.match(fractureChoice.label,/5,600 cr/);
+    const forked = resolveEventChoice(primed, fractureChoice!.id, TEST_CATALOG, () => 0.5);
     assert.equal(forked.success, true);
     const forkedDiv = ensureReactiveDivergenceState(forked.state);
     const orderThread = forkedDiv.threads.find((t) => t.id === 'order_survival');
     assert.equal(orderThread?.forkChoice, 'fracture_open');
     assert.ok(forkedDiv.ripples.length >= 1, 'Resolving Story Turning Point locks ripple');
+    assert.equal(forked.state.credits,2400,'Story event pays quoted cost exactly once');
 
     // Cooldown prevents immediate re-trigger on same year
-    const repeatTp = evaluateAutomatedDivergenceTurningPointEvent(tp!.stateWithCooldown, BASE_CATALOG);
+    const repeatTp = evaluateAutomatedDivergenceTurningPointEvent(tp!.stateWithCooldown, TEST_CATALOG);
     assert.equal(repeatTp, null, 'Turning Point cooldown prevents spamming the same thread');
   });
 

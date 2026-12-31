@@ -18,14 +18,14 @@ function findNextPromotionJob(currentJob: JobData, catalog: GameCatalog): JobDat
   // A role without an explicit promotion path is not a ladder to an unrelated
   // job of the same faction and next tier.
   return declaredPromotionTargets(currentJob).map(id => getJobById(catalog,id))
-    .find(job => job && !getBusinessTierFromJobId(job.id)) ?? null;
+    .find(job => job && job.rankTier < 15 && !getBusinessTierFromJobId(job.id)) ?? null;
 }
 
 /** A stale review may never appoint somebody outside the declared current-role path. */
 export function isOrganicPromotionTarget(state: CharacterState, targetId: string, catalog: GameCatalog): boolean {
   const current = getJobById(catalog,state.currentJobId);
   const target = getJobById(catalog,targetId);
-  return Boolean(current && target && !getBusinessTierFromJobId(current.id) &&
+  return Boolean(current && target && target.rankTier < 15 && !getBusinessTierFromJobId(current.id) &&
     !getBusinessTierFromJobId(target.id) && isJobAgeEligible(state.age,current) &&
     isJobAgeEligible(state.age,target) && declaredPromotionTargets(current).includes(targetId));
 }

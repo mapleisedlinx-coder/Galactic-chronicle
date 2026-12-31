@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {buildCatalogForEra} from './testCatalog';
 import { BASE_CATALOG } from './catalog';
 import {
   bondWithLivingCompanion,
@@ -199,7 +200,9 @@ test('Galactic Commodities Exchange: dynamic biome quotes, cargo hold expansion,
 test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl prose, and ordered timeline nodes', () => {
   // A random aptitude cap can drop intellect below 68 when the armor is forged.
   // Use a qualified character so this test always exercises the timeline.
-  let state = makeReadyCharacter(() => 0.5);
+  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
+  const apexCatalog={...catalog,jobs:[appointment]};
+  let state:CharacterState={...makeReadyCharacter(()=>0.5),age:50,currentJobId:appointment.id};
   state = recruitLivingCompanion(state, 'comp_r7_astromech').state;
   state = forgeBeskarArmorSet(state, {
     alloyId: 'pure_beskar',
@@ -207,11 +210,11 @@ test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl p
     moduleId: 'whistling_birds',
     customName: 'Solari Beskar Cuirass',
   }).state;
-  const divergence = triggerCanonDivergence(state, catalog, 'stop_order_66');
+  const divergence = triggerCanonDivergence(state, apexCatalog, 'stop_order_66');
   assert.ok(divergence.success, divergence.message);
   state = divergence.state;
 
-  const holocron = compileSagaHolocron(state, catalog);
+  const holocron = compileSagaHolocron(state, apexCatalog);
   assert.equal(holocron.chapters.length, 3);
   assert.equal(holocron.openingCrawlTitle, 'EPISODE III');
   assert.equal(holocron.openingCrawlParagraphs.length, 3);
