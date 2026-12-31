@@ -391,6 +391,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     setPhase,
     setState,
     flushPendingSave,
+    playingSaveStatus,
     playingSlotId,
   } = useGameState();
 
@@ -1018,6 +1019,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             reduceMotion={reduceMotion}
             activeState={state}
             playingSlotId={playingSlotId}
+            playingSaveStatus={playingSaveStatus}
             graphicsPrefs={graphicsPrefs}
             activeJobThemeLabel={activeJobThemeLabel}
             activePlanetName={

@@ -53,6 +53,24 @@ save transaction commits, with actual successful counts and a warning for any
 failed auxiliary writes. An auxiliary-only restore with no actual committed
 records fails.
 
+## Playing save status and abrupt closure
+
+The playing header and game menu show the bound slot's Saving, Saved, or
+Unsaved status. Saved is acknowledged only after that exact queued character
+snapshot's durable compare-and-set succeeds; a newer queued action stays
+Saving. Year/era advancement begins its commit immediately, while ordinary
+rapid actions retain the short coalescing delay. In-app departure continues
+to await a confirmed flush and refuses failed writes.
+
+A browser refresh/close may interrupt an outstanding IndexedDB transaction.
+The app requests a flush on visibility/page hide and warns on ordinary
+before-unload while progress is pending, but a browser/OS force kill can bypass
+these callbacks. Do not claim durability for a pending snapshot: wait for
+Saved, or export the current life if Unsaved. An actual forced-teardown
+regression with a second tab holding the save Web Lock confirmed that the
+previous durable snapshot remains intact while the newer unconfirmed action
+can be lost; status must advertise the pending state before that risk window.
+
 ## Verification
 
 The node regression suite injects quota failures, blocked IndexedDB writes,

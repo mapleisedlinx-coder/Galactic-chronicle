@@ -57,6 +57,13 @@ import type { PromotionShowcaseData } from '../components/PromotionCommendationM
 
 export type GamePhase = 'title' | 'playing' | 'paused' | 'gameover';
 
+/** The latest playing snapshot is confirmed only by its own slot CAS. */
+export type PlayingSaveStatus = {
+  phase: 'pending' | 'committed' | 'error';
+  slotId: SaveSlotId;
+  ownerId: string;
+};
+
 export interface GameStateCore {
   savedState: CharacterState | null;
   state: CharacterState | null;
@@ -74,6 +81,7 @@ export interface GameStateCore {
   activeCinematicTransition: GalacticCinematicTransition | null;
   hallOfFameEntries: HallOfFameEntry[];
   storageWarning: string | null;
+  playingSaveStatus: PlayingSaveStatus | null;
   liveAnnouncement: string;
 }
 
@@ -93,6 +101,7 @@ type GameStateAction =
   | { type: 'SET_CINEMATIC_TRANSITION'; transition: GalacticCinematicTransition | null }
   | { type: 'SET_HALL_OF_FAME'; entries: HallOfFameEntry[] }
   | { type: 'SET_STORAGE_WARNING'; warning: string | null }
+  | { type: 'SET_PLAYING_SAVE_STATUS'; status: PlayingSaveStatus | null }
   | { type: 'SET_LIVE_ANNOUNCEMENT'; text: string };
 
 function createInitialGameStateCore(): GameStateCore {
@@ -113,6 +122,7 @@ function createInitialGameStateCore(): GameStateCore {
     activeCinematicTransition: null,
     hallOfFameEntries: loadHallOfFame(),
     storageWarning: null,
+    playingSaveStatus: null,
     liveAnnouncement: '',
   };
 }
@@ -154,6 +164,8 @@ function gameStateReducer(prev: GameStateCore, action: GameStateAction): GameSta
       return { ...prev, hallOfFameEntries: action.entries };
     case 'SET_STORAGE_WARNING':
       return { ...prev, storageWarning: action.warning };
+    case 'SET_PLAYING_SAVE_STATUS':
+      return { ...prev, playingSaveStatus: action.status };
     case 'SET_LIVE_ANNOUNCEMENT':
       return { ...prev, liveAnnouncement: action.text };
     default:
@@ -265,6 +277,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       saveFailureRef.current = null;
       latestStateRef.current = payload;
       dispatch({ type: 'SET_STATE', payload });
+      dispatch({ type: 'SET_PLAYING_SAVE_STATUS', status: payload ? {phase:'committed',slotId,ownerId:payload.id} : null });
       return true;
     },
     []
@@ -469,6 +482,8 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const saveFailure = useCallback((warning: string) => {
     saveFailureRef.current = warning;
+    const owner = activeRevisionRef.current;
+    if(owner)dispatch({type:'SET_PLAYING_SAVE_STATUS',status:{phase:'error',slotId:owner.slotId,ownerId:owner.ownerId}});
     setStorageWarning(warning);
     setFeedback(warning);
   }, [setStorageWarning, setFeedback]);
@@ -516,8 +531,14 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       // their newer immutable snapshot follows the just-confirmed revision.
       while (pendingSaveStateRef.current) {
         const pending = pendingSaveStateRef.current;
+        if(pending.owner===activeRevisionRef.current)dispatch({type:'SET_PLAYING_SAVE_STATUS',status:{phase:'pending',slotId:pending.owner.slotId,ownerId:pending.owner.ownerId}});
         if (!await writePendingSave(pending)) return false;
-        if (pendingSaveStateRef.current === pending) pendingSaveStateRef.current = null;
+        if (pendingSaveStateRef.current === pending) {
+          pendingSaveStateRef.current = null;
+          // Do not label a newer queued action or another slot as confirmed.
+          if(pending.owner===activeRevisionRef.current)
+            dispatch({type:'SET_PLAYING_SAVE_STATUS',status:{phase:'committed',slotId:pending.owner.slotId,ownerId:pending.owner.ownerId}});
+        }
       }
       return true;
     })();
@@ -533,6 +554,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       saveTimerRef.current = null;
     }
     pendingSaveStateRef.current = null;
+    dispatch({type:'SET_PLAYING_SAVE_STATUS',status:null});
   }, []);
 
   useEffect(() => {
@@ -591,6 +613,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       latestStateRef.current = safeNext;
       dispatch({ type: 'SET_STATE', payload: safeNext });
       pendingSaveStateRef.current = { state: safeNext, owner };
+      dispatch({type:'SET_PLAYING_SAVE_STATUS',status:{phase:'pending',slotId:owner.slotId,ownerId:owner.ownerId}});
       if (saveTimerRef.current !== null) {
         window.clearTimeout(saveTimerRef.current);
         saveTimerRef.current = null;
@@ -598,6 +621,12 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!safeNext.alive) {
         void flushPendingSave();
         dispatch({ type: 'SET_PHASE', phase: 'gameover' });
+        return;
+      }
+      // Year progression is a meaningful checkpoint; start its exact durable
+      // commit immediately rather than leaving an extra debounce window.
+      if(prev&&(safeNext.age!==prev.age||safeNext.currentYear!==prev.currentYear||safeNext.eraId!==prev.eraId)){
+        void flushPendingSave();
         return;
       }
       saveTimerRef.current = window.setTimeout(() => {
@@ -638,6 +667,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       latestStateRef.current = safeNext;
       dispatch({ type: 'SET_STATE', payload: safeNext });
       dispatch({ type: 'SET_SAVED_STATE', payload: safeNext });
+      dispatch({type:'SET_PLAYING_SAVE_STATUS',status:{phase:'committed',slotId,ownerId:safeNext.id}});
       return true;
     } catch {
       return false;

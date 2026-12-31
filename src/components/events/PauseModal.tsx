@@ -1,4 +1,6 @@
 import React from 'react';
+import { PlayingSaveBadge } from '../PlayingSaveBadge';
+import type { PlayingSaveStatus } from '../../context/GameStateContext';
 import { useSyncExternalStore } from 'react';
 import {
   ChevronsDownUp,
@@ -36,6 +38,7 @@ interface PauseModalProps {
   reduceMotion: boolean;
   activeState?: CharacterState | null;
   playingSlotId?: SaveSlotId | null;
+  playingSaveStatus?: PlayingSaveStatus | null;
   graphicsPrefs?: GraphicsPreferences;
   activePlanetName?: string;
   activeJobThemeLabel?: string;
@@ -67,6 +70,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
   reduceMotion,
   activeState = null,
   playingSlotId,
+  playingSaveStatus = null,
   graphicsPrefs = DEFAULT_GRAPHICS_PREFS,
   activePlanetName,
   activeJobThemeLabel,
@@ -148,6 +152,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             >
               Game menu
             </h2>
+            {activeState&&<PlayingSaveBadge status={playingSaveStatus} ownerId={activeState.id} testId='menu-save-status'/>}
           </div>
           <button
             type="button"

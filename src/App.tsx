@@ -1,3 +1,4 @@
+import { PlayingSaveBadge } from './components/PlayingSaveBadge';
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { MenuDirectory } from './components/MenuDirectory';
 import { BookOpen, ChevronDown } from 'lucide-react';
@@ -159,6 +160,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal,
     setUnreadEventNotice,
     storageWarning,
+    playingSaveStatus,
     setStorageWarning,
     announceLive,
     showFeedback,
@@ -980,7 +982,8 @@ function AppInner({ resume }: { resume: boolean }) {
                   Age {state.age}
                 </span>
               </div>
-              <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0 min-w-0">
+              <span className="font-mono-tabular text-[10px] text-[#96A3B3] truncate leading-tight min-w-0 max-w-full">
                 <span className="hidden min-[370px]:inline text-[var(--theme-accent,#D98A2B)] font-semibold">
                   {formatGalacticYear(state.currentYear)}{' · '}
                 </span>
@@ -997,6 +1000,8 @@ function AppInner({ resume }: { resume: boolean }) {
                   </span>
                 )}
               </span>
+              {phase!=='paused'&&<PlayingSaveBadge status={playingSaveStatus} ownerId={state.id}/>}
+              </div>
             </div>
           </div>
 
