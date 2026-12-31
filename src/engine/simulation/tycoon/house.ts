@@ -1,3 +1,4 @@
+import {usablePropertyRecords} from '../../propertyIntegrity';
 import { checkCompanyManagementAccess } from '../../ageAndRoleGates';
 import { clampInteger as clamp } from '../../limits';
 import { makeLogId, isChildRelationship } from '../../enginePrimitives';
@@ -11,7 +12,7 @@ export function designateAncestralSeat(
 ): { state: CharacterState; success: boolean; message: string } {
   const gate = checkCompanyManagementAccess(state, true);
   if (!gate.allowed) return { state, success: false, message: gate.reason! };
-  const prop = (state.realEstate?.properties ?? []).find((p) => p.id === propertyId);
+  const prop = usablePropertyRecords(state).find((p) => p.id === propertyId);
   if (!prop) {
     return { state, success: false, message: 'Own or lease a property first to name your House Seat.' };
   }
@@ -50,7 +51,7 @@ export function upgradeAncestralSeat(
   const gate = checkCompanyManagementAccess(state, true);
   if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const emp = ensureTycoonEmpireState(state);
-  if (!emp.ancestralSeatPropertyId || !state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
+  if (!emp.ancestralSeatPropertyId || !usablePropertyRecords(state).some(p => p.id === emp.ancestralSeatPropertyId)) {
     return { state, success: false, message: 'Designate an owned property as your House Seat first.' };
   }
   if (emp.ancestralSeatTier >= 4) {
@@ -104,7 +105,7 @@ export function hostDynasticGala(
   const gate = checkCompanyManagementAccess(state, true);
   if (!gate.allowed) return { state, success: false, message: gate.reason! };
   const emp = ensureTycoonEmpireState(state);
-  if (!emp.ancestralSeatPropertyId || emp.ancestralSeatTier < 1 || !state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
+  if (!emp.ancestralSeatPropertyId || emp.ancestralSeatTier < 1 || !usablePropertyRecords(state).some(p => p.id === emp.ancestralSeatPropertyId)) {
     return { state, success: false, message: 'Designate an Ancestral House Seat before hosting a Gala.' };
   }
   if (emp.lastGalaYear === state.currentYear) {

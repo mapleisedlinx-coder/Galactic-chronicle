@@ -369,8 +369,8 @@ export function useLifePanel({
     (state.customDroids?.length ?? 0) +
     (state.tamedCreatures?.length ?? 0);
   const housingTier = useMemo(
-    () => getHousingTierById(state.housingTierId),
-    [state.housingTierId]
+    () => getHousingTierById(state.realEstate?.accommodationTier??state.housingTierId),
+    [state.realEstate?.accommodationTier,state.housingTierId]
   );
 
   const gearBadgeCount =

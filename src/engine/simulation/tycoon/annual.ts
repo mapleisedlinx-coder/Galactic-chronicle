@@ -1,3 +1,4 @@
+import {usablePropertyRecords} from '../../propertyIntegrity';
 import { clampInteger as clamp } from '../../limits';
 import type { RngFn } from '../../enginePrimitives';
 import type { CharacterState, EventChoice, EventData } from '../../types';
@@ -33,7 +34,7 @@ export function inheritTycoonEmpireForHeir(
   const p = ensureTycoonEmpireState(parent);
   const inheritedSeatId =
     p.ancestralSeatPropertyId &&
-    (heir.realEstate?.properties ?? []).some((prop) => prop.id === p.ancestralSeatPropertyId)
+    usablePropertyRecords(heir).some((prop) => prop.id === p.ancestralSeatPropertyId)
       ? p.ancestralSeatPropertyId
       : null;
 

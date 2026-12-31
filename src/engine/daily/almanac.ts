@@ -1,7 +1,7 @@
 import { generatedLocalFestival, planetIdentity, localIdentityPolicy } from '../planetIdentity';
 import { planetEconomy } from '../regions';
 import { isAdultCompanion } from '../personal/relationships';
-import { registeredResidenceId } from '../settlements/model';
+import {propertyResidencePlanet} from '../propertyIntegrity';
 import { clampInteger as clamp } from '../limits';
 import type {
   CharacterState,
@@ -359,7 +359,7 @@ export function getActiveRoommate(state: CharacterState): RelationshipRecord | n
   if (!daily.roommateRelationshipId) return null;
   const rel = state.relationships.find((r) => r.id === daily.roommateRelationshipId) ?? null;
   if (!rel || rel.isChild || isParentRel(rel) || !isAdultCompanion(rel)) return null;
-  if (rel.currentPlanetId && rel.currentPlanetId !== state.currentPlanetId) return null;
+  if (!rel.currentPlanetId||rel.currentPlanetId !== state.currentPlanetId) return null;
   return rel;
 }
 
@@ -372,14 +372,14 @@ export function getEffectiveAnnualHousingCost(
   rentSavings: number;
   hasRoommateSplit: boolean;
 } {
-  const tier = getHousingTierById(state.housingTierId);
-  const home=registeredResidenceId(state);
+  const tier = getHousingTierById(state.realEstate?.accommodationTier??state.housingTierId);
+  const home=propertyResidencePlanet(state);
   const roommate = getActiveRoommate(home&&home!==state.currentPlanetId?{...state,currentPlanetId:home}:state);
   const eligible =
     Boolean(roommate) &&
     ROOMMATE_ELIGIBLE_HOUSING.has(tier.id) &&
     tier.annualCost > 0;
-  const worldDiscounts = getCombinedWorldCostDiscounts(state, registeredResidenceId(state)??state.currentPlanetId, catalog);
+  const worldDiscounts = getCombinedWorldCostDiscounts(state, propertyResidencePlanet(state), catalog);
   const worldDiscountRatio = Math.min(0.4, (worldDiscounts.rentDiscountPct ?? 0) / 100);
   const roommateRatio = eligible ? ROOMMATE_RENT_DISCOUNT_RATIO : 0;
   const totalDiscountRatio = Math.min(0.55, roommateRatio + worldDiscountRatio);

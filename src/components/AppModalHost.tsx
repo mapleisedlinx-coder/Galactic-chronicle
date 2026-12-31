@@ -573,12 +573,12 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             state={state}
             catalog={catalog}
             onResolve={(res) => {
-              playDatapadTone(res.passed ? 'victory' : 'hazard');
-              triggerBurstFromDiff(state, res.state, {
+              playDatapadTone(res.neutral ? 'confirm' : res.passed ? 'victory' : 'hazard');
+              if(!res.neutral)triggerBurstFromDiff(state, res.state, {
                 source: 'hyperspace',
                 passed: res.passed,
               });
-              commitState(res.state);
+              if(res.success)commitState(res.state);
               showFeedback(res.message);
             }}
           />

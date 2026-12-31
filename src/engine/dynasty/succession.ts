@@ -1,3 +1,4 @@
+import {usablePropertyRecords,restoreRealEstateState} from '../propertyIntegrity';
 import { inheritRegionalLedger } from '../regionalLedger';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
@@ -268,7 +269,7 @@ export function continueAsChild(
       : [];
 
   const inheritedOwnedRealEstate = isPosthumous
-    ? (parentState.realEstate?.properties ?? [])
+    ? usablePropertyRecords(parentState)
         .filter(
           (p) =>
             p.ownership === 'owned' &&
@@ -279,6 +280,7 @@ export function continueAsChild(
           installedFurnishings: [...(p.installedFurnishings ?? [])],
         }))
     : [];
+  const inheritedQuarantine=isPosthumous&&inheritance.custodian?restoreRealEstateState(parentState.realEstate,parentState.currentYear,parentState.housingTierId)?.quarantinedProperties:undefined;
   const primaryInheritedResidence =
     inheritedOwnedRealEstate.find((p) => p.mode === 'residence') ??
     inheritedOwnedRealEstate[0] ??
@@ -654,9 +656,11 @@ export function continueAsChild(
         ? { ...parentState.shipInterior, lastRoomActionYear: {} }
         : undefined,
     realEstate:
-      inheritedOwnedRealEstate.length > 0
+      inheritedOwnedRealEstate.length > 0||inheritedQuarantine?.length
         ? {
             properties: inheritedOwnedRealEstate,
+            accommodationTier:'spacer_berth',
+            ...(inheritedQuarantine?.length?{quarantinedProperties:inheritedQuarantine}:{}),
             primaryPropertyId: primaryInheritedResidence?.id ?? null,
             stewardAutoCollect: Boolean(parentState.realEstate?.stewardAutoCollect),
             lastHouseholdActivityYear: null,

@@ -28,7 +28,6 @@ import type {
 } from '../engine/types';
 import {
   ADULT_AGE,
-  canDefectToFaction,
   checkSenateFloorDutyAccess,
   computeActiveSenateLawEffects,
   ensureGalacticTimelineState,
@@ -81,6 +80,9 @@ import {
 } from '../engine/subTabNavigation';
 import { UnifiedCommandDesk } from './UnifiedCommandDesk';
 import { buildGalaxyCommandDesk } from '../engine/commandDesk';
+import {AllegianceReviewCard} from './AllegianceReviewCard';
+import type {AllegianceTicket} from '../engine/simulation/careerChanges';
+import type {AllegianceReviewChoice} from '../engine/allegianceReview';
 
 const Dispatches = lazy(() =>
   import('./CommandAndKin').then((m) => ({ default: m.Dispatches }))
@@ -136,7 +138,7 @@ interface FactionsPanelProps {
   activeSubTab?: FactionsSubTabId;
   visibleSubTabs?: FactionsSubTabId[];
   onSubTabChange?: (tab: FactionsSubTabId) => void;
-  onDefect: (targetFactionId: string) => void;
+  onDefect: (ticket:AllegianceTicket,choice:AllegianceReviewChoice) => void;
   onTravelPlanet?: (planetId: string) => void;
   onCommitState?: ExpansionCommitFn;
   onSelectAction?: (actionId: GameActionId) => void;
@@ -873,7 +875,6 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                 const standing = getReputationStanding(rep);
                 const hegemony = galacticState.factionPowerBalance[fac.id] ?? 50;
                 const isAligned = state.factionId === fac.id;
-                const defectCheck = canDefectToFaction(state, fac.id, catalog);
                 const barPercent = Math.round(((rep + 100) / 200) * 100);
                 const posture: DiplomaticPosture =
                   galacticState.diplomaticPacts?.[fac.id] ?? 'neutral';
@@ -982,29 +983,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                         mode="full"
                         pactSlot={
                           <>
-                            {!isAligned && (
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <button
-                                  type="button"
-                                  disabled={!defectCheck.eligible}
-                                  onClick={() => onDefect(fac.id)}
-                                  aria-label={fac.id === 'independent_civilian' ? 'Become unaligned' : `Defect to ${fac.name}`}
-                                  className={`min-h-[42px] px-3.5 rounded text-xs font-semibold transition-colors whitespace-nowrap ${
-                                    defectCheck.eligible
-                                      ? 'bg-[#D98A2B] text-[#090B0E] hover:bg-[#E89D40]'
-                                      : 'border border-white/[0.1] text-[#64748B] cursor-not-allowed'
-                                  }`}
-                                >
-                                  {fac.id === 'independent_civilian' ? 'Become unaligned' : 'Pledge / Defect'}
-                                </button>
-                                {!defectCheck.eligible && (
-                                  <span className="text-[11px] text-[#F5A3A3]">
-                                    {defectCheck.reasons[0]}
-                                  </span>
-                                )}
-                              </div>
-                            )}
-
+                            {!isAligned && <AllegianceReviewCard state={state} catalog={catalog} targetId={fac.id} onChoice={onDefect}/>}
                             {!isAligned && onCommitState && diplomacyOptions.length > 0 && (
                               <div
                                 data-testid={`faction-diplomacy-${fac.id}`}

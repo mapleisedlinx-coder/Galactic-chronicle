@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
 import {createCharacter,applyForJob,checkJobEligibility,travelToPlanet} from './engine';
 import {actualCareerStation,recordCareerHire} from './careerNetwork';
-import {resolveWorldArrivalChoice} from './worldStory/arrivals';
+import {resolveCurrentWorldArrivalChoice,getWorldArrivalView} from './worldStory/arrivals';
 import {
   evaluateBorderShiftImpact,
   resolveDisplacedCareerAction,
@@ -137,7 +137,7 @@ test('actual visiting Naboo does not displace the confirmed Coruscant civilian j
  const base=makeAdultRepublicOfficer();
  const travel=travelToPlanet(base,'naboo',catalog,()=>.99);assert.ok(travel.success,travel.message);
  let visitor=travel.state;
- for(const q of visitor.worldStory?.pendingArrival?.choices??[]){const r=resolveWorldArrivalChoice(visitor,q.id,catalog,()=>.99);if(r.success){visitor=r.state;break;}}
+ for(const q of getWorldArrivalView(visitor,catalog)?.choices??[]){const r=resolveCurrentWorldArrivalChoice(visitor,q.id,catalog,()=>.99);if(r.success){visitor=r.state;break;}}
  const independent={...visitor,factionId:'independent_civilian',credits:-741.25,galacticState:{...visitor.galacticState!,planetControlOverrides:{naboo:'cis_separatists'}}};
  assert.equal(actualCareerStation(independent,catalog)?.employer.planetId,'coruscant');
  assert.equal(evaluateBorderShiftImpact(independent,catalog,'naboo').currentJobDisplaced,false);

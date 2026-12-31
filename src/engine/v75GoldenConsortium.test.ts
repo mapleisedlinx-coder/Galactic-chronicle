@@ -103,7 +103,7 @@ describe('v7.5.0 Golden Consortium — Tycoon Empire, NPC Autonomy & Legacy Scor
   it('upgrades Ancestral House Seat, runs Annual Galas, enacts Charters, forges Noble Pacts, and carries empire to heirs', () => {
     const ownedProp = {
       id: 'prop_voss_manor',
-      listingId: 'coruscant_estate',
+      listingId: 'cloud_spire_suite',
       name: 'Voss Sky-Manor',
       planetId: 'coruscant',
       planetName: 'Coruscant',
@@ -111,11 +111,11 @@ describe('v7.5.0 Golden Consortium — Tycoon Empire, NPC Autonomy & Legacy Scor
       ownership: 'owned' as const,
       mode: 'residence' as const,
       condition: 95,
-      purchaseValue: 85000,
-      annualUpkeep: 1800,
-      baseAnnualRent: 4200,
+      purchaseValue: 58000,
+      annualUpkeep: 2900,
+      baseAnnualRent: 11200,
       installedFurnishings: [],
-      acquiredYear: 100,
+      acquiredYear: makeChar().currentYear-1,
       tenantHappiness: 90,
     };
     let s = makeChar({

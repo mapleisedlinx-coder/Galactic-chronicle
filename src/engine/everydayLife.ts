@@ -1,3 +1,4 @@
+import {lifeDecisionBusy} from './lifeAvailability';
 import { financeQuote } from './familyRealism';
 import { isLivingSpouseRelationship, isAdultCompanion } from './personal/relationships';
 import { planetEconomy } from './regions';
@@ -168,7 +169,9 @@ export function selectHousingTier(
     }
   }
   const tier = getHousingTierById(tierId);
-  if ((state.housingTierId ?? 'spacer_berth') === tier.id) {
+  if(tier.id!==tierId)return {state,success:false,message:'Choose a valid housing tier.'};
+  if(lifeDecisionBusy(state))return {state,success:false,message:'Resolve the current decision before changing housing.'};
+  if ((state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth') === tier.id) {
     return { state, success: false, message: `You already reside in a ${tier.name}.` };
   }
   if (tier.minCreditsToLease > 0 && state.credits < tier.minCreditsToLease) {
@@ -193,6 +196,7 @@ export function selectHousingTier(
     state: {
       ...state,
       housingTierId: tier.id,
+      ...(state.realEstate?{realEstate:{...state.realEstate,accommodationTier:tier.id}}:{}),
       credits: state.credits - deposit,
       stats: {
         ...state.stats,

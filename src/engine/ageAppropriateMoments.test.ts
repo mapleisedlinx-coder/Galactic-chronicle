@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra, makeSeededRng } from './testCatalog';
-import { createCharacter, getAnnualSliceOfLifeScene, getPlanetaryLivingAlmanac, enjoyLocalPlanetaryMeal, resolveSliceOfLifeScene, advanceWorldStoryChapter, getActiveWorldStoryChapter, resolveWorldArrivalChoice, recordWorldArrivalOnTravel, resolveEventChoice, checkEventChoiceAvailable } from './engine';
+import { createCharacter, getAnnualSliceOfLifeScene, getPlanetaryLivingAlmanac, enjoyLocalPlanetaryMeal, resolveSliceOfLifeScene, advanceWorldStoryChapter, getActiveWorldStoryChapter, resolveCurrentWorldArrivalChoice, recordWorldArrivalOnTravel, resolveEventChoice, checkEventChoiceAvailable } from './engine';
 import { getVisibleEventChoices } from './simulation/eventSelection';
 import { buildPendingWorldArrival, ageAppropriateWorldArrival } from './worldStoryEngine';
 import { getUniversalCreditRiskEvents } from './creditSinks';
@@ -48,20 +48,22 @@ test('Infants never receive independent arrival scenes; teens get lawful options
     const s=at(age);
     assert.equal(recordWorldArrivalOnTravel(s,destination,c).triggeredVignette,false);
   }
-  const adult=at(18,destination);
+  const adult=at(18),landed={...adult,currentPlanetId:destination};
+  const actualArrival=recordWorldArrivalOnTravel(adult,destination,c).worldStory;
+  // Genuine legacy display before the current ticket scheme; the owning landing record still matches.
   const arrival=buildPendingWorldArrival(adult,destination,'first_visit',undefined,c);
   for(const age of [0,2,15,16,17]){
-    const s={...at(age,destination),worldStory:{...recordWorldArrivalOnTravel(adult,destination,c).worldStory,pendingArrival:arrival}};
+    const s={...at(age,destination),worldStory:{...actualArrival,pendingArrival:arrival}};
     const visible=ageAppropriateWorldArrival(s,arrival);
     assert.ok(visible.choices.every(x=>/^arrival_(guardian|youth_)/.test(x.id)&&!x.costCredits&&!x.creditsDelta));
-    for(const choice of arrival.choices)assert.equal(resolveWorldArrivalChoice(s,choice.id,c,noRoll).state,s);
-    const result=resolveWorldArrivalChoice(s,visible.choices[0].id,c,()=>0);
+    for(const choice of arrival.choices)assert.equal(resolveCurrentWorldArrivalChoice(s,choice.id,c,noRoll).state,s);
+    const result=resolveCurrentWorldArrivalChoice(s,visible.choices[0].id,c,()=>0);
     assert.equal(result.success,true);assert.equal(result.state.credits,s.credits);
     assert.equal(result.state.worldStory?.pendingArrival,null);
   }
-  const pending={...adult,worldStory:{...recordWorldArrivalOnTravel(adult,destination,c).worldStory,pendingArrival:arrival}};
-  assert.equal(resolveWorldArrivalChoice(pending,'typo',c,noRoll).state,pending);
-  assert.equal(resolveWorldArrivalChoice(pending,arrival.choices[0].id,c,()=>0).success,true);
+  const pending={...landed,worldStory:{...actualArrival,pendingArrival:arrival}};
+  assert.equal(resolveCurrentWorldArrivalChoice(pending,'typo',c,noRoll).state,pending);
+  assert.equal(resolveCurrentWorldArrivalChoice(pending,arrival.choices[0].id,c,()=>0).success,true);
   assert.equal(advanceWorldStoryChapter(pending,'sponsor_pavilion',c,noRoll).state,pending);
 });
 

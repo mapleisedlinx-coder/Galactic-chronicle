@@ -5,6 +5,7 @@ import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
 import { formatGalacticYear as date, getQuickTravelSummary } from '../engine/engine';
+import type {VoyageTicket} from '../engine/frontier/hyperspace';
 import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
 import { regionalPassengerRestriction } from '../engine/simulation/travel';
 import { mailLocked } from '../engine/letters';
@@ -15,7 +16,7 @@ import type { CharacterState, GameCatalog, PlanetData } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
 
-type Props = {state:CharacterState;catalog:GameCatalog;commit:ExpansionCommitFn;travel:(id:string)=>void};
+type Props = {state:CharacterState;catalog:GameCatalog;commit:ExpansionCommitFn;travel:(id:string,ticket?:VoyageTicket)=>void};
 const signed=(v:number)=>(v>0?'+':'')+v.toLocaleString();
 const icons={meet:Landmark,work:MapPin,survey:Footprints,public:Landmark,sold:MapPin};
 const filters=['All','Return','Uncharted','Collected','Residence','Projects'] as const;
@@ -110,8 +111,8 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
           </div>;
         })}
       </>}
-      {tab==='Local world' && <LocalWorld state={s} catalog={c} commit={commit} travel={id=>{close();travel(id);}} embedded/>}
-      {tab==='Atlas' && <Atlas s={s} c={c} go={id=>{if(id===here.id) view('Explore');else {close();travel(id);}}}/>}
+      {tab==='Local world' && <LocalWorld state={s} catalog={c} commit={commit} travel={(id,ticket)=>{close();travel(id,ticket);}} embedded/>}
+      {tab==='Atlas' && <Atlas s={s} c={c} go={(id,ticket)=>{if(id===here.id) view('Explore');else {close();travel(id,ticket);}}}/>}
       {tab==='Journal' && <>
         <small>Family collection · {count} of {c.planets.length} finds</small>
         <h3>{rank.title}</h3>
@@ -126,7 +127,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
   </div>;
 }
 
-function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
+function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string,ticket?:VoyageTicket)=>void}) {
   const [query,search]=useState('');
   const [filter,show]=useState<typeof filters[number]>('All');
   const [limit,more]=useState(12);
@@ -156,6 +157,10 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
       const voyage=e.isHomeBase?null:quoteCurrentVoyage(s,p.id,c,e.fare);
       const fare=voyage?.fare??0, restriction=e.isHomeBase?undefined:regionalPassengerRestriction(s,p.id);
       const lock=e.isHomeBase?'':mailLocked(s)?'Finish pending decisions or travel first.':voyage?.reason??'';
+      const alternatives: {id:string;name:string;fare:number;ap:number}[]=[];
+      if(target===p.id&&lock&&!mailLocked(s)){
+        for(const entry of entries){if(entry.isHomeBase||entry.planet.id===p.id||!landmark(entry.planet.id))continue;const alternative=quoteCurrentVoyage(s,entry.planet.id,c,entry.fare);if(alternative.allowed){alternatives.push({id:entry.planet.id,name:entry.planet.name,fare:alternative.fare,ap:alternative.apCost});if(alternatives.length>=3)break;}}
+      }
       return <div key={p.id}>
         <button data-testid={'hz-dest-'+p.id} className="hz-choice" aria-expanded={target===p.id} onClick={()=>select(target===p.id?'':p.id)}>
           <img src={landscape(p)} alt="" loading="lazy"/><span><b>{p.name}{e.isHomeBase?' · Here':''}</b>
@@ -169,7 +174,8 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}
           {restriction&&<p data-testid="hz-regional-passage" data-source-id={restriction.causeId} className="hz-warning">{restriction.label} · +{restriction.surchargePct}% regional passenger surcharge included in the displayed fare, not a second charge.</p>}
-          <button data-testid="hz-travel" className="hz-go" disabled={!!lock} onClick={()=>go(p.id)}>
+          {lock&&<section data-testid="hz-lawful-alternatives" className="rounded-lg border border-white/20 p-2 space-y-2"><strong>Lawful alternatives</strong><p>{lock}. Nothing is booked or charged unless a current passage quote is separately confirmed.</p>{alternatives.length?<div className="space-y-1">{alternatives.map(a=><button key={a.id} type="button" data-testid={'hz-alternative-'+a.id} onClick={()=>{show('All');search(a.name);more(12);select(a.id);}} className="w-full min-h-[46px] rounded border border-white/15 text-left px-3 py-2"><b>{a.name}</b><small className="block">Review legal passage · {actionCostLabel(s,a.ap,a.fare)}</small></button>)}</div>:<p>No currently eligible alternative in this atlas. Stay here, resolve the current decision, or wait for legal passage.</p>}<button data-testid="hz-cancel-destination" type="button" onClick={()=>select('')} className="min-h-[46px] rounded border border-white/15 p-2">Cancel · remain here</button></section>}
+          <button data-testid="hz-travel" className="hz-go" disabled={!!lock} onClick={()=>go(p.id,voyage?.ticket)}>
             {e.isHomeBase?'Explore here':lock || <>Travel · {fare.toLocaleString()} cr · {voyage?.apCost??0} AP <ArrowUpRight size={16}/></>}
           </button>
         </div>}

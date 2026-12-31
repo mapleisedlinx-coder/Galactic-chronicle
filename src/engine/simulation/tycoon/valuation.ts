@@ -1,3 +1,4 @@
+import {usablePropertyRecords,deedSaleProceeds} from '../../propertyIntegrity';
 import { extractDynastySurname } from '../../enginePrimitives';
 import type { CharacterState, GameCatalog, TycoonEmpireState } from '../../types';
 import { SUBSIDIARY_TARGETS, ANCESTRAL_SEAT_TIERS, COMMERCIAL_CHARTERS, NOBLE_HOUSES } from './catalog';
@@ -78,7 +79,7 @@ export function getTycoonAnnualEconomy(state: CharacterState): {
     clout += 6;
   }
 
-  if (emp.ancestralSeatPropertyId && emp.ancestralSeatTier > 0 && state.realEstate?.properties.some(p => p.id === emp.ancestralSeatPropertyId)) {
+  if (emp.ancestralSeatPropertyId && emp.ancestralSeatTier > 0 && usablePropertyRecords(state).some(p => p.id === emp.ancestralSeatPropertyId)) {
     const tierDef = ANCESTRAL_SEAT_TIERS.find((t) => t.tier === emp.ancestralSeatTier);
     if (tierDef) {
       clout += tierDef.annualClout;
@@ -119,8 +120,8 @@ export function getConsortiumValuation(
     return sum + (def?.valuationWeight ?? 0);
   }, 0);
 
-  const realEstateValue = (state.realEstate?.properties ?? []).reduce(
-    (sum, p) => sum + Math.round(p.purchaseValue * (p.ownership === 'owned' ? 1 : 0.25)),
+  const realEstateValue = usablePropertyRecords(state).reduce(
+    (sum, p) => sum + deedSaleProceeds(p),
     0
   );
 

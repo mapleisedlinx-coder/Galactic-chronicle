@@ -93,7 +93,7 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const planet = c.planets.find(p => p.id === planetId);
   const region = regionAt(s, planet?.region);
   const base = adjustment(region);
-  const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides, s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
+  const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides, s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
   const selected=activeRegionalCause(s,planetId);
   const cause=selected??regionalBaselineCause(s,planetId,planet?.region,base);
   const incident=selected; // regional baseline is already in base; never apply it twice.

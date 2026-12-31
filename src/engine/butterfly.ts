@@ -1,3 +1,6 @@
+import {forkElectionJurisdiction} from './elections/jurisdiction';
+import {forkAllegianceReview} from './allegianceReview';
+import {forkMobility} from './mobilityTickets';
 import { forkRegionalLedger } from './regionalLedger';
 import { forkFreightManifest } from './freightManifest';
 import {replayRun} from './replay/model';
@@ -82,10 +85,13 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
       before.age !== point.point.age || !Object.hasOwn(histories, setup.history)) return;
   const timeline = readTimeline({ id, source, name: name.trim(), parent: routeId(current), point: point.point });
   if (!timeline) return;
-  const life = structuredClone(before);
+  let life = structuredClone(before);
   life.timeline = timeline;
+  life = forkMobility(before,life);
+  life.electionState=forkElectionJurisdiction(before,life);
   life.regionalCauses=forkRegionalLedger(before,life);
   life.winds=forkFreightManifest(before,life);
+  life.allegianceReview=forkAllegianceReview(before,life);
   const replay=replayRun(before);
   if(replay)life.replay={...replay,route:timeline.id};
   life.interwoven = forkInterwoven(before,life);

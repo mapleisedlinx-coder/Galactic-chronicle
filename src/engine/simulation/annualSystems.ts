@@ -3,7 +3,7 @@ import { catalogForCharacter } from '../governance/registry';
 import { prependChronicle } from '../chronicle/entries';
 import { tickDynastyRolesOnAgeUp } from './livingArcs';
 import { tickLivingGalaxy5Year } from '../livingGalaxy/annualSimulation';
-import { tickElectionsOnAgeUp } from '../elections';
+import { settleElectionsOnAnnualAdvance } from '../elections/terms';
 import { applyAnnualYouthFocusGrowth, graduateYouthToAdulthood } from '../youthEngine';
 import { annualPropertyQuote, tickAnnualRealEstate } from '../realEstateHousehold';
 import { tickAnnualShipOperations } from '../shipInteriorEngine';
@@ -117,7 +117,7 @@ export function tickAnnualSystems(
         };
       }
     }
-    nextState = stage("elections","Election annual effects",tickElectionsOnAgeUp(nextState, catalog, rng));
+    nextState = stage("elections","Election annual effects",settleElectionsOnAnnualAdvance(state,nextState,catalog,rng));
     catalog = catalogForCharacter(catalog,nextState);
   }
   if (!nextState.alive) {

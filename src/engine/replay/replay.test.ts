@@ -5,7 +5,7 @@ import {readReplayRun,simulationIdentityKey} from './model';
 import {buildCatalogForEra,MILESTONES} from '../testCatalog';
 import {createCharacter,ageUpYear,getJobById,resolveEventChoice,getEventById,resolveCareerMilestone,continueAsChild,executeJobOperation,getAvailableJobOperations,travelToPlanet} from '../engine';
 import {getActiveWorldStoryChapter,advanceWorldStoryChapter} from '../worldStory/chapters';
-import {resolveWorldArrivalChoice} from '../worldStory/arrivals';
+import {resolveCurrentWorldArrivalChoice,getWorldArrivalView} from '../worldStory/arrivals';
 import {resolveTurningPointChoice} from '../dramaticPacing';
 import {dismissPendingElectionResolution} from '../elections';
 import {getLifeDifficulty,setLifeDifficulty,type LifeDifficulty} from '../difficulty';
@@ -40,7 +40,7 @@ function settle(s:CharacterState,c:GameCatalog):CharacterState{
    for(const choice of e?.choices??[]){const result=resolveEventChoice(s,choice.id,c);if(result.success||!result.state.pendingEventId){s=result.state;break;}}
    if(s===before&&s.age<18){const r=resolveEventChoice(s,'age_safe_observe',c);if(r.success)s=r.state;}
   }else if(s.worldStory?.pendingArrival){
-   for(const choice of s.worldStory.pendingArrival.choices){const result=resolveWorldArrivalChoice(s,choice.id,c);if(result.success){s=result.state;break;}}
+   for(const choice of getWorldArrivalView(s,c)?.choices??[]){const result=resolveCurrentWorldArrivalChoice(s,choice.id,c);if(result.success){s=result.state;break;}}
   }else break;
   if(s===before)break;
  }

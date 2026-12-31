@@ -80,7 +80,8 @@ test('local residence replaces duplicate tier rent; quoted property cash settles
   assert.ok(bought.success);const s=bought.state,q=annualPropertyQuote(s)!;
   assert.ok(q.localHome);assert.ok(q.net<0);
   const without={...s,realEstate:undefined};
-  const expected=getAnnualEconomyBreakdown(without,c,true).net+getEffectiveAnnualHousingCost(s).effectiveCost+q.net;
+  const expected=getAnnualEconomyBreakdown(without,c,true).net+getEffectiveAnnualHousingCost(without).effectiveCost+q.net;
+  assert.equal(getAnnualEconomyBreakdown(s,c,true).receipt.lines.some(l=>l.sourceId==='housing-rent'),false);
   assert.equal(getAnnualEconomyBreakdown(s,c,true).net,expected);
   assert.equal(tickAnnualRealEstate(s,()=>.82,q).credits,s.credits);
   assert.equal(tickAnnualRealEstate(s,()=>.82).credits,s.credits+q.net);

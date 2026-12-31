@@ -177,6 +177,7 @@ export interface CharacterState {
   alive: boolean;
   causeOfDeath: string | null;
   factionId: string;
+  allegianceReview?: import('../allegianceReview').AllegianceReviewRecord;
   factionRep: Record<string, number>;
   stats: CharacterStats;
   credits: number;

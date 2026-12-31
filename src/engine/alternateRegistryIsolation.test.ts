@@ -5,6 +5,7 @@ import { createCharacter, getJobById, getJobsForEra, getEventById, getPromotionO
 import { generateProceduralAlternateEra } from './governance/alternateEras';
 import { catalogForCharacter, registerProceduralStateContent } from './governance/registry';
 import { ensureGalacticTimelineState } from './governance/timeline';
+import {declareCandidacy,runCampaignAction,resolveElectionDay,dismissPendingElectionResolution} from './elections';
 
 test('alternate jobs and events are isolated to explicit saves and cannot pollute canonical catalogs',()=>{
  const c=buildCatalogForEra('age_of_rebellion');
@@ -43,11 +44,23 @@ test('alternate jobs and events are isolated to explicit saves and cannot pollut
 
 test('elected offices with identical era/faction/tier IDs belong only to their own saves',()=>{
  const c=buildCatalogForEra('age_of_rebellion');
- const a=createCharacter(c,{name:'Mayor A',eraId:'age_of_rebellion',factionId:'rebel_alliance',startingAge:40},()=>.5);
+ const a=createCharacter(c,{name:'Mayor A',eraId:'age_of_rebellion',factionId:'rebel_alliance',speciesId:'human',homeworld:'Lothal',startingAge:40},()=>.5);
+ const b=createCharacter(c,{name:'Mayor B',eraId:'age_of_rebellion',factionId:'rebel_alliance',speciesId:'human',homeworld:'Ryloth',startingAge:40},()=>.6);
  const id='elected_municipal_rebel_alliance_age_of_rebellion';
- const office={tierId:'municipal' as const,tierNumber:1,tierRoman:'I',officeTitle:'Mayor A',factionId:a.factionId,eraId:a.eraId,regimeMode:'democratic_election' as const,planetId:'coruscant',planetName:'Coruscant',electedYear:a.currentYear,termYears:4,termYearsLeft:3,annualStipend:1000,equivalentSalary:7200,unlockedPoliticalRankTier:2,approvalRating:75,inductedAsJob:true,linkedJobId:id,termsServed:1};
- const ca={...a,id:'mayor-a',currentJobId:id,electionState:{activeCampaign:null,pendingResolution:null,history:[],heldOffice:office}};
- const cb={...ca,id:'mayor-b',electionState:{...ca.electionState,heldOffice:{...office,officeTitle:'Mayor B',planetName:'Naboo',equivalentSalary:14800}}};
+ // Real local campaign filings and scheduled results; only title/salary are
+ // controlled distinct terms below to detect accidental shared registry state.
+ const elect=(person:typeof a,title:string,salary:number)=>{
+  const base={...person,credits:60000,actionsRemaining:4,stats:{...person.stats,charisma:90,intellect:90},factionRep:{...person.factionRep,rebel_alliance:90}};
+  const filing=declareCandidacy(base,'municipal',['hyperlane_prosperity','civic_relief'],c,()=>.5);assert.ok(filing.success,filing.message);
+  const rally=runCampaignAction(filing.state,'rally',c,()=>.5);assert.ok(rally.success,rally.message);
+  const camp=rally.state.electionState!.activeCampaign!;
+  const leading={...rally.state,currentYear:camp.electionYear,age:rally.state.age+camp.electionYear-rally.state.currentYear,electionState:{...rally.state.electionState!,activeCampaign:{...camp,playerPollPct:80,rivalPollPct:15}}};
+  const outcome=resolveElectionDay(leading,c,()=>.5);assert.ok(outcome.won);const held=dismissPendingElectionResolution(outcome.state);
+  assert.equal(held.currentJobId,id);assert.ok(held.electionState?.heldOffice);
+  return {...held,electionState:{...held.electionState!,heldOffice:{...held.electionState!.heldOffice!,officeTitle:title,equivalentSalary:salary}}};
+ };
+ const ca=elect(a,'Mayor A',7200),cb=elect(b,'Mayor B',14800);
+ assert.notEqual(ca.id,cb.id);assert.equal(ca.electionState!.heldOffice!.planetId,'lothal');assert.equal(cb.electionState!.heldOffice!.planetId,'ryloth');
  const sa=catalogForCharacter(c,ca),sb=catalogForCharacter(sa,cb);
  assert.equal(getJobById(c,id),undefined);
  assert.equal(getJobById(sa,id)?.salary,7200);assert.equal(getJobById(sb,id)?.salary,14800);

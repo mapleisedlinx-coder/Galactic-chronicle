@@ -1,3 +1,4 @@
+import {lifeDecisionBusy} from '../lifeAvailability';
 import {replayActionRng} from '../replay/model';
 import { physicalMeetingLock, isAdultCompanion } from '../personal/relationships';
 import { romanceReady } from '../people/personality';
@@ -182,6 +183,7 @@ export function courtCompanion(
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if(lifeDecisionBusy(state))return {state,success:false,message:'Resolve current decisions before starting a family.'};
   if (state.age < MIN_PARENT_AGE) {
     return { state, success: false, message: `Must be at least Age ${MIN_PARENT_AGE} to begin a romance.` };
   }
@@ -373,6 +375,9 @@ export function haveChildWithPartner(
     birthYear: state.currentYear,
     birthPlanetId,
     birthHomeworld,
+    currentPlanetId:birthPlanetId,
+    currentHomeworld:birthHomeworld,
+    alive:true,
     forceSensitive: childForceSensitive,
   };
 
@@ -421,6 +426,9 @@ export function haveChildWithPartner(
       birthYear: state.currentYear,
       birthPlanetId,
       birthHomeworld,
+      currentPlanetId:birthPlanetId,
+      currentHomeworld:birthHomeworld,
+      alive:true,
       forceSensitive: secondTwinForceSensitive,
     };
 
@@ -493,6 +501,7 @@ export function adoptFoundling(
 ): { state: CharacterState; success: boolean; message: string; child?: RelationshipRecord } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
+  if(lifeDecisionBusy(state))return {state,success:false,message:'Resolve current decisions before adopting.'};
   if (state.age < MIN_PARENT_AGE) {
     return {
       state,
@@ -558,6 +567,9 @@ export function adoptFoundling(
     birthYear: state.currentYear - childAge,
     birthPlanetId,
     birthHomeworld,
+    currentPlanetId:birthPlanetId,
+    currentHomeworld:birthHomeworld,
+    alive:true,
     forceSensitive: childForceSensitive,
   };
 

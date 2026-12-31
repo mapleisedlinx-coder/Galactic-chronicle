@@ -1,3 +1,5 @@
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {historyFor} from '../sharedLife';
 import {planetIdentity} from '../planetIdentity';
 import { physicalMeetingLock } from '../personal/relationships';
 import { romanceReady } from '../people/personality';
@@ -125,7 +127,7 @@ export function toggleRoommate(
   relationshipId: string,
   catalog?: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
+  if (!state.alive || state.prison||lifeDecisionBusy(state)) {
     return { state, success: false, message: 'Cannot change living arrangements right now.' };
   }
   const roommateGate = checkRoommateAccess(state.age);
@@ -141,9 +143,9 @@ export function toggleRoommate(
   const locationLock=localActivityLocationLock(state,catalog);
   if(locationLock)return {state,success:false,message:locationLock};
   const isSpouse = isLivingSpouseRelationship(rel);
-  const samePlanet = !rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId;
+  const samePlanet = !!rel.currentPlanetId&&rel.currentPlanetId === state.currentPlanetId;
 
-  if (daily.roommateRelationshipId === relationshipId && samePlanet) {
+  if (daily.roommateRelationshipId === relationshipId) {
     const msg = isSpouse
       ? `${rel.name} arranged separate quarters for now. You are back to paying full housing upkeep.`
       : `${rel.name} packed up their speeder trunk and moved into their own place. You are back to paying full housing upkeep.`;
@@ -164,6 +166,7 @@ export function toggleRoommate(
     };
   }
 
+  if(historyFor(state,rel).estranged)return {state,success:false,message:'This relationship needs reconciliation before sharing quarters.'};
   if (!isSpouse && rel.affinity < 50) {
     return {
       state,
@@ -171,15 +174,15 @@ export function toggleRoommate(
       message: `Build at least 50% bond with ${rel.name} before inviting them to move in.`,
     };
   }
-  if (!isSpouse && !samePlanet) {
+  if (!samePlanet) {
     return {
       state,
       success: false,
-      message: `${rel.name} currently lives on ${rel.currentHomeworld ?? rel.currentPlanetId}.`,
+      message: `${rel.name} currently lives on ${rel.currentHomeworld ?? rel.currentPlanetId ?? 'an unconfirmed world'}. Arrange lawful travel before sharing quarters.`,
     };
   }
 
-  const tier = getHousingTierById(state.housingTierId);
+  const tier = getHousingTierById(state.realEstate?.accommodationTier??state.housingTierId);
   const almanac = getPlanetaryLivingAlmanac(state, catalog);
   const savings = ROOMMATE_ELIGIBLE_HOUSING.has(tier.id)
     ? Math.round(tier.annualCost * ROOMMATE_RENT_DISCOUNT_RATIO)
@@ -201,8 +204,7 @@ export function toggleRoommate(
           ? {
               ...r,
               affinity: clamp(r.affinity + 6, 0, 100),
-              currentPlanetId: state.currentPlanetId,
-              currentHomeworld: almanac.planetName,
+
             }
           : r
       ),

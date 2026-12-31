@@ -7,6 +7,7 @@ import type {
   HeldPoliticalOffice,
   JobData,
 } from '../types';
+import { heldOfficeJurisdictionLock } from './jurisdiction';
 import { ADULT_POLITICAL_FLOOR_AGE, NON_POLITICAL_CAREER_FACTIONS, getElectionCatalog } from './rules';
 
 export const TIER_EXECUTIVE_SALARY_FLOOR: Record<number, number> = {
@@ -32,10 +33,10 @@ export function isElectedOfficeJobId(jobId: string | null | undefined): boolean 
 
 // Compatibility helper: the elected role is persisted on the holding character, never globally registered.
 export function registerElectedOfficeJob(job: JobData): JobData { return job; }
-export function getRegisteredElectedOfficeJob(jobId: string | null | undefined, state?: Pick<CharacterState,'electionState'|'currentJobId'> | null, catalog?: GameCatalog): JobData | undefined {
+export function getRegisteredElectedOfficeJob(jobId: string | null | undefined, state?: CharacterState | null, catalog?: GameCatalog): JobData | undefined {
   const held = state?.electionState?.heldOffice;
   // Never expose an office as a free catalog posting. Preserve legacy synthetic IDs on the holding save.
-  if (!held || !isElectedOfficeJobId(jobId) || state?.currentJobId !== jobId) return undefined;
+  if (!held || !isElectedOfficeJobId(jobId) || state?.currentJobId !== jobId || (catalog&&heldOfficeJurisdictionLock(state,catalog,held))) return undefined;
   return {...buildJobDataForHeldOffice(held,catalog),id:jobId!};
 }
 export function roundToNearest500(amount: number): number {

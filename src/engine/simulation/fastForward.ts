@@ -1,3 +1,4 @@
+import {hasPendingMobility} from '../lifeAvailability';
 import { legendAlert } from '../legends';
 import { alertFarshore } from '../farshore';
 import { affairsAlert } from '../shadows';
@@ -24,6 +25,7 @@ export function fastForwardYears(
   let yearsAdvanced = 0;
 
   for (let i = 0; i < targetYears; i += 1) {
+    if(hasPendingMobility(cur)) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:"Resolve the current passage or arrival before advancing."};
     const meeting = affairsAlert(cur) ?? boardAlert(cur) ?? alertFarshore(cur) ?? legendAlert(cur);
     if (meeting) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:meeting};
     const promise = due(cur);
@@ -47,8 +49,10 @@ export function fastForwardYears(
       cur.electionState?.heldOffice?.termYearsLeft === 1 && !cur.electionState?.activeCampaign
     );
 
-    cur = ageUpYear(cur, catalog, rng);
-    yearsAdvanced += 1;
+    const next=ageUpYear(cur,catalog,rng);
+    if(next===cur) return {state:cur,yearsAdvanced,stoppedEarly:true,stopReason:"Resolve the current decision before advancing."};
+    cur=next;
+    yearsAdvanced+=1;
 
     if (!cur.alive) {
       return {

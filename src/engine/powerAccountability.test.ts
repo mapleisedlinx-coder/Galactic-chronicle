@@ -14,7 +14,7 @@ import { activeEmployer } from './careerNetwork';
 import type { CharacterState, HeldPoliticalOffice } from './types';
 
 const c=buildCatalogForEra('clone_wars');
-const adult=()=>({...createCharacter(c,{name:'Authority QA',speciesId:'human',eraId:'clone_wars',factionId:'galactic_republic',startingAge:30},()=>.5),age:35,currentYear:-21,alive:true,credits:100000,peakCredits:100000,galactic_heat:60,politicalCorruption:50,retirement:null,prison:null,pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingTurningPoint:null,pendingPromotionOffer:null,stats:{health:90,morale:80,intellect:75,combat:65,charisma:80},forceSensitive:false,yearsInCurrentJob:3,factionRep:{galactic_republic:-35,independent_civilian:-35}});
+const adult=()=>({...createCharacter(c,{name:'Authority QA',speciesId:'human',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:30},()=>.5),age:35,currentYear:-21,alive:true,credits:100000,peakCredits:100000,galactic_heat:60,politicalCorruption:50,retirement:null,prison:null,pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingTurningPoint:null,pendingPromotionOffer:null,stats:{health:90,morale:80,intellect:75,combat:65,charisma:80},forceSensitive:false,yearsInCurrentJob:3,factionRep:{galactic_republic:-35,independent_civilian:-35}});
 const commandJob=c.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier===6&&classifyMilitaryCareer(j))!;
 const leaderJob=c.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier>=6&&classifyCareerAuthorityTrack(j).trackCategory==='political'&&!classifyMilitaryCareer(j))!;
 const office=(s:CharacterState,linked=false):HeldPoliticalOffice=>({tierId:'municipal',tierNumber:1,tierRoman:'I',officeTitle:'Municipal Council Representative',factionId:s.factionId,eraId:s.eraId,regimeMode:'democratic_election',planetId:s.currentPlanetId,planetName:s.homeworld,electedYear:s.currentYear-2,termYears:4,termYearsLeft:2,annualStipend:4500,approvalRating:20,inductedAsJob:linked,linkedJobId:linked?s.currentJobId:null,termsServed:1});
@@ -58,9 +58,9 @@ test('actual political reform consumes disclosed funds and reduces corruption, w
  assert.equal(fixed.politicalCorruption,26);assert.equal(fixed.powerAccountability?.public_confidence?.pressure,20);
  let failed=opposed(atOffice({...adult(),currentJobId:commandJob.id},false),'public_confidence',95);
  assert.equal(failed.pendingTurningPoint?.choices.some(x=>x.id==='authority_reform'),false);
- assert.ok(getAnnualOfficeStipend(failed)>0);
+ assert.ok(getAnnualOfficeStipend(failed,c)>0);
  const ended=resolveTurningPointChoice(failed,'authority_hearing',c).state;
- assert.equal(ended.electionState?.heldOffice,null);assert.equal(getAnnualOfficeStipend(ended),0);assert.equal(ended.currentJobId,commandJob.id);
+ assert.equal(ended.electionState?.heldOffice,null);assert.equal(getAnnualOfficeStipend(ended,c),0);assert.equal(ended.currentJobId,commandJob.id);
 });
 
 test('appointed leaders face accountability without inventing an election and step down from the real job',()=>{

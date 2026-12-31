@@ -11,7 +11,7 @@ import {
   getQuickTravelSummary,
   hydrateCatalogForEra,
   travelToPlanet,
-  resolveWorldArrivalChoice,
+  resolveCurrentWorldArrivalChoice,
 } from './engine';
 import {
   initiateHyperspaceVoyage,
@@ -165,12 +165,12 @@ test('passport combines prior records with current location, direct travel and r
   assert.ok(first.success);
   const pending=first.state.worldStory?.pendingArrival;
   assert.ok(pending,'first visit creates mandatory arrival decision');
-  const blocked=initiateHyperspaceVoyage(first.state,'bespin',600,'safe_core',c,()=>.99);
+  const blocked=initiateHyperspaceVoyage(first.state,'bespin',getTravelCost(first.state,'bespin',c),'safe_core',c,()=>.99);
   assert.equal(blocked.success,false);
   assert.strictEqual(blocked.state,first.state);
-  const arrival=resolveWorldArrivalChoice(first.state,pending.choices[0].id,c,()=>.99);
+  const arrival=resolveCurrentWorldArrivalChoice(first.state,pending.choices[0].id,c,()=>.99);
   assert.ok(arrival.success,arrival.message);
-  const next = initiateHyperspaceVoyage(arrival.state, 'bespin', 600, 'safe_core', c, () => 0.99);
+  const next = initiateHyperspaceVoyage(arrival.state, 'bespin', getTravelCost(arrival.state,'bespin',c), 'safe_core', c, () => 0.99);
   assert.ok(next.success && !next.triggeredEncounter);
   const exp = next.state.expansionState!;
   assert.deepEqual(
@@ -195,12 +195,12 @@ test('passport combines prior records with current location, direct travel and r
 test('an interrupted voyage stamps the passport once, only on resolving the encounter', async () => {
   const s = await start(),
     c = await load;
-  const jump = initiateHyperspaceVoyage(s, 'naboo', 600, 'shadow_run', c, () => 0.01);
+  const jump = initiateHyperspaceVoyage(s, 'naboo', getTravelCost(s,'naboo',c), 'shadow_run', c, () => 0.01);
   assert.ok(jump.triggeredEncounter);
   assert.equal(passport(jump.state, c).length, 1);
   assert.equal(writePostcard(jump.state, 'coruscant', 1), jump.state);
   const view = getActiveHyperspaceEncounterView(jump.state, c)!;
-  const landed = resolveHyperspaceEncounter(jump.state, view.choices[0].id, c, () => 0.9);
+  const landed = resolveHyperspaceEncounter(jump.state, view.choices[0].ticket, c, () => 0.9);
   assert.ok(landed.success);
   assert.equal(passport(landed.state, c).length, 2);
   assert.equal(

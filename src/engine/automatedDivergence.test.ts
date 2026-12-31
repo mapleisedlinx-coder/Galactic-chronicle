@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { BASE_CATALOG } from './catalog';
+import { buildCatalogForEra } from './testCatalog';
+import { dismissPendingElectionResolution } from './elections';
 import {
   ageUpYear,
   computeActiveDivergenceWorldEffects,
@@ -83,31 +85,34 @@ function makeLeader(eraId: string, factionId: string, name: string, rankTier = 1
 describe('Automated Hands-Free Divergence Engine', () => {
   it('wires elections, legislation, conquests, Mandalorian deeds, and Force rites automatically into causal threads', () => {
     // 1. Election Victory -> diplomatic_reform
-    let senator = makeLeader('clone_wars', 'galactic_republic', 'Padme Amidala', 14);
+    const electionCatalog=buildCatalogForEra('clone_wars');
+    const home=createCharacter(electionCatalog,{name:'Padme Amidala',eraId:'clone_wars',factionId:'galactic_republic',speciesId:'human',homeworld:'Coruscant',startingAge:34},()=>.45);
+    const senator={...makeLeader('clone_wars','galactic_republic','Padme Amidala',14),id:home.id,currentPlanetId:home.currentPlanetId,birthPlanetId:home.birthPlanetId,homeworld:home.homeworld,settlements:home.settlements,worldStory:home.worldStory};
     const run = declareCandidacy(
       senator,
       'municipal',
       ['hyperlane_prosperity', 'civic_relief'],
-      BASE_CATALOG,
+      electionCatalog,
       () => 0.2
     );
     assert.equal(run.success, true);
-    const rally=runCampaignAction(run.state,'rally',BASE_CATALOG,()=>0.2);
+    const rally=runCampaignAction(run.state,'rally',electionCatalog,()=>0.2);
     assert.ok(rally.success,rally.message);
     let campaigned = rally.state;
     campaigned = {
       ...campaigned,
+      currentYear:campaigned.electionState!.activeCampaign!.electionYear,
+      age:campaigned.age+campaigned.electionState!.activeCampaign!.electionYear-campaigned.currentYear,
       electionState: {
         ...campaigned.electionState!,
         activeCampaign: {
           ...campaigned.electionState!.activeCampaign!,
           playerPollPct: 78,
           rivalPollPct: 16,
-          electionYear: campaigned.currentYear,
         },
       },
     };
-    const elecRes = resolveElectionDay(campaigned, BASE_CATALOG, () => 0.5);
+    const elecRes = resolveElectionDay(campaigned, electionCatalog, () => 0.5);
     assert.equal(elecRes.won, true);
     const elecDiv = ensureReactiveDivergenceState(elecRes.state);
     const diploThread = elecDiv.threads.find((t) => t.id === 'diplomatic_reform');
@@ -120,9 +125,9 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
     // 2. Draft Legislation -> matching statute thread
     const drafted = performPoliticalAction(
-      { ...elecRes.state, actionsRemaining: 4 },
+      { ...dismissPendingElectionResolution(elecRes.state), actionsRemaining: 4 },
       'draft_legislation',
-      BASE_CATALOG,
+      electionCatalog,
       () => 0.5,
       'sector_defense_appropriation'
     );

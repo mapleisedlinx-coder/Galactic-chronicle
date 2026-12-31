@@ -163,7 +163,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   stipend('decree-revenue','Authorized personal decree receipts',decreeRevenue);
   stipend('senate-stipend','Senate and active law stipends',(state.senateChamberState?.annualSenateStipendBonus??0)+senateLawFx.annualStipendDelta);
   stipend('treaty-dividend','Diplomatic treaty dividend',getAnnualTreatyDividendTotal(state));
-  stipend('office-stipend','Elected office stipend',getAnnualOfficeStipend(state));
+  stipend('office-stipend','Elected office stipend',getAnnualOfficeStipend(state,catalog));
   const supremacy=getSupremacyThronePerks(state,catalog);
   stipend('supremacy-stipend','Sovereign appointment stipend',supremacy?.isActive?supremacy.annualStipendCredits:0);
   const charter=computeBandCharterAnnualEffects(state);

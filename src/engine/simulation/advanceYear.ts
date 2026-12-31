@@ -1,3 +1,4 @@
+import {hasPendingMobility} from '../lifeAvailability';
 import {replayAnnualRng} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
 import {recordRegionalCauses} from '../regionalLedger';
@@ -74,6 +75,7 @@ export function ageUpYear(
   catalog = catalogForCharacter(catalog,state);
   if (
     !state.alive ||
+    hasPendingMobility(state) ||
     state.pendingEventId ||
     state.pendingTransitionId ||
     state.pendingCareerMilestoneId ||
@@ -328,7 +330,7 @@ export function ageUpYear(
   }
 
   // Everyday Life: Housing tier (with roommate rent split), daily routine, spouse income, and diplomatic trade
-  const activeHousing = getHousingTierById(state.housingTierId);
+  const activeHousing = getHousingTierById(state.realEstate?.accommodationTier??state.housingTierId);
   if (isNowAdult && !nextPrison) {
     assetMorale += activeHousing.annualMoraleDelta;
     if (activeHousing.annualCharismaDelta > 0) {

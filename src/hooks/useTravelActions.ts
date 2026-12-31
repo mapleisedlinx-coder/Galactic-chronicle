@@ -1,10 +1,12 @@
+import type {VoyageTicket} from '../engine/frontier/hyperspace';
 import { useCallback } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
   ensureFrontierState,
   getEffectiveEraData,
   getTravelCost,
-  initiateHyperspaceVoyage,
+  boardQuotedVoyage,
+  quoteHyperspaceVoyage,
   purchaseAsset,
   purchaseStarship,
   trainForcePower,
@@ -18,7 +20,7 @@ import { recordRecentPlanet } from '../engine/navigation';
 import type { useTabRouting } from './useTabRouting';
 
 export function useTravelActions(navigation: ReturnType<typeof useTabRouting>) {
-  const { state, catalog, setActiveCinematicTransition, showFeedback, commitState } = useGameState();
+  const { state, catalog, setActiveCinematicTransition, showFeedback, commitState,latestStateRef } = useGameState();
   const { setNavPrefs } = navigation;
 
   const handlePurchaseAsset = useCallback(
@@ -35,10 +37,14 @@ export function useTravelActions(navigation: ReturnType<typeof useTabRouting>) {
   );
 
   const handleTravelPlanet = useCallback(
-    (planetId: string) => {
+    (planetId: string,expectedTicket?:VoyageTicket) => {
       if (!state) return;
+      if(latestStateRef.current!==state){showFeedback('The travel conditions changed. Review the current passage before boarding.');return;}
       const routeId = ensureFrontierState(state).selectedRouteId;
-      const voyage = initiateHyperspaceVoyage(state, planetId, getTravelCost(state, planetId, catalog), routeId, catalog);
+      const quote=quoteHyperspaceVoyage(state,planetId,getTravelCost(state,planetId,catalog),routeId,catalog);
+      if(!quote.allowed||!quote.ticket){showFeedback(quote.reason??'Passage unavailable.');return;}
+      if(expectedTicket&&expectedTicket.destination!==planetId){showFeedback('The destination changed. Review the current passage.');return;}
+      const voyage = boardQuotedVoyage(state,expectedTicket??quote.ticket,catalog);
       if (voyage.success) {
         if (voyage.triggeredEncounter) {
           playDatapadTone('alert');
@@ -48,7 +54,7 @@ export function useTravelActions(navigation: ReturnType<typeof useTabRouting>) {
               prevState: state,
               nextState: voyage.state,
               destinationPlanetId: voyage.state.currentPlanetId,
-              farePaid: Math.max(0, state.credits - voyage.state.credits),
+              farePaid: quote.fare,
               catalog,
               eraData: getEffectiveEraData(voyage.state, catalog),
             })

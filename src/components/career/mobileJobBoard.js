@@ -1,3 +1,4 @@
+import {jobAffiliationChange} from '../../engine/simulation/employment';
 import { careerNetwork, interviewBrief } from '../../engine/careerNetwork';
 import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import { rolePortraitSrc } from '../../engine/jobPortrait';
@@ -193,6 +194,7 @@ export function MobileJobBoardView({
         },
         displayedJobs.map((job) => {
           const check = checkEligibility(job);
+          const affiliation=jobAffiliationChange(state,job);
           const fac = getFactionById(effectiveCatalog, job.faction);
           const requiredPlanets = getRequiredPlanetsForJob(job, effectiveCatalog);
           const isOnRequiredPlanet =
@@ -317,6 +319,7 @@ export function MobileJobBoardView({
                     )}%`
                   )
                 ),
+                affiliation && h('p',{'data-testid':`job-affiliation-review-${job.id}`,className:'rounded-lg border border-[#D79A58]/55 p-2 text-xs text-[#F4D18C]'},affiliation.guardianInduction?'This is a documented guardian-led induction, not an independent adult pledge.':`Applying expressly changes your affiliation from ${getFactionById(effectiveCatalog,affiliation.fromFactionId)?.name??affiliation.fromFactionId} to ${getFactionById(effectiveCatalog,affiliation.targetFactionId)?.name??affiliation.targetFactionId}. ${affiliation.locked?'Your annual affiliation decision is already recorded. Review a later year.':'This uses the current year’s affiliation decision and does not grant free standing or authority.'}`),
                 job.requirements.education && job.requirements.education !== 'None' && h('p',{className:'text-xs text-[#94A3B8]'},'Recommended background: '+job.requirements.education),
                 h(
                   'ul',
@@ -419,7 +422,7 @@ export function MobileJobBoardView({
                     'button',
                     {
                       type: 'button',
-                      onClick: () => onTravelPlanet(primaryPlanet.id),
+                      onClick: () => onTravelPlanet(primaryPlanet.id,journey?.ticket),
                       disabled: !journey?.allowed,
                       title: journey?.reason ?? undefined,
                       className:
@@ -447,7 +450,7 @@ export function MobileJobBoardView({
                     ? 'Active Role'
                       : !check.eligible
                         ? 'Requirements not met'
-                        : 'Apply for Role'
+                        : affiliation&&!affiliation.guardianInduction?'Apply & change affiliation':'Apply for Role'
                 )
               )
             )

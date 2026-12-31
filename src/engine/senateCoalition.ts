@@ -275,12 +275,12 @@ export function getBorderAuthorityQuote(
   planet: PlanetData,
   catalog: GameCatalog
 ): BorderAuthorityQuote {
-  const overrides = state.galacticState?.planetControlOverrides ?? {};
+  const overrides = state.sandboxRules?.history==='fixed'?{}:state.galacticState?.planetControlOverrides ?? {};
   const controllerFactionId = resolvePlanetFactionController(
     planet,
     state.eraId,
     overrides,
-    state.galacticState?.activeAlternateEra?.rulingFactionId
+    state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.activeAlternateEra?.rulingFactionId
   );
   const controller = catalog.factions.find((f) => f.id === controllerFactionId);
   const controllerName = controller?.name ?? controllerFactionId.replaceAll('_', ' ');

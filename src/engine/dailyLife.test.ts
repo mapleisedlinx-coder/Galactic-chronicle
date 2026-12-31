@@ -32,7 +32,6 @@ import {
   selectHousingTier,
   toggleRoommate,
   getActiveRoommate,
-  travelToPlanet,
 } from './engine';
 import { OPERA_ARTS_ENTRY_COST, competePodracingOrArts } from './everydayExpanded';
 
@@ -502,7 +501,7 @@ test('Living on Planet activities validate and deduct credits for meals, festiva
   assert.equal(holoEcon.assetUpkeep, baseEcon.assetUpkeep + 45);
 });
 
-test('Invite Roommate works for a living spouse across planets, after travel, and with any marital affinity', async () => {
+test('Roommate invitations require local consent, and ending stale shared quarters never relocates a spouse', async () => {
   const catalog = await hydrateCatalogForEra(BASE_CATALOG, 'new_republic', {
     fetcher: createLocalFileFetcher(),
   });
@@ -548,39 +547,25 @@ test('Invite Roommate works for a living spouse across planets, after travel, an
     ],
   };
 
-  // 1. Inviting off-world spouse as roommate succeeds, relocates them to Naboo, and enables rent split
-  const inviteRes = toggleRoommate(state, spouseId, catalog);
-  assert.equal(inviteRes.success, true, inviteRes.message);
-  assert.equal(getActiveRoommate(inviteRes.state)?.id, spouseId);
-  assert.equal(
-    inviteRes.state.relationships.find((r) => r.id === spouseId)?.currentPlanetId,
-    'naboo'
-  );
-  assert.equal(getEffectiveAnnualHousingCost(inviteRes.state, catalog).hasRoommateSplit, true);
-
-  // 2. Traveling to another planet keeps live-in spouse roommate synced & active
-  const travelRes = travelToPlanet(inviteRes.state, 'coruscant', catalog, fixedRng(0.99));
-  assert.equal(travelRes.success, true, travelRes.message);
-  assert.equal(getActiveRoommate(travelRes.state)?.id, spouseId);
-  assert.equal(
-    travelRes.state.relationships.find((r) => r.id === spouseId)?.currentPlanetId,
-    'coruscant'
-  );
-
-  // 3. Even if an older save has a stale off-world planet on the roommate-spouse, clicking Invite Roommate relocates them instead of ending roommate
-  const staleSaveState = {
-    ...travelRes.state,
-    relationships: travelRes.state.relationships.map((r) =>
-      r.id === spouseId ? { ...r, currentPlanetId: 'tatooine', currentHomeworld: 'Tatooine' } : r
-    ),
-  };
-  assert.equal(getActiveRoommate(staleSaveState), null);
-  const resyncRes = toggleRoommate(staleSaveState, spouseId, catalog);
-  assert.equal(resyncRes.success, true);
-  assert.equal(getActiveRoommate(resyncRes.state)?.id, spouseId);
-
-  // 4. Clicking again when already active on the same planet ends the roommate arrangement cleanly
-  const endRes = toggleRoommate(resyncRes.state, spouseId, catalog);
-  assert.equal(endRes.success, true);
-  assert.equal(getActiveRoommate(endRes.state), null);
+  const denied=toggleRoommate(state,spouseId,catalog);
+  assert.equal(denied.success,false);
+  assert.equal(denied.state,state);
+  assert.equal(state.relationships.find(r=>r.id===spouseId)?.currentPlanetId,'coruscant');
+  // A real co-located spouse can agree even with a strained marital bond.
+  const local={...state,relationships:state.relationships.map(r=>r.id===spouseId?{...r,currentPlanetId:'naboo',currentHomeworld:'Naboo'}:r)};
+  const inviteRes=toggleRoommate(local,spouseId,catalog);
+  assert.equal(inviteRes.success,true,inviteRes.message);
+  assert.equal(getActiveRoommate(inviteRes.state)?.id,spouseId);
+  assert.equal(getEffectiveAnnualHousingCost(inviteRes.state,catalog).hasRoommateSplit,true);
+  // A stale off-world record can end the shared arrangement, not teleport.
+  const staleSaveState={...inviteRes.state,relationships:inviteRes.state.relationships.map(r=>r.id===spouseId?{...r,currentPlanetId:'tatooine',currentHomeworld:'Tatooine'}:r)};
+  assert.equal(getActiveRoommate(staleSaveState),null);
+  const stopped=toggleRoommate(staleSaveState,spouseId,catalog);
+  assert.equal(stopped.success,true,stopped.message);
+  assert.equal(stopped.state.relationships.find(r=>r.id===spouseId)?.currentPlanetId,'tatooine');
+  assert.equal(getActiveRoommate(stopped.state),null);
+  assert.equal(toggleRoommate(stopped.state,spouseId,catalog).success,false);
+  const endRes=toggleRoommate(inviteRes.state,spouseId,catalog);
+  assert.equal(endRes.success,true);
+  assert.equal(getActiveRoommate(endRes.state),null);
 });

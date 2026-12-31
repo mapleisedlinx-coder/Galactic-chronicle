@@ -20,6 +20,8 @@ import { familyRealismStories } from '../src/engine/familyRealism.ts';
 import { getProfessionMastery, resolveProfessionMastery } from '../src/engine/professionMastery.ts';
 import { getAvailableJobOperations, executeJobOperation, getMinigamesForJob, applyMinigameOutcome } from '../src/engine/engine.ts';
 import { lifeDecisionBusy } from '../src/engine/lifeAvailability.ts';
+import {getActiveHyperspaceEncounterView,resolveHyperspaceEncounter} from '../src/engine/frontier/hyperspace.ts';
+import {resolveCurrentWorldArrivalChoice} from '../src/engine/worldStory/arrivals.ts';
 import { designateDynastyHeir } from '../src/engine/dynasty/estate.ts';
 import { composeLifeStory } from '../src/engine/narrative/lifeStory.ts';
 import { BASE_CATALOG } from '../src/engine/catalog.ts';
@@ -76,7 +78,9 @@ const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
 const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0,causalLedgerYears:0,causalNoNewSourceYears:0,causalRecordCapYears:0,causalEffectCapYears:0,causalRecordsObserved:0,causalEffectsObserved:0 };
-for (let i = start; i < start + count; i++) {
+const stride=Number(process.argv.find(a=>a.startsWith("--stride="))?.split("=")[1]??1);
+assert.ok(Number.isSafeInteger(stride)&&stride>0);
+for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
@@ -516,6 +520,19 @@ for (let i = start; i < start + count; i++) {
     }
     if(!s.alive)break;
     if(definitive&&(s.pendingEventId||s.pendingTransitionId||s.pendingCareerMilestoneId||s.electionState?.pendingResolution||s.pendingTurningPoint)){assert.ok(++interrupted<20,label+' repeated interruption');continue;}
+    // Actual pending mobility must finish within its recorded year. No such
+    // passage is manufactured by this harness; settle only a real open episode.
+    if(s.frontier?.pendingTransit){
+      const view=getActiveHyperspaceEncounterView(s,c),choice=view?.choices.find(o=>o.canAfford);
+      assert.ok(choice,label+' actual affordable transit decision');
+      const result=resolveHyperspaceEncounter(s,choice.ticket,c,rng);
+      assert.ok(result.success,label+' transit decision completed');s=result.state;
+    }
+    if(s.worldStory?.pendingArrival){
+      const result=resolveCurrentWorldArrivalChoice(s,'arrival_continue',c,rng);
+      assert.ok(result.success,label+' neutral arrival completed');s=result.state;
+    }
+    if(!s.alive)break;
     interrupted=0;
     const next = ageUpYear(s,c,rng);
     assert.equal(next.age,s.age+1,label);

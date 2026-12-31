@@ -1,3 +1,4 @@
+import { heldOfficeJurisdictionLock } from './elections/jurisdiction';
 import { ADULT_AGE, isChildRelationship } from './enginePrimitives';
 import type {
   CharacterState,
@@ -408,7 +409,9 @@ export function checkSenateFloorDutyAccess(
   }
   const activeJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
   const titleLower = (activeJob?.title ?? '').toLowerCase();
-  const jobIdLower = (state.currentJobId ?? '').toLowerCase();
+  const held=state.electionState?.heldOffice;
+  const lawfulOffice=!!(catalog&&held&&!heldOfficeJurisdictionLock(state,catalog,held));
+  const jobIdLower = (state.currentJobId?.startsWith('elected_')&&!lawfulOffice?'':state.currentJobId ?? '').toLowerCase();
   const factionStanding = state.factionRep?.[state.factionId] ?? 0;
   const fp = state.forcePathState;
   const hasHighOrderSeat =
@@ -416,7 +419,7 @@ export function checkSenateFloorDutyAccess(
     fp?.jediOrderTitle === 'Jedi Grand Master' ||
     fp?.sithRuleRole === 'Dark Lord of the Sith';
 
-  const heldOfficeTier = state.electionState?.heldOffice?.tierNumber ?? 0;
+  const heldOfficeTier = lawfulOffice?held!.tierNumber:0;
   const rankLabelLower = (activeJob?.rankLabel ?? '').toLowerCase();
   const isCivicOrLeadershipRole = Boolean(
     hasHighOrderSeat ||
@@ -474,7 +477,10 @@ export function checkDiplomaticSummitAccess(
 
   const activeJob = catalog?.jobs.find((j) => j.id === state.currentJobId);
   const rankTier = Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
-  const roleText = `${activeJob?.title ?? ''} ${activeJob?.rankLabel ?? ''} ${state.currentJobId ?? ''}`.toLowerCase();
+  const held=state.electionState?.heldOffice;
+  const lawfulOffice=!!(catalog&&held&&!heldOfficeJurisdictionLock(state,catalog,held));
+  const actualJobId=state.currentJobId?.startsWith('elected_')&&!lawfulOffice?'':state.currentJobId??'';
+  const roleText = `${activeJob?.title ?? ''} ${activeJob?.rankLabel ?? ''} ${actualJobId}`.toLowerCase();
   const isPoliticalCareer =
     /senat|chancellor|governor|moff|consul|diplomat|minister|ambassador|councilor|magistrate|delegate|emperor|viceroy|premier|president|regent|speaker|polit|civic|govern|envoy|state/.test(
       roleText
@@ -487,7 +493,7 @@ export function checkDiplomaticSummitAccess(
     fp?.jediOrderTitle === 'Jedi Grand Master' ||
     fp?.sithRuleRole === 'Dark Lord of the Sith';
 
-  const heldOfficeTier = state.electionState?.heldOffice?.tierNumber ?? 0;
+  const heldOfficeTier = lawfulOffice?held!.tierNumber:0;
   if (
     heldOfficeTier >= 4 ||
     (isPoliticalCareer && rankTier >= 5) ||

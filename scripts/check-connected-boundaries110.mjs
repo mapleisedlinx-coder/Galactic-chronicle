@@ -80,8 +80,8 @@ const transfer=resolveDisplacedCareerAction(visitor,c,'transfer_regime');assert.
 result.visitor={job:job.id,planet:visitor.currentPlanetId,work:visitor.careerNetwork.active.planetId,credits:transfer.state.credits};
 // Real registered residence at a second world and visit the original work station.
 // Pending arrival is resolved through its canonical choices, never erased by hand.
-import {resolveWorldArrivalChoice} from '../src/engine/worldStory/arrivals.ts';
-function arrival(v){if(v.worldStory?.pendingArrival){for(const choice of v.worldStory.pendingArrival.choices){const r=resolveWorldArrivalChoice(v,choice.id,c,()=>.99);if(r.success)return r.state;}}return v;}
+import {resolveCurrentWorldArrivalChoice,getWorldArrivalView} from '../src/engine/worldStory/arrivals.ts';
+function arrival(v){if(v.worldStory?.pendingArrival){for(const choice of getWorldArrivalView(v,c)?.choices??[]){const r=resolveCurrentWorldArrivalChoice(v,choice.id,c,()=>.99);if(r.success)return r.state;}}return v;}
 let residence=arrival(visitor0.state);
 const register=settlementView(residence,c).choices.find(x=>x.ticket.action==='settle'&&!x.lock);assert.ok(register,'legal residential registration');
 residence=actSettlement(residence,c,register.ticket);assert.equal(registeredResidenceId(residence),'naboo');

@@ -1,3 +1,4 @@
+import { heldOfficeJurisdictionLock } from '../elections/jurisdiction';
 import { getRegisteredElectedOfficeJob } from '../elections/office';
 import type { CharacterState, EventData, GameCatalog, JobData } from '../types';
 
@@ -83,7 +84,7 @@ export function catalogForCharacter(catalog: GameCatalog, state?: CharacterState
   const base = alternateCatalogForCharacter(electedScopes.get(catalog)?.base ?? catalog,state);
   const held = state?.electionState?.heldOffice;
   const id = state?.currentJobId;
-  if (!held || !id?.startsWith('elected_')) return base;
+  if (!held || !id?.startsWith('elected_') || !state || heldOfficeJurisdictionLock(state,base,held)) return base;
   let cache = electedOverlays.get(base);
   if(!cache){cache=new WeakMap();electedOverlays.set(base,cache);}
   const existing=cache.get(held);

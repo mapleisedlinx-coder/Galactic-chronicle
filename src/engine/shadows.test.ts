@@ -152,7 +152,7 @@ test('automatic turns stop before a warrant, ballot or unfunded budget',()=>{
 });
 
 test('a leaked receipt affects a real concurrent municipal campaign',()=>{
-  const s=createCharacter(c,{name:'Rin',eraId:'clone_wars',factionId:'galactic_republic',
+  const s=createCharacter(c,{name:'Rin',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',
     startingAge:28, startingYear:-22},()=>0.45);
   s.credits=60000;
   s.factionRep.galactic_republic=50;

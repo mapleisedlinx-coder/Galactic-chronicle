@@ -4,14 +4,24 @@ import { makeMonotonicChronicleId } from '../chronicleIds';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { ensureElectionState } from './rules';
 import type { RngFn } from './rules';
+import { civicController,civicSeatLock, heldOfficeJurisdictionLock } from './jurisdiction';
 import { isElectedOfficeJobId } from './office';
-import { closeCareerEntries, resolveElectionDay } from './results';
+import { closeCareerEntries, resolveElectionDay,resolveScheduledElectionDay } from './results';
 
 export function tickElectionsOnAgeUp(
   state: CharacterState,
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): CharacterState {
+ return tickElections(state,catalog,rng);
+}
+
+/** Internal annual system only: the engine's actual opening state proves the turn. */
+export function settleElectionsOnAnnualAdvance(before:CharacterState,state:CharacterState,catalog:GameCatalog,rng:RngFn):CharacterState{
+ return tickElections(state,catalog,rng,before);
+}
+
+function tickElections(state:CharacterState,catalog:GameCatalog,rng:RngFn,annualOpening?:CharacterState):CharacterState{
   if (!state.alive) return state;
   const es = ensureElectionState(state);
   if (!es.activeCampaign && !es.heldOffice) return state;
@@ -85,6 +95,26 @@ export function tickElectionsOnAgeUp(
     };
   }
 
+  const transitions=[...(es.authorityTransitions??[])];
+  const scopeReceipt=(seat:NonNullable<typeof heldOffice>|NonNullable<typeof activeCampaign>,kind:'office-ended'|'campaign-ended',reason:string,sourceId:string)=>transitions.unshift({owner:state.id,route:state.timeline?.id??state.id,eraId:state.eraId,year:state.currentYear,planetId:seat.planetId,factionId:seat.factionId,controllerId:civicController(state,catalog,seat.planetId)??'unknown',sourceId,kind,reason});
+  const officeLoss=heldOffice&&heldOfficeJurisdictionLock(state,catalog,heldOffice);
+  if(heldOffice&&officeLoss){
+    if(nextJobId&&(nextJobId===heldOffice.linkedJobId||isElectedOfficeJobId(nextJobId))){
+      nextCareerHistory=closeCareerEntries(nextCareerHistory,state.currentYear);nextJobId=null;nextYearsInJob=0;nextPoliticalPromotionBoost=0;nextPendingPromotionOffer=null;
+    }
+    addedLogs.push({id:makeMonotonicChronicleId('elec_jurisdiction',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'warning',title:'Mandate concluded · '+heldOffice.officeTitle,body:officeLoss+' The documented office ends; household assets and residence remain unchanged.'});
+    scopeReceipt(heldOffice,'office-ended',officeLoss,heldOffice.sourceCampaignId??'legacy-seat/'+heldOffice.tierId+'/'+heldOffice.electedYear);
+    heldOffice=null;
+  }
+  if(activeCampaign&&(civicSeatLock(state,catalog,activeCampaign)||state.currentYear>activeCampaign.electionYear)){
+    addedLogs.push({id:makeMonotonicChronicleId('elec_jurisdiction',state.currentYear,state.age,state.chronicle.length+addedLogs.length+1),year:state.currentYear,age:state.age,type:'warning',title:'Campaign concluded · '+activeCampaign.officeTitle,body:civicSeatLock(state,catalog,activeCampaign)||'The scheduled election has passed.'});
+    scopeReceipt(activeCampaign,'campaign-ended',civicSeatLock(state,catalog,activeCampaign)||'The scheduled election has passed.',activeCampaign.id);
+    activeCampaign=null;
+  }
+  nextState={...nextState,currentJobId:nextJobId,yearsInCurrentJob:nextYearsInJob,careerHistory:nextCareerHistory,politicalPromotionBoost:nextPoliticalPromotionBoost,pendingPromotionOffer:nextPendingPromotionOffer,electionState:{...es,heldOffice,activeCampaign,authorityTransitions:transitions.slice(0,40)},chronicle:addedLogs.length?prependChronicle(addedLogs,nextState.chronicle):nextState.chronicle};
+  // Jurisdiction notices are already committed, including on successful elections.
+  addedLogs.length=0;
+
   // Step campaign neglect/reset for the new year first
   if (activeCampaign) {
     const neglectedLastYear = activeCampaign.actionsTakenThisYear.length === 0;
@@ -114,12 +144,12 @@ export function tickElectionsOnAgeUp(
     const preElectionState: CharacterState = {
       ...nextState,
       electionState: {
-        ...es,
+        ...ensureElectionState(nextState),
         heldOffice,
         activeCampaign,
       },
     };
-    const electionResult = resolveElectionDay(preElectionState, catalog, rng);
+    const electionResult = annualOpening?resolveScheduledElectionDay(annualOpening,preElectionState,catalog,rng):resolveElectionDay(preElectionState, catalog, rng);
     if (electionResult.won) {
       return electionResult.state;
     }
@@ -127,7 +157,10 @@ export function tickElectionsOnAgeUp(
     nextState = electionResult.state;
     const postLossEs = ensureElectionState(nextState);
     heldOffice = postLossEs.heldOffice;
-    activeCampaign = null;
+    // A refused tally is not an election loss. Retain the actual campaign on its
+    // scheduled year and keep related historical receipts; a later expired
+    // campaign is closed by the explicit expiry rule, not fabricated voting.
+    activeCampaign = electionResult.resolution?null:postLossEs.activeCampaign;
     nextJobId = nextState.currentJobId;
     nextYearsInJob = nextState.yearsInCurrentJob;
     nextCareerHistory = nextState.careerHistory;

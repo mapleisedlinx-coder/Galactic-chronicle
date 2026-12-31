@@ -1,3 +1,4 @@
+import {housingPressureQuote} from './realEstateHousehold';
 import { activeFreightManifest } from './freightManifest';
 import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
@@ -79,12 +80,16 @@ export function lifePriorities(
     const workCause=station&&planetEconomy(s,c,station.employer.planetId).cause;
     const homeId=registeredResidenceId(s)??s.currentPlanetId,homeCause=planetEconomy(s,c,homeId).cause;
     const world=(id:string)=>c.planets.find(p=>p.id===id)?.name??id;
+    const pressure=s.age>=18?housingPressureQuote(s):null;
+    if(pressure)add('residence','Review housing recovery',pressure.closingDebt.toLocaleString()+' cr last settled deficit · Actual housing obligations and lawful recovery',true);
     if(ship?.heldCauseId)
       add('winds','Freight held by a regional restriction',world(ship.from)+' → '+world(ship.to)+' · Review the actual shipment',true);
     if(station&&notice?.causeId&&notice.owner===s.id&&notice.route===(s.timeline?.id??s.id)&&notice.jobId===station.job.id&&notice.employerId===station.employer.id&&notice.planetId===station.employer.planetId&&notice.historyIndex===station.historyIndex&&notice.startedYear===station.startedYear)
       add('role','Documented posting at risk',station.job.title+' · '+world(station.employer.planetId)+' · Review lawful alternatives',true);
     else if(station&&workCause&&workCause.severity>0&&workCause.pay<0)
       add('role',workCause.label+' affects your posting',world(station.employer.planetId)+' · Review actual wages and role',regionalEmergency(s,station.employer.planetId));
+    if(station&&station.employer.planetId!==s.currentPlanetId)add('role','Your posting is on another world',station.job.title+' · '+world(station.employer.planetId)+' · Review return or actual local alternatives');
+    if(homeId!==s.currentPlanetId&&s.age>=18)add('local-world','Your registered household is on '+world(homeId),'Review return passage and eligible household relocation',regionalEmergency(s,homeId));
     if(homeCause&&homeCause.severity>0&&homeCause.cost>0&&s.age>=18)
       add('residence',homeCause.label+' affects household costs',world(homeId)+' · Review the actual household forecast',regionalEmergency(s,homeId));
     if(s.age>=AGE_GATES.COMPANY_MANAGEMENT&&s.businessEmpire){

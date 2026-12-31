@@ -120,6 +120,7 @@ export interface ElectionRivalProfile {
 
 export interface ActiveElectionCampaign {
   id: string;
+  owner?:string; route?:string;
   tierId: ElectionTierId;
   tierNumber: number;
   tierRoman: string;
@@ -147,6 +148,7 @@ export interface ActiveElectionCampaign {
 }
 
 export interface HeldPoliticalOffice {
+  owner?:string; route?:string; sourceCampaignId?:string;
   tierId: ElectionTierId;
   tierNumber: number;
   tierRoman: string;
@@ -208,6 +210,7 @@ export interface PendingElectionResolution {
 
 export interface ElectionHistoryEntry {
   id: string;
+  owner?:string;route?:string;eraId?:string;planetId?:string;controllerId?:string;
   year: number;
   tierId: ElectionTierId;
   tierNumber: number;
@@ -221,11 +224,14 @@ export interface ElectionHistoryEntry {
   inductedJobTitle: string | null;
 }
 
+export interface CivicAuthorityTransition {owner:string;route:string;eraId:string;year:number;planetId:string;factionId:string;controllerId:string;sourceId:string;kind:'office-ended'|'campaign-ended';reason:string;}
+
 export interface ElectionState {
   activeCampaign: ActiveElectionCampaign | null;
   heldOffice: HeldPoliticalOffice | null;
   pendingResolution: PendingElectionResolution | null;
   history: ElectionHistoryEntry[];
+  authorityTransitions?:CivicAuthorityTransition[];
 }
 
 export interface ElectionTierEligibilityView {

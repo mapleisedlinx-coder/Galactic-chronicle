@@ -1,4 +1,5 @@
 import { prependChronicle } from './chronicle/entries';
+import { lifeDecisionBusy } from './lifeAvailability';
 import { clampRange as clamp, isPositiveWholeQuantity } from './limits';
 import { activeRegionalCause } from './regionalCauses';
 import { adjustment, percent, regionAt,planetEconomy } from './regions';
@@ -198,6 +199,9 @@ export function buyGalacticCommodity(
   if (state.prison) {
     return { state, success: false, message: 'Trading is locked while imprisoned.' };
   }
+  if (lifeDecisionBusy(state)) {
+    return { state, success: false, message: 'Complete the current decision or voyage before trading cargo.' };
+  }
   const exchangeGate = checkGalacticExchangeAccess(state.age);
   if (!exchangeGate.allowed) {
     return {
@@ -291,6 +295,9 @@ export function sellGalacticCommodity(
   }
   if (state.prison) {
     return { state, success: false, message: 'Trading is locked while imprisoned.', profit: 0 };
+  }
+  if (lifeDecisionBusy(state)) {
+    return { state, success: false, message: 'Complete the current decision or voyage before trading cargo.', profit: 0 };
   }
   const exchangeGate = checkGalacticExchangeAccess(state.age);
   if (!exchangeGate.allowed) {
