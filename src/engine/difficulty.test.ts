@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCharacter, applyForJob, ageUpYear, migrateCharacterState, getAnnualEconomyBreakdown, executeJobOperation, getAvailableJobOperations } from './engine';
+import { createCharacter, applyForJob, ageUpYear, migrateCharacterState, getAnnualEconomyBreakdown, getPromotionOptions, executeJobOperation, getAvailableJobOperations } from './engine';
 import { buildCatalogForEra,makeSeededRng } from './testCatalog';
-import { difficultyChangeBlock, difficultyPolicy, getLifeDifficulty, setLifeDifficulty, hardAnnualContribution } from './difficulty';
+import { difficultyChangeBlock, difficultyPolicy, getLifeDifficulty, setLifeDifficulty, hardAnnualContribution, hardAnnualContributionBreakdown } from './difficulty';
 import { receiptTotal,creditPrecision } from './annualReceipt';
 import { getActionRepeatPreview,spendActionPoint } from './actionPoints';
 import { relationshipOffer } from './yearChoices';
@@ -54,7 +54,12 @@ test('harder household budgets are canonical and preserve signed balances, child
    assert.equal(n.lastBudget!.receipt!.closingCredits,creditPrecision(n.credits));
    assert.equal(receiptTotal(n.lastBudget!.receipt!.lines),creditPrecision(n.credits-v.credits));
  }
+ assert.equal(hardAnnualContribution(hard(s),15800,74999,7999,30,false),0);
  assert.equal(hardAnnualContribution(hard(s),9000,-1500,0,30,false),0);
+ const taxes=hardAnnualContributionBreakdown(hard(s),50000,300000,20000,30,false);
+ assert.deepEqual(taxes,{wages:4830,passive:2160,wealth:15500,total:22490});
+ assert.ok(hardAnnualContribution(severe(s),50000,300000,20000,30,false)>taxes.total);
+ assert.ok(hardQuote.receipt.lines.some(l=>l.sourceId==='difficulty-wealth-contribution'&&l.amount<0));
  assert.equal(hardAnnualContribution(hard(s),50000,900000,90000,16,false),0);
  assert.equal(hardAnnualContribution(hard(s),50000,900000,90000,30,true),0);
  const child=life(12),beforeChild=getAnnualEconomyBreakdown(child,c,true).receipt;
@@ -103,6 +108,14 @@ test('career breadth and political campaigns require more actual work, without f
  assert.equal(readApexProof(perform.state)?.outcomes.length,2);
  assert.equal(getEarnedCareerPromotionGate(perform.state,2).met,true);
  assert.equal(getEarnedCareerPromotionGate(severe(perform.state),2).met,false);
+ const qualified=perform.state;
+ const nextId=j.promotionPath.nextJobId!;
+ const quote=(state:CharacterState)=>getPromotionOptions(state,c).find(o=>o.targetJob.id===nextId)!;
+ const canonical=quote({...qualified,sandboxRules:undefined}),harder=quote(hard(qualified)),severer=quote(severe(qualified));
+ assert.ok(canonical&&harder&&severer);
+ assert.ok(canonical.effectiveYearsRequired<harder.effectiveYearsRequired&&harder.effectiveYearsRequired<severer.effectiveYearsRequired);
+ assert.ok(canonical.requiredMerit<harder.requiredMerit&&harder.requiredMerit<severer.requiredMerit);
+ assert.match(harder.checklist.find(o=>o.kind==='tenure')?.note??'',/Hard service floor/);
  const candidate=hard({...createCharacter(c,{name:'Candidate',eraId:'clone_wars',factionId:'galactic_republic',startingAge:35},()=>.5),
   credits:100000,stats:{health:90,morale:90,intellect:90,combat:90,charisma:85},factionRep:{galactic_republic:80},actionsRemaining:8});
  const filed=declareCandidacy(candidate,'municipal',['hyperlane_prosperity','civic_relief'],c,()=>.5);assert.ok(filed.success,filed.message);

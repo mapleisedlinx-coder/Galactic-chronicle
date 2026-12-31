@@ -9,10 +9,12 @@ const count=Number(process.argv[2]??1000);
 const workers=Math.min(count,Number(process.argv[3]??Math.min(6,availableParallelism())));
 const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')[1]??'standard';
 assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
+const workPolicy=process.argv.find(a=>a.startsWith('--work-policy='))?.split('=')[1]??'adaptive';
+assert.ok(['adaptive','fixed','passive'].includes(workPolicy),'valid work policy');
 assert.ok(Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(workers)&&workers>0,'count/workers must be positive integers');
 function run(start,size) {
   return new Promise((resolve,reject)=>{
-    const child=spawn(process.execPath,['--import','tsx','scripts/check-lifetimes.mjs',String(size),String(start),'--definitive','--difficulty='+difficulty],{stdio:['ignore','pipe','pipe']});
+    const child=spawn(process.execPath,['--import','tsx','scripts/check-lifetimes.mjs',String(size),String(start),'--definitive','--difficulty='+difficulty,'--work-policy='+workPolicy],{stdio:['ignore','pipe','pipe']});
     let pending='',last=null,stderr='';
     child.stdout.setEncoding('utf8').on('data',chunk=>{
       pending+=chunk;const lines=pending.split('\n');pending=lines.pop()??'';
@@ -38,6 +40,7 @@ function merge(target,source){
 }
 const summary=results.reduce(merge,{});
 if(difficulty!=='standard')summary.difficulty=difficulty;
+if(workPolicy!=='adaptive')summary.workPolicy=workPolicy;
 assert.equal(summary.lives,count,'all requested lives must finish');
 if(count>=1000){
   assert.equal(Object.keys(summary.matrix).length,90,'every era/path combination');

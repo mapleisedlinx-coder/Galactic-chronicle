@@ -5,8 +5,8 @@ export type LifeDifficulty = NonNullable<SandboxRulesConfig['difficulty']>;
 export const DIFFICULTY_OPTIONS: readonly {id:LifeDifficulty;label:string;description:string}[] = [
   {id:'casual',label:'Casual',description:'Lower living costs, stronger wages and gentler hazards.'},
   {id:'standard',label:'Standard',description:'The original balanced economy, career requirements and hazards.'},
-  {id:'hard',label:'Hard',description:'Higher household costs, lower wages, progressive taxes, stronger career and campaign requirements, paid adult deep talks, tougher risks and repeated actions.'},
-  {id:'survival',label:'Survival',description:'Highest financial pressure and hazards, sustained earned careers and campaigns, costly adult deep talks, and fewer emergency rescues.'},
+  {id:'hard',label:'Hard',description:'Higher household costs, lower wages, progressive taxes on wages above 16k, net passive surplus above 8k and liquid savings above 75k, non-waivable career service/merit floors and stronger campaign requirements, paid adult deep talks, tougher risks and repeated actions.'},
+  {id:'survival',label:'Survival',description:'Highest financial pressure (stronger progressive contributions above protected reserves) and hazards, longer non-waivable earned career service and campaigns, costly adult deep talks, and fewer emergency rescues.'},
 ];
 type Rules = Pick<CharacterState,'sandboxRules'>;
 export function getLifeDifficulty(s:Rules):LifeDifficulty {
@@ -48,15 +48,20 @@ export function difficultyRepeatFactor(s:Rules,priorUses:number):number {
 }
 /** A progressive contribution only on higher incomes and realized household
  * recurring cash surplus, separate from private/public institutional budgets.
- * Pensions, household support and wages below 12k are exempt from this add-on. */
-export function hardAnnualContribution(s:Rules,salary:number,liquidCash:number,otherNet:number,age:number,detained:boolean) {
+ * Pensions, household support and wages below 16k are exempt from this add-on. */
+export function hardAnnualContributionBreakdown(s:Rules,salary:number,liquidCash:number,otherNet:number,age:number,detained:boolean) {
   const p=difficultyPolicy(s);
-  if(!p.demanding||age<18||detained)return 0;
-  const band=(amount:number,lower:number,upper=Infinity)=>Math.max(0,Math.min(amount,upper)-lower);
+  if(!p.demanding||age<18||detained)return {wages:0,passive:0,wealth:0,total:0};
+  const band=(amount:number,lower:number,upper=Infinity)=>Number.isFinite(amount)?Math.max(0,Math.min(amount,upper)-lower):0;
   const level=p.severe?1.5:1;
-  return Math.round(level*(
-    band(salary,12000,35000)*.06+band(salary,35000,100000)*.10+band(salary,100000)*.14+
-    band(otherNet,16000,60000)*.10+band(otherNet,60000)*.20+
-    band(liquidCash,500000,2000000)*.025+band(liquidCash,2000000)*.045
-  ));
+  // The first 16k wages, 8k realized passive surplus, and 75k of liquid cash
+  // remain exempt from the difficulty contribution. Pensions and family
+  // support are excluded in the caller. The tax applies only to the excess.
+  const wages=Math.round(level*(band(salary,16000,35000)*.12+band(salary,35000,100000)*.17+band(salary,100000)*.22));
+  const passive=Math.round(level*(band(otherNet,8000,60000)*.18+band(otherNet,60000)*.30));
+  const wealth=Math.round(level*(band(liquidCash,75000,250000)*.06+band(liquidCash,250000,1000000)*.10+band(liquidCash,1000000)*.14));
+  return {wages,passive,wealth,total:wages+passive+wealth};
+}
+export function hardAnnualContribution(s:Rules,salary:number,liquidCash:number,otherNet:number,age:number,detained:boolean) {
+  return hardAnnualContributionBreakdown(s,salary,liquidCash,otherNet,age,detained).total;
 }
