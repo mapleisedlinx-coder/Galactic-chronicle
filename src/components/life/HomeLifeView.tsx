@@ -5,13 +5,17 @@ import {
   ADULT_AGE,
   HOUSING_TIERS,
   getHousingTierById,
+  getAnnualEconomyBreakdown,
   getSpouseCareerInfo,
   getSpouseHouseholdIncome,
   selectHousingTier,
+  quoteHousingTierChange,
 } from '../../engine/engine';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { RealEstateAndHouseholdSection } from '../RealEstateAndHouseholdSection';
 import { HousingIllustration } from '../HousingIllustration';
+import { AnnualReceiptCard } from '../AnnualReceiptCard';
+import { HomeShowcase } from '../HomeShowcase';
 import { ensureRealEstateState } from '../../engine/realEstateHousehold';
 import { LifeHealthSection } from '../LifeHealthSection';
 import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
@@ -46,6 +50,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
 
   const realEstate = ensureRealEstateState(state);
   const primaryHome = realEstate.properties.find(p => p.id === realEstate.primaryPropertyId);
+  const budget = activeTile==='living' && state.age>=ADULT_AGE ? getAnnualEconomyBreakdown(state,catalog,true) : undefined;
 
   return (
     <>
@@ -75,6 +80,15 @@ export function HomeLifeView({ panel }: { panel: Props }) {
             <CollapsibleSection id="life-residence" title="Residence & household income"
               meta={housingTier.name} defaultOpen={false}>
               <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
+              {budget?.receipt&&<>
+                <AnnualReceiptCard receipt={budget.receipt} ownerId={state.id} kind="forecast" compact/>
+                {budget.receipt.closingCredits<0&&<aside data-testid="household-recovery" className="rounded-lg border border-[#A38744]/60 p-3 space-y-2 text-xs">
+                  <h4 className="font-semibold text-[#F4D18C]">Making ends meet</h4>
+                  <p>Your estimated closing cash is below zero. You can choose a lower-cost residence, review leases, seek eligible employment, or sell a possession you actually own. Nothing is sold automatically.</p>
+                  <p>Review Real Estate &amp; Homes above for actual rental/deed terms. Career → Jobs lists eligibility; Assets → Inventory &amp; Shop → Owned lists sale prices; Assets → Finance shows existing credit obligations.</p>
+                </aside>}
+              </>}
+              {state.lastBudget?.receipt&&<AnnualReceiptCard receipt={state.lastBudget.receipt} ownerId={state.id} kind="settled" compact/>}
               {/* Spouse Career & Shared Household Income */}
               {(() => {
                 const spouseInfo = getSpouseCareerInfo(state,catalog);
@@ -105,8 +119,8 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                     <span className="text-xs font-bold text-white">Planetary Housing Tier</span>
                     <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
                       Current: {getHousingTierById(state.housingTierId).name} (
-                      {housingRentInfo.effectiveCost.toLocaleString()} cr/yr
-                      {housingRentInfo.hasRoommateSplit && activeRoommate
+                      {quoteHousingTierChange(state,housingTier.id,catalog).currentAnnualHousing.toLocaleString()} cr/yr tier rent
+                      {housingRentInfo.hasRoommateSplit && activeRoommate && !primaryHome
                         ? ` · Roommate Split -${housingRentInfo.rentSavings.toLocaleString()} cr/yr with ${activeRoommate.name}`
                         : ''}
                       )
@@ -116,12 +130,13 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                     <HousingIllustration listingId={primaryHome?.listingId} tierId={housingTier.id} label={primaryHome?.name ?? housingTier.name} compact />
                     <span className="text-xs text-[#CBD5E1]">{primaryHome?.name ?? housingTier.name}</span>
                   </div>
+                  {primaryHome&&<p className="text-xs text-[#A9B9CB]">This listing is a recorded deed or lease. Review its actual terms in Real Estate &amp; Homes; changing your housing tier alone does not automatically sell or terminate it.</p>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {HOUSING_TIERS.map((tier) => {
                       const active = (state.housingTierId ?? 'spacer_berth') === tier.id;
-                      const shortfall = Math.max(0, tier.minCreditsToLease - state.credits);
-                      const disabled = active || Boolean(state.prison) || shortfall > 0;
-                      const rentDelta = tier.annualCost - housingRentInfo.effectiveCost;
+                      const quote = quoteHousingTierChange(state,tier.id,catalog);
+                      const disabled = active || !quote.eligible;
+                      const rentDelta = quote.projectedAnnualHousing - quote.currentAnnualHousing;
                       return (
                         <button
                           key={tier.id}
@@ -146,12 +161,10 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                             {tier.annualCost === 0 ? 'Included' : `${tier.annualCost.toLocaleString()} cr/yr`} · {tier.annualMoraleDelta >= 0 ? `+${tier.annualMoraleDelta}` : tier.annualMoraleDelta} Morale
                           </div>
                           {!active && (
-                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${shortfall > 0 ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
-                              {shortfall > 0
-                                ? `Need +${shortfall.toLocaleString()} cr to lease`
-                                : rentDelta === 0
-                                  ? 'Same annual upkeep'
-                                  : `${rentDelta > 0 ? '+' : ''}${rentDelta.toLocaleString()} cr/yr upkeep`}
+                            <div className={`font-mono-tabular text-[10px] mt-0.5 ${!quote.eligible ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
+                              <p>{!quote.eligible?quote.reason:quote.deposit===0?'No move-in deposit':`Move-in deposit: ${quote.deposit.toLocaleString()} cr`}</p>
+                              {quote.eligible&&<p>{rentDelta===0?'Same annual tier rent':`${rentDelta>0?'+':''}${rentDelta.toLocaleString()} cr/yr tier rent`}</p>}
+                              {quote.retainsProperty&&<p className="text-[#A9B9CB]">Existing property commitments remain; property net {quote.separatePropertyNet.toLocaleString()} cr/yr.</p>}
                             </div>
                           )}
                         </button>
@@ -161,6 +174,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                 </div>
               )}
 
+              <HomeShowcase state={state} catalog={catalog}/>
               </div>
             </CollapsibleSection>
           )}

@@ -723,7 +723,7 @@ export function tickStoryEngineYear(
       storyEngine: { ...se, pendingRipples: remainingRipples },
     };
     for (const rip of maturedRipples) {
-      const credits = Math.max(0, working.credits + (rip.creditsDelta ?? 0));
+      const credits = working.credits + (rip.creditsDelta ?? 0);
       const rep = clamp(
         (working.factionRep[working.factionId] ?? 0) + (rip.repDelta ?? 0),
         -100,

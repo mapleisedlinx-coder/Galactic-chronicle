@@ -6,7 +6,7 @@ import type {
 } from './catalog';
 import type { FamilyStructureType, HandoffReceipt, VaultScenarioReceipt, ParentLegacySummary, RelationshipRecord } from './family';
 import type { CharacterOriginId, EventData } from './timeline';
-import type { MinigameStatsRecord } from './origins';
+import type { MinigameStatsRecord, AnnualHouseholdReceipt } from './origins';
 import type {
   ActiveEducationState,
   CharacterStats,
@@ -125,7 +125,7 @@ export interface CharacterState {
   designatedHeirId?: string;
   apprenticeship?: import('../fieldNotes').Apprenticeship;
   lifePath?: import("../lifePath").LifePath;
-  lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number };
+  lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number; receipt?:AnnualHouseholdReceipt };
   destinies?: import('../destinies').Destinies;
   legends?: import('../legendStories').Legends;
   farshore?: import('../farshore').Sector;

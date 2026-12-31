@@ -1,14 +1,9 @@
 {
-  "version": "10.3.1",
-  "codename": "Earned Sovereignty",
-  "releasedLabel": "Version 10.3.1",
-  "summary": "High ranks must be earned through real career outcomes. Tier XV–XX divergences now reshape more worlds for longer, with visible economic and political consequences; all Legacy family improvements remain.",
+  "version": "10.4.0",
+  "codename": "Making Ends Meet",
+  "releasedLabel": "Version 10.4.0",
+  "summary": "See where your household credits go, compare an upcoming year with what actually settled, and make informed choices during hard times. Personal finances, institutional money, actual belongings and recorded family memories remain distinct.",
   "roadmap": [
-    {
-      "version": "10.4",
-      "title": "Making Ends Meet",
-      "goal": "One annual economy receipt, believable household finances, transparent recovery and personal home displays."
-    },
     {
       "version": "10.5",
       "title": "Living Places & Small Joys",
@@ -47,7 +42,7 @@
     {
       "version": "10.12",
       "title": "Replay Journeys",
-      "goal": "Curated offline alternative lives with meaningful endings, reproducible starts and separate saves."
+      "goal": "Curated offline alternative lives with meaningful endings, reproducible starts and separate saves, including optional direct-start Emperor / Sovereign scenarios with era-appropriate authority."
     },
     {
       "version": "10.13",
@@ -58,9 +53,54 @@
       "version": "10.14",
       "title": "Cohesion & Confidence",
       "goal": "Integrate 10.x, improve measured friction and accessibility, validate real devices, migration and long-life performance."
+    },
+    {
+      "version": "11.6",
+      "title": "Sovereign Mode",
+      "goal": "Extend the planned 10.12 direct-start ruler pilot into deeper government, with era-appropriate office, lawful jurisdiction, a real cabinet, finite public budgets, accountability and independent personal life."
     }
   ],
   "highlights": [
+    {
+      "id": "v104_receipt",
+      "category": "upgrades",
+      "title": "See where every household credit goes",
+      "metric": "Signed forecast · annual settled receipt",
+      "summary": "Inspect opening cash, wages and other legitimate transfers, housing, household bills, upkeep, loans and other settled changes. The detailed receipt explains the actual signed entries and flags changes from the forecast. Older summary-only records remain readable.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v104_separate_cash",
+      "category": "upgrades",
+      "title": "Keep household money separate",
+      "metric": "Household cash ≠ institutional wealth",
+      "summary": "Compare household cash and obligations without misrepresenting enterprise, institutional or public balances as available personal money. Legitimate transfers remain attributable; negative cash stays negative unless an actual transaction changes it.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v104_recovery",
+      "category": "upgrades",
+      "title": "Find a lawful way through hard times",
+      "metric": "No automatic bailout or liquidation",
+      "summary": "Review projected shortfalls, cheaper housing, existing job and sale options, and recorded loan restructuring. Free spacer accommodation can remain available in negative cash. Restructuring discloses actual payment and discharge without minting cash; a real lease or deed is never sold by changing housing tier.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v104_home",
+      "category": "artwork",
+      "title": "A home reflecting your real life",
+      "metric": "Owned collectibles · real furnishings · recorded memories",
+      "summary": "Inspect artwork for actual owned collectible display pieces and furnishings installed in your residence. Family memories and previous home records are clearly distinguished from physical property or financial entitlement. No objects or bonuses are created by displaying them.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v104_honest_choices",
+      "category": "events",
+      "title": "Honest costs and rewards",
+      "metric": "Actual applied amounts · stale decision checks",
+      "summary": "Hobby quotes and recorded payouts reflect applied repeat and overtime effects. Personal decisions preserve existing debt and use the currently eligible choice, rather than granting money or clearing a negative balance through an unrelated action.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v1031_earned_apex",
       "title": "Earn the sovereign ranks",
@@ -2430,5 +2470,5 @@
       "jumpTarget": "chronicle"
     }
   ],
-  "roadmapCompleted": true
+  "roadmapCompleted": false
 }

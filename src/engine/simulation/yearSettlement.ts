@@ -1,3 +1,4 @@
+import { addAnnualLine } from '../annualReceipt';
 import { tickCareerArcs } from '../careerArcs';
 import { tickUnwrittenPaths } from '../unwritten';
 import { tickFamilyRealism } from '../familyRealism';
@@ -27,63 +28,67 @@ import { advanceWinds } from '../freight';
 import { advanceMail } from '../letters';
 import { applySandboxRules, evolveWorld } from '../livingWorld';
 import { recordCharacterToHallOfLegends } from '../storyEngine';
-import type { CharacterState, GameCatalog } from '../types';
+import type { AnnualReceiptLine, AnnualHouseholdReceipt, CharacterState, GameCatalog } from '../types';
 import { crystallizeAncestralEchoOnDeath } from '../ancestralEchoes';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import { getLegacyScore } from '../legacyAndCharity';
-import { getAnnualEconomyBreakdown } from './annualEconomy';
 import { advanceBusinessEmpireOnAgeUp } from '../businessEmpire';
 
 /** Both transition years and ordinary years settle the world and the household once. */
 export function finishYear(
   state: CharacterState, end: CharacterState, catalog: GameCatalog,
-  totals: { recurring: number; events: number; transition: boolean },
+  totals: { recurring: number; events: number; transition: boolean; annualLines:AnnualReceiptLine[]; openingForecast:AnnualHouseholdReceipt },
 ): CharacterState {
   const nextYear = state.currentYear + 1;
-  if (!totals.transition) end = applySandboxRules(end);
-  end = evolveWorld(state, end, catalog);
-  end = advanceMail(end);
-  end = advanceWinds(state, end, catalog);
-  end = advanceFarshore(end);
-  end = advanceLegends(end);
+  const stage=(source:string,reason:string,after:CharacterState)=>{
+    addAnnualLine(totals.annualLines,nextYear,source,reason,after.credits-end.credits);
+    return after;
+  };
+  if (!totals.transition) end = stage('sandbox-rules','Sandbox difficulty adjustments',applySandboxRules(end));
+  end = stage("world-income","World businesses, land and public work",evolveWorld(state, end, catalog));
+  end = stage("mail","Annual correspondence effects",advanceMail(end));
+  end = stage("freight","Freight delivery proceeds",advanceWinds(state, end, catalog));
+  end = stage("farshore","Farshore production",advanceFarshore(end));
+  end = stage("legends","Legend annual effects",advanceLegends(end));
   if (!totals.transition && state.alive && !end.alive) {
-    end = crystallizeAncestralEchoOnDeath(end, catalog);
+    end = stage("ancestral-echo","Ancestral echo effects",crystallizeAncestralEchoOnDeath(end, catalog));
     recordCharacterToHallOfLegends(end, catalog, getLegacyScore(end, catalog));
   }
-  end = advanceAffairs(end, catalog);
-  end = advanceGalaxy(state, end, catalog);
-  end = advanceHome(end);
-  end = expireOverdueBuybacksOnAgeUp(end, nextYear);
-  end = tickSenateCoalitionMeasuresOnAgeUp(end, nextYear);
-  end = applyEraPrologueCarryoversOnAgeUp(end, nextYear);
-  end = syncLegacyScenarioBadges(end, catalog);
-  end = dockYear(end);
+  end = stage("affairs","Annual political affairs",advanceAffairs(end, catalog));
+  end = stage("galactic-pulse","Galactic pulse annual effects",advanceGalaxy(state, end, catalog));
+  end = stage("homecoming","Home and workshop annual effects",advanceHome(end));
+  end = stage("buyback-expiry","Asset buyback expiry",expireOverdueBuybacksOnAgeUp(end, nextYear));
+  end = stage("senate-coalition","Coalition measure consequences",tickSenateCoalitionMeasuresOnAgeUp(end, nextYear));
+  end = stage("era-prologue","Era prologue carryover effects",applyEraPrologueCarryoversOnAgeUp(end, nextYear));
+  end = stage("legacy-scenario","Legacy scenario effects",syncLegacyScenarioBadges(end, catalog));
+  end = stage("dockside","Dockside annual effects",dockYear(end));
   const beforeWorkplaceCredits=end.credits;
-  end = tickWorkplaceYear(end, catalog);
+  end = stage("workplace","Workplace yearly consequences",tickWorkplaceYear(end, catalog));
   totals.events += end.credits-beforeWorkplaceCredits;
   const beforeExitCredits=end.credits;
-  end=settleBusinessCareerExit(state,end,catalog,'forced exit');
+  end=stage("business-exit","Business exit settlement",settleBusinessCareerExit(state,end,catalog,'forced exit'));
   totals.events += end.credits-beforeExitCredits;
-  end = advanceBusinessEmpireOnAgeUp(state, end, catalog);
-  end = personalYear(state, end);
-  if(!totals.transition) end=syncServicePosting(end,catalog);
-  end = syncServicePeople(end);
-  end = tickSettlements(state,end,catalog);
-  end = tickContactLives(state,end,catalog);
-  end = tickSocialGalaxy(state,end,catalog);
-  end = tickUnwrittenPaths(state,end,catalog);
-  end = recordSettlementMigration(state,end,catalog);
-  end = tickLifePath(state,end);
-  end = tickFamilyRealism(state,end,catalog);
-  end = tickStoryDirector(end,catalog);
-  end = tickCareerArcs(end,catalog);
+  end = stage("business-annual","Enterprise annual effects",advanceBusinessEmpireOnAgeUp(state, end, catalog));
+  end = stage("personal-year","Personal year effects",personalYear(state, end));
+  if(!totals.transition) end=stage("service-posting","Service posting effects",syncServicePosting(end,catalog));
+  end = stage("service-people","Service contacts annual effects",syncServicePeople(end));
+  end = stage("settlement","Residence settlement effects",tickSettlements(state,end,catalog));
+  end = stage("contacts","Contact life effects",tickContactLives(state,end,catalog));
+  end = stage("social-galaxy","Social galaxy effects",tickSocialGalaxy(state,end,catalog));
+  end = stage("unwritten-paths","Unwritten path effects",tickUnwrittenPaths(state,end,catalog));
+  end = stage("residence-migration","Residence migration effects",recordSettlementMigration(state,end,catalog));
+  end = stage("life-path","Life path effects",tickLifePath(state,end));
+  end = stage("family-realism","Family annual effects",tickFamilyRealism(state,end,catalog));
+  end = stage("story-director","Story director effects",tickStoryDirector(end,catalog));
+  end = stage("career-arcs","Career arc effects",tickCareerArcs(end,catalog));
 
-  const expected = getAnnualEconomyBreakdown(state, catalog, true).net;
+  const expected=totals.openingForecast.closingCredits-totals.openingForecast.openingCredits;
   const prior = state.winds;
   const shipment = prior?.manifest && end.winds && end.winds.completed === prior.completed + 1
     ? end.winds.net - prior.net + prior.manifest.cost : 0;
+  end=stage("annual-followup","Annual contact follow-up",announceTies(followUp(end)));
   return enforceAttributeHardCaps({
-    ...announceTies(followUp(end)),
+    ...end,
     lastBudget: {
       year: nextYear, expected, recurring: totals.recurring, events: totals.events,
       actual: end.credits - state.credits, shipment,

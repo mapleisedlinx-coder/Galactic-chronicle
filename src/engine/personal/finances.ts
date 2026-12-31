@@ -59,27 +59,26 @@ export function getAnnualInsurancePremiumTotal(state: CharacterState): number {
   }, 0);
 }
 
+export function getBankruptcyQuote(state: CharacterState) {
+  const dl = ensureDeepLifeState(state);
+  const totalDebt = (state.debtState?.activeLoans ?? []).reduce((s,l) => s + Math.max(0,l.principalRemaining),0);
+  const reason = !state.alive || state.prison ? 'Restructuring is unavailable while dead or detained.'
+    : state.age < MIN_EPITHET_AGE ? 'Galactic Bankruptcy restructuring requires Age 18+.'
+    : totalDebt <= 0 ? 'No recorded loan principal to restructure. A cash shortfall is not a loan payoff.'
+    : dl.lastBankruptcyYear !== null && state.currentYear - dl.lastBankruptcyYear < 5 ? 'Must wait 5 years between Galactic Bankruptcy filings.'
+    : null;
+  // Court-approved recovery uses existing cash only. It cannot mint cash or erase an overdraft.
+  const cashContribution = Math.min(totalDebt, Math.max(0, Math.round(state.credits * 0.6)));
+  return { allowed: reason === null, reason, totalDebt, cashContribution, forgiven:totalDebt-cashContribution, closingCredits:state.credits-cashContribution };
+}
+
 export function fileGalacticBankruptcy(
   state: CharacterState
 ): { state: CharacterState; ok: boolean; message: string } {
-  if (state.age < MIN_EPITHET_AGE) {
-    return { state, ok: false, message: 'Galactic Bankruptcy restructuring requires Age 18+.' };
-  }
+  const quote = getBankruptcyQuote(state);
+  if (!quote.allowed) return { state, ok: false, message: quote.reason ?? 'Restructuring unavailable.' };
   const dl = ensureDeepLifeState(state);
-  const activeLoans = state.debtState?.activeLoans ?? [];
-  const totalDebt = activeLoans.reduce((s, l) => s + l.principalRemaining, 0);
-  if (totalDebt <= 0 && state.credits >= 500) {
-    return {
-      state,
-      ok: false,
-      message: 'Bankruptcy restructuring is only available when carrying debt or insolvent (< 500 cr).',
-    };
-  }
-  if (dl.lastBankruptcyYear !== null && state.currentYear - dl.lastBankruptcyYear < 5) {
-    return { state, ok: false, message: 'Must wait 5 years between Galactic Bankruptcy filings.' };
-  }
-
-  const nextCredits = Math.max(800, Math.round(state.credits * 0.4));
+  const { totalDebt, cashContribution, forgiven, closingCredits: nextCredits } = quote;
   let updated: CharacterState = {
     ...state,
     credits: nextCredits,
@@ -103,14 +102,14 @@ export function fileGalacticBankruptcy(
     chronicle: appendChronicle(
       state,
       'finance',
-      `Filed formal Galactic Bankruptcy restructuring, discharging ${totalDebt.toLocaleString()} cr in loans for a fresh start with ${nextCredits.toLocaleString()} cr.`
+      `Filed formal Galactic Bankruptcy restructuring, with ${cashContribution.toLocaleString()} cr paid from existing funds and ${forgiven.toLocaleString()} cr formally discharged; total recorded loans ${totalDebt.toLocaleString()} cr. Remaining cash: ${nextCredits.toLocaleString()} cr.`
     ),
   };
   updated = syncDeepLifeMilestones(updated);
   return {
     state: updated,
     ok: true,
-    message: `Bankruptcy finalized: discharged ${totalDebt.toLocaleString()} cr in loans and stabilized finances.`,
+    message: `Restructuring finalized: paid ${cashContribution.toLocaleString()} cr, discharged ${forgiven.toLocaleString()} cr, cash ${nextCredits.toLocaleString()} cr.`,
   };
 }
 

@@ -176,3 +176,28 @@ test('legacy same-ID collisions remap archive copies at migration and React comm
   const aligned=alignArchiveAfterChronicleDedupe(source,dedupeChronicleEntries(source.chronicle),source);
   check(captureMilestoneArchive(aligned.state,aligned.previous,aligned.discarded));
 });
+
+
+test('actual home purchases, changed primary designation and sale survive recent-feed eviction without restoring assets', async()=>{
+  const {buyOrLeaseProperty,setPrimaryResidence,sellOrTerminateProperty,REAL_ESTATE_LISTINGS}=await import('./realEstateHousehold');
+  const original={...life(),age:30,credits:10_000_000};
+  const first=buyOrLeaseProperty(original,REAL_ESTATE_LISTINGS[0].id,'owned');
+  assert.ok(first.success,first.message);
+  const second=buyOrLeaseProperty(first.state,REAL_ESTATE_LISTINGS[1].id,'owned');
+  assert.ok(second.success,second.message);
+  const previous=second.state.realEstate!.primaryPropertyId!;
+  const changed=setPrimaryResidence(second.state,second.state.realEstate!.properties[1].id);
+  assert.ok(changed.success,changed.message);
+  const sold=sellOrTerminateProperty(changed.state,previous);
+  assert.ok(sold.success,sold.message);
+  let next=captureMilestoneArchive(sold.state);
+  for(let i=0;i<140;i++){const updated={...next,chronicle:prependChronicle(routine(next,500+i),next.chronicle)};next=captureMilestoneArchive(updated,next);}
+  const archived=next.milestoneArchive!.entries;
+  assert.ok(archived.some(e=>e.title.startsWith('Primary Residence:')&&e.body.includes('Changed primary residence from')));
+  assert.ok(archived.some(e=>e.title.startsWith('Sold ')));
+  assert.equal(next.realEstate!.properties.some(p=>p.id===previous),false);
+  assert.ok(!next.chronicle.some(e=>e.title.startsWith('Sold ')));
+  const loaded=migrateCharacterState(JSON.parse(JSON.stringify(next)))!;
+  assert.ok(loaded.milestoneArchive?.entries.some(e=>e.title.startsWith('Sold ')));
+  assert.equal(loaded.realEstate!.properties.some(p=>p.id===previous),false);
+});

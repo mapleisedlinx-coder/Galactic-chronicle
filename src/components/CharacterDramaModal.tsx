@@ -6,6 +6,7 @@ import {
   getDramaBeat2,
   resolveCharacterDramaScene,
   type CharacterDramaResolution,
+  type CharacterDramaScene,
 } from '../engine/characterDrama';
 import { contactPortrait } from '../engine/contactPortrait';
 import { playerPortrait } from '../engine/starlight';
@@ -31,22 +32,27 @@ export const CharacterDramaModal: React.FC<CharacterDramaModalProps> = ({
   onCommit,
   onClose,
 }) => {
-  const scene = useMemo(() => {
+  const liveScene = useMemo(() => {
     if (!open || !contactId) return null;
     return buildCharacterDramaScene(state, catalog, contactId);
   }, [open, state, catalog, contactId]);
 
+  const [presentedScene, setPresentedScene] = useState<CharacterDramaScene | null>(null);
+  const scene = presentedScene ?? liveScene;
   const [beat1ChoiceId, setBeat1ChoiceId] = useState<string | null>(null);
   const [beat1Reply, setBeat1Reply] = useState<string | null>(null);
+  const [staleNotice, setStaleNotice] = useState('');
   const [resolution, setResolution] = useState<CharacterDramaResolution | null>(null);
   const [finalReply, setFinalReply] = useState<string | null>(null);
 
   useEffect(() => {
+    setPresentedScene(null);
+    setStaleNotice('');
     setBeat1ChoiceId(null);
     setBeat1Reply(null);
     setResolution(null);
     setFinalReply(null);
-  }, [open, contactId, state.currentYear]);
+  }, [open, contactId, state.currentYear, state.id]);
 
   const contact = useMemo(
     () => (contactId ? state.relationships.find((r) => r.id === contactId) ?? null : null),
@@ -70,20 +76,21 @@ export const CharacterDramaModal: React.FC<CharacterDramaModalProps> = ({
   }, [scene, beat1ChoiceId]);
 
   const handleChoose = (choiceId: string) => {
-    if (!scene || !currentBeat || resolution) return;
+    if (!scene || !currentBeat || resolution || staleNotice) return;
     const choice = currentBeat.choices.find((c) => c.id === choiceId);
     if (!choice) return;
 
     if (currentBeat.step === 1) {
       playDatapadTone('nav');
+      setPresentedScene(scene);
       setBeat1ChoiceId(choice.id);
       setBeat1Reply(choice.replyFromContact);
       return;
     }
 
     // Beat 2: commit real state mutation
-    const res = resolveCharacterDramaScene(state, scene, beat1ChoiceId ?? scene.beat1.choices[0].id, choice.id);
-    if (!res) return;
+    const res = resolveCharacterDramaScene(state, scene, beat1ChoiceId ?? '', choice.id, catalog);
+    if (!res) { setStaleNotice('This encounter has changed or already ended. Close this scene and check available contacts again. No choice was applied.'); return; }
     playDatapadTone('confirm');
     setFinalReply(choice.replyFromContact);
     setResolution(res);
@@ -98,7 +105,7 @@ export const CharacterDramaModal: React.FC<CharacterDramaModalProps> = ({
         onClose();
         return;
       }
-      if (resolution || !currentBeat) return;
+      if (resolution || !currentBeat || staleNotice) return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < currentBeat.choices.length) {
         e.preventDefault();
@@ -196,7 +203,7 @@ export const CharacterDramaModal: React.FC<CharacterDramaModalProps> = ({
 
         {/* Interactive Dialogue Body */}
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4">
-          {resolution ? (
+          {staleNotice ? <div role="alert" className="rounded-xl border border-[#E0A43E]/40 p-4 text-sm">{staleNotice}</div> : resolution ? (
             <div data-testid="drama-outcome-card" className="space-y-4">
               {finalReply && (
                 <blockquote className="rounded-xl border border-white/[0.1] bg-[#101A29] p-4 text-sm text-[#F1F5F9] leading-relaxed">

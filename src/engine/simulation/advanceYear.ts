@@ -1,19 +1,17 @@
 import { catalogForCharacter } from '../governance/registry';
-import { annualPropertyQuote } from '../realEstateHousehold';
-import { familyBudgetQuote } from '../lifePath';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { CHRONICLE_LIMIT, recentChronicle } from '../chronicle/entries';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { accidentRisk } from '../infiniteLives';
 import { getDeadEndEraAftermathMilestone } from './eraPacing';
 import { calculateYearlyApCapacity, createEmptyAnnualApLedger } from '../actionPoints';
-import { settleYear, combinedCorporateTaxRelief } from '../annualBudget';
+import { addAnnualLine, buildAnnualReceipt } from '../annualReceipt';
 import { ensureMilitaryCombatState } from '../military/rules';
-import { getAnnualOfficeStipend } from '../elections';
 import { getAnnualYouthClubProgression } from '../youthEngine';
 import { evaluateAnnualEraPressure, resolveDueDecisionRipples, sanitizeDecisionRipples } from '../livingHistory';
 import { processAnnualDebtAndCollectors } from '../creditSinks';
 import type {
+  AnnualReceiptLine,
   ActiveEducationState,
   ActiveTempEraEvent,
   CharacterState,
@@ -22,8 +20,6 @@ import type {
   OwnedPetRecord,
   StatModifiers,
 } from '../types';
-import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
-import { getTycoonAnnualEconomy } from './tycoonEmpire';
 import { getBusinessEmpireAnnualEffects } from '../businessEmpire';
 import { getActiveEventRiskLevelDelta, stepActiveTempEraEventAtCycleStart } from './eraCycle.js';
 import { getEffectiveEraData } from '../governance/timeline';
@@ -35,33 +31,29 @@ import {
   createInjuryForCharacter,
   getHousingTierById,
   getSpouseCareerInfo,
-  getSpouseHouseholdIncome,
   getEligibleYouthTrack,
 } from '../everydayLife';
 import { getCrewPassiveBonuses, maybeSpawnAnnualRival, resolveAnnualRivalPressure } from '../expandedSystems';
 import { applyScaledStatMods } from '../statGrowth';
-import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
+import { getDailyRoutines } from '../dailyLife';
 import { ensureMentorshipState, stepAnnualMentorship } from '../sandbox/mentorship';
 import { getStrongholdAnnualEconomy } from '../sandbox/strongholds';
 import { stepAnnualSectorSieges } from '../sandbox/sieges';
 import { stepAnnualGalacticCrises } from '../galacticCrises';
 import { getAnnualVenueAndDroidEconomy } from '../droidsVenuesHolocrons';
-import { getAnnualSystems2To7Economy } from '../operations/annualOperations';
 import { ADULT_AGE, MIN_DEFECTION_AGE, clamp, closeCurrentCareerEntry, formatGalacticYear, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import {
-  getAnnualPensionTotal,
   getCurrentPlanet,
   getEraById,
   getFactionById,
   getForcePowerPassiveBonusTotal,
   getJobById,
-  getMilestoneAnnualStipendTotal,
   getMilestonePassiveBonusTotal,
 } from '../catalogIndex';
 import { isPoliticalJob } from './politicalActions';
 import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
-import { annualHoldings, annualRates } from './annualEconomy';
+import { annualHoldings, annualRates, getAnnualEconomyBreakdown, quoteRecurringHousehold } from './annualEconomy';
 
 import { ageRelationships } from './annualRelationships';
 import { tickAnnualSystems } from './annualSystems';
@@ -113,6 +105,11 @@ export function ageUpYear(
   let forceLevel = baseCycleState.forceLevel;
   let statProgress = { ...(baseCycleState.statProgress ?? {}) };
   let credits = baseCycleState.credits;
+  const openingForecast = getAnnualEconomyBreakdown(state,catalog,true).receipt;
+  const annualLines:AnnualReceiptLine[]=[];
+  const record=(source:string,reason:string,amount:number)=>addAnnualLine(annualLines,nextYear,source,reason,amount);
+  const change=(source:string,reason:string,amount:number)=>{credits+=amount;record(source,reason,amount);};
+  record('era-cycle','Expiring era-cycle effect',credits-state.credits);
   let politicalCorruption = clamp(baseCycleState.politicalCorruption ?? 0, 0, 100);
   let politicalPromotionBoost = clamp(baseCycleState.politicalPromotionBoost ?? 0, 0, 60);
   let galacticHeat = clamp(baseCycleState.galactic_heat ?? 0, 0, 100);
@@ -267,13 +264,13 @@ export function ageUpYear(
   }
   if (!isNowAdult) {
     if (nextAge >= 4) {
-      credits += 120;
+      change("child-allowance","Childhood annual allowance",120);
     }
     applyYearScaled({ intellect: 1, combat: 1, charisma: 1 }, 1);
     const youthProg = getAnnualYouthClubProgression(state, nextAge);
     applyYearScaled(youthProg.statDelta, 1);
     if (youthProg.creditsDelta !== 0) {
-      credits += youthProg.creditsDelta;
+      change("youth-club","Youth club annual earnings",youthProg.creditsDelta);
     }
     if (youthProg.forceDelta > 0 && state.forceSensitive) {
       applyYearScaled({ forceLevel: youthProg.forceDelta }, 1);
@@ -287,7 +284,7 @@ export function ageUpYear(
   const activeYouth = getEligibleYouthTrack(state);
   if (activeYouth && !nextPrison) {
     applyYearScaled(activeYouth.annualStatBonus, 1);
-    credits += activeYouth.annualCreditsDelta;
+    change("youth-track","Youth education or work track",activeYouth.annualCreditsDelta);
   }
 
   // Salary, planetary living costs, asset & starship upkeep + hauling income (suspended while incarcerated)
@@ -300,9 +297,9 @@ export function ageUpYear(
   const activeJob = nextPrison || !nextJobId ? undefined : candidateJob;
   const currentPlanet = getCurrentPlanet(state, catalog);
   const portfolioIncome = annualHoldings(state,catalog);
-  let { assetUpkeep, assetMorale, bestShipCombat } = portfolioIncome;
-  let assetIncome = portfolioIncome.assetIncome + portfolioIncome.starshipIncome + portfolioIncome.endgameIncome;
-  const {senateLawFx, salary:salaryEarned, livingCost:baseLivingCost} =
+  let { assetMorale, bestShipCombat } = portfolioIncome;
+  let marketDividends=0;
+  const {senateLawFx} =
     annualRates(state,catalog,activeJob?.salary,Boolean(nextPrison),nextEraId,era.costOfLivingBase,nextAge,nextJobId);
 
   // Pet upkeep, aging & morale bonuses
@@ -317,7 +314,6 @@ export function ageUpYear(
       );
       morale = clamp(morale - 6, 0, 100);
     } else {
-      assetUpkeep += pet.annualUpkeep;
       assetMorale += Math.ceil(pet.moraleBonus / 2);
       nextPets.push({
         ...pet,
@@ -329,14 +325,7 @@ export function ageUpYear(
 
   // Everyday Life: Housing tier (with roommate rent split), daily routine, spouse income, and diplomatic trade
   const activeHousing = getHousingTierById(state.housingTierId);
-  const housingRent = getEffectiveAnnualHousingCost(state);
   if (isNowAdult && !nextPrison) {
-    const property = annualPropertyQuote(state);
-    assetUpkeep += (property?.localHome ? 0 : housingRent.effectiveCost) + familyBudgetQuote(state).amount + familyBudgetQuote(state).support;
-    if (property) {
-      if (property.net>0) assetIncome+=property.net;
-      else assetUpkeep-=property.net;
-    }
     assetMorale += activeHousing.annualMoraleDelta;
     if (activeHousing.annualCharismaDelta > 0) {
       applyYearScaled({ charisma: activeHousing.annualCharismaDelta }, 1);
@@ -347,8 +336,6 @@ export function ageUpYear(
       );
       if (activeRoutine) {
         const rd = activeRoutine.annualDeltas;
-        if (rd.credits && rd.credits > 0) assetIncome += rd.credits;
-        if (rd.credits && rd.credits < 0) assetUpkeep += Math.abs(rd.credits);
         if (rd.morale) assetMorale += rd.morale;
         if (rd.health || rd.intellect || rd.charisma) {
           applyYearScaled(
@@ -365,14 +352,7 @@ export function ageUpYear(
         }
       }
     }
-    const spouseIncome = getSpouseHouseholdIncome(state,catalog);
-    if (spouseIncome > 0) {
-      assetIncome += spouseIncome;
-    }
-    const dipTradeIncome = state.galacticState?.diplomaticTradeIncome ?? 0;
-    if (dipTradeIncome > 0) {
-      assetIncome += dipTradeIncome;
-    }
+
   }
 
   // Active Injury tracking & severe health wound check
@@ -411,7 +391,7 @@ export function ageUpYear(
     nextMarketPrices[sec.id] = updatedPrice;
     const holding = portfolio[sec.id];
     if (holding && holding.shares > 0 && !nextPrison) {
-      assetIncome += Math.round(holding.shares * updatedPrice * sec.dividendYield);
+      marketDividends += Math.round(holding.shares * updatedPrice * sec.dividendYield);
     }
   }
 
@@ -456,21 +436,6 @@ export function ageUpYear(
   const venueDroidEco = nextPrison
     ? { venueIncome: 0, droidIncome: 0, creatureUpkeep: 0, venueHeatDelta: 0 }
     : getAnnualVenueAndDroidEconomy(state, catalog);
-  const systems27Eco = nextPrison
-    ? { sponsorshipIncome: 0, hyperlaneRoyalties: 0, fleetUpkeep: 0, fleetPatrolIncome: 0 }
-    : getAnnualSystems2To7Economy(state);
-  assetUpkeep +=
-    strongholdEco.upkeep +
-    venueDroidEco.creatureUpkeep +
-    systems27Eco.fleetUpkeep +
-    (nextPrison ? 0 : procStep.decreeUpkeep);
-  assetIncome +=
-    strongholdEco.income +
-    venueDroidEco.venueIncome +
-    venueDroidEco.droidIncome +
-    systems27Eco.sponsorshipIncome +
-    systems27Eco.hyperlaneRoyalties +
-    systems27Eco.fleetPatrolIncome;
   if (venueDroidEco.venueHeatDelta > 0) {
     galacticHeat = clamp(galacticHeat + venueDroidEco.venueHeatDelta, 0, 100);
   }
@@ -483,18 +448,7 @@ export function ageUpYear(
   if (!nextPrison && senateLawFx.annualHeatDelta !== 0) {
     galacticHeat = clamp(galacticHeat + senateLawFx.annualHeatDelta, 0, 100);
   }
-  const pensionEarned = nextPrison ? 0 : getAnnualPensionTotal(state);
-  const senateStipend = nextPrison
-    ? 0
-    : (state.senateChamberState?.annualSenateStipendBonus ?? 0) +
-      senateLawFx.annualStipendDelta +
-      getAnnualTreatyDividendTotal(state) +
-      getAnnualOfficeStipend(state);
   const charterFx = nextPrison ? null : computeBandCharterAnnualEffects(state);
-  const charterStipend =
-    charterFx && charterFx.annualStipendBonusPct > 0 && salaryEarned > 0
-      ? Math.round((salaryEarned * charterFx.annualStipendBonusPct) / 100)
-      : 0;
   if (charterFx && charterFx.annualHeatDelta !== 0) {
     galacticHeat = clamp(galacticHeat + charterFx.annualHeatDelta, 0, 100);
   }
@@ -502,17 +456,6 @@ export function ageUpYear(
     nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + charterFx.annualRepDelta, -100, 100);
   }
   const supremacyPerks = nextPrison ? null : getSupremacyThronePerks(state, catalog);
-  const supremacyStipend = supremacyPerks?.isActive ? supremacyPerks.annualStipendCredits : 0;
-  const milestoneStipend =
-    (nextPrison ? 0 : getMilestoneAnnualStipendTotal(state)) +
-    (nextPrison ? 0 : procStep.decreeRevenue) +
-    senateStipend +
-    supremacyStipend +
-    charterStipend;
-  const tycoonEco = nextPrison ? { annualDividend: 0, annualCloutYield: 0, taxReliefPct: 0, annualMorale: 0 } : getTycoonAnnualEconomy(state);
-  if (!nextPrison && tycoonEco.annualDividend > 0) {
-    assetIncome += tycoonEco.annualDividend;
-  }
   const businessEco = nextPrison
     ? {
         annualDividend: 0,
@@ -526,16 +469,12 @@ export function ageUpYear(
         annualCompoundingPct: 0,
       }
     : getBusinessEmpireAnnualEffects(state, catalog);
-  if (businessEco.annualDividend > 0) {
-    assetIncome += businessEco.annualDividend;
-  }
-  const { taxAndInterest, net:netCredits } = settleYear(
-    state, credits, Boolean(nextPrison), salaryEarned,
-    senateLawFx.taxCostPct - combinedCorporateTaxRelief(businessEco.taxReliefPct, tycoonEco.taxReliefPct),
-    pensionEarned + milestoneStipend, assetIncome + crewBonus.annualCargoIncome,
-    baseLivingCost, assetUpkeep + crewBonus.annualUpkeep
-  );
-  credits += netCredits;
+  const settlement=quoteRecurringHousehold(state,catalog,{age:nextAge,year:nextYear,detained:!!nextPrison,payJobId:nextJobId,
+    eraId:nextEraId,baseCost:era.costOfLivingBase,openingForTax:credits,marketDividends,
+    decreeRevenue:procStep.decreeRevenue,decreeUpkeep:procStep.decreeUpkeep});
+  const {taxAndInterest,net:netCredits}=settlement;
+  credits+=netCredits;
+  annualLines.push(...settlement.lines);
   if (!nextPrison) {
     if (businessEco.annualHealthDelta > 0) {
       health = clamp(health + businessEco.annualHealthDelta, 1, 100);
@@ -569,7 +508,8 @@ export function ageUpYear(
     rng
   );
   if (debtTick.creditsDelta !== 0) {
-    credits += debtTick.creditsDelta;
+    change("debt-principal","Delinquent loan principal garnishment",-debtTick.principalPaid);
+    change("debt-collections","Debt collection penalties",debtTick.creditsDelta+debtTick.principalPaid);
   }
   if (debtTick.healthDelta !== 0) {
     health = clamp(health + debtTick.healthDelta, 1, 100);
@@ -690,7 +630,7 @@ export function ageUpYear(
             );
           } else {
             const fine = Math.min(Math.max(0, credits), 4500);
-            credits -= fine;
+            change("ethics-fine","Ethics censure fine",-fine);
             nextRep[activeJob.faction] = clamp((nextRep[activeJob.faction] ?? 0) - 20, -100, 100);
             morale = clamp(morale - 12, 0, 100);
             politicalCorruption = Math.max(0, politicalCorruption - 15);
@@ -885,7 +825,7 @@ export function ageUpYear(
           );
         } else {
           const fine = Math.min(Math.max(0, credits), 2500);
-          credits -= fine;
+          change("heat-fine","Emergency port bribe",-fine);
           galacticHeat = Math.max(0, galacticHeat - 22);
           morale = clamp(morale - 8, 0, 100);
           pushLog(
@@ -903,7 +843,7 @@ export function ageUpYear(
   }
 
   const { agedRelationships, inheritance } = ageRelationships(state, era, alive, chronicle, rng, catalog);
-  credits += inheritance;
+  change("inheritance","Inheritance received",inheritance);
 
   // Persistent Rivals & Bounty Contracts pressure + spontaneous spawn
   let nextRivals = [...(state.rivals ?? [])];
@@ -916,7 +856,7 @@ export function ageUpYear(
     nextRivals = pressure.rivals;
     if (pressure.healthDelta !== 0) health = clamp(health + pressure.healthDelta, 1, 100);
     if (pressure.moraleDelta !== 0) morale = clamp(morale + pressure.moraleDelta, 0, 100);
-    if (pressure.creditsDelta !== 0) credits = Math.max(0, credits + pressure.creditsDelta);
+    if (pressure.creditsDelta !== 0) change("rival-pressure","Rival pressure and bounty expenses",pressure.creditsDelta);
     if (pressure.repDelta !== 0) {
       nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + pressure.repDelta, -100, 100);
     }
@@ -978,7 +918,7 @@ export function ageUpYear(
     );
     if (annualReaction) {
       nextGalaxyReaction = annualReaction;
-      credits = Math.max(0, credits + annualReaction.tributeDelta);
+      change("sovereign-tribute","Sovereign faction tribute or obligation",annualReaction.tributeDelta);
       finalGalacticState = {
         ...finalGalacticState,
         galacticStability: clamp(
@@ -1027,7 +967,7 @@ export function ageUpYear(
         rng
       )
     : { creditsDelta: 0, moraleDelta: 0, heatDelta: 0, repDelta: {}, logs: [] };
-  if (eraPressureTick.creditsDelta !== 0) credits += eraPressureTick.creditsDelta;
+  if (eraPressureTick.creditsDelta !== 0) change("era-pressure","Annual era pressure",eraPressureTick.creditsDelta);
   if (eraPressureTick.moraleDelta !== 0) morale = clamp(morale + eraPressureTick.moraleDelta, 0, 100);
   if (eraPressureTick.heatDelta !== 0) galacticHeat = clamp(galacticHeat + eraPressureTick.heatDelta, 0, 100);
   for (const plog of eraPressureTick.logs) chronicle.unshift(plog);
@@ -1044,7 +984,7 @@ export function ageUpYear(
         repDeltas: {},
         logs: [],
       };
-  if (rippleTick.creditsDelta !== 0) credits += rippleTick.creditsDelta;
+  if (rippleTick.creditsDelta !== 0) change("decision-ripples","Settled prior decision consequences",rippleTick.creditsDelta);
   if (rippleTick.moraleDelta !== 0) morale = clamp(morale + rippleTick.moraleDelta, 0, 100);
   if (rippleTick.healthDelta !== 0) health = clamp(health + rippleTick.healthDelta, 1, 100);
   if (rippleTick.heatDelta !== 0) galacticHeat = clamp(galacticHeat + rippleTick.heatDelta, 0, 100);
@@ -1124,7 +1064,7 @@ export function ageUpYear(
 
   const earlyArchive = captureMilestoneArchive(nextState,state,chronicle);
   const systems = tickAnnualSystems(
-    state, earlyArchive, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta,
+    state, earlyArchive, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta, annualLines,
   );
   const annualState = captureMilestoneArchive(systems.nextState,earlyArchive);
   catalog = catalogForCharacter(catalog,annualState);
@@ -1132,14 +1072,19 @@ export function ageUpYear(
   // Leave an era transition pending until the player chooses how to cross it.
   const end = transition ? annualState : resolveAnnualEvents(
     state, annualState, catalog, rng, alive && !nextPrison,
-    procStep.triggeredAnnualCrisisEvent, charterFx?.annualStabilityDelta ?? 0,
+    procStep.triggeredAnnualCrisisEvent, charterFx?.annualStabilityDelta ?? 0, annualLines,
   );
   const beforeSettlement = captureMilestoneArchive(end,annualState);
   const settled = finishYear(state, beforeSettlement, catalog, {
     transition,
+    annualLines, openingForecast,
     recurring: netCredits - systems.districtAndInsurance,
     events: systems.dispatchCredits + eraPressureTick.creditsDelta + rippleTick.creditsDelta,
   });
-  const archived = captureMilestoneArchive(evaluateDramaticPacingOnAgeUp(state, settled, catalog, rng),beforeSettlement);
+  let archived = captureMilestoneArchive(evaluateDramaticPacingOnAgeUp(state, settled, catalog, rng),beforeSettlement);
+  record('dramatic-pacing','Annual personal situation',archived.credits-settled.credits);
+  const receipt=buildAnnualReceipt(state,nextYear,annualLines,openingForecast);
+  // The named execution stages are the receipt: never invent cash to force a match.
+  if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
   return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

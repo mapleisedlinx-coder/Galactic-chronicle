@@ -1203,3 +1203,5 @@ export type {
   TacticalModifierCategory,
   TacticalModifierRow,
 } from './tacticalBreakdown';
+
+export { quoteHousingTierChange } from "./simulation/housingQuote";

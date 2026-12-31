@@ -1,3 +1,4 @@
+import { addAnnualLine } from '../annualReceipt';
 import { catalogForCharacter } from '../governance/registry';
 import { prependChronicle } from '../chronicle/entries';
 import { tickDynastyRolesOnAgeUp } from './livingArcs';
@@ -9,7 +10,7 @@ import { tickAnnualShipOperations } from '../shipInteriorEngine';
 import { tickAnnualRacketsAndCantina } from '../underworldRackets';
 import { tickAnnualWorldStory } from '../worldStoryEngine';
 import { getAnnualInsurancePremiumTotal, tickAnnualDeepLife } from '../deepLifeEngine';
-import type { CharacterState, EraCycleTempEventDef, GameCatalog } from '../types';
+import type { AnnualReceiptLine, CharacterState, EraCycleTempEventDef, GameCatalog } from '../types';
 import { advanceUnderworldRoutesOnAgeUp } from '../underworldSmuggling';
 import { advanceCanonDivergencesOnAgeUp } from '../canonDivergence';
 import { tickDiplomaticSummitsOnAgeUp } from '../diplomaticSummit';
@@ -32,11 +33,15 @@ import { evaluateLifeRibbons } from '../legacyAndCharity';
 /** Preserve the opening status for the entire turn, even if a later effect revives the player. */
 export function tickAnnualSystems(
   state: CharacterState, nextState: CharacterState, catalog: GameCatalog, rng: RngFn,
-  netCredits: number, scrutinyDelta: number,
+  netCredits: number, scrutinyDelta: number, annualLines:AnnualReceiptLine[] = [],
 ) {
   const { age: nextAge, currentYear: nextYear, alive, prison: nextPrison, eraId: nextEraId } = nextState;
+  const stage=(source:string,reason:string,after:CharacterState)=>{
+    addAnnualLine(annualLines,nextYear,source,reason,after.credits-nextState.credits);
+    return after;
+  };
   if (alive && !nextPrison) {
-    nextState = tickForcePathYear(nextState, catalog, rng);
+    nextState = stage("force-path","Force path annual effects",tickForcePathYear(nextState, catalog, rng));
     if (nextState.forceSensitive && scrutinyDelta !== 0) {
       const fp = ensureForcePathState(nextState);
       nextState = {
@@ -51,7 +56,7 @@ export function tickAnnualSystems(
         },
       };
     }
-    nextState = tickCommandHierarchyYear(nextState, catalog);
+    nextState = stage("command","Command annual effects",tickCommandHierarchyYear(nextState, catalog));
   }
   let districtAndInsurance = 0;
   if (alive) {
@@ -63,11 +68,11 @@ export function tickAnnualSystems(
         chronicle: prependChronicle(senateLawTick.expiredChronicleEntries, nextState.chronicle),
       };
     }
-    nextState = tickSystems2To7Year(nextState, catalog, rng);
-    nextState = tickFrontierYear(nextState, netCredits, catalog);
-    nextState = advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng);
-    nextState = advanceCanonDivergencesOnAgeUp(nextState);
-    nextState = advanceReactiveDivergenceOnAgeUp(nextState, catalog);
+    nextState = stage("operations","Annual operations effects",tickSystems2To7Year(nextState, catalog, rng));
+    nextState = stage("frontier","Frontier annual costs and receipts",tickFrontierYear(nextState, netCredits, catalog));
+    nextState = stage("underworld-routes","Underworld route annual receipts and costs",advanceUnderworldRoutesOnAgeUp(nextState, catalog, rng));
+    nextState = stage("canon-divergence","Canon divergence effects",advanceCanonDivergencesOnAgeUp(nextState));
+    nextState = stage("reactive-divergence","Reactive divergence effects",advanceReactiveDivergenceOnAgeUp(nextState, catalog));
     const summitTick = tickDiplomaticSummitsOnAgeUp(nextState, nextYear, nextAge);
     if (summitTick.diplomaticSummitState) {
       nextState = {
@@ -79,25 +84,25 @@ export function tickAnnualSystems(
             : nextState.chronicle,
       };
     }
-    nextState = advanceLegacyInstitutionOnAgeUp(nextState);
+    nextState = stage("legacy-institution","Institution-related household consequences",advanceLegacyInstitutionOnAgeUp(nextState));
     districtAndInsurance = districtBill(nextState);
-    nextState = advanceEverydayExpandedOnAgeUp(nextState, rng);
-    nextState = advanceLivingCompanionsOnAgeUp(nextState);
-    nextState = tickLivingGalaxyOverhaulYear(nextState, catalog, rng);
-    nextState = tickAnnualRealEstate(nextState, rng, nextPrison ? null : annualPropertyQuote(state) ?? null);
-    nextState = tickAnnualShipOperations(nextState);
-    nextState = tickAnnualRacketsAndCantina(nextState, rng);
-    nextState = tickAnnualWorldStory(nextState, catalog).state;
+    nextState = stage("district","Neighborhood rent and annual effects",advanceEverydayExpandedOnAgeUp(nextState, rng));
+    nextState = stage("companions","Companion annual expenses",advanceLivingCompanionsOnAgeUp(nextState));
+    nextState = stage("galaxy-overhaul","Galactic annual effects",tickLivingGalaxyOverhaulYear(nextState, catalog, rng));
+    nextState = stage("property-maintenance","Property annual maintenance",tickAnnualRealEstate(nextState, rng, nextPrison ? null : annualPropertyQuote(state) ?? null));
+    nextState = stage("ship-operations","Ship annual operations",tickAnnualShipOperations(nextState));
+    nextState = stage("rackets","Racket and cantina annual proceeds",tickAnnualRacketsAndCantina(nextState, rng));
+    nextState = stage("world-story","World story annual effects",tickAnnualWorldStory(nextState, catalog).state);
     const premium = getAnnualInsurancePremiumTotal(nextState);
     if (nextState.credits >= premium) districtAndInsurance += premium;
-    nextState = tickAnnualDeepLife(nextState, rng);
-    nextState = tickDynastyRolesOnAgeUp(nextState);
+    nextState = stage("insurance","Annual insurance and medical effects",tickAnnualDeepLife(nextState, rng));
+    nextState = stage("dynasty-roles","Dynasty role annual effects",tickDynastyRolesOnAgeUp(nextState));
     if (nextAge <= 16) {
-      nextState = applyAnnualYouthFocusGrowth(nextState, nextAge);
+      nextState = stage("youth-focus","Youth annual benefits",applyAnnualYouthFocusGrowth(nextState, nextAge));
     }
     if (nextAge === ADULT_AGE && state.age < ADULT_AGE) {
       const grad = graduateYouthToAdulthood(nextState, nextAge);
-      nextState = grad.state;
+      nextState = stage("youth-graduation","Youth graduation",grad.state);
       if (grad.milestoneEntry) {
         nextState = {
           ...nextState,
@@ -112,15 +117,15 @@ export function tickAnnualSystems(
         };
       }
     }
-    nextState = tickElectionsOnAgeUp(nextState, catalog, rng);
+    nextState = stage("elections","Election annual effects",tickElectionsOnAgeUp(nextState, catalog, rng));
     catalog = catalogForCharacter(catalog,nextState);
   }
   if (!nextState.alive) {
-    nextState = tryConsumeBloodOathShield(nextState);
+    nextState = stage("blood-oath","Blood oath annual effects",tryConsumeBloodOathShield(nextState));
   }
 
   nextState.holoNetNews = stepTurnHoloNetNews(state, nextState, catalog, rng);
-  nextState = tickLivingGalaxy5Year(state, nextState, catalog, rng);
+  nextState = stage("galaxy-living","Living Galaxy annual effects",tickLivingGalaxy5Year(state, nextState, catalog, rng));
 
   // Evaluate newly earned BitLife-style Life Ribbons
   const ribbonCheck = evaluateLifeRibbons(nextState, catalog);
@@ -140,12 +145,12 @@ export function tickAnnualSystems(
   // to affect credits, promotion eligibility, risk level, stats, and current job salary.
   const beforeDispatch = nextState.credits;
   if (alive) {
-    nextState = handleAgeUpEraEvent(nextState, {
+    nextState = stage("era-dispatch","Era event dispatch",handleAgeUpEraEvent(nextState, {
       rng,
       eraId: nextEraId,
       factionId: nextState.factionId,
       events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
-    }) as CharacterState;
+    }) as CharacterState);
   }
 
   const dispatchCredits = nextState.credits - beforeDispatch;

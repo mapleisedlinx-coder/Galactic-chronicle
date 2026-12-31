@@ -995,7 +995,7 @@ export function advanceUnderworldRoutesOnAgeUp(
   );
 
   const netCreditsDelta = annualDividendTotal - crackdownFineTotal;
-  const nextCredits = Math.max(0, state.credits + netCreditsDelta);
+  const nextCredits = state.credits + netCreditsDelta;
   const nextChronicle = [...state.chronicle];
 
   if (annualDividendTotal > 0 || crackdowns.length > 0) {

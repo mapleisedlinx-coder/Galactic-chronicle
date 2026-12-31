@@ -143,6 +143,7 @@ export function calculateAnnualTaxAndInterest(
 export interface AnnualDebtTickResult {
   debtState: DebtAndCreditSinkState;
   creditsDelta: number;
+  principalPaid: number;
   healthDelta: number;
   moraleDelta: number;
   heatDelta: number;
@@ -164,6 +165,7 @@ export function processAnnualDebtAndCollectors(
   const prevDebt = ensureDebtState(state);
   const logs: ChronicleEntry[] = [];
   let creditsDelta = 0;
+  let principalPaid = 0;
   let healthDelta = 0;
   let moraleDelta = 0;
   let heatDelta = 0;
@@ -203,6 +205,7 @@ export function processAnnualDebtAndCollectors(
           Math.max(800, Math.round(agedLoan.principalRemaining * 0.25))
         );
         creditsDelta -= garnish;
+        principalPaid += garnish;
         moraleDelta -= 5;
         agedLoan.principalRemaining = Math.max(0, agedLoan.principalRemaining - garnish);
         agedLoan.totalPaid += garnish;
@@ -252,6 +255,7 @@ export function processAnnualDebtAndCollectors(
         Math.abs(creditsDelta),
     },
     creditsDelta,
+    principalPaid,
     healthDelta,
     moraleDelta,
     heatDelta,

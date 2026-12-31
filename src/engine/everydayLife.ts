@@ -171,7 +171,7 @@ export function selectHousingTier(
   if ((state.housingTierId ?? 'spacer_berth') === tier.id) {
     return { state, success: false, message: `You already reside in a ${tier.name}.` };
   }
-  if (state.credits < tier.minCreditsToLease) {
+  if (tier.minCreditsToLease > 0 && state.credits < tier.minCreditsToLease) {
     return {
       state,
       success: false,

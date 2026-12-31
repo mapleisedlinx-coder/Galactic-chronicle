@@ -1,8 +1,10 @@
 # Galactic Chronicle — Comprehensive Upgrade Roadmap
 
+[10.4 Making Ends Meet](docs/making-ends-meet.md) · Signed annual household receipts, practical recovery and an optional factual home showcase.
+
 [10.3 Legacy](docs/legacy.md) · Family dossier, durable succession, source-backed memories and independent endings.
 
-[10.4–10.14 development roadmap](docs/roadmap-10.4-10.14.md) · Eleven future releases with dependencies, design scope and acceptance gates.
+[10.4–10.14 development roadmap](docs/roadmap-10.4-10.14.md) · Audit-based release sequence with dependencies, design scope and acceptance gates, including planned direct-start Sovereign/Emperor Mode in 10.12 and deeper Sovereign Mode in 11.6.
 
 ## Living Galaxy roadmap
 

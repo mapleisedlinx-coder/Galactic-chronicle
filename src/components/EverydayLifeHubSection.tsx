@@ -1,5 +1,6 @@
 import { FreeAlternative } from './FreeAlternative';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
+import { getHobbyQuote } from '../engine/daily/hobbies';
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
@@ -285,7 +286,8 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
               const xp = daily.hobbyMastery[track.id] ?? 0;
               const rank = getHobbyMasteryRank(xp);
               const hobbyGate = checkHobbyAccess(track, state.age);
-              const canAfford = state.credits >= track.cost;
+              const canAfford = track.cost === 0 || state.credits >= track.cost;
+              const quote = getHobbyQuote(state, track);
               const disabled = actionsLocked || !canAfford || !hobbyGate.allowed;
 
               return (
@@ -318,8 +320,8 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
                           {rank.nextThreshold ? ` · Next tier at ${rank.nextThreshold}` : ' · Max Tier'}
                         </span>
                         <span>
-                          {track.cost} cr · +{track.baseMorale} Morale
-                          {track.winCredits > 0 ? ` · Up to ${track.winCredits} cr pot` : ''}
+                          Quick sim: {quote.cost} cr fee
+                          {track.winCredits > 0 ? ` · ${quote.winOdds}% win · ${quote.maxPayout} cr gross · ${quote.winNet > 0 ? '+' : ''}${quote.winNet} cr net` : ''}
                         </span>
                       </div>
                       <div className="h-1.5 rounded-full bg-[#1B2636] overflow-hidden">
