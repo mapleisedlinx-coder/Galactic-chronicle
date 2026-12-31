@@ -8,12 +8,21 @@ const port = Number(process.env.PORT || 4268);
 const server = await preview({ preview: { host: '127.0.0.1', port, strictPort: true } });
 const base = 'http://127.0.0.1:' + port + '/';
 const fixture = JSON.parse(await readFile('scripts/fixtures/fleet.json', 'utf8'));
+const apexJobs=JSON.parse(await readFile('public/data/jobs_age_of_rebellion.json','utf8'));
+// Controlled qualified prior appointment: exact current catalog row and actual
+// station/faction, but no synthetic proof/operation, signing reward or promotion.
+const heldHistory=(state,job,years)=>{
+  assert.ok(job&&job.era.includes(state.eraId)&&job.faction===state.factionId);
+  assert.ok(!job.requirements.planetIds?.length||job.requirements.planetIds.includes(state.currentPlanetId));
+  return [{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:state.currentYear-years,endYear:null,yearsServed:years}];
+};
+const baseJob=apexJobs.find(j=>j.id==='gcw_reb_alliance_general');
 const life = {
   ...fixture, name: 'Career Navigation QA', age: 38, currentJobId: 'gcw_reb_alliance_general',
   highestRankTier: 10, credits: 636000, actionsRemaining: 4, maxActionsPerYear: 4,
   pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null,
   pendingPromotionOffer: null, pendingTurningPoint: null, activeTempEvent: null, activeInjury: null,
-  commandState: undefined, activeSieges: [], prison: null, careerHistory: [], relationships: [],
+  commandState: undefined, activeSieges: [], prison: null, careerHistory: heldHistory(fixture,baseJob,0), relationships: [],
 };
 let browser;
 try {
@@ -82,12 +91,11 @@ try {
   assert.deepEqual(errors,[]);
   console.log('Sovereign, Syndicate and Fleet selections work and persist across actual Career navigation and five layouts.');
   // A Tier XV life with full passive merit and tenure still needs actual work.
-  const apexJobs=JSON.parse(await readFile('public/data/jobs_age_of_rebellion.json','utf8'));
   const apex=apexJobs.find(j=>j.rankTier===15&&j.faction==='rebel_alliance'&&j.promotionPath.nextJobId);
   assert.ok(apex);
   const apexLife={...life,currentJobId:apex.id,highestRankTier:15,yearsInCurrentJob:12,promotionMerit:100,
     actionsRemaining:10,maxActionsPerYear:10,stats:{...life.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},
-    factionRep:{...life.factionRep,rebel_alliance:100},careerHistory:[], apexPromotionProof:undefined,acknowledgedSupremacyTier:15};
+    factionRep:{...life.factionRep,rebel_alliance:100},careerHistory:heldHistory(life,apex,12), apexPromotionProof:undefined,acknowledgedSupremacyTier:15};
   const apexContext=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:'reduce'});
   await apexContext.route('**/*',r=> r.request().url().startsWith(base)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
   await apexContext.addInitScript(state=>{
@@ -118,7 +126,7 @@ try {
   await midContext.addInitScript(state=>{
     localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
-  },{...apexLife,currentJobId:mid.id,highestRankTier:5,acknowledgedSupremacyTier:0});
+  },{...apexLife,currentJobId:mid.id,highestRankTier:mid.rankTier,careerHistory:heldHistory(apexLife,mid,12),acknowledgedSupremacyTier:0});
   const midPage=await midContext.newPage();midPage.setDefaultTimeout(25000);midPage.on('pageerror',e=>errors.push(e.message));
   const midId=n=>midPage.getByTestId(n);
   await midPage.goto(base);await midId('title-continue-btn').click();await midId('mobile-tab-path').click();
@@ -147,7 +155,7 @@ try {
     const job=apexJobs.find(j=>j.id===jobId),target=apexJobs.find(j=>j.id===targetId);
     assert.ok(job&&target);
     const state={...life,currentJobId:job.id,highestRankTier:job.rankTier,yearsInCurrentJob:12,promotionMerit:100,
-      actionsRemaining:6,maxActionsPerYear:6,careerHistory:[],apexPromotionProof:undefined,
+      actionsRemaining:6,maxActionsPerYear:6,careerHistory:heldHistory(life,job,12),apexPromotionProof:undefined,
       completedEducationIds:[...new Set([...(life.completedEducationIds??[]),job.requirements.education,target.requirements.education].filter(Boolean))],
       stats:{...life.stats,intellect:95,combat:95,charisma:95,health:95,morale:95},
       statProfile:life.statProfile?{...life.statProfile,caps:{intellect:100,combat:100,charisma:100,forceLevel:100}}:undefined,

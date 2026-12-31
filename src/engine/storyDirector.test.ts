@@ -115,7 +115,7 @@ test('ordinary characters cannot turn routine choices into world-scale forks; au
  assert.equal(impossible,old);
 });
 test('Oracle what-if is advisory, actual directives once a year, retired characters cannot claim apex authority',()=>{
- const base=make(50);const job=c.jobs.find(j=>j.rankTier===15&&j.faction===base.factionId)!;const s={...base,highestRankTier:15,currentJobId:job.id};
+ const base=make(50);const job=c.jobs.find(j=>j.rankTier===15&&j.faction===base.factionId)!;const s={...base,highestRankTier:15,currentJobId:job.id,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]};
  const prompt='What if the Republic opened a sanctuary?';
  const preview=previewOracleDirectiveRipple(s,c,prompt)!;
  assert.equal(preview.projectedPrimaryDelta,0);

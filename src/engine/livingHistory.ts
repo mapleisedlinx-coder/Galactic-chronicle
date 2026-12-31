@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from './sovereignScenario/model';
 import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -62,6 +63,7 @@ export function getEraClimateProfile(eraId: string): EraClimateProfile {
 }
 
 export function getCharacterRankTier(state: CharacterState, catalog?: GameCatalog | null): number {
+  if(isScenarioCurrentJob(state))return 0;
   const job = state.currentJobId
     ? catalog?.jobs.find((j) => j.id === state.currentJobId)
     : undefined;

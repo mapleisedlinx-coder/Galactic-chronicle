@@ -1,3 +1,6 @@
+import {getCharacterRankTier} from './livingHistory';
+import {previewReactiveApexFork,enactReactiveDivergenceFork} from './divergence/forks';
+import {ensureReactiveDivergenceState,getEffectiveDivergenceRankTier} from './divergence/threads';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
@@ -33,6 +36,15 @@ test('24 lawful sovereign starts: actual office, no unearned career rank or priv
   assert.equal(s.highestRankTier,1);
   assert.equal(getTierAuthorityProfile(s,c).rankTier,0);
   assert.equal(getEffectiveCommandTier(s,c).activeTier,0);
+  // Even if enough private cash and an actual history thread exist, a bounded
+  // scenario appointment cannot use earned-career reactive apex powers.
+  const divergence=ensureReactiveDivergenceState(s);
+  const rich={...s,credits:100000,divergenceEngine:{...divergence,threads:divergence.threads.map(t=>t.id==='diplomatic_reform'?{...t,progress:70}:t)}};
+  assert.equal(getEffectiveDivergenceRankTier(rich,c),0);
+  assert.equal(getCharacterRankTier(rich,c),0);
+  assert.equal(previewReactiveApexFork(rich,c,'diplomatic_reform','fracture_open'),null);
+  const deniedFork=enactReactiveDivergenceFork(rich,c,'diplomatic_reform','fracture_open');
+  assert.equal(deniedFork.success,false);assert.strictEqual(deniedFork.state,rich);
   assert.equal(getSupremacyThronePerks(s,c).annualStipendCredits,0);
   assert.strictEqual(applySupremacyAscensionAck(s,c).state,s);
   assert.equal(getAvailableJobOperations(s,c).length,0);

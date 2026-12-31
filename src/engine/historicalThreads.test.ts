@@ -1,3 +1,4 @@
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -233,14 +234,14 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
     const base = makeChar('clone_wars', 'galactic_republic', 'Senator Padme Korr');
     const apexJobs=['clone_wars','new_republic'].flatMap(era=>JSON.parse(readFileSync('public/data/jobs_'+era+'.json','utf8')) as JobData[]);
     const apexCatalog={...BASE_CATALOG,jobs:apexJobs};
-    const highCommand: CharacterState = {
+    const highCommand: CharacterState = withFixtureAuthorityAppointment({
       ...base,
       age: 34,
       credits: 200000,
       highestRankTier: 16,
       currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='galactic_republic'&&j.era.includes('clone_wars'))!.id,
       stats: { ...base.stats, charisma: 84, intellect: 84, combat: 80 },
-    };
+    },apexCatalog);
 
     const statuses = getCanonFlashpointsForCharacter(highCommand, apexCatalog);
     const cloneFp = statuses.find((s) => s.def.id === 'ratify_clone_emancipation_act');
@@ -261,12 +262,14 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
     assert.ok(hapesThread.progress >= 18, 'Enacting Hapes Transitory Mists should boost hapes_corellian_fringe');
 
     // Enact a deep-cut lost archive flashpoint (unseal_ossus_tython_vaults) in New Republic era
-    const nrScholar: CharacterState = {
+    const nrScholar: CharacterState = withFixtureAuthorityAppointment({
       ...highCommand,
       eraId: 'new_republic',
       factionId:'new_republic',
+      age:Math.max(highCommand.age,apexJobs.find(j=>j.rankTier===16&&j.faction==='new_republic'&&j.era.includes('new_republic'))!.requirements.minAge),
+      currentYear:5,
       currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='new_republic'&&j.era.includes('new_republic'))!.id,
-    };
+    },apexCatalog);
     const ossusRes = triggerCanonDivergence(nrScholar, apexCatalog, 'unseal_ossus_tython_vaults');
     assert.equal(ossusRes.success, true);
     const ossusThread = ensureReactiveDivergenceState(ossusRes.state).threads.find(
