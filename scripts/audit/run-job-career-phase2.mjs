@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {spawn,execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {runCareer} from './job-career-worker.mjs';
+import {validateCareerResult} from './job-career-result-validation.mjs';
 const PIN='fee8dcc98221849ce7cb6f085c46d373c5c57c96',TREE='488749ad8e4fa1549edbab8a07c9a216be18bce5';
 const HASH='73bb2ab7e8daef25a874ea71567b3876adb0478539e754e8ceb69cebe834b885';
 const PHASE1_HASH='4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c774';
@@ -43,7 +44,7 @@ function checkPhase1(){
 }
 if(!isSmoke)checkPhase1();
 fs.mkdirSync(path.join(dir,'batches'),{recursive:true});
-const manifestInfo={version:1,mode:isSmoke?'non-counting-smoke':'official',source:PIN,tree:TREE,manifestHash:HASH,requestedRows:12652,phase1ManifestHash:isSmoke?null:PHASE1_HASH};
+const manifestInfo={version:2,mode:isSmoke?'non-counting-smoke':'official',source:PIN,tree:TREE,manifestHash:HASH,requestedRows:12652,phase1ManifestHash:isSmoke?null:PHASE1_HASH};
 const infoPath=path.join(dir,'execution.json');if(fs.existsSync(infoPath))assert.deepEqual(JSON.parse(fs.readFileSync(infoPath)),manifestInfo);else fs.writeFileSync(infoPath,JSON.stringify(manifestInfo,null,2)+'\n');
 function loadRows(){
  const seen=new Map(),invalid=[];
@@ -52,9 +53,8 @@ function loadRows(){
   for(const [line,raw] of lines.entries())if(raw.trim()){
    let r;try{r=JSON.parse(raw);}catch(e){invalid.push({file:f,line,reason:'bad-json'});continue;}
    const m=manifest[r.index];
-   const valid=m&&r.source===PIN&&r.seed===m.seed&&r.eraId===m.eraId&&r.jobId===m.jobId&&r.tier===m.tier&&r.auditMode===manifestInfo.mode&&r.manifestHash===HASH&&['career-ended','entry-ineligible','blocked','censored','error'].includes(r.status)&&typeof r.reason==='string'&&typeof r.actualEntry==='boolean'&&Number.isSafeInteger(r.actualYears)&&r.annualReceipts===r.actualYears;
-   if(!valid||seen.has(r.index)){invalid.push({file:f,line,index:r.index,reason:!valid?'invalid-row':'duplicate'});continue;}
-   if(r.status==='career-ended'&&(!r.actualEntry||!r.careerEnd||!r.firstAppointmentEnd)){invalid.push({file:f,line,index:r.index,reason:'career-ended without authentic endpoint'});continue;}
+   const errors=validateCareerResult(r,m,{pin:PIN,mode:manifestInfo.mode,hash:HASH});
+   if(errors.length||seen.has(r.index)){invalid.push({file:f,line,index:r.index,reason:errors.length?'invalid-row':'duplicate',errors});continue;}
    seen.set(r.index,r);
   }
  }

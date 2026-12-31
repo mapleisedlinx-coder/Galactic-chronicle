@@ -8,6 +8,7 @@ import {createCharacter,ageUpYear,applyForJob,getAvailableJobOperations,executeJ
 import {checkJobEligibility,buildJobRequirementChecklist,getDirectJobBandDilemma} from '../../src/engine/simulation/employment.ts';
 import {getBranchTargetIds,checkPromotionEligibility,promoteCharacter} from '../../src/engine/simulation/promotions.ts';
 import {getJobById,getMinigamesForJob,checkJobMinigameEligibility,evaluateStatCheck} from '../../src/engine/catalogIndex.ts';
+import {resolveTransitionContinuationJob} from '../../src/engine/simulation/eraTransitions.ts';
 import {getRequiredPlanetsForJob} from '../../src/engine/jobLocation.ts';
 import {getJobMinimumAge} from '../../src/engine/ageAndRoleGates.ts';
 import {getJobArchetype} from '../../src/engine/careerCategories.ts';
@@ -32,7 +33,11 @@ function settleOne(s,c,rng){
  if(s.pendingTransitionId){
   const t=TRANSITIONS.find(t=>t.id===s.pendingTransitionId);if(!t)return {state:s,reason:'missing-transition'};
   const tc=buildCatalogForEra(t.from_era,jobsForEra(t.to_era)),choices=getTransitionOutcomeForCharacter(t,s,tc).choices;
-  for(const ch of [...choices].sort(safeSort)){const r=resolveEraTransition(s,ch.id,tc,rng);if(r.state!==s&&!r.state.pendingTransitionId)return {state:r.state,action:'era:'+ch.id};}
+  for(const ch of [...choices].sort(safeSort)){
+   const mapping=resolveTransitionContinuationJob(s,ch.new_job_id,ch.new_faction_id,tc,undefined,t.to_era);
+   const r=resolveEraTransition(s,ch.id,tc,rng);
+   if(r.success&&r.state!==s&&!r.state.pendingTransitionId)return {state:r.state,action:'era:'+ch.id,mapping:{transitionId:t.id,choiceId:ch.id,fromEra:t.from_era,toEra:t.to_era,expectedJobId:mapping.job?.id??null,eligible:mapping.eligible,matchedFromCareer:mapping.matchedFromCareer,preservedTenureYears:mapping.preservedTenureYears,preservedPromotionMerit:mapping.preservedPromotionMerit,actualNextEra:r.state.eraId}};
+  }
   return {state:s,reason:'transition-unresolved'};
  }
  if(s.electionState?.pendingResolution)return {state:dismissPendingElectionResolution(s),action:'election-receipt'};
@@ -47,7 +52,11 @@ function settleOne(s,c,rng){
  }
  if(s.pendingEventId){
   const ev=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;
-  for(const ch of [...(ev?.choices??[])].sort(safeSort)){const r=resolveEventChoice(s,ch.id,c,rng);if(r.success||!r.state.pendingEventId)return {state:r.state,action:'event:'+ch.id};}
+  for(const ch of [...(ev?.choices??[])].sort(safeSort)){
+   const eventId=ev.id,organicTarget=eventId.startsWith('living_career_promo__')&&['lp_promo_accept','lp_promo_negotiate'].includes(ch.id)?decodeURIComponent(eventId.split('__')[1]??''):null;
+   const r=resolveEventChoice(s,ch.id,c,rng);
+   if(r.success||!r.state.pendingEventId)return {state:r.state,action:'event:'+ch.id,eventId,organicTarget};
+  }
   if(s.age<18){const r=resolveEventChoice(s,'age_safe_observe',c,rng);if(r.success)return {state:r.state,action:'guardian-observe'};}
   return {state:s,reason:'event-unresolved:'+s.pendingEventId};
  }
@@ -93,19 +102,22 @@ function qualified(s,j,prior){
 function pathTo(c,root,target){
  const todo=[[root]],visited=new Set();
  while(todo.length){const p=todo.shift(),last=p.at(-1);if(last.id===target.id)return p;if(visited.has(last.id))continue;visited.add(last.id);
-  for(const id of getBranchTargetIds(last,c)){const j=getJobById(c,id);if(j&&j.rankTier===last.rankTier+1)todo.push([...p,j]);}
+  for(const id of getBranchTargetIds(last,c)){const j=getJobById(c,id);if(j&&j.rankTier>=last.rankTier)todo.push([...p,j]);}
  }
  return null;
 }
-function makeLife(row,j,c,rng){
+function makeLife(row,j,c,rng,attemptIndex){
  const era=BASE_CATALOG.eras.find(e=>e.id===row.eraId),required=isGarCloneJob(j)?['clone']:j.requirements.species??[];
  const pools=era.speciesPool.filter(s=>(!required.length||required.includes(s.id))&&s.lifespanMax>row.minimumAge&&(!j.requirements.force.requiredSensitive||s.id!=='droid'));
- const species=pools.find(x=>x.id==='human')??pools[0];if(!species)return {reason:'no-valid-species-in-era'};
- const sites=getRequiredPlanetsForJob(j,c),home=sites[0]?.name,age=Math.min(30,row.minimumAge);
+ const ordered=[...pools].sort((a,b)=>Number(b.id==='human')-Number(a.id==='human')||a.id.localeCompare(b.id));
+ const sites=getRequiredPlanetsForJob(j,c),legalSites=sites.length?sites:[null];
+ const variants=ordered.flatMap(species=>legalSites.map(site=>({species,site})));
+ if(!variants.length)return {reason:'no-valid-species-in-era'};
+ const selected=variants[attemptIndex%variants.length],species=selected.species,home=selected.site?.name,age=Math.min(30,row.minimumAge);
  const origin=j.requirements.originId??(species.id==='clone'?'clone_barrack_ward':undefined);
- const s=createCharacter(c,{name:'Audit row '+row.index,eraId:row.eraId,startingYear:era.startYear,startingAge:age,speciesId:species.id,factionId:j.faction,homeworld:home,originId:origin,forceSensitive:!!j.requirements.force.requiredSensitive,sandboxRules:{difficulty:'standard'}},rng);
+ const s=createCharacter(c,{name:'Audit row '+row.index+' attempt '+attemptIndex,eraId:row.eraId,startingYear:era.startYear,startingAge:age,speciesId:species.id,factionId:j.faction,homeworld:home,originId:origin,forceSensitive:!!j.requirements.force.requiredSensitive,sandboxRules:{difficulty:'standard'}},rng);
  if(s.speciesId!==species.id)return {reason:'creation-species-mismatch'};
- return {state:s,fixture:{species:s.speciesId,initialAge:s.age,requestedMinimumAge:row.minimumAge,world:s.currentPlanetId,faction:s.factionId,origin:s.originId,initialYear:s.currentYear,lifeSpan:[s.lifespanMin,s.lifespanMax]}};
+ return {state:s,fixture:{candidateIndex:attemptIndex,variantCount:variants.length,requestedSpecies:species.id,requestedSite:selected.site?.id??null,species:s.speciesId,initialAge:s.age,requestedMinimumAge:row.minimumAge,world:s.currentPlanetId,faction:s.factionId,origin:s.originId,initialYear:s.currentYear,lifeSpan:[s.lifespanMin,s.lifespanMax]}};
 }
 function receipt(before,after){
  assert.equal(after.currentYear,before.currentYear+1,'annual advances year once');assert.equal(after.age,before.age+1,'annual advances age once');assert.equal(after.id,before.id,'owner unchanged');
@@ -113,140 +125,216 @@ function receipt(before,after){
  assert.equal(cents(r.openingCredits),cents(before.credits));assert.equal(cents(r.closingCredits),cents(after.credits));assert.equal(cents(r.openingCredits)+r.lines.reduce((v,l)=>v+cents(l.amount),0),cents(r.closingCredits));
  return {receipt:r,year:r.year,opening:r.openingCredits,closing:r.closingCredits,salary:r.lines.filter(l=>l.sourceId==='salary').reduce((v,l)=>v+l.amount,0),pension:r.lines.filter(l=>l.sourceId==='pension').reduce((v,l)=>v+l.amount,0),net:r.closingCredits-r.openingCredits};
 }
-function endReason(s){if(!s.alive)return 'death';if(s.retirement)return 'retirement';if(!s.currentJobId)return s.careerWork?.status==='dismissed'?'performance-dismissal':'appointment-closure';return null;}
-function currentRow(s,id,year){return s.careerHistory.findLast(h=>h.jobId===id&&h.startYear===year&&h.source!=='audit-controlled-prerequisite');}
-export async function runCareer(row,{watchdog=280,onFailure=()=>{}}={}){
- let s,entry=null;const now0=Date.now,rng0=Math.random,started=performance.now(),rng=makeSeededRng(row.seed);let clock=1700000000000+row.index*10000000;Date.now=()=>clock++;Math.random=makeSeededRng((row.seed^0xa54ff53a)>>>0);
- const out={index:row.index,seed:row.seed,source:row.source,eraId:row.eraId,jobId:row.jobId,tier:row.tier,difficulty:'standard',startClass:row.startClass,status:null,reason:null,actualEntry:false,firstAppointmentEnd:null,careerEnd:null,controlledFixture:null,preEntryYears:0,actualYears:0,annualReceipts:0,actualSalary:0,actualPension:0,entryCredits:null,finalCredits:null,operations:0,successfulOperations:0,duties:0,successfulDuties:0,actualPromotions:[],preEntryPromotions:[],deniedPassiveApex:0,verifiedStationYears:0,youthAssignmentYears:0,missingStationYears:0,careerTransitions:[],lastBlockedPromotionReasons:[],terminalReceipt:null};
- let finalReceipt=null;
- const finish=(status,reason)=>{out.status=status;out.reason=reason;out.finalAge=s?.age??null;out.finalYear=s?.currentYear??null;out.finalEra=s?.eraId??null;out.finalJob=s?.currentJobId??null;out.finalCredits=s?.credits??null;out.alive=s?.alive??null;out.owner=s?.id??null;out.terminalReceipt=finalReceipt;
-  if(s&&entry){const original=currentRow(s,row.jobId,entry.year);out.firstAppointmentEnd=out.firstAppointmentEnd??(original?.endYear!==null&&original?.endYear!==undefined?{year:original.endYear,reason:out.careerEnd?.reason??'recorded-closure'}:!s.alive?{year:s.currentYear,reason:'death'}:null);}
-  out.elapsedMs=Math.round(performance.now()-started);return out;};
+// Open-row index and exact source identity, not title/rank coincidence.
+export function captureAppointment(s,c){
+ if(!s?.currentJobId)return {valid:false,reason:'no-current-appointment'};
+ const job=getJobById(c,s.currentJobId,s),open=s.careerHistory.map((h,i)=>({h,i})).filter(x=>x.h.endYear==null);
+ if(!job||!job.era.includes(s.eraId)||open.length!==1)return {valid:false,reason:'missing-or-ambiguous-open-role'};
+ const {h,i}=open[0];
+ if(h.source==='audit-controlled-prerequisite'||h.jobId!==job.id||h.title!==job.title||h.factionId!==job.faction||h.rankTier!==job.rankTier||
+    !Number.isSafeInteger(h.startYear)||h.startYear>s.currentYear||!Number.isSafeInteger(h.yearsServed)||h.yearsServed<0||s.age<getJobMinimumAge(job))
+  return {valid:false,reason:'invalid-open-role-provenance'};
+ const station=s.age>=18?actualCareerStation(s,c):null;
+ const validStation=s.age<18||!!station&&station.historyIndex===i&&station.startedYear===h.startYear;
+ return {valid:validStation,structural:true,...(validStation?{}:{reason:'adult-station-unverified'}),key:JSON.stringify([s.id,i,h.startYear,job.id]),owner:s.id,historyIndex:i,startYear:h.startYear,jobId:job.id,rank:job.rankTier,faction:job.faction,era:s.eraId,year:s.currentYear,age:s.age,
+  stationKind:s.age<18?'lawful-youth':validStation?'verified-adult':'pending-adult-sync',employerId:validStation?station?.employer.id??null:null,siteId:validStation?station?.employer.planetId??null:null,history:{...h}};
+}
+function exactRow(s,a){const h=s.careerHistory[a.historyIndex];return h&&h.jobId===a.jobId&&h.startYear===a.startYear&&h.factionId===a.faction&&h.rankTier===a.rank&&h.source!=='audit-controlled-prerequisite'?h:null;}
+function terminalReason(s,kind){
+ if(!s.alive)return 'death';if(s.retirement)return 'retirement';
+ if(!s.currentJobId){const review=s.careerWork?.lastReview??s.careerWork?.reviews?.at(-1);return review?.status==='dismissed'?'performance-dismissal':kind.startsWith('era:')?'era-closure':kind.startsWith('event:')?'event-closure':'appointment-closure';}
+ return null;
+}
+function legalLink(from,after,c){
+ const j=getJobById(c,from.jobId),next=getJobById(c,after.jobId);
+ if(!j||!next||!getBranchTargetIds(j,c).includes(next.id)||!after.history.promoted)return null;
+ const authored=j.promotionPath.branchJobIds?.includes(next.id)?'branch':j.promotionPath.nextJobId===next.id?'next':j.promotion_paths?.includes(next.id)?'legacy':null;
+ return authored?{kind:'canonical-promotion',fromJob:j.id,toJob:next.id,sourceLink:authored,fromEra:from.era,toEra:after.era,fromTier:j.rankTier,toTier:next.rankTier}:null;
+}
+export const attemptSeedFor=(seed,i)=>(seed+Math.imul(i,0x9e3779b9))>>>0;
+async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
+ let s,entry=null,active=null;
+ const attemptSeed=attemptSeedFor(row.seed,attemptIndex),now0=Date.now,rng0=Math.random,started=performance.now(),rng=makeSeededRng(attemptSeed);
+ let clock=1700000000000+row.index*10000000+attemptIndex*1000000;Date.now=()=>clock++;Math.random=makeSeededRng((attemptSeed^0xa54ff53a)>>>0);
+ const out={schemaVersion:2,index:row.index,seed:row.seed,attemptIndex,attemptSeed,source:row.source,eraId:row.eraId,jobId:row.jobId,tier:row.tier,difficulty:'standard',startClass:row.startClass,status:null,reason:null,actualEntry:false,firstAppointmentEnd:null,careerEnd:null,controlledFixture:null,preEntryYears:0,actualYears:0,annualReceipts:0,actualSalary:0,actualPension:0,entryCredits:null,finalCredits:null,operations:0,successfulOperations:0,duties:0,successfulDuties:0,actualPromotions:[],preEntryPromotions:[],deniedPassiveApex:0,verifiedStationYears:0,youthAssignmentYears:0,missingStationYears:0,careerTransitions:[],careerChain:[],stationChanges:[],unsupportedAuthoredLinks:[],lastBlockedPromotionReasons:[],terminalReceipt:null,preEntryReceipt:null,entrySettlement:null};
+ let finalReceipt=null,preEntryReceipt=null,terminal=null,pendingContinuation=null,sameYearMutations=0;
+ const finish=(status,reason)=>{
+  out.status=status;out.reason=reason;out.finalAge=s?.age??null;out.finalYear=s?.currentYear??null;out.finalEra=s?.eraId??null;out.finalJob=s?.currentJobId??null;out.finalCredits=s?.credits??null;out.alive=s?.alive??null;out.owner=s?.id??null;out.terminalReceipt=finalReceipt;out.preEntryReceipt=preEntryReceipt;
+  out.pendingContinuation=pendingContinuation;out.elapsedMs=Math.round(performance.now()-started);return out;
+ };
+ const recordEntry=(a)=>{
+  if(entry||!a.valid||a.jobId!==row.jobId||a.era!==row.eraId||a.rank!==row.tier||a.faction!==row.faction)return;
+  entry=a;out.actualEntry=true;out.entry={...a,openingCredits:s.credits};out.entryCredits=s.credits;out.careerChain.push({appointment:a,end:null,continuation:null});
+ };
+ function endActive(reason,before,after,kind,continuation=null,unverified=false){
+  const h=exactRow(after,active),death=!after.alive;
+  // Death is a factual end even if the deceased save retains the last open
+  // role; every *other* counted closure must have its exact source row closed.
+  if(!h||(!death&&(!Number.isSafeInteger(h.endYear)||h.endYear<active.startYear||h.endYear>after.currentYear))){
+   terminal={status:'blocked',reason:'source-history-closure-unverified:'+kind};return;
+  }
+  const closure={key:active.key,jobId:active.jobId,owner:active.owner,historyIndex:active.historyIndex,startYear:active.startYear,year:death?after.currentYear:h.endYear,age:after.age,reason,action:kind,closedHistory:{...h},deathEvidence:death?after.causeOfDeath??'actual-alive-false':null,openingCredits:before.credits,closingCredits:after.credits,actualCashDelta:after.credits-before.credits};
+  if(entry){
+   const segment=out.careerChain.at(-1);assert.equal(segment.appointment.key,active.key);segment.end=closure;segment.continuation=continuation;
+   if(active.key===entry.key)out.firstAppointmentEnd=closure;
+  }
+  if(unverified){terminal={status:'blocked',reason:'unverified-successor-or-closure-scope:'+kind};return;}
+  if(!continuation){
+   if(entry){out.careerEnd=closure;terminal={status:'career-ended',reason};}
+   else terminal={status:'entry-ineligible',reason:'controlled-predecessor-ended:'+reason};
+  }
+ }
+ function observe(before,after,kind,meta={}){
+  assert.equal(after.id,before.id,'owner invariant across mutation');
+  assert.ok(Number.isFinite(before.credits)&&Number.isFinite(after.credits));
+  if(!active)return;
+  if(after.currentYear===before.currentYear){if(++sameYearMutations>40){terminal={status:'blocked',reason:'same-year-mutation-watchdog'};return;}}
+  else sameYearMutations=0;
+  const reason=terminalReason(after,kind);
+  if(pendingContinuation){
+   if(reason){terminal={status:'blocked',reason:'mapped-successor-ended-before-verified-station:'+reason};return;}
+   const next=captureAppointment(after,getCatalog(after.eraId));
+   if(!next.structural||next.key!==active.key){terminal={status:'blocked',reason:'mapped-successor-changed-before-station-verification'};return;}
+   if(next.valid){
+    out.stationChanges.push({key:next.key,year:after.currentYear,from:'pending-adult-sync',to:'verified-adult',employerId:next.employerId,siteId:next.siteId,actualAnnual:kind==='annual'});
+    active=next;if(entry)out.careerChain.push({appointment:next,end:null,continuation:null});else recordEntry(next);
+    pendingContinuation=null;return;
+   }
+   if(kind==='annual'){terminal={status:'blocked',reason:'mapped-adult-station-unverified-after-real-annual'};return;}
+   active=next;return;
+  }
+  if(reason){endActive(reason,before,after,kind);return;}
+  const next=captureAppointment(after,getCatalog(after.eraId));
+  if(!next.structural){
+   const h=exactRow(after,active);
+   if(h?.endYear!==null&&h?.endYear!==undefined)endActive('unverified-reassignment',before,after,kind,null,true);
+   else {out.missingStationYears++;terminal={status:'blocked',reason:'active-appointment-scope:'+next.reason};}
+   return;
+  }
+  if(next.key===active.key){
+   if(!next.valid){out.missingStationYears++;terminal={status:'blocked',reason:'same-appointment-adult-station-unverified'};return;}
+   if(next.era!==active.era||next.employerId!==active.employerId||next.siteId!==active.siteId||next.stationKind!==active.stationKind){
+    const adulthood=active.stationKind==='lawful-youth'&&next.stationKind==='verified-adult'&&before.age<18&&after.age>=18&&next.era===active.era;
+    if(!adulthood){terminal={status:'blocked',reason:'same-history-station-or-era-changed-without-documented-closure'};return;}
+    out.stationChanges.push({key:active.key,year:after.currentYear,from:active.stationKind,to:next.stationKind,employerId:next.employerId,siteId:next.siteId});
+   }
+   active=next;return;
+  }
+  let continuation=null;
+  if(kind==='promotion'||kind==='annual'||(kind.startsWith('event:lp_promo_')&&meta.organicTarget===next.jobId)){
+   const link=legalLink(active,next,getCatalog(active.era));if(link)continuation={...link,toKey:next.key,...(meta.organicTarget?{organicEventId:meta.eventId,organicTarget:meta.organicTarget}:{})};
+  }else if(kind.startsWith('era:')&&meta.mapping?.eligible&&meta.mapping.matchedFromCareer&&meta.mapping.expectedJobId===next.jobId&&meta.mapping.toEra===next.era&&meta.mapping.actualNextEra===next.era){
+   continuation={kind:'documented-era-mapping',...meta.mapping,fromJob:active.jobId,toJob:next.jobId,toKey:next.key};
+  }
+  const reasonName=continuation?.kind??(next.jobId===active.jobId?'same-id-rehire':kind.startsWith('era:')?'era-transition':kind.startsWith('event:')?'event-reassignment':kind==='annual'?'annual-reassignment':'appointment-reassignment');
+  out.careerTransitions.push({year:after.currentYear,fromKey:active.key,toKey:next.key,from:active.jobId,to:next.jobId,reason:reasonName,continuation:continuation??null,successorStationVerified:next.valid});
+  endActive(reasonName,before,after,kind,continuation);
+  if(terminal)return;
+  active=next;
+  // A canonical promotion/era mapping can open a new role whose workplace
+  // sync occurs only during the actual next annual. No field work, target
+  // entry credit or verified chain segment until that real station exists.
+  if(!next.valid){pendingContinuation={appointment:next,continuation,startedYear:after.currentYear};out.missingStationYears++;return;}
+  if(entry)out.careerChain.push({appointment:next,end:null,continuation:null});
+  else recordEntry(next);
+ }
+ const stopped=()=>terminal?finish(terminal.status,terminal.reason):null;
  try{
-  let c=getCatalog(row.eraId),target=getJobById(c,row.jobId);
-  assert.ok(target&&target.rankTier===row.tier&&target.faction===row.faction);
+  let c=getCatalog(row.eraId),target=getJobById(c,row.jobId);assert.ok(target&&target.rankTier===row.tier&&target.faction===row.faction);
   const businessTarget=getBusinessTierFromJobId(target.id)>1;
   const businessPath=businessTarget?c.jobs.filter(j=>getBusinessTierFromJobId(j.id)===1&&j.faction===target.faction).map(j=>pathTo(c,j,target)).find(Boolean):null;
-  if(businessTarget&&!businessPath)return finish('entry-ineligible','no-canonical-business-predecessor-path');
-  // No synthetic company: actually start its T1 path. Non-business higher-rank
-  // cases use one explicit same-role zero-service prior appointment fixture.
-  const startJob=businessPath?.[0]??target,created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng);
+  if(businessTarget&&!businessPath)return finish('entry-ineligible','controlled-business-target-path-unavailable');
+  const startJob=businessPath?.[0]??target,created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng,attemptIndex);
   if(!created.state)return finish('entry-ineligible',created.reason);
-  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null};
-  let preYears=0;
+  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null};let preYears=0,preInterrupt=0;
   while(s.alive&&s.age<getJobMinimumAge(startJob)&&s.eraId===row.eraId&&preYears<20){
-   const settled=settleOne(s,c,rng);if(settled.state!==s){s=settled.state;continue;}if(settled.reason)return finish('blocked',settled.reason);
-   const n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','pre-entry-year-blocked');finalReceipt=receipt(s,n);s=n;preYears++;out.preEntryYears++;
-   if(s.eraId!==row.eraId||s.pendingTransitionId){const z=settleOne(s,getCatalog(s.eraId),rng);s=z.state;if(s.eraId!==row.eraId)return finish('entry-ineligible','era-transition-before-minimum-age');}
+   const d=settleOne(s,c,rng);if(d.state!==s){s=d.state;if(++preInterrupt>24)return finish('blocked','pre-entry-repeated-decision');continue;}if(d.reason)return finish('blocked',d.reason);
+   const n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','pre-entry-year-blocked');preEntryReceipt=receipt(s,n);s=n;preYears++;out.preEntryYears++;preInterrupt=0;
+   if(s.pendingTransitionId){const z=settleOne(s,getCatalog(s.eraId),rng);s=z.state;if(s.eraId!==row.eraId)return finish('entry-ineligible','controlled-era-transition-before-minimum-age');}
   }
-  if(!s.alive)return finish('entry-ineligible','actual-pre-entry-death');
-  if(s.age<getJobMinimumAge(startJob)||s.eraId!==row.eraId)return finish('entry-ineligible','age-era-window');
-  for(let tries=0;tries<12;tries++){const x=settleOne(s,c,rng);if(x.state!==s){s=x.state;continue;}if(x.reason)return finish('blocked',x.reason);break;}
-  if(!s.alive||s.eraId!==row.eraId)return finish('entry-ineligible','actual-source-era-ended-before-hire');
-  if(s.currentJobId&&s.currentJobId!==startJob.id)return finish('entry-ineligible','pre-entry-event-appointment-conflict');
+  if(!s.alive)return finish('entry-ineligible','controlled-pre-entry-death');
+  if(s.age<getJobMinimumAge(startJob)||s.eraId!==row.eraId)return finish('entry-ineligible','controlled-age-era-window');
+  for(let tries=0;tries<16;tries++){const x=settleOne(s,c,rng);if(x.state!==s){s=x.state;continue;}if(x.reason)return finish('blocked',x.reason);break;}
+  if(!s.alive||s.eraId!==row.eraId)return finish('entry-ineligible','controlled-source-era-ended-before-hire');
+  if(s.currentJobId&&s.currentJobId!==startJob.id)return finish('entry-ineligible','controlled-pre-entry-event-appointment-conflict');
   if(!s.currentJobId){
-   const prior=startJob.rankTier>1&&!businessTarget;
-   const q=qualified(s,startJob,prior);s=q.state;out.controlledFixture.qualification=q.fixture;
-   const hired=applyExact(s,startJob,c);if(!hired.success){out.entryReasons=hired.reasons;return finish('entry-ineligible','canonical-entry-check');}s=hired.state;
+   if(s.careerHistory.length&&startJob.rankTier>1&&!businessTarget)return finish('entry-ineligible','controlled-preexisting-history-conflict');
+   const q=qualified(s,startJob,startJob.rankTier>1&&!businessTarget);s=q.state;out.controlledFixture.qualification=q.fixture;
+   const before=s,hired=applyExact(s,startJob,c);
+   if(!hired.success){out.entryReasons=hired.reasons;return finish('entry-ineligible','controlled-canonical-entry-check');}
+   s=hired.state;out.entrySettlement={jobId:startJob.id,year:s.currentYear,owner:s.id,beforeCredits:before.credits,afterCredits:s.credits,actualDelta:s.credits-before.credits,controlledInduced:true,interpretation:'actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth'};
   }
-  assert.equal(s.currentJobId,startJob.id);assert.ok(s.careerHistory.some(h=>h.jobId===startJob.id&&h.endYear===null&&h.source!=='audit-controlled-prerequisite'),'actual hire record');
-  const recordEntry=()=>{if(entry||s.currentJobId!==target.id)return;entry={year:s.currentYear,age:s.age,jobId:s.currentJobId,owner:s.id,history:currentRow(s,target.id,s.currentYear)};assert.ok(entry.history&&entry.history.endYear===null);out.actualEntry=true;out.entry={...entry,station:actualCareerStation(s,getCatalog(s.eraId))?.employer??null};out.entryCredits=s.credits;};
-  recordEntry();let interruptions=0,totalYears=0;
+  active=captureAppointment(s,c);if(!active.valid||active.jobId!==startJob.id)return finish('entry-ineligible','controlled-entry-provenance:'+active.reason);
+  recordEntry(active);let interruptions=0,totalYears=0;
   while(totalYears<watchdog){
    c=getCatalog(s.eraId);
-   const prior=s,priorJob=getJobById(c,s.currentJobId,s);
-   const d=settleOne(s,c,rng);
-   if(d.state!==s){s=d.state;assert.equal(s.currentYear,prior.currentYear,'decision not additional year');interruptions++;if(interruptions>24)return finish('blocked','repeated-mandatory-decisions');}
-   else if(d.reason)return finish('blocked',d.reason);
-   if(!s.alive||s.retirement||!s.currentJobId){
-    const reason=endReason(s);if(!entry)return finish('entry-ineligible','predecessor-career-ended:'+reason);out.careerEnd={reason,year:s.currentYear,age:s.age,jobId:prior.currentJobId};return finish('career-ended',reason);
-   }
-   if(s.currentJobId!==prior.currentJobId){
-    const nextJob=getJobById(getCatalog(s.eraId),s.currentJobId,s);
-    const lawfulSameCareer=priorJob&&nextJob&&getJobArchetype(priorJob)===getJobArchetype(nextJob)&&resolvePromotionTrack(priorJob)===resolvePromotionTrack(nextJob);
-    const reason=d.action?.startsWith('era:')?'era-transition':'event-reassignment';
-    out.careerTransitions.push({year:s.currentYear,from:prior.currentJobId,to:s.currentJobId,reason,continuation:!!lawfulSameCareer});
-    if(entry&&!out.firstAppointmentEnd&&prior.currentJobId===row.jobId)out.firstAppointmentEnd={year:s.currentYear,reason};
-    if(!lawfulSameCareer){if(!entry)return finish('entry-ineligible','predecessor-reassigned');out.careerEnd={reason,year:s.currentYear,age:s.age,jobId:prior.currentJobId};return finish('career-ended',reason);}
-   }
-   recordEntry();
-   if(d.state!==prior)continue;
-   interruptions=0;c=getCatalog(s.eraId);
+   if(!s.alive||s.retirement||!s.currentJobId){terminal={status:entry?'blocked':'entry-ineligible',reason:'terminal-unobserved-mutation'};return stopped();}
+   const prior=s,d=settleOne(s,c,rng);
+   if(d.state!==s){s=d.state;assert.equal(s.currentYear,prior.currentYear,'decision not additional year');observe(prior,s,d.action??'decision',d);if(terminal)return stopped();if(++interruptions>24)return finish('blocked','repeated-mandatory-decisions');continue;}
+   if(d.reason)return finish('blocked',d.reason);
+   interruptions=0;
    const job=getJobById(c,s.currentJobId,s);if(!job)return finish('blocked','active-job-missing-catalog');
-   // Annual work policy uses actual distinct available operations; duty-score
-   // fallback is seeded headless skill simulation, never forced success.
-   const station=actualCareerStation(s,c),workSourceValid=s.age<18||!!station;
-   if(s.age<18)out.youthAssignmentYears++;else if(station)out.verifiedStationYears++;else out.missingStationYears++;
-   // Canonical youth jobs have no adult employer record by design. Adults
-   // with missing employer provenance may age through actual consequences but
-   // are not given fabricated field work. Report the observed missing scope.
-   if(!lifeDecisionBusy(s)&&workSourceValid){
-    const options=checkPromotionEligibility(s,c).options.filter(o=>o.targetJob.rankTier===job.rankTier+1);
+   if(pendingContinuation){
+    const b=s,n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','mapped-station-sync-annual-blocked');
+    const rec=receipt(b,n);s=n;totalYears++;if(entry){finalReceipt=rec;out.actualYears++;out.annualReceipts++;out.actualSalary+=rec.salary;out.actualPension+=rec.pension;}else{preEntryReceipt=rec;out.preEntryYears++;}
+    observe(b,s,'annual');if(terminal)return stopped();continue;
+   }
+   const checked=captureAppointment(s,c);if(!checked.valid||checked.key!==active.key)return finish('blocked','active-scope-lost-before-work');
+   if(s.age<18)out.youthAssignmentYears++;else out.verifiedStationYears++;
+   if(!lifeDecisionBusy(s)){
+    const authored=new Set([...(job.promotionPath.branchJobIds??[]),...(job.promotion_paths??[]),job.promotionPath.nextJobId].filter(Boolean));
+    const allowed=new Set(getBranchTargetIds(job,c));
+    for(const id of authored)if(!allowed.has(id)&&!out.unsupportedAuthoredLinks.some(x=>x.from===job.id&&x.to===id))out.unsupportedAuthoredLinks.push({from:job.id,to:id,era:s.eraId,reason:'authored-link-not-offered-by-current-canonical-engine'});
+    const options=checkPromotionEligibility(s,c).options.filter(o=>allowed.has(o.targetJob.id));
     if(options.some(o=>o.targetJob.rankTier>=15&&!getApexPromotionGate(s,o.targetJob.rankTier).met))out.deniedPassiveApex++;
     for(let attempt=0;attempt<3&&s.alive&&s.actionsRemaining>0&&!lifeDecisionBusy(s);attempt++){
-     const proofs=readApexProof(s)?.outcomes??[];
-     const ops=getAvailableJobOperations(s,c).filter(o=>!proofs.some(p=>p.id===o.id&&p.year===s.currentYear));
-     const available=ops.filter(o=>!o.statCheck||evaluateStatCheck(s,o.statCheck,c).current>=o.statCheck.threshold-8);
-     const op=available.find(o=>o.riskTier!=='routine'&&!proofs.some(p=>p.id===o.id))??available.find(o=>!proofs.some(p=>p.id===o.id))??available[0];
-     if(op){const b=s,r=executeJobOperation(s,op.id,c,rng);if(r.success){s=r.state;assert.ok(s.actionsRemaining<=b.actionsRemaining);assert.equal(s.id,b.id);out.operations++;out.successfulOperations+=Number(r.passed);continue;}}
+     const proofs=readApexProof(s)?.outcomes??[],ops=getAvailableJobOperations(s,c).filter(o=>!proofs.some(p=>p.id===o.id&&p.year===s.currentYear));
+     const ready=ops.filter(o=>!o.statCheck||evaluateStatCheck(s,o.statCheck,c).current>=o.statCheck.threshold-8);
+     const op=ready.find(o=>o.riskTier!=='routine'&&!proofs.some(p=>p.id===o.id))??ready.find(o=>!proofs.some(p=>p.id===o.id))??ready[0];
+     if(op){const b=s,r=executeJobOperation(s,op.id,c,rng);if(r.success){s=r.state;assert.ok(s.actionsRemaining<=b.actionsRemaining);out.operations++;out.successfulOperations+=Number(r.passed);observe(b,s,'operation:'+op.id);if(terminal)return stopped();continue;}}
      const duty=getMinigamesForJob(job,c).filter(m=>checkJobMinigameEligibility(s,m,c).eligible&&!proofs.some(p=>p.id===m.id&&p.year===s.currentYear)).find(m=>!proofs.some(p=>p.id===m.id));
      if(!duty)break;
-     const skill=duty.primaryStat==='forceLevel'?s.forceLevel:s.stats[duty.primaryStat]??40;
-     const score=Math.min(100,Math.max(0,Math.round(skill*.75+10+rng()*28))),won=score>=65;
-     const r=applyMinigameOutcome(s,{mode:'job',id:duty.id,title:duty.title,won,score},c,rng);if(!r.success)break;
-     s=r.state;out.duties++;out.successfulDuties+=Number(won);
+     const skill=duty.primaryStat==='forceLevel'?s.forceLevel:s.stats[duty.primaryStat]??40,score=Math.min(100,Math.max(0,Math.round(skill*.75+10+rng()*28))),won=score>=65;
+     const b=s,r=applyMinigameOutcome(s,{mode:'job',id:duty.id,title:duty.title,won,score},c,rng);if(!r.success)break;s=r.state;out.duties++;out.successfulDuties+=Number(won);observe(b,s,'duty:'+duty.id);if(terminal)return stopped();
     }
-    if(!s.alive)continue;
-    const promotion=checkPromotionEligibility(s,c);
-    let opts=promotion.options.filter(o=>o.targetJob.rankTier===job.rankTier+1);
-    if(!entry&&businessPath){const idx=businessPath.findIndex(j=>j.id===job.id);if(idx<0||idx===businessPath.length-1)return finish('entry-ineligible','business-predecessor-left-target-path');opts=opts.filter(o=>o.targetJob.id===businessPath[idx+1].id);}
-    const chosen=opts.find(o=>o.eligible);
-    if(chosen){
-     const gate=chosen.targetJob.rankTier>=15?getApexPromotionGate(s,chosen.targetJob.rankTier):getEarnedCareerPromotionGate(s,chosen.targetJob.rankTier);
-     if(chosen.targetJob.rankTier>=15)assert.ok(gate.met,'actual earned apex gate');
-     const stance=chosen.rewardPreview?.dilemma?.choices?.find(x=>x.isDefault)??chosen.rewardPreview?.dilemma?.choices?.[0];
-     const before=s,p=promoteCharacter(s,c,chosen.targetJob.id,stance?.id);assert.ok(p.success,'eligible promotion failed '+p.message);s=p.state;
-     const note={year:s.currentYear,from:job.id,to:s.currentJobId,fromTier:job.rankTier,toTier:chosen.targetJob.rankTier,cashDelta:s.credits-before.credits,proof:proofSnapshot(before),gateMet:gate.met};
-     assert.equal(note.toTier,note.fromTier+1);assert.equal(s.currentJobId,chosen.targetJob.id);
-     (entry?out.actualPromotions:out.preEntryPromotions).push(note);
-     if(entry&&!out.firstAppointmentEnd&&job.id===row.jobId)out.firstAppointmentEnd={year:s.currentYear,reason:'promotion',to:s.currentJobId};
-     recordEntry();continue;
+    let opts=checkPromotionEligibility(s,c).options.filter(o=>allowed.has(o.targetJob.id));
+    if(!entry&&businessPath){const idx=businessPath.findIndex(j=>j.id===job.id);if(idx<0||idx===businessPath.length-1)return finish('entry-ineligible','controlled-business-predecessor-left-target-path');opts=opts.filter(o=>o.targetJob.id===businessPath[idx+1].id);}
+    const choice=opts.find(o=>o.eligible);
+    if(choice){
+     const gate=choice.targetJob.rankTier>=15?getApexPromotionGate(s,choice.targetJob.rankTier):getEarnedCareerPromotionGate(s,choice.targetJob.rankTier);
+     if(choice.targetJob.rankTier>=15)assert.ok(gate.met,'actual earned apex gate');
+     const stance=choice.rewardPreview?.dilemma?.choices?.find(x=>x.isDefault)??choice.rewardPreview?.dilemma?.choices?.[0],before=s,startedTarget=!!entry;
+     const p=promoteCharacter(s,c,choice.targetJob.id,stance?.id);assert.ok(p.success,p.message);s=p.state;assert.equal(s.currentJobId,choice.targetJob.id);
+     const note={year:s.currentYear,from:job.id,to:s.currentJobId,fromTier:job.rankTier,toTier:choice.targetJob.rankTier,cashDelta:s.credits-before.credits,proof:proofSnapshot(before),gateMet:gate.met,authoredNonAdjacent:choice.targetJob.rankTier!==job.rankTier+1,controlledCareer:true};
+     (startedTarget?out.actualPromotions:out.preEntryPromotions).push(note);observe(before,s,'promotion');if(terminal)return stopped();continue;
     }
     out.lastBlockedPromotionReasons=opts.flatMap(o=>o.reasons).slice(0,20);
-    // If there is an otherwise plausible adjacent location-bound promotion,
-    // attempt the actual travel API, no location/state teleport.
     if(opts.length&&s.age>=18&&s.actionsRemaining>0&&s.credits>5000&&opts[0].reasons.some(x=>/travel|location|planet/i.test(x))){
      const site=getRequiredPlanetsForJob(opts[0].targetJob,c).find(p=>p.id!==s.currentPlanetId);
-     if(site){const tr=travelToPlanet(s,site.id,c,rng);if(tr.success){s=tr.state;continue;}}
+     if(site){const b=s,tr=travelToPlanet(s,site.id,c,rng);if(tr.success){s=tr.state;observe(b,s,'actual-promotion-site-travel');if(terminal)return stopped();continue;}}
     }
-    // Actual retirement; do not immediately retire because a controlled prior
-    // row exists. Require 5 real target-career years unless at natural old age.
     if(entry&&checkRetirementEligibility(s,c).eligible&&(out.actualYears>=5&&(opts.length===0||s.age>=60)||s.age>=Math.max(65,s.lifespanMin-5))){
-     const beforeRetirement=s,p=retireFromCareer(s,c);assert.ok(p.success,p.message);s=p.state;out.careerEnd={reason:'retirement',year:s.currentYear,age:s.age,jobId:job.id,pension:p.annualPension,bonus:p.retirementBonus,openingCredits:beforeRetirement.credits,closingCredits:s.credits,actualCashDelta:s.credits-beforeRetirement.credits};return finish('career-ended','retirement');
+     const b=s,p=retireFromCareer(s,c);assert.ok(p.success,p.message);s=p.state;observe(b,s,'retirement');if(out.careerEnd){out.careerEnd.pension=p.annualPension;out.careerEnd.bonus=p.retirementBonus;}return stopped()??finish('blocked','retirement-without-verified-closure');
     }
-   }
-   if(!lifeDecisionBusy(s)&&!workSourceValid&&entry&&out.actualYears>=5&&checkRetirementEligibility(s,c).eligible&&s.age>=60){
-    const beforeRetirement=s,p=retireFromCareer(s,c);assert.ok(p.success,p.message);s=p.state;out.careerEnd={reason:'retirement',year:s.currentYear,age:s.age,jobId:job.id,pension:p.annualPension,bonus:p.retirementBonus,openingCredits:beforeRetirement.credits,closingCredits:s.credits,actualCashDelta:s.credits-beforeRetirement.credits};return finish('career-ended','retirement');
    }
    const b=s,n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','annual-no-advance');
-   finalReceipt=receipt(b,n);s=n;totalYears++;if(entry){out.actualYears++;out.annualReceipts++;out.actualSalary+=finalReceipt.salary;out.actualPension+=finalReceipt.pension;}else out.preEntryYears++;
+   const rec=receipt(b,n);s=n;totalYears++;if(entry){finalReceipt=rec;out.actualYears++;out.annualReceipts++;out.actualSalary+=rec.salary;out.actualPension+=rec.pension;}else{preEntryReceipt=rec;out.preEntryYears++;}
    assert.ok(Number.isFinite(s.credits)&&s.actionsRemaining>=0&&s.actionsRemaining<=Math.max(0,s.maxActionsPerYear??s.actionsRemaining)+10,'annual bounded state');
-   if(s.currentJobId!==b.currentJobId&&b.currentJobId){
-    const after=getJobById(getCatalog(s.eraId),s.currentJobId,s),before=getJobById(c,b.currentJobId,b);
-    if(entry&&!out.firstAppointmentEnd&&b.currentJobId===row.jobId)out.firstAppointmentEnd={year:s.currentYear,reason:after?'annual-reassignment':'annual-closure'};
-    if(after&&before){
-     const continuation=getBranchTargetIds(before,c).includes(after.id)&&after.rankTier===before.rankTier+1;
-     out.careerTransitions.push({year:s.currentYear,from:b.currentJobId,to:s.currentJobId,reason:'annual-change',continuation});
-     if(!continuation){if(!entry)return finish('entry-ineligible','predecessor-annual-reassignment');out.careerEnd={reason:'annual-reassignment',year:s.currentYear,age:s.age,jobId:b.currentJobId};return finish('career-ended','annual-reassignment');}
-    }
-   }
-   if(!s.alive||s.retirement||!s.currentJobId){const reason=endReason(s);if(!entry)return finish('entry-ineligible','predecessor-ended:'+reason);out.careerEnd={reason,year:s.currentYear,age:s.age,jobId:b.currentJobId};return finish('career-ended',reason);}
-   recordEntry();
-   if(totalYears%10===0){const m=migrateCharacterState(JSON.parse(JSON.stringify(s)),false);assert.ok(m&&m.id===s.id&&m.credits===s.credits&&m.currentYear===s.currentYear);/* Validate actual save, do not replace controlled fixture/history with a distinct migration policy. */}
+   observe(b,s,'annual');if(terminal)return stopped();
+   if(totalYears%10===0){const m=migrateCharacterState(JSON.parse(JSON.stringify(s)),false);assert.ok(m&&m.id===s.id&&m.credits===s.credits&&m.currentYear===s.currentYear);const ma=captureAppointment(m,getCatalog(m.eraId));assert.ok(ma.valid&&ma.key===active.key&&ma.employerId===active.employerId&&ma.siteId===active.siteId,'roundtrip exact assignment identity');}
   }
   return finish('censored','watchdog-years');
- }catch(error){
-  out.error=String(error?.stack??error);try{onFailure({row,state:s,error:out.error});}catch{}
-  return finish('error','invariant-or-runtime-error');
- }finally{Date.now=now0;Math.random=rng0;}
+ }catch(error){out.error=String(error?.stack??error);try{onFailure({row,attemptIndex,state:s,error:out.error});}catch{}return finish('error','invariant-or-runtime-error');}
+ finally{Date.now=now0;Math.random=rng0;}
+}
+export async function runCareer(row,{watchdog=280,onFailure=()=>{}}={}){
+ const attempts=[];let result;
+ for(let attemptIndex=0;attemptIndex<3;attemptIndex++){
+  result=await runAttempt(row,{watchdog,onFailure,attemptIndex});
+  attempts.push({attemptIndex,attemptSeed:result.attemptSeed,owner:result.owner,actualEntry:result.actualEntry,status:result.status,reason:result.reason,setup:result.controlledFixture,entryReasons:result.entryReasons??[],preEntryYears:result.preEntryYears,entrySettlement:result.entrySettlement,unsupportedAuthoredLinks:result.unsupportedAuthoredLinks});
+  // Only controlled qualification/setup failure can retry independently. No
+  // re-rolling actual entry, end, engine error, invariant failure or watchdog.
+  if(result.actualEntry||result.status!=='entry-ineligible'||result.reason==='no-valid-species-in-era')break;
+ }
+ return {...result,attempts,attemptCount:attempts.length,entryClassification:result.actualEntry?(result.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'):result.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':result.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'};
 }
