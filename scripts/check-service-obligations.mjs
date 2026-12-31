@@ -21,7 +21,7 @@ try{
  await id(p,'character-name-input').fill('CT-1818 QA');
  await id(p,'starting-age-18').click();
  await p.getByRole('button',{name:/Clone Trooper Lifespan/i}).click();
- await id(p,'creator-next-step-btn').click();await id(p,'creator-launch-btn').click();
+ await id(p,'creator-next-step-btn').click();await id(p,'creator-launch-btn').click();await id(p,'launch-confirm-btn').click();
  await waitState(p,'cw_rep_clone_trooper');
  const initial=await read(p);assert.equal(initial.speciesId,'clone');assert.equal(initial.age,18);assert.equal(initial.serviceObligation.status,'active');
  await id(p,'mobile-tab-path').click();await id(p,'path-subtab-jobs').click();

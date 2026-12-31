@@ -34,6 +34,7 @@ import { getFeaturedDramaContact } from '../engine/characterDrama';
 import { contactPortrait } from '../engine/contactPortrait';
 import { playDatapadTone } from '../engine/sound';
 import { CharacterAvatar } from './CharacterAvatar';
+import { ReplayProgressCard } from './ReplayProgressCard';
 import { ScenarioTrackerBanner } from './ScenarioTrackerBanner';
 import { DirectoryContext } from './wayfinding';
 import {
@@ -569,6 +570,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
 
       {/* Active Curated Scenario Tracker */}
       {s.activeScenario && <ScenarioTrackerBanner state={s} />}
+      <ReplayProgressCard state={s}/>
 
       {/* Contextual Portrait-to-Portrait Character Drama Callout */}
       {featuredDramaContact && !s.prison && (

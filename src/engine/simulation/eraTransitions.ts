@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { foundingImpact } from '../governance/divergenceImpact';
 import { catalogForCharacter } from '../governance/registry';
 import { servicePostingId } from '../serviceJobCatalog';
@@ -369,7 +370,7 @@ export function resolveEraTransition(
   state: CharacterState,
   choiceId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"era-transition:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string; nextEraId: string } {
   catalog = catalogForCharacter(catalog,state);
   const transition = getTransitionById(catalog, state.pendingTransitionId);

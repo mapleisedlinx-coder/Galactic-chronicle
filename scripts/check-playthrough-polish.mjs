@@ -19,7 +19,7 @@ async function newPage(state,seed=9551024) {
    if(state&&!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
  },{state,seed});
  await p.goto('http://127.0.0.1:4206/');
- await id(p,state?'title-continue-btn':'title-adult-start-btn').click();
+ await id(p,state?'title-continue-btn':'title-adult-start-btn').click();if(!state)await id(p,'launch-confirm-btn').click();
  return p;
 }
 async function jobs(p) {

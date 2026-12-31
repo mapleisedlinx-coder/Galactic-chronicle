@@ -1,3 +1,4 @@
+import {isReplayLife} from '../replay/model';
 import { clampInteger as clamp } from '../limits';
 import type { CharacterState, GameCatalog } from '../types';
 import { getConsortiumValuation, ensureTycoonEmpireState } from './tycoonEmpire';
@@ -300,7 +301,7 @@ export function recordCompletedLifeToVault(
   state: CharacterState,
   scorecard: LifeScorecardSummary
 ): { vault: LegacyPerkVault; newlyAwarded: boolean } {
-  if (vault.claimedLifeIds.includes(state.id)) {
+  if (isReplayLife(state)||vault.claimedLifeIds.includes(state.id)) {
     return { vault, newlyAwarded: false };
   }
   const bestGrade =
@@ -365,6 +366,7 @@ export function applyActiveLegacyPerksToNewLife(
   state: CharacterState,
   vault: LegacyPerkVault = loadLegacyVault()
 ): CharacterState {
+  if(isReplayLife(state))return state;
   const active = vault.activePerkIds ?? [];
   if (active.length === 0) return state;
 

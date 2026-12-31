@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
 import { lifeDecisionBusy } from './lifeAvailability';
 import type { RngFn } from './enginePrimitives';
@@ -413,7 +414,7 @@ export function getYearlyGalacticOpportunity(
   });
   if (eligible.length === 0) return null;
 
-  const seed = hashSeed(`${state.id}:${state.currentYear}:${state.currentPlanetId}:${state.eraId}`);
+  const seed = hashSeed(`${simulationIdentityKey(state)}:${state.currentYear}:${state.currentPlanetId}:${state.eraId}`);
   const picked = eligible[seed % eligible.length];
 
   return {

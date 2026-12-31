@@ -1,3 +1,6 @@
+import {canonicalReplayOptions,finishReplayStart} from '../replay/setup';
+import {replaySeeded,uniqueReplayOwner} from '../replay/model';
+import {tickReplayProgress} from '../replay/progress';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { createEmptyAnnualApLedger, syncYearlyApCapacity } from '../actionPoints';
 import { opening } from '../regions';
@@ -62,6 +65,10 @@ export function createCharacter(
   options: CreateCharacterOptions,
   rng: RngFn = Math.random
 ): CharacterState {
+  const replay=canonicalReplayOptions(options);
+  if(replay){options=replay.options;rng=replaySeeded(replay.launch.seed);}
+  const launchScenario=options.scenarioId?getScenarioById(options.scenarioId):null;
+  if(launchScenario&&!options.sandboxRules?.difficulty)options={...options,sandboxRules:{...options.sandboxRules,difficulty:launchScenario.difficulty==='Hard'?'hard':'standard'}};
   const era = getEraById(catalog, options.eraId) ?? catalog.eras[0];
   if (!era) {
     throw new Error('Catalog must define at least one era.');
@@ -295,7 +302,8 @@ export function createCharacter(
         ? 15
         : 0;
 
-  const charId = `char_${Date.now()}_${Math.floor(rng() * 10000)}`;
+  const identityRoll=Math.floor(rng()*10000);
+  const charId = replay?uniqueReplayOwner():`char_${Date.now()}_${identityRoll}`;
   const initialForceLevel = forceSensitive
     ? clamp(
         (isChild ? 12 + Math.floor(rng() * 10) : 24 + Math.floor(rng() * 12)) +
@@ -524,6 +532,7 @@ export function createCharacter(
     worldStory: hydratedWorldStory,
     deepLife: createInitialDeepLifeState(species.id),
     sandboxRules: options.sandboxRules,
+    replay: replay?{...replay.launch,owner:baseCharacter.id,route:baseCharacter.id,version:1,startedAge:baseCharacter.age,startedYear:baseCharacter.currentYear,completedGoalIds:[]}:undefined,
     activeScenario: options.scenarioId ? createScenarioInitialProgress(options.scenarioId) : null,
     chronicle: enrichedChronicle,
     storyEngine: createInitialStoryEngineState(baseCharacter),
@@ -535,6 +544,6 @@ export function createCharacter(
   const player = options.livingGalaxy ? activateWorld(fresh) : fresh;
   const withWinds = catalog.planets.length ? { ...player, winds: opening(player, catalog, true) } : player;
   const withLg5 = { ...withWinds, livingGalaxy5: ensureLivingGalaxy5(withWinds, catalog, rng) };
-  const ready = applyActiveLegacyPerksToNewLife(withLg5);
-  return captureMilestoneArchive(ready);
+  const ready = replay?finishReplayStart(withLg5,catalog,replay.template,rng):applyActiveLegacyPerksToNewLife(withLg5);
+  return captureMilestoneArchive(tickReplayProgress(ready));
 }

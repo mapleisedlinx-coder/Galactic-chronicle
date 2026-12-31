@@ -238,6 +238,7 @@ export interface DelayedRippleRecord {
 }
 
 export interface HallOfLegendsEntry {
+  replayOnly?: true;
   id: string;
   name: string;
   speciesName: string;

@@ -1,3 +1,4 @@
+import {isReplayLife} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -182,6 +183,7 @@ export function buildHallOfLegendsEntry(
 
   const entry: HallOfLegendsEntry = {
     id: `legend_${state.id}`,
+    ...(isReplayLife(state)?{replayOnly:true as const}:{}),
     name: state.name,
     speciesName: state.speciesName,
     eraId: state.eraId,
@@ -221,6 +223,7 @@ function mergeLegend(entry:HallOfLegendsEntry): HallOfLegendsEntry[] {
 }
 export function recordCharacterToHallOfLegends(state:CharacterState,catalog:GameCatalog,legacyScore:number):HallOfLegendsEntry {
   const entry=buildHallOfLegendsEntry(state,catalog,legacyScore);
+  if(entry.replayOnly)return entry;
   const next=mergeLegend(entry);
   saveHallOfLegends(next);
   return next.find(e=>e.id===entry.id)??entry;
@@ -229,6 +232,7 @@ export function recordCharacterToHallOfLegends(state:CharacterState,catalog:Game
 /** The pending record is removed only when the Hall itself is durable.
  * A retry keeps the same character ID and existing cameo preferences. */
 export function persistHallOfLegendsEntry(entry:HallOfLegendsEntry):boolean {
+ if(entry.replayOnly)return true;
  const storage=getStorageSafe();
  if(!storage)return false;
  try {
@@ -520,7 +524,7 @@ export function tryGenerateEmergentStorylet(
     return { state, event: null };
   }
 
-  const legends = loadHallOfLegends().filter(
+  const legends = (isReplayLife(state)?[]:loadHallOfLegends()).filter(
     (l) => l.cameosEnabled && l.id !== `legend_${state.id}`
   );
 

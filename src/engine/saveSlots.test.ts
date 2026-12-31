@@ -137,13 +137,14 @@ test('saveSlots enforces numeric sanitization bounds on import and reports stora
     assert.equal(healthy.needsBackupWarning, false);
     assert.ok(healthy.usagePct >= 0 && healthy.usagePct <= 100);
 
-    // Extreme/out-of-bounds imported numbers should be safely clamped
+    // Impossible identity ages and unrepresentable money fail closed. Legacy stat
+    // safety clamps remain; valid large exact credit balances are portable.
     const extremePayload = JSON.stringify({
       format: 'galactic-chronicle-save',
       state: {
         ...hero,
-        age: 999,
-        credits: 999_999_999_999,
+        age: hero.age,
+        credits: 999_999_999_999.25,
         galactic_heat: 250,
         forceLevel: 500,
         forceAlignment: -400,
@@ -162,8 +163,10 @@ test('saveSlots enforces numeric sanitization bounds on import and reports stora
     });
     const clamped = parseImportedSaveJson(extremePayload);
     assert.equal(clamped.success, true);
-    assert.equal(clamped.state!.age, 200);
-    assert.equal(clamped.state!.credits, 1_000_000_000);
+    assert.equal(clamped.state!.age, hero.age);
+    assert.equal(clamped.state!.credits, 999_999_999_999.25);
+    assert.equal(parseImportedSaveJson(JSON.stringify({...hero,age:999})).success,false);
+    assert.equal(parseImportedSaveJson(JSON.stringify({...hero,credits:Number.MAX_SAFE_INTEGER})).success,false);
     assert.equal(clamped.state!.galactic_heat, 100);
     assert.equal(clamped.state!.forceLevel, 100);
     assert.equal(clamped.state!.forceAlignment, -100);

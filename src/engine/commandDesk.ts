@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from './replay/model';
 /**
  * Galactic Chronicle v7.0.0 · Unified Command Desks Engine
  *
@@ -82,7 +83,7 @@ export function deriveGalaxyHotspot(
     };
   }
 
-  const seed = Math.abs(state.currentYear * 17 + state.age * 5 + state.id.length * 3);
+  const seed = Math.abs(state.currentYear * 17 + state.age * 5 + simulationIdentityKey(state).length * 3);
   const picked =
     planets.find((p, i) => i === seed % planets.length && p.id !== state.currentPlanetId) ??
     planets[(seed + 1) % planets.length];

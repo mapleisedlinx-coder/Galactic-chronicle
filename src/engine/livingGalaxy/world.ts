@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import type { CharacterState, GameCatalog } from '../types';
 import type {
   AutonomousNpc,
@@ -310,7 +311,7 @@ export function buildInitialNpcs(
   contestedPlanetName: string,
   opposing: { id: string; name: string }
 ): AutonomousNpc[] {
-  const seed = hashSeed(`${state.id}:${state.name}:${contestedPlanetId}:${state.eraId}`);
+  const seed = hashSeed(`${simulationIdentityKey(state)}:${state.name}:${contestedPlanetId}:${state.eraId}`);
   const friendName = pickFrom(FRIEND_NAMES, seed);
   const witnessName = pickFrom(WITNESS_NAMES, seed + 1);
   const officerName = pickFrom(OFFICER_NAMES, seed + 2);

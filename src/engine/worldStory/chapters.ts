@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import type { RngFn } from '../enginePrimitives';
@@ -76,7 +77,7 @@ export function advanceWorldStoryChapter(
   state: CharacterState,
   choiceId: string,
   catalog?: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,'world-story:'+choiceId)
 ): { state: CharacterState; success: boolean; completedStoryline: boolean; message: string } {
   const ws = ensureWorldStoryState(state, catalog);
   const status = getActiveWorldStoryChapter(state, catalog);

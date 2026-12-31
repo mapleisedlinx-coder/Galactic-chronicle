@@ -1,3 +1,4 @@
+import { readReplayRun } from '../replay/model';
 import { readCareerWork } from '../careerWork/model';
 import { ensureYouthJourneyState } from '../youthEngine';
 import { readFormativeBook,readChildInterest } from '../people/formativeModel';
@@ -62,19 +63,20 @@ import { inferDecreeKind, inferDecreePillar } from '../doctrineChamber';
 import { getSpouseCareerInfo } from '../everydayLife';
 import {
   deleteSaveSlot,
+  deleteSaveSlotDurable,
   getActiveSaveSlotId,
   loadRawStateFromSlot,
   saveCharacterToSlot,
+  saveCharacterToSlotDurable,
 } from '../saves/slots';
-import type { SaveSlotId } from '../saves/slots';
-import { invalidSaveShape, parseImportedSaveJson, repairLegacyStoryletSave } from '../saves/importSave';
+import type { SaveSlotId, SlotWriteResult } from '../saves/slots';
+import { FORBIDDEN_IMPORT_KEYS,invalidSaveShape, parseImportedSaveJson, repairLegacyStoryletSave } from '../saves/importSave';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import { ensureDailyLifeState } from '../dailyLife';
 import { ensureFrontierState } from '../frontier/state';
 import { ensureGalacticCrisesState } from '../galacticCrises';
 import {
   SAVE_SCHEMA_VERSION,
-  SAVE_STORAGE_KEY,
   emptyMinigameStats,
   extractDynastySurname,
   normalizeCharacterGender,
@@ -222,7 +224,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     vaultScenario: readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
-    settlements: readSettlementBook(parsed.settlements),
+    settlements: parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined,
     localChapters: readLocalChapterBook(parsed.localChapters,parsed.id??"",parsed.currentYear??0),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
@@ -297,7 +299,13 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
       typeof parsed.politicalCorruption === 'number' ? parsed.politicalCorruption : 0,
     politicalPromotionBoost:
       typeof parsed.politicalPromotionBoost === 'number' ? parsed.politicalPromotionBoost : 0,
-    galactic_heat: typeof parsed.galactic_heat === 'number' ? parsed.galactic_heat : 0,
+    // Keep valid continuous heat/reputation precision in both portable and raw
+    // storage loads; bound only genuinely out-of-range legacy values.
+    galactic_heat: typeof parsed.galactic_heat === 'number' && Number.isFinite(parsed.galactic_heat) ? Math.max(0,Math.min(100,parsed.galactic_heat)) : 0,
+    factionRep:parsed.factionRep&&typeof parsed.factionRep==='object'&&!Array.isArray(parsed.factionRep)?Object.fromEntries(Object.entries(parsed.factionRep).filter(([key,value])=>!FORBIDDEN_IMPORT_KEYS.has(key)&&typeof value==='number'&&Number.isFinite(value)).map(([key,value])=>[key,Math.max(-100,Math.min(100,value))])):{},
+    forceSensitive:parsed.forceSensitive===true,
+    forceLevel:typeof parsed.forceLevel==='number'&&Number.isFinite(parsed.forceLevel)?parsed.forceLevel:0,
+    forceAlignment:typeof parsed.forceAlignment==='number'&&Number.isFinite(parsed.forceAlignment)?parsed.forceAlignment:0,
     activities_this_year:
       parsed.activities_this_year &&
       typeof parsed.activities_this_year === 'object' &&
@@ -424,6 +432,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.careerWork = readCareerWork(parsed.careerWork,restored);
   restored.formative = readFormativeBook(parsed.formative,restored);
+  if(parsed.replay!==undefined){const replay=readReplayRun(parsed.replay,restored);if(!replay)return null;restored.replay=replay;}
   if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
@@ -441,58 +450,60 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   return safe;
 }
 
-export function saveGameState(state: CharacterState, slotId?: SaveSlotId, activate = true): boolean {
+const unavailableWrite=(error:string):SlotWriteResult=>({success:false,revision:null,durable:'none',error});
+export function saveGameState(state: CharacterState, slotId?: SaveSlotId, activate = true, expectedRevision?:string|null): boolean {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId(), activate);
-    return true;
-  } catch {
-    return false;
-  }
+    if (typeof window === 'undefined') return false;
+    return saveCharacterToSlot(state, slotId ?? getActiveSaveSlotId(), activate,expectedRevision).success;
+  } catch {return false;}
+}
+/** For launch/import and other explicit handoffs, wait for verified storage. */
+export async function saveGameStateDurable(state:CharacterState,slotId?:SaveSlotId,activate=true,expectedRevision?:string|null):Promise<SlotWriteResult>{
+  try {
+    if(typeof window==='undefined')return unavailableWrite('Save storage is unavailable.');
+    return await saveCharacterToSlotDurable(state,slotId??getActiveSaveSlotId(),activate,expectedRevision);
+  }catch{return unavailableWrite('Could not confirm durable save.');}
 }
 
 export function loadGameState(slotId?: SaveSlotId): CharacterState | null {
   try {
-    if (typeof window === 'undefined' || !window.localStorage) return null;
+    if (typeof window === 'undefined') return null;
     const rawFromSlot = loadRawStateFromSlot(slotId ?? getActiveSaveSlotId());
-    if (rawFromSlot) {
-      return migrateCharacterState(rawFromSlot);
-    }
-    // loadRawStateFromSlot already handles a legacy-only save in slot one.
+    if (rawFromSlot) return migrateCharacterState(rawFromSlot);
     // An empty target must not silently load another timeline's mirror.
     return null;
-  } catch {
-    return null;
-  }
+  } catch {return null;}
 }
 
-export function importGameStateFromJson(
-  rawJson: string,
-  targetSlotId?: SaveSlotId
-): { success: boolean; state: CharacterState | null; message: string } {
-  const parsed = parseImportedSaveJson(rawJson);
-  if (!parsed.success || !parsed.state) {
-    return { success: false, state: null, message: parsed.error ?? 'Import failed.' };
-  }
-  const migrated = migrateCharacterState(parsed.state);
-  if (!migrated) {
-    return { success: false, state: null, message: 'Save file version or structure is incompatible.' };
-  }
-  saveGameState(migrated, targetSlotId ?? getActiveSaveSlotId());
-  return {
-    success: true,
-    state: migrated,
-    message: `Imported ${migrated.name} into ${(targetSlotId ?? getActiveSaveSlotId()).replace('_', ' ').toUpperCase()}.`,
-  };
+type ImportResult={success:boolean;state:CharacterState|null;message:string};
+function validateImport(rawJson:string):ImportResult{
+ const parsed=parseImportedSaveJson(rawJson);
+ if(!parsed.success||!parsed.state)return {success:false,state:null,message:parsed.error??'Import failed.'};
+ const migrated=migrateCharacterState(parsed.state,false);
+ return migrated?{success:true,state:migrated,message:`Validated ${migrated.name}.`}:{success:false,state:null,message:'Save file version or structure is incompatible.'};
+}
+function committedImport(state:CharacterState,slot:SaveSlotId,result:SlotWriteResult):ImportResult{
+ if(!result.success)return {success:false,state:null,message:result.error??'Import was not saved.'};
+ registerProceduralStateContent(state);registerElectedOfficeJobFromState(state);
+ return {success:true,state,message:`Imported ${state.name} into ${slot.replace('_',' ').toUpperCase()}.`};
+}
+export function importGameStateFromJson(rawJson:string,targetSlotId?:SaveSlotId,expectedRevision?:string|null):ImportResult{
+ const validated=validateImport(rawJson);if(!validated.success||!validated.state)return validated;
+ // Retain the existing pure fixture/CLI path, never label it a durable import.
+ if(typeof window==='undefined'&&!targetSlotId)return validated;
+ if(typeof window==='undefined')return {success:false,state:null,message:'Save storage is unavailable.'};
+ try{const slot=targetSlotId??getActiveSaveSlotId();return committedImport(validated.state,slot,saveCharacterToSlot(validated.state,slot,true,expectedRevision));}
+ catch{return {success:false,state:null,message:'Could not confirm imported save.'};}
+}
+export async function importGameStateFromJsonDurable(rawJson:string,targetSlotId?:SaveSlotId,expectedRevision?:string|null):Promise<ImportResult>{
+ const validated=validateImport(rawJson);if(!validated.success||!validated.state)return validated;
+ try{const slot=targetSlotId??getActiveSaveSlotId();return committedImport(validated.state,slot,await saveGameStateDurable(validated.state,slot,true,expectedRevision));}
+ catch{return {success:false,state:null,message:'Could not confirm imported save.'};}
 }
 
-export function clearGameState(): void {
-  try {
-    deleteSaveSlot(getActiveSaveSlotId());
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.removeItem(SAVE_STORAGE_KEY);
-    }
-  } catch {
-    // Ignore storage clear failures
-  }
+export function clearGameState():boolean {
+  try{return deleteSaveSlot(getActiveSaveSlotId()).success;}catch{return false;}
+}
+export async function clearGameStateDurable(expectedRevision?:string|null):Promise<SlotWriteResult>{
+ try{return await deleteSaveSlotDurable(getActiveSaveSlotId(),expectedRevision);}catch{return unavailableWrite('Could not confirm save deletion.');}
 }

@@ -1,3 +1,4 @@
+import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { clampRange as clamp } from '../limits';
@@ -160,7 +161,7 @@ export function createHeirFromDynastyVault(
     designatedHeirId: undefined,
     mail: inheritMail(parentState),
     serviceRecord: undefined,
-    id: `char_gen${preview.nextGeneration}_${Date.now()}`,
+    id: isReplayLife(parentState)?uniqueReplayOwner():`char_gen${preview.nextGeneration}_${Date.now()}`,
     name: fullName,
     dynastyName: preview.dynastyName,
     generation: preview.nextGeneration,
@@ -374,6 +375,11 @@ export function createHeirFromDynastyVault(
     ],
   };
 
+  if(isReplayLife(parentState)){
+    heirState.timeline=undefined;
+    heirState.sandboxRules={...heirState.sandboxRules,startingCreditsOverride:undefined};
+    heirState.replay=successorReplay(parentState,heirState);
+  }
   const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
   const inherited=captureMilestoneArchive(inheritCareerArcs(parentState,inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog)));
   return {...inherited,handoffReceipt:undefined,vaultScenario:{

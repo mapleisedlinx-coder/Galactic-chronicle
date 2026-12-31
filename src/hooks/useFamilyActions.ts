@@ -174,7 +174,7 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
         showFeedback(res.message);
         return false;
       }
-      if (!commitSuccession(state, res.state, slotId,'estate',buildHallOfLegendsEntry(state, hydrated, getLegacyScore(state, hydrated)))) {
+      if (!await commitSuccession(state, res.state, slotId,'estate',buildHallOfLegendsEntry(state, hydrated, getLegacyScore(state, hydrated)))) {
         playDatapadTone('alert');
         showFeedback('Succession could not be saved safely. Your original life remains active. Another tab may have changed the slot, or browser storage may be full. Export a backup before reloading or retrying.');
         return false;

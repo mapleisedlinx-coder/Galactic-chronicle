@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import { inheritLegacyFollowups, legacyFollowupStories, readLegacyFollowups } from './legacyFollowups';
 import { actionCostLabel } from '../actionCostLabel';
 import { bondFor,recordPersonInteraction,personBondLabel } from '../people/personality';
@@ -114,7 +115,7 @@ function offer(s:Life,c:GameCatalog,b:DirectorBook):DirectorArc|undefined {
    if(seed.kind==='divergence'&&origin?.affectedPlanet===loc.id)weight+=20;
    // Avoid repeated kinds while a similar arc is still unfolding.
    if(b.arcs.some(a=>!a.closed&&seedById.get(a.seedId)?.kind===seed.kind))weight-=35;
-   const random=hash(s.id+'/'+s.currentYear+'/'+seed.id+'/'+(origin?.sourceId??''))%45;
+   const random=hash(simulationIdentityKey(s)+'/'+s.currentYear+'/'+seed.id+'/'+(origin?.sourceId??''))%45;
    return [{seed,origin,key,person,weight:weight+random}];
  }).sort((a,b)=>b.weight-a.weight||a.seed.id.localeCompare(b.seed.id));
  const selected=candidates[0];
@@ -249,7 +250,7 @@ export function resolveDirectorChoice(s:Life,c:GameCatalog,arcId:string,year:num
     n=recordDivergenceInput(n,{source:'personal_story',threadId:a.origin.threadId,pressureDelta:2,divergenceDelta:0,summary:'Local testimony: '+seed.title+' · '+info.label},c);
  }
  const closed=chapter===2;
- const arc={...a,chapters:[...a.chapters,{year:s.currentYear,age:s.age,choice,label:info.label,outcome,text:receipt}],dueYear:s.currentYear+(closed?0:chapter===0?2+hash(a.id)%3:5+hash(a.id+'end')%4),closed};
+ const arc={...a,chapters:[...a.chapters,{year:s.currentYear,age:s.age,choice,label:info.label,outcome,text:receipt}],dueYear:s.currentYear+(closed?0:chapter===0?2+hash(s.replay?a.id.replace(s.id,simulationIdentityKey(s)):a.id)%3:5+hash((s.replay?a.id.replace(s.id,simulationIdentityKey(s)):a.id)+'end')%4),closed};
  const b=directorBook(n);
  const key=a.origin?.threadId?a.seedId+'/'+a.origin.sourceId:a.seedId;
  const seen=[...new Set([...b.seen,key])].slice(-256);

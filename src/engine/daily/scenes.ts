@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import {planetIdentity,localIdentityPolicy} from '../planetIdentity';
 import {planetEconomy} from '../regions';
 import {registeredResidenceId} from '../settlements/model';
@@ -93,7 +94,7 @@ export function getAnnualSliceOfLifeScene(
   if (eligible.length === 0) return null;
 
   // Give high contextual priority to childhood family scenes for minors, or Festival / Roommate / Curfew checkpoints for adults
-  const seed = hashSeed(`${state.id}:${almanac.planetId}:${state.currentYear}:${state.age}:scene`);
+  const seed = hashSeed(`${simulationIdentityKey(state)}:${almanac.planetId}:${state.currentYear}:${state.age}:scene`);
   let chosen: DailySceneDef;
 
   const childhoodScenes = eligible.filter((s) => s.category === 'family_childhood');

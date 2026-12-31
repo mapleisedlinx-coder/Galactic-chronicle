@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
 import type { CharacterState as Life, RelationshipRecord } from './types';
 import { adjustContact, contacts, mailLocked, type Contact } from './letters';
@@ -548,7 +549,7 @@ export function visitHome(s: Life, key: string, decision: Decision): Life {
     const surname = s.dynastyName || s.name.split(' ').at(-1);
     const cousin = {
       id: 'cousin_' + s.id,
-      name: ['Iri', 'Tem', 'Roe', 'Naia'][hash(s.id) % 4] + ' ' + surname,
+      name: ['Iri', 'Tem', 'Roe', 'Naia'][hash(simulationIdentityKey(s)) % 4] + ' ' + surname,
       species: s.speciesName,
       speciesId: s.speciesId,
       age: s.age + 4,

@@ -1,3 +1,5 @@
+import {replayAnnualRng} from '../replay/model';
+import {tickReplayProgress} from '../replay/progress';
 import { difficultyPolicy } from '../difficulty';
 import { educationYearProgress, validCompletedEducationIds } from './education';
 import { catalogForCharacter } from '../governance/registry';
@@ -66,7 +68,7 @@ import { evaluateDramaticPacingOnAgeUp } from '../dramaticPacing';
 export function ageUpYear(
   state: CharacterState,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayAnnualRng(state)
 ): CharacterState {
   catalog = catalogForCharacter(catalog,state);
   if (
@@ -1071,5 +1073,6 @@ export function ageUpYear(
   const receipt=buildAnnualReceipt(state,nextYear,annualLines,openingForecast);
   // The named execution stages are the receipt: never invent cash to force a match.
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
+  archived=tickReplayProgress(archived);
   return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

@@ -1,3 +1,4 @@
+import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { inheritUnwritten } from '../unwritten';
@@ -434,7 +435,7 @@ export function continueAsChild(
 
   const childState: CharacterState = {
     version: SAVE_SCHEMA_VERSION,
-    id: `char_${Date.now()}_${Math.floor(rng() * 10000)}`,
+    id: isReplayLife(parentState)?uniqueReplayOwner():`char_${Date.now()}_${Math.floor(rng() * 10000)}`,
     name: child.name,
     gender: inheritedChildGender,
     speciesId: species.id,
@@ -727,6 +728,7 @@ export function continueAsChild(
     childState.forceAlignment = clamp(childState.forceAlignment + 6, -100, 100);
   }
 
+  childState.replay=successorReplay(parentState,childState);
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
   childState.destinies = inheritDestinies(parentState);

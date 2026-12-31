@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
 import { lifeDecisionBusy } from '../lifeAvailability';
@@ -203,7 +204,7 @@ export function executeJobOperation(
   state: CharacterState,
   operationId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"operation:"+operationId)
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   catalog = catalogForCharacter(catalog,state);
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };

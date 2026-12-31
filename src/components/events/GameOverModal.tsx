@@ -1,3 +1,5 @@
+import { ReplayProgressCard } from '../ReplayProgressCard';
+import { isReplayLife } from '../../engine/replay/model';
 import { readMilestoneArchive } from '../../engine/chronicle/milestoneArchive';
 import { companySuccession, consortiumSuccession, successionChildLock } from '../../engine/dynasty/estate';
 import { youthDreams } from '../../engine/lifeSaga/aspiration';
@@ -57,6 +59,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   const [perkNotice, setPerkNotice] = useState<string | null>(null);
 
   useEffect(() => {
+    if(isReplayLife(state))return;
     const current = loadLegacyVault();
     const { vault: nextVault, newlyAwarded } = recordCompletedLifeToVault(current, state, scorecard);
     if (newlyAwarded) {
@@ -224,8 +227,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               ))}
             </div>
 
-            {/* Persistent Legacy Perks Vault */}
-            <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
+            {/* Persistent Legacy Perks Vault: never claim rewards for isolated replay. */}
+            {isReplayLife(state)?<ReplayProgressCard state={state}/>:<div className="border-t border-white/[0.08] pt-3 space-y-2.5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-xs font-bold text-[#F5F8FC]">
                   Dynasty Legacy Perks
@@ -299,7 +302,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                   );
                 })}
               </div>
-            </div>
+            </div>}
           </section>
 
           {state.lifeLine && (state.lifeLine.goal || state.lifeLine.history?.length) ? <FamilyTrail s={state}/> : null}

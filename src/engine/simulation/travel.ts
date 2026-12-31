@@ -1,3 +1,4 @@
+import {replayActionRng} from '../replay/model';
 import { noteSettlementArrival } from '../settlements';
 import { settlementEconomy } from '../settlements/model';
 import { prependChronicle } from '../chronicle/entries';
@@ -193,7 +194,7 @@ export function travelToPlanet(
   state: CharacterState,
   targetPlanetId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"travel:"+targetPlanetId)
 ): { state: CharacterState; success: boolean; message: string } {
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Cannot travel while incarcerated.' };

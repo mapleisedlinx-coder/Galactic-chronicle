@@ -1,96 +1,59 @@
-import type { SaveSlotId, StoredSaveSlot } from './slots';
-
-const IDB_NAME = 'sw_life_sim_idb_v1';
-export const IDB_STORE = 'save_slots';
-
-export function openSaveDatabase(): Promise<IDBDatabase | null> {
-  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-  return new Promise((resolve) => {
-    try {
-      const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) {
-          db.createObjectStore(IDB_STORE, { keyPath: 'slotId' });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-      req.onblocked = () => resolve(null);
-    } catch {
-      resolve(null);
-    }
-  });
+import { compareRecords,recordVersion,type SlotRecord,type SaveSlotId } from './slotRecords';
+const IDB_NAME='sw_life_sim_idb_v1';
+export const IDB_STORE='save_slots';
+export function openSaveDatabase():Promise<IDBDatabase|null>{
+ if(typeof indexedDB==='undefined')return Promise.resolve(null);
+ return new Promise(resolve=>{
+  let settled=false;const finish=(db:IDBDatabase|null)=>{if(settled){db?.close();return;}settled=true;resolve(db);};
+  try{
+   const req=indexedDB.open(IDB_NAME,1);
+   req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE,{keyPath:'slotId'});};
+   req.onsuccess=()=>finish(req.result);req.onerror=req.onblocked=()=>finish(null);
+  }catch{finish(null);}
+ });
 }
-
-export async function idbPutSlot(record: StoredSaveSlot): Promise<boolean> {
-  const db = await openSaveDatabase();
-  if (!db) return false;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      // Concurrent opens can finish out of order. Check and replace atomically.
-      const store = tx.objectStore(IDB_STORE);
-      const current = store.get(record.slotId);
-      current.onsuccess = () => {
-        if (!current.result || current.result.updatedAt <= record.updatedAt) store.put(record);
-      };
-      tx.onabort = () => { db.close(); resolve(false); };
-      tx.oncomplete = () => {
-        db.close();
-        resolve(true);
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve(false);
-      };
-    } catch {
-      db.close();
-      resolve(false);
-    }
-  });
+export async function idbPutSlot(record:SlotRecord):Promise<boolean>{
+ const db=await openSaveDatabase();if(!db)return false;
+ return new Promise(resolve=>{
+  try{
+   const tx=db.transaction(IDB_STORE,'readwrite'),store=tx.objectStore(IDB_STORE),get=store.get(record.slotId);
+   let accepted=false;
+   get.onsuccess=()=>{const current=get.result as SlotRecord|undefined;if(!current||compareRecords(record,current)>=0){store.put(record);accepted=true;}};
+   tx.oncomplete=()=>{db.close();resolve(accepted);};tx.onabort=tx.onerror=()=>{db.close();resolve(false);};
+  }catch{db.close();resolve(false);}
+ });
 }
-
-export async function idbDeleteSlot(slotId: SaveSlotId): Promise<boolean> {
-  const db = await openSaveDatabase();
-  if (!db) return false;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).delete(slotId);
-      tx.oncomplete = () => {
-        db.close();
-        resolve(true);
-      };
-      tx.onerror = () => {
-        db.close();
-        resolve(false);
-      };
-    } catch {
-      db.close();
-      resolve(false);
-    }
-  });
+/** A single storage transaction compares every expected slot (including
+ * read-only source dependencies) before committing the entire record set. */
+export async function idbCompareAndPutSlots(records:SlotRecord[],expected:Partial<Record<SaveSlotId,string|null>>):Promise<'committed'|'conflict'|'unavailable'>{
+ const db=await openSaveDatabase();if(!db)return 'unavailable';
+ return new Promise(resolve=>{
+  try{
+   const tx=db.transaction(IDB_STORE,'readwrite'),store=tx.objectStore(IDB_STORE);
+   const entries=Object.entries(expected) as [SaveSlotId,string|null][];let remaining=entries.length,conflict=false;
+   const commit=()=>{for(const record of records)store.put(record);};
+   tx.oncomplete=()=>{db.close();resolve(conflict?'conflict':'committed');};
+   tx.onabort=tx.onerror=()=>{db.close();resolve(conflict?'conflict':'unavailable');};
+   if(!remaining){commit();return;}
+   for(const [slot,version] of entries){
+    const req=store.get(slot);
+    req.onsuccess=()=>{
+     if(conflict)return;
+     if(recordVersion(req.result as SlotRecord|undefined)!==version){conflict=true;tx.abort();return;}
+     if(--remaining===0)commit();
+    };
+   }
+  }catch{db.close();resolve('unavailable');}
+ });
 }
-
-export async function idbLoadAllSlots(): Promise<StoredSaveSlot[]> {
-  const db = await openSaveDatabase();
-  if (!db) return [];
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const req = tx.objectStore(IDB_STORE).getAll();
-      req.onsuccess = () => {
-        db.close();
-        resolve(Array.isArray(req.result) ? (req.result as StoredSaveSlot[]) : []);
-      };
-      req.onerror = () => {
-        db.close();
-        resolve([]);
-      };
-    } catch {
-      db.close();
-      resolve([]);
-    }
-  });
+export async function idbReadAllSlots():Promise<{available:boolean;records:SlotRecord[]}>{
+ const db=await openSaveDatabase();if(!db)return {available:false,records:[]};
+ return new Promise(resolve=>{
+  try{
+   const tx=db.transaction(IDB_STORE,'readonly'),req=tx.objectStore(IDB_STORE).getAll();
+   req.onsuccess=()=>{db.close();resolve({available:true,records:Array.isArray(req.result)?req.result:[]});};
+   req.onerror=()=>{db.close();resolve({available:false,records:[]});};
+   tx.onabort=()=>{db.close();resolve({available:false,records:[]});};
+  }catch{db.close();resolve({available:false,records:[]});}
+ });
 }

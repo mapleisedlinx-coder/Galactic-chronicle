@@ -1,3 +1,5 @@
+import {isReplayLife} from '../replay/model';
+import {getLifeDifficulty} from '../difficulty';
 import { formatGalacticYear as formatYear } from '../enginePrimitives';
 import type { CharacterState, GameCatalog, HallOfFameEntry, LegacyHeirloomDef } from '../types';
 
@@ -208,6 +210,8 @@ export function buildHallOfFameEntry(
 
   return {
     id: state.id,
+    ...(isReplayLife(state)?{replayOnly:true as const}:{}),
+    difficulty:getLifeDifficulty(state),
     name: state.name,
     gender: state.gender,
     speciesName: state.speciesName,
@@ -251,6 +255,7 @@ export function loadHallOfFame(): HallOfFameEntry[] {
 
 export function saveHallOfFameEntry(entry: HallOfFameEntry): HallOfFameEntry[] {
   const existing = loadHallOfFame();
+  if(entry.replayOnly)return existing;
   const filtered = existing.filter((e) => e.id !== entry.id);
   const next = [entry, ...filtered]
     .sort((a, b) => b.legacyScore - a.legacyScore)

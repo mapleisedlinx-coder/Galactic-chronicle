@@ -391,6 +391,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     setPhase,
     setState,
     flushPendingSave,
+    playingSlotId,
   } = useGameState();
 
   if (!state) return null;
@@ -1016,6 +1017,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             muted={muted}
             reduceMotion={reduceMotion}
             activeState={state}
+            playingSlotId={playingSlotId}
             graphicsPrefs={graphicsPrefs}
             activeJobThemeLabel={activeJobThemeLabel}
             activePlanetName={
@@ -1038,6 +1040,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
               setHallOfFameEntries(loadHallOfFame());
               dispatchModal({ type: 'open', modal: 'hallOfFame' });
             }}
+            beforeRestore={flushPendingSave}
             onBackupRestored={(primaryState) => {
               setHallOfFameEntries(loadHallOfFame());
               if (primaryState) {
@@ -1056,11 +1059,11 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
                 commitState(result.state);
                 // Use the usual revision-checked slot save immediately so a reload
                 // or returning to the title cannot lose the explicit choice.
-                flushPendingSave();
+                void flushPendingSave();
               }
             }}
             onResume={() => setPhase('playing')}
-            onReturnTitle={() => { flushPendingSave(); setState(null); setPhase('title'); }}
+            onReturnTitle={async () => { if (await flushPendingSave() && setState(null)) setPhase('title'); }}
             onResetSave={handleResetSave}
           />
         </Suspense>

@@ -1,3 +1,4 @@
+import {simulationIdentityKey} from '../replay/model';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord, PlanetData } from '../types';
 import type { InstitutionKind } from '../settlements/model';
 import type { Story } from '../lifeStories';
@@ -90,7 +91,7 @@ export function getLocalChapterInvitation(s:Life,c:GameCatalog):LocalChapterInvi
  if(policy.restricted&&q.severity>=10&&['urban','trade','scholarly','forest','ocean','industrial'].includes(policy.profile.kind))return null;
  const profile=policy.profile,almanac=getPlanetaryLivingAlmanac(s,c);
  const contacts=localContacts(s,p).sort((a,b)=>a.id.localeCompare(b.id));
- const seed=hashSeed([s.id,s.currentYear,p.id,s.eraId,'local-chapter'].join('/'));
+ const seed=hashSeed([simulationIdentityKey(s),s.currentYear,p.id,s.eraId,'local-chapter'].join('/'));
  const pick=(items:RelationshipRecord[])=>items.length?items[seed%items.length]:undefined;
  const adult=s.age>=18,guardian=pick(contacts.filter(r=>(r.age??0)>=18&&isParent(r)));
  // No fictional supervisor: minors must have an actual available parent/guardian or recorded adult mentor.

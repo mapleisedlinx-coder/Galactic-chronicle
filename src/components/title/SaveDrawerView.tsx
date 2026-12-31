@@ -10,11 +10,11 @@ import {
 } from '../../engine/engine';
 import type { SaveSlotId } from '../../engine/saveSlots';
 import { DynastyBackupSection } from '../DynastyBackupSection';
+import { DeleteSlotDialog } from './DeleteSlotDialog';
 import type { useTitleScreen } from './useTitleScreen';
 
 type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'catalog'
-  | 'savedState'
   | 'onSaveSlotChanged'
   | 'slotsOpen'
   | 'setSlotsOpen'
@@ -28,11 +28,11 @@ type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'handleSelectSlot'
   | 'handleLoadAndPlaySlot'
   | 'handleDeleteSlot'
+  | 'deleteDraft' | 'deleting' | 'deleteError' | 'cancelDeleteSlot' | 'confirmDeleteSlot'
 >;
 
 export function SaveDrawerView({ panel }: { panel: Props }) {
   const {
-    savedState,
     onSaveSlotChanged,
     slotsOpen,
     setSlotsOpen,
@@ -45,7 +45,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
     saveSlots,
     handleSelectSlot,
     handleLoadAndPlaySlot,
-    handleDeleteSlot,
+    handleDeleteSlot,deleteDraft,deleting,deleteError,cancelDeleteSlot,confirmDeleteSlot,
   } = panel;
 
   return (
@@ -74,7 +74,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                 type="button"
                 aria-label="Close save slots"
                 onClick={() => setSlotsOpen(false)}
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md border border-white/[0.12] text-[#96A3B3] hover:text-white"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-white/[0.12] text-[#96A3B3] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -122,13 +122,14 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                           <div className="text-xs text-[#64748B]">Empty Save Slot</div>
                         )}
                       </div>
-                      {!isSelected && (
+                      {(
                         <button
                           type="button"
+                          data-testid={'save-select-'+slotId}
                           onClick={() => handleSelectSlot(slotId)}
-                          className="min-h-[36px] px-2.5 rounded border border-white/[0.12] text-xs font-semibold text-[#CBD5E1]"
+                          className="min-h-[44px] px-2.5 rounded border border-white/[0.12] text-xs font-semibold text-[#CBD5E1]"
                         >
-                          Select
+                          {isSelected ? 'Selected' : 'Select'}
                         </button>
                       )}
                     </div>
@@ -137,15 +138,16 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                         <button
                           type="button"
                           onClick={() => handleLoadAndPlaySlot(slotId)}
-                          className="flex-1 min-h-[40px] rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold"
+                          className="flex-1 min-h-[44px] rounded-md bg-[#D98A2B] text-[#090B0E] text-xs font-bold"
                         >
                           Load & Resume
                         </button>
                         <button
                           type="button"
+                          data-testid={'save-delete-'+slotId}
                           onClick={() => handleDeleteSlot(slotId)}
                           aria-label={`Clear ${slot.label}`}
-                          className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-md border border-[#DC4C4C]/40 bg-[#231215] text-[#F5A3A3]"
+                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md border border-[#DC4C4C]/40 bg-[#231215] text-[#F5A3A3]"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -159,7 +161,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
               <div className="border-t border-white/[0.08] pt-3 space-y-2.5">
                 <DynastyBackupSection
                   activeSlotId={activeSlotId}
-                  activeState={loadGameState(activeSlotId) ?? savedState}
+                  activeState={loadGameState(activeSlotId)}
                   onRestored={(primaryState, summary) => {
                     setActiveSlotId(getActiveSaveSlotId());
                     setSlotTick((n) => n + 1);
@@ -177,6 +179,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
           </div>
         </div>
       )}
+      {deleteDraft&&<DeleteSlotDialog snapshot={deleteDraft} busy={deleting} error={deleteError} onCancel={cancelDeleteSlot} onConfirm={()=>void confirmDeleteSlot()}/>}
     </>
   );
 }

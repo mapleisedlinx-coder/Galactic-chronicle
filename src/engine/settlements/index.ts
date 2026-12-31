@@ -25,7 +25,7 @@ const initial=(s:Life,p:PlanetData,c:GameCatalog):Settlement=>{const base=baseli
 function freshResidence(s:Life,c:GameCatalog):Residence {const id=s.birthPlanetId&&planet(c,s.birthPlanetId)?s.birthPlanetId:s.currentPlanetId;return {planet:id,since:s.currentYear-s.age,years:0,former:[]};}
 export function settlementBook(s:Life,c:GameCatalog):SettlementBook {
  const raw=s.settlements;
- if(raw?.owner===s.id&&raw.worlds&&raw.residence&&planet(c,raw.residence.planet))return raw;
+ if(raw?.owner===s.id&&raw.year<=s.currentYear&&raw.worlds&&raw.residence&&planet(c,raw.residence.planet))return raw;
  return {owner:s.id,year:s.currentYear,residence:freshResidence(s,c),worlds:{},reports:[]};
 }
 const report=(b:SettlementBook,...v:SettlementReport[]):SettlementBook=>({...b,reports:[...v,...b.reports].slice(0,24)});
@@ -73,7 +73,7 @@ export function tickSettlements(before:Life,s:Life,c:GameCatalog):Life {
  return {...s,settlements:b,chronicle};
 }
 export function inheritSettlements(parent:Life,heir:Life,c:GameCatalog):Life {
- if(!parent.settlements)return heir;
+ if(!parent.settlements||parent.settlements.owner!==parent.id||parent.settlements.year>parent.currentYear)return heir;
  const old=readSettlementBook(parent.settlements);if(!old)return heir;
  const residence={planet:planet(c,heir.currentPlanetId)?heir.currentPlanetId:old.residence.planet,since:heir.currentYear,years:0,former:[]};
  const worlds=Object.fromEntries(Object.entries(old.worlds).filter(([id,r])=>planet(c,id)&&r.lastYear<=heir.currentYear).map(([id,r])=>[id,{...r,project:r.project?{...r.project,lastContribution:undefined}:undefined,lastReadYear:undefined}]));

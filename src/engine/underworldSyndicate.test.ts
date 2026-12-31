@@ -405,8 +405,9 @@ test('audit regression: ensureUnderworldSmugglingState and parseImportedSaveJson
   assert.equal(sanitized.routes.route_kessel_run.opsUsedThisYear, 0);
 
   // parseImportedSaveJson strips prototype keys & rejects negative age / oversized payload
+  const validImport = createCharacter(BASE_CATALOG,{name:'Safe',eraId:'clone_wars',speciesId:'human',startingAge:20},()=>.5);
   const protoImport = parseImportedSaveJson(
-    '{"format":"galactic-chronicle-save","state":{"name":"Safe","eraId":"clone_wars","age":20,"stats":{"health":80},"__proto__":{"bad":1}}}'
+    JSON.stringify({format:'galactic-chronicle-save',state:{...validImport,['__proto__']:{bad:1}}})
   );
   assert.equal(protoImport.success, true);
   assert.equal(Object.prototype.hasOwnProperty.call(protoImport.state!, '__proto__'), false);

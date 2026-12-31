@@ -11,7 +11,7 @@ import React, {
   useRef,
 } from 'react';
 import { capture, recordAnswer, storyDecision, type Decision } from '../engine/butterfly';
-import { getActiveSaveSlotId, persistSuccessionState, persistVaultScenarioState, recoverPendingSuccessionHall, getDurableSlotRevision, type SaveSlotId } from '../engine/saveSlots';
+import { getActiveSaveSlotId, persistSuccessionStateDurable, persistVaultScenarioStateDurable, recoverPendingSuccessionHall, getDurableSlotRevision, loadRawStateFromSlot, type SaveSlotId } from '../engine/saveSlots';
 import { BASE_CATALOG } from '../engine/catalog';
 import { dedupeChronicleEntries } from '../engine/chronicleIds';
 import { alignArchiveAfterChronicleDedupe, captureMilestoneArchive } from '../engine/chronicle/milestoneArchive';
@@ -21,9 +21,9 @@ import {
   enforceAttributeHardCaps,
   getLegacyScore,
   hydrateCatalogForEra,
-  loadGameState,
   loadHallOfFame,
-  saveGameState,
+  migrateCharacterState,
+  saveGameStateDurable,
   saveHallOfFameEntry,
 } from '../engine/engine';
 import {
@@ -97,7 +97,7 @@ type GameStateAction =
 
 function createInitialGameStateCore(): GameStateCore {
   return {
-    savedState: loadGameState(),
+    savedState: migrateCharacterState(loadRawStateFromSlot(getActiveSaveSlotId()), false),
     state: null,
     baseCatalog: BASE_CATALOG,
     loadedEraId: null,
@@ -163,6 +163,7 @@ function gameStateReducer(prev: GameStateCore, action: GameStateAction): GameSta
 
 export interface GameStateContextValue extends GameStateCore {
   catalog: GameCatalog;
+  playingSlotId: SaveSlotId | null;
   modalFlags: UiModalFlags;
   dispatchModal: React.Dispatch<UiModalAction>;
   makeModalSetter: (
@@ -170,7 +171,7 @@ export interface GameStateContextValue extends GameStateCore {
   ) => (next: boolean | ((prev: boolean) => boolean)) => void;
   latestStateRef: React.MutableRefObject<CharacterState | null>;
   setSavedState: (next: CharacterState | null) => void;
-  setState: (next: CharacterState | null) => void;
+  setState: (next: CharacterState | null, expectedRevision?: string | null) => boolean;
   setPhase: (phase: GamePhase) => void;
   setFeedback: (msg: string | null) => void;
   setActiveEventSignal: (signal: EventImpactSignal | null) => void;
@@ -189,8 +190,8 @@ export interface GameStateContextValue extends GameStateCore {
     context?: BurstDiffContext
   ) => void;
   commitState: (next: CharacterState, choice?: Decision) => void;
-  commitSuccession: (parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode?: 'estate' | 'vault_scenario', pendingHall?:HallOfLegendsEntry) => boolean;
-  flushPendingSave: () => void;
+  commitSuccession: (parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode?: 'estate' | 'vault_scenario', pendingHall?:HallOfLegendsEntry) => Promise<boolean>;
+  flushPendingSave: () => Promise<boolean>;
   cancelPendingSave: () => void;
   ensureEraDataLoaded: (eraId: string, activate?: boolean) => Promise<GameCatalog | null>;
   activateEraData: (eraId: string, hydrated: GameCatalog) => void;
@@ -209,12 +210,21 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     [core.baseCatalog, core.state?.world?.faction, core.state?.galacticState?.activeAlternateEra?.proceduralJobs, core.state?.electionState?.heldOffice, core.state?.currentJobId]
   );
 
+  const catalogRef = useRef(catalog);
+  catalogRef.current = catalog;
   const loadRequestRef = useRef(0);
   const loadedCatalogRef = useRef<{ eraId: string; catalog: GameCatalog } | null>(null);
   const pendingLoadRef = useRef<{ eraId: string; activate: boolean; promise: Promise<GameCatalog | null> } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
-  const pendingSaveStateRef = useRef<{ state: CharacterState; slotId: SaveSlotId; revision:string|null } | null>(null);
-  const activeRevisionRef=useRef<{slotId:SaveSlotId;revision:string|null}|null>(null);
+  // One playing life owns its slot and exact durable baseline. The active
+  // picker is shared storage: another tab may change it while we are playing.
+  type SaveSession = { slotId: SaveSlotId; ownerId: string; revision: string | null };
+  type PendingSave = { state: CharacterState; owner: SaveSession };
+  const pendingSaveStateRef = useRef<PendingSave | null>(null);
+  const activeRevisionRef = useRef<SaveSession | null>(null);
+  const inFlightSaveRef = useRef<Promise<boolean> | null>(null);
+  const saveFailureRef = useRef<string | null>(null);
+  const transitionInFlightRef = useRef(false);
   const latestStateRef = useRef<CharacterState | null>(null);
   latestStateRef.current = core.state;
 
@@ -231,10 +241,31 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     []
   );
   const setState = useCallback(
-    (payload: CharacterState | null) => {
-      const slotId=getActiveSaveSlotId();
-      activeRevisionRef.current=payload?{slotId,revision:getDurableSlotRevision(slotId)}:null;
+    (payload: CharacterState | null, expectedRevision?: string | null) => {
+      // A life switch must have awaited flush (or an explicitly confirmed erase).
+      if (pendingSaveStateRef.current || inFlightSaveRef.current || transitionInFlightRef.current) return false;
+      const slotId = getActiveSaveSlotId();
+      const revision = getDurableSlotRevision(slotId);
+      // A revision read after a stale payload is not authentication of that
+      // payload. Compare the actual selected record (or its pure migration)
+      // before adopting a baseline, including auto-resume and restore callers.
+      const raw = payload ? loadRawStateFromSlot(slotId) : null;
+      const payloadMatches = !payload || Boolean(raw && raw.id === payload.id &&
+        (JSON.stringify(raw) === JSON.stringify(payload) ||
+          JSON.stringify(migrateCharacterState(raw, false)) === JSON.stringify(payload)));
+      if (payload && (!payloadMatches || revision === null ||
+          (expectedRevision !== undefined && revision !== expectedRevision) ||
+          getDurableSlotRevision(slotId) !== revision)) {
+        const warning = 'This save changed or is not durably available. Refresh the slot before playing.';
+        dispatch({ type: 'SET_STORAGE_WARNING', warning });
+        dispatch({ type: 'SET_FEEDBACK', feedback: warning });
+        return false;
+      }
+      activeRevisionRef.current = payload ? { slotId, ownerId: payload.id, revision } : null;
+      saveFailureRef.current = null;
+      latestStateRef.current = payload;
       dispatch({ type: 'SET_STATE', payload });
+      return true;
     },
     []
   );
@@ -350,9 +381,13 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-    void hydrateSaveSlotsFromIndexedDb().then((n) => {
+    void hydrateSaveSlotsFromIndexedDb((s) => migrateCharacterState(s, false) !== null).then((n) => {
       recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-      if (n) setSavedState(loadGameState());
+      // Do not replace the displayed life or adopt a newer revision behind
+      // a currently playing session. Its next write detects a stale baseline.
+      if (n && !activeRevisionRef.current) setSavedState(migrateCharacterState(loadRawStateFromSlot(getActiveSaveSlotId()), false));
+    }).catch(() => {
+      setStorageWarning('Saved lives could not be checked. Your existing data was not replaced.');
     });
     return subscribeStorageHealth((status) => {
       if (
@@ -365,7 +400,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
         if (status.mode === 'idb_only' || status.mode === 'warning') {
           setStorageWarning(status.message);
         }
-      } else if (status.mode === 'healthy') {
+      } else if (status.mode === 'healthy' && !saveFailureRef.current) {
         setStorageWarning(null);
       }
     });
@@ -432,27 +467,67 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
-  const writePendingSave=useCallback((toSave:{state:CharacterState;slotId:SaveSlotId;revision:string|null})=>{
-    if(getDurableSlotRevision(toSave.slotId)!==toSave.revision){
-      setFeedback('Another tab changed this slot. Export your current life before reloading; local actions were not written over the other save.');
+  const saveFailure = useCallback((warning: string) => {
+    saveFailureRef.current = warning;
+    setStorageWarning(warning);
+    setFeedback(warning);
+  }, [setStorageWarning, setFeedback]);
+
+  const writePendingSave = useCallback(async (toSave: PendingSave): Promise<boolean> => {
+    const { owner, state } = toSave;
+    if (owner !== activeRevisionRef.current || owner.ownerId !== state.id || owner.revision === null) {
+      saveFailure('The playing save no longer owns this slot. Export your current life before reloading.');
       return false;
     }
-    const ok=saveGameState(toSave.state,toSave.slotId,getActiveSaveSlotId()===toSave.slotId);
-    if(activeRevisionRef.current?.slotId===toSave.slotId)activeRevisionRef.current={slotId:toSave.slotId,revision:getDurableSlotRevision(toSave.slotId)};
-    return ok;
-  },[setFeedback]);
+    try {
+      const result = await saveGameStateDurable(state, owner.slotId, false, owner.revision);
+      if (!result.success || !result.revision || result.durable === 'none') {
+        saveFailure('Progress was not durably saved. Another tab may have changed this slot or storage is unavailable. Export your current life before reloading.');
+        return false;
+      }
+      // Adopt ONLY the revision returned by this exact write, never a fresh
+      // getDurableSlotRevision that might already belong to another tab.
+      owner.revision = result.revision;
+      if (saveFailureRef.current) setStorageWarning(null);
+      saveFailureRef.current = null;
+      setSavedState(state);
+      if (!state.alive) {
+        try {
+          const hof = saveHallOfFameEntry(buildHallOfFameEntry(state, catalogRef.current, getLegacyScore(state, catalogRef.current), 'fallen'));
+          dispatch({ type: 'SET_HALL_OF_FAME', entries: hof });
+        } catch { setFeedback('Life saved. The Hall of Fame could not be updated.'); }
+      }
+      return true;
+    } catch {
+      saveFailure('Save storage could not confirm this write. Export your current life before closing.');
+      return false;
+    }
+  }, [saveFailure, setSavedState, setStorageWarning, setFeedback]);
 
-  const flushPendingSave = useCallback(() => {
+  const flushPendingSave = useCallback(async (): Promise<boolean> => {
+    if (transitionInFlightRef.current) return false;
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
     }
-    const toSave = pendingSaveStateRef.current;
-    pendingSaveStateRef.current = null;
-    if (toSave) writePendingSave(toSave);
+    if (inFlightSaveRef.current) return inFlightSaveRef.current;
+    const run = (async () => {
+      // Serialize writes. If the player acts during an asynchronous commit,
+      // their newer immutable snapshot follows the just-confirmed revision.
+      while (pendingSaveStateRef.current) {
+        const pending = pendingSaveStateRef.current;
+        if (!await writePendingSave(pending)) return false;
+        if (pendingSaveStateRef.current === pending) pendingSaveStateRef.current = null;
+      }
+      return true;
+    })();
+    inFlightSaveRef.current = run;
+    try { return await run; }
+    finally { if (inFlightSaveRef.current === run) inFlightSaveRef.current = null; }
   }, [writePendingSave]);
 
   const cancelPendingSave = useCallback(() => {
+    if (inFlightSaveRef.current) return;
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
       saveTimerRef.current = null;
@@ -462,33 +537,46 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   useEffect(() => {
     const saveOnHide = () => {
-      if (document.hidden) flushPendingSave();
+      if (document.hidden) void flushPendingSave();
+    };
+    const saveOnPageHide = () => { void flushPendingSave(); };
+    const warnOnUnload = (event: BeforeUnloadEvent) => {
+      if (!pendingSaveStateRef.current && !inFlightSaveRef.current && !transitionInFlightRef.current) return;
+      // The browser may stop asynchronous IDB on unload; never pretend the
+      // queued operation is durable. Give the player a chance to export/retry.
+      void flushPendingSave();
+      event.preventDefault();
+      event.returnValue = '';
     };
     document.addEventListener('visibilitychange', saveOnHide);
-    window.addEventListener('pagehide', flushPendingSave);
-    window.addEventListener('beforeunload', flushPendingSave);
+    window.addEventListener('pagehide', saveOnPageHide);
+    window.addEventListener('beforeunload', warnOnUnload);
     return () => {
       document.removeEventListener('visibilitychange', saveOnHide);
-      window.removeEventListener('pagehide', flushPendingSave);
-      window.removeEventListener('beforeunload', flushPendingSave);
-      flushPendingSave();
+      window.removeEventListener('pagehide', saveOnPageHide);
+      window.removeEventListener('beforeunload', warnOnUnload);
+      void flushPendingSave();
     };
   }, [flushPendingSave]);
 
   const commitState = useCallback(
     (next: CharacterState, choice?: Decision) => {
-      const slotId = getActiveSaveSlotId();
-      // A different life's pending write cannot be coalesced into this turn.
-      if (pendingSaveStateRef.current && pendingSaveStateRef.current.slotId !== slotId) {
-        flushPendingSave();
+      if (transitionInFlightRef.current) return;
+      const owner = activeRevisionRef.current;
+      if (!owner || owner.ownerId !== next.id) {
+        saveFailure('This action no longer belongs to the playing save. Reopen the active life.');
+        return;
       }
+      const slotId = owner.slotId;
       const prev = latestStateRef.current;
       if (prev && prev.id === next.id) {
         next=settleBusinessCareerExit(prev,next,catalog,'forced exit');
         const decision = choice ?? storyDecision(prev, next);
         if (decision) {
           const warn = () => setFeedback('Decision applied. Local checkpoint storage is unavailable.');
-          try { capture(slotId, prev, decision, warn); } catch { warn(); }
+          if (getDurableSlotRevision(slotId) === owner.revision && !saveFailureRef.current) {
+            try { capture(slotId, prev, decision, warn); } catch { warn(); }
+          }
           next = recordAnswer(next, decision);
         }
       }
@@ -502,66 +590,67 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       latestStateRef.current = safeNext;
       dispatch({ type: 'SET_STATE', payload: safeNext });
-      dispatch({ type: 'SET_SAVED_STATE', payload: safeNext });
-
+      pendingSaveStateRef.current = { state: safeNext, owner };
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
       if (!safeNext.alive) {
-        if (saveTimerRef.current !== null) {
-          window.clearTimeout(saveTimerRef.current);
-          saveTimerRef.current = null;
-        }
-        pendingSaveStateRef.current = null;
-        const revision=activeRevisionRef.current?.slotId===slotId?activeRevisionRef.current.revision:getDurableSlotRevision(slotId);
-        writePendingSave({state:safeNext,slotId,revision});
-        const hof = saveHallOfFameEntry(
-          buildHallOfFameEntry(safeNext, catalog, getLegacyScore(safeNext, catalog), 'fallen')
-        );
-        dispatch({ type: 'SET_HALL_OF_FAME', entries: hof });
+        void flushPendingSave();
         dispatch({ type: 'SET_PHASE', phase: 'gameover' });
         return;
       }
-
-      const revision=pendingSaveStateRef.current?.slotId===slotId?pendingSaveStateRef.current.revision:
-        activeRevisionRef.current?.slotId===slotId?activeRevisionRef.current.revision:getDurableSlotRevision(slotId);
-      pendingSaveStateRef.current = { state: safeNext, slotId, revision };
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
       saveTimerRef.current = window.setTimeout(() => {
         saveTimerRef.current = null;
-        const toSave = pendingSaveStateRef.current;
-        pendingSaveStateRef.current = null;
-        if (toSave) writePendingSave(toSave);
+        void flushPendingSave();
       }, 350);
     },
-    [catalog, setFeedback, flushPendingSave, writePendingSave]
+    [catalog, setFeedback, flushPendingSave, saveFailure]
   );
 
-  const commitSuccession = useCallback((parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode: 'estate' | 'vault_scenario'='estate', pendingHall?:HallOfLegendsEntry): boolean => {
-    if (latestStateRef.current !== parent || getActiveSaveSlotId() !== slotId) return false;
+  const commitSuccession = useCallback(async (parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode: 'estate' | 'vault_scenario'='estate', pendingHall?:HallOfLegendsEntry): Promise<boolean> => {
+    // If death's final-year save is in flight, let its exact CAS settle first.
+    if (inFlightSaveRef.current && !await inFlightSaveRef.current) return false;
+    if (latestStateRef.current !== parent || getActiveSaveSlotId() !== slotId || transitionInFlightRef.current || inFlightSaveRef.current) return false;
     recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-    // Do not flush pending parent actions before checking the baseline: another
-    // tab might have changed the slot during catalog hydration. Include those
-    // local actions in the single validated successor write instead.
-    const revision=activeRevisionRef.current?.slotId===slotId?activeRevisionRef.current.revision:null;
-    if(revision===null || getDurableSlotRevision(slotId)!==revision)return false;
+    const owner = activeRevisionRef.current;
+    const revision = owner?.slotId === slotId && owner.ownerId === parent.id ? owner.revision : null;
+    if (revision === null || getDurableSlotRevision(slotId) !== revision) return false;
     const aligned = alignArchiveAfterChronicleDedupe(next,dedupeChronicleEntries(next.chronicle),parent);
     const archived = captureMilestoneArchive(enforceAttributeHardCaps(applySandboxRules(aligned.state)),aligned.previous,aligned.discarded);
     const safeNext = archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
-    if (!(mode==='estate'?persistSuccessionState(parent,safeNext,slotId,pendingHall,revision):persistVaultScenarioState(parent,safeNext,slotId,revision))) return false;
-    if (mode==='estate')recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-    cancelPendingSave();
-    activeRevisionRef.current={slotId,revision:getDurableSlotRevision(slotId)};
-    lastActionDiffRef.current = null;
-    latestStateRef.current = safeNext;
-    dispatch({ type: 'SET_STATE', payload: safeNext });
-    dispatch({ type: 'SET_SAVED_STATE', payload: safeNext });
-    return true;
+    transitionInFlightRef.current = true;
+    try {
+      // Pending parent changes participate directly in the one atomic heir
+      // write. Do not flush and overwrite an intervening tab or show an heir
+      // before the authoritative slot+outbox transaction has committed.
+      const result = mode === 'estate'
+        ? await persistSuccessionStateDurable(parent,safeNext,slotId,pendingHall,revision)
+        : await persistVaultScenarioStateDurable(parent,safeNext,slotId,revision);
+      if (!result.success || !result.revision || result.durable === 'none') return false;
+      if (mode === 'estate') {
+        try { recoverPendingSuccessionHall(persistHallOfLegendsEntry); } catch { /* durable outbox remains for retry */ }
+      }
+      cancelPendingSave();
+      activeRevisionRef.current = {slotId, ownerId:safeNext.id, revision:result.revision};
+      saveFailureRef.current = null;
+      lastActionDiffRef.current = null;
+      latestStateRef.current = safeNext;
+      dispatch({ type: 'SET_STATE', payload: safeNext });
+      dispatch({ type: 'SET_SAVED_STATE', payload: safeNext });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      transitionInFlightRef.current = false;
+    }
   }, [cancelPendingSave]);
 
   const value: GameStateContextValue = useMemo(
     () => ({
       ...core,
       catalog,
+      playingSlotId: activeRevisionRef.current?.slotId ?? null,
       modalFlags,
       dispatchModal,
       makeModalSetter,

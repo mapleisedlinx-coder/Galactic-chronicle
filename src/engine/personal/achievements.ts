@@ -1,3 +1,5 @@
+import {isReplayLife} from '../replay/model';
+import {tickReplayProgress} from '../replay/progress';
 import type { ActiveScenarioProgress, CharacterState, DeepLifeState, SandboxRulesConfig } from '../types';
 import { readSafeJson, writeSafeJson } from '../safeStorage';
 import { computeChallengeLegacyScoreEstimate, saveWeeklyChallengeRecord } from '../weeklyChallenge';
@@ -162,6 +164,7 @@ export function evaluateLifetimeAchievements(
   state: CharacterState,
   existingMap: Record<string, string> = loadUnlockedAchievements()
 ): { unlockedMap: Record<string, string>; newlyUnlockedIds: string[] } {
+  if(isReplayLife(state))return {unlockedMap:existingMap,newlyUnlockedIds:[]};
   const dl = ensureDeepLifeState(state);
   const next = { ...existingMap };
   const newlyUnlockedIds: string[] = [];
@@ -234,7 +237,7 @@ export function syncDeepLifeMilestones(state: CharacterState): CharacterState {
     activeScenario: nextScenario,
   };
   evaluateLifetimeAchievements(updated);
-  return updated;
+  return tickReplayProgress(updated);
 }
 
 export function createScenarioInitialProgress(scenarioId: string): ActiveScenarioProgress | null {

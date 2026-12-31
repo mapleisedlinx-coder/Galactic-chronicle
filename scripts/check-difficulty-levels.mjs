@@ -52,7 +52,7 @@ try {
   assert.equal(await save(creator),undefined,'selecting difficulty before launch must not create a save');
   assert.ok(await creator.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'creator fits narrow Android viewport');
   await creator.screenshot({path:artifactDir+'/difficulty-creator.png'});
-  await creator.getByTestId('creator-launch-btn').click();
+  await creator.getByTestId('creator-launch-btn').click();await creator.getByTestId('launch-confirm-btn').click();
   await waitDifficulty(creator,'hard');
   assert.equal((await save(creator)).name,'Difficulty QA');
   await creator.close();

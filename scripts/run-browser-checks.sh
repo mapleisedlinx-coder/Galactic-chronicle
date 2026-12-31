@@ -80,7 +80,7 @@ run_suite() {
   local suite="$1" limit=4m status log started="$SECONDS"
   local -a node_args=()
   [[ "$suite" == check-reimagined ]] && limit=16m
-  if [[ "$suite" == check-catalog-artwork ]]; then
+  if [[ "$suite" == check-catalog-artwork || "$suite" == check-slot-transactions ]]; then
     limit=10m
     node_args=(--import tsx)
   fi

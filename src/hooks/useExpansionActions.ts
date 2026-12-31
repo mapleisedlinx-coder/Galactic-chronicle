@@ -155,7 +155,7 @@ export function useExpansionActions(
       if (!hydrated || latestStateRef.current !== state || targetEraId !== heirState.eraId || getActiveSaveSlotId()!==slotId) {
         showFeedback('The current life or catalog changed. Review the Vault scenario before retrying.'); return false;
       }
-      if (!commitSuccession(state,heirState,slotId,'vault_scenario')) {
+      if (!await commitSuccession(state,heirState,slotId,'vault_scenario')) {
         showFeedback('Vault scenario could not be saved safely. Your original life remains active. Another tab may have changed the slot, or browser storage may be full. Export a backup before reloading or retrying.'); return false;
       }
       if (state) {
