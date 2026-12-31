@@ -23,7 +23,7 @@ export function LaunchSlotDialog({slots,defaultSlot,name,age,busy,error,retry,on
       </header>
       <div className="p-4 space-y-3">
         <div role="group" aria-label="Destination save slot" className="space-y-2">
-          {slots.map(({slot})=><button key={slot.slotId} type="button" disabled={busy} data-testid={'launch-slot-'+slot.slotId} aria-pressed={selected===slot.slotId} onClick={()=>{setSelected(slot.slotId as SaveSlotId);setReplace(false);}} className={`w-full min-h-[52px] rounded-lg border p-3 text-left text-xs break-words ${selected===slot.slotId?'border-[#E0A43E] bg-[#27231C]':'border-white/15 bg-[#0D1015]'}`}>
+          {slots.map(({slot})=><button key={slot.slotId} style={{minHeight:52}} type="button" disabled={busy} data-testid={'launch-slot-'+slot.slotId} aria-pressed={selected===slot.slotId} onClick={()=>{setSelected(slot.slotId as SaveSlotId);setReplace(false);}} className={`w-full min-h-[52px] rounded-lg border p-3 text-left text-xs break-words ${selected===slot.slotId?'border-[#E0A43E] bg-[#27231C]':'border-white/15 bg-[#0D1015]'}`}>
             <strong className="block text-sm">{slot.label} · {slot.isEmpty?'Empty':'Occupied'}</strong>{!slot.isEmpty&&<span className="block text-[#CBD5E1]">{slot.characterName} · Age {slot.age} · {slot.eraName??slot.eraId} · {slot.currentYear!==undefined?formatGalacticYear(slot.currentYear):'Unknown year'}{slot.timelineName?' · '+slot.timelineName:''}</span>}
           </button>)}
         </div>

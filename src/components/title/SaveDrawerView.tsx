@@ -70,7 +70,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                   Resume a life or manage your backups.
                 </p>
               </div>
-              <button style={{minHeight:46}}
+              <button style={{minHeight:46,minWidth:46}}
                 type="button"
                 aria-label="Close save slots"
                 onClick={() => setSlotsOpen(false)}
@@ -142,7 +142,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                         >
                           Load & Resume
                         </button>
-                        <button style={{minHeight:46}}
+                        <button style={{minHeight:46,minWidth:46}}
                           type="button"
                           data-testid={'save-delete-'+slotId}
                           onClick={() => handleDeleteSlot(slotId)}
