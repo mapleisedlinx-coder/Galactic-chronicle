@@ -72,8 +72,43 @@ export function portraitIdentitySeed(name:string,speciesId:string,gender:Charact
   for(let i=0;i<key.length;i++) h=Math.imul(h^key.charCodeAt(i),16777619);
   return h>>>0;
 }
+export type PortraitAgeStage = 'infant' | 'child' | 'teen' | 'adult' | 'elder';
+export const PORTRAIT_AGE_STAGES: readonly PortraitAgeStage[] = ['infant', 'child', 'teen', 'adult', 'elder'];
+
+/** Number of age columns per portrait atlas (4 for legacy sheets, 5 once Teen stage is remade). */
+export const PORTRAIT_ATLAS_COLUMNS: Record<PortraitAtlasId, 4 | 5> = {
+  'human-a': 5, 'human-b': 5, 'human-c': 5, 'human-d': 5,
+  'lekku': 5, 'horns-blue': 5, 'sith-mirialan': 5, 'miraluka-wookiee': 5,
+  'rodian-lasat': 5, 'moncal-bothan': 5, 'kel-nautolan': 5, 'droids-clones': 4,
+  'lekku-ii': 5, 'horns-blue-ii': 5, 'mirialan-sith-ii': 5, 'miraluka-wookiee-ii': 5,
+  'rodian-lasat-ii': 5, 'moncal-bothan-ii': 5, 'kel-nautolan-ii': 5, 'droid-ii': 5, 'clones-ii': 5,
+};
+
+export function getPortraitAtlasColumns(atlas: PortraitAtlasId): 4 | 5 {
+  return PORTRAIT_ATLAS_COLUMNS[atlas] ?? 4;
+}
+
+export function resolvePortraitAgeColumn(
+  species: string,
+  ageStage: CharacterVisualProfile['ageStage'],
+  age: number,
+  columns: 4 | 5,
+): number {
+  if (columns === 5) {
+    // A droid does not biologically age. Its chassis progressively weathers across 5 wear tiers.
+    if (species === 'droid') return age < 15 ? 0 : age < 35 ? 1 : age < 60 ? 2 : age < 95 ? 3 : 4;
+    // Military-age clones physically mature at around half biological time, with a dedicated Cadet/Teen stage.
+    if (species === 'clone') return age < 3 ? 0 : age < 8 ? 1 : age < 12 ? 2 : age < 36 ? 3 : 4;
+    return ageStage === 'infant' ? 0 : ageStage === 'child' ? 1 : ageStage === 'teen' ? 2 : ageStage === 'elder' ? 4 : 3;
+  }
+  // Legacy 4-column atlas fallback: teenage years interpolate between child and adult.
+  if (species === 'droid') return age < 25 ? 0 : age < 55 ? 1 : age < 95 ? 2 : 3;
+  if (species === 'clone') return age < 3 ? 0 : age < 10 ? 1 : age < 36 ? 2 : 3;
+  return ageStage === 'infant' ? 0 : ageStage === 'child' ? 1 : ageStage === 'teen' ? (age < 16 ? 1 : 2) : ageStage === 'elder' ? 3 : 2;
+}
+
 export type CinematicPortrait = {
-  atlas:PortraitAtlasId; row:number; column:number; lineage:string; src:string;
+  atlas:PortraitAtlasId; row:number; column:number; columns:4|5; lineage:string; src:string;
   mirror:boolean; colorFilter:string;
 };
 export function selectCinematicPortrait(profile: Pick<CharacterVisualProfile,'speciesId'|'gender'|'ageStage'|'identitySeed'> & {droidChassis?:'battle'},age:number):CinematicPortrait {
@@ -90,19 +125,13 @@ export function selectCinematicPortrait(profile: Pick<CharacterVisualProfile,'sp
   const row=species==='droid'&&profile.droidChassis==='battle'
     ? pool.find(l=>l.atlas==='droid-ii'&&l.row===0)!
     : group[seed%group.length];
-  // The teenage years interpolate visually by using the mature youth image
-  // until 16, then the young-adult image. The row never changes.
-  let column=profile.ageStage==='infant'?0:profile.ageStage==='child'?1:profile.ageStage==='teen'?(age<16?1:2):profile.ageStage==='elder'?3:2;
-  // A droid does not biologically age. Its chassis progressively weathers.
-  if(species==='droid') column=age<25?0:age<55?1:age<95?2:3;
-  // Military-age clones physically mature at around half biological time;
-  // this is a picture only and does not change legal or gameplay age gates.
-  if(species==='clone') column=age<3?0:age<10?1:age<36?2:3;
+  const columns=getPortraitAtlasColumns(row.atlas);
+  const column=resolvePortraitAgeColumn(species,profile.ageStage,age,columns);
   const mirror=Boolean((seed>>>7)&1);
   const brightness=.94+((seed>>>12)%13)/100;
   // Small deterministic variations keep repeated contact portraits distinct
   // without inventing impossible Chiss eyes, Mon Calamari skin or other lore.
   const saturation=.93+((seed>>>18)%15)/100;
-  return {atlas:row.atlas,row:row.row,column,lineage:row.atlas+'-'+row.row,
+  return {atlas:row.atlas,row:row.row,column,columns,lineage:row.atlas+'-'+row.row,
     src:'./art/portraits/'+row.atlas+'.webp',mirror,colorFilter:`brightness(${brightness.toFixed(2)}) saturate(${saturation.toFixed(2)})`};
 }

@@ -34,8 +34,8 @@ try{
     const src=await avatar.locator('img').first().getAttribute('src');
     const atlas=manifest.find(a=>src.endsWith(`/${a.atlas}.webp`));
     assert.equal(atlas?.rows[Number(cell.split(':')[0])],sp.id,`${sp.id}/${lineage}`);
-    assert.ok(await avatar.locator('img').first().evaluate(async img=>{await img.decode();return img.naturalWidth===1200;}));
-    const expected=sp.id==='droid'?0:age===18?2:0;
+    assert.ok(await avatar.locator('img').first().evaluate(async (img, expectedWidth)=>{await img.decode();return img.naturalWidth===expectedWidth;}, atlas.width));
+    const expected=sp.id==='droid'?0:age===18?(atlas.columns===5?3:2):0;
     assert.equal(Number(cell.split(':')[1]),expected,`${sp.id}/${age}`);
     if(atlas.atlas.endsWith('-ii'))newBoards.add(atlas.atlas);
     return lineage;

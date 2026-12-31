@@ -359,6 +359,9 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       if (key === 'droid-workshop-section') {
         document.querySelector<HTMLButtonElement>('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
       }
+      if (key.startsWith('youth-')) {
+        document.querySelector<HTMLButtonElement>('[data-testid="youth-hub-card"][data-collapsed="true"] > button[aria-expanded="false"]')?.click();
+      }
       // Focus Mode unmounts the drawer contents. Reveal it before seeking the lazy launcher.
       if (['legends','letters','annual-routine-strip'].includes(key)) {
         document.querySelector<HTMLButtonElement>('#story-focus-consoles[data-collapsed="true"] > button[aria-expanded="false"]')?.click();

@@ -10,8 +10,12 @@ import {
   evaluateReflexPulseSeriesTier,
   evaluateSlicingDrillTier,
   evaluateTargetVolleyTier,
+  generateVolleyWave,
   getAvailableCapersForState,
   getReflexDrillZones,
+  getReflexPulseSpeed,
+  getSlicingTrackSpeed,
+  getSlicingTrackStart,
   getYearlyYouthDrill,
   getYouthDrillYearTier,
   getYouthPacingSummary,
@@ -24,6 +28,7 @@ import {
   resolveYouthReflexDrill,
   resolveYouthReflexPulseSeries,
   selectYouthFirstKeepsake,
+  VOLLEY_MINE_GRACE_MS,
   YOUTH_DRILL_GAMES,
 } from './youthEngine';
 
@@ -127,6 +132,52 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(seriesGold.success, true);
     assert.equal(getYouthDrillYearTier(seriesGold.state), 'gold');
     assert.equal(ensureYouthJourneyState(seriesGold.state).drillWins, 1);
+  });
+
+  it('prevents Holo-Target Volley bait-and-switch mines and keeps Reflex & Slicing pacing fair', () => {
+    // 1. Volley wave never puts a mine or duplicate target on the previous target or just-tapped cell
+    assert.ok(VOLLEY_MINE_GRACE_MS >= 150);
+    for (let prevTarget = 0; prevTarget < 9; prevTarget += 1) {
+      for (let sample = 0; sample < 25; sample += 1) {
+        let seed = (prevTarget + 1) * 97 + sample * 31;
+        const rng = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        const waveYoung = generateVolleyWave(2, prevTarget, prevTarget, rng);
+        assert.equal(waveYoung.length, 9);
+        assert.equal(waveYoung.filter((c) => c === 'target').length, 1);
+        assert.equal(waveYoung.filter((c) => c === 'decoy').length, 1);
+        assert.equal(waveYoung[prevTarget], 'empty', 'Previous target slot stays safe on wave swap');
+
+        const waveOlder = generateVolleyWave(12, prevTarget, (prevTarget + 1) % 9, rng);
+        assert.equal(waveOlder.filter((c) => c === 'target').length, 1);
+        assert.equal(waveOlder.filter((c) => c === 'decoy').length, 2);
+        assert.notEqual(waveOlder[prevTarget], 'decoy', 'Never bait-and-switch mine onto previous target');
+        assert.notEqual(waveOlder[(prevTarget + 1) % 9], 'decoy', 'Never spawn mine onto just-tapped cell');
+      }
+    }
+
+    // 2. Reflex pulse speed escalates smoothly by stage & round, slows under reduceMotion, and remains humanly lockable
+    const cradleR0 = getReflexPulseSpeed(1.05, 0, false);
+    const cradleR2 = getReflexPulseSpeed(1.05, 2, false);
+    const teenR2 = getReflexPulseSpeed(1.78, 2, false);
+    const teenR2Reduced = getReflexPulseSpeed(1.78, 2, true);
+    assert.ok(cradleR2 > cradleR0);
+    assert.ok(teenR2 > cradleR2);
+    assert.ok(teenR2 <= 1.3, 'Teen pulse 3 speed stays humanly reactable');
+    assert.ok(teenR2Reduced < teenR2);
+
+    // 3. Datapad slicing tracks always start at alternating outer edges well outside the center lock gate
+    for (let idx = 0; idx < 4; idx += 1) {
+      const start = getSlicingTrackStart(idx);
+      assert.ok(Math.abs(start.pos - 0.5) >= 0.3, `Track ${idx} starts outside center target zone`);
+      assert.equal(start.dir, idx % 2 === 0 ? 1 : -1);
+      const speed = getSlicingTrackSpeed(idx, false);
+      const reducedSpeed = getSlicingTrackSpeed(idx, true);
+      assert.ok(speed >= 0.7 && speed <= 1.2);
+      assert.ok(reducedSpeed < speed);
+    }
   });
 
   it('lets kids pick a first keepsake, join a youth club, and earn annual club growth on ageUpYear', () => {

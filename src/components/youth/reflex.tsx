@@ -5,18 +5,21 @@ import type { CharacterState } from '../../engine/types';
 import {
   evaluateReflexPulseAttempt,
   getReflexDrillZones,
+  getReflexPulseSpeed,
   REFLEX_PULSE_ROUNDS,
   resolveYouthReflexPulseSeries,
   type YouthActionResult,
   type YouthStageDef,
 } from '../../engine/youthEngine';
 import { playDatapadTone } from '../../engine/sound';
-import { TAP_BOUNCE_GUARD_MS } from './controls';
+import { createInstantTapHandlers, TAP_BOUNCE_GUARD_MS } from './controls';
 
 // ============================================================================
-// 1. MULTI-PULSE REFLEX DRILL (Start + 3 Timed Locks, Surging Velocity)
+// 1. MULTI-PULSE REFLEX DRILL (Start + 3 Timed Locks, Smooth Escalating Sweep)
 // ============================================================================
 type PulseRoundGrade = 'pending' | 'gold' | 'silver' | 'standard';
+
+const PULSE_INTERMISSION_MS = 240;
 
 export const ReflexPulseSubgame: React.FC<{
   state: CharacterState;
@@ -43,69 +46,103 @@ export const ReflexPulseSubgame: React.FC<{
   const [roundGrades, setRoundGrades] = useState<PulseRoundGrade[]>(() =>
     Array(REFLEX_PULSE_ROUNDS).fill('pending')
   );
+  const [lastLockFlash, setLastLockFlash] = useState<{
+    pos: number;
+    tier: 'gold' | 'silver' | 'standard';
+  } | null>(null);
 
   const stateRef = useRef(state);
   stateRef.current = state;
-  const posRef = useRef(0.16);
-  const dirRef = useRef(1);
-  const phaseSweepRef = useRef(0);
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+  const onCommitResultRef = useRef(onCommitResult);
+  onCommitResultRef.current = onCommitResult;
+  const phaseRef = useRef<'idle' | 'active' | 'done'>('idle');
+  const posRef = useRef(0.14);
+  const dirRef = useRef<1 | -1>(1);
   const roundIndexRef = useRef(0);
   const lockedPositionsRef = useRef<number[]>([]);
   const committedRef = useRef(false);
+  const pauseUntilRef = useRef(0);
+  const pendingLaunchRoundRef = useRef<number | null>(null);
   const lastActionTsRef = useRef(0);
+  const lastPointerTsRef = useRef(0);
   const markerRef = useRef<HTMLDivElement | null>(null);
 
+  const syncMarkerDom = (pos: number) => {
+    if (markerRef.current) {
+      markerRef.current.style.left = `${Math.round(pos * 1000) / 10}%`;
+      markerRef.current.dataset.cursorPos = pos.toFixed(3);
+    }
+  };
+
   const resetPulseDrill = () => {
+    phaseRef.current = 'idle';
     setPhase('idle');
     setRoundIndex(0);
     roundIndexRef.current = 0;
     setRoundGrades(Array(REFLEX_PULSE_ROUNDS).fill('pending'));
+    setLastLockFlash(null);
     lockedPositionsRef.current = [];
     committedRef.current = false;
-    posRef.current = 0.16;
+    pauseUntilRef.current = 0;
+    pendingLaunchRoundRef.current = null;
+    posRef.current = 0.14;
     dirRef.current = 1;
-    phaseSweepRef.current = 0;
-    if (markerRef.current) {
-      markerRef.current.style.left = '16%';
-      markerRef.current.dataset.cursorPos = '0.160';
-    }
+    syncMarkerDom(0.14);
   };
 
   useEffect(() => {
     resetPulseDrill();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.id, state.age]);
 
   useEffect(() => {
     if (!open) {
       resetPulseDrill();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   useEffect(() => {
     if (!open || phase !== 'active' || goldAchieved || !state.alive) {
       if (goldAchieved && markerRef.current) {
-        markerRef.current.style.left = `${Math.round(posRef.current * 1000) / 10}%`;
+        syncMarkerDom(posRef.current);
       }
       return;
     }
 
     let rafId = 0;
     let prevTs: number | null = null;
-    const roundMultiplier = 1 + roundIndex * 0.14;
-    const baseSpeed = (reduceMotion ? stage.drillSpeed * 0.62 : stage.drillSpeed) * roundMultiplier;
 
     const tick = (now: number) => {
+      if (phaseRef.current !== 'active') return;
       if (prevTs === null) prevTs = now;
       const dt = Math.max(0, Math.min(0.05, (now - prevTs) / 1000));
       prevTs = now;
 
-      phaseSweepRef.current += dt * 3.1;
-      const centerProximity = Math.max(0, 1 - Math.abs(posRef.current - 0.5) * 2.4);
-      const surge = reduceMotion
-        ? 1
-        : 1 + 0.32 * centerProximity + 0.16 * Math.sin(phaseSweepRef.current);
+      if (pauseUntilRef.current > 0) {
+        if (now < pauseUntilRef.current) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        pauseUntilRef.current = 0;
+        const launchRound = pendingLaunchRoundRef.current;
+        pendingLaunchRoundRef.current = null;
+        if (launchRound !== null) {
+          const nextStartPos = launchRound % 2 === 1 ? 0.88 : 0.12;
+          posRef.current = nextStartPos;
+          dirRef.current = launchRound % 2 === 1 ? -1 : 1;
+          syncMarkerDom(nextStartPos);
+        }
+      }
 
-      let next = posRef.current + dirRef.current * baseSpeed * surge * dt;
+      const speed = getReflexPulseSpeed(
+        stageRef.current.drillSpeed,
+        roundIndexRef.current,
+        reduceMotion
+      );
+      let next = posRef.current + dirRef.current * speed * dt;
       if (next >= 0.96) {
         next = 0.96;
         dirRef.current = -1;
@@ -114,16 +151,13 @@ export const ReflexPulseSubgame: React.FC<{
         dirRef.current = 1;
       }
       posRef.current = next;
-      if (markerRef.current) {
-        markerRef.current.style.left = `${Math.round(next * 1000) / 10}%`;
-        markerRef.current.dataset.cursorPos = next.toFixed(3);
-      }
+      syncMarkerDom(next);
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [open, phase, roundIndex, goldAchieved, state.alive, stage.drillSpeed, reduceMotion]);
+  }, [open, phase, goldAchieved, state.alive, reduceMotion]);
 
   const silverLeftPct = Math.round((0.5 - zones.silverHalfWidth) * 1000) / 10;
   const silverWidthPct = Math.round(zones.silverHalfWidth * 2000) / 10;
@@ -134,17 +168,17 @@ export const ReflexPulseSubgame: React.FC<{
     if (!stateRef.current.alive || goldAchieved) return;
     lastActionTsRef.current = performance.now();
     committedRef.current = false;
+    pauseUntilRef.current = 0;
+    pendingLaunchRoundRef.current = null;
     lockedPositionsRef.current = [];
     roundIndexRef.current = 0;
-    posRef.current = 0.14;
+    posRef.current = 0.12;
     dirRef.current = 1;
-    phaseSweepRef.current = 0;
-    if (markerRef.current) {
-      markerRef.current.style.left = '14%';
-      markerRef.current.dataset.cursorPos = '0.140';
-    }
+    syncMarkerDom(0.12);
+    setLastLockFlash(null);
     setRoundIndex(0);
     setRoundGrades(Array(REFLEX_PULSE_ROUNDS).fill('pending'));
+    phaseRef.current = 'active';
     setPhase('active');
     playDatapadTone('confirm');
   };
@@ -154,49 +188,68 @@ export const ReflexPulseSubgame: React.FC<{
     const now = performance.now();
     if (now - lastActionTsRef.current < TAP_BOUNCE_GUARD_MS) return;
 
-    if (phase !== 'active') {
+    if (phaseRef.current !== 'active') {
       startSeries();
       return;
     }
 
-    if (committedRef.current) return;
+    if (committedRef.current || pauseUntilRef.current > now) return;
     lastActionTsRef.current = now;
 
     const currentIdx = roundIndexRef.current;
     const lockedPos = posRef.current;
-    const attempt = evaluateReflexPulseAttempt(lockedPos, stage.id);
+    const attempt = evaluateReflexPulseAttempt(lockedPos, stageRef.current.id);
     const nextPositions = [...lockedPositionsRef.current, lockedPos];
     lockedPositionsRef.current = nextPositions;
 
+    setLastLockFlash({ pos: lockedPos, tier: attempt.tier });
     setRoundGrades((prev) => prev.map((g, i) => (i === currentIdx ? attempt.tier : g)));
     playDatapadTone(attempt.tier === 'standard' ? 'alert' : 'confirm');
 
     if (currentIdx + 1 >= REFLEX_PULSE_ROUNDS) {
       committedRef.current = true;
+      phaseRef.current = 'done';
       setPhase('done');
-      onCommitResult(resolveYouthReflexPulseSeries(stateRef.current, nextPositions));
+      onCommitResultRef.current(resolveYouthReflexPulseSeries(stateRef.current, nextPositions));
     } else {
       const nextRound = currentIdx + 1;
       roundIndexRef.current = nextRound;
       setRoundIndex(nextRound);
-      // Alternate start side and direction on subsequent pulses so timing stays fresh
-      const nextStartPos = nextRound % 2 === 1 ? 0.86 : 0.14;
-      posRef.current = nextStartPos;
-      dirRef.current = nextRound % 2 === 1 ? -1 : 1;
-      if (markerRef.current) {
-        markerRef.current.style.left = `${Math.round(nextStartPos * 1000) / 10}%`;
-        markerRef.current.dataset.cursorPos = nextStartPos.toFixed(3);
-      }
+      pendingLaunchRoundRef.current = nextRound;
+      pauseUntilRef.current = now + PULSE_INTERMISSION_MS;
     }
   };
 
+  const handleActionRef = useRef(handleAction);
+  handleActionRef.current = handleAction;
+
+  useEffect(() => {
+    if (!open || phase !== 'active' || goldAchieved || !state.alive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      e.stopPropagation();
+      handleActionRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, phase, goldAchieved, state.alive]);
+
+  const tapHandlers = createInstantTapHandlers(handleAction, lastPointerTsRef);
+
   return (
-    <div className="space-y-2.5" data-testid="youth-reflex-game" data-drill-phase={phase}>
+    <div
+      className="space-y-2.5"
+      data-testid="youth-reflex-game"
+      data-drill-phase={phase}
+      data-drill-active={phase === 'active' ? 'true' : 'false'}
+    >
       <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           {phase === 'active'
-            ? `Pulse ${roundIndex + 1} of ${REFLEX_PULSE_ROUNDS} · 2+ Golds & 0 misses = Gold`
-            : `${REFLEX_PULSE_ROUNDS} pulses · 2+ Golds = Gold`}
+            ? `Pulse ${roundIndex + 1} of ${REFLEX_PULSE_ROUNDS} · Tap or press Space`
+            : `${REFLEX_PULSE_ROUNDS} pulses · 2+ Golds & 0 misses = Gold`}
         </span>
         <div className="flex items-center gap-1" aria-label="Pulse round scores">
           {roundGrades.map((grade, idx) => {
@@ -247,6 +300,20 @@ export const ReflexPulseSubgame: React.FC<{
             GOLD
           </span>
         </div>
+        {/* Last Lock Ghost Pin */}
+        {lastLockFlash && (
+          <div
+            aria-hidden="true"
+            className={`absolute top-1.5 bottom-1.5 w-1 -ml-0.5 rounded-full pointer-events-none ${
+              lastLockFlash.tier === 'gold'
+                ? 'bg-amber-300/80'
+                : lastLockFlash.tier === 'silver'
+                  ? 'bg-emerald-300/75'
+                  : 'bg-rose-400/75'
+            }`}
+            style={{ left: `${Math.round(lastLockFlash.pos * 1000) / 10}%` }}
+          />
+        )}
         {/* Moving Target Marker */}
         <div
           ref={markerRef}
@@ -265,8 +332,8 @@ export const ReflexPulseSubgame: React.FC<{
         type="button"
         data-testid="youth-drill-snap-btn"
         disabled={!state.alive || goldAchieved}
-        onClick={handleAction}
-        className={`w-full min-h-[46px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+        {...tapHandlers}
+        className={`w-full min-h-[46px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all touch-manipulation ${
           goldAchieved
             ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
             : phase === 'active'

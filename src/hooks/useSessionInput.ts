@@ -20,7 +20,7 @@ export function useSessionInput(
   useEffect(() => {
     const onGlobalShortcut = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || phase !== 'playing' || activeMinigame || !state?.alive || navigationOpen) return;
-      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], [data-drill-active="true"]')) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = document.activeElement as HTMLElement | null;
       const tag = el?.tagName;

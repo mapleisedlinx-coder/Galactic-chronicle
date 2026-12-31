@@ -399,6 +399,77 @@ export function evaluateTargetVolleyTier(
   return 'standard';
 }
 
+export type VolleyCellKind = 'empty' | 'target' | 'decoy';
+
+export const VOLLEY_MINE_GRACE_MS = 180;
+
+/**
+ * Generates the next 3x3 Holo-Target Volley wave while preventing unfair
+ * bait-and-switch mines on the cell that was just a target or just tapped.
+ */
+export function generateVolleyWave(
+  age: number,
+  prevTargetIdx: number | null = null,
+  lastTappedIdx: number | null = null,
+  rng: RngFn = Math.random
+): VolleyCellKind[] {
+  const next: VolleyCellKind[] = Array(9).fill('empty');
+
+  const targetCandidates: number[] = [];
+  for (let i = 0; i < 9; i += 1) {
+    if (i !== prevTargetIdx && i !== lastTappedIdx) {
+      targetCandidates.push(i);
+    }
+  }
+  const targetPool = targetCandidates.length > 0 ? targetCandidates : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const targetIdx = targetPool[Math.floor(rng() * targetPool.length)] ?? targetPool[0];
+  next[targetIdx] = 'target';
+
+  const decoyCount = age >= 8 ? 2 : 1;
+  const decoyCandidates: number[] = [];
+  for (let i = 0; i < 9; i += 1) {
+    if (next[i] === 'empty' && i !== prevTargetIdx && i !== lastTappedIdx) {
+      decoyCandidates.push(i);
+    }
+  }
+  for (let d = 0; d < decoyCount && decoyCandidates.length > 0; d += 1) {
+    const pickPos = Math.floor(rng() * decoyCandidates.length);
+    const decoyIdx = decoyCandidates.splice(pickPos, 1)[0];
+    if (decoyIdx !== undefined) {
+      next[decoyIdx] = 'decoy';
+    }
+  }
+
+  return next;
+}
+
+/**
+ * Computes smooth, skill-based sweep speed for Reflex Pulse without
+ * an unfair acceleration spike directly inside the narrow center Gold gate.
+ */
+export function getReflexPulseSpeed(
+  stageDrillSpeed: number,
+  roundIndex: number,
+  reduceMotion: boolean
+): number {
+  const base = Math.max(0.4, stageDrillSpeed) * 0.58;
+  const roundMultiplier = 1 + Math.max(0, roundIndex) * 0.08;
+  return base * roundMultiplier * (reduceMotion ? 0.62 : 1);
+}
+
+/**
+ * Starts every Datapad Slicing track cleanly at an alternating outer edge
+ * so no cipher ever begins pre-positioned inside the center lock band.
+ */
+export function getSlicingTrackStart(trackIndex: number): { pos: number; dir: 1 | -1 } {
+  return trackIndex % 2 === 0 ? { pos: 0.1, dir: 1 } : { pos: 0.9, dir: -1 };
+}
+
+export function getSlicingTrackSpeed(trackIndex: number, reduceMotion: boolean): number {
+  const base = 0.74 + Math.max(0, trackIndex) * 0.12;
+  return base * (reduceMotion ? 0.62 : 1);
+}
+
 export function evaluateSlicingDrillTier(
   perfectLocks: number,
   totalTracks: number,

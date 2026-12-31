@@ -35,7 +35,7 @@ export function CinematicFace({
           decoding="async"
           className="absolute block select-none pointer-events-none"
           style={{
-            maxWidth:'none',width:'400%',height:'400%',
+            maxWidth:'none',width:`${portrait.columns*100}%`,height:'400%',
             left:`-${portrait.column*100}%`,top:`-${portrait.row*100}%`,
             filter:portrait.colorFilter,
           }}

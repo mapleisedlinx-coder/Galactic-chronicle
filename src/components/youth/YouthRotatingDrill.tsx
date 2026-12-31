@@ -53,6 +53,27 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
   const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
   useEffect(() => subscribeReduceMotion((next) => setReduceMotion(next)), []);
 
+  const [lastDrillResult, setLastDrillResult] = useState<{
+    headline: string;
+    narrative: string;
+    rewardSummary: string;
+    tone: YouthActionResult['tone'];
+  } | null>(null);
+
+  useEffect(() => {
+    setLastDrillResult(null);
+  }, [state.id, state.age]);
+
+  const handleDrillCommit = (res: YouthActionResult) => {
+    setLastDrillResult({
+      headline: res.headline,
+      narrative: res.narrative,
+      rewardSummary: res.rewardSummary,
+      tone: res.tone,
+    });
+    onCommitResult(res);
+  };
+
   const titleText =
     activeDrill.id === 'reflex_pulse' ? stage.drillTitle : activeDrill.name;
   const subtitleText =
@@ -60,6 +81,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
 
   return (
     <div
+      id="youth-reflex-drill"
       data-testid="youth-reflex-drill"
       data-drill-game={activeDrill.id}
       className="rounded-xl border border-[#243449] bg-[#0B111B] p-3 space-y-2.5"
@@ -102,7 +124,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
           reduceMotion={reduceMotion}
-          onCommitResult={onCommitResult}
+          onCommitResult={handleDrillCommit}
         />
       )}
 
@@ -116,7 +138,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
           reduceMotion={reduceMotion}
-          onCommitResult={onCommitResult}
+          onCommitResult={handleDrillCommit}
         />
       )}
 
@@ -130,7 +152,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
           reduceMotion={reduceMotion}
-          onCommitResult={onCommitResult}
+          onCommitResult={handleDrillCommit}
         />
       )}
 
@@ -144,8 +166,30 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
           drillPlayedThisYear={drillPlayedThisYear}
           drillYearTier={drillYearTier}
           reduceMotion={reduceMotion}
-          onCommitResult={onCommitResult}
+          onCommitResult={handleDrillCommit}
         />
+      )}
+
+      {lastDrillResult && (
+        <div
+          data-testid="youth-drill-inline-result"
+          aria-live="polite"
+          className={`rounded-lg border px-2.5 py-2 space-y-0.5 text-[11px] ${
+            lastDrillResult.tone === 'promote'
+              ? 'border-[#4EBA87]/55 bg-[#0D1E18] text-[#D1FAE5]'
+              : lastDrillResult.tone === 'confirm'
+                ? 'border-[#E0A43E]/45 bg-[#18150D] text-[#FEF3C7]'
+                : 'border-[#38BDF8]/35 bg-[#0D1724] text-[#E2E8F0]'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="font-bold text-white">{lastDrillResult.headline}</span>
+            <span className="font-mono-tabular text-[10px] font-semibold text-[#4EBA87]">
+              {lastDrillResult.rewardSummary}
+            </span>
+          </div>
+          <p className="text-[#CBD5E1] leading-snug">{lastDrillResult.narrative}</p>
+        </div>
       )}
 
       {reduceMotion && !goldAchievedThisYear && state.alive && (

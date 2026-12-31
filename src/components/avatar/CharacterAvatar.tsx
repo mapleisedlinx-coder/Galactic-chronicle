@@ -156,6 +156,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = React.memo(
         data-portrait-lineage={face.lineage}
         data-portrait-age={profile.ageStage}
         data-portrait-cell={face.row+':'+face.column}
+        data-portrait-columns={face.columns}
         data-status-badges={badgeKinds}
         className={`relative shrink-0 select-none ${SIZE_CLASSES[size]} ${className}`}
         style={{

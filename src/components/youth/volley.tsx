@@ -4,18 +4,20 @@ import { CheckCircle2, Crosshair, Play, ShieldAlert } from 'lucide-react';
 import type { CharacterState } from '../../engine/types';
 import {
   evaluateTargetVolleyTier,
+  generateVolleyWave,
   resolveYouthDrillOutcome,
+  VOLLEY_MINE_GRACE_MS,
+  type VolleyCellKind,
   type YouthActionResult,
   type YouthDrillGameDef,
   type YouthStageDef,
 } from '../../engine/youthEngine';
 import { playDatapadTone } from '../../engine/sound';
+import { createInstantTapHandlers } from './controls';
 
 // ============================================================================
 // 3. HOLO-TARGET VOLLEY (Fast 3x3 Reaction Grid with Red Decoy Mines)
 // ============================================================================
-type TargetCellKind = 'empty' | 'target' | 'decoy';
-
 export const HoloTargetVolleySubgame: React.FC<{
   state: CharacterState;
   stage: YouthStageDef;
@@ -39,18 +41,28 @@ export const HoloTargetVolleySubgame: React.FC<{
 }) => {
   const durationSec = drillDef.durationSec ?? 8;
   const goldReq = drillDef.goldHitsByStage?.[stage.id] ?? 8;
-  const baseDwellMs = drillDef.dwellMsByStage?.[stage.id] ?? 620;
+  const baseDwellMs = drillDef.dwellMsByStage?.[stage.id] ?? 820;
   const dwellMs = reduceMotion ? Math.round(baseDwellMs * 1.35) : baseDwellMs;
 
   const [running, setRunning] = useState(false);
   const [timeLeftMs, setTimeLeftMs] = useState(durationSec * 1000);
-  const [cells, setCells] = useState<TargetCellKind[]>(() => Array(9).fill('empty'));
+  const [cells, setCells] = useState<VolleyCellKind[]>(() => Array(9).fill('empty'));
   const [hits, setHits] = useState(0);
   const [decoyHits, setDecoyHits] = useState(0);
 
   const stateRef = useRef(state);
   stateRef.current = state;
-  const cellsRef = useRef<TargetCellKind[]>(Array(9).fill('empty'));
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
+  const dwellMsRef = useRef(dwellMs);
+  dwellMsRef.current = dwellMs;
+  const onCommitResultRef = useRef(onCommitResult);
+  onCommitResultRef.current = onCommitResult;
+
+  const cellsRef = useRef<VolleyCellKind[]>(Array(9).fill('empty'));
+  const prevTargetIdxRef = useRef<number | null>(null);
+  const lastAutoSwapTsRef = useRef(0);
+  const lastCellPointerTsRef = useRef(0);
   const hitsRef = useRef(0);
   const decoyRef = useRef(0);
   const runningRef = useRef(false);
@@ -59,12 +71,16 @@ export const HoloTargetVolleySubgame: React.FC<{
   const tickTimerRef = useRef<number | null>(null);
   const endTsRef = useRef(0);
 
-  const stopLoops = () => {
-    runningRef.current = false;
+  const clearSpawnTimer = () => {
     if (spawnTimerRef.current !== null) {
-      window.clearInterval(spawnTimerRef.current);
+      window.clearTimeout(spawnTimerRef.current);
       spawnTimerRef.current = null;
     }
+  };
+
+  const stopLoops = () => {
+    runningRef.current = false;
+    clearSpawnTimer();
     if (tickTimerRef.current !== null) {
       window.clearInterval(tickTimerRef.current);
       tickTimerRef.current = null;
@@ -74,8 +90,10 @@ export const HoloTargetVolleySubgame: React.FC<{
   const resetVolley = () => {
     stopLoops();
     committedRef.current = false;
-    const emptyCells: TargetCellKind[] = Array(9).fill('empty');
+    const emptyCells: VolleyCellKind[] = Array(9).fill('empty');
     cellsRef.current = emptyCells;
+    prevTargetIdxRef.current = null;
+    lastAutoSwapTsRef.current = 0;
     setRunning(false);
     setTimeLeftMs(durationSec * 1000);
     setCells(emptyCells);
@@ -98,37 +116,45 @@ export const HoloTargetVolleySubgame: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const spawnWave = () => {
-    const next: TargetCellKind[] = Array(9).fill('empty');
-    const targetIdx = Math.floor(Math.random() * 9);
-    next[targetIdx] = 'target';
-    const decoyCount = stateRef.current.age >= 8 ? 2 : 1;
-    for (let d = 0; d < decoyCount; d += 1) {
-      let decoyIdx = Math.floor(Math.random() * 9);
-      let guard = 0;
-      while (next[decoyIdx] !== 'empty' && guard < 12) {
-        decoyIdx = (decoyIdx + 1) % 9;
-        guard += 1;
-      }
-      next[decoyIdx] = 'decoy';
+  const scheduleNextWave = () => {
+    clearSpawnTimer();
+    if (!runningRef.current) return;
+    spawnTimerRef.current = window.setTimeout(() => {
+      if (!runningRef.current) return;
+      spawnWave(null, true);
+    }, dwellMsRef.current);
+  };
+
+  const spawnWave = (lastTappedIdx: number | null, isAutoSwap: boolean) => {
+    const next = generateVolleyWave(
+      stateRef.current.age,
+      prevTargetIdxRef.current,
+      lastTappedIdx
+    );
+    prevTargetIdxRef.current = next.indexOf('target');
+    if (isAutoSwap) {
+      lastAutoSwapTsRef.current = performance.now();
+    } else {
+      lastAutoSwapTsRef.current = 0;
     }
     cellsRef.current = next;
     setCells(next);
+    scheduleNextWave();
   };
 
   const finishRound = () => {
     if (!runningRef.current || committedRef.current) return;
     committedRef.current = true;
     stopLoops();
-    const emptyCells: TargetCellKind[] = Array(9).fill('empty');
+    const emptyCells: VolleyCellKind[] = Array(9).fill('empty');
     cellsRef.current = emptyCells;
     setRunning(false);
     setCells(emptyCells);
     setTimeLeftMs(0);
     const totalHits = hitsRef.current;
     const totalDecoys = decoyRef.current;
-    const tier = evaluateTargetVolleyTier(totalHits, totalDecoys, stage.id);
-    onCommitResult(
+    const tier = evaluateTargetVolleyTier(totalHits, totalDecoys, stageRef.current.id);
+    onCommitResultRef.current(
       resolveYouthDrillOutcome(
         stateRef.current,
         'holo_targets',
@@ -142,6 +168,8 @@ export const HoloTargetVolleySubgame: React.FC<{
     if (!stateRef.current.alive || goldAchieved) return;
     stopLoops();
     committedRef.current = false;
+    prevTargetIdxRef.current = null;
+    lastAutoSwapTsRef.current = 0;
     hitsRef.current = 0;
     decoyRef.current = 0;
     setHits(0);
@@ -151,12 +179,7 @@ export const HoloTargetVolleySubgame: React.FC<{
     runningRef.current = true;
     endTsRef.current = Date.now() + durationSec * 1000;
     playDatapadTone('confirm');
-    spawnWave();
-
-    spawnTimerRef.current = window.setInterval(() => {
-      if (!runningRef.current) return;
-      spawnWave();
-    }, dwellMs);
+    spawnWave(null, false);
 
     tickTimerRef.current = window.setInterval(() => {
       const remaining = Math.max(0, endTsRef.current - Date.now());
@@ -174,8 +197,15 @@ export const HoloTargetVolleySubgame: React.FC<{
       hitsRef.current += 1;
       setHits(hitsRef.current);
       playDatapadTone('confirm');
-      spawnWave();
+      spawnWave(idx, false);
     } else if (kind === 'decoy') {
+      // Protect against in-flight clicks landing right as a wave auto-swaps
+      if (
+        lastAutoSwapTsRef.current > 0 &&
+        performance.now() - lastAutoSwapTsRef.current < VOLLEY_MINE_GRACE_MS
+      ) {
+        return;
+      }
       decoyRef.current += 1;
       setDecoyHits(decoyRef.current);
       playDatapadTone('alert');
@@ -186,7 +216,12 @@ export const HoloTargetVolleySubgame: React.FC<{
   };
 
   return (
-    <div className="space-y-2.5" data-testid="youth-targets-game" data-drill-phase={running ? 'active' : 'idle'}>
+    <div
+      className="space-y-2.5"
+      data-testid="youth-targets-game"
+      data-drill-phase={running ? 'active' : 'idle'}
+      data-drill-active={running ? 'true' : 'false'}
+    >
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           Hits: <strong className="text-[#4EBA87]">{hits}/{goldReq}</strong>
@@ -201,44 +236,50 @@ export const HoloTargetVolleySubgame: React.FC<{
         role="group"
         aria-label="Holo-target firing grid"
       >
-        {cells.map((kind, idx) => (
-          <button
-            key={idx}
-            type="button"
-            data-testid={`youth-target-cell-${idx}`}
-            data-cell-kind={kind}
-            disabled={!running || goldAchieved}
-            onClick={() => handleCellTap(idx)}
-            aria-label={
-              kind === 'target'
-                ? `Gold target in slot ${idx + 1}`
-                : kind === 'decoy'
-                  ? `Red shock mine in slot ${idx + 1}`
-                  : `Empty slot ${idx + 1}`
-            }
-            className={`min-h-[48px] rounded-lg border font-mono-tabular text-[11px] font-bold !transition-none flex items-center justify-center gap-1 ${
-              kind === 'target'
-                ? 'border-amber-300 bg-amber-500/35 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.4)] active:scale-95'
-                : kind === 'decoy'
-                  ? 'border-rose-400/80 bg-rose-500/30 text-rose-200 active:scale-95'
-                  : 'border-[#243449] bg-[#0B121E] text-[#475569]'
-            }`}
-          >
-            {kind === 'target' ? (
-              <>
-                <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>HIT</span>
-              </>
-            ) : kind === 'decoy' ? (
-              <>
-                <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>MINE</span>
-              </>
-            ) : (
-              <span>·</span>
-            )}
-          </button>
-        ))}
+        {cells.map((kind, idx) => {
+          const cellHandlers = createInstantTapHandlers(
+            () => handleCellTap(idx),
+            lastCellPointerTsRef
+          );
+          return (
+            <button
+              key={idx}
+              type="button"
+              data-testid={`youth-target-cell-${idx}`}
+              data-cell-kind={kind}
+              disabled={!running || goldAchieved}
+              {...cellHandlers}
+              aria-label={
+                kind === 'target'
+                  ? `Gold target in slot ${idx + 1}`
+                  : kind === 'decoy'
+                    ? `Red shock mine in slot ${idx + 1}`
+                    : `Empty slot ${idx + 1}`
+              }
+              className={`min-h-[48px] rounded-lg border font-mono-tabular text-[11px] font-bold !transition-none flex items-center justify-center gap-1 touch-manipulation ${
+                kind === 'target'
+                  ? 'border-amber-300 bg-amber-500/35 text-amber-100 shadow-[0_0_12px_rgba(245,158,11,0.4)] active:scale-95'
+                  : kind === 'decoy'
+                    ? 'border-rose-400/80 bg-rose-500/30 text-rose-200 active:scale-95'
+                    : 'border-[#243449] bg-[#0B121E] text-[#475569]'
+              }`}
+            >
+              {kind === 'target' ? (
+                <>
+                  <Crosshair className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>HIT</span>
+                </>
+              ) : kind === 'decoy' ? (
+                <>
+                  <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>MINE</span>
+                </>
+              ) : (
+                <span>·</span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <button
@@ -269,7 +310,7 @@ export const HoloTargetVolleySubgame: React.FC<{
         ) : (
           <>
             <Play className="w-4 h-4" aria-hidden="true" />
-            <span>Start 8s Target Volley</span>
+            <span>Start {durationSec}s Target Volley</span>
           </>
         )}
       </button>

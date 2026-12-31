@@ -699,10 +699,10 @@
         "coming_of_age": 7
       },
       "stepMsByStage": {
-        "cradle": 440,
-        "youngling": 380,
-        "padawan_crew": 325,
-        "coming_of_age": 275
+        "cradle": 460,
+        "youngling": 410,
+        "padawan_crew": 365,
+        "coming_of_age": 330
       }
     },
     {
@@ -727,10 +727,10 @@
         "coming_of_age": 8
       },
       "dwellMsByStage": {
-        "cradle": 780,
-        "youngling": 680,
-        "padawan_crew": 590,
-        "coming_of_age": 510
+        "cradle": 920,
+        "youngling": 820,
+        "padawan_crew": 740,
+        "coming_of_age": 660
       }
     },
     {

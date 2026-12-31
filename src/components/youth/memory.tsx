@@ -10,6 +10,7 @@ import {
   type YouthStageDef,
 } from '../../engine/youthEngine';
 import { playDatapadTone } from '../../engine/sound';
+import { createInstantTapHandlers } from './controls';
 
 const MEMORY_GLYPHS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'];
 const MEMORY_COLORS = [
@@ -55,6 +56,7 @@ export const HolocronMemorySubgame: React.FC<{
 
   const [phase, setPhase] = useState<'idle' | 'showing' | 'input' | 'done'>('idle');
   const [sequence, setSequence] = useState<number[]>([]);
+  const [showingStep, setShowingStep] = useState(0);
   const [litPad, setLitPad] = useState<number | null>(null);
   const [inputIndex, setInputIndex] = useState(0);
   const [mistakes, setMistakes] = useState(0);
@@ -62,21 +64,43 @@ export const HolocronMemorySubgame: React.FC<{
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const onCommitResultRef = useRef(onCommitResult);
+  onCommitResultRef.current = onCommitResult;
+  const phaseRef = useRef<'idle' | 'showing' | 'input' | 'done'>('idle');
+  const sequenceRef = useRef<number[]>([]);
+  const inputIndexRef = useRef(0);
+  const mistakesRef = useRef(0);
   const timersRef = useRef<number[]>([]);
+  const litTimerRef = useRef<number | null>(null);
+  const wrongTimerRef = useRef<number | null>(null);
   const committedRef = useRef(false);
+  const lastPadPointerTsRef = useRef(0);
 
   const clearAllTimers = () => {
     for (const id of timersRef.current) {
       window.clearTimeout(id);
     }
     timersRef.current = [];
+    if (litTimerRef.current !== null) {
+      window.clearTimeout(litTimerRef.current);
+      litTimerRef.current = null;
+    }
+    if (wrongTimerRef.current !== null) {
+      window.clearTimeout(wrongTimerRef.current);
+      wrongTimerRef.current = null;
+    }
   };
 
   const resetMemory = () => {
     clearAllTimers();
     committedRef.current = false;
+    phaseRef.current = 'idle';
+    sequenceRef.current = [];
+    inputIndexRef.current = 0;
+    mistakesRef.current = 0;
     setPhase('idle');
     setSequence([]);
+    setShowingStep(0);
     setLitPad(null);
     setInputIndex(0);
     setMistakes(0);
@@ -108,18 +132,25 @@ export const HolocronMemorySubgame: React.FC<{
       }
       nextSeq.push(pick);
     }
+    sequenceRef.current = nextSeq;
+    inputIndexRef.current = 0;
+    mistakesRef.current = 0;
+    phaseRef.current = 'showing';
     setSequence(nextSeq);
+    setShowingStep(0);
     setInputIndex(0);
     setMistakes(0);
+    setLitPad(null);
     setWrongFlashPad(null);
     setPhase('showing');
     playDatapadTone('confirm');
 
     nextSeq.forEach((padIdx, idx) => {
-      const onAt = idx * (stepMs + 120) + 180;
-      const offAt = onAt + Math.round(stepMs * 0.72);
+      const onAt = idx * (stepMs + 130) + 200;
+      const offAt = onAt + Math.round(stepMs * 0.76);
       timersRef.current.push(
         window.setTimeout(() => {
+          setShowingStep(idx + 1);
           setLitPad(padIdx);
           playDatapadTone('tap');
         }, onAt)
@@ -131,33 +162,60 @@ export const HolocronMemorySubgame: React.FC<{
       );
     });
 
-    const finishShowAt = nextSeq.length * (stepMs + 120) + 240;
+    const finishShowAt = nextSeq.length * (stepMs + 130) + 240;
     timersRef.current.push(
       window.setTimeout(() => {
         setLitPad(null);
+        phaseRef.current = 'input';
         setPhase('input');
       }, finishShowAt)
     );
   };
 
   const handlePadTap = (padIdx: number) => {
-    if (phase !== 'input' || !stateRef.current.alive || goldAchieved || committedRef.current) return;
-    const expected = sequence[inputIndex];
+    if (
+      phaseRef.current !== 'input' ||
+      !stateRef.current.alive ||
+      goldAchieved ||
+      committedRef.current
+    ) {
+      return;
+    }
+
+    const seq = sequenceRef.current;
+    const currentIdx = inputIndexRef.current;
+    const expected = seq[currentIdx];
+
     if (padIdx === expected) {
       playDatapadTone('confirm');
+      if (litTimerRef.current !== null) {
+        window.clearTimeout(litTimerRef.current);
+      }
       setLitPad(padIdx);
-      timersRef.current.push(window.setTimeout(() => setLitPad(null), 160));
-      const nextIdx = inputIndex + 1;
-      if (nextIdx >= sequence.length) {
+      litTimerRef.current = window.setTimeout(() => {
+        litTimerRef.current = null;
+        setLitPad(null);
+      }, 160);
+
+      const nextIdx = currentIdx + 1;
+      inputIndexRef.current = nextIdx;
+      if (nextIdx >= seq.length) {
         committedRef.current = true;
+        clearAllTimers();
+        setLitPad(null);
+        setWrongFlashPad(null);
+        phaseRef.current = 'done';
         setPhase('done');
-        const tier = evaluateMemoryDrillTier(mistakes, true);
-        onCommitResult(
+        const totalMistakes = mistakesRef.current;
+        const tier = evaluateMemoryDrillTier(totalMistakes, true);
+        onCommitResultRef.current(
           resolveYouthDrillOutcome(
             stateRef.current,
             'holocron_memory',
             tier,
-            mistakes === 0 ? `${sequence.length}/${sequence.length} flawless` : `${mistakes} slip${mistakes === 1 ? '' : 's'}`
+            totalMistakes === 0
+              ? `${seq.length}/${seq.length} flawless`
+              : `${totalMistakes} slip${totalMistakes === 1 ? '' : 's'}`
           )
         );
       } else {
@@ -165,20 +223,30 @@ export const HolocronMemorySubgame: React.FC<{
       }
     } else {
       playDatapadTone('alert');
-      const nextMistakes = mistakes + 1;
+      const nextMistakes = mistakesRef.current + 1;
+      mistakesRef.current = nextMistakes;
       setMistakes(nextMistakes);
+      if (wrongTimerRef.current !== null) {
+        window.clearTimeout(wrongTimerRef.current);
+      }
       setWrongFlashPad(padIdx);
-      timersRef.current.push(window.setTimeout(() => setWrongFlashPad(null), 260));
+      wrongTimerRef.current = window.setTimeout(() => {
+        wrongTimerRef.current = null;
+        setWrongFlashPad(null);
+      }, 260);
       if (nextMistakes >= 3) {
         committedRef.current = true;
+        clearAllTimers();
+        setLitPad(null);
+        phaseRef.current = 'done';
         setPhase('done');
         const tier = evaluateMemoryDrillTier(nextMistakes, false);
-        onCommitResult(
+        onCommitResultRef.current(
           resolveYouthDrillOutcome(
             stateRef.current,
             'holocron_memory',
             tier,
-            `${inputIndex}/${sequence.length} recalled · 3 slips`
+            `${currentIdx}/${seq.length} recalled · 3 slips`
           )
         );
       }
@@ -186,11 +254,18 @@ export const HolocronMemorySubgame: React.FC<{
   };
 
   return (
-    <div className="space-y-2.5" data-testid="youth-memory-game" data-drill-phase={phase}>
+    <div
+      className="space-y-2.5"
+      data-testid="youth-memory-game"
+      data-drill-phase={phase}
+      data-drill-active={phase === 'showing' || phase === 'input' ? 'true' : 'false'}
+    >
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
           {phase === 'showing'
-            ? 'Watch sequence closely...'
+            ? showingStep > 0
+              ? `Watch signal ${showingStep} of ${sequence.length}...`
+              : 'Watch sequence closely...'
             : phase === 'input'
               ? `Repeat signal ${inputIndex + 1} of ${sequence.length}`
               : `Length: ${seqLength} signals · 0 slips = Gold`}
@@ -208,19 +283,20 @@ export const HolocronMemorySubgame: React.FC<{
         {Array.from({ length: padCount }, (_, idx) => {
           const isLit = litPad === idx;
           const isWrong = wrongFlashPad === idx;
+          const padHandlers = createInstantTapHandlers(() => handlePadTap(idx), lastPadPointerTsRef);
           return (
             <button
               key={idx}
               type="button"
               data-testid={`youth-memory-pad-${idx}`}
               disabled={phase !== 'input' || goldAchieved}
-              onClick={() => handlePadTap(idx)}
+              {...padHandlers}
               aria-label={`Memory pad ${MEMORY_GLYPHS[idx]}`}
-              className={`min-h-[48px] rounded-lg border font-mono-tabular text-sm font-bold transition-transform duration-100 flex items-center justify-center ${
+              className={`min-h-[48px] rounded-lg border font-mono-tabular text-sm font-bold transition-transform duration-100 flex items-center justify-center touch-manipulation ${
                 isWrong
                   ? 'border-rose-400 bg-rose-500/40 text-white scale-95'
                   : isLit
-                    ? `${MEMORY_COLORS[idx]} scale-[1.03] shadow-[0_0_14px_rgba(56,189,248,0.45)]`
+                    ? `${MEMORY_COLORS[idx]} scale-[1.03] shadow-[0_0_14px_rgba(56,189,248,0.45)] !opacity-100`
                     : 'border-[#243449] bg-[#0D1522] text-[#94A3B8] hover:border-[#38BDF8]/60 active:scale-95 disabled:opacity-75'
               }`}
             >

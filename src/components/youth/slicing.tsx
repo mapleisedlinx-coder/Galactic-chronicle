@@ -4,13 +4,15 @@ import { CheckCircle2, Play, Zap } from 'lucide-react';
 import type { CharacterState } from '../../engine/types';
 import {
   evaluateSlicingDrillTier,
+  getSlicingTrackSpeed,
+  getSlicingTrackStart,
   resolveYouthDrillOutcome,
   type YouthActionResult,
   type YouthDrillGameDef,
   type YouthStageDef,
 } from '../../engine/youthEngine';
 import { playDatapadTone } from '../../engine/sound';
-import { TAP_BOUNCE_GUARD_MS } from './controls';
+import { createInstantTapHandlers, TAP_BOUNCE_GUARD_MS } from './controls';
 
 const SLICING_HEX_SYMBOLS = ['0xA7', '0x4F', '0xD2', '0x9C'];
 
@@ -51,28 +53,47 @@ export const DatapadSlicingSubgame: React.FC<{
 
   const stateRef = useRef(state);
   stateRef.current = state;
-  const positionsRef = useRef<number[]>(Array(trackCount).fill(0.18));
-  const dirsRef = useRef<number[]>(Array.from({ length: trackCount }, (_, i) => (i % 2 === 0 ? 1 : -1)));
+  const trackCountRef = useRef(trackCount);
+  trackCountRef.current = trackCount;
+  const lockHalfWidthRef = useRef(lockHalfWidth);
+  lockHalfWidthRef.current = lockHalfWidth;
+  const onCommitResultRef = useRef(onCommitResult);
+  onCommitResultRef.current = onCommitResult;
+
+  const positionsRef = useRef<number[]>(
+    Array.from({ length: trackCount }, (_, i) => getSlicingTrackStart(i).pos)
+  );
+  const dirsRef = useRef<Array<1 | -1>>(
+    Array.from({ length: trackCount }, (_, i) => getSlicingTrackStart(i).dir)
+  );
   const markerRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const countdownRef = useRef<HTMLSpanElement | null>(null);
   const activeTrackRef = useRef(0);
   const lockedRef = useRef<Array<'pending' | 'hit' | 'miss'>>(Array(trackCount).fill('pending'));
   const endTsRef = useRef(0);
   const runningRef = useRef(false);
   const committedRef = useRef(false);
   const lastActionTsRef = useRef(0);
+  const lastPointerTsRef = useRef(0);
 
-  const resetTracks = () => {
-    runningRef.current = false;
+  const syncCountdownDom = (ms: number, isRunning: boolean) => {
+    const el = countdownRef.current;
+    if (!el) return;
+    el.textContent = `Trace: ${(ms / 1000).toFixed(1)}s`;
+    if (ms < 2500 && isRunning) {
+      el.className = 'text-rose-400 font-bold';
+    } else {
+      el.className = 'text-[#C084FC]';
+    }
+  };
+
+  const initTrackState = (keepRunning: boolean) => {
     committedRef.current = false;
-    setRunning(false);
-    setActiveTrack(0);
     activeTrackRef.current = 0;
     const initLocked: Array<'pending' | 'hit' | 'miss'> = Array(trackCount).fill('pending');
     lockedRef.current = initLocked;
-    setLockedResults(initLocked);
-    setTimeLeftMs(Math.round(timeLimitSec * 1000));
-    positionsRef.current = Array.from({ length: trackCount }, (_, i) => 0.14 + i * 0.16);
-    dirsRef.current = Array.from({ length: trackCount }, (_, i) => (i % 2 === 0 ? 1 : -1));
+    positionsRef.current = Array.from({ length: trackCount }, (_, i) => getSlicingTrackStart(i).pos);
+    dirsRef.current = Array.from({ length: trackCount }, (_, i) => getSlicingTrackStart(i).dir);
     positionsRef.current.forEach((p, idx) => {
       const el = markerRefs.current[idx];
       if (el) {
@@ -80,7 +101,16 @@ export const DatapadSlicingSubgame: React.FC<{
         el.dataset.cursorPos = p.toFixed(3);
       }
     });
+    const fullMs = Math.round(timeLimitSec * 1000);
+    setActiveTrack(0);
+    setLockedResults(initLocked);
+    setTimeLeftMs(fullMs);
+    syncCountdownDom(fullMs, keepRunning);
+    runningRef.current = keepRunning;
+    setRunning(keepRunning);
   };
+
+  const resetTracks = () => initTrackState(false);
 
   useEffect(() => {
     resetTracks();
@@ -94,19 +124,24 @@ export const DatapadSlicingSubgame: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const finishSlicing = (timedOut: boolean) => {
+  const finishSlicing = (timedOut: boolean, remainingMs = 0) => {
     if (!runningRef.current || committedRef.current) return;
     committedRef.current = true;
     runningRef.current = false;
     setRunning(false);
+    setTimeLeftMs(remainingMs);
+    syncCountdownDom(remainingMs, false);
+    const totalTracks = trackCountRef.current;
     const hits = lockedRef.current.filter((r) => r === 'hit').length;
-    const tier = evaluateSlicingDrillTier(hits, trackCount, timedOut);
-    onCommitResult(
+    const tier = evaluateSlicingDrillTier(hits, totalTracks, timedOut);
+    onCommitResultRef.current(
       resolveYouthDrillOutcome(
         stateRef.current,
         'datapad_slicing',
         tier,
-        timedOut ? `trace expired · ${hits}/${trackCount} locked` : `${hits}/${trackCount} ciphers aligned`
+        timedOut
+          ? `trace expired · ${hits}/${totalTracks} locked`
+          : `${hits}/${totalTracks} ciphers aligned`
       )
     );
   };
@@ -127,16 +162,16 @@ export const DatapadSlicingSubgame: React.FC<{
       const remaining = Math.max(0, endTsRef.current - Date.now());
       if (now - lastCountdownUi >= 80 || remaining === 0) {
         lastCountdownUi = now;
-        setTimeLeftMs(remaining);
+        syncCountdownDom(remaining, true);
       }
       if (remaining <= 0) {
-        finishSlicing(true);
+        finishSlicing(true, 0);
         return;
       }
 
       const idx = activeTrackRef.current;
-      const speedBase = (1.12 + idx * 0.24) * (reduceMotion ? 0.62 : 1);
-      let next = positionsRef.current[idx] + dirsRef.current[idx] * speedBase * dt;
+      const speed = getSlicingTrackSpeed(idx, reduceMotion);
+      let next = positionsRef.current[idx] + dirsRef.current[idx] * speed * dt;
       if (next >= 0.95) {
         next = 0.95;
         dirsRef.current[idx] = -1;
@@ -166,10 +201,8 @@ export const DatapadSlicingSubgame: React.FC<{
     lastActionTsRef.current = now;
 
     if (!runningRef.current) {
-      resetTracks();
-      runningRef.current = true;
       endTsRef.current = Date.now() + Math.round(timeLimitSec * 1000);
-      setRunning(true);
+      initTrackState(true);
       playDatapadTone('confirm');
       return;
     }
@@ -178,31 +211,60 @@ export const DatapadSlicingSubgame: React.FC<{
 
     const idx = activeTrackRef.current;
     const pos = positionsRef.current[idx];
-    const aligned = Math.abs(pos - 0.5) <= lockHalfWidth;
+    const aligned = Math.abs(pos - 0.5) <= lockHalfWidthRef.current;
     const nextLocked = [...lockedRef.current];
     nextLocked[idx] = aligned ? 'hit' : 'miss';
     lockedRef.current = nextLocked;
     setLockedResults(nextLocked);
     playDatapadTone(aligned ? 'confirm' : 'alert');
 
-    if (idx + 1 >= trackCount) {
-      finishSlicing(false);
+    if (idx + 1 >= trackCountRef.current) {
+      const remaining = Math.max(0, endTsRef.current - Date.now());
+      finishSlicing(false, remaining);
     } else {
       activeTrackRef.current = idx + 1;
       setActiveTrack(idx + 1);
     }
   };
 
+  const handleStartOrLockRef = useRef(handleStartOrLock);
+  handleStartOrLockRef.current = handleStartOrLock;
+
+  useEffect(() => {
+    if (!open || !running || goldAchieved || !state.alive) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      e.stopPropagation();
+      handleStartOrLockRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open, running, goldAchieved, state.alive]);
+
+  const tapHandlers = createInstantTapHandlers(handleStartOrLock, lastPointerTsRef);
+
   const gateLeftPct = Math.round((0.5 - lockHalfWidth) * 1000) / 10;
   const gateWidthPct = Math.round(lockHalfWidth * 2000) / 10;
 
   return (
-    <div className="space-y-2.5" data-testid="youth-slicing-game" data-drill-phase={running ? 'active' : 'idle'}>
+    <div
+      className="space-y-2.5"
+      data-testid="youth-slicing-game"
+      data-drill-phase={running ? 'active' : 'idle'}
+      data-drill-active={running ? 'true' : 'false'}
+    >
       <div className="flex items-center justify-between text-[11px] font-mono-tabular text-[#94A3B8]">
         <span>
-          Cipher {Math.min(activeTrack + 1, trackCount)}/{trackCount} · All locked = Gold
+          {running
+            ? `Cipher ${Math.min(activeTrack + 1, trackCount)}/${trackCount} · Tap or press Space`
+            : `Cipher ${Math.min(activeTrack + 1, trackCount)}/${trackCount} · All locked = Gold`}
         </span>
-        <span className={timeLeftMs < 2500 && running ? 'text-rose-400 font-bold' : 'text-[#C084FC]'}>
+        <span
+          ref={countdownRef}
+          className={timeLeftMs < 2500 && running ? 'text-rose-400 font-bold' : 'text-[#C084FC]'}
+        >
           Trace: {(timeLeftMs / 1000).toFixed(1)}s
         </span>
       </div>
@@ -211,6 +273,7 @@ export const DatapadSlicingSubgame: React.FC<{
         {Array.from({ length: trackCount }, (_, idx) => {
           const status = lockedResults[idx] ?? 'pending';
           const isCurrent = running && activeTrack === idx;
+          const pos = positionsRef.current[idx] ?? getSlicingTrackStart(idx).pos;
           return (
             <div key={idx} className="flex items-center gap-2">
               <span className="font-mono-tabular text-[10px] w-9 text-[#94A3B8] shrink-0">
@@ -236,7 +299,7 @@ export const DatapadSlicingSubgame: React.FC<{
                     markerRefs.current[idx] = node;
                   }}
                   data-testid={`youth-slicing-marker-${idx}`}
-                  data-cursor-pos={(positionsRef.current[idx] ?? 0.18).toFixed(3)}
+                  data-cursor-pos={pos.toFixed(3)}
                   className={`absolute top-1 bottom-1 w-2 -ml-1 rounded-full will-change-[left] ${
                     status === 'hit'
                       ? 'bg-emerald-300'
@@ -246,7 +309,7 @@ export const DatapadSlicingSubgame: React.FC<{
                           ? 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]'
                           : 'bg-slate-500/70'
                   }`}
-                  style={{ left: `${Math.round((positionsRef.current[idx] ?? 0.18) * 1000) / 10}%` }}
+                  style={{ left: `${Math.round(pos * 1000) / 10}%` }}
                 />
               </div>
               <span className="font-mono-tabular text-[10px] w-10 text-right shrink-0">
@@ -269,8 +332,8 @@ export const DatapadSlicingSubgame: React.FC<{
         type="button"
         data-testid="youth-slicing-action-btn"
         disabled={!state.alive || goldAchieved}
-        onClick={handleStartOrLock}
-        className={`w-full min-h-[46px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+        {...tapHandlers}
+        className={`w-full min-h-[46px] rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all touch-manipulation ${
           goldAchieved
             ? 'border border-[#223A32] bg-[#0D1A17] text-[#4EBA87] cursor-default'
             : running
