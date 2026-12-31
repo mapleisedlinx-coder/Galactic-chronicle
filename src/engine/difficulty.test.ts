@@ -113,6 +113,9 @@ test('career breadth and political campaigns require more actual work, without f
  const quote=(state:CharacterState)=>getPromotionOptions(state,c).find(o=>o.targetJob.id===nextId)!;
  const canonical=quote({...qualified,sandboxRules:undefined}),harder=quote(hard(qualified)),severer=quote(severe(qualified));
  assert.ok(canonical&&harder&&severer);
+ assert.ok(typeof canonical.effectiveYearsRequired==='number'&&typeof harder.effectiveYearsRequired==='number'&&typeof severer.effectiveYearsRequired==='number');
+ assert.ok(typeof canonical.requiredMerit==='number'&&typeof harder.requiredMerit==='number'&&typeof severer.requiredMerit==='number');
+ assert.ok(harder.checklist);
  assert.ok(canonical.effectiveYearsRequired<harder.effectiveYearsRequired&&harder.effectiveYearsRequired<severer.effectiveYearsRequired);
  assert.ok(canonical.requiredMerit<harder.requiredMerit&&harder.requiredMerit<severer.requiredMerit);
  assert.match(harder.checklist.find(o=>o.kind==='tenure')?.note??'',/Hard service floor/);
