@@ -375,5 +375,9 @@ export function createHeirFromDynastyVault(
   };
 
   const next = inheritWorld(parentState, inheritSagaExpansionForHeir(parentState, heirState, catalog));
-  return captureMilestoneArchive(inheritCareerArcs(parentState,inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog)));
+  const inherited=captureMilestoneArchive(inheritCareerArcs(parentState,inheritSettlements(parentState,inheritLine(parentState, inheritHorizons(parentState, { ...next, horizons: undefined, odyssey: undefined })),catalog)));
+  return {...inherited,handoffReceipt:undefined,vaultScenario:{
+    version:1,mode:'vault_scenario',parentId:parentState.id,heirId:inherited.id,
+    sourceYear:parentState.currentYear,sourceEraId:parentState.eraId,targetYear:inherited.currentYear,targetEraId:inherited.eraId,
+  }};
 }

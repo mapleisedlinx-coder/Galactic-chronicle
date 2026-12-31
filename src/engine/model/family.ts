@@ -113,6 +113,41 @@ export interface ChildInheritancePreview {
   trustBonus?: number;
 }
 
+/** A settlement prepared from the same estate calculation used by the successor.
+ * No independent reward entitlement is created by this record. */
+export interface VaultScenarioReceipt {
+  version: 1;
+  parentId: string;
+  heirId: string;
+  sourceYear: number;
+  sourceEraId: string;
+  targetYear: number;
+  targetEraId: string;
+  /** This is an alternate-life scenario, not a settlement of a documented estate. */
+  mode: 'vault_scenario';
+}
+
+export interface HandoffReceipt {
+  version: 1;
+  id: string;
+  parentId: string;
+  heirId: string;
+  childRelationshipId: string;
+  year: number;
+  mode: 'early' | 'posthumous';
+  willDirectiveId: UnifiedWillDirectiveId;
+  eligibleChildIds: string[];
+  inheritance: ChildInheritancePreview;
+  company: { name?: string; beneficiary?: string; receives: boolean; transfers: boolean; stake: number };
+  consortium: { name?: string; beneficiary?: string; receives: boolean; transfers: boolean; stake: number };
+  grossCredits: number;
+  transferredCredits: number;
+  transferredStarshipIds: string[];
+  transferredAssetIds: string[];
+  transferredPropertyIds: string[];
+  transferredVenueIds: string[];
+}
+
 export interface ContinueAsChildResult {
   state: CharacterState;
   success: boolean;

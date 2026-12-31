@@ -1,3 +1,4 @@
+import { legacyMemoryCandidates } from '../engine/lifeSaga/inherit';
 import { unwrittenBook, unwrittenStories } from '../engine/unwritten';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { useState, useEffect } from 'react';
@@ -17,6 +18,7 @@ export function StorySagaCard({state:s,catalog:c,commit}:{state:Life;catalog:Gam
   const echoReady=unwrittenStories(s,c);
   const careers=Object.entries(b.careers);
   const bequests=b.bequests??[];
+  const memories=legacyMemoryCandidates(s);
   const select=(id:string)=>{const next=chooseSagaBequest(s,id);if(next!==s)commit(next,'Family archive selection updated','confirm');};
   return <section className="lc-panel lc-body" id="story-saga" tabIndex={-1} data-testid="story-saga" data-wf-section="Your own story" aria-label="Your own Star Wars story">
     <span className="lc-kicker"><BookOpen size={15}/> Your Own Star Wars Story</span>
@@ -25,6 +27,16 @@ export function StorySagaCard({state:s,catalog:c,commit}:{state:Life;catalog:Gam
       {[[moments.length+echoReady.length,'Open moments'],[b.threads.length+careers.length+echoes.filter(e=>!e.inheritedFrom).length,'Life stories'],[b.inheritance.length+echoes.filter(e=>e.inheritedFrom).length,'Inherited chapters']].map(([count,label])=><div key={label} className="rounded-md border border-[#344359] bg-[#111C29] p-2 min-w-0"><b className="block text-lg">{count}</b>{label}</div>)}
     </div>
     {b.aspiration&&<p className="text-xs">Childhood dream: {careerJourneys[b.aspiration].credential} · readiness bonus in matching roles.</p>}
+    {(s.generation??1)>1&&<details data-testid="legacy-own-path" className="rounded border border-[#344359] p-2 text-xs">
+      <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold text-sm">An independent future</summary>
+      <p>{s.age<16?'Your future is not decided by your predecessor. School and personal interests can guide you when eligible.':'Family history does not grant job qualifications or obligations. Choose an eligible path at your own pace.'}</p>
+      <ul className="list-disc pl-4 space-y-1">
+        <li>{s.dynastyLegacy?.generations.at(-1)?.highestTitle?'Explore the family’s recorded career ('+s.dynastyLegacy.generations.at(-1)?.highestTitle+') only if it interests you.':'Investigate a documented family story.'}</li>
+        <li>Build a different calling through your own {s.age<16?'school interests':'training and eligible work'}.</li>
+        <li>Focus on friendships, home and ordinary life; achievement does not require family status.</li>
+      </ul>
+      <p className="text-[#94A3B8]">Optional directions, not challenges or extra rewards.</p>
+    </details>}
     <p className="text-xs text-[#CBD5E1]">Your choices, setbacks and relationships stay with you across years and generations. A missed opportunity may return; some losses cannot be undone.</p>
     {moments.length>0&&<div className="space-y-2" data-testid="saga-open-moments">
       {moments.slice(0,6).map(story=><details key={story.id} className="rounded border border-[#344359] bg-[#111C29] p-2" data-testid={'saga-moment-'+story.id}>
@@ -60,7 +72,15 @@ export function StorySagaCard({state:s,catalog:c,commit}:{state:Life;catalog:Gam
           {e.result&&<p>{e.result}</p>}<p className="text-[#9FBCCF]">{e.closed?'Concluded':s.age<18?'Returns in adulthood':e.dueYear>s.currentYear?'Returns in '+(e.dueYear-s.currentYear)+' years':echoReady.some(x=>x.id.includes(e.id))?'Available in Your year':'Awaiting another year'}</p>
         </article>)}
       </div>}
-      {b.inheritance.map(t=><article key={t.id} className="border-t border-[#344359] mt-2 pt-2 text-xs"><h4 className="font-semibold">Inherited from {t.parent} · {t.title}</h4><p>{t.outcome}</p><p>{t.resolved?'Your choice: '+t.resolved:'A new choice awaits'}</p></article>)}
+      {s.age>=18&&memories.length>0&&<details className="border-t border-[#344359] pt-2" data-testid="legacy-memory-selection">
+        <summary className="min-h-[44px] flex items-center font-semibold cursor-pointer text-sm">Recorded memories · {bequests.length}/3 bequests</summary>
+        <p className="text-xs text-[#CBD5E1]">Select a real milestone or completed career chapter. Your heir can honor it, choose differently, or keep it privately. No automatic reward.</p>
+        {memories.map(({key,record})=><article key={key} className="border-t border-[#344359] pt-2 space-y-1 text-xs">
+          <h4 className="font-semibold">{record.title}</h4><p>{record.originYear!=null?formatGalacticYear(record.originYear):'Date not recorded'} · Age {record.originAge??'Unknown'}</p><p>{record.fact}</p>
+          <button type="button" data-testid={'legacy-memory-'+key} className="lc-choice min-h-[44px]" aria-pressed={bequests.includes(key)} onClick={()=>select(key)}>{bequests.includes(key)?'Remove from bequests':'Leave this memory'}</button>
+        </article>)}
+      </details>}
+      {b.inheritance.map(t=><article key={t.id} className="border-t border-[#344359] mt-2 pt-2 text-xs"><h4 className="font-semibold">Inherited from {t.parent} · {t.title}</h4><p>{t.originYear!=null&&formatGalacticYear(t.originYear)}{t.originAge!=null&&' · Age '+t.originAge}</p><p>{t.fact}</p><p>{t.outcome}</p><p>{t.resolved?'Your choice: '+t.resolved:'A new choice awaits'}</p></article>)}
     </details>
   </section>;
 }

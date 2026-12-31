@@ -18,9 +18,9 @@ export interface SagaThread{
   chapters:ThreadChapter[]; dueYear:number; minAge:number; closed?:boolean;
 }
 export interface InheritedStory {
-  id:string; parent:string; generation:number; source:Source|'career'; profession?:Profession;
+  id:string; parent:string; generation:number; source:Source|'career'|'memory'; profession?:Profession;
   title:string; fact:string; outcome:string; contact?:ContactSnapshot;
-  inheritedYear:number; resolved?:ThreadChoice; resolvedYear?:number;
+  inheritedYear:number; originYear?:number; originAge?:number; resolved?:ThreadChoice|'seek'; resolvedYear?:number;
 }
 export interface StorySaga {
   owner:string;

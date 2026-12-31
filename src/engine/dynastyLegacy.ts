@@ -1,3 +1,4 @@
+import { readMilestoneArchive } from './chronicle/milestoneArchive';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import { prependChronicle } from './chronicle/entries';
 import {
@@ -46,6 +47,7 @@ export interface DynastyGenerationRecord {
   peakCredits: number;
   alignmentLabel: string;
   notableDeed: string;
+  recordedMoments?: {id:string;year:number;age:number;title:string;body:string}[];
   planetsShaped: string[];
   businessesFounded: string[];
   alliesCount: number;
@@ -156,13 +158,13 @@ function resolveNotableDeed(state: CharacterState, catalog: GameCatalog): string
   if (saga?.mandalorianCreed.isMandalore) return "Mand'alor — Wielder of the Darksaber";
   if ((saga?.conqueredPlanetIds.length ?? 0) > 0) {
     const n = saga!.conqueredPlanetIds.length;
-    return `Conquered ${n} world${n === 1 ? '' : 's'} for the house`;
+    return `House held records of ${n} conquered world${n === 1 ? '' : 's'}`;
   }
   if (state.businessEmpire) {
-    return `Led ${state.businessEmpire.companyName} (${state.businessEmpire.branches.length} branch${state.businessEmpire.branches.length === 1 ? '' : 'es'})`;
+    return `Held ${state.businessEmpire.companyName} (${state.businessEmpire.branches.length} branch${state.businessEmpire.branches.length === 1 ? '' : 'es'})`;
   }
   if (state.bloodlines?.monument) {
-    return `Dedicated the House ${state.bloodlines.name} monument`;
+    return `House ${state.bloodlines.name} monument recorded`;
   }
   const completedProjects = Object.values(state.settlements?.worlds ?? {}).reduce(
     (sum, w) =>
@@ -174,7 +176,7 @@ function resolveNotableDeed(state: CharacterState, catalog: GameCatalog): string
     0,
   );
   if (completedProjects > 0) {
-    return `Helped build ${completedProjects} civic landmark${completedProjects === 1 ? '' : 's'} across the galaxy`;
+    return `Civic records include ${completedProjects} landmark${completedProjects === 1 ? '' : 's'} across the galaxy`;
   }
   const bestTitle = resolveHighestTitle(state, catalog);
   if (bestTitle !== 'Independent Citizen') {
@@ -573,6 +575,7 @@ export function buildGenerationRecord(
     peakCredits: Math.max(state.peakCredits ?? 0, state.credits),
     alignmentLabel: resolveAlignmentLabel(state),
     notableDeed: resolveNotableDeed(state, catalog),
+    recordedMoments: (readMilestoneArchive(state.milestoneArchive,state.id,state.currentYear,state.age)?.entries??[]).filter(e=>e.type!=='death').slice(0,3).map(({id,year,age,title,body})=>({id,year,age,title,body:body.slice(0,400)})),
     planetsShaped: Object.values(worldMarks)
       .map((m) => m.planetName)
       .slice(0, 6),
@@ -1252,6 +1255,7 @@ export function sanitizeDynastyLegacyState(raw: unknown): DynastyLegacyState | u
           highestTitle: typeof g.highestTitle === 'string' ? g.highestTitle.slice(0, 80) : 'Citizen',
           peakCredits: Number.isFinite(g.peakCredits) ? Math.max(0, Math.round(g.peakCredits)) : 0,
           alignmentLabel: typeof g.alignmentLabel === 'string' ? g.alignmentLabel.slice(0, 32) : 'Non-Sensitive',
+          recordedMoments: Array.isArray(g.recordedMoments)?g.recordedMoments.filter(m=>m&&typeof m.id==='string'&&typeof m.title==='string'&&typeof m.body==='string'&&Number.isSafeInteger(m.age)&&m.age>=0&&m.age<=g.age&&Number.isSafeInteger(m.year)&&m.year>=g.birthYear&&m.year<=g.endYear).slice(0,3).map(m=>({id:m.id.slice(0,400),title:m.title.slice(0,240),body:m.body.slice(0,400),year:m.year,age:m.age})):undefined,
           notableDeed: typeof g.notableDeed === 'string' ? g.notableDeed.slice(0, 180) : '',
           planetsShaped: Array.isArray(g.planetsShaped)
             ? g.planetsShaped.filter((p): p is string => typeof p === 'string').slice(0, 8)

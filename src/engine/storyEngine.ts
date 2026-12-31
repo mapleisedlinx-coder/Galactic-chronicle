@@ -158,7 +158,7 @@ export function clearHallOfLegendsForTests(): void {
   }
 }
 
-export function recordCharacterToHallOfLegends(
+export function buildHallOfLegendsEntry(
   state: CharacterState,
   catalog: GameCatalog,
   legacyScore: number
@@ -205,7 +205,11 @@ export function recordCharacterToHallOfLegends(
     cameoCount: 0,
   };
 
-  const existing = loadHallOfLegends();
+  return entry;
+}
+
+function mergeLegend(entry:HallOfLegendsEntry): HallOfLegendsEntry[] {
+  const existing=loadHallOfLegends();
   const prev = existing.find((e) => e.id === entry.id);
   const merged: HallOfLegendsEntry = prev
     ? { ...entry, cameosEnabled: prev.cameosEnabled, cameoCount: prev.cameoCount }
@@ -213,8 +217,24 @@ export function recordCharacterToHallOfLegends(
   const next = [merged, ...existing.filter((e) => e.id !== entry.id)].sort(
     (a, b) => b.legacyScore - a.legacyScore
   );
+  return next;
+}
+export function recordCharacterToHallOfLegends(state:CharacterState,catalog:GameCatalog,legacyScore:number):HallOfLegendsEntry {
+  const entry=buildHallOfLegendsEntry(state,catalog,legacyScore);
+  const next=mergeLegend(entry);
   saveHallOfLegends(next);
-  return merged;
+  return next.find(e=>e.id===entry.id)??entry;
+}
+
+/** The pending record is removed only when the Hall itself is durable.
+ * A retry keeps the same character ID and existing cameo preferences. */
+export function persistHallOfLegendsEntry(entry:HallOfLegendsEntry):boolean {
+ const storage=getStorageSafe();
+ if(!storage)return false;
+ try {
+   storage.setItem(HALL_OF_LEGENDS_STORAGE_KEY,JSON.stringify(mergeLegend(entry).slice(0,30)));
+   return true;
+ } catch {return false;}
 }
 
 export function toggleHallOfLegendsCameo(entryId: string): HallOfLegendsEntry[] {

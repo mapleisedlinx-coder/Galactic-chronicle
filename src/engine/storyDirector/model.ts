@@ -1,3 +1,4 @@
+import type { LegacyFollowup } from './legacyFollowups';
 import type { DivergenceThreadId } from '../types';
 
 export type DirectorChoice='support'|'independent'|'decline'|'relief';
@@ -26,4 +27,5 @@ export interface DirectorBook {
   owner:string; arcs:DirectorArc[]; offered:Record<string,number>;
   seen:string[]; offer?:DirectorArc; offerYear?:number; lastDecisionYear?:number;
   inheritance?:DirectorInheritance;
+  legacyFollowups?:LegacyFollowup[];
 }

@@ -1,51 +1,122 @@
 {
-  "version": "10.2.0",
-  "codename": "Lives of Consequence",
-  "releasedLabel": "Version 10.2.0",
-  "summary": "Twenty-two adult career story arcs across eleven professions connect actual appointments, specialties, colleagues and rank-appropriate decisions to later returns and recorded consequences.",
+  "version": "10.3.0",
+  "codename": "Legacy",
+  "releasedLabel": "Version 10.3.0",
+  "summary": "A more truthful family history, a transparent and durable child succession, dated memory bequests, independent choices, and a clear roadmap for the next eleven updates.",
   "roadmap": [
     {
-      "version": "9.6",
-      "title": "Unwritten Paths",
-      "goal": "Decades of personal consequences, independent careers and public institutions, meaningful family finances and custody, and real company succession."
+      "version": "10.4",
+      "title": "Making Ends Meet",
+      "goal": "One annual economy receipt, believable household finances, transparent recovery and personal home displays."
     },
     {
-      "version": "9.7",
-      "title": "Worlds with Identity",
-      "goal": "Distinct cultures, schools, industries, laws and local stories for all 178 named worlds; real community and economic effects."
+      "version": "10.5",
+      "title": "Living Places & Small Joys",
+      "goal": "Real local traditions, optional hobbies and routines, relationships with familiar places and meaningful community projects."
     },
     {
-      "version": "9.8",
-      "title": "Masters of Their Craft",
-      "goal": "Professional portfolios, 150 specialty and rank cases, earned qualifications, mentors and actual duties."
+      "version": "10.6",
+      "title": "Interwoven Lives",
+      "goal": "Identity-based social history, autonomous contacts, shared decisions, boundaries and optional relationship stories."
     },
     {
-      "version": "9.9",
-      "title": "The Weight of Power",
-      "goal": "Real corporate, civic, command, consortium and landlord obligations, loss of power and recoveries."
+      "version": "10.7",
+      "title": "Growing Up Galactic",
+      "goal": "Distinct childhood and adolescence, education and apprenticeship alternatives, and formative experiences with adult payoffs."
     },
     {
-      "version": "10.0",
-      "title": "The Ultimate Galactic Life",
-      "goal": "One interconnected life across childhood, profession, relationships, galactic events and generations, with refined writing and pacing."
+      "version": "10.8",
+      "title": "Enterprise & Community",
+      "goal": "Flexible employment, accountable enterprises, lawful public service and meaningful everyday workplace choices."
     },
     {
-      "version": "10.1",
-      "title": "A Life Worth Remembering",
-      "goal": "Focused yearly decisions, evolving aspirations, real relationship callbacks, a preserved life chronicle, and illustrated spacecraft, properties and possessions."
+      "version": "10.9",
+      "title": "Many Ways to Live",
+      "goal": "Safer portable saves, measured performance, optional reproducible scenarios and a policy-aware life benchmark."
     },
     {
-      "version": "10.2",
-      "title": "Lives of Consequence",
-      "goal": "Distinct profession-specific narratives across 11 career families, progression stages, meaningful choices, consequences, returns and legacy."
+      "version": "10.10",
+      "title": "Connected Galaxy",
+      "goal": "A bounded pilot linking real regional causes to markets, work, households and news."
     },
     {
-      "version": "10.3",
-      "title": "Legacy",
-      "goal": "A truthful family album, transparent estate handoff, memory bequests, inherited relationships and places, independent heirs and meaningful reflections across generations."
+      "version": "10.11",
+      "title": "Allegiances & Mobility",
+      "goal": "Credible relocation, local belonging, independent allegiance choices and role-appropriate historical responses."
+    },
+    {
+      "version": "10.12",
+      "title": "Replay Journeys",
+      "goal": "Curated offline alternative lives with meaningful endings, reproducible starts and separate saves."
+    },
+    {
+      "version": "10.13",
+      "title": "Story Rhythm & Coverage",
+      "goal": "Better optional narrative pacing, genuine callbacks, and risk-stratified access to underserved careers."
+    },
+    {
+      "version": "10.14",
+      "title": "Cohesion & Confidence",
+      "goal": "Integrate 10.x, improve measured friction and accessibility, validate real devices, migration and long-life performance."
     }
   ],
   "highlights": [
+    {
+      "id": "v103_durable_handoff",
+      "title": "Pass the torch safely",
+      "metric": "Durable child handoff · guarded slot",
+      "category": "upgrades",
+      "jumpTarget": "bloodlines",
+      "summary": "The successor is saved before the active life changes. A failed save or stale life leaves the original character in place; retry after reviewing the estate."
+    },
+    {
+      "id": "v103_estate",
+      "title": "Know what your child really inherits",
+      "metric": "Early retirement vs after death · executed receipt",
+      "category": "upgrades",
+      "jumpTarget": "bloodlines",
+      "summary": "Compare actual cash, personal assets, business and consortium allocations for each mode. A completed handoff records the actual heir and transferred property."
+    },
+    {
+      "id": "v103_family",
+      "title": "A family history built from real lives",
+      "metric": "Factual dossiers · original moments",
+      "category": "artwork",
+      "jumpTarget": "chronicle",
+      "summary": "Family records distinguish documented identity, age and original dated milestones. Earlier deeds are not automatically attributed to the latest heir."
+    },
+    {
+      "id": "v103_memories",
+      "title": "Leave a memory, not an obligation",
+      "metric": "Up to three recorded memories · your own path",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Choose meaningful memories from real archived milestones and completed career stories. The next generation can honor, reconsider, keep or seek an eligible remembered contact; no automatic reward or authority."
+    },
+    {
+      "id": "v103_followups",
+      "title": "Your family’s history opens new choices",
+      "metric": "Six source-conditioned legacy reflections",
+      "category": "events",
+      "jumpTarget": "life",
+      "summary": "Actual predecessor career, retirement, unresolved promises, family ties, community projects or ambitions can prompt optional reflections. Choose honor, reform, decline or closure; these are not new ownership or reward grants."
+    },
+    {
+      "id": "v103_endings",
+      "title": "An ending worth remembering",
+      "metric": "Life review · factual multi-life export",
+      "category": "events",
+      "jumpTarget": "chronicle",
+      "summary": "Review recorded moments and personal history, including ordinary and independent lives. The fictional Vault scenario is distinguished from real estate continuation."
+    },
+    {
+      "id": "v103_roadmap",
+      "title": "Eleven updates on the horizon",
+      "metric": "10.4–10.14 · audit-based roadmap",
+      "category": "upgrades",
+      "jumpTarget": "life",
+      "summary": "Explore the proposed sequence from everyday economy to replay journeys, narrative rhythm, accessibility and cohesion. Future plans are not shipped features."
+    },
     {
       "id": "v102_profession_arcs",
       "title": "Your profession has its own story",

@@ -223,7 +223,7 @@ function buildInitialDynastyNodes(state: CharacterState, catalog?: GameCatalog):
 
   for (const rel of state.relationships) {
     const isSpouse = Boolean(rel.married || rel.role === 'Spouse' || rel.role === 'Partner');
-    const isChild = Boolean(rel.isChild || rel.role === 'Child');
+    const isChild = Boolean(rel.isChild || rel.role === 'Child' || rel.role === 'Adopted Child');
     if (isSpouse || isChild) {
       nodes.push({
         id: `node_rel_${rel.id}`,
@@ -233,7 +233,7 @@ function buildInitialDynastyNodes(state: CharacterState, catalog?: GameCatalog):
         role: isChild ? 'child' : 'spouse',
         eraName,
         birthYear: state.currentYear - Math.max(0, rel.age ?? 18),
-        deathYear: rel.alive === false ? state.currentYear : null,
+        deathYear: rel.alive === false ? (rel.deceasedYear ?? null) : null,
         alive: rel.alive !== false,
         forceGhost: false,
         careerTitle: rel.role || (isChild ? 'Heir Apparent' : 'Consort'),
@@ -454,7 +454,7 @@ export function syncDynastyFamilyTree(
 
   for (const rel of state.relationships) {
     const isSpouse = Boolean(rel.married || rel.role === 'Spouse' || rel.role === 'Partner');
-    const isChild = Boolean(rel.isChild || rel.role === 'Child');
+    const isChild = Boolean(rel.isChild || rel.role === 'Child' || rel.role === 'Adopted Child');
     if (isSpouse || isChild) {
       const relId = `node_rel_${rel.id}`;
       nodesMap.set(relId, {
@@ -465,7 +465,7 @@ export function syncDynastyFamilyTree(
         role: isChild ? 'child' : 'spouse',
         eraName,
         birthYear: state.currentYear - Math.max(0, rel.age ?? 18),
-        deathYear: rel.alive === false ? state.currentYear : null,
+        deathYear: rel.alive === false ? (rel.deceasedYear ?? null) : null,
         alive: rel.alive !== false,
         forceGhost: false,
         careerTitle: rel.occupation || rel.role || (isChild ? 'Heir Apparent' : 'Spouse'),
@@ -482,53 +482,9 @@ export function syncDynastyFamilyTree(
     }
   }
 
-  // Deduplicate child nodes that were promoted to founder/heir in the same lineage,
-  // and reparent any edges pointing at removed duplicates.
-  const allNodes = Array.from(nodesMap.values());
-  const promotedByGenName = new Map<string, string>();
-  const promotedByName = new Map<string, string>();
-  for (const n of allNodes) {
-    if (n.role === 'founder' || n.role === 'heir') {
-      const normName = n.name.trim().toLowerCase();
-      promotedByGenName.set(`${n.generation}:${normName}`, n.id);
-      if (!promotedByName.has(normName)) {
-        promotedByName.set(normName, n.id);
-      }
-    }
-  }
-
-  const redirectMap = new Map<string, string>();
-  const seenSpouseKeys = new Set<string>();
-  const dedupedNodes: DynastyTreeNode[] = [];
-
-  for (const n of allNodes) {
-    const normName = n.name.trim().toLowerCase();
-    if (n.role === 'child') {
-      const promotedId =
-        promotedByGenName.get(`${n.generation}:${normName}`) ??
-        promotedByName.get(normName);
-      if (promotedId && promotedId !== n.id) {
-        redirectMap.set(n.id, promotedId);
-        continue;
-      }
-    }
-    if (n.role === 'spouse') {
-      const spouseKey = `${n.generation}:${normName}`;
-      if (seenSpouseKeys.has(spouseKey)) {
-        continue;
-      }
-      seenSpouseKeys.add(spouseKey);
-    }
-    dedupedNodes.push(n);
-  }
-
-  const cleanedNodes = dedupedNodes.map((n) => {
-    const redirectedParent = n.parentId ? (redirectMap.get(n.parentId) ?? n.parentId) : null;
-    if (redirectedParent === n.id) {
-      return { ...n, parentId: null };
-    }
-    return redirectedParent !== n.parentId ? { ...n, parentId: redirectedParent } : n;
-  });
+  // A documented child-to-player transition replaces the exact relationship ID
+  // in the inheritance engine. Never merge names (even inside one generation).
+  const cleanedNodes = Array.from(nodesMap.values());
 
   return updateSagaState(
     state,

@@ -4,6 +4,10 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [10.3 · Legacy](docs/legacy.md) makes family history and succession more truthful and durable.
+
+- [10.4–10.14 · Development roadmap](docs/roadmap-10.4-10.14.md) extends the audit-based plan through all eleven upcoming updates.
+
 - [10.2 · Lives of Consequence](docs/lives-of-consequence.md) brings contextual career chapters into the life and role views.
 - [10.3 · Legacy roadmap](docs/roadmap-10.3.md) sets out the proposed multigenerational update.
 

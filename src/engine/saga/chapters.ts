@@ -207,10 +207,11 @@ export function tickSagaExpansionYear(
 export function inheritSagaExpansionForHeir(
   parentState: CharacterState,
   heirState: CharacterState,
-  catalog?: GameCatalog
+  catalog?: GameCatalog,
+  childRelationshipId?: string,
 ): CharacterState {
   const syncedParent = syncDynastyFamilyTree(
-    { ...parentState, alive: false },
+    childRelationshipId ? parentState : { ...parentState, alive: false },
     catalog
   );
   const parentSaga = ensureSagaExpansionState(syncedParent, catalog);
@@ -256,7 +257,11 @@ export function inheritSagaExpansionForHeir(
       lastTurfWarYear: null,
     },
     livingHeirlooms: inheritedHeirlooms,
-    dynastyTreeNodes: parentSaga.dynastyTreeNodes,
+    dynastyTreeNodes: childRelationshipId
+      ? parentSaga.dynastyTreeNodes.flatMap(n=>n.id==='node_rel_'+childRelationshipId
+        ? [{...n,id:'node_char_'+heirState.id,role:'heir' as const}]
+        : [{...n,parentId:n.parentId==='node_rel_'+childRelationshipId?'node_char_'+heirState.id:n.parentId}])
+      : parentSaga.dynastyTreeNodes,
     activeSagas: [],
     completedSagaIds: [],
     lastLifeMilestoneYear: null,

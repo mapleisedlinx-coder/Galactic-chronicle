@@ -1,4 +1,5 @@
 import type { CharacterState, GameCatalog, StoryEngineState } from '../types';
+import { readMilestoneArchive } from '../chronicle/milestoneArchive';
 import { formatGalacticYear } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import { ensureStoryEngineState, loadHallOfLegends } from '../storyEngine';
@@ -77,6 +78,9 @@ export function buildEpilogue(
 ): { epilogue: string; dramatisPersonae: string[] } {
   const paragraphs: string[] = [];
   const dramatis: string[] = [];
+  const moments=readMilestoneArchive(state.milestoneArchive,state.id,state.currentYear,state.age)?.entries.filter(e=>e.type!=='death').slice(0,3)??[];
+  paragraphs.push(state.name+"'s record spans "+formatGalacticYear(state.currentYear-state.age)+" to "+formatGalacticYear(state.currentYear)+", age "+state.age+". "+(state.alive?'The life remains open.':state.causeOfDeath??'The life has ended.'));
+  for(const m of moments) paragraphs.push('Recorded at age '+m.age+', '+formatGalacticYear(m.year)+': '+m.title+'. '+m.body);
 
   // Living & Forged Heirlooms
   const forgedNames = report.forgedHeirlooms.map(
@@ -109,7 +113,7 @@ export function buildEpilogue(
     );
   } else {
     paragraphs.push(
-      `Standing as Generation ${report.generation} of House ${report.dynastyName}, ${state.name} laid the first stone of a lineage stretching across ${
+      `Standing as Generation ${report.generation} of House ${report.dynastyName}, ${state.name} left records across ${
         report.visitedPlanets.length
       } world${report.visitedPlanets.length === 1 ? '' : 's'}—from ${formatNameList(
         report.visitedPlanets.slice(0, 6).map((w) => w.name)

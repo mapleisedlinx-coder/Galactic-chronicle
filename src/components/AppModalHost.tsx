@@ -299,7 +299,7 @@ export interface AppModalHostProps {
   handleToggleReduceMotion: () => void;
   handleContinue: (overrideState?: CharacterState) => Promise<void>;
   handleResetSave: () => void;
-  handleContinueAsChild: (childId: string) => void;
+  handleContinueAsChild: (childId: string) => Promise<boolean>;
   handleReplayEra?: (eraId: string, factionId: string, speciesId: string, dynastySurname: string) => void;
 }
 
