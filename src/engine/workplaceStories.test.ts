@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyForJob, createCharacter, migrateCharacterState } from './engine';
@@ -132,12 +133,14 @@ test('interactive promotion review evaluates requirements and applies chosen rev
   assert.equal(notReady.eligible, false);
   assert.ok(notReady.checks.length > 0);
 
-  const readyState = {
+  const passive = withFixtureTenure({
     ...meetWorkplaceTeam(state, catalog).state,
     yearsInCurrentJob: 5,
     promotionMerit: 95,
     stats: { ...state.stats, intellect: 85, combat: 85, charisma: 85, health: 90, morale: 85 },
-  };
+  });
+  assert.equal(getPromotionReviewSummary(passive,catalog).eligible,false,'A workplace review cannot replace earned appointment work');
+  const readyState=doCareerOperation(passive,catalog);
   const readySummary = getPromotionReviewSummary(readyState, catalog);
   assert.equal(readySummary.eligible, true);
   assert.ok(readySummary.nextJob);
@@ -152,6 +155,7 @@ test('interactive promotion review evaluates requirements and applies chosen rev
   );
   assert.equal(promoted.success, true);
   assert.equal(promoted.state.currentJobId, readySummary.nextJob!.id);
+  assert.equal(promoted.state.apexPromotionProof,undefined);
   assert.equal(promoted.state.workplace?.reviewsPassed, 1);
   assert.ok((promoted.state.workplace?.salaryBonusPct ?? 0) >= 6);
   assert.ok(promoted.state.chronicle.some((e) => e.id.startsWith('workplace_review_')));

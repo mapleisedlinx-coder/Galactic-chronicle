@@ -65,6 +65,14 @@
       "jumpTarget": "career"
     },
     {
+      "id": "v105_launcher_icon",
+      "category": "artwork",
+      "title": "New Android launcher icon",
+      "metric": "Original chronicle and star emblem",
+      "summary": "The Android home-screen icon now depicts an original open chronicle under an orbital star. Install the new APK once to change the native launcher icon; OTA alone cannot replace installed Android resources.",
+      "jumpTarget": "chronicle"
+    },
+    {
       "id": "v105_local_chapters",
       "category": "events",
       "title": "Find small joys close to home",

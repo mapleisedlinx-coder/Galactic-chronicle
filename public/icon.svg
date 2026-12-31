@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Galactic Chronicle — independent fan game</title><defs><radialGradient id="n"><stop stop-color="#1b3445"/><stop offset="1" stop-color="#07111b"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#n)"/><circle cx="256" cy="256" r="165" fill="none" stroke="#d9b06a" stroke-width="8"/><circle cx="256" cy="256" r="140" fill="none" stroke="#58758a" stroke-width="3" stroke-dasharray="8 16"/><ellipse cx="256" cy="256" rx="154" ry="62" transform="rotate(-34 256 256)" fill="none" stroke="#89c7dc" stroke-width="7"/><path d="M256 84L280 225 428 256 280 282 256 428 231 282 84 256 231 225Z" fill="#d9b06a"/><circle cx="256" cy="256" r="52" fill="#132739" stroke="#e4c592" stroke-width="5"/><circle cx="256" cy="256" r="19" fill="#8ad6ea"/><circle cx="371" cy="159" r="13" fill="#c2dee9"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><title>Galactic Chronicle — open chronicle, rising star</title>
+<defs>
+ <radialGradient id="space" cx="48%" cy="42%" r="70%"><stop offset="0" stop-color="#1a4053"/><stop offset=".52" stop-color="#0c2233"/><stop offset="1" stop-color="#050e1b"/></radialGradient>
+ <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset=".54" stop-color="#edba61"/><stop offset="1" stop-color="#bb7633"/></linearGradient>
+ <linearGradient id="pages" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#e7f7ff"/><stop offset=".62" stop-color="#80c5dc"/><stop offset="1" stop-color="#487e9b"/></linearGradient>
+</defs>
+<rect width="512" height="512" fill="url(#space)"/>
+<circle cx="256" cy="247" r="187" fill="none" stroke="#50788b" stroke-width="1.5" opacity=".33"/>
+<g fill="#c3efff" opacity=".44"><circle cx="90" cy="145" r="3"/><circle cx="411" cy="109" r="2.5"/><circle cx="427" cy="316" r="3"/><circle cx="92" cy="369" r="2.5"/><circle cx="174" cy="69" r="2"/><circle cx="366" cy="421" r="2.5"/><circle cx="110" cy="236" r="1.6"/><circle cx="397" cy="244" r="1.8"/></g>
+<!-- Open chronicle, rising star and clean orbital arc; original emblem. -->
+<g transform="translate(256 256) scale(.90) translate(-256 -256)">
+ <ellipse cx="256" cy="258" rx="170" ry="104" transform="rotate(-23 256 258)" fill="none" stroke="#6fc9da" stroke-width="10" stroke-linecap="round" stroke-dasharray="226 78 290 230" opacity=".84"/>
+ <circle cx="395" cy="171" r="9" fill="#d9f6f9"/>
+ <path d="M256 79 L268 121 309 132 268 144 256 186 244 144 203 132 244 121Z" fill="url(#amber)"/>
+ <!-- Broad pages are deliberately simple to survive small launchers. -->
+ <path d="M101 205 Q162 186 238 224 L246 347 Q171 315 116 336 L99 319Z" fill="url(#pages)" stroke="#0b1b29" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M411 205 Q350 186 274 224 L266 347 Q341 315 396 336 L413 319Z" fill="url(#amber)" stroke="#0b1b29" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M118 232 Q170 217 224 239 M123 266 Q174 250 225 270 M394 232 Q342 217 288 239 M389 266 Q338 250 287 270" fill="none" stroke="#244b61" stroke-width="7" stroke-linecap="round" opacity=".70"/>
+ <path d="M256 227 L263 357 256 377 249 357Z" fill="#f7d89c"/>
+ <path d="M104 325 Q173 311 256 365 Q339 311 408 325" fill="none" stroke="#f1d496" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

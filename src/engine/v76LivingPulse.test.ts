@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -76,12 +77,17 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
   });
 
   it('delivers proactive Boss Promotion reviews that genuinely advance career tier and history', () => {
-    const starterJob =
-      CAT.jobs.find((j) => Boolean(j.promotionPath?.nextJobId)) ?? CAT.jobs[0];
-    assert.ok(starterJob.promotionPath?.nextJobId);
-    const worker = makeChar({
+    // Use a lawful adult civilian posting, not the catalog's first entry (a school-age Youngling).
+    const starterJob=CAT.jobs.find(j=>j.id==='doj_civ_sleeper_colonist')!;
+    assert.ok(starterJob?.promotionPath?.nextJobId);
+    const base=makeChar();
+    const passive = withFixtureTenure(makeChar({
       age: 26,
       currentJobId: starterJob.id,
+      factionId:starterJob.faction,
+      factionRep:{...base.factionRep,[starterJob.faction]:90},
+      stats:{health:95,morale:95,intellect:90,combat:90,charisma:90},
+      actionsRemaining:4,
       yearsInCurrentJob: 4,
       promotionMerit: 60,
       highestRankTier: starterJob.rankTier,
@@ -91,12 +97,14 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
           title: starterJob.title,
           factionId: starterJob.faction,
           rankTier: starterJob.rankTier,
-          startYear: 100,
+          startYear: base.currentYear-4,
           endYear: null,
           yearsServed: 4,
         },
       ],
-    });
+    }));
+    assert.ok(!evaluateOrganicCareerEvent(passive,CAT,()=>0.05)?.id.startsWith('living_career_promo__'),'Passive merit alone cannot create a promotion review');
+    const worker=doCareerOperation(passive,CAT);
     const promoEv = evaluateOrganicCareerEvent(worker, CAT, () => 0.05);
     assert.ok(promoEv && promoEv.id.startsWith('living_career_promo__'));
 
@@ -104,6 +112,9 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
     assert.notEqual(promoted.currentJobId, starterJob.id);
     assert.ok((promoted.highestRankTier ?? 1) > starterJob.rankTier);
     assert.equal(promoted.yearsInCurrentJob, 0);
+    assert.equal(promoted.apexPromotionProof,undefined);
+    assert.equal(promoted.careerHistory.at(-1)?.jobId,promoted.currentJobId);
+    assert.equal(promoted.careerHistory.at(-1)?.promoted,true);
   });
 
   it('drives organic romance sparks, marriages, and newborn heirs', () => {

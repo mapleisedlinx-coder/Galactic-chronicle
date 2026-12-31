@@ -18,3 +18,7 @@ Check actual opportunity availability across worlds and eras, age/route/owner/pa
 Career advancement now requires actual successful work in the current appointment, not only elapsed time, training or passive merit. Entry advancement through tier 5 requires at least one completed work outcome and a year of service. Tiers 6–10 require two distinct outcomes including a substantive one. Tiers 11–14 require three distinct outcomes including a substantive one across at least two service years. Existing higher-tier safeguards remain. Repeated or stale outcomes do not create fresh evidence and work does not transfer across appointments. Higher ranks already held are retained; lawful elected office has its own campaign participation requirement.
 
 Actual lower-tier pathways and truthful offer requirements are tested alongside the local-life changes.
+
+## Launcher icon
+
+The original new emblem combines a chronicle’s open pages, orbital arc and rising star. It is installed into native adaptive Android foreground and background resources, along with round and standard density-specific legacy icons. PWA icons use the same visual identity. Native launcher artwork requires installing the new APK once; ordinary OTA updates do not replace installed launcher resources. Export save backups first and never uninstall without a backup.
