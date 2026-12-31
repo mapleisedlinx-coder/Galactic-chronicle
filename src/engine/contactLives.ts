@@ -1,3 +1,4 @@
+import { readChildInterest } from './people/formativeModel';
 import { autonomyPolicy,interwovenRoute } from './people/interwovenModel';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person, ChronicleEntry } from './types';
 import { planetEconomy } from './regions';
@@ -69,7 +70,8 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
     /art|creative|heritage|preservation|culture/.test(sector)?['creative','civic']:
     /administrat|civic|diplomat|public service/.test(sector)?['civic','technical']:
     /shipping|commerce|port|freight|trade|market/.test(sector)?['trade','service']:trackKeys;
-  const track:ContactTrack=r.serviceIdentity?'service':inferred??(r.lifePathFocus&&roll(r.id,0,'school-direction')<.8?schoolTrack[r.lifePathFocus]:undefined)??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(localTracks,r.id,0,'ambition')??'trade';
+  const ownFocus=readChildInterest(r.ownYouthInterest,r,s.currentYear)?.focus??r.lifePathFocus;
+  const track:ContactTrack=r.serviceIdentity?'service':inferred??(ownFocus&&roll(r.id,0,'school-direction')<.8?schoolTrack[ownFocus]:undefined)??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(localTracks,r.id,0,'ambition')??'trade';
   const step=age<16?0:age<18?0:r.occupation?Math.min(4,1+Math.floor(Math.max(0,age-20)/13)):1;
   const controller=planetEconomy(s,c,planetId).controller;
   const income=age<18?0:spouse(r)&&s.spouseCareer?.spouseName===r.name?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
@@ -102,6 +104,11 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
     let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+1,
       invitation:original.invitation?.owner===s.id&&year-original.invitation.year<=2?original.invitation:undefined};
     let person={...r,personality:identity,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
+    const ownYouth=readChildInterest(r.ownYouthInterest,r,s.currentYear);
+    if(r.isChild&&age<18&&profile.careerStep<=0&&ownYouth){
+      const preference:Record<typeof ownYouth.focus,ContactTrack>={science:'technical',service:'civic',craft:'trade',discovery:'service'};
+      profile.track=preference[ownYouth.focus];
+    }
     const news:ContactMoment[]=[];
     const add=(kind:ContactMomentKind,text:string)=>news.push({year,kind,text});
     const eligible=age>=18&&!r.detained;

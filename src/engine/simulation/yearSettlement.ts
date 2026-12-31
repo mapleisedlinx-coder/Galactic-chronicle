@@ -1,3 +1,4 @@
+import { tickFormative } from '../people/formative';
 import { tickInterwoven } from '../people/interwoven';
 import { addAnnualLine } from '../annualReceipt';
 import { tickCareerArcs } from '../careerArcs';
@@ -83,6 +84,7 @@ export function finishYear(
   end = stage("family-realism","Family annual effects",tickFamilyRealism(state,end,catalog));
   end = stage("local-chapters","Local chapter follow-up",tickLocalChapters(state,end,catalog));
   end = stage("interwoven","Interwoven relationship chapters",tickInterwoven(state,end,catalog));
+  end = stage("growing-up","Formative childhood and child interests",tickFormative(state,end,catalog));
   end = stage("story-director","Story director effects",tickStoryDirector(end,catalog));
   end = stage("career-arcs","Career arc effects",tickCareerArcs(end,catalog));
 

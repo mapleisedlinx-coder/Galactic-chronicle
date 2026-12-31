@@ -116,6 +116,20 @@ export interface ActiveEducationState {
   programName: string;
   yearsRemaining: number;
   totalYears: number;
+  /** Older paid courses have valid progress but no itemized payment record. */
+  receipt?: {
+    owner: string;
+    enrolledYear: number;
+    enrolledAge: number;
+    originalTuition: number;
+    tuitionPaid: number;
+    sponsorDiscount: number;
+    sponsorId?: string;
+    scholarship: number;
+    planetId: string;
+  };
+  paused?: boolean;
+  studiedYear?: number;
 }
 
 export interface GalacticMarketSecurity {

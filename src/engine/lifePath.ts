@@ -1,5 +1,6 @@
 import { activeEmployer } from './careerNetwork';
-import { recordPersonInteraction } from './people/personality';
+import { identityFor, recordPersonInteraction } from './people/personality';
+import { schoolRecommendationMentor, hasSchoolRecommendation } from './schoolBenefits';
 import { custodySupportQuote, familyRealismStories } from './familyRealism';
 import type { CharacterState as Life, GameCatalog, JobData, RelationshipRecord, StatModifiers } from './types';
 import type { Story } from './lifeStories';
@@ -34,6 +35,7 @@ export type LifePath = {
   focus?:SchoolFocus; schoolYear?:number; schoolProjectYear?:number; graduation?:'scholarship'|'reference'; benefitUsed?:boolean;
   cases?:Case[]; budget?:Budget; budgetYear?:number; familySettledYear?:number;
   inherited?:{parent:string; focus:SchoolFocus; sessions:number};
+  schoolSource?:{owner:string;year:number;planetId:string;mode:'local'|'guided';mentorId?:string;mentorKey?:string;peerId?:string};
 };
 
 export const professions = {
@@ -81,25 +83,53 @@ function canChooseOwnSchool(s:Life):boolean {
   const p=path(s);
   return !p.focus||!!(p.inherited&&p.schoolProjectYear==null&&!s.relationships.some(r=>r.id.startsWith('school-focus/')&&r.id.endsWith('/'+s.id)));
 }
+/** At isolated or besieged locations, study honestly through a guided project,
+ * not a fabricated campus or classmate. Current location comes from the life. */
+function schoolProjectContext(s:Life,c?:GameCatalog) {
+  const planet=c?.planets.find(p=>p.id===s.currentPlanetId);
+  if(!s.currentPlanetId||(c&&c.planets.length&&!planet))return;
+  const guided=!!planet&&(planetIdentity(planet).isolated||(s.activeSieges??[]).some(x=>x.planetId===planet.id));
+  const guardian=guided?s.relationships.find(r=>['Parent','Guardian','Mother','Father'].includes(r.role)&&r.alive!==false&&!r.detained&&
+    r.currentPlanetId===s.currentPlanetId):undefined;
+  return {planet,guided,guardian};
+}
 export function chooseSchoolFocus(s:Life,focus:SchoolFocus,c?:GameCatalog):Life {
   if(!enabled(s)||s.age<6||s.age>15||!canChooseOwnSchool(s)||!Object.hasOwn(schoolFocuses,focus)) return s;
-  const def=schoolFocuses[focus], id=schoolContact(s,focus);
-  const planet=c?.planets.find(p=>p.id===s.currentPlanetId),match=localSchoolFocus(planet)===focus;
-  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear,schoolProjectYear:s.currentYear}},{[def.stat]:match?5:3});
-  next=addPerson(next,recordPersonInteraction(s,{id,name:def.friend,role:'School friend',lifePathFocus:focus,species:s.speciesName,speciesId:s.speciesId,age:s.age,affinity:62,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Student'},'school_project','You chose '+def.label+' and worked on the school project with '+def.friend+'.'));
-  next=addPerson(next,{id:id+'/teacher',name:def.teacher,role:'School mentor',species:'Human',age:34,affinity:55,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Teacher'});
-  return log(next,'First school project: '+def.label,def.friend+' joined my project, and '+def.teacher+' encouraged us. This focus can later support education or a matching first job.'+(match&&planet?' Local school specialism: '+planetIdentity(planet).school+' (+2 additional effort toward the chosen attribute).':''));
+  const context=schoolProjectContext(s,c);
+  if(!context)return s;
+  const def=schoolFocuses[focus], id=schoolContact(s,focus), planet=context.planet, match=!context.guided&&localSchoolFocus(planet)===focus;
+  if(s.relationships.some(r=>r.id===id||r.id===id+'/teacher'))return s;
+  const source:NonNullable<LifePath['schoolSource']>={owner:s.id,year:s.currentYear,planetId:s.currentPlanetId,mode:context.guided?'guided':'local'};
+  let next=stats({...s,lifePath:{...path(s),focus,schoolYear:s.currentYear,schoolProjectYear:s.currentYear,schoolSource:source}},{[def.stat]:match?5:3});
+  if(context.guided){
+    const guardian=context.guardian;
+    if(guardian)next={...next,relationships:next.relationships.map(r=>r.id===guardian.id?recordPersonInteraction(s,r,'school_project','We worked on a supervised learning project together.'):r)};
+    return log(next,'First guided project: '+def.label,
+      (guardian?guardian.name+' supervised ':'You completed a safe independent project in ')+def.label.toLowerCase()+'. No local campus, classmate or institutional reference was invented.');
+  }
+  const peer:RelationshipRecord={id,name:def.friend,role:'School friend',lifePathFocus:focus,species:s.speciesName,speciesId:s.speciesId,age:s.age,affinity:62,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Student'};
+  const teacher:RelationshipRecord={id:id+'/teacher',name:def.teacher,role:'School mentor',species:'Human',age:34,affinity:55,alive:true,currentPlanetId:s.currentPlanetId,occupation:'Teacher'};
+  teacher.personality=identityFor(teacher);
+  source.mentorId=teacher.id;source.mentorKey=teacher.personality.key;source.peerId=peer.id;
+  next=addPerson(next,recordPersonInteraction(s,peer,'school_project','You chose '+def.label+' and worked on the school project with '+def.friend+'.'));
+  next=addPerson(next,teacher);
+  return log(next,'First school project: '+def.label,def.friend+' joined my project, and '+def.teacher+' encouraged us. This recorded focus can later support education or a matching first job.'+(match&&planet?' Local school specialism: '+planetIdentity(planet).school+' (+2 additional effort toward the chosen attribute).':''));
 }
 export function chooseGraduation(s:Life,choice:'scholarship'|'reference'):Life {
   if(!enabled(s)||s.age<16||s.age>17||!path(s).focus||path(s).graduation||!['scholarship','reference'].includes(choice)) return s;
-  return log({...s,lifePath:{...path(s),graduation:choice}},'Graduation recommendation',choice==='scholarship'?'A 300-credit scholarship is reserved for your next eligible education program.':'Your school reference will add up to 8 merit to your first matching entry-level role.');
+  const mentor=schoolRecommendationMentor(s);
+  if(!mentor||mentor.alive===false||mentor.detained||(mentor.sharedLife?.owner===s.id&&mentor.sharedLife.estranged))return s;
+  return log({...s,lifePath:{...path(s),graduation:choice}},'Graduation recommendation',
+    choice==='scholarship'?`${mentor.name} arranged a written 300-credit scholarship for your next eligible program.`:
+      `${mentor.name} provided a written recommendation worth up to 8 merit on your first matching entry-level role.`);
 }
 export function useSchoolReference(s:Life,job:JobData):Life {
   const p=path(s);
   if(s.sandboxRules?.challenge!=null||s.age<16||!isJobAgeEligible(s.age,job)||p.graduation!=='reference'||p.benefitUsed||!p.focus||job.rankTier>2||job.rankTier<1||
-    !(schoolFocuses[p.focus].careers as readonly string[]).includes(professionFor(job))) return s;
+    !hasSchoolRecommendation(s)|| !(schoolFocuses[p.focus].careers as readonly string[]).includes(professionFor(job))) return s;
   const gain=Math.min(8,Math.max(0,100-(s.promotionMerit??0))); if(!gain)return s;
-  return log({...s,lifePath:{...p,benefitUsed:true},promotionMerit:(s.promotionMerit??0)+gain},'Your school reference',schoolFocuses[p.focus].teacher+' vouched for your experience. +'+gain+' promotion merit.','career');
+  return log({...s,lifePath:{...p,benefitUsed:true},promotionMerit:(s.promotionMerit??0)+gain},'Your school reference',
+    'The recorded written recommendation supported your matching application. +'+gain+' promotion merit.','career');
 }
 function professionJob(s:Life,c:GameCatalog) {
   const job=getJobById(c,s.currentJobId);
@@ -193,10 +223,12 @@ export function tickLifePath(before:Life,end:Life):Life {
 export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(!enabled(s))return [];
   const out:Story[]=[], p=path(s), planet=c.planets.find(p=>p.id===s.currentPlanetId),localFocus=localSchoolFocus(planet);
-  if(s.age>=6&&s.age<=15&&canChooseOwnSchool(s))out.push({id:'school-focus',title:'Your first school project',text:(p.inherited?'You inherited an interest, but this is your own school year. Keep that interest or discover another without losing your inherited aptitude. ':'')+'A tutor asks which project you and a classmate want to work on. Your choice opens a future recommendation.'+(planet&&localFocus?' '+planet.name+' schools specialize in '+planetIdentity(planet).school.toLowerCase()+'.':''),priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'Free · Meet '+d.friend+' and '+d.teacher+(id===localFocus?' · Local specialty, +2 extra aptitude effort':''),run:()=>chooseSchoolFocus(s,id as SchoolFocus,c)}))});
+  const project=schoolProjectContext(s,c);
+  if(s.age>=6&&s.age<=15&&canChooseOwnSchool(s)&&project)out.push({id:'school-focus',title:project.guided?'Your first guided project':'Your first school project',text:(p.inherited?'You inherited an interest, but this is your own school year. Keep that interest or discover another without losing inherited aptitude. ':'')+(project.guided?'Ordinary schooling is not open here. Explore a safe guided project; no institutional reference is promised.':'A tutor asks which project you and a classmate want to work on. Your choice may support a later recommendation.')+(!project.guided&&planet&&localFocus?' '+planet.name+' schools specialize in '+planetIdentity(planet).school.toLowerCase()+'.':''),priority:2,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:project.guided?'Free · Guided learning with no invented school':('Free · Meet '+d.friend+' and '+d.teacher+(id===localFocus?' · Local specialty, +2 extra aptitude effort':'')),run:()=>chooseSchoolFocus(s,id as SchoolFocus,c)}))});
   const schools=schoolOptions(s,c);
   if(schools.length)out.push({id:'school-apprentice',title:'Choose an apprenticeship',text:'Spend a school term learning from a real mentor. It may help when applying for your first job.',priority:2,choices:schools.map(d=>({id:d.id,label:d.title,detail:'1 AP · '+d.trade,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>study(s,c,d.id)}))});
-  if(s.age>=16&&s.age<=17&&p.focus&&!p.graduation)out.push({id:'school-graduation',title:'Your graduation recommendation',text:'Choose one advantage for the next stage of your life. No job or education requirements are bypassed.',priority:2,choices:[{id:'scholarship',label:'Reserve a scholarship',detail:'300 cr off one eligible program',run:()=>chooseGraduation(s,'scholarship')},{id:'reference',label:'Ask for a work reference',detail:'Up to +8 merit on first matching entry-level job',run:()=>chooseGraduation(s,'reference')}]});
+  const graduationMentor=schoolRecommendationMentor(s);
+  if(s.age>=16&&s.age<=17&&p.focus&&!p.graduation&&graduationMentor&&graduationMentor.alive!==false&&!graduationMentor.detained&&!(graduationMentor.sharedLife?.owner===s.id&&graduationMentor.sharedLife.estranged))out.push({id:'school-graduation',title:'Your graduation recommendation',text:'Choose one advantage for the next stage of your life. No job or education requirements are bypassed.',priority:2,choices:[{id:'scholarship',label:'Reserve a scholarship',detail:'300 cr off one eligible program',run:()=>chooseGraduation(s,'scholarship')},{id:'reference',label:'Ask for a work reference',detail:'Up to +8 merit on first matching entry-level job',run:()=>chooseGraduation(s,'reference')}]});
   const job=availableCase(s,c);
   if(job){const def=professions[professionFor(job)];out.push({id:'profession-case',title:def.title,text:job.title+' · '+def.situation,priority:2,choices:[{id:'quality',label:def.quality,detail:'Free · up to +8 merit · −2 morale',run:()=>decideProfession(s,c,job.id,'quality')},{id:'team',label:def.team,detail:'Free · up to +5 merit · coworker bond',run:()=>decideProfession(s,c,job.id,'team')},{id:'balance',label:'Set a sustainable workload',detail:'Free · up to +2 merit · +3 morale',run:()=>decideProfession(s,c,job.id,'balance')}]});}
   const kids=dependentChildren(s);
@@ -211,8 +243,11 @@ export function readLifePath(raw:LifePath|undefined,age:number,year:number):Life
   const validFocus=(v:unknown):v is SchoolFocus=>typeof v==='string'&&Object.hasOwn(schoolFocuses,v);
   const validYear=(v:unknown):v is number=>Number.isSafeInteger(v)&&Number(v)<=year;
   const focus=validFocus(raw.focus)?raw.focus:undefined;
+  const source=raw.schoolSource;
+  const schoolSource=source&&typeof source.owner==='string'&&validYear(source.year)&&typeof source.planetId==='string'&&
+    (source.mode==='guided'||source.mode==='local'&&typeof source.mentorId==='string'&&typeof source.mentorKey==='string'&&typeof source.peerId==='string')?source:undefined;
   const cases=Array.isArray(raw.cases)?raw.cases.filter(v=>v&&typeof v.jobId==='string'&&typeof v.job==='string'&&Object.hasOwn(professions,v.profession)&&validYear(v.year)&&['quality','team','balance'].includes(v.choice)).slice(-30):undefined;
-  return {focus,schoolYear:focus&&validYear(raw.schoolYear)?raw.schoolYear:undefined,schoolProjectYear:validYear(raw.schoolProjectYear)?raw.schoolProjectYear:undefined,
+  return {focus,schoolSource,schoolYear:focus&&validYear(raw.schoolYear)?raw.schoolYear:undefined,schoolProjectYear:validYear(raw.schoolProjectYear)?raw.schoolProjectYear:undefined,
     graduation:focus&&age>=16&&['scholarship','reference'].includes(raw.graduation??'')?raw.graduation:undefined,
     benefitUsed:raw.benefitUsed===true,cases,
     budget:age>=18&&raw.budget&&Object.hasOwn(householdPlans,raw.budget)?raw.budget:undefined,

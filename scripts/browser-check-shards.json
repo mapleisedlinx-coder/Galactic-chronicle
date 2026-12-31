@@ -33,7 +33,8 @@
     "check-local-chapters",
     "check-small-joys-routines",
     "check-interwoven-lives",
-    "check-difficulty-levels"
+    "check-difficulty-levels",
+    "check-growing-up-galactic"
   ],
   "shards": {
     "reimagined": [
@@ -55,7 +56,8 @@
       "check-local-chapters",
       "check-small-joys-routines",
       "check-interwoven-lives",
-      "check-difficulty-levels"
+      "check-difficulty-levels",
+      "check-growing-up-galactic"
     ],
     "journeys": [
       "check-chronicle-navigation",

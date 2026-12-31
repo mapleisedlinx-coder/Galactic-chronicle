@@ -533,8 +533,8 @@
         {
           "id": "heartfelt_night",
           "label": "Bring spiced hot caf & speak from the heart",
-          "hint": "+Charisma, +Morale & First Romance",
-          "successText": "Under two glowing moons, sparks fly—you share your first unforgettable romance!",
+          "hint": "+Charisma, +Morale & Remembered Peer Interest",
+          "successText": "You share a memorable conversation; your mutual interests remain your own choices.",
           "statDelta": { "charisma": 5, "morale": 7 },
           "makeCrush": true
         },
@@ -552,9 +552,9 @@
       "id": "teen_apprentice_gig",
       "minAge": 13,
       "maxAge": 16,
-      "title": "Secret Dockside Apprentice Shift",
+      "title": "Supervised Dockside Practice",
       "category": "Hustle",
-      "prompt": "A veteran quartermaster is short-handed during a massive starship cargo rush and offers off-the-books apprentice pay to sharp teens.",
+      "prompt": "A quartermaster offers supervised practice with training manifests, without employment or a real cargo assignment.",
       "choices": [
         {
           "id": "manifest_slice",
@@ -613,7 +613,7 @@
       "id": "verd_goten",
       "title": "Trial of Grit (Verd'goten)",
       "badge": "Iron-Forged Youth",
-      "subtitle": "Survive a solo wilderness trek & sparring crucible to prove adult resilience.",
+      "subtitle": "Complete a supervised outdoor teamwork and resilience exercise.",
       "accentHex": "#F87171",
       "statBonus": { "combat": 7, "health": 6, "morale": 5 },
       "creditsBonus": 900,
@@ -643,9 +643,9 @@
     },
     {
       "id": "solo_freighter_run",
-      "title": "First Solo Hyperlane Run",
+      "title": "Supervised Flight Simulation",
       "badge": "Born Star-Pilot",
-      "subtitle": "Pilot a borrowed light shuttle through an asteroid belt and stick a flawless landing.",
+      "subtitle": "Complete an age-appropriate navigation exercise in a supervised simulator. No ship is acquired or flown.",
       "accentHex": "#E0A43E",
       "statBonus": { "combat": 5, "intellect": 5, "charisma": 4, "morale": 6 },
       "creditsBonus": 1400,
@@ -653,9 +653,9 @@
     },
     {
       "id": "street_initiation",
-      "title": "Underworld Cantina Initiation",
+      "title": "Negotiation Practice",
       "badge": "Street-Wise Hustler",
-      "subtitle": "Out-bluff veteran spacers in a high-stakes favor run and walk away with their respect.",
+      "subtitle": "Role-play a difficult negotiation in an age-appropriate supervised exercise, without betting or taking an assignment.",
       "accentHex": "#C084FC",
       "statBonus": { "charisma": 8, "combat": 4, "morale": 5 },
       "creditsBonus": 1600,

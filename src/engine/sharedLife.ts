@@ -94,7 +94,13 @@ export function readSharedLife(raw: SharedLife | undefined, owner: string, age: 
 }
 
 export function tuitionQuote(s: Life, cost: number) {
-  const sponsor = cost > 0 && enabled(s) && s.relationships.find(r => historyFor(s,r).tuition);
+  const sponsor = cost > 0 && enabled(s) && s.relationships.find(r => {
+    const history = historyFor(s,r);
+    return r.alive !== false && !r.detained && !history.estranged && history.tuition === true &&
+      history.trusted === true && Number.isSafeInteger(history.mail.reference?.answered) && history.mail.reference!.answered! <= s.age &&
+      history.mail.reference!.answered! >= history.mail.reference!.due &&
+      s.relationships.filter(contact => contact.id === r.id).length === 1;
+  });
   const afterSponsor=sponsor ? Math.max(0,cost-500):cost;
   const scholarship=scholarshipDiscount(s,afterSponsor);
   return { sponsor: sponsor || undefined, cost: afterSponsor-scholarship, scholarship };

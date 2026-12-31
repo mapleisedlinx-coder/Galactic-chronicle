@@ -1,4 +1,8 @@
+import { ensureYouthJourneyState } from '../youthEngine';
+import { readFormativeBook,readChildInterest } from '../people/formativeModel';
 import { readInterwovenBook } from '../people/interwovenModel';
+import { readActiveEducation, validCompletedEducationIds } from './education';
+import { BASE_CATALOG } from '../catalog';
 import { sanitizeAnnualReceipt } from '../annualReceipt';
 import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
 import { readCareerArcs } from '../careerArcs/state';
@@ -33,7 +37,7 @@ import { readHouse } from '../bloodlines';
 import { restoreOdyssey } from '../odyssey';
 import { readHome } from '../homecoming';
 import { sanitizeApStateForLoad } from '../actionPoints';
-import { restoreHistory, schoolFor } from '../fieldNotes';
+import { restoreHistory, readApprenticeship } from '../fieldNotes';
 import { restoreDestinies } from '../destinies';
 import { restoreLegends } from '../legends';
 import { restoreSector } from '../farshore';
@@ -209,6 +213,10 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
 
   const restored: CharacterState = {
     ...(parsed as CharacterState),
+    completedEducationIds: validCompletedEducationIds(parsed.completedEducationIds, BASE_CATALOG),
+    activeEducation: readActiveEducation(parsed.activeEducation, {
+      id: parsed.id!, currentYear: parsed.currentYear!, age: parsed.age ?? 0, completedEducationIds: parsed.completedEducationIds,
+    }, BASE_CATALOG),
     handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
     vaultScenario: readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!),
     odyssey: restoreOdyssey(parsed.odyssey),
@@ -348,8 +356,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     farshore: restoreSector(parsed.farshore),
     winds: storedWinds(parsed.winds),
     fieldHistory: restoreHistory(parsed.fieldHistory),
-    apprenticeship: schoolFor(parsed as CharacterState) && Number.isInteger(parsed.apprenticeship?.year) ?
-      parsed.apprenticeship : undefined,
+    apprenticeship: readApprenticeship(parsed.apprenticeship, {id:parsed.id!, age:parsed.age??0, currentYear:parsed.currentYear!}),
     lastBudget: parsed.lastBudget && [parsed.lastBudget.year,parsed.lastBudget.expected,parsed.lastBudget.actual,
       parsed.lastBudget.recurring,parsed.lastBudget.shipment,parsed.lastBudget.events].every(Number.isFinite) ? {...parsed.lastBudget,receipt:sanitizeAnnualReceipt(parsed.lastBudget.receipt,parsed.id??"",parsed.lastBudget.year,parsed.lastBudget.actual)} : undefined,
     homecoming: readHome(parsed.homecoming),
@@ -396,6 +403,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
             coParentId: typeof r.coParentId==="string"?r.coParentId:undefined,
             custody: readChildCustody(r.custody,parsed.currentYear??0),
             lifePathFocus: r.lifePathFocus && Object.hasOwn(schoolFocuses,r.lifePathFocus) ? r.lifePathFocus : undefined,
+            ownYouthInterest:readChildInterest(r.ownYouthInterest,r,parsed.currentYear??0),
+            youthPeerOrigin:r.youthPeerOrigin&&r.youthPeerOrigin.owner===parsed.id&&r.youthPeerOrigin.contactId===r.id&&Number.isSafeInteger(r.youthPeerOrigin.year)&&r.youthPeerOrigin.year<=(parsed.currentYear??0)&&Number.isInteger(r.youthPeerOrigin.age)&&r.youthPeerOrigin.age>=0&&r.youthPeerOrigin.age<=16&&typeof r.youthPeerOrigin.planetId==='string'?r.youthPeerOrigin:undefined,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
             personality:readPersonIdentity(r.personality),
             personalBond:readPersonalBond(r.personalBond,parsed.id??"",parsed.currentYear??0,r.id,identityFor(r).key),
@@ -412,6 +421,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   };
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
+  restored.formative = readFormativeBook(parsed.formative,restored);
+  if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
   restored.annualApLedger = sanitizedAp.annualApLedger;

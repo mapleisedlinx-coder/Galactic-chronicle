@@ -10,6 +10,8 @@ import { invitations, home, supportFrom } from './homecoming';
 import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
 import { getLivingGalaxy5DashboardBrief } from './livingGalaxy/legacy';
 import { localShift } from './pulseModel';
+import { getEducationStatus } from './simulation/education';
+import { actionCostLabel } from './actionCostLabel';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
 
@@ -57,6 +59,15 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  // Demanding study has a real yearly action cost. Remind the player while
+  // the action is available, but never elevate it above urgent crises or
+  // require studying before ordinary year advancement.
+  if (s.activeEducation && s.sandboxRules?.challenge == null) {
+    const education = getEducationStatus(s, c);
+    if (education?.program && education.studyRequired && !education.studiedThisYear && !education.studyBlock) {
+      add('school', 'Study this year', `${education.program.name} · ${actionCostLabel(s, 1, 0)} · Keep progressing`);
+    }
+  }
   const front = frontPriority(s);
   if (front) add('frontlines',front.title,front.detail,front.urgent);
   const estate = housePriority(s);

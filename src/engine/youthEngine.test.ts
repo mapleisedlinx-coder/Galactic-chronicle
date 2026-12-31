@@ -64,9 +64,9 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
         eraId: 'clone_wars',
         speciesId: 'human',
         factionId: 'independent',
-        startingAge: 15,
+        startingAge: 16,
       }),
-      age: 15,
+      age: 16,
     };
     const silverHit = resolveYouthReflexDrill(teen, 0.58);
     assert.equal(getYouthDrillYearTier(silverHit.state), 'silver');
@@ -233,8 +233,9 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     const blocked = resolveYouthCaperChoice(caperRes.state, 'youngling_dejarik_match', 'team_up');
     assert.equal(blocked.success, false);
 
-    // Perfect Gold Reflex Drill at center (0.50)
-    const drillRes = resolveYouthReflexDrill(caperRes.state, 0.5);
+    // Age five has the actual rotating memory drill, not Reflex Pulse.
+    assert.equal(resolveYouthReflexDrill(caperRes.state,0.5).state,caperRes.state);
+    const drillRes = resolveYouthDrillOutcome(caperRes.state,getYearlyYouthDrill(caperRes.state.age).id,'gold');
     assert.equal(drillRes.success, true);
     assert.equal(ensureYouthJourneyState(drillRes.state).drillBestTier, 'gold');
     assert.equal(getYouthDrillYearTier(drillRes.state), 'gold');
@@ -280,12 +281,13 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     // 5. Next age resets yearly tier cleanly even though lifetime drillBestTier is already 'gold'
     const age1 = { ...gold.state, age: 1 };
     assert.equal(getYouthDrillYearTier(age1), 'none');
-    const age1Std = resolveYouthReflexDrill(age1, 0.1);
+    assert.equal(resolveYouthReflexDrill(age1,0.1).state,age1);
+    const age1Std = resolveYouthDrillOutcome(age1,getYearlyYouthDrill(1).id,'standard');
     assert.equal(age1Std.success, true);
     assert.equal(getYouthDrillYearTier(age1Std.state), 'standard');
 
     // Still allows retrying for Gold at Age 1 and increments drillWins to 2
-    const age1Gold = resolveYouthReflexDrill(age1Std.state, 0.5);
+    const age1Gold = resolveYouthDrillOutcome(age1Std.state,getYearlyYouthDrill(1).id,'gold');
     assert.equal(age1Gold.success, true);
     assert.equal(getYouthDrillYearTier(age1Gold.state), 'gold');
     assert.equal(ensureYouthJourneyState(age1Gold.state).drillWins, 2);
@@ -333,11 +335,21 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.ok(agedTo4.chronicle.some((c) => c.title.includes('Youngling Years')));
 
     // Build keepsake, club, friend, gold drill, and rite before stepping into age 16
-    let teen = selectYouthFirstKeepsake({ ...agedTo4, age: 8 }, 'mini_starfighter').state;
-    teen = joinYouthClub(teen, 'junkyard_builders').state;
-    teen = resolveYouthCaperChoice({ ...teen, age: 5 }, 'youngling_scrapyard', 'play_fort', () => 0.4).state;
-    teen = resolveYouthDrillOutcome({ ...teen, age: 14 }, 'datapad_slicing', 'gold', '4/4 nodes').state;
-    teen = completeYouthRiteOfPassage({ ...teen, age: 15 }, 'solo_freighter_run').state;
+    let teen = selectYouthFirstKeepsake(agedTo4, 'mini_starfighter').state;
+    // Choose an actually offered peer-producing caper at an age-valid snapshot.
+    const childYear={...teen,age:5,currentYear:agedTo4.currentYear+1};
+    let peerCaper=getAvailableCapersForState(childYear).find(c=>c.choices.some(o=>o.makeFriend));
+    const peerState=peerCaper?childYear:{...childYear,age:6,currentYear:childYear.currentYear+1};
+    peerCaper=peerCaper??getAvailableCapersForState(peerState).find(c=>c.choices.some(o=>o.makeFriend));
+    assert.ok(peerCaper);
+    const peerChoice=peerCaper.choices.find(o=>o.makeFriend)!;
+    const peer=resolveYouthCaperChoice(peerState,peerCaper.id,peerChoice.id,()=>.99);assert.ok(peer.success);
+    // Continue snapshots chronologically: club enrollment occurs after the peer meeting.
+    const club=joinYouthClub({...peer.state,age:8,currentYear:agedTo4.currentYear+4},'junkyard_builders');assert.ok(club.success);
+    teen=club.state;
+    const drillAge=14;
+    teen = resolveYouthDrillOutcome({ ...teen, age:drillAge,currentYear:agedTo4.currentYear+drillAge-4 }, getYearlyYouthDrill(drillAge).id, 'gold', 'Actual rotating drill').state;
+    teen = completeYouthRiteOfPassage({ ...teen, age: 15,currentYear:teen.currentYear+1 }, 'solo_freighter_run').state;
 
     const preGradPacing = getYouthPacingSummary(teen);
     assert.equal(preGradPacing.nextMilestoneAge, 16);

@@ -57,6 +57,7 @@ import {
 } from '../engine/homecoming';
 import { lifePriorities } from '../engine/lifePriorities';
 import { LifeDailyHub } from './LifeDailyHub';
+import { FormativeDigest } from './life/FormativeDigest';
 import './lifeOverview.css';
 
 const InfiniteLives = lazy(() => import('./InfiniteLives').then((m) => ({ default: m.InfiniteLives })));
@@ -510,6 +511,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
       <LifeScene key={s.id} state={s} catalog={c} title={title} focus={focus}>
         {!s.prison && <LifeStory commit={props.commit} key={s.id+':'+s.currentYear} state={s} catalog={c} onAgeUp={props.onAgeUp} />}
       </LifeScene>
+      <FormativeDigest state={s} catalog={c} onOpenDetails={links.get('jump-youth')} />
       {!s.prison && s.alive && s.sandboxRules?.challenge==null && <PersonalAmbitionOverview state={s} catalog={c} />}
 
       {/* Play Mode Segmented Control: Story Focus vs Full Datapad */}
