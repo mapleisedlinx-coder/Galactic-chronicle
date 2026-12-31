@@ -46,7 +46,6 @@ import { ensureGalacticCrisesState } from '../galacticCrises';
 import { inheritGalacticMarketForHeir } from '../galacticMarket';
 import { buildInheritedSystems2To7ForChild } from '../operations/annualOperations';
 import { getHoloNetNewsHistory } from '../holoNetNews';
-import { getLegacyScore } from '../legacyAndCharity';
 import { inheritLegacyInstitutionForHeir } from '../legacyInstitutionEngine';
 import { inheritLegends } from '../legends';
 import { inheritMail } from '../letters';
@@ -63,7 +62,6 @@ import { inheritShadowRivalsForHeir } from '../shadowGalaxyRivals';
 import { formatStatProfileSummary, rollStatGrowthProfile } from '../statGrowth';
 import {
   createInitialStoryEngineState,
-  recordCharacterToHallOfLegends,
   recordLivingMemory,
 } from '../storyEngine';
 import type {
@@ -83,7 +81,7 @@ import {
   getOrderedDistributionChildIds,
   distributeEstateItems,
   calculateChildInheritance,
-  companySuccession, consortiumSuccession,
+  companySuccession, consortiumSuccession, successionChildSpecies,
 } from './estate';
 
 /**
@@ -109,15 +107,7 @@ export function continueAsChild(
   }
 
   const era = getEraById(catalog, parentState.eraId) ?? catalog.eras[0];
-  const allSpecies = [
-    ...era.speciesPool,
-    ...catalog.eras.flatMap((e) => e.speciesPool),
-  ];
-  const species =
-    allSpecies.find((s) => child.speciesId && s.id === child.speciesId) ??
-    allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
-    allSpecies.find((s) => s.id === parentState.speciesId) ??
-    era.speciesPool[0];
+  const species = successionChildSpecies(parentState, child, catalog);
 
   const validFactions = getActiveFactionsForEra(catalog, era.id);
   const inheritedFaction =
@@ -737,8 +727,6 @@ export function continueAsChild(
     childState.forceAlignment = clamp(childState.forceAlignment + 6, -100, 100);
   }
 
-  recordCharacterToHallOfLegends(parentState, catalog, getLegacyScore(parentState, catalog));
-
   childState.winds = inheritedWinds(parentState);
   childState.farshore = inheritSector(parentState, childState);
   childState.destinies = inheritDestinies(parentState);
@@ -746,7 +734,7 @@ export function continueAsChild(
   childState.mail = inheritMail(parentState);
   let hydratedChildState = inheritWorld(
     parentState,
-    inheritSagaExpansionForHeir(parentState, childState, catalog),
+    inheritSagaExpansionForHeir(parentState, childState, catalog, child.id),
     childId
   );
   hydratedChildState = {
@@ -814,6 +802,30 @@ export function continueAsChild(
   if (archivedTies) {
     hydratedChildState = { ...hydratedChildState, closeTieArchive: archivedTies };
   }
+
+  hydratedChildState = {
+    ...hydratedChildState,
+    handoffReceipt: {
+      version: 1,
+      id: `handoff:${parentState.id}:${hydratedChildState.id}`,
+      parentId: parentState.id,
+      heirId: hydratedChildState.id,
+      childRelationshipId: child.id,
+      year: parentState.currentYear,
+      mode: isPosthumous ? 'posthumous' : 'early',
+      willDirectiveId: reconciledWill.unifiedId,
+      eligibleChildIds: children.map(c => c.id),
+      inheritance,
+      company,
+      consortium,
+      grossCredits: Math.max(0, parentState.credits),
+      transferredCredits: hydratedChildState.credits,
+      transferredStarshipIds: (hydratedChildState.ownedStarshipIds ?? []).filter(id => inheritance.starshipIds.includes(id)),
+      transferredAssetIds: (hydratedChildState.ownedAssetIds ?? []).filter(id => inheritance.assetIds.includes(id)),
+      transferredPropertyIds: (hydratedChildState.realEstate?.properties ?? []).filter(p => p.ownership === 'owned' && inheritance.realEstatePropertyIds?.includes(p.id)).map(p => p.id),
+      transferredVenueIds: (hydratedChildState.ownedVenues ?? []).filter(v => inheritance.venueIds?.includes(v.id)).map(v => v.id),
+    },
+  };
 
   return {
     state: captureMilestoneArchive(hydratedChildState),

@@ -20,6 +20,20 @@ import type {
   WillDirectiveId,
 } from '../types';
 
+/** Resolve the same species fallback order used by the actual child handoff. */
+export function successionChildSpecies(parent:CharacterState,child:RelationshipRecord,catalog:GameCatalog){
+  const era=getEraById(catalog,parent.eraId)??catalog.eras[0];
+  const allSpecies=[...era.speciesPool,...catalog.eras.flatMap(e=>e.speciesPool)];
+  return allSpecies.find(s=>child.speciesId&&s.id===child.speciesId)
+    ??allSpecies.find(s=>s.name.toLowerCase()===(child.species??'').toLowerCase())
+    ??allSpecies.find(s=>s.id===parent.speciesId)??era.speciesPool[0];
+}
+export function successionChildLock(parent:CharacterState,childId:string,catalog:GameCatalog):string|undefined {
+  const child=getPlayableChildren(parent).find(c=>c.id===childId);
+  if(!child)return 'Selected child was not found in this character’s family.';
+  const species=successionChildSpecies(parent,child,catalog);
+  if(Math.max(0,child.age??0)>=species.lifespanMax)return 'This child has already reached the end of their species’ lifespan.';
+}
 /**
  * Reconciles the legacy dual-will fields (`deepLife.willDirective` & `everydayExpanded.estateWillPlan`)
  * into a single authoritative succession model with zero double-stacking perks.
@@ -400,20 +414,12 @@ export function getSuccessionReadinessPreview(
   const upbringingEcho = (v: number) => Math.round((v - 50) * 0.12);
   const parentCurrentPlanet = getCurrentPlanet(parent, catalog);
 
-  const era = getEraById(catalog, parent.eraId) ?? catalog.eras[0];
-  const allSpecies = [
-    ...(era?.speciesPool ?? []),
-    ...catalog.eras.flatMap((e) => e.speciesPool),
-  ];
+
 
   const heirs: SuccessionHeirPreviewEntry[] = children.map((child) => {
     const posthumousPreview = calculateChildInheritance(parent, true, child.id);
     const earlyTransferPreview = calculateChildInheritance(parent, false, child.id);
-    const childSpecies =
-      allSpecies.find((s) => child.speciesId && s.id === child.speciesId) ??
-      allSpecies.find((s) => s.name.toLowerCase() === (child.species ?? '').toLowerCase()) ??
-      allSpecies.find((s) => s.id === parent.speciesId) ??
-      era?.speciesPool[0];
+    const childSpecies = successionChildSpecies(parent, child, catalog);
     const childAge = Math.max(0, child.age ?? 0);
     const isYouth = childAge < ADULT_AGE;
     const ageBoost = Math.min(20, Math.floor(childAge * 1.1));

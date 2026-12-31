@@ -1,5 +1,9 @@
 # Galactic Chronicle — Comprehensive Upgrade Roadmap
 
+[10.3 Legacy](docs/legacy.md) · Family dossier, durable succession, source-backed memories and independent endings.
+
+[10.4–10.14 development roadmap](docs/roadmap-10.4-10.14.md) · Eleven future releases with dependencies, design scope and acceptance gates.
+
 ## Living Galaxy roadmap
 
 [10.2 Lives of Consequence](docs/lives-of-consequence.md) · Contextual career chapters with actual appointments and recorded outcomes.

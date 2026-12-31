@@ -19,6 +19,7 @@ import {
 import { CharacterAvatar } from './CharacterAvatar';
 import { getJobById } from '../engine/catalogIndex';
 import { playerPortrait } from '../engine/starlight';
+import { readMilestoneArchive } from '../engine/chronicle/milestoneArchive';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import {
   actOnInheritedTie,
@@ -262,6 +263,9 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
   const selectedGenRec = selectedNode
     ? state.dynastyLegacy?.generations.find((g) => `node_char_${g.id}` === selectedNode.id)
     : undefined;
+  const currentNodeId='node_char_'+state.id;
+  const selectedMoments=selectedNode?.id===currentNodeId?(readMilestoneArchive(state.milestoneArchive,state.id,state.currentYear,state.age)?.entries??[]).slice(0,3):selectedGenRec?.recordedMoments??[];
+  const playedNodes=nodes.filter(n=>n.id===currentNodeId||state.dynastyLegacy?.generations.some(g=>'node_char_'+g.id===n.id)).sort((a,b)=>a.generation-b.generation);
   const selectedPlanets = selectedNode?.planetsShaped ?? selectedGenRec?.planetsShaped ?? [];
   const selectedBusinesses = selectedNode?.businessesFounded ?? selectedGenRec?.businessesFounded ?? [];
   const selectedHomeworld = selectedNode?.homeworld ?? selectedGenRec?.homeworld;
@@ -577,6 +581,26 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
             </svg>
           </div>
 
+          <section data-testid="legacy-era-comparison" className="rounded-xl border border-[#243449] bg-[#0F1724] p-3 space-y-2 text-xs">
+            <h4 className="text-sm font-bold">Lives in this family</h4>
+            <p className="text-[#94A3B8]">Played generations only. Choose a life to inspect its record.</p>
+            <div className="grid gap-2 sm:grid-cols-2">{playedNodes.map(n=><button type="button" key={n.id} aria-pressed={selectedNode?.id===n.id} onClick={()=>{setGenFilter('all');setSelectedId(n.id)}} className="min-h-[44px] break-words rounded-lg border border-[#344359] p-2 text-left">
+              <b>Gen {n.generation} · {n.name}</b><br/><span className="text-[#CBD5E1]">{n.careerTitle} · {n.id===currentNodeId?'Current life':'Recorded predecessor'}</span>
+            </button>)}</div>
+          </section>
+          {state.handoffReceipt&&<details data-testid="legacy-handoff-receipt" className="rounded-xl border border-[#243449] bg-[#0F1724] p-3 space-y-2 text-xs">
+            <summary className="min-h-[44px] flex items-center font-semibold cursor-pointer">Last completed estate handoff</summary>
+            <p>{formatGalacticYear(state.handoffReceipt.year)} · {state.handoffReceipt.mode==='early'?'Living retirement':'After death'} · {state.handoffReceipt.willDirectiveId.replaceAll('_',' ')}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <p>Gross parent credits<br/><b>{state.handoffReceipt.grossCredits.toLocaleString()} cr</b></p>
+              <p>Estate debt<br/><b>{state.handoffReceipt.inheritance.debt.toLocaleString()} cr</b></p>
+              <p>Calculated share<br/><b>{state.handoffReceipt.inheritance.creditsShare.toLocaleString()} cr</b></p>
+              <p>Heir starting credits<br/><b>{state.handoffReceipt.transferredCredits.toLocaleString()} cr</b></p>
+            </div>
+            <p>Company: {state.handoffReceipt.company.receives?state.handoffReceipt.company.name:'Not received'} · Consortium: {state.handoffReceipt.consortium.receives?state.handoffReceipt.consortium.name:'Not received'}</p>
+            {([['Ships',state.handoffReceipt.transferredStarshipIds],['Assets',state.handoffReceipt.transferredAssetIds],['Properties',state.handoffReceipt.transferredPropertyIds],['Venues',state.handoffReceipt.transferredVenueIds]] as const).map(([label,ids])=><div key={label} className="break-all"><b>{label} ({ids.length})</b><p>{ids.join(', ')||'None'}</p></div>)}
+            <p className="text-[#94A3B8]">Historical settlement only. Assets and balances may have changed since this handoff.</p>
+          </details>}
           {/* Selected Ancestor / Bloodline Dossier */}
           {selectedNode && (
             <div
@@ -599,11 +623,11 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
                     </h4>
                     <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
                       Gen {selectedNode.generation} · {selectedNode.eraName} ·{' '}
-                      {selectedNode.alive
+                      {selectedNode.id===currentNodeId&&selectedNode.alive
                         ? 'Living'
                         : selectedNode.forceGhost
                           ? 'Force Spirit'
-                          : 'Deceased'}
+                          : selectedNode.deathYear!=null&&!selectedNode.id.startsWith('node_anc_')?'Deceased':'Last known'}
                     </span>
                   </div>
 
@@ -619,10 +643,8 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
                     )}
                     <span aria-hidden="true"> · </span>
                     <span>
-                      {formatGalacticYear(selectedNode.birthYear)}
-                      {selectedNode.deathYear != null
-                        ? ` – ${formatGalacticYear(selectedNode.deathYear)}`
-                        : ' – Present'}
+                      {selectedNode.id.startsWith('node_anc_')?'Dates not verified':formatGalacticYear(selectedNode.birthYear)}
+                      {selectedNode.id.startsWith('node_anc_')?'':selectedNode.deathYear != null? ` – ${formatGalacticYear(selectedNode.deathYear)}`:selectedNode.id===currentNodeId?' – Present':selectedGenRec?` · last played ${formatGalacticYear(selectedGenRec.endYear)}`:' · last known'}
                     </span>
                     {selectedNode.creditsPeak > 0 && (
                       <>
@@ -633,20 +655,26 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
                   </div>
 
                   <p className="text-[#CBD5E1] leading-relaxed">{selectedNode.notableDeed}</p>
+                  {selectedNode.age!=null&&<p>Recorded age: {selectedNode.age}</p>}
+                  {selectedGenRec?.alive&&<p className="text-[#86EFAC]">Retired alive at handoff; later status not assumed.</p>}
                 </div>
               </div>
 
+              <section data-testid="legacy-recorded-moments" className="border-t border-white/10 pt-2 space-y-2">
+                <h5 className="font-semibold">Recorded decisions and milestones</h5>
+                {selectedMoments.length?selectedMoments.map(m=><article key={m.id+'/'+m.year} className="break-words rounded-lg border border-[#243449] p-2"><b>{m.title}</b><p className="text-[#94A3B8]">{formatGalacticYear(m.year)} · Age {m.age}</p><p>{m.body}</p></article>):<p className="text-[#94A3B8]">No preserved moments are available for this person.</p>}
+              </section>
               {(selectedPlanets.length > 0 || selectedBusinesses.length > 0) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-white/[0.08] pt-2.5 text-[11px]">
                   {selectedPlanets.length > 0 && (
                     <div className="text-[#CBD5E1]">
-                      <span className="font-semibold text-[#7DD3FC]">Worlds shaped: </span>
+                      <span className="font-semibold text-[#7DD3FC]">Worlds associated: </span>
                       {selectedPlanets.join(', ')}
                     </div>
                   )}
                   {selectedBusinesses.length > 0 && (
                     <div className="text-[#CBD5E1]">
-                      <span className="font-semibold text-[#FDE68A]">Enterprises: </span>
+                      <span className="font-semibold text-[#FDE68A]">Recorded enterprises (ownership or association): </span>
                       {selectedBusinesses.join(', ')}
                     </div>
                   )}

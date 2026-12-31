@@ -6,6 +6,7 @@ import {
   getLegacyScore,
   saveHallOfFameEntry,
 } from '../engine/engine';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState } from '../engine/types';
 import { buildDynastySuccessionTransition } from '../engine/cinematicTransitions';
@@ -34,6 +35,7 @@ export function useExpansionActions(
     showFeedback,
     triggerBurstFromDiff,
     commitState,
+    commitSuccession,
     ensureEraDataLoaded,
     activateEraData,
   } = useGameState();
@@ -147,8 +149,15 @@ export function useExpansionActions(
 
   const handleStartDynastyHeir = useCallback(
     async (heirState: CharacterState, targetEraId: string) => {
+      if (!state) return false;
+      const slotId=getActiveSaveSlotId();
       const hydrated = await ensureEraDataLoaded(heirState.eraId, false);
-      if (!hydrated || latestStateRef.current !== state || targetEraId !== heirState.eraId) return false;
+      if (!hydrated || latestStateRef.current !== state || targetEraId !== heirState.eraId || getActiveSaveSlotId()!==slotId) {
+        showFeedback('The current life or catalog changed. Review the Vault scenario before retrying.'); return false;
+      }
+      if (!commitSuccession(state,heirState,slotId,'vault_scenario')) {
+        showFeedback('Vault scenario could not be saved safely. Your original life remains active. Another tab may have changed the slot, or browser storage may be full. Export a backup before reloading or retrying.'); return false;
+      }
       if (state) {
         try {
           const updatedHall = saveHallOfFameEntry(
@@ -187,14 +196,13 @@ export function useExpansionActions(
         );
       }
       activateEraData(heirState.eraId, hydrated);
-      commitState(heirState);
       setActiveTab('self');
       setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
       setPhase('playing');
       showFeedback(`Generation ${heirState.generation ?? 2} begins: ${heirState.name}!`);
       return true;
     },
-    [state, catalog, commitState, ensureEraDataLoaded, activateEraData, latestStateRef, showFeedback]
+    [state, catalog, commitSuccession, ensureEraDataLoaded, activateEraData, latestStateRef, showFeedback]
   );
 
   return {

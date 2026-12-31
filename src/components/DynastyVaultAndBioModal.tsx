@@ -130,7 +130,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
     try {
       const heir = createHeirFromDynastyVault(state, catalog, heirName, targetEraId, childId);
       if (!await onStartHeir(heir, targetEraId)) {
-        setHeirError('The heir’s era could not be loaded. Your current life is unchanged. Try again.');
+        setHeirError('The scenario could not be saved safely or loaded. Your current life is unchanged. Try again after reviewing storage.');
       }
     } finally {
       heirRequest.current = false;
@@ -250,7 +250,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-sm font-semibold text-white inline-flex items-center gap-2">
                     <Crown className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />
-                    <span>Generation {preview.nextGeneration} Heir Inheritance Manifest</span>
+                    <span>Generation {preview.nextGeneration} · Vault Scenario Manifest</span>
                   </div>
                   {onOpenSuccessionPreview && (
                     <button
@@ -389,10 +389,10 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
               {/* Pass the Torch to Next Generation */}
               <div className="rounded-xl border border-[#3B301B] bg-[#16130D] p-4 space-y-3">
                 <div className="text-sm font-semibold text-[#FDE68A]">
-                  Pass the Torch — Begin Generation {preview.nextGeneration}
+                  Pass the Torch · Alternate Vault Scenario
                 </div>
                 <p className="text-xs text-[#CBD5E1]">
-                  Retire {state.name} into the Dynasty Bloodline and launch their heir in the current era or leap forward into a new Star Wars era carrying your signature lightsaber, flagship, heirlooms, 50% faction reputation, and 60% credits.
+                  This optional fictional Vault scenario replaces the active life with a customized successor, in the current or a different era. It uses the Vault’s separate legacy grants, including 50% faction reputation and 60% credits, rather than the executed family estate. To continue a recorded child with their actual age, year and lawful inheritance, open Unified Will &amp; Heir Preview instead.
                 </p>
 
                 {!heirGate.allowed && (
@@ -408,7 +408,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 {livingChildren.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="text-[11px] font-semibold text-[#94A3B8]">
-                      Designate One of Your Living Children
+                      Choose a living child as the Vault scenario template
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       <button type="button" className="min-h-11 px-3 rounded-lg border text-xs aria-pressed:text-amber-300"
@@ -460,7 +460,7 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                   </div>
                   <div>
                     <label htmlFor="heir-era-select" className="text-[11px] text-[#94A3B8] block mb-1">
-                      Starting Galactic Era
+                      Scenario Starting Era
                     </label>
                     <select
                       id="heir-era-select"

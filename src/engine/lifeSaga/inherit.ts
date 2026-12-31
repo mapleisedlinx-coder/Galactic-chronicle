@@ -5,12 +5,32 @@ import { isJobAgeEligible } from '../ageAndRoleGates';
 import { professionFor } from '../lifePath';
 import { careerJourneys, type Profession } from './catalog';
 import type { InheritedStory, ThreadChoice, ContactSnapshot, CareerJourney } from './model';
+import { readMilestoneArchive, archivedMomentKey } from '../chronicle/milestoneArchive';
+import { careerArcBook } from '../careerArcs/state';
+import { careerArcDefinitionsById } from '../careerArcs/definitions';
 import { enabled, book, blank, note, contact, bond, stats, snapshot } from './state';
 
+/** Source-bound recollections: no money, rank, entitlement or new contact is minted. */
+export function legacyMemoryCandidates(parent:Life): {key:string;record:InheritedStory}[] {
+  const base={parent:parent.name,generation:parent.generation??1,source:'memory' as const,inheritedYear:parent.currentYear};
+  const milestones=readMilestoneArchive(parent.milestoneArchive,parent.id,parent.currentYear,parent.age)?.entries??[];
+  const entries:{key:string;record:InheritedStory&{originYear:number;originAge:number}}[]=milestones.map(e=>{
+    const key='memory/'+encodeURIComponent(archivedMomentKey(e));
+    return {key,record:{...base,id:parent.id+'/'+key,title:e.title,fact:e.body,outcome:'Recorded in the original life archive.',originYear:e.year,originAge:e.age}};
+  });
+  for(const arc of careerArcBook(parent).arcs.filter(a=>!!a.closedReason)){
+    const r=arc.receipts.at(-1); if(!r)continue;
+    const key='memory/arc/'+encodeURIComponent(arc.id);
+    if(entries.some(e=>e.key===key))continue;
+    const person=parent.relationships.find(x=>x.id===(r.personId??arc.origin.personId));
+    entries.push({key,record:{...base,id:parent.id+'/'+key,title:careerArcDefinitionsById.get(arc.defId)?.title??arc.origin.jobTitle,fact:r.summary,outcome:'Recorded career outcome: '+r.outcome,originYear:r.year,originAge:r.age,contact:person?snapshot(person):undefined}});
+  }
+  return entries.sort((a,b)=>b.record.originYear-a.record.originYear||a.key.localeCompare(b.key));
+}
 export function chooseSagaBequest(s:Life,id:string):Life {
   if(!enabled(s)||s.age<18)return s;
   const b=book(s);
-  if(!b.threads.some(t=>t.id===id&&t.chapters.length)&&!Object.entries(b.careers).some(([p,j])=>id==='career/'+p&&j?.chapters.length))return s;
+  if(!legacyMemoryCandidates(s).some(e=>e.key===id)&&!b.threads.some(t=>t.id===id&&t.chapters.length)&&!Object.entries(b.careers).some(([p,j])=>id==='career/'+p&&j?.chapters.length))return s;
   const bequests=b.bequests??[];
   return {...s,storySaga:{...b,bequests:bequests.includes(id)?bequests.filter(v=>v!==id):[...bequests.slice(-2),id]}};
 }
@@ -33,12 +53,13 @@ export function previewStoryBequests(parent:Life,year=parent.currentYear):Inheri
       id:parent.id+'/career/'+profession,parent:parent.name,generation:parent.generation??1,source:'career',profession,title:d.credential+' · '+j.jobTitle,fact:parent.name+' worked in '+j.jobTitle+'.',
       outcome:j.chapters.at(-1)!.text+(j.scar?' Earlier failure: '+j.scar:''),contact:r?snapshot(r):undefined,inheritedYear:year}});
   }
-  for(const old of b.inheritance.filter(x=>!x.resolved)){
+  for(const entry of legacyMemoryCandidates(parent).filter(e=>b.bequests?.includes(e.key))) candidates.push({...entry,value:10});
+  for(const old of b.inheritance.filter(x=>!x.resolved&&x.source!=='memory')){
     candidates.push({key:old.id,value:4,record:{...old,contact:snapshotLatest(parent,old.contact),inheritedYear:year}});
   }
   candidates.sort((a,bv)=>Number((b.bequests??[]).includes(bv.key))-Number((b.bequests??[]).includes(a.key)) || bv.value-a.value || a.key.localeCompare(bv.key));
   const used=new Set<string>();
-  return candidates.flatMap(({record})=>{if(used.has(record.id))return [];used.add(record.id);return [record];}).slice(0,4);
+  return candidates.flatMap(({record})=>{if(used.has(record.id))return [];used.add(record.id);return [record];}).slice(0,b.bequests?.length?3:4);
 }
 export function inheritStorySaga(parent:Life,heir:Life,child:RelationshipRecord):Life {
   if(heir.sandboxRules?.challenge!=null)return heir;
@@ -72,11 +93,16 @@ export function inheritStorySaga(parent:Life,heir:Life,child:RelationshipRecord)
   }
   return note({...next,storySaga:{...blank(heir.id),inheritance:records}},'The stories you inherit',records.length+' chapters from '+parent.name+' follow your new life. Relationships and memories remain; your own career and decisions begin anew.');
 }
-export function answerInheritedStory(s:Life,id:string,choice:ThreadChoice):Life {
-  if(!enabled(s)||s.age<6||!['reach','stand','leave'].includes(choice))return s;
+export function answerInheritedStory(s:Life,id:string,choice:ThreadChoice|'seek'):Life {
+  if(!enabled(s)||s.age<6||!['reach','stand','leave','seek'].includes(choice))return s;
   const b=book(s), t=b.inheritance.find(x=>x.id===id&&!x.resolved);
-  if(!t)return s;
+  if(!t||(choice==='seek'&&t.source!=='memory'))return s;
   const r=s.relationships.find(x=>x.id===t.contact?.id), alive=r?.alive!==false&&!!r&&!r.detained;
+  if(t.source==='memory'){
+    if(choice==='seek'&&!alive)return s;
+    const text=choice==='seek'?'You decided to look for '+r!.name+'. Any meeting must follow the normal travel and relationship rules.':choice==='reach'?'You honored this recorded moment.':choice==='stand'?'You chose a different path while respecting the record.':'You kept the memory without taking on its obligations.';
+    return note({...s,storySaga:{...b,inheritance:b.inheritance.map(x=>x.id===id?{...x,resolved:choice,resolvedYear:s.currentYear}:x)}},'A choice inherited · '+t.title,text);
+  }
   let next=s;
   if(alive&&choice==='reach')next=bond(next,r!.id,7);
   if(alive&&choice==='stand')next=bond(next,r!.id,2);
@@ -90,7 +116,8 @@ export function inheritedSagaStories(s:Life):Story[] {
   if(!enabled(s)||s.age<6)return [];
   return book(s).inheritance.filter(t=>!t.resolved).map(t=>({id:'saga-heir-'+t.id,title:'From '+t.parent+' · '+t.title,text:t.fact+' '+t.outcome,
     priority:2,choices:[
-      {id:'reach',label:'Honor the story and carry its lesson',detail:'Free · strengthen a living connection or remember a loss'+(t.source==='career'?' · potential matching career reference':''),run:()=>answerInheritedStory(s,t.id,'reach')},
+      ...(t.source==='memory'&&s.relationships.some(r=>r.id===t.contact?.id&&r.alive!==false&&!r.detained)?[{id:'seek',label:'Seek the remembered person',detail:'Record an intention; use People and normal visit/travel rules to meet them.',run:()=>answerInheritedStory(s,t.id,'seek')}]:[]),
+      {id:'reach',label:'Honor the story and carry its lesson',detail:(t.source==='memory'?'Free · read-only memory, no reward':'Free · strengthen a living connection or remember a loss')+(t.source==='career'?' · potential matching career reference':''),run:()=>answerInheritedStory(s,t.id,'reach')},
       {id:'stand',label:'Build your own version of the story',detail:'Free · preserve the past without repeating it',run:()=>answerInheritedStory(s,t.id,'stand')},
       {id:'leave',label:'Keep the record private',detail:'Free · no new obligations',run:()=>answerInheritedStory(s,t.id,'leave')},
     ]}));

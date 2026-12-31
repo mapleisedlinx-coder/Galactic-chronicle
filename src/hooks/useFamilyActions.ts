@@ -1,3 +1,4 @@
+import { buildHallOfLegendsEntry } from '../engine/storyEngine';
 import { useCallback } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import {
@@ -6,10 +7,12 @@ import {
   continueAsChild,
   courtCompanion,
   getEffectiveEraData,
+  getLegacyScore,
   haveChildWithPartner,
   performActivity,
   performLifeActivity,
 } from '../engine/engine';
+import { getActiveSaveSlotId } from '../engine/saveSlots';
 import { playDatapadTone } from '../engine/sound';
 import type { DatapadToneKind } from '../engine/sound';
 import { buildDynastySuccessionTransition } from '../engine/cinematicTransitions';
@@ -25,6 +28,7 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
     showFeedback,
     triggerBurstFromDiff,
     commitState,
+    commitSuccession,
     ensureEraDataLoaded,
     latestStateRef,
   } = useGameState();
@@ -157,14 +161,23 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
 
   const handleContinueAsChild = useCallback(
     async (childId: string) => {
-      if (!state) return;
+      if (!state) return false;
+      const slotId = getActiveSaveSlotId();
       const hydrated = await ensureEraDataLoaded(state.eraId);
-      if (!hydrated || latestStateRef.current !== state) return;
+      if (!hydrated || latestStateRef.current !== state || getActiveSaveSlotId() !== slotId) {
+        showFeedback('The current life or catalog changed. Review the current succession preview before retrying.');
+        return false;
+      }
       const res = continueAsChild(state, childId, hydrated);
       if (!res.success) {
         playDatapadTone('alert');
         showFeedback(res.message);
-        return;
+        return false;
+      }
+      if (!commitSuccession(state, res.state, slotId,'estate',buildHallOfLegendsEntry(state, hydrated, getLegacyScore(state, hydrated)))) {
+        playDatapadTone('alert');
+        showFeedback('Succession could not be saved safely. Your original life remains active. Another tab may have changed the slot, or browser storage may be full. Export a backup before reloading or retrying.');
+        return false;
       }
       setActiveCinematicTransition(
         buildDynastySuccessionTransition({
@@ -177,13 +190,13 @@ export function useFamilyActions(navigation: ReturnType<typeof useTabRouting>) {
       scrollCacheRef.current = {};
       setNavStack([]);
       setInlineJumpLabel(null);
-      commitState(res.state);
       setActiveTab('self');
       setNavPrefs(prev => saveLastSubTab(prev, 'self', 'overview'));
       setPhase('playing');
       showFeedback(res.message);
+      return true;
     },
-    [state, ensureEraDataLoaded, commitState, showFeedback]
+    [state, ensureEraDataLoaded, commitSuccession, showFeedback]
   );
 
   return {

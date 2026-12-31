@@ -1,3 +1,4 @@
+import { inheritLegacyFollowups, legacyFollowupStories, readLegacyFollowups } from './legacyFollowups';
 import { actionCostLabel } from '../actionCostLabel';
 import { bondFor,recordPersonInteraction,personBondLabel } from '../people/personality';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord, JobData } from '../types';
@@ -274,7 +275,7 @@ export function directorStories(s:Life,c:GameCatalog):Story[] {
    {id:'private',label:'Keep the inherited account private',detail:'Free · No new obligations',run:()=>resolveInheritance(s,inherited.id,false)}
   ]});
  }
- return stories;
+ return [...stories,...legacyFollowupStories(s)];
 }
 function resolveInheritance(s:Life,id:string,remember:boolean):Life {
  const b=directorBook(s),v=b.inheritance;
@@ -284,10 +285,12 @@ function resolveInheritance(s:Life,id:string,remember:boolean):Life {
 }
 export function inheritDirector(parent:Life,child:Life):Life {
  const b=directorBook(parent);
+ const legacyFollowups=inheritLegacyFollowups(parent,child);
+ const fresh:DirectorBook={owner:child.id,arcs:[],seen:[],offered:{},legacyFollowups};
  const best=[...b.arcs].filter(a=>a.chapters.length).sort((a,b)=>Number(!!b.origin)-Number(!!a.origin)||Number(!!b.closed)-Number(!!a.closed)||b.chapters.at(-1)!.year-a.chapters.at(-1)!.year)[0];
- if(!best)return {...child,storyDirector:undefined};
- const seed=seedById.get(best.seedId);if(!seed)return {...child,storyDirector:undefined};
- return {...child,storyDirector:{owner:child.id,arcs:[],seen:[],offered:{},inheritance:{id:'inherited/'+best.id,parent:parent.name,generation:parent.generation??1,title:seed.title,text:'On '+best.planetName+' in '+formatGalacticYear(best.startedYear)+', '+parent.name+' experienced this chapter. '+best.chapters.at(-1)!.text,origin:best.origin,year:child.currentYear+1}}};
+ if(!best)return {...child,storyDirector:legacyFollowups.length?fresh:undefined};
+ const seed=seedById.get(best.seedId);if(!seed)return {...child,storyDirector:legacyFollowups.length?fresh:undefined};
+ return {...child,storyDirector:{...fresh,inheritance:{id:'inherited/'+best.id,parent:parent.name,generation:parent.generation??1,title:seed.title,text:'On '+best.planetName+' in '+formatGalacticYear(best.startedYear)+', '+parent.name+' experienced this chapter. '+best.chapters.at(-1)!.text,origin:best.origin,year:child.currentYear+1}}};
 }
 
 export function readDirector(raw:DirectorBook|undefined,owner:string,year:number):DirectorBook|undefined {
@@ -299,5 +302,6 @@ export function readDirector(raw:DirectorBook|undefined,owner:string,year:number
  return {owner,arcs,offer,offerYear:raw.offerYear===year?year:undefined,lastDecisionYear:Number.isSafeInteger(raw.lastDecisionYear)&&raw.lastDecisionYear!<=year?raw.lastDecisionYear:undefined,
   seen:Array.isArray(raw.seen)?raw.seen.filter(v=>typeof v==='string').slice(-256):[],
   offered:Object.fromEntries(Object.entries(raw.offered??{}).filter(([k,v])=>k.length<300&&Number.isSafeInteger(v)&&v<=year).slice(-40)),
+  legacyFollowups:readLegacyFollowups(raw.legacyFollowups,owner,year),
   inheritance:ancestry&&typeof ancestry.id==='string'&&typeof ancestry.parent==='string'&&typeof ancestry.title==='string'&&typeof ancestry.text==='string'&&Number.isSafeInteger(ancestry.year)?ancestry:undefined};
 }

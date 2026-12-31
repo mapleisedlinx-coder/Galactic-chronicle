@@ -1,3 +1,4 @@
+import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
 import { readCareerArcs } from '../careerArcs/state';
 import { sanitizeAuthorityDismissals } from '../reappointment';
 import { sanitizeAuthorityAccountability } from '../powerAccountability';
@@ -204,6 +205,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
 
   const restored: CharacterState = {
     ...(parsed as CharacterState),
+    handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
+    vaultScenario: readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     settlements: readSettlementBook(parsed.settlements),

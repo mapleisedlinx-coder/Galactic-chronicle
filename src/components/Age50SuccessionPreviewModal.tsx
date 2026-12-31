@@ -1,4 +1,4 @@
-import { companySuccession, consortiumSuccession } from '../engine/dynasty/estate';
+import { companySuccession, consortiumSuccession, successionChildLock } from '../engine/dynasty/estate';
 import { previewStoryBequests } from '../engine/lifeSaga/inherit';
 import React, { useMemo, useState } from 'react';
 import {
@@ -35,7 +35,7 @@ interface Age50SuccessionPreviewModalProps {
   state: CharacterState;
   catalog: GameCatalog;
   onCommitState: (nextState: CharacterState, toastMsg?: string) => void;
-  onContinueAsChild: (childId: string) => void;
+  onContinueAsChild: (childId: string) => Promise<boolean>;
   onAnnounce?: (text: string) => void;
   breadcrumbBar?: React.ReactNode;
   onClose: () => void;
@@ -83,7 +83,10 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
   breadcrumbBar,
   onClose,
 }) => {
-  const [confirmChildId, setConfirmChildId] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<{childId:string;state:CharacterState}|null>(null);
+  const confirmChildId=confirmation?.state===state?confirmation.childId:null;
+  const [committing,setCommitting]=useState(false);
+  const [handoffNotice,setHandoffNotice]=useState('');
   const preview = useMemo(
     () => getSuccessionReadinessPreview(state, catalog),
     [state, catalog]
@@ -145,6 +148,23 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
     onAnnounce?.(res.message);
   };
 
+  const assetDetails = (share: typeof preview.heirs[number]['earlyTransferPreview']) => {
+    const ids=[...share.starshipIds,...share.assetIds,...(share.realEstatePropertyIds??[]),...(share.venueIds??[])];
+    return <div className="space-y-1">
+      <p>Estate debt: {share.debt.toLocaleString()} cr · Institution gift: {share.gift.toLocaleString()} cr{share.trustBonus?' · Trust share: '+share.trustBonus.toLocaleString()+' cr':''}</p>
+      {ids.length?<details className="break-all"><summary className="min-h-[44px] flex items-center cursor-pointer">Exact allocated asset IDs ({ids.length})</summary>
+      <ul className="list-disc pl-4">{ids.map((id,index)=><li key={id+'/'+index}>{id}</li>)}</ul></details>:<p>No individual asset allocation</p>}
+    </div>;
+  };
+  const corporateDetails = (childId:string, posthumous:boolean) => {
+    const mode=posthumous?'posthumous':'early';
+    const company=companySuccession(state,childId,posthumous), consortium=consortiumSuccession(state,childId,posthumous);
+    const explanation=(x:typeof company)=>x.receives?'Receives '+x.name+' ('+x.stake.toLocaleString()+' cr estimated stake)':x.transfers?'Allocated to '+x.beneficiaryName+'; not in this heir’s save':'No transfer to this or another playable heir';
+    return <div className="space-y-1 break-words">
+      {state.businessEmpire&&<p data-testid={`legacy-estate-${mode}-company-${childId}`}>Company: {explanation(company)}</p>}
+      {state.tycoonEmpire&&<p data-testid={`legacy-estate-${mode}-consortium-${childId}`}>Consortium: {explanation(consortium)}</p>}
+    </div>;
+  };
   return (
     <UnifiedSheetModal
       open={open}
@@ -178,6 +198,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
       </header>
 
       <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y px-4 py-4 sm:px-5 space-y-4 text-xs sm:text-sm">
+        {(handoffNotice||confirmation&&confirmation.state!==state)&&<p role="alert" data-testid="legacy-handoff-notice" className="rounded-lg border border-[#8A6525] p-3 text-[#FDE68A]">{confirmation&&confirmation.state!==state?'The estate changed. Review the current preview before confirming.':handoffNotice}</p>}
         {/* Top Estate Summary Banner */}
         <div
           className={`rounded-xl border p-3.5 space-y-2.5 ${
@@ -203,16 +224,12 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
             {preview.reconciledWill.summary}
           </p>
           {state.businessEmpire&&<p data-testid="estate-company-successor" className="text-xs text-[#C5D5E4]">
-            {(() => {const company=companySuccession(state,preview.primaryHeirId,true);return company.transfers?
-              company.name+' and all corporate venues transfer together to '+company.beneficiaryName+' (conservative stake value '+company.stake.toLocaleString()+' cr). Siblings may contest an unequal bequest.':
-              company.name+' will not transfer to a playable heir under this directive.';})()}
+            {state.businessEmpire.companyName}: compare present and after-death corporate allocation on each heir card below.
           </p>}
-
-          {state.tycoonEmpire && <p data-testid="estate-consortium-successor" className="text-xs text-[#C5D5E4]">
-            {(() => {const consortium=consortiumSuccession(state,preview.primaryHeirId,true);return consortium.transfers?
-              consortium.name+' transfers its actual subsidiaries to '+consortium.beneficiaryName+' (subsidiary value '+consortium.stake.toLocaleString()+' cr).':
-              consortium.name+' does not transfer its subsidiaries to a playable heir under this directive.';})()}
+          {state.tycoonEmpire&&<p data-testid="estate-consortium-successor" className="text-xs text-[#C5D5E4]">
+            {state.tycoonEmpire.consortiumName}: subsidiary custody depends on the actual handoff mode.
           </p>}
+          <p className="text-xs text-[#94A3B8]">Whole-estate totals and after-death will allocations. The per-heir comparison shows the actual mode-specific calculation.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-tabular text-xs pt-1">
             <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5">
               <div className="text-[10px] text-[#94A3B8]">Gross Credits</div>
@@ -362,8 +379,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
             <div className="rounded-xl border border-[#243449] bg-[#0F1622] p-4 text-xs text-[#94A3B8] space-y-1">
               <div className="font-semibold text-white">No Living Heirs in Household</div>
               <p>
-                Court a partner or adopt a foundling in the Life &amp; Family tab so your credits,
-                starships, and dynasty legacy carry forward into the next generation.
+                Your own life remains complete without a successor. You may keep playing, preserve its story, or begin a different life.
               </p>
             </div>
           ) : (
@@ -375,6 +391,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
               </div>}
               {preview.heirs.map((heir) => {
                 const isConfirming = confirmChildId === heir.childId;
+                const lock=successionChildLock(state,heir.childId,catalog);
                 return (
                   <div
                     key={heir.childId}
@@ -459,6 +476,8 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                             ? ' · Stronghold'
                             : ''}
                         </div>
+                        {assetDetails(heir.posthumousPreview)}
+                        {corporateDetails(heir.childId,true)}
                       </div>
                       <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5 space-y-0.5">
                         <div className="text-[#94A3B8]">Early Living Handoff (50% Estate)</div>
@@ -473,6 +492,8 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                             ? ` · FRC ${heir.startingStatsEstimate.forceLevel}`
                             : ''}
                         </div>
+                        {assetDetails(heir.earlyTransferPreview)}
+                        {corporateDetails(heir.childId,false)}
                       </div>
                     </div>
 
@@ -517,14 +538,17 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                         </button>
                       )}
 
+                      {lock&&<p className="text-[#FCA5A5] text-xs" role="status">{lock}</p>}
                       <div className="sm:ml-auto">
                         {!isConfirming ? (
                           <button
                             type="button"
                             data-testid={`continue-as-heir-btn-${heir.childId}`}
+                            disabled={!!lock||committing}
                             onClick={() => {
                               playDatapadTone('nav');
-                              setConfirmChildId(heir.childId);
+                              setHandoffNotice('');
+                              setConfirmation({childId:heir.childId,state});
                             }}
                             className="min-h-[44px] px-3.5 rounded-lg border border-[#3FA372] bg-[#0E2419] text-xs font-semibold text-[#86EFAC] hover:bg-[#143324] inline-flex items-center gap-1.5"
                           >
@@ -536,18 +560,27 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                             <button
                               type="button"
                               data-testid={`confirm-continue-heir-${heir.childId}`}
-                              onClick={() => {
-                                triggerDatapadHaptic('victory');
-                                onContinueAsChild(heir.childId);
-                                onClose();
+                              disabled={committing||!!lock}
+                              onClick={async () => {
+                                if(committing || confirmation?.state!==state)return;
+                                setCommitting(true);
+                                try {
+                                  if(await onContinueAsChild(heir.childId)){
+                                    triggerDatapadHaptic('victory');
+                                    onClose();
+                                  } else setHandoffNotice('Handoff was not completed. The current life is unchanged. Review the estate and retry when ready.');
+                                } finally {
+                                  setCommitting(false);
+                                  setConfirmation(null);
+                                }
                               }}
                               className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold hover:bg-[#EBBA61]"
                             >
-                              Confirm Handoff
+                              {committing?'Saving handoff…':'Confirm Handoff'}
                             </button>
                             <button
                               type="button"
-                              onClick={() => setConfirmChildId(null)}
+                              onClick={() => setConfirmation(null)}
                               className="min-h-[44px] px-2.5 rounded-lg border border-white/15 text-xs text-[#94A3B8]"
                             >
                               Cancel

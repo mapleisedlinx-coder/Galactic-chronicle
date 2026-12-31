@@ -1,3 +1,7 @@
+import { readMilestoneArchive } from '../../engine/chronicle/milestoneArchive';
+import { companySuccession, consortiumSuccession, successionChildLock } from '../../engine/dynasty/estate';
+import { youthDreams } from '../../engine/lifeSaga/aspiration';
+import { book } from '../../engine/lifeSaga/state';
 import { previewStoryBequests } from '../../engine/lifeSaga/inherit';
 import { FamilyTrail } from '../InfiniteLives';
 import { CompareLives } from '../LivingGalaxy';
@@ -96,6 +100,9 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   const generation = state.generation ?? 1;
   const legacyScore = getLegacyScore(state, catalog);
+  const recordedMoments=readMilestoneArchive(state.milestoneArchive,state.id,state.currentYear,state.age)?.entries.filter(e=>e.type!=='death').slice(0,3)??[];
+  const closePeople=state.relationships.filter(r=>r.married||r.isChild||r.affinity>=75).sort((a,b)=>b.affinity-a.affinity).slice(0,3);
+  const dream=book(state).aspiration;
   const ribbonsEarned = (state.unlockedRibbonIds ?? []).length;
 
   return (
@@ -138,6 +145,16 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
         {/* Scrollable Archival Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain touch-pan-y p-5 space-y-4">
+          <section data-testid="legacy-life-ending" className="rounded-lg border border-[#344359] bg-[#12161F] p-4 space-y-2 text-xs">
+            <h3 className="text-base font-semibold text-[#F4D18C]">A life remembered</h3>
+            <p>{state.name} lived {state.age} {state.age===1?'year':'years'} · {state.homeworld} · {formatGalacticYear(state.currentYear-state.age)} to {formatGalacticYear(state.currentYear)}.</p>
+            {dream&&<p>Recorded childhood dream: {youthDreams[dream]?.label??dream}</p>}
+            {state.careerHistory.length>0&&<p>Last recorded career: {state.careerHistory.at(-1)?.title}</p>}
+            {closePeople.length>0&&<p>Recorded close relationships: {closePeople.map(r=>r.name+' ('+(r.relationTitle||r.role)+')').join(', ')}.</p>}
+            {recordedMoments.map(m=><article key={m.id+'/'+m.year} className="border-t border-white/10 pt-1 break-words"><b>{m.title}</b><p>{formatGalacticYear(m.year)} · Age {m.age}</p><p>{m.body}</p></article>)}
+            {recordedMoments.length===0&&<p>No additional source milestones were preserved.</p>}
+            <p className="text-[#CBD5E1]">{children.length?'Continuing as a descendant is optional. Your successor can choose their own career and relationships.':'This life has reached its ending, without a requirement to leave descendants.'}</p>
+          </section>
           {/* Telemetry Grid */}
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-md border border-white/[0.1] bg-[#11151B] p-3">
@@ -347,6 +364,8 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
               <div className="divide-y divide-white/[0.08]">
                 {children.map((child) => {
                   const share = calculateChildInheritance(state,true,child.id);
+                  const lock=successionChildLock(state,child.id,catalog);
+                  const company=companySuccession(state,child.id,true),consortium=consortiumSuccession(state,child.id,true);
                   const propsCount =
                     share.assetIds.length +
                     (share.realEstatePropertyIds?.length ?? 0) +
@@ -365,9 +384,14 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
                           {child.role} · Age {child.age ?? 0} · {child.species} · {share.creditsShare.toLocaleString()} cr · {share.starshipIds.length} ships · {propsCount} properties
                           {child.forceSensitive ? ' · Force-Attuned' : ''}
                         </div>
+                        {state.businessEmpire&&<p className="text-xs break-words">Company: {company.receives?'Receives '+company.name:company.transfers?'Allocated to '+company.beneficiaryName:'No transfer'}</p>}
+                        {state.tycoonEmpire&&<p className="text-xs break-words">Consortium: {consortium.receives?'Receives '+consortium.name:consortium.transfers?'Allocated to '+consortium.beneficiaryName:'No transfer'}</p>}
+                        <details className="text-xs break-all"><summary className="min-h-[44px] flex items-center cursor-pointer">Individual asset allocations</summary><p>{[...share.starshipIds,...share.assetIds,...(share.realEstatePropertyIds??[]),...(share.venueIds??[])].join(', ')||'None'}</p></details>
                       </div>
+                      {lock&&<p className="text-[#FCA5A5] text-xs" role="status">{lock}</p>}
                       <button
                         type="button"
+                        disabled={!!lock}
                         data-testid={`play-child-gameover-${child.id}`}
                         onClick={() => onContinueAsChild(child.id)}
                         className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-md bg-[#D98A2B] px-4 text-xs font-bold text-[#090B0E] hover:bg-[#E59B3E] whitespace-nowrap shrink-0"
@@ -384,7 +408,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
           {children.length === 0 && (
             <p className="text-xs text-[#96A3B3]">
-              No living heirs remain to inherit this estate. Raise or adopt a child under My Life → People to forge a multi-generation dynasty.
+              No living heir remains. You can preserve this finished life or begin a separate story.
             </p>
           )}
         </div>

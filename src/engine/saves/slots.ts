@@ -1,5 +1,5 @@
-import { SAVE_STORAGE_KEY } from '../enginePrimitives';
-import type { CharacterState, ChronicleEntry, GameCatalog, SaveSlotSummary } from '../types';
+import { SAVE_STORAGE_KEY, getPlayableChildren } from '../enginePrimitives';
+import type { CharacterState, ChronicleEntry, GameCatalog, HallOfLegendsEntry, SaveSlotSummary } from '../types';
 import { IDB_STORE, openSaveDatabase, idbPutSlot, idbDeleteSlot, idbLoadAllSlots } from './indexedDb';
 
 export const LEGACY_SAVE_STORAGE_KEY = 'sw_life_sim_save_v2';
@@ -15,6 +15,8 @@ export interface StoredSaveSlot {
   slotId: SaveSlotId;
   updatedAt: string;
   state: CharacterState;
+  /** Browser-local outbox, never part of exported character data. */
+  pendingHall?: HallOfLegendsEntry;
 }
 
 type SaveSlotMap = Partial<Record<SaveSlotId, StoredSaveSlot>>;
@@ -320,6 +322,8 @@ export function saveCharacterToSlot(
     state,
   };
   const map = readSlotMap();
+  const old=map[slotId];
+  if(old?.state.id===state.id && old.pendingHall)record.pendingHall=old.pendingHall;
   // A pre-slots life may exist only in the legacy mirror. Promote it before
   // writing a new life into another slot, which also updates that mirror.
   if (slotId !== 'slot_1' && !Object.keys(map).length) {
@@ -359,6 +363,131 @@ export function saveCharacterToSlot(
       }
     }
   }
+}
+
+/**
+ * Succession is a special one-way transfer: do not expose an heir in memory
+ * until the complete slot record has reached durable storage. Ordinary saves
+ * keep their existing quota/IndexedDB recovery path. If the full atomic write
+ * cannot fit, refuse succession without modifying the original slot or Hall.
+ */
+/** Exact local durable baseline, excluding outbox metadata. No memory fallback:
+ * a different tab must not be hidden by this tab's volatile cache. */
+export function getDurableSlotRevision(slotId:SaveSlotId):string|null {
+  try {
+    const raw=window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY);
+    const map=raw?JSON.parse(raw) as SaveSlotMap:{};
+    if(map[slotId]?.state)return JSON.stringify(map[slotId]!.state);
+    if(slotId==='slot_1'&&!Object.keys(map).length) {
+      const legacy=window.localStorage.getItem(LEGACY_SAVE_STORAGE_KEY)??window.localStorage.getItem(SAVE_STORAGE_KEY);
+      return legacy?JSON.stringify(JSON.parse(legacy)):null;
+    }
+  }catch {/* not durably available */}
+  return null;
+}
+
+/** Compare the canonical inputs to an estate transfer against the stored
+ * parent snapshot, not merely the parent ID and annual tick. */
+function estateSnapshot(s:CharacterState): string {
+  return JSON.stringify([
+    s.id,s.currentYear,s.age,s.eraId,s.timeline?.id??null,s.alive,s.credits,s.designatedHeirId??null,
+    s.deepLife?.willDirective??null,Boolean(s.deepLife?.willFiled),s.everydayExpanded?.estateWillPlan??'balanced_family',
+    getPlayableChildren(s).map(c=>[c.id,c.age??0,c.alive!==false,c.speciesId??null,c.species]),
+    s.relationships.filter(r=>r.role==='Spouse'||r.role==='Partner').map(r=>[r.id,r.role,r.alive!==false,r.sharedLife?.estranged??false]),
+    (s.debtState?.activeLoans??[]).map(l=>l.principalRemaining),
+    Boolean(s.legacyInstitution),s.sovereignHorizon?.testament?.trustReserveCredits??0,s.sovereignHorizon?.testament?.designatedHeirId??null,
+    s.ownedStarshipIds??[],s.ownedAssetIds??[],
+    (s.realEstate?.properties??[]).map(p=>[p.id,p.ownership]),
+    (s.ownedVenues??[]).map(v=>[v.id,v.typeId,Boolean(v.companyOwned)]),
+    s.businessEmpire?[s.businessEmpire.companyName,s.businessEmpire.founderEquityPct??100,s.businessEmpire.history?.map(h=>[h.year,h.valuation])??[]]:null,
+    s.tycoonEmpire?[s.tycoonEmpire.consortiumName,s.tycoonEmpire.acquiredSubsidiaryIds??[]]:null,
+  ]);
+}
+function persistDynastyTransition(
+  parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode: 'estate' | 'vault_scenario', pendingHall?:HallOfLegendsEntry, expectedRevision?:string|null,
+): boolean {
+  const receipt = next.handoffReceipt;
+  if (getActiveSaveSlotId() !== slotId || parent.id === next.id || (pendingHall && (pendingHall.id!=='legend_'+parent.id||pendingHall.archivedYear!==parent.currentYear))) return false;
+  if (mode==='estate') {
+    if (!receipt || receipt.version!==1 || receipt.parentId !== parent.id || receipt.heirId !== next.id ||
+        receipt.year !== parent.currentYear || next.currentYear !== parent.currentYear) return false;
+  } else {
+    const scenario=next.vaultScenario;
+    if (receipt || !scenario || scenario.version!==1 || scenario.mode!=='vault_scenario'||scenario.parentId!==parent.id||
+        scenario.heirId!==next.id||scenario.sourceYear!==parent.currentYear||scenario.sourceEraId!==parent.eraId||
+        scenario.targetYear!==next.currentYear||scenario.targetEraId!==next.eraId||next.parentEntryId!==parent.id) return false;
+  }
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    const map = readSlotMap();
+    const existing = map[slotId]?.state ?? loadRawStateFromSlot(slotId);
+    if (map[slotId]?.pendingHall) return false;
+    if (!existing || existing.id!==parent.id || (existing.timeline?.id??null)!==(parent.timeline?.id??null)) return false;
+    // A validated browser baseline allows pending local actions to be included
+    // directly in the heir save without first overwriting an intervening tab.
+    // Direct callers without a baseline still require exact estate parity.
+    if(expectedRevision!==undefined ? (expectedRevision===null||getDurableSlotRevision(slotId)!==expectedRevision)
+        : estateSnapshot(existing)!==estateSnapshot(parent))return false;
+    const record: StoredSaveSlot = {
+      slotId,
+      updatedAt: new Date(Math.max(Date.now(), (Date.parse(map[slotId]?.updatedAt ?? '') || 0)+1,
+        (Date.parse(memorySlotCache[slotId]?.updatedAt ?? '') || 0)+1)).toISOString(),
+      state: next,
+      pendingHall,
+    };
+    // setItem on a single key is atomic. Do not update the in-memory record
+    // or issue an IndexedDB write until this has succeeded.
+    const serialized = JSON.stringify({ ...map, [slotId]: record });
+    try {
+      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, serialized);
+    } catch {
+      // The old, duplicate mirror can occupy half the quota. Remove it only
+      // when the original parent has an authoritative on-disk slot record.
+      // Never delete the sole durable copy of a legacy-only parent.
+      const disk = JSON.parse(window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY) ?? '{}') as SaveSlotMap;
+      if (disk[slotId]?.state.id !== parent.id) return false;
+      window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY);
+      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY, serialized);
+    }
+    memorySlotCache[slotId] = record;
+    localStorageWriteFailed = false;
+    void idbPutSlot(record);
+    // The legacy mirror is redundant once the full map is committed.
+    try { window.localStorage.removeItem(LEGACY_SAVE_STORAGE_KEY); } catch { /* committed slot remains authoritative */ }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function persistSuccessionState(parent:CharacterState,next:CharacterState,slotId:SaveSlotId,pendingHall?:HallOfLegendsEntry,expectedRevision?:string|null):boolean {
+  return persistDynastyTransition(parent,next,slotId,'estate',pendingHall,expectedRevision);
+}
+export function persistVaultScenarioState(parent:CharacterState,next:CharacterState,slotId:SaveSlotId,expectedRevision?:string|null):boolean {
+  return persistDynastyTransition(parent,next,slotId,'vault_scenario',undefined,expectedRevision);
+}
+/** Recover the exact prepared Hall entry from the committed slot outbox.
+ * Deleting an already acknowledged Hall entry cannot be undone on startup. */
+export function recoverPendingSuccessionHall(write:(entry:HallOfLegendsEntry)=>boolean):void {
+  try {
+    if(typeof window==='undefined'||!window.localStorage)return;
+    const raw=window.localStorage.getItem(SAVE_SLOTS_STORAGE_KEY);
+    if(!raw)return;
+    const map=JSON.parse(raw) as SaveSlotMap;
+    for(const slotId of SAVE_SLOT_IDS){
+      const old=map[slotId], entry=old?.pendingHall, receipt=old?.state.handoffReceipt;
+      if(!old||!entry||!receipt||receipt.heirId!==old.state.id||entry.id!=='legend_'+receipt.parentId||entry.archivedYear!==receipt.year||
+          !Number.isFinite(entry.legacyScore)||typeof entry.name!=='string')continue;
+      if(!write(entry))continue;
+      const {pendingHall:_,...record}=old;
+      const updated={...record,updatedAt:new Date(Math.max(Date.now(),Date.parse(old.updatedAt)+1)).toISOString()};
+      const proposed={...map,[slotId]:updated};
+      window.localStorage.setItem(SAVE_SLOTS_STORAGE_KEY,JSON.stringify(proposed));
+      map[slotId]=updated;
+      memorySlotCache[slotId]=updated;
+      void idbPutSlot(updated);
+    }
+  }catch {/* retry on next startup */}
 }
 
 export function loadRawStateFromSlot(slotId: SaveSlotId): CharacterState | null {

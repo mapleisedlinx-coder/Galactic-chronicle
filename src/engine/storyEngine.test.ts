@@ -21,6 +21,7 @@ import {
   tryGenerateEmergentStorylet,
 } from './engine';
 import type { CharacterState } from './types';
+import { persistSuccessionState, saveCharacterToSlot } from './saveSlots';
 
 function makeSeededRng(seed = 42): () => number {
   let s = seed >>> 0;
@@ -207,7 +208,7 @@ test('End-to-End Integration: ageUpYear & continueAsChild preserve Archive & arc
   assert.equal(aged.age, 35);
   assert.ok(aged.storyEngine);
 
-  // Pass torch to child heir: parent is archived into Hall of Legends and child inherits Parent Bond memory
+  // Preparing a handoff inherits the Parent Bond memory, but never archives an uncommitted parent.
   const heirRes = continueAsChild(aged, 'child_heir_1', BASE_CATALOG, rng);
   assert.equal(heirRes.success, true);
   assert.ok(
@@ -215,9 +216,26 @@ test('End-to-End Integration: ageUpYear & continueAsChild preserve Archive & arc
     'Heir should begin with a generational bond memory referencing the parent'
   );
   assert.ok(
-    loadHallOfLegends().some((l) => l.name === aged.name),
-    'Parent should be archived in cross-run Hall of Legends'
+    !loadHallOfLegends().some((l) => l.name === aged.name),
+    'Preparing a handoff must not archive an uncommitted parent'
   );
-
-  clearHallOfLegendsForTests();
+  const g = globalThis as unknown as { window?: unknown };
+  const previous = g.window;
+  const store = new Map<string, string>();
+  g.window = { localStorage: {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => store.set(k, v),
+    removeItem: (k: string) => store.delete(k),
+  }};
+  try {
+    saveCharacterToSlot(aged, 'slot_1');
+    assert.ok(persistSuccessionState(aged, heirRes.state, 'slot_1'));
+    recordCharacterToHallOfLegends(aged, BASE_CATALOG, 4200);
+    assert.ok(loadHallOfLegends().some(l => l.name === aged.name),
+      'Committed handoff archives the parent in cross-run Hall of Legends');
+  } finally {
+    clearHallOfLegendsForTests();
+    if (previous === undefined) delete g.window;
+    else g.window = previous;
+  }
 });

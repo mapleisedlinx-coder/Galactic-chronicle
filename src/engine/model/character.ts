@@ -4,7 +4,7 @@ import type {
   PendingPromotionOffer,
   UnlockedMilestoneItem,
 } from './catalog';
-import type { FamilyStructureType, ParentLegacySummary, RelationshipRecord } from './family';
+import type { FamilyStructureType, HandoffReceipt, VaultScenarioReceipt, ParentLegacySummary, RelationshipRecord } from './family';
 import type { CharacterOriginId, EventData } from './timeline';
 import type { MinigameStatsRecord } from './origins';
 import type {
@@ -230,6 +230,9 @@ export interface CharacterState {
   dynastyName?: string;
   /** Legacy record of the parent if continuing as a child */
   parentSummary?: ParentLegacySummary | null;
+  /** The current life’s immediately preceding settlement (if known). */
+  handoffReceipt?: HandoffReceipt;
+  vaultScenario?: VaultScenarioReceipt;
   /** BitLife & Endgame Expansion Fields */
   completedEducationIds?: string[];
   activeEducation?: ActiveEducationState | null;
