@@ -1,3 +1,5 @@
+import { interwovenRoute } from './people/interwovenModel';
+import { identityFor } from './people/personality';
 import type { RngFn } from './enginePrimitives';
 import type {
   CharacterState,
@@ -54,16 +56,18 @@ export function recordNpcMemory(
   const cleanName = input.npcName.trim();
   if (!cleanName) return state;
 
-  const normalizedId =
-    input.id ??
-    `npc_mem_${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${input.kind}_${input.originAge}`;
+  const baseId=`npc_mem_${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${input.kind}_${input.originAge}_${input.originYear}`;
+  let normalizedId=input.id??(input.contactId?`${baseId}_${encodeURIComponent(input.contactId)}`:baseId);
+  // Anonymous event characters are not the same person merely because their names match.
+  if(!input.id&&!input.contactId){let seq=1;while(existing.some(e=>e.id===normalizedId))normalizedId=baseId+'_'+seq++;}
+  if(input.contactId){
+    const people=state.relationships.filter(r=>r.id===input.contactId&&identityFor(r).key===input.identityKey);
+    if(people.length!==1||state.relationships.filter(r=>r.id===input.contactId).length!==1||input.owner!==state.id||input.route!==interwovenRoute(state))return state;
+  }
 
   const matchIdx = existing.findIndex(
     (entry) =>
-      entry.id === normalizedId ||
-      (!input.id && !entry.id.startsWith("nera/") && !entry.resolved &&
-        entry.npcName.toLowerCase() === cleanName.toLowerCase() &&
-        entry.kind === input.kind)
+      entry.id === normalizedId&&entry.contactId===input.contactId&&entry.owner===input.owner&&entry.route===input.route
   );
 
   const clampedIntensity = Math.max(10, Math.min(100, Math.round(input.intensity)));
@@ -86,6 +90,7 @@ export function recordNpcMemory(
   } else {
     const newEntry: NpcMemoryEntry = {
       id: normalizedId,
+      contactId:input.contactId,identityKey:input.identityKey,owner:input.owner,route:input.route,
       npcName: cleanName,
       role: input.role,
       factionId: input.factionId,
@@ -258,7 +263,7 @@ export function evaluateMultiDecadeCallbackEvent(
   const ledger = ensureNpcMemoryLedger(state);
 
   const candidates = ledger.filter((entry) => {
-    if (entry.resolved || entry.id.startsWith('nera/')) return false;
+    if (entry.resolved || entry.contactId || entry.id.startsWith('drama_') || entry.id.startsWith('nera/')) return false;
     const yearsElapsed = state.age - entry.originAge;
     const minWait = entry.minWaitYears ?? 8;
     if (yearsElapsed < minWait) return false;

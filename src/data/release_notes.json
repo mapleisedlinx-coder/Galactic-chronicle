@@ -1,61 +1,88 @@
 {
-  "version": "10.5.0",
-  "codename": "Living Places & Small Joys",
-  "releasedLabel": "Version 10.5.0",
-  "summary": "Make a life worth remembering through local chapters, optional interests and familiar routines. Career advancement now needs actual work and earned achievements, not passive years or merit alone.",
+  "version": "10.6.0",
+  "codename": "Interwoven Lives",
+  "releasedLabel": "Version 10.6.0",
+  "summary": "People have lives of their own. Ten optional relationship chapters, boundaries and remembered choices deepen your circle; four selectable difficulty levels give work, survival, finances and politics meaningful tradeoffs.",
   "roadmap": [
-    {
-      "version": "10.6",
-      "title": "Interwoven Lives",
-      "goal": "Identity-based social history, autonomous contacts, shared decisions, boundaries and optional relationship stories."
-    },
     {
       "version": "10.7",
       "title": "Growing Up Galactic",
-      "goal": "Distinct childhood and adolescence, education and apprenticeship alternatives, and formative experiences with adult payoffs."
+      "goal": "Distinct childhood and adolescence, education and apprenticeship alternatives, and formative experiences with adult payoffs. Stage-appropriate difficulty and recoverable missed opportunities."
     },
     {
       "version": "10.8",
       "title": "Enterprise & Community",
-      "goal": "Flexible employment, accountable enterprises, lawful public service and meaningful everyday workplace choices."
+      "goal": "Flexible employment, accountable enterprises, lawful public service and meaningful everyday workplace choices. Stronger earned reviews, cash-flow pressure and accountable consequences by difficulty."
     },
     {
       "version": "10.9",
       "title": "Many Ways to Live",
-      "goal": "Safer portable saves, measured performance, optional reproducible scenarios and a policy-aware life benchmark."
+      "goal": "Safer portable saves, measured performance, optional reproducible scenarios and a policy-aware life benchmark. Preserve and benchmark difficulty across save migration, forks and replay."
     },
     {
       "version": "10.10",
       "title": "Connected Galaxy",
-      "goal": "A bounded pilot linking real regional causes to markets, work, households and news."
+      "goal": "A bounded pilot linking real regional causes to markets, work, households and news. Severity and exposure determine actual job, household and world consequences."
     },
     {
       "version": "10.11",
       "title": "Allegiances & Mobility",
-      "goal": "Credible relocation, local belonging, independent allegiance choices and role-appropriate historical responses."
+      "goal": "Credible relocation, local belonging, independent allegiance choices and role-appropriate historical responses. Higher difficulty rewards preparation for consequential but lawful relocation and allegiance choices."
     },
     {
       "version": "10.12",
       "title": "Replay Journeys",
-      "goal": "Curated offline alternative lives with meaningful endings, reproducible starts and separate saves, including optional direct-start Emperor / Sovereign scenarios with era-appropriate authority."
+      "goal": "Curated offline alternative lives with meaningful endings, reproducible starts and separate saves, including optional direct-start Emperor / Sovereign scenarios with era-appropriate authority. Difficulty-aware challenges, political legitimacy and finite public budgets."
     },
     {
       "version": "10.13",
       "title": "Story Rhythm & Coverage",
-      "goal": "Better optional narrative pacing, genuine callbacks, and risk-stratified access to underserved careers."
+      "goal": "Better optional narrative pacing, genuine callbacks, and risk-stratified access to underserved careers. Calibrate rare career paths and fair narrative consequences across modes."
     },
     {
       "version": "10.14",
       "title": "Cohesion & Confidence",
-      "goal": "Integrate 10.x, improve measured friction and accessibility, validate real devices, migration and long-life performance."
+      "goal": "Integrate 10.x, improve measured friction and accessibility, validate real devices, migration and long-life performance. Verify all difficulty modes, financial recovery, fairness and exact release coverage."
     },
     {
       "version": "11.6",
       "title": "Sovereign Mode",
-      "goal": "Extend the planned 10.12 direct-start ruler pilot into deeper government, with era-appropriate office, lawful jurisdiction, a real cabinet, finite public budgets, accountability and independent personal life."
+      "goal": "Extend the planned 10.12 direct-start ruler pilot into deeper government, with era-appropriate office, lawful jurisdiction, a real cabinet, finite public budgets, accountability and independent personal life. Meaningful policy failure and mode-aware governing tradeoffs."
     }
   ],
   "highlights": [
+    {
+      "id": "v106_chapters",
+      "category": "events",
+      "title": "Ten relationship chapters",
+      "metric": "Optional · actual identities",
+      "summary": "Relocation advice, boundaries, letters, creative projects, caregiving and other stories emerge from actual people and their own lives. Listen, take part or decline; no forced romance or invented rewards.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v106_difficulty",
+      "category": "upgrades",
+      "title": "Choose your life difficulty",
+      "metric": "Casual · Standard · Hard · Survival",
+      "summary": "Choose a difficulty when starting a life or apply a prospective change from the game menu. Hard and Survival increase living costs, career proof, campaign requirements, occupational hazards and repeated-action tradeoffs. High-income contributions are included in the annual receipt; lower-income recovery and existing achievements are preserved.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v106_autonomy",
+      "category": "upgrades",
+      "title": "Your preferred social pace",
+      "metric": "Standard · gentle · minimal",
+      "summary": "Choose the frequency of prospective social invitations and optional NPC changes without rewriting established relationships, careers or family facts.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v106_history",
+      "category": "events",
+      "title": "Decisions that are remembered",
+      "metric": "Bounded, identity-linked history",
+      "summary": "Your Circle includes original source years, local or remote context, responses and trust changes, and the later result or archival closure. Equal-name contacts remain distinct.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v105_earned_promotions",
       "category": "careers",

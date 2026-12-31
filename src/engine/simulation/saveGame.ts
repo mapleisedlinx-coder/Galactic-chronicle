@@ -1,3 +1,4 @@
+import { readInterwovenBook } from '../people/interwovenModel';
 import { sanitizeAnnualReceipt } from '../annualReceipt';
 import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
 import { readCareerArcs } from '../careerArcs/state';
@@ -5,7 +6,7 @@ import { sanitizeAuthorityDismissals } from '../reappointment';
 import { sanitizeAuthorityAccountability } from '../powerAccountability';
 import { readUnwrittenBook } from '../unwritten/model';
 import { readFamilyFinance, readChildCustody } from '../familyRealism';
-import { readPersonIdentity,readPersonalBond } from '../people/personality';
+import { readPersonIdentity,readPersonalBond,identityFor } from '../people/personality';
 import { readSocialGalaxy } from '../people/network';
 import { readDirector } from '../storyDirector';
 import { readStorySaga } from '../lifeSaga/state';
@@ -397,7 +398,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
             lifePathFocus: r.lifePathFocus && Object.hasOwn(schoolFocuses,r.lifePathFocus) ? r.lifePathFocus : undefined,
             sharedLife: readSharedLife(r.sharedLife, parsed.id ?? "", parsed.age ?? 0),
             personality:readPersonIdentity(r.personality),
-            personalBond:readPersonalBond(r.personalBond,parsed.id??"",parsed.currentYear??0),
+            personalBond:readPersonalBond(r.personalBond,parsed.id??"",parsed.currentYear??0,r.id,identityFor(r).key),
             autonomousLife: readContactLife(r.autonomousLife,r.id,parsed.id??"",parsed.currentYear??0),
             id: typeof r.id === 'string' && r.id ? r.id : `rel_migrated_${idx}`,
             name: typeof r.name === 'string' && r.name ? r.name : 'Galactic Contact',
@@ -410,6 +411,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     chronicle: Array.isArray(parsed.chronicle) ? parsed.chronicle : [],
   };
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
+  restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
   restored.annualApLedger = sanitizedAp.annualApLedger;

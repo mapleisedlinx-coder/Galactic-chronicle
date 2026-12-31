@@ -256,7 +256,7 @@ export interface ChildUpbringingRecord {
 
 export interface SandboxRulesConfig {
   challenge?: number;
-  difficulty?: 'casual' | 'standard' | 'survival';
+  difficulty?: 'casual' | 'standard' | 'hard' | 'survival';
   history?: 'fixed' | 'adaptive' | 'free';
   instability?: number;
   frequency?: number;

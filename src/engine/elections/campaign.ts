@@ -1,3 +1,4 @@
+import { difficultyPolicy } from '../difficulty';
 import { prependChronicle } from '../chronicle/entries';
 import { clampRange as clamp } from '../limits';
 import { spendActionPoint } from '../actionPoints';
@@ -425,6 +426,8 @@ export function withdrawFromCampaign(
 }
 
 /** Active participation is mandatory for an earned elected office. */
-export function requiredElectionCampaignActions(tierNumber:number):number { return tierNumber>=5?3:tierNumber>=3?2:1; }
+export function requiredElectionCampaignActions(tierNumber:number,state?:Pick<CharacterState,'sandboxRules'>):number {
+  return (tierNumber>=5?3:tierNumber>=3?2:1)+(state?(difficultyPolicy(state).demanding?1:0):0);
+}
 
 export function completedElectionCampaignActions(value:number|undefined):number {return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0?value:0;}

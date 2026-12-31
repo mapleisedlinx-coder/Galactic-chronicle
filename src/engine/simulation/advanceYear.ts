@@ -1,3 +1,4 @@
+import { difficultyPolicy } from '../difficulty';
 import { catalogForCharacter } from '../governance/registry';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { CHRONICLE_LIMIT, recentChronicle } from '../chronicle/entries';
@@ -659,12 +660,13 @@ export function ageUpYear(
         bestShipCombat * 0.001;
       const eventRiskShift = getActiveEventRiskLevelDelta(baseCycleState);
       const eventRiskMultiplier = clamp(1 + eventRiskShift * 0.25, 0.55, 1.75);
-      const difficultyRiskMult =
-        state.sandboxRules?.difficulty === 'casual'
-          ? 0.55
-          : state.sandboxRules?.difficulty === 'survival'
-            ? 2.2
-            : 1;
+      const difficulty=difficultyPolicy(state);
+      // Overworked or unwell adults face greater risks than a healthy worker
+      // on the same route. The player can reduce these risks via rest or care.
+      const fatigue=state.age>=ADULT_AGE&&difficulty.demanding
+        ? 1 + (state.stats.health<45?.18:0) + (state.stats.morale<35?.15:0)
+        : 1;
+      const difficultyRiskMult=difficulty.occupationalRisk*fatigue;
       const fatalityChance = Math.max(
         0.0004,
         activeJob.riskLevel.annualFatalityChance *
@@ -684,7 +686,7 @@ export function ageUpYear(
 
       if (rng() < fatalityChance) {
         const rescueHealthThreshold =
-          state.sandboxRules?.difficulty === 'survival' ? 65 : nextAge < 56 ? 15 : 38;
+          difficulty.severe ? 65 : difficulty.mode==='hard' ? (nextAge<56?30:48) : nextAge < 56 ? 15 : 38;
         if (health >= rescueHealthThreshold) {
           // Second-chance survival: healthy characters survive a lethal career roll with a severe wound instead of instant death
           const severeWound = 16 + Math.floor(rng() * 8);

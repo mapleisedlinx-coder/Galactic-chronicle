@@ -7,6 +7,7 @@ import { formatGalacticYear as year } from '../engine/enginePrimitives';
 import { getActiveSaveSlotId, hydrateSaveSlotsFromIndexedDb, insertTimeline, loadRawStateFromSlot,
   SAVE_SLOT_IDS, type SaveSlotId } from '../engine/saveSlots';
 import type { CharacterState as Life } from '../engine/types';
+import { DIFFICULTY_OPTIONS } from '../engine/difficulty';
 
 
 export const PlayTimeline = createContext<(slot: SaveSlotId) => void>(() => {});
@@ -231,7 +232,7 @@ export function ButterflyTimelinesPane({
           </select></label>
           <label>Economy & risk<select value={setup.difficulty ?? point.before.sandboxRules?.difficulty ?? 'standard'}
             onChange={e => setSetup({...setup, difficulty:e.target.value as Setup['difficulty']})}>
-            <option value="casual">Casual</option><option value="standard">Standard</option><option value="survival">Survival</option>
+            {DIFFICULTY_OPTIONS.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
           </select></label>
           <label>Instability<select value={setup.instability ?? point.before.sandboxRules?.instability ?? 1}
             onChange={e => setSetup({...setup, instability:Number(e.target.value)})}>

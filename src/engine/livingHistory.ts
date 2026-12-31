@@ -1,3 +1,4 @@
+import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -514,8 +515,9 @@ export function evaluateAnnualEraPressure(
     return { creditsDelta, moraleDelta, heatDelta, repDelta, logs };
   }
 
+  const pressure=difficultyPolicy(state).eraPressure;
   // 1. Wartime Conscription / Draft Pressure (unassigned young adults in war/imperial eras)
-  if (!state.currentJobId && nextAge <= 34 && climate.warDraftChance >= 0.1 && rng() < climate.warDraftChance) {
+  if (!state.currentJobId && nextAge <= 34 && climate.warDraftChance >= 0.1 && rng() < Math.min(.95,climate.warDraftChance*pressure)) {
     const draftAvoidedByLore = lore.diplomacyCheckBonus > 0 || state.stats.charisma >= 65;
     if (draftAvoidedByLore) {
       moraleDelta += 2;
@@ -528,16 +530,17 @@ export function evaluateAnnualEraPressure(
         body: `Conscription officers combed your district for fresh recruits, but your civic paperwork and knowledge of charter exemptions kept you free.`,
       });
     } else {
-      const levy = Math.min(Math.max(0, state.credits), 320);
+      const levy = Math.min(Math.max(0, state.credits), Math.round(320*pressure));
       creditsDelta -= levy;
-      moraleDelta -= 4;
+      const moraleLoss=Math.round(4*pressure);
+      moraleDelta -= moraleLoss;
       logs.push({
         id: makeMonotonicChronicleId('era_draft', nextYear, nextAge, state.chronicle.length + 1),
         year: nextYear,
         age: nextAge,
         type: 'warning',
         title: `Wartime Conscription Sweep`,
-        body: `Under ${climate.activeConditionTitle}, press-gang recruiters swept local starports. You bought a temporary civilian deferment for ${levy.toLocaleString()} cr (-4 Morale).`,
+        body: `Under ${climate.activeConditionTitle}, press-gang recruiters swept local starports. You bought a temporary civilian deferment for ${levy.toLocaleString()} cr (-${moraleLoss} Morale).`,
       });
     }
   }
@@ -547,18 +550,19 @@ export function evaluateAnnualEraPressure(
     climate.forcePressure === 'hunted' &&
     state.forceSensitive &&
     state.forceAlignment >= -15 &&
-    rng() < Math.max(0.05, 0.16 - (lore.forceCheckBonus > 0 ? 0.06 : 0))
+    rng() < Math.min(.95,Math.max(0.05, 0.16 - (lore.forceCheckBonus > 0 ? 0.06 : 0))*pressure)
   ) {
-    const addedHeat = getEraAdjustedHeatDelta(4, state, catalog);
+    const addedHeat = getEraAdjustedHeatDelta(Math.round(4*pressure), state, catalog);
     heatDelta += addedHeat;
-    moraleDelta -= 3;
+    const moraleLoss=Math.round(3*pressure);
+    moraleDelta -= moraleLoss;
     logs.push({
       id: makeMonotonicChronicleId('era_purge', nextYear, nextAge, state.chronicle.length + 2),
       year: nextYear,
       age: nextAge,
       type: 'warning',
       title: `Force Purge Surveillance Sweep`,
-      body: `Informants reported strange instincts in your sector under ${climate.activeConditionTitle}. You laid low and masked your Force presence (+${addedHeat} Heat, -3 Morale).`,
+      body: `Informants reported strange instincts in your sector under ${climate.activeConditionTitle}. You laid low and masked your Force presence (+${addedHeat} Heat, -${moraleLoss} Morale).`,
     });
   }
 

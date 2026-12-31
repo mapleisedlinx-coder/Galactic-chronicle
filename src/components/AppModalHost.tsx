@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { useGameState } from '../context/GameStateContext';
+import { setLifeDifficulty } from '../engine/difficulty';
 import {
   applySupremacyAscensionAck,
   getPendingSupremacyAscensionTier,
@@ -383,6 +384,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     hallOfFameEntries,
     setHallOfFameEntries,
     commitState,
+    latestStateRef,
     showFeedback,
     announceLive,
     triggerBurstFromDiff,
@@ -1040,6 +1042,21 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
               setHallOfFameEntries(loadHallOfFame());
               if (primaryState) {
                 void handleContinue(primaryState);
+              }
+            }}
+            onChangeDifficulty={(difficulty) => {
+              const latest = latestStateRef.current;
+              if (!latest || latest.id !== state.id) {
+                showFeedback('The active life changed. Reopen the menu to adjust difficulty.');
+                return;
+              }
+              const result = setLifeDifficulty(latest, difficulty);
+              showFeedback(result.message);
+              if (result.success && result.state !== latest) {
+                commitState(result.state);
+                // Use the usual revision-checked slot save immediately so a reload
+                // or returning to the title cannot lose the explicit choice.
+                flushPendingSave();
               }
             }}
             onResume={() => setPhase('playing')}

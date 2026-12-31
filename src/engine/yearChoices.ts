@@ -1,3 +1,4 @@
+import { isDemandingDifficulty } from './difficulty';
 import { actionCostLabel } from './actionCostLabel';
 import { beginThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
@@ -19,7 +20,9 @@ export const conversations = [
 export function relationshipOffer(s: Life, person: Person, action: Interaction) {
   const basic = conversations.some(c => c.id === action) && s.sandboxRules?.challenge == null;
   const key = 'conversation:' + action + ':' + person.id;
-  const cost = basic ? 0 : 1;
+  // Adult deep talks demand time on Hard/Survival; free compliments, check-ins
+  // and all harmless childhood conversations remain available.
+  const cost = basic && !(action==='deep_talk'&&s.age>=18&&isDemandingDifficulty(s)) ? 0 : 1;
   const unlimited = s.sandboxRules?.unlimitedActions;
   const used = basic && !unlimited && !!s.annualApLedger?.actionUsage?.[key];
   // Family support and harmless childhood friendships remain available; adult

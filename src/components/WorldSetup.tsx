@@ -45,16 +45,6 @@ export function WorldSetup({
           (n) => change({ startingAge: n, profession: n < 17 ? -1 : rules.profession }),
         )}
         {field(
-          'Economy & risk',
-          rules.difficulty ?? 'standard',
-          [
-            ['casual', 'Casual'],
-            ['standard', 'Standard'],
-            ['survival', 'Survival'],
-          ] as const,
-          (n) => change({ difficulty: n }),
-        )}
-        {field(
           'History',
           rules.history ?? 'adaptive',
           [

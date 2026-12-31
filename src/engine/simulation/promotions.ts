@@ -277,8 +277,8 @@ function evaluateSinglePromotionTarget(
   if (targetTier > currentJob.rankTier) {
     if(targetTier>=15){
       const proof=getApexPromotionGate(state,targetTier);
-      if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive.`);
-      checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
+      if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive${proof.requiredYears>1?` across ${proof.requiredYears} work years`:''}.`);
+      checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial${proof.requiredYears>1?` · ${proof.years}/${proof.requiredYears} work years`:''}`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
     }else{
       const proof=getEarnedCareerPromotionGate(state,targetTier);
       const workMet=proof.count>=proof.required&&(!proof.requiresSubstantial||proof.substantive);

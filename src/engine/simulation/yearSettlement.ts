@@ -1,3 +1,4 @@
+import { tickInterwoven } from '../people/interwoven';
 import { addAnnualLine } from '../annualReceipt';
 import { tickCareerArcs } from '../careerArcs';
 import { tickUnwrittenPaths } from '../unwritten';
@@ -81,6 +82,7 @@ export function finishYear(
   end = stage("life-path","Life path effects",tickLifePath(state,end));
   end = stage("family-realism","Family annual effects",tickFamilyRealism(state,end,catalog));
   end = stage("local-chapters","Local chapter follow-up",tickLocalChapters(state,end,catalog));
+  end = stage("interwoven","Interwoven relationship chapters",tickInterwoven(state,end,catalog));
   end = stage("story-director","Story director effects",tickStoryDirector(end,catalog));
   end = stage("career-arcs","Career arc effects",tickCareerArcs(end,catalog));
 

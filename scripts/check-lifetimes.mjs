@@ -62,6 +62,8 @@ function candidates(c,era,path) {
 
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
+const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')[1]??'standard';
+assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
 const generationLimit=Number(process.argv.find(a=>a.startsWith('--generations='))?.split('=')[1]??1);
 assert.ok(Number.isSafeInteger(generationLimit)&&generationLimit>=1&&generationLimit<=10,'generation count 1–10');
 const multi=generationLimit>1;
@@ -90,6 +92,7 @@ for (let i = start; i < start + count; i++) {
   let s = createCharacter(catalogs.get(era.id), {
     name: 'Case ' + i, eraId: era.id, speciesId: 'human', forceSensitive: definitive?path==='force':i % 2 === 0,
     ...(definitive?{factionId:chosen?.faction??(path==='political'?era.defaultFactionId:undefined),homeworld:targetWorld}:{}),
+    ...(difficulty==='standard'?{}:{sandboxRules:{difficulty}}),
   }, rng);
   for(let gen=1;gen<=generationLimit;gen++){
   if(gen>1){cell.started++;entered=false;interrupted=0;}
@@ -192,9 +195,10 @@ for (let i = start; i < start + count; i++) {
       if (s.age % 5 === 1 && s.age >= 6 && interrupted===0) {
         const person = s.relationships.find(r=>canVisit(r)&&!relationshipOffer(s,r,'deep_talk').lock);
         if (person) {
+          const quotedCost=relationshipOffer(s,person,'deep_talk').cost;
           const result = interactWithRelationship(s,person.id,'deep_talk',rng);
           assert.ok(result.success,label);
-          assert.equal(result.state.actionsRemaining,s.actionsRemaining,label);
+          assert.equal(result.state.actionsRemaining,s.actionsRemaining-(s.sandboxRules?.unlimitedActions?0:quotedCost),label+' actual conversation AP matches offer');
           s = result.state;
           assert.equal(relationshipOffer(s,person,'deep_talk').lock,'Done this year',label);
           results.conversations++;

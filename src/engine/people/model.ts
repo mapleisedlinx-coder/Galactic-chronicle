@@ -11,7 +11,7 @@ export interface PersonIdentity {
   confidenceId:number;
 }
 export interface PersonalBond {
-  owner:string; trust:number; grievance:number; lastMeaningfulYear:number;
+  owner:string; contactId?:string; identityKey?:string; trust:number; grievance:number; lastMeaningfulYear:number;
   confidenceKnown:boolean; goalSupport:number;
   lastConversationYear?:number;
   memory:{year:number;kind:string;text:string}[];
@@ -29,6 +29,7 @@ export interface NpcConnection {
 }
 export interface CircleNotice {
   id:string; edgeId:string; year:number; kind:ConnectionMomentKind; title:string; text:string;
+  route?:string; actorA?:string; actorB?:string;
 }
 export interface SocialGalaxy {
   owner:string; lastYear:number; edges:NpcConnection[]; notices:CircleNotice[]; lastReplyYear?:number; lastFeaturedConversationYear?:number;

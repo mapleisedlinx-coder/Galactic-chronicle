@@ -1,3 +1,4 @@
+import { autonomyPolicy,interwovenRoute } from './interwovenModel';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { CircleNotice, ConnectionKind, ConnectionMomentKind, NpcConnection, SocialGalaxy } from './model';
 import { compatibility, contactAvailableForRomance, identityFor, recordPersonInteraction, socialRoll } from './personality';
@@ -18,12 +19,14 @@ const closeFamily=(r:Person)=>isKinIneligibleForRomance(r)||playerPartner(r);
 const socialKey=(r:Person)=>identityFor(r).key;
 const sameWorld=(a:Person,b:Person)=>!!a.currentPlanetId&&a.currentPlanetId===b.currentPlanetId;
 const pairId=(a:string,b:string)=>JSON.stringify([a,b].sort());
+const noticeId=(route:string,edgeId:string,year:number,kind:ConnectionMomentKind)=>'circle/'+JSON.stringify([route,edgeId,year,kind]);
 export const socialBook=(s:Life):SocialGalaxy=>s.socialGalaxy?.owner===s.id?s.socialGalaxy:{owner:s.id,lastYear:s.currentYear-1,edges:[],notices:[]};
 export const connectionNames:Record<ConnectionKind,string>={friendship:'Friendship',rivalry:'Rivalry',mentorship:'Mentorship',family:'Family bond',romance:'Partners',former:'Former relationship'};
 const socialMembers=(s:Life,limit=48)=>[...s.relationships].sort((a,b)=>Number(available(b))-Number(available(a))||Number(closeFamily(b))-Number(closeFamily(a))||b.affinity-a.affinity||a.id.localeCompare(b.id)).slice(0,limit);
-const mapPeople=(s:Life)=>new Map(s.relationships.map(r=>[socialKey(r),r]));
+const mapPeople=(s:Life)=>{const people=new Map<string,Person>(),keys=new Set<string>(),ids=new Map<string,number>();for(const r of s.relationships)ids.set(r.id,(ids.get(r.id)??0)+1);for(const r of s.relationships){const key=socialKey(r);if(keys.has(key)||ids.get(r.id)!==1){people.delete(key);keys.add(key);continue;}keys.add(key);people.set(key,r);}return people;};
 export function connectionsFor(s:Life,r:Person){
  const people=mapPeople(s),key=socialKey(r);
+ if(people.get(key)?.id!==r.id)return [];
  return socialBook(s).edges.flatMap(e=>e.a===key||e.b===key?[{edge:e,other:people.get(e.a===key?e.b:e.a)}]:[]).filter(x=>x.other)
   .sort((a,b)=>Number(!!a.edge.closed)-Number(!!b.edge.closed)||b.edge.lastMomentYear-a.edge.lastMomentYear);
 }
@@ -163,8 +166,8 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
  if(!s.alive||s.id!==before.id||s.age<=before.age||s.sandboxRules?.challenge!=null)return s;
  const old=socialBook(s);
  if(old.lastYear>=s.currentYear)return s;
- const year=s.currentYear;
- const people=new Map<string,Person>(s.relationships.map(r=>{
+ const year=s.currentYear,policy=autonomyPolicy(s);
+ const people=new Map<string,Person>([...mapPeople(s).values()].map(r=>{
   const profile=identityFor(r);let person={...r,personality:profile};
   const b=r.personalBond;
   if(b?.owner===s.id&&available(r)&&!r.sharedLife?.estranged&&b.lastMeaningfulYear<year){
@@ -178,12 +181,12 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
  const edges:NpcConnection[]=[];
  const events:CircleNotice[]=[];
  const notice=(edge:NpcConnection,a:Person,b:Person)=>{
-  const event=edge.history[0];if(!event||event.year!==year)return;
+  const event=edge.history[0];if(!event||event.year!==year||policy==='minimal'||policy==='gentle'&&event.kind!=='conflict'&&socialRoll(edge.id,year,'gentle-notice')>=.35)return;
   if(!available(a)||!available(b)||s.prison||s.age<8||a.affinity<38||b.affinity<38||
     a.sharedLife?.owner===s.id&&a.sharedLife.estranged||b.sharedLife?.owner===s.id&&b.sharedLife.estranged)return;
   if(s.age<18&&(event.kind==='romance'||event.kind==='family'||event.kind==='separation'||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))return;
   if(!['met','conflict','repair','growth','romance','family','separation','support'].includes(event.kind))return;
-  events.push({id:'circle/'+edge.id+'/'+year+'/'+event.kind,edgeId:edge.id,year,kind:event.kind,
+  events.push({id:noticeId(interwovenRoute(s),edge.id,year,event.kind),route:interwovenRoute(s),actorA:socialKey(a)===edge.a?a.id:b.id,actorB:socialKey(b)===edge.b?b.id:a.id,edgeId:edge.id,year,kind:event.kind,
    title:a.name+' & '+b.name+' · '+({met:'New connection',conflict:'A disagreement',repair:'Making peace',growth:'A new chapter',romance:'Relationship news',family:'Family news',separation:'Parting ways',support:'Checking in'} as Record<string,string>)[event.kind],text:event.text});
  };
  for(const e of old.edges){
@@ -192,7 +195,7 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
   if(out.edge.lastMomentYear!==e.lastMomentYear)notice(out.edge,out.a,out.b);
  }
  const degree=new Map<string,number>();for(const e of edges.filter(x=>!x.closed)){degree.set(e.a,(degree.get(e.a)??0)+1);degree.set(e.b,(degree.get(e.b)??0)+1);}
- const pool=socialMembers(s).map(r=>people.get(socialKey(r))!).filter(available);
+ const pool=socialMembers(s).flatMap(r=>{const person=people.get(socialKey(r));return person&&available(person)?[person]:[];});
  const existing=new Set(edges.map(x=>x.id));
  const pairs:{a:Person;b:Person;score:number}[]=[];
  // At most 48 contacts, 1,128 potential pairs, two accepted edges per year.
@@ -208,7 +211,7 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
  pairs.sort((a,b)=>b.score-a.score||pairId(socialKey(a.a),socialKey(a.b)).localeCompare(pairId(socialKey(b.a),socialKey(b.b))));
  let created=0;
  for(const {a,b} of pairs){
-  if(created>=2||edges.filter(e=>!e.closed).length>=LIMIT-3)break;
+  if(created>=(policy==='standard'?2:policy==='gentle'?1:year%3===0?1:0)||edges.filter(e=>!e.closed).length>=LIMIT-3)break;
   const ak=socialKey(a),bk=socialKey(b);
   if((degree.get(ak)??0)>=DEGREE||(degree.get(bk)??0)>=DEGREE)continue;
   const edge=newEdge(a,b,s);edges.push(edge);degree.set(ak,(degree.get(ak)??0)+1);degree.set(bk,(degree.get(bk)??0)+1);created++;
@@ -226,12 +229,18 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
  if(fresh.length)next={...next,chronicle:prependChronicle(makeChronicle(next,'people-circle','life',fresh[0].title,fresh[0].text),next.chronicle)};
  return next;
 }
+function noticeSourceMatches(s:Life,n:CircleNotice,edge:NpcConnection,a:Person,b:Person){
+ // Older notices did not contain a route or actor IDs; retain unambiguous legacy inbox items.
+ if(n.route===undefined&&n.actorA===undefined&&n.actorB===undefined)return true;
+ return n.route===interwovenRoute(s)&&n.actorA===a.id&&n.actorB===b.id&&n.id===noticeId(n.route,edge.id,n.year,n.kind)&&
+  edge.history.some(h=>h.year===n.year&&h.kind===n.kind&&h.text===n.text);
+}
 export function activeCircleNotices(s:Life) {
  if(lifeDecisionBusy(s)||s.age<8||s.sandboxRules?.challenge!=null)return [];
  const book=socialBook(s),people=mapPeople(s);
  return book.notices.flatMap(n=>{
   const edge=book.edges.find(e=>e.id===n.edgeId),a=edge&&people.get(edge.a),b=edge&&people.get(edge.b);
-  return edge&&a&&b&&available(a)&&available(b)&&!(s.age<18&&(['romance','family','separation'].includes(n.kind)||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))&&(!edge.closed||n.kind==='separation')&&n.year<=s.currentYear&&s.currentYear-n.year<=2&&
+  return edge&&a&&b&&available(a)&&available(b)&&noticeSourceMatches(s,n,edge,a,b)&&!(s.age<18&&(['romance','family','separation'].includes(n.kind)||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))&&(!edge.closed||n.kind==='separation')&&n.year<=s.currentYear&&s.currentYear-n.year<=2&&
    !(a.sharedLife?.owner===s.id&&a.sharedLife.estranged)&&!(b.sharedLife?.owner===s.id&&b.sharedLife.estranged)?[{notice:n,edge,a,b}]:[];
  });
 }
@@ -244,7 +253,7 @@ export function circleResponseInfo(s:Life,n:CircleNotice,e:NpcConnection,a:Perso
  return {valid,ap,label:labels[response],lock:ap&&!hasActionPoints(s,ap)?'Needs 1 AP':undefined,detail:response==='mediate'?(ap?'1 AP · ':'Free · ')+'Both trust you more · reduce their tension':response==='listen'?'Free · +2 bond with each · build trust':response==='pass'?'Free · No change':'Free · One bond improves, the other may be strained'};
 }
 export function resolveCircleNotice(s:Life,id:string,response:CircleResponse):Life {
- const item=activeCircleNotices(s).find(x=>x.notice.id===id);if(!item)return s;
+ const matches=activeCircleNotices(s).filter(x=>x.notice.id===id);const item=matches.length===1?matches[0]:undefined;if(!item)return s;
  const {notice,edge,a,b}=item;
  const info=circleResponseInfo(s,notice,edge,a,b,response);
  if(!info.valid||info.lock)return s;
@@ -272,7 +281,11 @@ export function readSocialGalaxy(raw:SocialGalaxy|undefined,s:Life):SocialGalaxy
    history:e.history.filter(x=>x&&validYear(x.year)&&validMoments.includes(x.kind)&&typeof x.text==='string').slice(0,9).map(x=>({...x,text:x.text.slice(0,400)}))}];
  }).slice(0,LIMIT);
  const ids=new Set(edges.map(e=>e.id));
- const notices=Array.isArray(raw.notices)?raw.notices.filter(n=>n&&ids.has(n.edgeId)&&validYear(n.year)&&s.currentYear-n.year<=2&&validMoments.includes(n.kind)&&typeof n.id==='string'&&typeof n.title==='string'&&typeof n.text==='string').slice(0,3):[];
+ const notices=Array.isArray(raw.notices)?raw.notices.filter(n=>{
+  if(!n||!ids.has(n.edgeId)||!validYear(n.year)||s.currentYear-n.year>2||!validMoments.includes(n.kind)||typeof n.id!=='string'||typeof n.title!=='string'||typeof n.text!=='string')return false;
+  const edge=edges.find(e=>e.id===n.edgeId),a=edge&&known.get(edge.a),b=edge&&known.get(edge.b);
+  return !!edge&&!!a&&!!b&&noticeSourceMatches(s,n,edge,a,b);
+ }).slice(0,3):[];
  return {owner:s.id,lastYear:raw.lastYear,edges,notices,lastReplyYear:raw.lastReplyYear!=null&&validYear(raw.lastReplyYear)?raw.lastReplyYear:undefined,lastFeaturedConversationYear:raw.lastFeaturedConversationYear!=null&&validYear(raw.lastFeaturedConversationYear)?raw.lastFeaturedConversationYear:undefined};
 }
 /** The successor inherits only actual contacts who remain in their circle. No

@@ -1,3 +1,5 @@
+import { activeInterwoven,interwovenRecords,interwovenTemplates,resolveInterwoven,setAutonomyPolicy } from '../engine/people/interwoven';
+import { autonomyPolicies,autonomyPolicy,interwovenRoute } from '../engine/people/interwovenModel';
 import { institutionPosts, unwrittenBook } from '../engine/unwritten';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Globe2, Heart, Users, Network, MessageCircle } from 'lucide-react';
@@ -25,6 +27,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
   const invitations=contactInvitations(s);
   const social=useMemo(()=>circleSummary(s),[s]);
   const peopleNews=activeCircleNotices(s);
+  const interwoven=activeInterwoven(s,c),policy=autonomyPolicy(s);
   const affected=s.relationships.filter(r=>r.alive!==false&&r.autonomousLife?.pressure);
   const link=(key:string)=>links.find(d=>d.id==='jump-'+key&&!d.locked);
   const canReply=!contactReplyLocked(s);
@@ -70,6 +73,18 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       </article>)}
       {invitations.length>3&&<p className="text-xs">More messages are listed in Your year above.</p>}
     </div>}
+    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="interwoven-life">
+      <h3 className="text-sm font-semibold">Interwoven Lives</h3>
+      <p className="text-xs text-[#CBD5E1]">Your circle has lives of its own. Choose your pace for future optional invitations and new social ties. Existing lives, families and memories are not rewritten.</p>
+      <div role="group" aria-label="Social autonomy" className="grid grid-cols-3 gap-1">
+        {autonomyPolicies.map(mode=><button type="button" className="lc-choice min-h-[44px] capitalize" key={mode} aria-pressed={policy===mode} data-testid={'interwoven-policy-'+mode} onClick={()=>{const next=setAutonomyPolicy(s,mode);if(next!==s){setReceipt('Future social pace: '+mode+'.');commit(next,'Social autonomy: '+mode,'confirm');}}}>{mode}</button>)}
+      </div>
+      <small className="text-[#9FB0C3]">{policy==='standard'?'Ordinary social activity and optional invitations.':policy==='gentle'?'Fewer optional messages, moves and new connections.':'No new relationship invitations; fewer optional social changes. Existing commitments remain.'}</small>
+      {interwoven?<article className="rounded-lg border border-[#34546A] p-3 space-y-2" data-testid="interwoven-invitation" data-actor={interwoven.record.contactId} data-mode={interwoven.record.mode}>
+        <h4 className="text-sm font-semibold">{interwoven.title}</h4><p className="text-xs text-[#CBD5E1] break-words">{interwoven.text}</p>
+        <div className="grid gap-2">{interwoven.choices.map(o=><button type="button" key={o.id} data-testid={'interwoven-choice-'+o.id} data-ap={o.ap} className="lc-choice min-h-[44px] text-left whitespace-normal" disabled={!!o.lock} onClick={()=>{const next=resolveInterwoven(s,c,interwoven.record.id,o.id);if(next!==s){setReceipt(next.chronicle[0]?.body??o.label);commit(next,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+      </article>:<p className="text-xs text-[#9FB0C3]" data-testid="interwoven-quiet">No optional relationship invitation right now.</p>}
+    </div>
     {receipt&&<p role="status" data-testid="circle-receipt" className="text-xs text-[#91E3C4]">{receipt}</p>}
     <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="people-network" aria-label="People of the Galaxy">
       <div className="flex items-center gap-2"><Network size={16}/><h3 className="text-sm font-semibold">People of the Galaxy</h3></div>
@@ -100,6 +115,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const related=connectionsFor(s,r);
             const known=confidenceText(s,r);
             const conversation=conversationOptions(s,r);
+            const chapters=interwovenRecords(s,r);
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const name=c.planets.find(p=>p.id===r.currentPlanetId)?.name??r.currentHomeworld??report.planet;
             const faction=c.factions.find(f=>f.id===n?.factionId)?.name??'Independent';
@@ -135,7 +151,17 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
                   <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> Spend time together</summary>
                   {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r)}</p>}
-                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id,o.anchorId);if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id,o.anchorId,interwovenRoute(s));if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                </details>}
+                {chapters.length>0&&<details className="rounded border border-[#344359] p-2" data-testid={'interwoven-history-'+r.id}>
+                  <summary className="min-h-[44px] flex items-center cursor-pointer">Interwoven history · {chapters.length}</summary>
+                  <ul className="space-y-2">{chapters.map(ch=><li className="break-words border-b border-[#344359] pb-2" key={ch.id} data-status={ch.status} data-record-id={ch.id}>
+                    <b className="block">{formatGalacticYear(ch.year)} · {interwovenTemplates[ch.theme].title}</b>
+                    <small>{ch.mode} · source {formatGalacticYear(ch.sourceYear)} · {ch.status}</small>
+                    <p>{ch.fact}</p>
+                    {ch.outcome&&<p>{ch.outcome} {ch.trustDelta!==undefined?'Trust '+(ch.trustDelta>=0?'+':'')+ch.trustDelta+' · grievance '+(ch.grievanceDelta!>=0?'+':'')+ch.grievanceDelta+'.':''}</p>}
+                    {ch.callback&&<p>{ch.callback}</p>}
+                  </li>)}</ul>
                 </details>}
                 {bond.memory.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Your shared memories · {bond.memory.length}</summary><ul className="space-y-1 list-disc pl-4">{bond.memory.slice(0,6).map((m,i)=><li key={m.year+'-'+i}>{formatGalacticYear(m.year)} · {m.text}</li>)}</ul></details>}
               </div>

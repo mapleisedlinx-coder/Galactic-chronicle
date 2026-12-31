@@ -78,7 +78,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
               select(person.id);
               act(interactWithRelationship(s,person.id,a.id));
             }}>
-            {a.label}{offer.lock ? ' ✓' : ''}
+            {a.label}{offer.cost>0&&!s.sandboxRules?.unlimitedActions?' · '+offer.cost+' AP':''}{offer.lock==='Done this year'?' ✓':offer.lock?' · '+offer.lock:''}
           </button>;
         })}
         {!gift.lock && <button type="button" data-testid="today-keepsake" onClick={() => {
@@ -86,7 +86,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
           act(takeSmallAction(s,'keepsake',person.id));
         }}>{gift.label}</button>}
       </div>
-      {s.age >= 3 && <p>Free · 0 cr · 0 AP · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>}
+      {s.age >= 3 && <p>{!s.sandboxRules?.unlimitedActions&&relationshipOffer(s,person,'deep_talk').cost>0?'Compliment/argue free · Deep talk costs 1 AP · 0 cr':'Free · 0 cr · 0 AP'} · {s.sandboxRules?.unlimitedActions ? 'Unlimited conversations' : 'Each conversation once per person this year'}{!gift.lock && ' · One handmade gift'}</p>}
     </>}
     <div className="everyday-buttons">
       {canCheckIn && <button type="button" data-testid="today-check-in" onClick={() => act(performFamilyCheckIn(s))}>

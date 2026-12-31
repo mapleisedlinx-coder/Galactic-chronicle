@@ -1,3 +1,4 @@
+import { forkInterwoven } from './people/interwovenModel';
 import type { CharacterState as Life, SandboxRulesConfig } from './types';
 import { SAVE_SLOT_IDS, type SaveSlotId } from './saves/slots';
 import { enforceAttributeHardCaps } from './statGrowth';
@@ -79,6 +80,14 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   const life = structuredClone(before);
   life.timeline = timeline;
+  life.interwoven = forkInterwoven(before,life);
+  life.relationships=life.relationships.map(r=>{
+    const a=r.autonomousLife,i=a?.invitation;
+    if(!a||!i?.route||i.contactId!==r.id)return r;
+    return {...r,autonomousLife:{...a,invitation:{...i,route:timeline.id,id:'contact-'+r.id+'-'+i.year+'-'+encodeURIComponent(timeline.id)}}};
+  });
+  if(life.socialGalaxy?.owner===life.id)life.socialGalaxy.notices=life.socialGalaxy.notices.map(n=>n.route===routeId(before)?{...n,route:timeline.id,id:'circle/'+JSON.stringify([timeline.id,n.edgeId,n.year,n.kind])}:n);
+  life.npcMemoryLedger=life.npcMemoryLedger?.map(m=>m.owner===life.id&&m.route===routeId(before)?{...m,route:timeline.id}:m);
   const rules = life.sandboxRules = { ...life.sandboxRules, history: setup.history };
   if (setup.history !== 'free') return life;
   if (setup.difficulty) rules.difficulty = setup.difficulty;

@@ -1,3 +1,5 @@
+import { interwovenStories } from './interwoven';
+import { autonomyPolicy,interwovenRoute } from './interwovenModel';
 import type { DecisionAnchor } from './decisionAnchors';
 import { formatGalacticYear } from '../enginePrimitives';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
@@ -67,9 +69,9 @@ export function conversationOptions(s:Life,r:Person) {
   return {id,ap,label,detail,anchorId:callback?.id,lock:lock||(ap&&!hasActionPoints(s,ap)?'Needs 1 AP':undefined),context:styleNames[i.style]};
  });
 }
-export function talkToPerson(s:Life,personId:string,year:number,choice:PersonConversation,expectedAnchorId?:string):Life {
- if(year!==s.currentYear||!choices.includes(choice))return s;
- const r=s.relationships.find(p=>p.id===personId);if(!r)return s;
+export function talkToPerson(s:Life,personId:string,year:number,choice:PersonConversation,expectedAnchorId?:string,expectedRoute?:string):Life {
+ if(year!==s.currentYear||expectedRoute!==undefined&&expectedRoute!==interwovenRoute(s)||!choices.includes(choice))return s;
+ const matches=s.relationships.filter(p=>p.id===personId);const r=matches.length===1?matches[0]:undefined;if(!r||s.relationships.filter(p=>identityFor(p).key===identityFor(r).key).length!==1)return s;
  const callback=pendingRelationshipCallback(s,r);
  if(expectedAnchorId!==undefined&&callback?.id!==expectedAnchorId)return s;
  const option=conversationOptions(s,r).find(o=>o.id===choice);if(!option||option.lock)return s;
@@ -125,7 +127,7 @@ export function peopleStories(s:Life,_c:GameCatalog):Story[]{
  if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
  const notices=activeCircleNotices(s);
  const circle=notices[0];
- const story:Story[]=[];
+ const story:Story[]=interwovenStories(s,_c);
  if(circle){
   const {notice,edge,a,b}=circle;
   const responses:CircleResponse[]=['listen','mediate','support-a','support-b','pass'];
@@ -137,12 +139,12 @@ export function peopleStories(s:Life,_c:GameCatalog):Story[]{
  const person=socialBook(s).lastFeaturedConversationYear===s.currentYear?undefined:[...s.relationships].filter(r=>eligible(s,r)&&bondFor(s,r).lastConversationYear!==s.currentYear&&r.affinity>=40)
   .sort((a,b)=>Number(!!pendingRelationshipCallback(s,b))-Number(!!pendingRelationshipCallback(s,a))||Number(bondFor(s,b).grievance>=12)-Number(bondFor(s,a).grievance>=12)||
    bondFor(s,a).lastMeaningfulYear-bondFor(s,b).lastMeaningfulYear||b.affinity-a.affinity||a.id.localeCompare(b.id))[0];
- if(person){
+ if(person&&(pendingRelationshipCallback(s,person)||!story.some(v=>v.id.startsWith('people-interwoven/'))&&autonomyPolicy(s)!=='minimal')){
   const b=bondFor(s,person),tension=b.grievance>=8||b.trust<45;
   const opts=conversationOptions(s,person);
   story.push({id:'people-talk-'+person.id,title:person.name+' · '+(pendingRelationshipCallback(s,person)?'A decision remembered':tension?'Something left unsaid':'A moment to talk'),
    text:personalConversationText(s,person),
-   priority:3,locationId:person.currentPlanetId,choices:opts.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>talkToPerson(s,person.id,s.currentYear,o.id,o.anchorId)}))});
+   priority:3,locationId:person.currentPlanetId,choices:opts.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>talkToPerson(s,person.id,s.currentYear,o.id,o.anchorId,interwovenRoute(s))}))});
  }
  return story;
 }

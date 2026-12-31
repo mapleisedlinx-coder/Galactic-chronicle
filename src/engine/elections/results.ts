@@ -115,7 +115,7 @@ export function resolveElectionDay(
   if (finalPlayerSharePct === 50) {
     finalPlayerSharePct = netEdge >= 0 ? 51 : 49;
   }
-  const requiredCampaignActions=requiredElectionCampaignActions(campaign.tierNumber);
+  const requiredCampaignActions=requiredElectionCampaignActions(campaign.tierNumber,state);
   const completedCampaignActions=completedElectionCampaignActions(campaign.totalActionsTaken);
   const neglectedCampaign=completedCampaignActions<requiredCampaignActions;
   if(neglectedCampaign)finalPlayerSharePct=Math.min(49,finalPlayerSharePct);

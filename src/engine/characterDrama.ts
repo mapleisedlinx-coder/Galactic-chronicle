@@ -1,3 +1,7 @@
+import { interwovenRoute } from './people/interwovenModel';
+import { identityFor } from './people/personality';
+import { historyFor } from './sharedLife';
+import { lifeDecisionBusy } from './lifeAvailability';
 import { clampInteger } from './limits';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getFactionById, getJobById } from './catalogIndex';
@@ -103,17 +107,17 @@ export function classifyDramaArchetype(rel: RelationshipRecord): DramaArchetypeI
 }
 
 export function getAvailableDramaContacts(state: CharacterState): RelationshipRecord[] {
-  if (!state.alive || state.prison || state.age < 8) return [];
-  const living = (state.relationships ?? []).filter(rel => isLivingContact(rel) && (!rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId));
+  if (lifeDecisionBusy(state) || state.age < 8) return [];
+  const living = (state.relationships ?? []).filter(rel => isLivingContact(rel) && !historyFor(state,rel).estranged && state.relationships.filter(r=>r.id===rel.id).length===1 && state.relationships.filter(r=>identityFor(r).key===identityFor(rel).key).length===1 && (!rel.currentPlanetId || rel.currentPlanetId === state.currentPlanetId));
   return living
     .filter((rel) => !hasHadDramaSceneThisYear(state, rel.id))
     .sort((a, b) => {
       // Prioritize rivals with live tension, spouses, close bonds, or contacts in the memory ledger.
-      const memIds = new Set((state.npcMemoryLedger ?? []).map((m) => m.npcName.toLowerCase()));
+      const memIds = new Set((state.npcMemoryLedger ?? []).filter(m=>m.contactId&&m.owner===state.id&&m.route===interwovenRoute(state)).map(m=>m.contactId));
       const score = (r: RelationshipRecord) => {
         let s = 0;
-        if (memIds.has(r.name.toLowerCase())) s += 28;
-        if (r.affinity < 35) s += 24;
+        if (memIds.has(r.id)) s += 28;
+        if (r.affinity < 35) s += 42;
         if (/spouse|partner/i.test(r.role ?? '')) s += 22;
         if (r.isChild) s += 16;
         s += Math.min(20, Math.round(r.affinity / 5));
@@ -130,11 +134,14 @@ export function getFeaturedDramaContact(state: CharacterState): RelationshipReco
 function findRememberedHistory(state: CharacterState, rel: RelationshipRecord): string | null {
   const ledger = state.npcMemoryLedger ?? [];
   const match = [...ledger]
-    .reverse()
-    .find((entry) => entry.npcName.toLowerCase() === rel.name.toLowerCase());
+    .sort((a,b)=>b.originYear-a.originYear)
+    .find((entry) => entry.contactId===rel.id&&entry.identityKey===identityFor(rel).key&&entry.owner===state.id&&entry.route===interwovenRoute(state));
   if (match) {
     return `Remembered (${match.kind}, age ${match.originAge}): ${match.summary}`;
   }
+  const ambiguous=ledger.find(e=>!e.contactId&&e.npcName?.toLowerCase()===rel.name.toLowerCase());
+  if(ambiguous&&state.relationships.filter(r=>r.name.toLowerCase()===rel.name.toLowerCase()).length===1)
+    return 'Unverified older record (identity unknown): '+ambiguous.summary;
   if (rel.affinity >= 80) {
     return `Longstanding bond (${rel.affinity}/100) forged across years on ${state.homeworld}.`;
   }
@@ -172,7 +179,8 @@ export function buildCharacterDramaScene(
   if (!rel) return null;
 
   const archetype = classifyDramaArchetype(rel);
-  const routeKey = JSON.stringify([state.currentYear,state.age,state.currentPlanetId,state.homeworld,state.factionId,state.currentJobId,rel.currentPlanetId,rel.affinity,rel.role]);
+  if(archetype==='romantic_crossroads'&&(state.age<18||rel.isChild||rel.age!==undefined&&rel.age<18))return null;
+  const routeKey = JSON.stringify([interwovenRoute(state),identityFor(rel).key,state.currentYear,state.age,state.currentPlanetId,state.homeworld,state.factionId,state.currentJobId,rel.currentPlanetId,rel.affinity,rel.role]);
   const world = state.homeworld || 'Coruscant';
   const factionName = getFactionById(catalog, state.factionId)?.name ?? 'local sector authorities';
   const jobTitle = getJobById(catalog, state.currentJobId)?.title ?? (state.age < 18 ? 'student' : 'citizen');
@@ -929,10 +937,11 @@ export function resolveCharacterDramaScene(
   const memorySummary = c2.effect.memorySummary || c1.effect.memorySummary;
   const memoryEntry: NpcMemoryEntry = {
     id: `drama_${state.currentYear}_${scene.contactId}`,
+    contactId:scene.contactId,identityKey:identityFor(state.relationships.find(r=>r.id===scene.contactId)!).key,owner:state.id,route:interwovenRoute(state),
     npcName: scene.contactName,
     role: scene.contactRole,
     factionId: state.factionId,
-    planetId: state.homeworld,
+    planetId: state.currentPlanetId,
     kind: c2.effect.memoryKind,
     intensity: clampInteger(Math.abs(bondDelta) * 4, 25, 95),
     originAge: state.age,
