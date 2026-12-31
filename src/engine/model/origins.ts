@@ -33,12 +33,19 @@ export interface MinigameStatsRecord {
   bestScoreByType: Partial<Record<MinigameType, number>>;
 }
 
+/** Site factor actually used by a canonical annual monetary line. Weight is
+ * the share of the site exposure calculation, never a second cash transaction. */
+export interface EconomicExposure {
+  planetId:string;sourceId:string;label:string;eraId:string;openingYear:number;
+  channel:'wage'|'cost'|'business';percent:number;weight:number;
+}
 export interface AnnualReceiptLine {
   sourceId: string;
   reason: string;
   amount: number;
   owner: 'household';
   year: number;
+  causes?:EconomicExposure[];
 }
 export interface AnnualHouseholdReceipt {
   year: number;
@@ -51,6 +58,7 @@ export interface AnnualHouseholdReceipt {
 export interface AnnualEconomyBreakdown {
   receipt: AnnualHouseholdReceipt;
   freight: number;
+  freightStatus?: {state:'unavailable'|'held'|'expected';message:string};
   fleetCost: number;
   policyAdjustment: number;
   district:number;

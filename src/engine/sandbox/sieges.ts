@@ -42,6 +42,7 @@ export function pickSiegeCandidatePlanet(
   const attackerFactionId = attackerPool[Math.floor(rng() * attackerPool.length) % attackerPool.length];
   return {
     id: `siege_${planet.id}_${state.currentYear}`,
+    eraId:state.eraId,
     planetId: planet.id,
     planetName: planet.name,
     attackerFactionId,
@@ -70,6 +71,7 @@ export function stepAnnualSectorSieges(
   const nextSieges: SectorSiegeRecord[] = [];
 
   for (const siege of state.activeSieges ?? []) {
+    if(siege.eraId&&siege.eraId!==state.eraId||siege.startedYear>state.currentYear)continue;
     const swing = Math.round((rng() - 0.44) * (14 + siege.intensity * 4));
     const nextProgress = clamp(siege.warfrontProgress + swing, 0, 100);
     const atkName = catalog.factions.find((f) => f.id === siege.attackerFactionId)?.shortName ?? siege.attackerFactionId;

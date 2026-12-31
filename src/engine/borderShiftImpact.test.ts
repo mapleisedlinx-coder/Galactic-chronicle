@@ -1,24 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import {buildCatalogForEra} from './testCatalog';
+import {createCharacter,applyForJob,checkJobEligibility,travelToPlanet} from './engine';
+import {actualCareerStation,recordCareerHire} from './careerNetwork';
+import {resolveWorldArrivalChoice} from './worldStory/arrivals';
 import {
   evaluateBorderShiftImpact,
   resolveDisplacedCareerAction,
 } from './borderShiftImpact';
 import { getGalacticMarketQuotes } from './galacticMarket';
-import type { CharacterState, GameCatalog } from './types';
+import type { CharacterState } from './types';
 
-function loadCatalog(): GameCatalog {
-  return {
-    ...BASE_CATALOG,
-    planets: JSON.parse(readFileSync('public/data/planets.json', 'utf8')),
-    jobs: JSON.parse(readFileSync('public/data/jobs_clone_wars.json', 'utf8')),
-  };
-}
-
-const catalog = loadCatalog();
+const catalog=buildCatalogForEra('clone_wars');
 
 function makeAdultRepublicOfficer(): CharacterState {
   const base = createCharacter(
@@ -34,17 +27,11 @@ function makeAdultRepublicOfficer(): CharacterState {
     },
     () => 0.5
   );
-  const repJob = catalog.jobs.find(
-    (j) =>
-      j.faction === 'galactic_republic' &&
-      !(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity)
-  );
-  return {
-    ...base,
-    currentPlanetId: 'coruscant',
-    credits: 25000,
-    currentJobId: repJob?.id ?? base.currentJobId,
-  };
+  const qualified={...base,credits:25000,stats:{health:90,morale:90,intellect:90,combat:90,charisma:90},factionRep:{...base.factionRep,galactic_republic:100,independent_civilian:100}};
+  const repJob=catalog.jobs.find(j=>j.faction==='galactic_republic'&&j.civilianInstitution&&j.rankTier===1&&checkJobEligibility(qualified,j,catalog).eligible);
+  assert.ok(repJob,'actual local civilian institution appointment');
+  const hired=applyForJob(qualified,repJob.id,catalog);assert.ok(hired.success,hired.message);
+  return hired.state;
 }
 
 test('evaluateBorderShiftImpact reports baseline values on stable canonical world', () => {
@@ -134,59 +121,41 @@ test('evaluateBorderShiftImpact respects Canon Lock (sandboxRules.history === fi
   assert.equal(impact.currentJobDisplaced, false);
 });
 
-test('resolveDisplacedCareerAction supports transfer_regime, go_independent, and relocate_allied', () => {
-  const base = makeAdultRepublicOfficer();
-  const flipped: CharacterState = {
-    ...base,
-    galacticState: {
-      ...(base.galacticState ?? {
-        timelineMode: 'divergent',
-        divergenceCount: 1,
-        galacticStability: 50,
-        activeAlternateEra: null,
-        planetControlOverrides: {},
-        factionPowerBalance: {},
-        activeGalacticDecrees: [],
-        proceduralLoreLog: [],
-      }),
-      planetControlOverrides: {
-        coruscant: 'cis_separatists',
-      },
-    },
-  };
-
-  const transfer = resolveDisplacedCareerAction(flipped, catalog, 'transfer_regime');
-  assert.equal(transfer.success, true);
-  assert.equal(transfer.state.factionId, 'cis_separatists');
-  assert.ok((transfer.state.factionRep.cis_separatists ?? 0) > (flipped.factionRep.cis_separatists ?? 0));
-
-  const indep = resolveDisplacedCareerAction(flipped, catalog, 'go_independent');
-  assert.equal(indep.success, true);
-  assert.equal(indep.state.factionId, 'independent_civilian');
-
-  const reloc = resolveDisplacedCareerAction(flipped, catalog, 'relocate_allied');
-  assert.equal(reloc.success, true);
-  assert.notEqual(reloc.state.currentPlanetId, 'coruscant');
-  const postRelocImpact = evaluateBorderShiftImpact(reloc.state, catalog, reloc.state.currentPlanetId);
-  assert.equal(postRelocImpact.controllerFactionId, 'galactic_republic');
-  assert.equal(postRelocImpact.currentJobDisplaced, false);
+test('changed administration permits actual civilian departure but no automatic new appointment, allegiance or waived fare',()=>{
+ const base=makeAdultRepublicOfficer(),flipped={...base,credits:-741.25,galacticState:{...base.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'}}};
+ for(const action of ['transfer_regime','relocate_allied'] as const){
+  const result=resolveDisplacedCareerAction(flipped,catalog,action);
+  assert.equal(result.success,false);assert.equal(result.state,flipped);
+ }
+ const departure=resolveDisplacedCareerAction(flipped,catalog,'go_independent');
+ assert.ok(departure.success,departure.message);assert.equal(departure.state.currentJobId,null);
+ assert.equal(departure.state.factionId,flipped.factionId);assert.equal(departure.state.credits,-741.25);
+ assert.equal(departure.state.careerHistory.at(-1)?.endYear,flipped.currentYear);
+ assert.equal(resolveDisplacedCareerAction(departure.state,catalog,'go_independent').success,false);
 });
-
-test('regime transfer cannot turn a Tier 14 credential into an unearned Tier 15 appointment',()=>{
- const base=makeAdultRepublicOfficer(), source=catalog.jobs.find(j=>j.rankTier===14&&j.faction==='galactic_republic'&&!j.requirements.force.requiredSensitive)!;
- const target=catalog.jobs.find(j=>j.rankTier===15&&j.faction==='cis_separatists'&&!j.requirements.force.requiredSensitive)!;
- assert.ok(source&&target);
- const c={...catalog,jobs:[source,target,...catalog.jobs.filter(j=>j.id!==source.id&&j.id!==target.id)]};
- const flipped:CharacterState={...base,age:40,highestRankTier:14,currentJobId:source.id,galacticState:{timelineMode:'divergent',divergenceCount:1,galacticStability:50,activeAlternateEra:null,planetControlOverrides:{coruscant:'cis_separatists'},factionPowerBalance:{},activeGalacticDecrees:[],proceduralLoreLog:[]}};
- const result=resolveDisplacedCareerAction(flipped,c,'transfer_regime');
- assert.ok(result.success);
- assert.notEqual(result.state.currentJobId,target.id);
- assert.ok((c.jobs.find(j=>j.id===result.state.currentJobId)?.rankTier??0)<15);
- const held=catalog.jobs.find(j=>j.rankTier===15&&j.faction==='galactic_republic'&&!j.requirements.force.requiredSensitive)!;
- const sovereign={...flipped,currentJobId:held.id,highestRankTier:15};
- const denied=resolveDisplacedCareerAction(sovereign,c,'transfer_regime');
- assert.equal(denied.success,false);assert.equal(denied.state,sovereign);
- const resigned=resolveDisplacedCareerAction(sovereign,c,'go_independent');
- assert.ok(resigned.success);assert.notEqual(resigned.state.currentJobId,held.id);
-
+test('actual visiting Naboo does not displace the confirmed Coruscant civilian job or erase signed debt',()=>{
+ const base=makeAdultRepublicOfficer();
+ const travel=travelToPlanet(base,'naboo',catalog,()=>.99);assert.ok(travel.success,travel.message);
+ let visitor=travel.state;
+ for(const q of visitor.worldStory?.pendingArrival?.choices??[]){const r=resolveWorldArrivalChoice(visitor,q.id,catalog,()=>.99);if(r.success){visitor=r.state;break;}}
+ const independent={...visitor,factionId:'independent_civilian',credits:-741.25,galacticState:{...visitor.galacticState!,planetControlOverrides:{naboo:'cis_separatists'}}};
+ assert.equal(actualCareerStation(independent,catalog)?.employer.planetId,'coruscant');
+ assert.equal(evaluateBorderShiftImpact(independent,catalog,'naboo').currentJobDisplaced,false);
+ assert.equal(evaluateBorderShiftImpact(independent,catalog,'coruscant').currentJobDisplaced,false);
+ for(const action of ['transfer_regime','go_independent','relocate_allied'] as const){
+  const blocked=resolveDisplacedCareerAction(independent,catalog,action);assert.equal(blocked.success,false);assert.equal(blocked.state,independent);
+ }
+ const homeAnnexed={...independent,galacticState:{...independent.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'}}};
+ assert.equal(evaluateBorderShiftImpact(homeAnnexed,catalog,'coruscant').currentJobDisplaced,true);
+ const departed=resolveDisplacedCareerAction(homeAnnexed,catalog,'go_independent');assert.ok(departed.success,departed.message);
+ assert.equal(departed.state.credits,-741.25);assert.equal(departed.state.factionId,'independent_civilian');assert.equal(departed.state.currentJobId,null);
+});
+test('protected authority postings cannot be reassigned by border shortcuts',()=>{
+ const base=makeAdultRepublicOfficer(),held=catalog.jobs.find(j=>j.rankTier===15&&j.faction==='galactic_republic'&&!j.requirements.force.requiredSensitive)!;
+ assert.ok(held);
+ const synthetic={...base,currentJobId:held.id,highestRankTier:15,careerHistory:[{jobId:held.id,title:held.title,factionId:held.faction,rankTier:held.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}],galacticState:{...base.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'}}};
+ const protectedState=recordCareerHire(base,synthetic,catalog,held);
+ for(const action of ['transfer_regime','go_independent','relocate_allied'] as const){
+  const denied=resolveDisplacedCareerAction(protectedState,catalog,action);assert.equal(denied.success,false);assert.equal(denied.state,protectedState);
+ }
 });

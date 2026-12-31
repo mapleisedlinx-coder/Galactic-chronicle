@@ -228,11 +228,13 @@ export function tickLivingGalaxy5Year(
   // 2. Evolve planetary conditions (borders, governments, rebellions, booms, shortages, famine, migration)
   const contestedId = lg.contestedPlanetId;
   const contestedName = lg.contestedPlanetName;
-  const existingCondition = lg.worldConditions[contestedId];
+  const previousCondition=lg.worldConditions[contestedId];
+  const existingCondition=previousCondition&&(!previousCondition.eraId||previousCondition.eraId===nextState.eraId)?previousCondition:undefined;
   let newHeadlineCondition: WorldConditionRecord | null = null;
   let nextPlanetControlOverrides = nextState.galacticState?.planetControlOverrides;
 
   const shouldTriggerBlockade =
+    (nextState.sandboxRules?.instability!==0||nextState.sandboxRules?.challenge!=null)&&
     !lg.firedBeatIds.includes('blockade_crisis') &&
     nextAge >= 23 &&
     (lg.resolvedStages.includes('youth_bond') || nextAge >= 24);
@@ -248,6 +250,7 @@ export function tickLivingGalaxy5Year(
       lg.opposingFactionName,
       `${lg.opposingFactionName} deployed orbital picket cruisers around ${contestedName}, cutting commercial lanes.`
     );
+    blockade.eraId=nextState.eraId;
     lg.worldConditions[contestedId] = blockade;
     newHeadlineCondition = blockade;
   } else if (!existingCondition || nextYear >= existingCondition.expiresYear) {
@@ -307,6 +310,7 @@ export function tickLivingGalaxy5Year(
       rulingName,
       cause
     );
+    updatedCondition.eraId=nextState.eraId;
     lg.worldConditions[contestedId] = updatedCondition;
     if (existingCondition?.kind !== updatedCondition.kind && (existingCondition || pickedKind !== 'stable')) newHeadlineCondition = updatedCondition;
 
@@ -322,7 +326,7 @@ export function tickLivingGalaxy5Year(
   if (
     nextState.currentPlanetId &&
     nextState.currentPlanetId !== contestedId &&
-    (!lg.worldConditions[nextState.currentPlanetId] ||
+    (!lg.worldConditions[nextState.currentPlanetId] || (lg.worldConditions[nextState.currentPlanetId].eraId&&lg.worldConditions[nextState.currentPlanetId].eraId!==nextState.eraId)||
       nextYear >= lg.worldConditions[nextState.currentPlanetId].expiresYear)
   ) {
     const curName = getPlanetName(catalog, nextState.currentPlanetId);
@@ -344,6 +348,7 @@ export function tickLivingGalaxy5Year(
       getFactionName(catalog, nextState.factionId),
       kind === 'stable' ? `Routine sector trade keeps ${curName} ports open.` : `Local sector traffic and regional supply lines shifted around ${curName}.`
     );
+    curCond.eraId=nextState.eraId;
     lg.worldConditions[nextState.currentPlanetId] = curCond;
   }
 

@@ -1,9 +1,7 @@
-import { localShift, shifts } from './pulseModel';
-import { activeWorldCondition } from './livingGalaxy/world';
+import { activeRegionalCause, regionalBaselineCause } from './regionalCauses';
 import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
-import { localTimelineShock } from './divergence/context';
 import { settlementEconomy } from './settlements/model';
 import modulesLore from '../data/galactic_modules_lore.json';
 
@@ -26,6 +24,7 @@ export type Shipment = {
   cost: number;
   quote: number;
   year: number;
+  owner?:string;route?:string;id?:string;paidNow?:number;heldBasis?:number;heldCauseId?:string;heldPlanetId?:string;heldSinceYear?:number;
 };
 export interface Winds {
   year: number;
@@ -34,7 +33,7 @@ export interface Winds {
   manifest?: Shipment;
   completed: number;
   net: number;
-  reports: { year: number; title: string; text: string }[];
+  reports: { year:number;title:string;text:string;causeId?:string;action?:'held'|'delivered'|'returned';amount?:number;owner?:string;route?:string;shipmentId?:string;planetId?:string }[];
 }
 const limit = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(n)));
 // Use independent rolls so opening the economic map never consumes a life-event roll.
@@ -94,49 +93,20 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const planet = c.planets.find(p => p.id === planetId);
   const region = regionAt(s, planet?.region);
   const base = adjustment(region);
-  const controller = planet ? resolvePlanetFactionController(planet, s.eraId, s.galacticState?.planetControlOverrides, s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
-  const shift = localShift(s, planetId);
-  const condition = activeWorldCondition(s, planetId);
-  const crisis = (s.galacticState?.activeCrises ?? [])
-    .filter(v => v.eraId===s.eraId && v.worldsAtStake.some(w => w.planetId === planetId))
-    .sort((a,b) => b.escalation - a.escalation || a.id.localeCompare(b.id))[0];
-  const siege = (s.activeSieges ?? []).some(v => v.planetId === planetId);
-  const flipped = (s.galacticState?.crisisHistory ?? []).find(v => s.currentYear >= v.resolvedYear && s.currentYear - v.resolvedYear < 2 && v.flippedWorlds.some(w => w.planetId === planetId));
-  type Shock = { id:string; label:string; pay:number; cost:number; business:number; cargo:number; severity:number };
-  const shocks: Shock[] = [];
-  if (shift) {
-    const delta=shifts[shift];
-    shocks.push({id:'pulse/'+planetId+'/'+shift,label:shift,...delta,severity: Math.abs(delta.business)+Math.max(0,delta.cost)});
-  }
-  if (condition) {
-    const pay=(condition.salaryMultiplier-1)*100, cost=(condition.priceMultiplier-1)*100;
-    shocks.push({id:'condition/'+planetId+'/'+condition.kind+'/'+condition.startedYear,label:condition.label,pay,cost,business:Math.round(pay-cost*.45),cargo:Math.round(cost*.8),severity:Math.max(5,Math.abs(pay)+Math.abs(cost))});
-  }
-  if (crisis) {
-    const severity=Math.max(5,Math.round(crisis.escalation/5));
-    shocks.push({id:'crisis/'+crisis.id,label:crisis.title,pay:-Math.round(severity*.65),cost:severity,business:-severity,cargo:Math.round(severity*.7),severity:severity*2});
-  }
-  if (siege) shocks.push({id:'siege/'+planetId,label:'Sector siege',pay:-8,cost:12,business:-15,cargo:10,severity:27});
-  if (flipped) shocks.push({id:'border/'+flipped.id,label:'New administration',pay:-4,cost:5,business:-8,cargo:5,severity:12});
-  const timeline=localTimelineShock(s,planetId);
-  if(timeline)shocks.push(timeline);
-  const ranked = shocks.sort((a,b)=>b.severity-a.severity||a.id.localeCompare(b.id));
-  const pulse = ranked.find(v=>v.id.startsWith('pulse/'));
-  // Recovery/treaty is a direct intervention: it must improve the market even
-  // when another simulation still describes the underlying conflict.
-  const incident = shift==='Recovery'||shift==='Treaty' ? pulse : ranked[0];
+  const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides, s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
+  const selected=activeRegionalCause(s,planetId);
+  const cause=selected??regionalBaselineCause(s,planetId,planet?.region,base);
+  const incident=selected; // regional baseline is already in base; never apply it twice.
+  const improvements=settlementEconomy(s,planetId);
   if(s.sandboxRules?.challenge!=null)return {
-    controller,incident:pulse?.id,label:pulse?.label,severity:pulse?.severity??0,
-    pay:base.pay+(pulse?.pay??0),cost:base.cost+(pulse?.cost??0),
-    business:base.business+(pulse?.business??0),cargo:base.cargo+(pulse?.cargo??0),
+    controller,incident:selected?.id,label:selected?.label,severity:selected?.severity??0,cause:selected,regional:base,development:{pay:0,cost:0,business:0,cargo:0},
+    pay:base.pay+(selected?.pay??0),cost:base.cost+(selected?.cost??0),business:base.business+(selected?.business??0),cargo:base.cargo+(selected?.cargo??0),
   };
   const limitPct=(v:number,lo:number,hi:number)=>Math.max(lo,Math.min(hi,v));
-  // Multiplicative percentages retain the existing wage and living-cost formulas.
   const combine=(a:number,b:number)=>((1+a/100)*(1+b/100)-1)*100;
-  const improvements=settlementEconomy(s,planetId);
   return {
-    controller, incident:incident?.id ?? (base.business<=-12?'downturn/'+planetId:undefined), label:incident?.label ?? (base.business<=-12?'Regional downturn':base.business>=12?'Expansion':undefined),
-    severity:incident?.severity ?? Math.max(0, -base.business),
+    controller,incident:cause?.id,label:cause?.label??(base.business>=12?'Expansion':undefined),
+    severity:cause?.severity??0,cause,regional:base,development:improvements,
     pay:limitPct(combine(base.pay,incident?.pay??0)+improvements.pay,-50,50),
     cost:limitPct(combine(base.cost,incident?.cost??0)+improvements.cost,-35,80),
     business:limitPct(Math.round(base.business+(incident?.business??0)+improvements.business), -45,40),
@@ -159,7 +129,7 @@ export function tickRegions(s: Life, c: GameCatalog, w: Winds) {
   const intensity = Math.min(2, Math.max(0, s.sandboxRules?.instability ?? 1));
   const planets = new Map(c.planets.map((p) => [p.id, p]));
   const regions = w.regions.map((r) => {
-    const local = (s.activeSieges ?? []).filter((b) => planets.get(b.planetId)?.region === r.name);
+    const local = (s.activeSieges ?? []).filter((b) => planets.get(b.planetId)?.region === r.name&&(!b.eraId||b.eraId===s.eraId)&&Number.isSafeInteger(b.startedYear)&&b.startedYear<=s.currentYear);
     const conflict = local.find((b) => b.blockadeActive) ?? local[0];
     const selected = events[roll(seedKey(s) + '/' + s.currentYear + '/' + r.name) % events.length];
     let [event, details, goods, hiring] = selected;
@@ -173,7 +143,7 @@ export function tickRegions(s: Life, c: GameCatalog, w: Winds) {
       event = 'Stable lanes';
       details = 'Scheduled freight is running on time.';
     }
-    const delivery = w.manifest?.to === r.port ? w.manifest : undefined;
+    const delivery = w.manifest?.to === r.port && w.manifest.year < s.currentYear ? w.manifest : undefined;
     const boost = delivery?.mode === 'relief' ? 23 : delivery ? 11 : 0;
     const docks = Math.min(4, r.docks + Number(!!delivery));
     // Only freight actually delivered at this close reaches the region.
@@ -253,7 +223,10 @@ export function storedWinds(w?: Winds): Winds | undefined {
       !Number.isSafeInteger(a.cost) ||
       a.cost < 0 ||
       !Number.isSafeInteger(a.quote) ||
-      a.quote < 0)
+      a.quote < 0 ||
+      [a.owner,a.route,a.id,a.heldCauseId,a.heldPlanetId].some(v=>v!==undefined&&(typeof v!=='string'||!v||v.length>700))||
+      [a.paidNow,a.heldBasis].some(v=>v!==undefined&&(!Number.isSafeInteger(v)||v<0))||
+      a.heldSinceYear!==undefined&&!Number.isSafeInteger(a.heldSinceYear))
   )
     return;
   return { ...w };

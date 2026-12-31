@@ -1,3 +1,6 @@
+import {regionalCausesAt} from '../regionalCauses';
+import {difficultyPolicy} from '../difficulty';
+import {lifeDecisionBusy} from '../lifeAvailability';
 import {replayActionRng} from '../replay/model';
 import { noteSettlementArrival } from '../settlements';
 import { settlementEconomy } from '../settlements/model';
@@ -61,12 +64,7 @@ export function getQuickTravelSummary(
     bestEffectiveHyperdrive !== null &&
       bestEffectiveHyperdrive <= UNKNOWN_REGIONS_MAX_HYPERDRIVE
   );
-  const travelBlocked =
-    !state.alive ||
-    Boolean(state.prison) ||
-    Boolean(state.pendingEventId) ||
-    Boolean(state.pendingTransitionId) ||
-    Boolean(state.pendingCareerMilestoneId);
+  const travelBlocked = lifeDecisionBusy(state)||!!state.pendingProceduralEvent;
 
   let reachableCount = 0;
   let shipDirectCount = 0;
@@ -125,6 +123,8 @@ export function getQuickTravelSummary(
       travelModeLabel = `Commercial Passage · ${fare} cr`;
     }
 
+    const restriction=regionalPassengerRestriction(state,planet.id);
+    if(!isHomeBase&&restriction)travelModeLabel+=' · '+restriction.label+' (+'+restriction.surchargePct+'% passage)';
     const canJumpNow =
       !isHomeBase &&
       !travelBlocked &&
@@ -164,6 +164,17 @@ export function getQuickTravelSummary(
  * Computes hyperlane transit cost. Owning any hyperdrive-equipped starship
  * drops jump costs to basic coaxium fuel (150 cr); otherwise commercial passage is 650 cr.
  */
+/** Passage surcharge is quoted once, for the actual origin/destination
+ * closure. An existing martial siege fare is already priced by regime rules. */
+export function regionalPassengerRestriction(state:CharacterState,destinationId:string):{causeId:string;planetId:string;label:string;surchargePct:number}|undefined{
+ if(destinationId===state.currentPlanetId||state.sandboxRules?.challenge!=null)return;
+ const cause=regionalCausesAt(state,destinationId).find(v=>v.blockade)??regionalCausesAt(state,state.currentPlanetId).find(v=>v.blockade);
+ if(!cause)return;
+ // A local siege is already reflected in the destination's canonical regime fare.
+ if((state.activeSieges??[]).some(v=>v.planetId===destinationId&&(!v.eraId||v.eraId===state.eraId)))return;
+ const p=difficultyPolicy(state);
+ return {causeId:cause.id,planetId:cause.planet,label:cause.label,surchargePct:p.mode==='casual'?10:p.severe?25:p.demanding?20:15};
+}
 export function getTravelCost(
   state: CharacterState,
   targetPlanetId: string,
@@ -186,7 +197,8 @@ function passageQuote(state: CharacterState, catalog: GameCatalog, hyperdrive: b
     // Completed local market/port infrastructure lowers actual passenger fares too.
     // Count origin and destination once and cap the public improvement discount.
     const portDiscount=Math.max(-6,originPort+settlementEconomy(state,id).cargo);
-    return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100) * (1 + portDiscount/100)));
+    const restriction=regionalPassengerRestriction(state,id);
+    return Math.max(25, Math.round(base * (1 + regime.travelFareModifierPct / 100) * (1 + portDiscount/100) * (1+(restriction?.surchargePct??0)/100)));
   };
 }
 
@@ -202,7 +214,7 @@ export function travelToPlanet(
   if (!soloTravelGate.allowed) {
     return { state, success: false, message: soloTravelGate.reason! };
   }
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+  if (lifeDecisionBusy(state)||state.pendingProceduralEvent) {
     return { state, success: false, message: 'Resolve active galactic alert first.' };
   }
   const planet = getPlanetById(catalog, targetPlanetId);
@@ -228,6 +240,7 @@ export function travelToPlanet(
   }
 
   const cost = getTravelCost(state, planet.id, catalog);
+  const restriction=regionalPassengerRestriction(state,planet.id);
   if (state.credits < cost) {
     return { state, success: false, message: `Need ${cost.toLocaleString()} credits for hyperspace passage.` };
   }
@@ -246,7 +259,7 @@ export function travelToPlanet(
     age: state.age,
     type: 'life',
     title: `Arrived on ${planet.name} (${planet.region})`,
-    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. Travel does not change your registered residence. ${worldArrival.returnProse}${
+    body: `Jumped along the hyperlanes ${transitMode} to ${planet.name}, currently under ${controller?.shortName ?? controllerId} influence. Travel does not change your registered residence. ${restriction?'The quoted '+cost+' cr fare includes a '+restriction.surchargePct+'% '+restriction.label+' premium at '+restriction.planetId+'. ':''}${worldArrival.returnProse}${
       planet.force_nexus ? ' A potent Force Nexus resonates across this world.' : ''
     }${accompanyingSpouse?' '+accompanyingSpouse.name+' accompanied this journey.':''}`,
   };
@@ -291,7 +304,7 @@ export function travelToPlanet(
     };
     finalTravelState = {
       ...settled.state,
-      credits: Math.max(0, settled.state.credits - checkpoint.fineCredits),
+      credits: settled.state.credits - checkpoint.fineCredits,
       galactic_heat: clamp((settled.state.galactic_heat ?? 0) + checkpoint.heatDelta, 0, 100),
       stats: {
         ...settled.state.stats,

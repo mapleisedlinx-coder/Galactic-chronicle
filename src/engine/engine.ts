@@ -520,6 +520,7 @@ export {
 export {
   DOCTRINE_PILLAR_LABELS,
   advanceAlternateEraCrisis,
+  getAlternateEraCrisisBlockReason,
   classifyCareerAuthorityTrack,
   createInitialGalacticTimelineState,
   enactDynasticSuccessionLaw,

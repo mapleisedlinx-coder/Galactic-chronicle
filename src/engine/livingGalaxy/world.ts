@@ -141,7 +141,7 @@ export function getRoleLensLabel(lens: LivingGalaxyRoleLens): string {
 // but do not show a finished famine to someone returning to an old world.
 export function activeWorldCondition(state: CharacterState, planetId: string): WorldConditionRecord | undefined {
   const condition = state.livingGalaxy5?.worldConditions[planetId];
-  return condition && condition.startedYear <= state.currentYear && state.currentYear < condition.expiresYear
+  return condition && condition.planetId===planetId&&(!condition.eraId||condition.eraId===state.eraId)&&condition.startedYear <= state.currentYear && state.currentYear < condition.expiresYear
     ? condition : undefined;
 }
 
@@ -153,13 +153,15 @@ export function makeWorldCondition(
   durationYears: number,
   rulingFactionId: string,
   rulingFactionName: string,
-  causedBy: string
+  causedBy: string,
+  eraId?:string
 ): WorldConditionRecord {
   const expiresYear = startedYear + Math.max(1, durationYears);
   switch (kind) {
     case 'blockade':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Orbital Blockade',
@@ -178,6 +180,7 @@ export function makeWorldCondition(
     case 'shortage':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Supply Shortage',
@@ -196,6 +199,7 @@ export function makeWorldCondition(
     case 'famine':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Humanitarian Famine',
@@ -214,6 +218,7 @@ export function makeWorldCondition(
     case 'rebellion':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Sector Rebellion',
@@ -232,6 +237,7 @@ export function makeWorldCondition(
     case 'migration':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Refugee Migration Wave',
@@ -250,6 +256,7 @@ export function makeWorldCondition(
     case 'boom':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Reconstruction Boom',
@@ -268,6 +275,7 @@ export function makeWorldCondition(
     case 'government_shift':
       return {
         planetId,
+        eraId,
         planetName,
         kind,
         label: 'Regime Transition',
@@ -286,6 +294,7 @@ export function makeWorldCondition(
     default:
       return {
         planetId,
+        eraId,
         planetName,
         kind: 'stable',
         label: 'Steady Trade Lanes',

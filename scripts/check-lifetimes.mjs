@@ -1,4 +1,5 @@
 import { treasuryOf } from '../src/engine/businessTreasury.ts';
+import {REGIONAL_RECORD_LIMIT,REGIONAL_EFFECT_LIMIT} from '../src/engine/regionalLedger.ts';
 import { getApexPromotionGate, getEarnedCareerPromotionGate, readApexProof } from '../src/engine/governance/apexProof.ts';
 import { acquireVenueBusiness,getVenuePurchaseOffer,getAnnualVenueAndDroidEconomy } from '../src/engine/companions/venues.ts';
 import { settlementBook, settlementView, actSettlement } from '../src/engine/settlements/index.ts';
@@ -74,7 +75,7 @@ const definitive=multi||process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
-const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0 };
+const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0,causalLedgerYears:0,causalNoNewSourceYears:0,causalRecordCapYears:0,causalEffectCapYears:0,causalRecordsObserved:0,causalEffectsObserved:0 };
 for (let i = start; i < start + count; i++) {
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
@@ -519,6 +520,21 @@ for (let i = start; i < start + count; i++) {
     const next = ageUpYear(s,c,rng);
     assert.equal(next.age,s.age+1,label);
     assert.ok(next.age <= next.lifespanMax && Object.values(next.stats).every(Number.isFinite),label+' '+JSON.stringify({generation:s.generation,age:next.age,lifeSpan:next.lifespanMax,species:s.speciesId,alive:next.alive,stats:next.stats}));
+    if(next.regionalCauses){
+      const ledger=next.regionalCauses,prior=s.regionalCauses;
+      assert.equal(ledger.owner,next.id,label+' causal ledger owner');
+      assert.equal(ledger.route,next.timeline?.id??next.id,label+' causal ledger route');
+      assert.ok(ledger.throughYear<=next.currentYear,label+' no future causal settlement');
+      assert.ok(ledger.records.length<=REGIONAL_RECORD_LIMIT&&ledger.effects.length<=REGIONAL_EFFECT_LIMIT,label+' bounded causal records/effects');
+      const keys=new Set(ledger.records.map(r=>r.key));assert.equal(keys.size,ledger.records.length,label+' unique causal identities');
+      assert.ok(ledger.effects.every(e=>keys.has(JSON.stringify([e.causeId,e.planet]))&&e.year<=next.currentYear),label+' causal effects tied to actual source record');
+      const priorKeys=new Set(prior?.records.map(r=>r.key)??[]),priorEffects=new Set(prior?.effects.map(e=>e.id)??[]);
+      const created=ledger.records.filter(r=>!priorKeys.has(r.key)).length;
+      results.causalLedgerYears++;results.causalNoNewSourceYears+=Number(created===0);
+      results.causalRecordsObserved+=created;results.causalEffectsObserved+=ledger.effects.filter(e=>!priorEffects.has(e.id)).length;
+      results.causalRecordCapYears+=Number(ledger.records.length===REGIONAL_RECORD_LIMIT);
+      results.causalEffectCapYears+=Number(ledger.effects.length===REGIONAL_EFFECT_LIMIT);
+    }
     s = next;
     results.years++;cell.years++;
   }

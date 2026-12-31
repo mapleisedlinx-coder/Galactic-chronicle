@@ -94,10 +94,12 @@ describe('galacticCrises (multi-year border-shifting galactic crises)', () => {
     hero = { ...hero, credits: 8000, actionsRemaining: 4 };
 
     const tick = stepAnnualGalacticCrises(hero, catalog, hero.currentYear + 1, hero.age + 1, () => 0.3);
-    hero = { ...hero, galacticState: tick.galacticState };
+    const prior = hero;
+    hero = { ...hero, currentYear:hero.currentYear+1, age:hero.age+1, galacticState: tick.galacticState };
     const crisis = ensureGalacticCrisesState(hero.galacticState).activeCrises[0];
     assert.ok(crisis);
 
+    assert.equal(interveneInGalacticCrisis({...prior,galacticState:tick.galacticState},crisis.id,'reinforce_defender',catalog).success,false,'Future crisis cannot be intervened in');
     // 1. Bolster Defense lowers escalation and spends 650 cr + 1 AP
     const defRes = interveneInGalacticCrisis(hero, crisis.id, 'reinforce_defender', catalog, () => 0.2);
     assert.equal(defRes.success, true);
@@ -113,10 +115,16 @@ describe('galacticCrises (multi-year border-shifting galactic crises)', () => {
       assert.equal(dupRes.success, false);
     }
 
-    // 2. Run War Cargo grants credits & heat without failing
+    // 2. Challenger is an alternative real decision on the original active year.
+    const challenger = interveneInGalacticCrisis(hero,crisis.id,'back_challenger',catalog,()=>.2);
+    assert.equal(challenger.success,true);
+    assert.equal(challenger.state.credits,hero.credits-650);
+    assert.equal(challenger.state.actionsRemaining,hero.actionsRemaining-1);
+    assert.ok(ensureGalacticCrisesState(challenger.state.galacticState).activeCrises.find(c=>c.id===crisis.id)!.escalation>crisis.escalation);
+
+    // 3. Run War Cargo grants credits & heat without failing
     const profiteerSeed = {
       ...hero,
-      currentYear: hero.currentYear + 1,
       galacticState: {
         ...hero.galacticState!,
         activeCrises: [{ ...crisis, playerStanceTakenThisYear: null }],
@@ -127,13 +135,12 @@ describe('galacticCrises (multi-year border-shifting galactic crises)', () => {
     assert.ok(profRes.state.credits > profiteerSeed.credits);
     assert.ok((profRes.state.galactic_heat ?? 0) >= 5);
 
-    // 3. Broker Truce can immediately close crisis near equilibrium
+    // 4. Broker Truce can immediately close crisis near equilibrium
     const truceSeed = {
-      ...profRes.state,
-      stats: { ...profRes.state.stats, charisma: 82 },
-      currentYear: profRes.state.currentYear + 1,
+      ...hero,
+      stats: { ...hero.stats, charisma: 82 },
       galacticState: {
-        ...profRes.state.galacticState!,
+        ...hero.galacticState!,
         activeCrises: [{ ...crisis, yearsElapsed: 1, escalation: 54, playerStanceTakenThisYear: null }],
       },
     };
@@ -145,7 +152,7 @@ describe('galacticCrises (multi-year border-shifting galactic crises)', () => {
     assert.equal(remaining, undefined, 'Truce near equilibrium resolves the crisis');
     assert.equal(ensureGalacticCrisesState(truceRes.state.galacticState).crisisHistory[0]?.outcomeType, 'ceasefire');
 
-    // 4. Sandbox fixed history prevents spawning/mutating borders
+    // Canon Lock sandbox fixed history prevents spawning/mutating borders
     const fixedHero = {
       ...hero,
       sandboxRules: { ...hero.sandboxRules, history: 'fixed' as const },

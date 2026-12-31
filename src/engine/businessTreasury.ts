@@ -1,4 +1,5 @@
-import type {BusinessEmpireState} from './types';
+import type {BusinessEmpireState,EconomicExposure} from './types';
+import {sanitizeEconomicExposures} from './annualReceipt';
 
 export interface BusinessTreasuryLine {source:string;label:string;cashDelta:number;arrearsDelta:number;householdDelta:number}
 export interface BusinessCashReceipt {
@@ -7,7 +8,7 @@ export interface BusinessCashReceipt {
   lines:BusinessTreasuryLine[];
 }
 export interface BusinessOperatingReceipt extends BusinessCashReceipt {
-  ownerCompensation:number;ownerDividend:number;operatingDue:number;operatingPaid:number;arrearsPaid:number;retained:number;
+  ownerCompensation:number;ownerDividend:number;operatingDue:number;operatingPaid:number;arrearsPaid:number;retained:number;marketSites?:EconomicExposure[];
 }
 export interface BusinessTender {
   id:string;charterId:string;ownerId:string;year:number;dueYear:number;planetId:string;eraId:string;industryId:string;agencyName:string;deliverable:string;cost:number;payout:number;procurementReceipt:BusinessCashReceipt;
@@ -50,6 +51,12 @@ export function sanitizeBusinessTreasury(raw:unknown,charterId:string):BusinessT
    if(!latest||latest.year<t.year||!validReceipt(p,charterId)||p.referenceId!==t.id||p.year!==t.year||p.lines.length!==1)return undefined;
    const line=p.lines[0];if(line.source!=='tender-procurement'||line.cashDelta!==-t.cost||line.householdDelta!==0||line.arrearsDelta!==0||p.openingArrears!==0)return undefined;
    if(latest.year===t.year&&latest.lines.some(l=>l.source==='tender-procurement')&&latest.referenceId!==t.id)return undefined;
+  }
+  // Provenance is optional annotation, not proof of money. A malformed imported
+  // annotation must not discard a previously reconciled legitimate cash book.
+  if(b.lastAnnual?.marketSites!==undefined){
+    const {marketSites,...receipt}=b.lastAnnual,clean=sanitizeEconomicExposures(marketSites,receipt.year)?.filter(v=>v.channel==='business');
+    return {...b,lastAnnual:{...receipt,...(clean?.length?{marketSites:clean}:{})}};
   }
   return {...b};
 }

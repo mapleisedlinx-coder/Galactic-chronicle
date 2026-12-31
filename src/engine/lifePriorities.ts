@@ -1,3 +1,4 @@
+import { activeFreightManifest } from './freightManifest';
 import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
@@ -14,6 +15,11 @@ import { getEducationStatus } from './simulation/education';
 import { actionCostLabel } from './actionCostLabel';
 import { careerWorkView } from './careerWork';
 import { settlementView } from './settlements';
+import { regionalEmergency } from './regionalCauses';
+import { planetEconomy } from './regions';
+import { actualCareerStation, careerNetwork } from './careerNetwork';
+import { registeredResidenceId } from './settlements/model';
+import { AGE_GATES } from './ageAndRoleGates';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
 
@@ -44,7 +50,7 @@ export function lifePriorities(
   const illness = s.deepLife?.activeIllnesses[0];
   const promise = due(s);
   const support = supportFrom(s);
-  const ship = s.winds?.manifest;
+  const ship = activeFreightManifest(s,c);
   const shift = localShift(s);
   const story = s.world?.pulse?.story;
   const children = getPlayableChildren(s);
@@ -61,6 +67,33 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  // One canonical source, different real exposures: a station is not an
+  // employer or household residence simply because the player is visiting it.
+  const currentCause=planetEconomy(s,c,s.currentPlanetId).cause;
+  // Children can learn what is happening in the read-only World lens;
+  // actionable regional employment, market and passage priorities belong to
+  // the same age gate as ordinary independent travel and Living Galaxy beats.
+  // Do not let an adult economic prompt displace nursery or school choices.
+  if(s.age>=AGE_GATES.SOLO_TRAVEL&&s.sandboxRules?.challenge==null){
+    const station=actualCareerStation(s,c),notice=careerNetwork(s).notice;
+    const workCause=station&&planetEconomy(s,c,station.employer.planetId).cause;
+    const homeId=registeredResidenceId(s)??s.currentPlanetId,homeCause=planetEconomy(s,c,homeId).cause;
+    const world=(id:string)=>c.planets.find(p=>p.id===id)?.name??id;
+    if(ship?.heldCauseId)
+      add('winds','Freight held by a regional restriction',world(ship.from)+' → '+world(ship.to)+' · Review the actual shipment',true);
+    if(station&&notice?.causeId&&notice.owner===s.id&&notice.route===(s.timeline?.id??s.id)&&notice.jobId===station.job.id&&notice.employerId===station.employer.id&&notice.planetId===station.employer.planetId&&notice.historyIndex===station.historyIndex&&notice.startedYear===station.startedYear)
+      add('role','Documented posting at risk',station.job.title+' · '+world(station.employer.planetId)+' · Review lawful alternatives',true);
+    else if(station&&workCause&&workCause.severity>0&&workCause.pay<0)
+      add('role',workCause.label+' affects your posting',world(station.employer.planetId)+' · Review actual wages and role',regionalEmergency(s,station.employer.planetId));
+    if(homeCause&&homeCause.severity>0&&homeCause.cost>0&&s.age>=18)
+      add('residence',homeCause.label+' affects household costs',world(homeId)+' · Review the actual household forecast',regionalEmergency(s,homeId));
+    if(s.age>=AGE_GATES.COMPANY_MANAGEMENT&&s.businessEmpire){
+      const exposed=s.businessEmpire.branches.flatMap(b=>{const cause=planetEconomy(s,c,b.planetId).cause;return cause&&cause.severity>0&&cause.business<0?[{b,cause}]:[];}).sort((a,b)=>b.cause.severity-a.cause.severity)[0];
+      if(exposed)add('board',exposed.cause.label+' affects your company',world(exposed.b.planetId)+' · Review company reserve and operations',regionalEmergency(s,exposed.b.planetId));
+    }
+    if(currentCause&&currentCause.severity>0)
+      add('local-world',currentCause.label+' in your local world',world(s.currentPlanetId)+' · Review the source and legal options',regionalEmergency(s));
+  }
   // Demanding study has a real yearly action cost. Remind the player while
   // the action is available, but never elevate it above urgent crises or
   // require studying before ordinary year advancement.
@@ -88,7 +121,7 @@ export function lifePriorities(
     const lg5 = getLivingGalaxy5DashboardBrief(s, c);
     if (lg5.activeBeat) {
       add('living-galaxy', lg5.activeBeat.title, lg5.activeBeat.planetName + ' · ' + lg5.roleLensLabel.replace(/ Lens$/, ''), true);
-    } else if (lg5.currentCondition && lg5.currentCondition.severity === 'high') {
+    } else if (!currentCause && lg5.currentCondition && lg5.currentCondition.severity === 'high') {
       add('living-galaxy', lg5.currentCondition.label + ' on ' + lg5.currentCondition.planetName, lg5.currentCondition.causedBy);
     }
   }
@@ -147,7 +180,7 @@ export function lifePriorities(
     );
   if (story && [3, 10, 25].includes(s.currentYear - story.start))
     add('last-seat', 'A message from Ryloth', 'Read the latest chapter of The Last Seat');
-  if (shift) add('last-seat', shift + ' at your port', 'See what changed in the local economy');
+  if (shift&&(!currentCause||s.sandboxRules?.challenge!=null)) add('last-seat', shift + ' at your port', 'See what changed in the local economy');
   if (s.age >= ADULT_AGE && s.activeSieges?.length)
     add('wars', 'Siege in progress', 'See the front lines');
   if (s.age >= 50 && children.length && !children.some((r) => r.id === s.designatedHeirId))

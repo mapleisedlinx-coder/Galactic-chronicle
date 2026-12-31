@@ -28,6 +28,7 @@ import {
   enjoyLocalPlanetaryMeal,
   hydrateCatalogForEra,
   initiateHyperspaceVoyage,
+  resolveWorldArrivalChoice,
   performLifeActivity,
   trainForcePower,
 } from './engine';
@@ -179,13 +180,26 @@ test('makes first annual hyperspace voyage free (0 AP) and charges 1 AP for extr
   assert.equal(j1.state.actionsRemaining, 1);
   assert.equal(j1.state.annualApLedger?.freeTravelUsed, true);
 
+  // Resolve the real, mandatory first-visit decision before attempting another jump.
+  const pending1=j1.state.worldStory?.pendingArrival;
+  assert.ok(pending1);
+  const blocked=initiateHyperspaceVoyage(j1.state,destB.id,100,'safe_core',catalog,()=>.99);
+  assert.equal(blocked.success,false); assert.strictEqual(blocked.state,j1.state);
+  const arrival1=resolveWorldArrivalChoice(j1.state,pending1.choices[0].id,catalog,()=>.99);
+  assert.ok(arrival1.success,arrival1.message);
+  assert.equal(arrival1.state.actionsRemaining,1);
   // Second jump costs 1 AP -> succeeds leaving 0 AP
-  const j2 = initiateHyperspaceVoyage(j1.state, destB.id, 100, 'safe_core', catalog, () => 0.99);
+  const j2 = initiateHyperspaceVoyage(arrival1.state, destB.id, 100, 'safe_core', catalog, () => 0.99);
   assert.equal(j2.success, true);
   assert.equal(j2.state.actionsRemaining, 0);
 
   // Third jump blocked when AP is 0
-  const j3 = initiateHyperspaceVoyage(j2.state, destA.id, 100, 'safe_core', catalog, () => 0.99);
+  const pending2=j2.state.worldStory?.pendingArrival;
+  assert.ok(pending2);
+  const arrival2=resolveWorldArrivalChoice(j2.state,pending2.choices[0].id,catalog,()=>.99);
+  assert.ok(arrival2.success,arrival2.message);
+  assert.equal(arrival2.state.actionsRemaining,0);
+  const j3 = initiateHyperspaceVoyage(arrival2.state, destA.id, 100, 'safe_core', catalog, () => 0.99);
   assert.equal(j3.success, false);
   assert.match(j3.message, /1 AP/);
 });

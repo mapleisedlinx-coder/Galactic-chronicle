@@ -64,6 +64,7 @@ export interface AutonomousNpc {
 
 export interface WorldConditionRecord {
   planetId: string;
+  eraId?:string;
   planetName: string;
   kind: WorldConditionKind;
   label: string;

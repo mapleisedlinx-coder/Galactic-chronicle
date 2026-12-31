@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { RegionalExposureList } from '../RegionalExposureList';
 import { Landmark, ReceiptText, Wallet } from 'lucide-react';
 import { computeBusinessEmpireSnapshot, quoteBusinessTransfer, transferBusinessCapital, type BusinessTransferQuote } from '../../engine/businessEmpire';
 import { formatGalacticYear } from '../../engine/enginePrimitives';
@@ -70,9 +71,10 @@ export function CompanyTreasuryCard({state,catalog,snapshot,commit}:{state:Chara
         <div>Company cash after settlement <b className="block text-white">{cr(projection.closingCash)}</b></div>
         <div>Remaining arrears <b className={`block ${projection.closingArrears?'text-[#F5A3A3]':'text-white'}`}>{cr(projection.closingArrears)}</b></div>
       </div>
+      <RegionalExposureList sites={projection.marketSites} kind="forecast" pid="company-forecast"/>
       <Receipt value={projection} title="Forecast breakdown" testId="business-forecast-receipt" />
     </section>
-    {b.lastAnnual ? <Receipt value={b.lastAnnual} title="Last actual annual settlement" testId="business-last-annual-receipt"/> : <p className="text-xs text-[#CBD5E1]">No actual treasury settlement recorded yet. Historical charts do not imply a current cash balance.</p>}
+    {b.lastAnnual ? <><Receipt value={b.lastAnnual} title="Last actual annual settlement" testId="business-last-annual-receipt"/><RegionalExposureList sites={b.lastAnnual.marketSites} kind="settled" pid="company-settled"/></> : <p className="text-xs text-[#CBD5E1]">No actual treasury settlement recorded yet. Historical charts do not imply a current cash balance.</p>}
     {b.lastAction&&<Receipt value={b.lastAction} title="Most recent recorded transfer or operation" testId="business-last-action-receipt"/>}
     <section data-testid="business-capital-transfer" className="rounded-lg border border-white/15 p-3 space-y-2 text-xs">
       <h4 className="text-sm font-bold text-white inline-flex items-center gap-1.5"><Wallet size={16} aria-hidden="true"/> Owner capital transfer</h4>

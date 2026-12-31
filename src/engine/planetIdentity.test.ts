@@ -13,7 +13,7 @@ import type {CharacterState} from './types';
 const c=buildCatalogForEra('clone_wars');
 function person(age=30,id='tatooine'):CharacterState{
  const p=c.planets.find(x=>x.id===id)!;
- return {...createCharacter(c,{name:'Local resident',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:p.name,startingAge:Math.min(30,age)},makeSeededRng(8)),age,currentPlanetId:id,birthPlanetId:id,homeworld:p.name,credits:10000,actionsRemaining:4,annualApLedger:createEmptyAnnualApLedger(),pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,prison:null,relationships:[],stats:{health:70,morale:50,combat:30,intellect:30,charisma:30},activeSieges:[]};
+ return {...createCharacter(c,{name:'Local resident',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:p.name,startingAge:Math.min(30,age)},makeSeededRng(8)),age,livingGalaxy5:undefined,currentPlanetId:id,birthPlanetId:id,homeworld:p.name,credits:10000,actionsRemaining:4,annualApLedger:createEmptyAnnualApLedger(),pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,prison:null,relationships:[],stats:{health:70,morale:50,combat:30,intellect:30,charisma:30},activeSieges:[]};
 }
 const experience=(s:CharacterState,id=s.currentPlanetId)=>settlementView(s,c,id)!.choices.find(o=>o.ticket.action==='experience')!;
 test('all 178 catalog worlds have coherent, distinct context, with iconic worlds grounded in their geography',()=>{
@@ -48,7 +48,7 @@ test('law changes with real administration and siege, blocked local offers canno
  const oppressed={...s,currentPlanetId:'coruscant',galactic_heat:75,galacticState:{...s.galacticState!,planetControlOverrides:{coruscant:'galactic_empire'}}};
  assert.match(experience(oppressed).lock,/clearance|gatherings/);
  assert.equal(actSettlement(oppressed,c,experience(oppressed).ticket),oppressed);
- const siege={planetId:p.id,planetName:p.name,attackerFactionId:'cis',defenderFactionId:'galactic_republic',yearsActive:1,warfrontProgress:4,intensity:1,blockadeActive:true} as NonNullable<CharacterState['activeSieges']>[number];
+ const siege={id:'qa-siege',startedYear:-22,eraId:'clone_wars',planetId:p.id,planetName:p.name,attackerFactionId:'cis',defenderFactionId:'galactic_republic',yearsActive:1,warfrontProgress:4,intensity:1,blockadeActive:true} as NonNullable<CharacterState['activeSieges']>[number];
  const war={...s,activeSieges:[siege]};
  assert.match(experience(war).lock,/siege/);assert.equal(actSettlement(war,c,experience(s).ticket),war);assert.equal(generatedLocalFestival(p,war),null);
 });

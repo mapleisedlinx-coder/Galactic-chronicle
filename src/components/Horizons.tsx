@@ -6,6 +6,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
 import { formatGalacticYear as date, getQuickTravelSummary } from '../engine/engine';
 import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
+import { regionalPassengerRestriction } from '../engine/simulation/travel';
 import { mailLocked } from '../engine/letters';
 import { album, fieldRank, horizonPriority, landmark, underBlockade } from '../engine/horizonAtlas';
 import { explore, fieldGuide, type FieldAction } from '../engine/horizons';
@@ -153,7 +154,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
       const page=h?.[p.id];
       const outlook=conditions(p.id,s.currentYear);
       const voyage=e.isHomeBase?null:quoteCurrentVoyage(s,p.id,c,e.fare);
-      const fare=voyage?.fare??0;
+      const fare=voyage?.fare??0, restriction=e.isHomeBase?undefined:regionalPassengerRestriction(s,p.id);
       const lock=e.isHomeBase?'':mailLocked(s)?'Finish pending decisions or travel first.':voyage?.reason??'';
       return <div key={p.id}>
         <button data-testid={'hz-dest-'+p.id} className="hz-choice" aria-expanded={target===p.id} onClick={()=>select(target===p.id?'':p.id)}>
@@ -167,6 +168,7 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string)=>void}) {
           {local&&<div data-testid="hz-destination-settlement"><small>{local.resident?'Your registered residence':local.book.worlds[p.id]?'Tracked settlement':'Estimated local profile (not yet visited)'}</small><p>{local.institutions.map(i=>i.label+' '+i.score+'/100').join(' · ')}</p>{local.record.project&&<p>Community project · {local.record.project.progress}/100</p>}<p>Travel only changes your current station; establish residence from Local world after arrival.</p></div>}
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}
+          {restriction&&<p data-testid="hz-regional-passage" data-source-id={restriction.causeId} className="hz-warning">{restriction.label} · +{restriction.surchargePct}% regional passenger surcharge included in the displayed fare, not a second charge.</p>}
           <button data-testid="hz-travel" className="hz-go" disabled={!!lock} onClick={()=>go(p.id)}>
             {e.isHomeBase?'Explore here':lock || <>Travel · {fare.toLocaleString()} cr · {voyage?.apCost??0} AP <ArrowUpRight size={16}/></>}
           </button>

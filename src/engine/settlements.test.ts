@@ -13,7 +13,7 @@ import { createEmptyAnnualApLedger } from './actionPoints';
 import type { CharacterState as Life,RelationshipRecord } from './types';
 const c=buildCatalogForEra('clone_wars');
 const rng=()=>.95;
-function start(age=30):Life{return {...createCharacter(c,{name:'Local fixture',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:Math.min(age,30)},makeSeededRng(2)),age,credits:12000,actionsRemaining:4,currentPlanetId:'coruscant',birthPlanetId:'coruscant',pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,prison:null,relationships:[],annualApLedger:createEmptyAnnualApLedger()};}
+function start(age=30):Life{return {...createCharacter(c,{name:'Local fixture',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:Math.min(age,30),sandboxRules:{instability:0}},makeSeededRng(2)),age,livingGalaxy5:undefined,credits:12000,actionsRemaining:4,currentPlanetId:'coruscant',birthPlanetId:'coruscant',pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,prison:null,relationships:[],annualApLedger:createEmptyAnnualApLedger()};}
 function choice(s:Life,a:SettlementAction){const o=settlementView(s,c)!.choices.find(x=>x.ticket.action===a);assert.ok(o,a);return o;}
 function perform(s:Life,a:SettlementAction){const o=choice(s,a);assert.equal(o.lock,'',a+' '+o.lock);return actSettlement(s,c,o.ticket);}
 function nextYear(s:Life,id=s.currentPlanetId){return tickSettlements(s,{...s,currentYear:s.currentYear+1,age:s.age+1,currentPlanetId:id,actionsRemaining:4,annualApLedger:createEmptyAnnualApLedger()},c);}
@@ -54,7 +54,7 @@ test('Travel is not a permanent move; an explicit household move preserves birth
 
 test('Actual crises affect local service scores while permanent improvements do not duplicate the crisis quote',()=>{
  const base=start(),s={...base,world:base.world?{...base.world,pulse:undefined}:undefined,livingGalaxy5:undefined,divergenceEngine:undefined,activeSieges:[],sandboxRules:{...base.sandboxRules,instability:1 as const}},a=perform(s,'start');const calm=nextYear(a);
- const siege={planetId:'coruscant',planetName:'Coruscant',attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',yearsActive:2,warfrontProgress:40,intensity:1,blockadeActive:true} as NonNullable<Life['activeSieges']>[number];
+ const siege={id:'qa-siege',startedYear:a.currentYear,eraId:a.eraId,planetId:'coruscant',planetName:'Coruscant',attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',yearsActive:2,warfrontProgress:40,intensity:1,blockadeActive:true} as NonNullable<Life['activeSieges']>[number];
  const strained=tickSettlements(a,{...a,currentYear:a.currentYear+1,age:a.age+1,activeSieges:[siege]},c);
  const x=calm.settlements!.worlds.coruscant,y=strained.settlements!.worlds.coruscant;assert.ok(y.metrics.market<x.metrics.market);assert.ok(y.project!.progress<x.project!.progress);assert.equal(planetEconomy(strained,c,'coruscant').cost,planetEconomy({...strained,settlements:undefined},c,'coruscant').cost);
  assert.ok(institutionKinds.every(k=>Number.isFinite(y.metrics[k])));

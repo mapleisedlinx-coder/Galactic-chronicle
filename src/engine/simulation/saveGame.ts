@@ -1,3 +1,5 @@
+import { readRegionalLedger } from '../regionalLedger';
+import { restoreFreightManifest } from '../freightManifest';
 import { readReplayRun } from '../replay/model';
 import { readCareerWork } from '../careerWork/model';
 import { ensureYouthJourneyState } from '../youthEngine';
@@ -428,6 +430,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     milestoneArchive: readMilestoneArchive(parsed.milestoneArchive, parsed.id!, parsed.currentYear, parsed.age),
     chronicle: Array.isArray(parsed.chronicle) ? parsed.chronicle : [],
   };
+  restored.regionalCauses=readRegionalLedger(parsed.regionalCauses,restored);
+  restored.winds=restoreFreightManifest(restored);
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.careerWork = readCareerWork(parsed.careerWork,restored);

@@ -31,7 +31,7 @@ import { advanceFarshore } from '../farshore';
 import { advanceAffairs } from '../shadows';
 import { advanceWinds } from '../freight';
 import { advanceMail } from '../letters';
-import { applySandboxRules, evolveWorld,worldIncome } from '../livingWorld';
+import { applySandboxRules, evolveWorld,worldIncome,worldIncomeExposures } from '../livingWorld';
 import { localEconomy } from '../regions';
 import { recordCharacterToHallOfLegends } from '../storyEngine';
 import type { AnnualReceiptLine, AnnualHouseholdReceipt, CharacterState, GameCatalog } from '../types';
@@ -52,9 +52,9 @@ export function finishYear(
   };
   if (!totals.transition) end = stage('sandbox-rules','Sandbox difficulty adjustments',applySandboxRules(end));
   const beforeWorld=end.credits;
-  const realizedWorldIncome=end.alive&&state.world?worldIncome(state,state.world,localEconomy(state,catalog).business):0;
+  const realizedWorldIncome=end.alive&&state.world?worldIncome(state,state.world,localEconomy(state,catalog).business,catalog):0;
   end = evolveWorld(state,end,catalog);
-  addAnnualLine(totals.annualLines,nextYear,'world-income','World businesses, land and public work',realizedWorldIncome);
+  addAnnualLine(totals.annualLines,nextYear,'world-income','World businesses, land and public work',realizedWorldIncome,worldIncomeExposures(state,catalog));
   // The world stage can also pay personal wish awards. Do not mislabel those
   // non-recurring outcomes as operating income or forecast their randomness.
   addAnnualLine(totals.annualLines,nextYear,'world-events','Other Living Galaxy annual outcomes',end.credits-beforeWorld-realizedWorldIncome);

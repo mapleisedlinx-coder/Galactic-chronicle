@@ -1,0 +1,53 @@
+/** 10.10: actual regional source, worker, founder and caregiver exposures; no replaying cash by reading. */
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {preview} from 'vite';
+const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
+const port=Number(process.env.PORT||4305),origin='http://127.0.0.1:'+port;
+const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
+const key='sw_life_sim_save_slots_v2';let browser;
+try{
+ browser=await chromium.launch({...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN,args:['--no-sandbox','--disable-dev-shm-usage']}:{channel:'chrome'}),headless:true});
+ const fixture=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+ const source='condition/age_of_rebellion/coruscant/blockade/0';
+ const base={...fixture,name:'Connected Galaxy QA',age:30,currentJobId:null,factionId:'independent_civilian',highestRankTier:1,yearsInCurrentJob:0,promotionMerit:0,credits:100000,actionsRemaining:6,maxActionsPerYear:6,annualApLedger:undefined,stats:{health:99,intellect:95,charisma:95,combat:80,morale:90},factionRep:{...fixture.factionRep,independent_civilian:90},fleetCommand:null,activeInjury:null,activeSieges:[],pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingTurningPoint:null,pendingProceduralEvent:null,livingGalaxy5:{...fixture.livingGalaxy5,activeBeat:null},relationships:[],careerHistory:[],careerNetwork:undefined,alive:true,prison:null,businessEmpire:undefined,ownedVenues:[],settlements:undefined,regionalCauses:undefined,winds:undefined,lastBudget:undefined};
+ const errors=[];
+ async function create(extra={}){
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
+  await context.route('**/*',r=>/^(data|blob):/.test(r.request().url())||new URL(r.request().url()).origin===origin?r.continue():r.abort());
+  await context.addInitScript(({key,life})=>{Math.random=()=>.99;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:life}}));},{key,life:{...base,...extra}});
+  const page=await context.newPage();page.setDefaultTimeout(25000);page.on('pageerror',e=>errors.push(e.message));
+  const id=n=>page.getByTestId(n),read=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key);
+  const resume=async()=>{await id('title-continue-btn').tap();await id('life-story').waitFor();};
+  const reload=async()=>{await page.reload();await resume();};
+  const path=async(name)=>{await id('mobile-tab-path').tap();await id('path-subtab-'+name).tap();};
+  const expand=async(l)=>{await l.waitFor();if(await l.getAttribute('data-collapsed')==='true')await l.locator(':scope > button').first().tap();};
+  const sub=async(name)=>{await id('mobile-tab-self').tap();const t=id('life-subtab-'+name);await id('life-subtab-grid').waitFor();if(!await t.isVisible()&&await id('life-subtab-collapse-toggle').isVisible())await id('life-subtab-collapse-toggle').tap();await t.tap();};
+  const local=async()=>{await id('mobile-command-sheet-btn').tap();await id('command-sheet-search').fill('Your local world');await id('quick-jump-item-jump-local-world').tap();await id('local-world-body').waitFor();};
+  const home=async()=>{await sub('living');await expand(page.locator('#life-residence'));};
+  const advance=async()=>{const old=await read();await id('mobile-ageup-btn').tap();if(await id('year-preview').isVisible())await id('review-advance').tap();await page.waitForFunction(({key,y})=>JSON.parse(localStorage.getItem(key)).slot_1.state.currentYear===y+1,{key,y:old.currentYear});return read();};
+  await page.goto(origin);await resume();return {context,page,id,read,reload,path,expand,sub,local,home,advance};
+ }
+ async function chapter(t){
+  await t.local();const card=t.id('local-world-regional-cause');await card.waitFor();assert.equal(await card.getAttribute('data-source-id'),source);assert.equal(await card.getAttribute('data-planet-id'),'coruscant');assert.match(await card.innerText(),/Orbital Blockade/);await t.id('local-world-regional-cause-blockade').waitFor();
+  const before=await t.read();await card.locator(':scope > details > summary').tap();
+  assert.match(await card.innerText(),/Local wages/);assert.deepEqual(await t.read(),before,'reading cause and expanding information is inert');
+  for(const width of [320,390,1280]){await t.page.setViewportSize({width,height:844});assert.ok(await t.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits '+width);assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'regional card fits '+width);assert.ok(await card.locator('button,summary').evaluateAll(bs=>bs.length>0&&bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44)),'regional controls fit '+width);}
+  await t.page.setViewportSize({width:390,height:844});return card;
+ }
+ async function exposure(t,pid){const l=t.id(pid+'-regional-exposures');await l.waitFor();await l.locator('summary').tap();const row=l.locator('[data-source-id="'+source+'"][data-planet-id="coruscant"]').first();await row.waitFor();return row.evaluate(el=>({sourceId:el.dataset.sourceId,planetId:el.dataset.planetId,channel:el.dataset.channel,percent:Number(el.dataset.percent),weight:Number(el.dataset.weight)}));}
+ async function household(t,kind,line){await t.home();const d=t.id(kind+'-receipt-details');if(!await d.evaluate(el=>el.open))await d.locator(':scope > summary').tap();return exposure(t,kind+'-'+line);}
+ function compare(site,actual){assert.ok(actual,'actual regional record');for(const k of ['sourceId','planetId','channel','percent','weight'])assert.equal(actual[k],site[k],k+' canonical forecast versus actual');}
+ const w=await create();await chapter(w);await w.path('jobs');const registry=w.id('career-registry-section');await w.expand(registry);await registry.getByRole('searchbox',{name:'Search career registry'}).fill('Clinic Med-Bay Orderly');
+ const job='gcw_ind_med_orderly',jobCard=w.id('job-card-'+job);await jobCard.locator(':scope > summary').tap();await jobCard.getByRole('button',{name:'Apply for Clinic Med-Bay Orderly'}).tap();await w.page.waitForFunction(({key,job})=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state;return s.currentJobId===job&&s.careerNetwork?.active?.planetId==='coruscant';},{key,job});
+ await w.path('duty');const appointment=w.id('career-regional-cause');await appointment.waitFor();assert.equal(await appointment.getAttribute('data-source-id'),source);const wage=await household(w,'forecast','salary');assert.equal(wage.channel,'wage');assert.equal(wage.weight,1);
+ const worker=await w.advance(),salary=worker.lastBudget.receipt.lines.find(x=>x.sourceId==='salary');assert.ok(salary.amount>0);compare(wage,salary.causes.find(x=>x.sourceId===source));assert.ok(worker.regionalCauses.records.some(r=>r.cause.id===source&&r.perspectives.includes('employer')));
+ await w.reload();const settled=await household(w,'settled','salary');compare(wage,settled);await w.local();await w.id('local-world-tab-history').tap();const ledger=w.id('local-world-regional-ledger');await ledger.waitFor();await ledger.locator('summary').tap();await ledger.locator('[data-testid="local-world-regional-ledger-record"][data-source-id="'+source+'"]').waitFor();await w.context.close();console.log('Real worker wage exposure, exact annual settlement and archived world source after reload.');
+ const b=await create();await b.path('company');await b.id('business-start-solo-btn').tap();await b.id('business-company-treasury').waitFor();await b.page.waitForFunction(key=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state,t=s.businessEmpire?.treasury;return s.currentJobId==='gcw_civ_business_owner'&&t?.charterId===s.businessEmpire?.charterId&&t?.cash===0;},key);
+ const founder=await b.read();await b.id('business-transfer-amount').fill('15000');await b.id('business-transfer-confirm').tap();await b.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.businessEmpire?.treasury?.contributed===15000,key);const funded=await b.read();assert.equal(funded.credits,founder.credits-15000);assert.equal(funded.businessEmpire.treasury.cash,15000);
+ const market=await exposure(b,'company-forecast');assert.equal(market.channel,'business');const annual=await b.advance(),receipt=annual.businessEmpire.treasury.lastAnnual;compare(market,receipt.marketSites.find(x=>x.sourceId===source));assert.equal(receipt.openingCash+receipt.lines.reduce((n,x)=>n+x.cashDelta,0),receipt.closingCash);await b.reload();await b.path('company');compare(market,await exposure(b,'company-settled'));await b.context.close();console.log('Real founder, separate company capital and regional operating receipt after reload.');
+ const c=await create();await c.sub('family');await c.expand(c.id('family-companions-panel'));const adopt=c.id('adopt-foundling-btn');await adopt.waitFor();await adopt.tap();await c.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.relationships.some(r=>r.isChild&&r.age<18),key);const parent=await c.read();assert.ok(parent.credits<base.credits);await c.sub('overview');await c.id('life-story').waitFor();const plan=c.id('answer-household-budget-essentials');if(!await plan.isVisible()){const moment=c.id('open-household-budget');await moment.waitFor({state:'attached'});if(!await moment.isVisible())await c.id('browse-year-moments').tap();await moment.tap();}await plan.tap();await c.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.lifePath?.budget==='essentials',key);await chapter(c);const cost=await household(c,'forecast','living-cost');assert.equal(cost.channel,'cost');const settledParent=await c.advance();compare(cost,settledParent.lastBudget.receipt.lines.find(x=>x.sourceId==='living-cost').causes.find(x=>x.sourceId===source));assert.equal(settledParent.lastBudget.receipt.lines.find(x=>x.sourceId==='family-care')?.amount,-120);await c.context.close();console.log('Real adopted dependent, regional household cost and independent family-care settlement.');
+ assert.deepEqual(errors,[]);
+ console.log('10.10 connected galaxy browser checks passed at 320, 390 and 1280px.');
+}finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

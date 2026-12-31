@@ -1,3 +1,4 @@
+import { activeFreightManifest } from '../engine/freightManifest';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChartNoAxesCombined, ChevronDown, ChevronRight, PackageCheck, X } from 'lucide-react';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
@@ -12,6 +13,8 @@ import {
 import { commodityLabels, credits, signed, quote, dispatch, loads, names } from '../engine/freight';
 import { getWarAndDiplomacyEconomyModifiers } from '../engine/economyModifiers';
 import { formatGalacticYear } from '../engine/engine';
+import { regionalCausesAt } from '../engine/regionalCauses';
+import { regionalLedger } from '../engine/regionalLedger';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import './winds.css';
@@ -126,7 +129,7 @@ function Atlas({
 function Port({ state: s, catalog: c, commit, close }: Props & { close: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
   const w = liveMarkets(s, c),
-    m = w.manifest;
+    m = activeFreightManifest(s,c);
   const planet = (id: string) => c.planets.find((p) => p.id === id);
   const local = w.regions.find((r) => r.name === planet(s.currentPlanetId)?.region) ?? w.regions[0];
   const [tab, setTab] = useState(m ? 'Freight' : 'Map');
@@ -142,6 +145,7 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
   const a = adjustment(active);
   const econ = getWarAndDiplomacyEconomyModifiers(s);
   const current = planet(s.currentPlanetId)?.name ?? s.homeworld;
+  const heldCause=m?.heldCauseId&&([m.from,m.to].flatMap(id=>regionalCausesAt(s,id)).find(x=>x.id===m.heldCauseId)?.label??regionalLedger(s).records.find(x=>x.cause.id===m.heldCauseId)?.cause.label??'Recorded regional restriction');
   const aid = mode === 'relief',
     risk = mode === 'open';
   const due = q && !aid ? q.paidNow : 0;
@@ -263,7 +267,7 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
           {m ? (
             <>
               <PackageCheck color="#65ebc2" size={34} />
-              <small>In transit · {names[m.mode]}</small>
+              <small>{m.heldCauseId?'Held at route restriction':'In transit'} · {names[m.mode]}</small>
               <h3>
                 {planet(m.from)?.name} → {planet(m.to)?.name}
               </h3>
@@ -271,10 +275,10 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
               <p>
                 {m.mode === 'open'
                   ? 'Sale price set on arrival. Today’s estimate may change.'
-                  : 'Guaranteed payment of ' + credits(m.quote) + '.'}{' '}
+                  : m.mode==='relief'?'Relief cargo is a donated shipment, not commercial earnings.':'Recorded contract payment on delivery: ' + credits(m.quote) + '.'}{' '}
                 {m.mode !== 'relief' ? 'Cost basis including freight ' + credits(m.cost) + '.' : ''}
               </p>
-              <p>Advance one year to collect. The receipt will appear in your ledger.</p>
+              {m.heldCauseId?<p data-testid="freight-regional-hold" data-source-id={m.heldCauseId} className="rounded-lg border border-[#D79A58]/55 text-[#F4D18C] p-2 text-xs"><strong>{heldCause}</strong>{m.heldSinceYear!==undefined?' · Held since '+formatGalacticYear(m.heldSinceYear):''}. The paid shipment remains in transit. A restricted route delays actual delivery; no second dispatch fee is charged. Review the route and continue normally until passage is lawful.</p>:<p>Check delivery after the next year. A real receipt appears only when the shipment settles; restrictions can delay passage.</p>}
               <button className="tw-primary" onClick={close}>
                 Return to game
               </button>
@@ -356,7 +360,7 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
                   </b>
                   <span>
                     {k === 'fixed'
-                      ? 'Guaranteed net · +11 supply'
+                      ? 'Fixed delivery net · +11 supply'
                       : k === 'open'
                         ? 'Estimated net · Can lose money · +11 supply'
                         : 'Guild-funded cargo and transport (0 cr) · +23 supply · +6 morale'}
@@ -365,8 +369,8 @@ function Port({ state: s, catalog: c, commit, close }: Props & { close: () => vo
               ))}
               <p className="tw-note">
                 {risk
-                  ? 'Next year’s market sets the payout. Your delivery can lower prices.'
-                  : `Pays ${credits(q[mode])} next year.`}{' '}
+                  ? 'The market at delivery sets the payout. Your delivery can lower prices; regional restrictions can delay settlement.'
+                  : `Pays ${credits(q[mode])} on completed delivery. Route restrictions can delay settlement.`}{' '}
                 Deliveries upgrade docks up to level 4 and lower future fees.
               </p>
               <button className="tw-primary" data-testid="tw-send" disabled={!!reason} onClick={send}>
@@ -429,7 +433,7 @@ export function TradeWinds(props: Props) {
         <div>
           <b>Trade Winds</b>
           <span>
-            {w.manifest
+            {activeFreightManifest(s,c)
               ? 'Shipment in transit'
               : last?.year === s.currentYear
                 ? last.title + ' · View receipt'

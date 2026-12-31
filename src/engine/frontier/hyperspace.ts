@@ -1,3 +1,6 @@
+import {regionalPassengerRestriction} from '../simulation/travel';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {replayActionRng} from '../replay/model';
 import { prependChronicle } from '../chronicle/entries';
 import type { RngFn } from '../enginePrimitives';
 import { clampInteger as clamp } from '../limits';
@@ -94,8 +97,7 @@ export function createVoyageQuoter(state:CharacterState,routeId:HyperlaneRouteId
   const age=checkSoloTravelAccess(state.age);
   const ship=getBestHyperdriveShip(state,catalog);
   const hyperdrive=ship?getEffectiveShipStats(state,ship).hyperdriveRating:null;
-  const pending=Boolean(state.pendingEventId||state.pendingTransitionId||state.pendingCareerMilestoneId||state.pendingPromotionOffer||
-    state.electionState?.pendingResolution||state.frontier?.pendingTransit);
+  const pending=lifeDecisionBusy(state)||!!state.pendingProceduralEvent;
   const bad=(reason:string,fare=0,apCost=0)=>({allowed:false,fare,apCost,reason});
   return (destinationPlanetId:string,baseFare:number):{allowed:boolean;fare:number;apCost:number;reason:string|null}=>{
     if(!Number.isSafeInteger(baseFare)||baseFare<0)return bad('Invalid passage fare.');
@@ -124,7 +126,7 @@ export function initiateHyperspaceVoyage(
   baseFare: number,
   routeId: HyperlaneRouteId,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,'voyage:'+destinationPlanetId+':'+routeId)
 ): {
   state: CharacterState;
   success: boolean;
@@ -140,7 +142,8 @@ export function initiateHyperspaceVoyage(
     travelApCost > 0
       ? spendActionPoint(state, 'hyperspace_voyage', travelApCost).state
       : markFreeRoutineUsed(state, 'travel');
-  const travelTag = travelApCost === 0 ? 'Annual Voyage · 0 AP' : 'Extra Voyage · 1 AP';
+  const restriction=regionalPassengerRestriction(state,destinationPlanetId);
+  const travelTag = (travelApCost === 0 ? 'Annual Voyage · 0 AP' : 'Extra Voyage · 1 AP')+(restriction?' · '+restriction.label+' premium included':'');
 
   const frontier = ensureFrontierState(state);
   const route = getHyperlaneRoutes(catalog).find((r) => r.id === routeId);
@@ -348,7 +351,7 @@ export function applyFrontierEffects(
   );
 
   if (effects.credits) {
-    credits = Math.max(0, credits + effects.credits);
+    credits = credits + effects.credits;
     deltaTags.push(`${effects.credits > 0 ? '+' : ''}${effects.credits} cr`);
   }
   const statMods: Record<string, number> = {};
@@ -418,7 +421,7 @@ export function resolveHyperspaceEncounter(
   state: CharacterState,
   choiceId: string,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,'voyage-encounter:'+choiceId)
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   const view = getActiveHyperspaceEncounterView(state, catalog);
   const frontier = ensureFrontierState(state);

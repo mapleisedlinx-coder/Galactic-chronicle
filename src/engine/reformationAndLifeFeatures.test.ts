@@ -299,6 +299,41 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
   assert.match(second.message, /consolidated/i);
 });
 
+test('Preservation and actual adult succession retain crisis history without transferring sovereign command', async () => {
+  const catalog = await loadFullEraCatalog('age_of_rebellion');
+  const origin = createCharacter(catalog, {
+    name: 'Voss', eraId: 'age_of_rebellion', speciesId: 'human', factionId: 'galactic_empire',
+  });
+  const job = catalog.jobs.find(j => j.rankTier === 6 && j.faction === 'galactic_empire')!;
+  const officer = { ...origin, age: 40, credits: 300000, actionsRemaining: 8,
+    currentJobId: job.id, highestRankTier: 6,
+    stats: { ...origin.stats, charisma: 95, intellect: 95, combat: 95 },
+    factionRep: { ...origin.factionRep, galactic_empire: 95 },
+  };
+  const preserved = executeGalacticDirective(officer, 'preserve_faction_regime', catalog, () => 0.1);
+  assert.equal(preserved.success, true);
+  assert.equal(preserved.state.galacticState?.activeAlternateEra?.sovereignClaimed, false);
+  const officerAttempt = advanceAlternateEraCrisis(preserved.state, 'diplomatic', catalog, () => 0.1);
+  assert.equal(officerAttempt.success, false);
+  assert.equal(officerAttempt.state, preserved.state);
+  const apex = catalog.jobs.find(j => j.rankTier === 15 && j.faction === 'galactic_empire')!;
+  const ruler = { ...officer, currentJobId: apex.id, highestRankTier: 15, currentYear: 1,
+    relationships: [{ id: 'qa-child', name: 'Adult child', role: 'Child', species: 'Human',
+      affinity: 80, isChild: true, age: 20, birthYear: -19, speciesId: 'human', alive: true }],
+  };
+  const divergence = executeGalacticDirective(ruler, 'diverge_timeline', catalog, () => 0.1);
+  assert.equal(divergence.success, true);
+  const heir = continueAsChild(divergence.state, 'qa-child', catalog, () => 0.5);
+  assert.equal(heir.success, true);
+  assert.equal(heir.state.age, 20);
+  assert.equal(heir.state.currentJobId, null);
+  assert.equal(heir.state.galacticState?.activeAlternateEra?.id, divergence.state.galacticState?.activeAlternateEra?.id);
+  const heirAttempt = advanceAlternateEraCrisis(heir.state, 'diplomatic', catalog, () => 0.1);
+  assert.equal(heirAttempt.success, false);
+  assert.equal(heirAttempt.state, heir.state);
+  assert.notEqual(getTurnAdvisorHint(heir.state, catalog)?.title, 'Crisis Campaign Stage 1/3');
+});
+
 test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternate-Era Crisis Campaign', async () => {
   const catalog = await loadFullEraCatalog('age_of_rebellion');
   const apexJob =
@@ -380,6 +415,24 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   );
   s = armada.state;
 
+  // Losing an office, changing allegiance or inheriting a worldline does not
+  // inherit the right to spend public crisis authority or collect its rewards.
+  const activeEra = s.galacticState!.activeAlternateEra!;
+  const denied = [
+    { ...s, currentJobId: null, highestRankTier: 20 },
+    { ...s, factionId: catalog.factions.find(f => f.id !== s.factionId)!.id },
+    { ...s, galacticState: { ...s.galacticState!, activeAlternateEra: {
+      ...activeEra, preservedOnly: true, sovereignClaimed: false,
+    } } },
+    { ...s, pendingEventId: 'unresolved-alert' },
+    { ...s, age: 12 },
+  ];
+  for (const unauthorized of denied) {
+    const blocked = advanceAlternateEraCrisis(unauthorized, 'covert', catalog, () => 0.1);
+    assert.equal(blocked.success, false);
+    assert.equal(blocked.outcome, 'blocked');
+    assert.equal(blocked.state, unauthorized, 'No credits, AP, control, reward or stage can change without current authority');
+  }
   const st1 = advanceAlternateEraCrisis(s, 'covert', catalog, () => 0.1);
   assert.equal(st1.success, true);
   assert.equal(st1.state.galacticState?.activeAlternateEra?.crisisCampaign?.stage, 1);

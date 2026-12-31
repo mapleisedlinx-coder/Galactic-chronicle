@@ -1,3 +1,5 @@
+import { forkRegionalLedger } from './regionalLedger';
+import { forkFreightManifest } from './freightManifest';
 import {replayRun} from './replay/model';
 import { forkFormative } from './people/formativeModel';
 import { forkInterwoven } from './people/interwovenModel';
@@ -82,6 +84,8 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   const life = structuredClone(before);
   life.timeline = timeline;
+  life.regionalCauses=forkRegionalLedger(before,life);
+  life.winds=forkFreightManifest(before,life);
   const replay=replayRun(before);
   if(replay)life.replay={...replay,route:timeline.id};
   life.interwoven = forkInterwoven(before,life);

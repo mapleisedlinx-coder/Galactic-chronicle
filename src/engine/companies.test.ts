@@ -101,6 +101,9 @@ test('executives set pay and bid limits, and signed prices survive reload and ex
   const s = found();
   s.galacticState!.diplomaticPacts = {};
   s.activeSieges = [];
+  // This fixed-price benchmark isolates the negotiated contract from the
+  // independent local blockade seeded by an aged starting character.
+  if(s.livingGalaxy5)s.livingGalaxy5={...s.livingGalaxy5,worldConditions:{}};
   const insured = act(s, 'sign', { term: 1, price: 900 });
   firm(insured).crisis = true;
   const cancelled = next(insured);
@@ -131,18 +134,18 @@ test('the financial preview matches actual year-end pay, including regional bran
   const s = act(act(found(), 'branch'), 'sign');
   const noFirm = structuredClone(s);
   noFirm.world!.firms = [];
-  const amount = worldIncome(s, s.world!);
+  const amount = worldIncome(s, s.world!,0,c);
   assert.equal(
     amount,
     getAnnualEconomyBreakdown(s, c).assetIncome - getAnnualEconomyBreakdown(noFirm, c).assetIncome,
   );
   assert.equal(ageUpYear(s, c, seeded(20)).credits - ageUpYear(noFirm, c, seeded(20)).credits, amount);
   const b = board(s).branches[0],
-    initial = branchNet(s, b, 1);
+    initial = branchNet(s, b, 1,c);
   s.winds!.regions.find((r) => r.name === b.region)!.docks = 4;
-  assert.equal(branchNet(s, b, 1) - initial, 440);
+  assert.equal(branchNet(s, b, 1,c) - initial, 440);
   assert.equal(menu(next(s)).perform('branch').success, false);
-  assert.ok(branchNet(s, b, 0.67) < initial + 440);
+  assert.ok(branchNet(s, b, 0.67,c) < initial + 440);
 });
 test('strikes breach contracts once, suspend trading after two losses, and allow a cashless rescue', () => {
   const s = act(found(), 'sign');

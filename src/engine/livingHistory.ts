@@ -451,7 +451,7 @@ export function evaluateTravelEraCheckpoint(
 
   if (isHuntedForce) {
     const heatDelta = getEraAdjustedHeatDelta(6, state, catalog);
-    const fineCredits = Math.min(state.credits, 350);
+    const fineCredits = Math.min(Math.max(0,state.credits),350);
     return {
       triggered: true,
       fineCredits,
@@ -464,7 +464,7 @@ export function evaluateTravelEraCheckpoint(
 
   if (hasHighHeat || hasContraband) {
     const heatDelta = getEraAdjustedHeatDelta(5, state, catalog);
-    const fineCredits = Math.min(state.credits, 500);
+    const fineCredits = Math.min(Math.max(0,state.credits),500);
     return {
       triggered: true,
       fineCredits,
@@ -475,7 +475,7 @@ export function evaluateTravelEraCheckpoint(
     };
   }
 
-  const fineCredits = Math.min(state.credits, 180);
+  const fineCredits = Math.min(Math.max(0,state.credits),180);
   return {
     triggered: true,
     fineCredits,

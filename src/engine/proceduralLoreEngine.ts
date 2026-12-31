@@ -39,7 +39,7 @@ export { getHighTierTransitionChoices } from './governance/transitions';
 export { evaluateDivergenceEngine, stepProceduralGalacticYear } from './governance/annualPolitics';
 export { executeMythicSovereignAction, getMythicSovereignActions } from './governance/sovereignActions';
 export { enactDynasticSuccessionLaw, getDynasticSuccessionLaws } from './governance/succession';
-export { advanceAlternateEraCrisis } from './governance/crisis';
+export { advanceAlternateEraCrisis, getAlternateEraCrisisBlockReason } from './governance/crisis';
 export { executeFactionDiplomacy, getFactionDiplomacyOptions } from './governance/diplomacy';
 export { DOCTRINE_PILLAR_LABELS, inferDecreeKind, inferDecreePillar } from './doctrineChamber';
 export { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';

@@ -1008,6 +1008,7 @@ export function instigateGalacticConflict(
   } else {
     const newSiege: SectorSiegeRecord = {
       id: `siege_cmd_${planet.id}_${state.currentYear}_${Math.floor(rng() * 1000)}`,
+      eraId:state.eraId,
       planetId: planet.id,
       planetName: planet.name,
       attackerFactionId: state.factionId,

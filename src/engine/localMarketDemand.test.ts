@@ -1,3 +1,4 @@
+import {makeWorldCondition} from './livingGalaxy/world';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -162,7 +163,7 @@ test('Active orbital siege and blockade surges wartime drydocks/refineries and d
   );
 });
 
-test('Recent Chronicle/Holo-Net events and advancing years fluctuate local market demand', async () => {
+test('Actual typed shortages and advancing years fluctuate market demand; Holo-Net is read-only', async () => {
   const fetcher = createLocalFileFetcher();
   const cwCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', { fetcher });
   const baseChar = createCharacter(
@@ -197,11 +198,13 @@ test('Recent Chronicle/Holo-Net events and advancing years fluctuate local marke
       },
     ],
   };
-  const crisisDemand = computePlanetMarketDemand(planet, medicalCrisisChar, cwCatalog);
+  assert.deepEqual(computePlanetMarketDemand(planet,medicalCrisisChar,cwCatalog),baseline,'A headline alone cannot mint demand');
+  const typed={...medicalCrisisChar,livingGalaxy5:{...baseChar.livingGalaxy5!,worldConditions:{[planet.id]:makeWorldCondition(planet.id,planet.name,'famine',baseChar.currentYear,2,'galactic_republic','Republic','Actual local supply crisis',baseChar.eraId)}}};
+  const crisisDemand = computePlanetMarketDemand(planet, typed, cwCatalog);
   assert.ok(
     crisisDemand.venueMultipliers.spice_bacta_refinery >
       baseline.venueMultipliers.spice_bacta_refinery,
-    'Medical crisis Holo-Net event should surge Bacta/Spice Refinery demand'
+    'Actual local supply crisis should raise Bacta/Spice Refinery demand'
   );
 
   // Advancing years deterministically shifts annual market wave

@@ -84,6 +84,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
               <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
               {budget?.receipt&&<>
                 <AnnualReceiptCard receipt={budget.receipt} ownerId={state.id} kind="forecast" compact/>
+                {budget.freightStatus&&<p data-testid="household-freight-status" className="text-xs rounded border border-white/15 p-2 text-[#CBD5E1]">{budget.freightStatus.message}</p>}
                 {budget.receipt.closingCredits<0&&<aside data-testid="household-recovery" className="rounded-lg border border-[#A38744]/60 p-3 space-y-2 text-xs">
                   <h4 className="font-semibold text-[#F4D18C]">Making ends meet</h4>
                   <p>Your estimated closing cash is below zero. You can choose a lower-cost residence, review leases, seek eligible employment, or sell a possession you actually own. Nothing is sold automatically.</p>

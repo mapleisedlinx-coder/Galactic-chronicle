@@ -11,6 +11,7 @@ import {
   createCharacter,
   hydrateCatalogForEra,
   travelToPlanet,
+  resolveWorldArrivalChoice,
 } from './engine';
 import { ensureGalacticExpansionState } from './galacticExpansion';
 import { ensureSagaExpansionState } from './sagaExpansionEngine';
@@ -74,7 +75,14 @@ test('travelToPlanet updates chronological travelHistory, waypoints, and legs on
   assert.ok(hop1.state.expansionState?.visitedPlanetIds.includes('naboo'));
   assert.ok((hop1.state.expansionState?.travelHistory?.length ?? 0) >= 2);
 
-  const hop2 = travelToPlanet(hop1.state, 'tatooine', catalog);
+  const arrival=hop1.state.worldStory?.pendingArrival;
+  assert.ok(arrival,'first visit to Naboo has a real arrival decision');
+  const blocked=travelToPlanet(hop1.state,'tatooine',catalog);
+  assert.equal(blocked.success,false);
+  assert.strictEqual(blocked.state,hop1.state);
+  const resolved=resolveWorldArrivalChoice(hop1.state,arrival.choices[0].id,catalog,()=>.99);
+  assert.ok(resolved.success,resolved.message);
+  const hop2 = travelToPlanet(resolved.state, 'tatooine', catalog);
   assert.equal(hop2.success, true);
 
   const atlas = buildCodexAtlasSnapshot(hop2.state, catalog);

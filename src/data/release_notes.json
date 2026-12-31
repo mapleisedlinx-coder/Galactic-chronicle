@@ -1,14 +1,9 @@
 {
-  "version": "10.9.0",
-  "codename": "Many Ways to Live",
-  "releasedLabel": "Version 10.9.0",
-  "summary": "Keep the lives you value safe. Real durable save transactions, explicit destinations and backup previews, exact portable life data, and six optional seeded replay templates support the natural birth-to-death experience.",
+  "version": "10.10.0",
+  "codename": "Connected Galaxy",
+  "releasedLabel": "Version 10.10.0",
+  "summary": "Regional changes matter to the life you actually live: local conditions can affect your employment, household budget, independent company and passage. Follow the factual cause, see the real owner’s receipt, choose a lawful response, or continue a quiet year.",
   "roadmap": [
-    {
-      "version": "10.10",
-      "title": "Connected Galaxy",
-      "goal": "Bounded regional crises with severity- and difficulty-dependent disruption to actual markets, work, households and news; feasible adaptation and traceable consequences."
-    },
     {
       "version": "10.11",
       "title": "Allegiances & Mobility",
@@ -36,6 +31,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1010_connected",
+      "category": "events",
+      "title": "One galaxy, real local consequences",
+      "metric": "Supply · Civic transition · Recovery",
+      "summary": "Read the documented cause and actual affected sites, with a bounded history of observed changes. Public news alone never transfers money or authority.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v1010_household",
+      "category": "upgrades",
+      "title": "Location matters to your household",
+      "metric": "Actual workplace, residence and station",
+      "summary": "Annual and business receipts show the actual site factors used in settlement. Multiple perspectives can refer to one line without counting its money twice.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1010_work",
+      "category": "careers",
+      "title": "Resilient careers and lawful consequences",
+      "metric": "Appointment-specific warning and closure",
+      "summary": "Persistent severe disruption can affect your actual appointment, with difficulty-sensitive warning and real severance. Visiting an affected world does not itself displace a remote employer.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1010_passage",
+      "category": "upgrades",
+      "title": "Plan around freight and passage disruption",
+      "metric": "Real shipment and route status",
+      "summary": "An already paid shipment may wait through a physical restriction. It does not receive an invented payout or incur a duplicate fee; passenger quotes disclose actual local conditions.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v1010_authority",
+      "category": "careers",
+      "title": "History is not a command appointment",
+      "metric": "Active sovereign authority",
+      "summary": "A preserved regime or inherited worldline retains its history but does not confer current crisis-command powers. Signed personal balances remain signed across the affected story choices.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v109_safety",
       "category": "upgrades",

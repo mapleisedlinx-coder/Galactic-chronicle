@@ -1,3 +1,4 @@
+import { inheritRegionalLedger } from '../regionalLedger';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
@@ -780,6 +781,7 @@ export function continueAsChild(
   hydratedChildState = inheritHome(parentState, hydratedChildState, dispute);
   hydratedChildState = inheritHorizons(parentState, hydratedChildState);
   hydratedChildState = inheritSettlements(parentState, hydratedChildState, catalog);
+  hydratedChildState=inheritRegionalLedger(parentState,hydratedChildState);
   hydratedChildState = inheritHouse(parentState, hydratedChildState);
   hydratedChildState = inheritTycoonEmpireForHeir(parentState, hydratedChildState,consortium.receives);
   if(company.receives){

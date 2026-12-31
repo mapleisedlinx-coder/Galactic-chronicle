@@ -7,6 +7,7 @@ import { ageUpYear, continueAsChild, createCharacter, getAnnualEconomyBreakdown,
 import { album, fieldRank, horizonPriority, landmark, readHorizons, underBlockade } from './horizonAtlas';
 import { explore, fieldGuide, type FieldAction } from './horizons';
 import { getGalacticMarketQuotes } from './galacticMarket';
+import { activeRegionalCause } from './regionalCauses';
 import { resumeFocus } from './reimagined';
 import { lifePriorities } from './lifePriorities';
 import { buildTodayPriorityDeck } from './todayDeck';
@@ -103,7 +104,7 @@ test('local exhibits lower real apartment rent and raise local wages only on tha
 
 test('a local blockade changes relief work, survey risk and legal prices without charging the premium twice',()=>{
   const s=start();
-  const crisis={...s,activeSieges:[{planetId:'taris',blockadeActive:true}]} as Life;
+  const crisis:Life={...s,activeSieges:[{id:'qa-horizon-siege',planetId:'taris',planetName:'Taris',eraId:s.eraId,startedYear:s.currentYear,yearsActive:1,attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',warfrontProgress:40,intensity:3,blockadeActive:true}]};
   assert.ok(underBlockade(crisis));
   assert.equal(underBlockade(crisis,'hoth'),false);
   assert.ok(act(crisis,'work').credits>act(s,'work').credits);
@@ -112,8 +113,12 @@ test('a local blockade changes relief work, survey risk and legal prices without
   const blocked=getGalacticMarketQuotes(crisis,c);
   assert.ok(blocked.some((v,i)=>!v.def.illegal && v.unitPrice>normal[i].unitPrice));
   blocked.forEach((v,i)=>{if(v.def.illegal) assert.equal(v.unitPrice,normal[i].unitPrice);});
-  const pulse={...s.world,pulse:{era:s.eraId,ports:[{id:'taris',kind:'Blockade',until:5}]}} as Life['world'];
-  assert.deepEqual(getGalacticMarketQuotes({...s,world:pulse},c),getGalacticMarketQuotes({...crisis,world:pulse},c));
+  const pulse={...s.world,pulse:{year:s.currentYear,era:s.eraId,ports:[{id:'taris',kind:'Blockade',startedYear:s.currentYear,until:s.currentYear+2}],pacts:[],profiles:{},outbox:[],reports:[]}} as Life['world'];
+  const pulseOnly={...s,world:pulse},both={...crisis,world:pulse};
+  assert.equal(activeRegionalCause(pulseOnly,'taris')?.source,'pulse');
+  assert.equal(activeRegionalCause(both,'taris')?.source,'siege');
+  assert.ok(getGalacticMarketQuotes(pulseOnly,c).some((v,i)=>!v.def.illegal&&v.unitPrice>normal[i].unitPrice));
+  assert.deepEqual(getGalacticMarketQuotes(both,c),blocked,'Only the strongest actual incident applies; no duplicate premium');
 });
 
 test('festival access is free and a new controller is reflected without moving borders',()=>{
