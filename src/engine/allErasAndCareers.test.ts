@@ -1,3 +1,4 @@
+import {createEmptyAnnualApLedger} from './actionPoints';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra, makeSeededRng, jobsForEra, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
@@ -217,6 +218,7 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
       }
       const upwardOptions = options.filter(opt => opt.targetJob.rankTier > job.rankTier);
       let earnedProof = promoCandidate.apexPromotionProof;
+      let earnedLedger=promoCandidate.annualApLedger;
       if (upwardOptions.length > 0) {
         let working: CharacterState = { ...promoCandidate, actionsRemaining: 15, highestRankTier: job.rankTier };
         const operations = getAvailableJobOperations(working, catalog);
@@ -230,13 +232,14 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
         if(sustained)working={...working,currentYear:working.currentYear-1,yearsInCurrentJob:working.yearsInCurrentJob-1};
         for (const [index,op] of selections.entries()) {
           // Synthetic maximally qualified catalog fixture spans actual separate work years.
-          if(sustained&&index===1)working={...working,currentYear:promoCandidate.currentYear,yearsInCurrentJob:promoCandidate.yearsInCurrentJob,actionsRemaining:15};
+          if(sustained&&index===1)working={...working,currentYear:promoCandidate.currentYear,yearsInCurrentJob:promoCandidate.yearsInCurrentJob,actionsRemaining:15,annualApLedger:createEmptyAnnualApLedger()};
           // Reapply synthetic max qualifications after real work clamps stats.
           const result = executeJobOperation({ ...working, stats: promoCandidate.stats, forceLevel: promoCandidate.forceLevel }, op.id, catalog, () => 0);
           assert.ok(result.success && result.passed, `[${era.id}] Operation ${op.id}: ${result.message}`);
           working = result.state;
         }
         earnedProof = working.apexPromotionProof;
+        earnedLedger=working.annualApLedger;
       }
       for (const opt of options) {
         const target = opt.targetJob;
@@ -260,6 +263,7 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
           assert.ok(passive.reasons.some(reason => reason.includes(target.rankTier>=15?'Earn sovereign advancement':'Earn career advancement')));
           // Keep the original fully-qualified fixture intact: operations can clamp synthetic max stats.
           readyState.apexPromotionProof = earnedProof;
+          readyState.annualApLedger=earnedLedger;
         }
         const pel = checkPromotionEligibility(readyState, catalog, target.id);
         assert.equal(

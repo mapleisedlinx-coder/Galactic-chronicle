@@ -1,3 +1,4 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import {replayActionRng} from '../replay/model';
 import { recordApexOutcome } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
@@ -30,7 +31,7 @@ export function getAvailableJobOperations(
 ): JobOperationDef[] {
   catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, state.currentJobId);
-  if (!job || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
+  if (!job || isScenarioCurrentJob(state) || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
   if (isJediYounglingJob(job)) {
     return buildTempleYounglingDrills(job, state).map((drill, index) => {
       const coruscant = /^(cw_|lr_)/.test(job.id);
@@ -340,7 +341,7 @@ export function executeJobOperation(
       );
     }
 
-    nextState = recordApexOutcome(recordMasteryFieldProof(nextState,job,op),job.rankTier,'field',op.id,op.riskTier!=='routine');
+    nextState = recordApexOutcome(recordMasteryFieldProof(nextState,job,op),job.rankTier,'field',op.id,op.riskTier!=='routine',catalog,job);
 
     return {
       success: true,

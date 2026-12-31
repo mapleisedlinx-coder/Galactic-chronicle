@@ -8,7 +8,7 @@ export const topics = [
   'reference', 'evacuation', 'job', 'home', 'birthday', 'anniversary', 'circle', 'former',
 ] as const;
 export type Topic = typeof topics[number];
-export type Message = { age: number; due: number; detail?: string; answered?: number };
+export type Message = { age: number; due: number; detail?: string; answered?: number; argumentChoice?: 0|1|2 };
 export type SharedLife = {
   owner: string;
   moments: { age: number; text: string }[];
@@ -77,6 +77,7 @@ export function readSharedLife(raw: SharedLife | undefined, owner: string, age: 
     if (!m || !validAge(m.age) || !Number.isInteger(m.due) || m.due < m.age || m.due > m.age + 12) continue;
     if (m.answered != null && (!validAge(m.answered) || m.answered < m.due)) continue;
     mail[topic] = { age: m.age, due: m.due, answered: m.answered,
+      ...(topic==='argue'&&m.answered!==undefined&&[0,1,2].includes(m.argumentChoice as number)?{argumentChoice:m.argumentChoice}:{}),
       detail: typeof m.detail === 'string' ? m.detail.slice(0, 180) : undefined };
   }
   return {

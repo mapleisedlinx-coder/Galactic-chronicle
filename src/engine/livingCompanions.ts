@@ -1,4 +1,5 @@
 import { prependChronicle } from './chronicle/entries';
+import { readMilestoneArchive } from './chronicle/milestoneArchive';
 import { clampRange as clamp } from './limits';
 import companionsJson from '../data/companions_living.json';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -34,30 +35,41 @@ export function ensureLivingCompanionState(state: CharacterState): LivingCompani
   }
   const seen = new Set<string>();
   const roster: RecruitedLivingCompanion[] = [];
-  for (const entry of raw.roster) {
-    if (!entry || typeof entry.companionId !== 'string' || seen.has(entry.companionId)) continue;
-    if (!getLivingCompanionDef(entry.companionId)) continue;
-    seen.add(entry.companionId);
-    const loyalty = clamp(Number.isFinite(entry.loyalty) ? Math.round(entry.loyalty) : 30, -100, 100);
-    roster.push({
-      companionId: entry.companionId,
-      recruitedYear: Number.isFinite(entry.recruitedYear) ? entry.recruitedYear : state.currentYear,
-      loyalty,
-      stageOneCompleted: Boolean(entry.stageOneCompleted),
-      stageTwoCompleted: Boolean(entry.stageTwoCompleted),
-      bloodOathActive: Boolean(entry.bloodOathActive || (loyalty >= 88 && entry.stageTwoCompleted)),
-      bloodOathUsed: Boolean(entry.bloodOathUsed),
-      inheritedFromGeneration: entry.inheritedFromGeneration,
-      lastBanterYear: entry.lastBanterYear,
-      lastInteractionYear: entry.lastInteractionYear,
-    });
-  }
+  const sanitize = (entries: RecruitedLivingCompanion[], cap: number): RecruitedLivingCompanion[] => {
+    const result: RecruitedLivingCompanion[] = [];
+    for (const entry of entries) {
+      if (result.length >= cap) break;
+      if (!entry || typeof entry.companionId !== 'string' || seen.has(entry.companionId)) continue;
+      if (!getLivingCompanionDef(entry.companionId)) continue;
+      seen.add(entry.companionId);
+      const loyalty = clamp(Number.isFinite(entry.loyalty) ? Math.round(entry.loyalty) : 30, -100, 100);
+      result.push({
+        companionId: entry.companionId,
+        recruitedYear: Number.isSafeInteger(entry.recruitedYear) && entry.recruitedYear <= state.currentYear ? entry.recruitedYear : state.currentYear,
+        loyalty,
+        stageOneCompleted: Boolean(entry.stageOneCompleted),
+        stageTwoCompleted: Boolean(entry.stageTwoCompleted),
+        bloodOathActive: Boolean(entry.bloodOathActive || (loyalty >= 88 && entry.stageTwoCompleted)),
+        bloodOathUsed: Boolean(entry.bloodOathUsed),
+        inheritedFromGeneration: entry.inheritedFromGeneration,
+        lastBanterYear: entry.lastBanterYear,
+        lastInteractionYear: entry.lastInteractionYear,
+        lastRecruitYear: Number.isSafeInteger(entry.lastRecruitYear) && entry.lastRecruitYear! <= state.currentYear
+          ? entry.lastRecruitYear : Number.isSafeInteger(entry.recruitedYear) && entry.recruitedYear <= state.currentYear ? entry.recruitedYear : state.currentYear,
+      });
+    }
+    return result;
+  };
+  roster.push(...sanitize(raw.roster, MAX_ROSTER_SIZE));
+  const departed = raw.departed?.owner === state.id && Array.isArray(raw.departed.entries)
+    ? sanitize(raw.departed.entries, COMPANION_CATALOG.length) : [];
   const featuredCompanionId =
     raw.featuredCompanionId && roster.some((r) => r.companionId === raw.featuredCompanionId)
       ? raw.featuredCompanionId
       : roster[0]?.companionId ?? null;
   return {
     roster,
+    departed: { owner: state.id, entries: departed },
     featuredCompanionId,
     lastBanterLine: typeof raw.lastBanterLine === 'string' ? raw.lastBanterLine : null,
   };
@@ -164,6 +176,21 @@ export function pickCompanionBanter(state: CharacterState): {
   };
 }
 
+function knownCompanionHistory(state: CharacterState, def: LivingCompanionDef) {
+  const entries = [...state.chronicle,
+    ...(readMilestoneArchive(state.milestoneArchive, state.id, state.currentYear, state.age)?.entries ?? [])];
+  const completed = (quest: LivingCompanionDef['stageOneQuest']) => entries.some(e =>
+    e.type === 'milestone' && e.id.startsWith('comp_q_') && e.year <= state.currentYear &&
+    e.title === `${def.name}: ${quest.title}` && typeof e.body === 'string' && quest.choices.some(c => e.body.startsWith(c.outcome)));
+  const stageTwoCompleted = completed(def.stageTwoQuest);
+  const stageOneCompleted = stageTwoCompleted || completed(def.stageOneQuest);
+  const bloodOathUsed = entries.some(e => e.type === 'milestone' && e.id.startsWith('oath_save_') &&
+    e.year <= state.currentYear && e.title === `Blood-Oath Kept: ${def.name}`);
+  const joinedThisYear = entries.some(e => e.type === 'life' && e.id.startsWith('comp_join_') &&
+    e.year === state.currentYear && e.title === `Companion Joined: ${def.name}`);
+  return { stageOneCompleted, stageTwoCompleted, bloodOathUsed, joinedThisYear };
+}
+
 export function recruitLivingCompanion(
   state: CharacterState,
   companionId: string
@@ -197,18 +224,28 @@ export function recruitLivingCompanion(
     };
   }
 
+  const former = sys.departed?.entries.find(r => r.companionId === companionId);
+  const known = knownCompanionHistory(state, def);
+  if (former?.lastRecruitYear === state.currentYear || known.joinedThisYear) {
+    return { state, success: false, message: `${def.name} can rejoin next year.` };
+  }
   const initialLoyalty = 30;
   const newEntry: RecruitedLivingCompanion = {
     companionId: def.id,
     recruitedYear: state.currentYear,
     loyalty: initialLoyalty,
-    stageOneCompleted: false,
-    stageTwoCompleted: false,
     bloodOathActive: false,
+    ...former,
+    stageOneCompleted: !!(former?.stageOneCompleted || known.stageOneCompleted),
+    stageTwoCompleted: !!(former?.stageTwoCompleted || known.stageTwoCompleted),
+    bloodOathUsed: !!(former?.bloodOathUsed || known.bloodOathUsed),
+    lastRecruitYear: state.currentYear,
     lastBanterYear: state.currentYear,
   };
 
   const nextSys: LivingCompanionSystemState = {
+    ...sys,
+    departed: { owner: state.id, entries: (sys.departed?.entries ?? []).filter(r => r.companionId !== companionId) },
     roster: [...sys.roster, newEntry],
     featuredCompanionId: def.id,
     lastBanterLine: def.greeting,
@@ -220,7 +257,7 @@ export function recruitLivingCompanion(
     livingCompanions: nextSys,
     stats: {
       ...state.stats,
-      morale: clamp(state.stats.morale + 5, 0, 100),
+      morale: clamp(state.stats.morale + (former || known.stageOneCompleted ? 0 : 5), 0, 100),
     },
     chronicle: prependChronicle({
         id: makeMonotonicChronicleId('comp_join', state.currentYear, state.age, state.chronicle.length + 1),
@@ -243,6 +280,7 @@ export function dismissLivingCompanion(
   state: CharacterState,
   companionId: string
 ): { state: CharacterState; success: boolean; message: string } {
+  if (!state.alive) return { state, success: false, message: 'Deceased characters cannot dismiss companions.' };
   const sys = ensureLivingCompanionState(state);
   const exists = sys.roster.find((r) => r.companionId === companionId);
   if (!exists) {
@@ -253,6 +291,8 @@ export function dismissLivingCompanion(
   const nextState: CharacterState = {
     ...state,
     livingCompanions: {
+      ...sys,
+      departed: { owner: state.id, entries: [...(sys.departed?.entries ?? []), exists] },
       roster: nextRoster,
       featuredCompanionId:
         sys.featuredCompanionId === companionId ? nextRoster[0]?.companionId ?? null : sys.featuredCompanionId,
@@ -310,6 +350,7 @@ export function bondWithLivingCompanion(
   const nextState: CharacterState = {
     ...state,
     livingCompanions: {
+      ...sys,
       roster: nextRoster,
       featuredCompanionId: companionId,
       lastBanterLine: banter?.line ?? def.greeting,
@@ -343,6 +384,7 @@ export function resolveLivingCompanionQuest(
     return { state, success: false, message: 'Companion not found in your crew.' };
   }
 
+  if (stage !== 1 && stage !== 2) return { state, success: false, message: 'Invalid quest stage.' };
   if (stage === 1) {
     if (target.stageOneCompleted) {
       return { state, success: false, message: `${def.name}'s Stage I personal quest is already complete.` };
@@ -394,7 +436,7 @@ export function resolveLivingCompanionQuest(
       : r
   );
 
-  const nextCredits = Math.max(0, state.credits + choice.creditsDelta);
+  const nextCredits = state.credits + choice.creditsDelta;
   const nextState: CharacterState = {
     ...state,
     credits: nextCredits,
@@ -471,6 +513,7 @@ export function advanceLivingCompanionsOnAgeUp(state: CharacterState): Character
       morale: clamp(state.stats.morale + moraleDelta, 0, 100),
     },
     livingCompanions: {
+      ...sys,
       roster: nextRoster,
       featuredCompanionId: featuredId,
       lastBanterLine: sys.lastBanterLine,

@@ -259,6 +259,7 @@ export interface ChildUpbringingRecord {
 export interface SandboxRulesConfig {
   challenge?: number;
   difficulty?: 'casual' | 'standard' | 'hard' | 'survival';
+  childMortality?:import('../childMortality').ChildMortality;
   history?: 'fixed' | 'adaptive' | 'free';
   instability?: number;
   frequency?: number;

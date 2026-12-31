@@ -185,7 +185,7 @@ export function advanceExpansionPackStep(
 
   const progress = ensureExpansionPackState(state);
   const eff = choice.effects;
-  const nextCredits = Math.max(0, state.credits - cost + (eff.credits ?? 0));
+  const nextCredits = state.credits - cost + (eff.credits ?? 0);
   const nextStats = {
     ...state.stats,
     morale: clamp(state.stats.morale + (eff.morale ?? 0), 0, 100),

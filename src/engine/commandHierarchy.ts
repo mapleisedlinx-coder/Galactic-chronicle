@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from './sovereignScenario/model';
 import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -6,7 +7,7 @@ import { clampInteger as clamp } from './limits';
 import { isOutOfActions, scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { applyScaledStatMods } from './statGrowth';
-import { classifyCareerAuthorityTrack } from './governance/authority';
+import { classifyCareerAuthorityTrack,getTierAuthorityProfile } from './governance/authority';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
 import type {
   CareerAuthorityTrack,
@@ -424,7 +425,9 @@ export function getEffectiveCommandTier(
     undefined;
 
   const activeEntry = state.careerHistory.find((e) => e.endYear === null);
-  const activeTier = state.age < AGE_GATES.FRONT_LINE_OP || (currentJob && !isJobAgeEligible(state.age,currentJob)) ? 0 : currentJob?.rankTier ?? activeEntry?.rankTier ?? 0;
+  const rawTier=currentJob?.rankTier??activeEntry?.rankTier??0;
+  const activeTier = isScenarioCurrentJob(state)||state.age < AGE_GATES.FRONT_LINE_OP || (currentJob && !isJobAgeEligible(state.age,currentJob)) ? 0 :
+    rawTier>=14?getTierAuthorityProfile(state,catalog).effectiveAuthorityTier:rawTier;
   const track = classifyCareerAuthorityTrack(currentJob).trackCategory;
 
   const maxSubordinates =

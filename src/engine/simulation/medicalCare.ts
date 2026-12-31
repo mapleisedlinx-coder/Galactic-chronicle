@@ -13,6 +13,7 @@ export function treatWoundsMedbay(
   state: CharacterState,
   _catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
+  if(state.guardianRescue)return {state,success:false,message:'Resolve the childhood emergency first.'};
   if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
   if (isOutOfActions(state)) {

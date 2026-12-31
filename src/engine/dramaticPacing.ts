@@ -1,3 +1,6 @@
+import {resolveGuardianRescue} from './childMortality';
+import { recordCharacterToHallOfLegends } from './storyEngine';
+import { getLegacyScore } from './legacyAndCharity';
 import { computeBusinessEmpireSnapshot, getBusinessStageMeta, getBusinessTierFromJobId, companyAuthorityKey } from './businessEmpire';
 import { buildAuthorityReview, isAuthorityReview, pendingAuthorityReview, resolveAuthorityReview, tickAuthorityAccountability } from './powerAccountability';
 import { clamp, formatGalacticYear, makeLogId, type RngFn } from './enginePrimitives';
@@ -7,6 +10,7 @@ import { recentChronicle } from './chronicle/entries';
 import type { CharacterState, EventData, GameCatalog, RelationshipRecord, RivalRecord } from './types';
 
 export type DramaticTurningPointKind =
+  | 'guardian_rescue'
   | 'war_homeworld'
   | 'friend_betrayal'
   | 'hostile_takeover'
@@ -58,6 +62,7 @@ export interface QuietYearBeat {
 }
 
 const VALID_KINDS = new Set<DramaticTurningPointKind>([
+  'guardian_rescue',
   'war_homeworld',
   'friend_betrayal',
   'hostile_takeover',
@@ -601,6 +606,7 @@ export function resolveTurningPointChoice(
 ): { state: CharacterState; summary: string } {
   const tp = state.pendingTurningPoint;
   if (!tp) return { state, summary: 'No active turning point.' };
+  if(tp.kind==='guardian_rescue'){const result=resolveGuardianRescue(state,choiceId,catalog);if(state.alive&&!result.state.alive)recordCharacterToHallOfLegends(result.state,catalog,getLegacyScore(result.state,catalog));return result;}
   if (isAuthorityReview(tp.kind)) {
     const result = resolveAuthorityReview(state,choiceId,catalog);
     if (!result.resolved) return {state:result.state,summary:result.summary};

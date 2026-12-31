@@ -1,3 +1,4 @@
+import {tickReplayProgress} from '../engine/replay/progress';
 import { persistHallOfLegendsEntry } from '../engine/storyEngine';
 import { catalogForCharacter } from '../engine/governance/registry';
 import { settleBusinessCareerExit } from '../engine/businessExit';
@@ -604,7 +605,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       const aligned = alignArchiveAfterChronicleDedupe(next,dedupeChronicleEntries(next.chronicle),prev ?? undefined);
       const archived = captureMilestoneArchive(enforceAttributeHardCaps(applySandboxRules(aligned.state)),aligned.previous,aligned.discarded);
-      const safeNext = archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
+      const safeNext = tickReplayProgress(archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived);
       if (prev && prev.id === safeNext.id && prev.age === safeNext.age) {
         lastActionDiffRef.current = { before: prev, after: safeNext, ts: Date.now() };
       } else {
@@ -647,7 +648,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     if (revision === null || getDurableSlotRevision(slotId) !== revision) return false;
     const aligned = alignArchiveAfterChronicleDedupe(next,dedupeChronicleEntries(next.chronicle),parent);
     const archived = captureMilestoneArchive(enforceAttributeHardCaps(applySandboxRules(aligned.state)),aligned.previous,aligned.discarded);
-    const safeNext = archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
+    const safeNext = tickReplayProgress(archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived);
     transitionInFlightRef.current = true;
     try {
       // Pending parent changes participate directly in the one atomic heir

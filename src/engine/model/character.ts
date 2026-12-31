@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  sovereignScenario?: import("../sovereignScenario/model").SovereignScenarioRecord;
   replay?: import("../replay/model").ReplayRun;
   unwrittenPaths?: import("../unwritten/model").UnwrittenBook;
   powerAccountability?: import("../powerAccountability").AuthorityAccountability;
@@ -193,6 +194,8 @@ export interface CharacterState {
   highestRankTier?: number;
   /** Active retirement record & annual pension when the character has retired */
   retirement?: RetirementState | null;
+  /** Life-owned one-time commendation; separate from current retirement status. */
+  retirementAward?: { owner: string; year: number; amount: number | null };
   careerHistory: CareerHistoryEntry[];
   /** Earned professional evidence and qualifications, bound to this character. */
   professionMastery?: import('../professionMastery').ProfessionMasteryState;
@@ -218,6 +221,8 @@ export interface CharacterState {
   /** Persisted payload for dynamically generated procedural events so page reloads never soft-lock */
   pendingProceduralEvent?: EventData | null;
   /** Center-stage major dramatic turning point awaiting deliberate resolution */
+  guardianRescue?:import('../childMortality').GuardianRescueRecord;
+  guardianRescueReceipts?:import('../childMortality').GuardianRescueReceipt[];
   pendingTurningPoint?: import('../dramaticPacing').DramaticTurningPointRecord | null;
   /** Quiet-year cadence & major turning point cooldown state */
   dramaticPacing?: import('../dramaticPacing').DramaticPacingState;
@@ -460,6 +465,8 @@ export interface CharacterState {
   combatProgression?: CombatProgressionState;
   /** v7.0.0 Sovereign Horizon state: proactive yearly dispatches, rival showdowns, and Living Testament */
   sovereignHorizon?: import('../livingDrama').SovereignHorizonState;
+  /** Scenario-owned public account, never household/estate balances. */
+  sovereignTreasury?: import('../sovereignScenario/treasury').SovereignTreasury;
   /** Yearly Sovereign Agenda & Regime Stability state */
   sovereignAgenda?: import('../sovereignAgenda').SovereignAgendaState;
   /** Persistent Band-Threshold Charters sworn upon crossing Tier VI, Tier XIV, and Tier XV */

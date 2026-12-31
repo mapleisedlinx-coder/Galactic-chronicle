@@ -1,3 +1,4 @@
+import {SaveLifeMode} from './SaveLifeMode';
 import { factionArt } from '../../engine/starlanes';
 import { colorsFor } from '../../engine/flightDeck';
 import { FactionCrestSvg } from '../FactionAndRankSvg';
@@ -114,6 +115,7 @@ export function SaveDrawerView({ panel }: { panel: Props }) {
                               Age {slot.age ?? 0} · {slot.eraName ?? 'Unknown Era'} ·{' '}
                               {formatGalacticYear(slot.currentYear ?? 0)}
                             </div>
+                            <SaveLifeMode slot={slot}/>
                             <div className="sb-generation">
                               Generation {slot.generation ?? 1} · {slot.alive === false ? 'Life ended' : (slot.credits ?? 0).toLocaleString() + ' cr'}
                             </div>

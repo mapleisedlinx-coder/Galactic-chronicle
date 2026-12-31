@@ -15,6 +15,7 @@ import { tickStoryDirector } from '../storyDirector';
 import { syncServicePeople } from '../lifeSaga/service';
 import { tickLifePath } from '../lifePath';
 import { personalYear } from '../personalYear';
+import type { SpouseIncomeSettlement } from '../everydayLife';
 import { tickContactLives } from '../contactLives';
 import { dockYear } from '../dockside';
 import { advanceHome } from '../homecoming';
@@ -43,7 +44,7 @@ import { advanceBusinessEmpireOnAgeUp } from '../businessEmpire';
 /** Both transition years and ordinary years settle the world and the household once. */
 export function finishYear(
   state: CharacterState, end: CharacterState, catalog: GameCatalog,
-  totals: { recurring: number; events: number; transition: boolean; recurringPrivateNet:number;recurringDetained:boolean; annualLines:AnnualReceiptLine[]; openingForecast:AnnualHouseholdReceipt },
+  totals: { recurring: number; events: number; transition: boolean; recurringPrivateNet:number;recurringDetained:boolean; annualLines:AnnualReceiptLine[]; openingForecast:AnnualHouseholdReceipt; spousePayment?:SpouseIncomeSettlement },
 ): CharacterState {
   const nextYear = state.currentYear + 1;
   const stage=(source:string,reason:string,after:CharacterState)=>{
@@ -93,7 +94,7 @@ export function finishYear(
   if(!totals.transition) end=stage("service-posting","Service posting effects",syncServicePosting(end,catalog));
   end = stage("service-people","Service contacts annual effects",syncServicePeople(end));
   end = stage("settlement","Residence settlement effects",tickSettlements(state,end,catalog));
-  end = stage("contacts","Contact life effects",tickContactLives(state,end,catalog));
+  end = stage("contacts","Contact life effects",tickContactLives(state,end,catalog,totals.spousePayment));
   end = stage("social-galaxy","Social galaxy effects",tickSocialGalaxy(state,end,catalog));
   end = stage("unwritten-paths","Unwritten path effects",tickUnwrittenPaths(state,end,catalog));
   end = stage("residence-migration","Residence migration effects",recordSettlementMigration(state,end,catalog));

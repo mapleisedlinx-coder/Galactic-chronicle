@@ -29,6 +29,7 @@ import type { useTitleScreen } from './useTitleScreen';
 type Props = Pick<ReturnType<typeof useTitleScreen>,
   | 'catalog'
   | 'savedState'
+  | 'launchChooserOpen'
   | 'onContinue'
   | 'viewMode'
   | 'setViewMode'
@@ -61,6 +62,7 @@ export function LandingView({ panel }: { panel: Props }) {
   const {
     catalog,
     savedState,
+    launchChooserOpen,
     onContinue,
     viewMode,
     setViewMode,
@@ -179,7 +181,7 @@ export function LandingView({ panel }: { panel: Props }) {
                     <Compass className="w-4 h-4 text-[#E2A138]" aria-hidden="true" />
                     <span>Optional scenarios & seeded lives</span>
                   </span>
-                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">6 seeded lives · 8 scenarios</span>
+                  <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">6 journeys · 2 ruler starts · more</span>
                 </button>
               </div>
               <nav className="sb-index" aria-label="Start options">
@@ -198,12 +200,12 @@ export function LandingView({ panel }: { panel: Props }) {
                 <Suspense fallback={<p role="status">Loading scenarios…</p>}>
                   <ScenariosModal
                     open={scenariosOpen}
+                    suspended={launchChooserOpen}
                     catalog={catalog}
                     onLaunchScenario={(id) => {
-                      setScenariosOpen(false);
                       handleLaunchScenario(id);
                     }}
-                    onLaunchReplay={options=>{setScenariosOpen(false);onStartNew(options);}}
+                    onLaunchReplay={onStartNew}
                     onClose={() => setScenariosOpen(false)}
                   />
                 </Suspense>

@@ -1,3 +1,4 @@
+import {sovereignAppointment,scenarioOfficeActive} from './sovereignScenario/model';
 import type { CharacterState, GameCatalog } from './types';
 import type { PrimaryTabId } from './navigation';
 import {
@@ -163,7 +164,8 @@ export function getUnlockedPathOperations(
     'sovereignty',
     'supremacy',
   ];
-  return candidates.filter((id) => showAllUnlocked || gates[id].unlocked);
+  const scopedOffice=!!sovereignAppointment(state,catalog)||scenarioOfficeActive(state);
+  return candidates.filter((id) => showAllUnlocked || gates[id].unlocked || (id==='supremacy'&&scopedOffice));
 }
 
 export function isPathOperationsUnlocked(

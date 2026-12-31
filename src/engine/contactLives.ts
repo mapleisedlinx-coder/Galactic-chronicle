@@ -1,5 +1,6 @@
 import { readChildInterest } from './people/formativeModel';
 import { autonomyPolicy,interwovenRoute } from './people/interwovenModel';
+import type { SpouseIncomeSettlement } from './everydayLife';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person, ChronicleEntry } from './types';
 import { planetEconomy } from './regions';
 import { historyFor, isParent, isPartner, remember } from './sharedLife';
@@ -30,6 +31,7 @@ export const contactInvitationId=(contactId:string,year:number,route?:string)=>'
 export interface ContactLife {
   contactId:string; track:ContactTrack; careerStep:number; yearsInRole:number;
   income:number; lastIncome:number; savings:number;
+  householdSettlement?: SpouseIncomeSettlement & { retained:number; savingsBefore:number; savingsAfter:number };
   factionId:string; loyalty:number; controller:string;
   posting?: AutonomousPosting;
   lastYear:number; partner?:string; partnerContactId?:string; externalPartner?:{id:string;age:number;sinceYear:number;lastYear:number}; lastPartnerChangeYear?:number; children:number;
@@ -74,7 +76,7 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
   const track:ContactTrack=r.serviceIdentity?'service':inferred??(ownFocus&&roll(r.id,0,'school-direction')<.8?schoolTrack[ownFocus]:undefined)??(roll(r.id,0,'career-goal')<.65?goalTrack[identity.goal]:undefined)??pick(localTracks,r.id,0,'ambition')??'trade';
   const step=age<16?0:age<18?0:r.occupation?Math.min(4,1+Math.floor(Math.max(0,age-20)/13)):1;
   const controller=planetEconomy(s,c,planetId).controller;
-  const income=age<18?0:spouse(r)&&s.spouseCareer?.spouseName===r.name?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
+  const income=age<18?0:spouse(r)&&s.spouseCareer&&(s.spouseCareer.spouseId===r.id||s.spouseCareer.spouseId===undefined&&s.spouseCareer.spouseName===r.name&&s.relationships.filter(p=>p.name===r.name).length===1)?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
   return {contactId:r.id,track,careerStep:step,yearsInRole:0,income,lastIncome:income,savings:Math.max(0,Math.round(income*(age>30?1.5:.2))),
     factionId:r.serviceIdentity?(r.serviceIdentity.factionId&&eraFaction(s,c,r.serviceIdentity.factionId)&&!['deserted','defected'].includes(r.serviceIdentity.status)?r.serviceIdentity.factionId:'independent_civilian'):(eraFaction(s,c,controller)?controller:'independent_civilian'),controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
     lastYear:s.currentYear-1,children:0,history:[]};
@@ -82,7 +84,7 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
 
 /** The actual relationship is the source of identity; the separate scripted blockade
  * cast continues to run its own authored story. No player RNG draws are consumed here. */
-export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
+export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayment?:SpouseIncomeSettlement):Life {
   if(!s.alive||s.id!==before.id||s.age<=before.age||s.sandboxRules?.challenge!=null)return s;
   const quotes=new Map<string,ReturnType<typeof planetEconomy>>();
   const quote=(id:string)=>{let q=quotes.get(id);if(!q){q=planetEconomy(s,c,id);quotes.set(id,q);}return q;};
@@ -237,8 +239,13 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog):Life {
         }else if(profile.posting){profile.posting=undefined;profile.careerStep=1;profile.income=tracks.service.salary;person.occupation=tracks.service.careers[1];add('career',r.name+' left their former posting when it was no longer available.');}
       }
       const incomeMarket=quote(person.currentPlanetId);
-      profile.lastIncome=Math.max(0,Math.round(profile.income*(1+incomeMarket.pay/100)));
-      profile.savings=clamp(profile.savings+Math.round(profile.lastIncome*.18-Math.max(0,incomeMarket.cost)*12),0,1_000_000);
+      const openingPayment=householdPayment?.owner===s.id&&householdPayment.contactId===r.id&&householdPayment.year===year?householdPayment:undefined;
+      profile.lastIncome=openingPayment?.gross??Math.max(0,Math.round(profile.income*(1+incomeMarket.pay/100)));
+      const retained=profile.lastIncome-(openingPayment?.transferred??0);
+      const savingsBefore=profile.savings;
+      // Savings cannot be created from wages already transferred into the household.
+      profile.savings=clamp(profile.savings+Math.round(retained*.18-Math.max(0,incomeMarket.cost)*12),0,1_000_000);
+      if(openingPayment)profile.householdSettlement={...openingPayment,retained,savingsBefore,savingsAfter:profile.savings};
     }else profile.lastIncome=0;
     const adverse=pressure.business<=-10||pressure.pay<=-8||pressure.cost>=10;
     const incident=adverse?(pressure.incident??'downturn/'+planetId):undefined;
@@ -309,10 +316,15 @@ export function readContactLife(raw:ContactLife|undefined,contactId:string,owner
      ![-1,0,1,2,3,4].includes(raw.careerStep)||typeof raw.factionId!=='string'||typeof raw.controller!=='string')return;
   const n=(v:number,max:number)=>Number.isFinite(v)?clamp(Math.round(v),0,max):0;
   const i=raw.invitation;
+  const h=raw.householdSettlement;
+  const householdSettlement=h&&h.owner===owner&&h.contactId===contactId&&Number.isSafeInteger(h.year)&&h.year<=year&&
+    [h.gross,h.transferred,h.retained,h.savingsBefore,h.savingsAfter].every(v=>Number.isSafeInteger(v)&&v>=0)&&
+    h.gross<=200000&&h.transferred+h.retained===h.gross&&h.savingsBefore<=1000000&&h.savingsAfter<=1000000&&
+    h.savingsAfter<=h.savingsBefore+Math.round(h.retained*.18)?h:undefined;
   const kinds=['career','family','move','crisis','allegiance','catchup','retirement'];
   const invitation=i&&i.owner===owner&&(i.route===undefined||typeof i.route==='string'&&i.route.length<=512)&&(i.contactId===undefined||i.contactId===contactId&&i.id===contactInvitationId(contactId,i.year,i.route))&&typeof i.id==='string'&&Number.isInteger(i.year)&&i.year<=year&&year-i.year<=2&&
     kinds.includes(i.kind)&&typeof i.title==='string'&&typeof i.text==='string'?{...i,title:i.title.slice(0,150),text:i.text.slice(0,360)}:undefined;
-  return {...raw,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
+  return {...raw,householdSettlement,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
     savings:n(raw.savings,1000000),loyalty:n(raw.loyalty,100),children:n(raw.children,12),
     partner:typeof raw.partner==='string'?raw.partner.slice(0,70):undefined,
     partnerContactId:typeof raw.partnerContactId==='string'?raw.partnerContactId.slice(0,220):undefined,

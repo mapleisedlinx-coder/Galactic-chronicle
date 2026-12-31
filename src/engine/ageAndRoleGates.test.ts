@@ -894,7 +894,7 @@ test('playthrough integration: Age 16 starship registration, Unknown Regions ref
     currentJobId: highIntellectJob.id,
     yearsInCurrentJob: 3,
   };
-  const provedEmployed=withFixtureCareerProof(employedState,2);
+  const provedEmployed=withFixtureCareerProof(employedState,2,catalogWithTestJobs);
   const promoCheck = checkPromotionEligibility(provedEmployed, catalogWithTestJobs);
   assert.equal(promoCheck.eligible, true);
   const gapAnalysis = getPromotionGapAnalysis(provedEmployed, catalogWithTestJobs);

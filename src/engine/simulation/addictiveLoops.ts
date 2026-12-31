@@ -564,7 +564,7 @@ export function spinYearlyGambit(
       : clamp(m.shields + shieldDelta, 0, 2);
 
   const creditsDelta = baseReward;
-  const nextCredits = Math.max(0, state.credits + creditsDelta);
+  const nextCredits = state.credits + creditsDelta;
   const msg =
     tier === 'jackpot'
       ? `JACKPOT! +${creditsDelta.toLocaleString()} cr (${mult.toFixed(2)}x streak bonus) · +2 Streak & +1 Clutch Save!`

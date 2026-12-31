@@ -192,7 +192,7 @@ export interface ActivePersonalArcRecord {
 }
 
 export interface PendingHyperspaceTransit {
-  episode?: import('../mobilityTickets').TransitEpisode;
+  episode?: import('../mobilityTickets').TransitEpisode | import('../mobilityTickets').LegacyTransitEpisode;
   recoveryOnly?: boolean;
   destinationPlanetId: string;
   destinationPlanetName: string;
@@ -295,6 +295,7 @@ export interface FrontierState {
   lastCrewBanterYear: number | null;
   lastBanterLine: string | null;
   pendingTransit: PendingHyperspaceTransit | null;
+  voyageAttempts?: import('../mobilityTickets').VoyageAttemptLedger;
   activeContracts: ActiveSmugglingContract[];
   completedContractsCount: number;
   ownedRelicIds: string[];

@@ -57,7 +57,7 @@ test('one promotion save branches into distinct permanent service specialties',(
     factionRep:{...s.factionRep,galactic_republic:95}},'cw_rep_navy_cadet',c);
   assert.ok(hired.success,hired.message);
   assert.match(commissionLock(hired.state,c.jobs.find(j=>j.id===hired.state.currentJobId)),/first promotion/);
-  const promotion=promoteCharacter(withFixtureCareerProof({...hired.state,yearsInCurrentJob:10,promotionMerit:100},3),c,'cw_rep_navy_ensign');
+  const promotion=promoteCharacter(withFixtureCareerProof({...hired.state,yearsInCurrentJob:10,promotionMerit:100},3,c),c,'cw_rep_navy_ensign');
   assert.ok(promotion.success,promotion.message);
   const base=reload(promotion.state);
   const job=c.jobs.find(j=>j.id===base.currentJobId)!;
@@ -131,7 +131,7 @@ test('expanded intelligence and engineering specialties and allied/embargoed fac
   assert.equal(embargoed.kind,'embargoed');
   const hired=applyForJob({...s,stats:{health:95,morale:95,charisma:95,intellect:95,combat:95},
     factionRep:{...s.factionRep,galactic_republic:95}},'cw_rep_navy_cadet',c);
-  const promotion=promoteCharacter(withFixtureCareerProof({...hired.state,yearsInCurrentJob:10,promotionMerit:100},3),c,'cw_rep_navy_ensign');
+  const promotion=promoteCharacter(withFixtureCareerProof({...hired.state,yearsInCurrentJob:10,promotionMerit:100},3,c),c,'cw_rep_navy_ensign');
   const base=reload(promotion.state);
   const job=c.jobs.find(j=>j.id===base.currentJobId)!;
   const intel=reload(signCommission(base,'intelligence',job));

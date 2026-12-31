@@ -152,11 +152,11 @@ export function getSupremacyTrackProfile(
 }
 
 export function getSupremacyEffectiveTier(
-  state: Pick<CharacterState, 'currentJobId' | 'highestRankTier'>,
+  state: Pick<CharacterState, 'currentJobId' | 'highestRankTier'|'sovereignScenario'>,
   catalog: GameCatalog
 ): number {
   const job = findJobInStateOrCatalog(state as CharacterState, catalog, state.currentJobId);
-  const jobTier = job && typeof job.rankTier === 'number' ? job.rankTier : 0;
+  const jobTier = job && (state.sovereignScenario?.endedYear!==undefined||state.sovereignScenario?.jobId!==state.currentJobId) && typeof job.rankTier === 'number' ? job.rankTier : 0;
   return clamp(Math.max(jobTier, state.highestRankTier ?? 0), 0, 20);
 }
 

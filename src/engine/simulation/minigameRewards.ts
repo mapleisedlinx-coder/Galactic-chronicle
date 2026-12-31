@@ -239,7 +239,7 @@ export function applyMinigameOutcome(
     message: payload.won
       ? `${isMastery ? 'Duty Mastery!' : 'Duty excelled!'} +${bonusCredits.toLocaleString()} cr · +${repGain} standing · +${meritGain} Promotion Merit${jobMgStatNote}${repeatNote}.`
       : `Duty logged (+${bonusCredits.toLocaleString()} cr · +${meritGain} Merit)${repeatNote}.`,
-    state: (payload.won ? (s: CharacterState) => recordApexOutcome(recordMasteryDutyProof(s,job,mg,payload.score),job.rankTier,'duty',mg.id,payload.score>=90) : (s: CharacterState) => s)({
+    state: (payload.won ? (s: CharacterState) => recordApexOutcome(recordMasteryDutyProof(s,job,mg,payload.score),job.rankTier,'duty',mg.id,payload.score>=90,catalog,job,payload.score) : (s: CharacterState) => s)({
       ...apMg.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),

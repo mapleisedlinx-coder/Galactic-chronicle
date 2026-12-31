@@ -70,6 +70,7 @@ function makeStateAtTier(catalog: GameCatalog, tier: number, faction = 'galactic
     state: {
       ...base,
       currentJobId: tier > 0 ? job.id : null,
+      careerHistory:tier>0?[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]:[],
       highestRankTier: Math.max(1, tier),
       credits: 20000,
       peakCredits: 20000,

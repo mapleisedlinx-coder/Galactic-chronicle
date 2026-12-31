@@ -210,7 +210,7 @@ export function answerPersonalMail(s: CharacterState, key: string, index: number
     body: choice.label + ' — ' + choice.outcome,
   };
   const old = historyFor(s,person);
-  let h = { ...old, mail: { ...old.mail, [topic]: { ...old.mail[topic], answered: s.age } } };
+  let h = { ...old, mail: { ...old.mail, [topic]: { ...old.mail[topic], answered: s.age, ...(topic==='argue'&&(index===0||index===1||index===2)?{argumentChoice:index as 0|1|2}:{}) } } };
   if (topic === 'confidence') h = queue({ ...h, trusted: choice.trust }, 'reference', s.age, s.age + 3);
   if (topic === 'reference') h = queue({ ...h, tuition: choice.tuition }, 'evacuation', s.age, s.age + 8);
   if (topic === 'argue') h.estranged = choice.estranged;

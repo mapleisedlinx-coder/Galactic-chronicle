@@ -1,3 +1,7 @@
+import {getCuratedScenarioById} from '../curatedScenarios';
+import {replayRun,replayTemplate} from '../replay/model';
+import {sovereignScenarioRecord,sovereignScenarioDefinition,scenarioOfficeActive} from '../sovereignScenario/model';
+import {getLifeDifficulty} from '../difficulty';
 import { SAVE_STORAGE_KEY, getPlayableChildren } from '../enginePrimitives';
 import type { CharacterState, ChronicleEntry, GameCatalog, HallOfLegendsEntry, SaveSlotSummary } from '../types';
 import { parseImportedSaveJson,invalidSaveShape } from './importSave';
@@ -381,7 +385,12 @@ export function listSaveSlots(catalog?:GameCatalog):SaveSlotSummary[]{
   if(!r||r.deleted)return {...base,isEmpty:true,updatedAt:null};
   if(!basicState(r.state))return {...base,isEmpty:false,characterName:'Damaged save (recover or export)',alive:false};
   const s=r.state;
-  return {...base,isEmpty:false,characterName:s.name,factionId:s.factionId,timelineName:typeof s.timeline?.name==='string'?s.timeline.name:undefined,eraId:s.eraId,eraName:s.galacticState?.activeAlternateEra?.name??catalog?.eras.find(e=>e.id===s.eraId)?.name??s.eraId,age:s.age,currentYear:s.currentYear,credits:s.credits,rankTier:s.highestRankTier??1,generation:s.generation??1,alive:s.alive};
+  const replay=replayRun(s),scenario=sovereignScenarioRecord(s),def=sovereignScenarioDefinition(replay?.templateId),curated=getCuratedScenarioById(s.activeScenario?.scenarioId);
+  const mode:NonNullable<SaveSlotSummary['mode']>=def?'sovereign':replay?'replay':s.replay!=null?'isolated':curated?'curated':s.activeScenario?'isolated':'ordinary';
+  const activeRow=s.careerHistory?.filter(h=>h.jobId===s.currentJobId&&h.endYear===null).at(-1);
+  const modeTitle=def?def.title+(!scenario||scenario.endedYear!==undefined?' · former or inactive office':''):replay?replayTemplate(replay.templateId)?.title:s.replay!=null?'Isolated replay record':curated?.title??(s.activeScenario?'Unverified scenario record':'Ordinary life');
+  const appointmentTitle=def&&scenarioOfficeActive(s)?def.title:activeRow?.title??catalog?.jobs.find(j=>j.id===s.currentJobId&&j.era.includes(s.eraId))?.title;
+  return {...base,isEmpty:false,mode,modeTitle,difficulty:getLifeDifficulty(s),seed:replay?.seed,appointmentTitle,characterName:s.name,factionId:s.factionId,timelineName:typeof s.timeline?.name==='string'?s.timeline.name:undefined,eraId:s.eraId,eraName:s.galacticState?.activeAlternateEra?.name??catalog?.eras.find(e=>e.id===s.eraId)?.name??s.eraId,age:s.age,currentYear:s.currentYear,credits:s.credits,rankTier:s.highestRankTier??1,generation:s.generation??1,alive:s.alive};
  });
 }
 export function exportCharacterSaveJson(state:CharacterState):string{return JSON.stringify({format:'galactic-chronicle-save',schemaVersion:1,exportedAt:new Date().toISOString(),state},null,2);}

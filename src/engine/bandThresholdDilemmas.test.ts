@@ -193,7 +193,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   assert.equal(opts6[0].rewardPreview?.dilemma?.trackId, 'military');
 
   const prevHegemony = state.galacticState?.factionPowerBalance?.galactic_republic ?? 45;
-  const res6 = promoteCharacter(withFixtureCareerProof(state,6), catalog, jobT7.id, 'b6_military_bastion');
+  const res6 = promoteCharacter(withFixtureCareerProof(state,6,catalog), catalog, jobT7.id, 'b6_military_bastion');
   assert.equal(res6.success, true, res6.message);
   assert.equal(res6.state.swornBandCharters?.[6]?.title, 'Bastion Defense Doctrine');
   assert.equal(res6.state.sovereignAgenda?.stabilityScore, 68);
@@ -210,7 +210,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   // Work through each contiguous rank in this synthetic charter test.
   let intermediateState=res6.state;
   for(const job of intermediate){
-    const advanced=promoteCharacter(withFixtureCareerProof({...intermediateState,yearsInCurrentJob:10,promotionMerit:100},job.rankTier),catalog,job.id);
+    const advanced=promoteCharacter(withFixtureCareerProof({...intermediateState,yearsInCurrentJob:10,promotionMerit:100},job.rankTier,catalog),catalog,job.id);
     assert.ok(advanced.success,advanced.message);
     intermediateState=advanced.state;
   }
@@ -220,7 +220,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
     yearsInCurrentJob: 10,
     promotionMerit: 100,
   };
-  const res14 = promoteCharacter(withFixtureCareerProof(ready14,14), catalog, jobT14.id, 'b14_military_dreadnought_levy');
+  const res14 = promoteCharacter(withFixtureCareerProof(ready14,14,catalog), catalog, jobT14.id, 'b14_military_dreadnought_levy');
   assert.equal(res14.success, true, res14.message);
   assert.equal(res14.state.swornBandCharters?.[14]?.title, 'Admiralty Fleet Treasury');
   assert.equal(res14.state.sovereignAgenda?.stabilityScore, 71);
@@ -231,20 +231,10 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
     yearsInCurrentJob: 10,
     promotionMerit: 100,
   };
-  // This isolated charter fixture uses synthetic jobs, so seed exact appointment-linked outcomes.
-  const appointment = [...ready15.careerHistory].reverse().find(record => record.jobId === jobT14.id && record.endYear === null);
-  assert.ok(appointment);
+  // The charter test exercises its independent reward logic with canonical
+  // controlled work receipts (not an organic career progression claim).
   assert.equal(promoteCharacter(ready15, catalog, jobT15.id, 'b15_military_pax_armada').success, false);
-  ready15.apexPromotionProof = {
-    owner: ready15.id,
-    jobId: jobT14.id,
-    startedYear: appointment.startYear,
-    outcomes: [
-      { id: 'test-charter-field', kind: 'field', year: ready15.currentYear, substantial: true },
-      { id: 'test-charter-duty', kind: 'duty', year: ready15.currentYear, substantial: false },
-    ],
-  };
-  const res15 = promoteCharacter(ready15, catalog, jobT15.id, 'b15_military_pax_armada');
+  const res15 = promoteCharacter(withFixtureCareerProof(ready15,15,catalog), catalog, jobT15.id, 'b15_military_pax_armada');
   assert.equal(res15.success, true, res15.message);
   assert.equal(res15.state.swornBandCharters?.[15]?.title, 'Pax Armada Decree');
   assert.equal(res15.state.sovereignAgenda?.stabilityScore, 85);

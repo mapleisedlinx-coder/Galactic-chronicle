@@ -1,3 +1,5 @@
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
+import {quoteSovereignAnnual} from '../sovereignScenario/treasury';
 import {siteExposure} from '../economicExposure';
 import {activeFreightManifest} from '../freightManifest';
 import {regionalBlockade} from '../regionalCauses';
@@ -32,7 +34,7 @@ import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { districtBill } from '../everydayExpanded';
 import { getActiveTempSalaryMultiplier } from './eraCycle.js';
 import { getDoctrineCabinetSummary } from '../governance/directives';
-import { getSpouseHouseholdIncome, getEligibleYouthTrack } from '../everydayLife';
+import { quoteSpouseIncome, getEligibleYouthTrack } from '../everydayLife';
 import { getCrewPassiveBonuses } from '../expandedSystems';
 import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
 import { getEffectiveShipStats } from '../sandbox/starships';
@@ -100,7 +102,8 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const factor=salaryMultiplier*getOverhaulSalaryMultiplier(state)*worldPay(state)*siteWageFactor;
   const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const ownerReceipt=companyPay?(companyReceipt??computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog,state.currentYear+1,detained).operatingReceipt):undefined;
-  const salary=detained || !basePay ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
+  const scenarioPay=isScenarioCurrentJob(state);
+  const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100) * workSchedulePayFactor(state,payJobId,catalog)));
   // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.
@@ -122,7 +125,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const basicExpenses=home?householdExpenses*.7+stationExpenses*.3:stationExpenses;
   const assignedJob = getJobById(catalog,state.currentJobId);
   const activeJob=detained || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
-  const rankTier=activeJob?.rankTier ?? 0;
+  const rankTier=scenarioPay?0:activeJob?.rankTier ?? 0;
   const rankLifestyle=age<ADULT_AGE || detained ? 0 :
     rankTier>=12
       ? Math.round((rankTier-10)*(rankTier-10)*1800)
@@ -133,7 +136,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
     livingCostFactor(state)*getDistrictLivingCostMultiplier(state) +
     rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));
-  return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw),wageSites:companyPay?ownerReceipt?.marketSites??[]:wageSites,costSites};
+  return {salary,senateLawFx,regional,livingCost,baseLiving:Math.round(raw),wageSites:scenarioPay?[]:companyPay?ownerReceipt?.marketSites??[]:wageSites,costSites};
 }
 
 /** Canonical recurring household settlement used by both preview and actual age-up.
@@ -149,13 +152,17 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   const activeJob=job&&isJobAgeEligible(state.age,job)?job:undefined;
   const companyOpening=state.businessEmpire??(activeJob&&getBusinessTierFromJobId(activeJob.id)>0?buildDefaultBusinessEmpireState({...state,currentJobId:payJobId},catalog):undefined);
   const companyReceipt=companyOpening?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId,businessEmpire:companyOpening},catalog,year,detained).operatingReceipt:undefined;
-  const {salary,senateLawFx,regional,livingCost,baseLiving,wageSites,costSites}=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId,companyReceipt);
-  const pension=detained?0:getAnnualPensionTotal(state);
+  const rates=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId,companyReceipt);
+  const scenario=isScenarioCurrentJob(state);
+  const publicReceipt=scenario?quoteSovereignAnnual(state,catalog,Math.max(year,state.currentYear+1),detained):undefined;
+  const {senateLawFx,regional,livingCost,baseLiving,wageSites,costSites}=rates;
+  const salary=scenario?publicReceipt?.salaryPaid??0:rates.salary;
+  const pension=detained||scenario?0:getAnnualPensionTotal(state);
   const cabinet=getDoctrineCabinetSummary(state,catalog);
-  const decreeRevenue=detained?0:params.decreeRevenue??cabinet.netAnnualRevenue;
-  const decreeUpkeep=detained?0:params.decreeUpkeep??cabinet.netAnnualUpkeep;
+  const decreeRevenue=detained||scenario?0:params.decreeRevenue??cabinet.netAnnualRevenue;
+  const decreeUpkeep=detained||scenario?0:params.decreeUpkeep??cabinet.netAnnualUpkeep;
   let milestoneStipend=0, assetIncome=0, assetUpkeep=0;
-  const stipend=(id:string,label:string,amount:number)=>{if(!detained){milestoneStipend+=amount;add(id,label,amount);}};
+  const stipend=(id:string,label:string,amount:number)=>{if(!detained&&!scenario){milestoneStipend+=amount;add(id,label,amount);}};
   const asset=(id:string,label:string,amount:number,causes?:EconomicExposure[])=>{if(!detained){if(amount>=0)assetIncome+=amount;else assetUpkeep-=amount;add(id,label,amount,causes);}};
   add('salary','Employment wages or lawful owner compensation',salary,wageSites);
   add('pension','Retirement pension',pension);
@@ -186,6 +193,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   asset('dynasty-dividend','Dynasty enterprise distribution',tycoon.annualDividend);
   asset('pet-care','Pet care',-(state.ownedPets??[]).filter(p=>p.age+1<=p.maxLifespan).reduce((total,p)=>total+p.annualUpkeep,0));
   asset('crew-upkeep','Crew upkeep',-crew.annualUpkeep);
+  const spousePayment=age>=ADULT_AGE&&!detained?quoteSpouseIncome(state,catalog,year):undefined;
   if(age>=ADULT_AGE&&!detained){
     const property=annualPropertyQuote(state),family=familyBudgetQuote(state,age);
     asset('housing-rent','Housing rent after roommate split',property?.localHome?0:-getEffectiveAnnualHousingCost(state,catalog).effectiveCost);
@@ -194,8 +202,8 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
     asset('property-net','Real estate rental yield less costs',property?.net??0);
     const routine=getDailyRoutines(catalog).find(r=>r.id===state.dailyLife?.routineId);
     asset('daily-routine','Selected daily routine',routine?.annualDeltas.credits??0);
-    asset('spouse-income','Spouse household income',getSpouseHouseholdIncome(state,catalog));
-    asset('diplomatic-trade','Personal diplomatic trade receipts',Math.max(0,state.galacticState?.diplomaticTradeIncome??0));
+    asset('spouse-income','Spouse household income',spousePayment?.transferred??0);
+    asset('diplomatic-trade','Personal diplomatic trade receipts',scenario?0:Math.max(0,state.galacticState?.diplomaticTradeIncome??0));
   }
   const marketDividends=params.marketDividends??(catalog.life.galacticMarket??[]).reduce((sum,security)=>{
     const holding=state.portfolio?.[security.id];
@@ -223,7 +231,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   add('difficulty-passive-contribution','Harder difficulty contribution · Net passive surplus above 8,000 cr',-extra.passive);
   add('difficulty-wealth-contribution','Harder difficulty contribution · Liquid savings above 75,000 cr',-extra.wealth);
   add('debt-interest','Loan and overdraft interest',-taxAndInterest.debtInterest);
-  return {lines, companyReceipt, companyOpening, privateNet, openingForTax, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
+  return {lines, publicReceipt, spousePayment, companyReceipt, companyOpening, privateNet, openingForTax, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
     strongholdIncome,livingCost,sectorTax:totalTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:totalTax},
     fleetCost:detained?0:operations.fleetUpkeep,policyAdjustment:livingCost-baseLiving+totalTax-taxAndInterest.sectorTax,regional};
 }

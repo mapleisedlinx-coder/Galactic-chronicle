@@ -1,3 +1,4 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { difficultyPolicy } from '../difficulty';
 import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
@@ -283,11 +284,11 @@ function evaluateSinglePromotionTarget(
 
   if (targetTier > currentJob.rankTier) {
     if(targetTier>=15){
-      const proof=getApexPromotionGate(state,targetTier);
+      const proof=getApexPromotionGate(state,targetTier,catalog,currentJob);
       if (!proof.met) reasons.push(`Earn sovereign advancement: ${proof.count}/${proof.required} distinct successful outcomes in this appointment, including one substantial operation, exemplary duty, or strategic directive${proof.requiredYears>1?` across ${proof.requiredYears} work years`:''}.`);
       checklist.push({kind:'merit',label:'Earned Sovereign Outcomes',currentText:`${proof.count} · ${proof.substantive?'substantial outcome recorded':'substantial outcome needed'}`,requiredText:`${proof.required} distinct successful outcomes incl. substantial${proof.requiredYears>1?` · ${proof.years}/${proof.requiredYears} work years`:''}`,met:proof.met,shortcut:proof.met?'none':'duty_op',shortcutLabel:proof.met?'':'Complete an operation or duty'});
     }else{
-      const proof=getEarnedCareerPromotionGate(state,targetTier);
+      const proof=getEarnedCareerPromotionGate(state,targetTier,catalog,currentJob);
       const workMet=proof.count>=proof.required&&(!proof.requiresSubstantial||proof.substantive);
       const yearsMet=proof.years>=proof.requiredYears&&proof.completedYear;
       if(!proof.met)reasons.push(`Earn career advancement: ${proof.count}/${proof.required} distinct successful outcomes, ${proof.years}/${proof.requiredYears} service years${proof.requiresSubstantial?', including one tactical operation or exemplary duty':''}. Complete at least one year in this appointment.`);
@@ -490,7 +491,7 @@ export function getPromotionOptions(
 ): PromotionBranchOption[] {
   catalog = catalogForCharacter(catalog,state);
   const currentJob = getJobById(catalog, state.currentJobId);
-  if (!currentJob) return [];
+  if (!currentJob||isScenarioCurrentJob(state)) return [];
   const targetIds = getBranchTargetIds(currentJob, catalog);
   const options: PromotionBranchOption[] = [];
   for (const tid of targetIds) {

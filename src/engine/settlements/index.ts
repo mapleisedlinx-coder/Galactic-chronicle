@@ -32,6 +32,15 @@ export function settlementBook(s:Life,c:GameCatalog):SettlementBook {
 const report=(b:SettlementBook,...v:SettlementReport[]):SettlementBook=>({...b,reports:[...v,...b.reports].slice(0,24)});
 function trim(b:SettlementBook,here:string):SettlementBook {const rows=Object.entries(b.worlds);if(rows.length<=MAX_WORLDS)return b;rows.sort(([a,x],[d,y])=>Number(d===here||d===b.residence.planet)-Number(a===here||a===b.residence.planet)||Number(!!y.project)-Number(!!x.project)||Object.values(y.improvements).reduce((n,v)=>n+v,0)-Object.values(x.improvements).reduce((n,v)=>n+v,0)||y.lastSeen-x.lastSeen||a.localeCompare(d));return {...b,worlds:Object.fromEntries(rows.slice(0,MAX_WORLDS))};}
 function recordAt(s:Life,c:GameCatalog,id:string,b=settlementBook(s,c)):Settlement|undefined {const p=planet(c,id);return p?(b.worlds[id]??initial(s,p,c)):undefined;}
+/** Actual public clinic expenditure is posted by the scenario treasury, not a
+ * personal grant or completed capital improvement. This updates local service capacity only. */
+export function applyPublicClinicGrant(s:Life,c:GameCatalog,id:string,delta:number):Life|undefined {
+ const p=planet(c,id),b=settlementBook(s,c),r=recordAt(s,c,id,b);
+ if(!p?.available_services?.includes('medical_bay')||!r||!Number.isSafeInteger(delta)||delta<=0||delta>8||r.metrics.clinic+delta>100)return;
+ const metrics={...r.metrics,clinic:r.metrics.clinic+delta};
+ const updated={...r,metrics,lastYear:s.currentYear,lastSeen:s.currentYear};
+ return {...s,settlements:trim({...b,year:s.currentYear,worlds:{...b.worlds,[id]:updated}},id)};
+}
 export function noteSettlementArrival(before:Life,after:Life,c:GameCatalog):Life {
  if(!after.alive||before.currentPlanetId===after.currentPlanetId||after.sandboxRules?.challenge!=null)return after;
  let book=settlementBook(before,c);const dest=recordAt(after,c,after.currentPlanetId,book);if(!dest)return after;

@@ -193,11 +193,11 @@ export function sanitizeApStateForLoad(
 }
 
 function resolveEffectiveRankTier(
-  state: Pick<CharacterState, 'highestRankTier' | 'currentJobId'>,
+  state: Pick<CharacterState, 'highestRankTier' | 'currentJobId'|'sovereignScenario'>,
   catalog?: GameCatalog
 ): number {
   let jobTier = 0;
-  if (state.currentJobId && catalog?.jobs?.length) {
+  if (state.currentJobId && (state.sovereignScenario?.endedYear!==undefined||state.sovereignScenario?.jobId!==state.currentJobId) && catalog?.jobs?.length) {
     const job = catalog.jobs.find((j) => j.id === state.currentJobId);
     if (job && typeof job.rankTier === 'number' && Number.isFinite(job.rankTier)) {
       jobTier = job.rankTier;
@@ -222,7 +222,7 @@ function resolveEffectiveRankTier(
  * - Age 18+, Tier 18–20 (Cosmic Apex): 9 AP (+2 Sovereign AP)
  */
 export function calculateYearlyApCapacity(
-  state: Pick<CharacterState, 'age' | 'highestRankTier' | 'currentJobId'>,
+  state: Pick<CharacterState, 'age' | 'highestRankTier' | 'currentJobId'|'sovereignScenario'>,
   catalog?: GameCatalog
 ): number {
   const age = Number.isFinite(state.age) ? state.age : 0;
@@ -347,6 +347,7 @@ export function spendActionPoint(
     message:'Invalid action-point cost.',
   };
   const safeCost = cost;
+  if(state.guardianRescue)return {allowed:false,state,multiplier:0,priorUses:0,nextUseNumber:0,overtimePenaltyApplied:false,spentCost:0,message:'Resolve the childhood emergency first.'};
   if (!state.alive) {
     return {
       allowed: false,

@@ -1,3 +1,4 @@
+import {replayActionRng} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
 import { projectShift, shiftTitle } from './commonGround';
 import type { CharacterState as Life, GameCatalog } from './types';
@@ -101,7 +102,7 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
   if (ap && s.age>=6) {
     const plan = planTrainingSession(s,c,'weakest',0);
     if (plan && !plan.risky && !plan.cost) {
-      routine.push({title:plan.name,ap:1,run:()=>trainOnce(s,c,'weakest',Math.random,0).state});
+      routine.push({title:plan.name,ap:1,run:()=>trainOnce(s,c,'weakest',replayActionRng(s,'manual-free-time:'+plan.id),0).state});
     }
   }
   return routine.length ? routine[s.age % routine.length] : undefined;

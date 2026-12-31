@@ -1,3 +1,4 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import {readAllegianceReview} from '../allegianceReview';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {careerWorkDismissalLock} from '../careerWork/model';
@@ -105,6 +106,7 @@ function inspectJobEligibility(
   if (state.currentJobId === job.id) add('active','Assignment','Current role','Different assignment',false,'Current active assignment');
   const allegiance=jobAffiliationChange(state,job);
   if(allegiance)add('membership','Affiliation on appointment',getFactionById(catalog,allegiance.fromFactionId)?.shortName??allegiance.fromFactionId,getFactionById(catalog,allegiance.targetFactionId)?.shortName??allegiance.targetFactionId,!allegiance.locked,'You already reviewed or changed affiliation this year. A sworn appointment must wait until next year.');
+  if(isScenarioCurrentJob(state))add('sovereign_scenario','Scenario office','Active','Private citizenship',false,'Leave the scenario office before applying for private employment.');
   const companyTier=getBusinessTierFromJobId(job.id);
   const companyCap=Math.max(1,state.businessEmpire?.peakTier??0,getBusinessTierFromJobId(state.currentJobId));
   if (companyTier > companyCap) {
@@ -128,8 +130,8 @@ function inspectJobEligibility(
     job.rankTier <= playerTier || isDirectJediPadawanEntry,
     `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
   const current=getJobById(catalog,state.currentJobId);
-  const earnedEquivalent=job.rankTier<15&&current&&current.rankTier>=job.rankTier&&current.faction===job.faction&&resolvePromotionTrack(current)===resolvePromotionTrack(job)&&getMeritSpecialty(current,getJobArchetype(current))===getMeritSpecialty(job,getJobArchetype(job));
-  if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>r.jobId===job.id && r.rankTier>=job.rankTier)){
+  const earnedEquivalent=!isScenarioCurrentJob(state)&&job.rankTier<15&&current&&current.rankTier>=job.rankTier&&current.faction===job.faction&&resolvePromotionTrack(current)===resolvePromotionTrack(job)&&getMeritSpecialty(current,getJobArchetype(current))===getMeritSpecialty(job,getJobArchetype(job));
+  if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>r.source!=='sovereign-scenario'&&r.jobId===job.id && r.rankTier>=job.rankTier)){
     add('apex_appointment','Earned appointment','Not previously held','Earn this appointment',false,'This rank belongs to a specific career ladder. Earn it through promotion; a past title in an unrelated career cannot grant it.');
   }
   const workReview=careerWorkDismissalLock(state,job.id);
@@ -504,7 +506,7 @@ export function resignFromJob(
   catalog: GameCatalog
 ): CharacterState {
   catalog = catalogForCharacter(catalog,state);
-  if (!state.currentJobId || lifeDecisionBusy(state)||state.pendingProceduralEvent || (state.age<18&&quoteServiceExit(state,catalog))) return state;
+  if (isScenarioCurrentJob(state)||!state.currentJobId || lifeDecisionBusy(state)||state.pendingProceduralEvent || (state.age<18&&quoteServiceExit(state,catalog))) return state;
   const oldJob = getJobById(catalog, state.currentJobId);
   const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
   const prevHeldOffice = state.electionState?.heldOffice ?? null;

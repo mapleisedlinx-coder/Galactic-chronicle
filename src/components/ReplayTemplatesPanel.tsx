@@ -1,70 +1,41 @@
 import { useEffect, useState } from 'react';
-import { REPLAY_TEMPLATES, buildReplayLaunchOptions, replayStartPreview } from '../engine/replay';
+import { REPLAY_TEMPLATES, ALL_REPLAY_TEMPLATES, buildReplayLaunchOptions, replayStartPreview } from '../engine/replay';
+import type { ReplaySituation } from '../engine/replay/model';
 import type { LifeDifficulty } from '../engine/difficulty';
 import type { CreateCharacterOptions, GameCatalog } from '../engine/types';
 import { hydrateCatalogForEra } from '../engine/simulation/catalogLoader';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import { DifficultyControl, difficultyLabel } from './DifficultyControl';
-
-export function ReplayTemplatesPanel({catalog,onLaunch}:{catalog:GameCatalog;onLaunch:(options:CreateCharacterOptions)=>void}){
- const [selected,setSelected]=useState<string|null>(null);
- const [seedText,setSeedText]=useState('24680');
- const [difficulty,setDifficulty]=useState<LifeDifficulty>('standard');
- const [preview,setPreview]=useState<ReturnType<typeof replayStartPreview>|null>(null);
- const [loading,setLoading]=useState(false);
- const t=REPLAY_TEMPLATES.find(x=>x.id===selected);
- const seed=seedText.trim()!==''?Number(seedText):NaN;
- const valid=Number.isSafeInteger(seed)&&seed>=0&&seed<=0xffffffff;
- useEffect(()=>{
-   let current=true;setPreview(null);
-   if(!t||!valid){setLoading(false);return;}
-   setLoading(true);
-   const timer=window.setTimeout(()=>{
-    void hydrateCatalogForEra(catalog,t.eraId).then(c=>{if(current)setPreview(replayStartPreview(t.id,seed,difficulty,c));})
-     .catch(e=>{if(current)setPreview({ok:false,error:e instanceof Error?e.message:'The era could not be loaded.'});})
-     .finally(()=>{if(current)setLoading(false);});
-   },180);
-   return()=>{current=false;window.clearTimeout(timer);};
- },[catalog,t,seed,difficulty,valid]);
+import {ChildMortalityControl,childMortalityLabel,type ChildMortalityMode} from './ChildMortalityControl';
+const situations=[{id:'established',label:'Established',detail:'An established government with an actual public reserve and obligations.'},{id:'fragile',label:'Fragile',detail:'A smaller public reserve and more difficult fiscal position.'},{id:'inherited-crisis',label:'Inherited crisis',detail:'An opening governing crisis and tighter public budget; actual terms shown below.'}] as const;
+export function ReplayTemplatesPanel({catalog,onLaunch}:{catalog:GameCatalog;onLaunch:(options:CreateCharacterOptions,fingerprint?:string)=>void}){
+ const [selected,setSelected]=useState<string|null>(null),[seedText,setSeedText]=useState('24680'),[difficulty,setDifficulty]=useState<LifeDifficulty>('standard');
+ const [childMortality,setChildMortality]=useState<ChildMortalityMode>('difficulty-default'),[situation,setSituation]=useState<ReplaySituation>('established');
+ const [preview,setPreview]=useState<ReturnType<typeof replayStartPreview>|null>(null),[loading,setLoading]=useState(false);
+ const t=ALL_REPLAY_TEMPLATES.find(x=>x.id===selected),seed=seedText.trim()!==''?Number(seedText):NaN;
+ const valid=/^[0-9]{1,10}$/.test(seedText.trim())&&Number.isSafeInteger(seed)&&seed>=0&&seed<=0xffffffff;
+ const ruler=t?.kind==='ruler';
+ useEffect(()=>{let current=true;setPreview(null);if(!t||!valid){setLoading(false);return;}setLoading(true);const timer=window.setTimeout(()=>{void hydrateCatalogForEra(catalog,t.eraId).then(c=>{if(current)setPreview(replayStartPreview(t.id,seed,difficulty,c,undefined,{childMortality,...(ruler?{situation}:{})}));}).catch(e=>{if(current)setPreview({ok:false,error:e instanceof Error?e.message:'The era could not be loaded.'});}).finally(()=>{if(current)setLoading(false);});},180);return()=>{current=false;window.clearTimeout(timer);};},[catalog,t,seed,difficulty,valid,childMortality,ruler,situation]);
  const p=preview?.ok?preview.preview:null;
- const ready=p&&p.templateId===selected&&p.seed===seed&&p.difficulty===difficulty&&!loading;
- return <section data-testid="replay-templates-section" className="rounded-xl border border-[#41617A] bg-[#101B29] p-3 sm:p-4 space-y-3 mb-4">
-  <div><h3 className="text-base font-bold text-[#93D5FF]">Optional seeded life templates</h3><p className="text-xs text-[#CBD5E1]">Explore six different beginnings without risking your main story. Goals are optional, not rewards or ordinary lifetime achievements. Start a normal birth from the title screen whenever you prefer.</p></div>
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-   {REPLAY_TEMPLATES.map(x=><button key={x.id} type="button" data-testid={'replay-template-card-'+x.id} aria-pressed={x.id===selected} onClick={()=>{setSelected(x.id);setPreview(null);}} className={`min-h-[60px] w-full rounded-lg border p-3 text-left break-words ${selected===x.id?'border-[#93D5FF] bg-[#1B3550]':'border-white/15 bg-[#0B1420]'}`}>
-     <strong className="block text-sm text-white">{x.title}</strong><span className="block text-xs text-[#CBD5E1]">{x.description}</span>
-   </button>)}
-  </div>
-  {t&&<div className="rounded-lg border border-white/15 p-3 space-y-3">
+ const ready=!!p&&p.templateId===selected&&p.seed===seed&&p.difficulty===difficulty&&p.childMortality===childMortality&&(!ruler||p.situation===situation&&!!p.publicTreasury)&&!loading;
+ const selectedPanel=t&&<div className="rounded-lg border border-white/20 bg-[#0D1825] p-3 space-y-3">
     <div className="text-xs text-[#CBD5E1]"><b className="text-white">{t.title}</b> · {catalog.eras.find(x=>x.id===t.eraId)?.name??t.eraId} · {t.homeworld} · Age {t.startingAge}</div>
-    <label className="block text-xs text-[#CBD5E1]">Replay seed (0–4,294,967,295)
-      <input type="text" inputMode="numeric" data-testid="replay-seed-input" value={seedText} onChange={e=>setSeedText(e.target.value)} className="block w-full min-h-[44px] mt-1 rounded-md border border-white/20 bg-[#0B1420] px-3 text-sm text-white" />
-    </label>
-    <p className="text-xs text-[#CBD5E1]">The same template, seed and difficulty recreate the same modeled starting conditions on this version. Each new slot has its own life identity.</p>
-    {!valid&&<p role="alert" className="text-xs text-[#F4D18C]">Enter a whole seed between 0 and 4,294,967,295.</p>}
-    <DifficultyControl value={difficulty} onChange={setDifficulty} testId="replay-difficulty-select"/>
-    {loading&&<p role="status" className="text-xs text-[#CBD5E1]">Preparing actual starting conditions…</p>}
-    {preview&&!preview.ok&&<p role="alert" className="text-xs text-[#F4D18C]">{preview.error}</p>}
-    {p&&ready&&<section data-testid="replay-start-preview" className="border border-[#41617A] bg-[#0B1420] rounded-lg p-3 text-xs text-[#CBD5E1] space-y-2">
-      <h4 className="text-sm font-semibold text-white">Actual starting life · {p.name}</h4>
-      <dl className="grid grid-cols-2 gap-2">
-       <div>Era <dd className="text-white">{catalog.eras.find(x=>x.id===p.eraId)?.name??p.eraId}</dd></div>
-       <div>Year / age <dd className="text-white">{formatGalacticYear(p.year)} · {p.age}</dd></div>
-       <div>Homeworld <dd className="text-white">{p.homeworld}</dd></div>
-       <div>Current world <dd className="text-white">{catalog.planets.find(x=>x.id===p.planetId)?.name??p.planetId}</dd></div>
-       <div>Origin <dd className="text-white">{t.originId.replaceAll('_',' ')}</dd></div>
-       <div>Household cash <dd className="text-white" data-testid="replay-preview-credits">{p.credits.toLocaleString()} cr</dd></div>
-       <div>Appointment <dd className="text-white">{p.jobTitle}</dd></div>
-       <div>Available time <dd className="text-white">{p.actionsRemaining} AP</dd></div>
-       <div>Difficulty <dd className="text-white">{difficultyLabel(p.difficulty)}</dd></div>
-       <div>Seed <dd className="text-white">{p.seed}</dd></div>
-       {p.child&&<div>Dependent <dd className="text-white">{p.child}</dd></div>}
-       {p.education&&<div>Current study <dd className="text-white">{p.education}</dd></div>}
-      </dl>
-      <p>{p.setup}</p>
-      <h5 className="font-semibold text-white">Optional goals</h5><ul className="list-disc pl-4">{p.goals.map(g=><li key={g.id}>{g.label}</li>)}</ul>
+    {ruler&&<fieldset className="space-y-1"><legend className="text-xs font-bold text-white">Opening situation</legend>{situations.map(o=><button key={o.id} type="button" data-testid={'ruler-situation-'+o.id} aria-pressed={situation===o.id} onClick={()=>setSituation(o.id)} className={`w-full min-h-[50px] rounded-lg border p-2 text-left text-xs break-words ${situation===o.id?'border-[#93D5FF] bg-[#183048]':'border-white/15 bg-[#0B1420]'}`}><b className="block text-sm text-white">{o.label}</b><span>{o.detail}</span></button>)}</fieldset>}
+    <label className="block text-xs text-[#CBD5E1]">Replay seed (0–4,294,967,295)<input type="text" inputMode="numeric" data-testid="replay-seed-input" value={seedText} onChange={e=>setSeedText(e.target.value)} className="block w-full min-h-[46px] mt-1 rounded-md border border-white/20 bg-[#0B1420] px-3 text-sm text-white"/></label>
+    <p className="text-xs text-[#CBD5E1]">The same definition, seed, situation and selected rules recreate these modeled starting conditions on this version. New saves retain their own identity.</p>{!valid&&<p role="alert" className="text-xs text-[#F4D18C]">Enter a whole decimal seed between 0 and 4,294,967,295.</p>}
+    <DifficultyControl value={difficulty} onChange={setDifficulty} testId="replay-difficulty-select"/><ChildMortalityControl value={childMortality} onChange={setChildMortality} testId="replay-child-mortality-select"/><p className="text-xs text-[#9FB0C3]">Replay rules are pinned after starting. The childhood setting is separate from adult difficulty.</p>
+    {loading&&<p role="status" className="text-xs text-[#CBD5E1]">Preparing actual starting conditions…</p>}{preview&&!preview.ok&&<p role="alert" className="text-xs text-[#F4D18C]">{preview.error}</p>}
+    {p&&ruler&&!p.publicTreasury&&<p role="alert" className="text-xs text-[#F4D18C]">The public account could not be verified. This ruler start cannot be saved.</p>}
+    {p&&ready&&<section data-testid="replay-start-preview" className="border border-[#41617A] bg-[#0B1420] rounded-lg p-3 text-xs text-[#CBD5E1] space-y-2"><h4 className="text-sm font-semibold text-white">Actual starting life · {p.name}</h4>
+      <dl className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 break-words"><div>Era <dd className="text-white">{catalog.eras.find(x=>x.id===p.eraId)?.name??p.eraId}</dd></div><div>Year / age <dd className="text-white">{formatGalacticYear(p.year)} · {p.age}</dd></div><div>Homeworld <dd className="text-white">{p.homeworld}</dd></div><div>Current world <dd className="text-white">{catalog.planets.find(x=>x.id===p.planetId)?.name??p.planetId}</dd></div><div>Faction <dd className="text-white">{catalog.factions.find(x=>x.id===p.factionId)?.name??p.factionId}</dd></div><div>Origin <dd className="text-white">{t.originId.replaceAll('_',' ')}</dd></div><div>Household cash <dd className="text-white" data-testid="replay-preview-credits">{p.credits.toLocaleString()} cr</dd></div><div>Actual appointment <dd className="text-white" data-testid="replay-preview-appointment">{p.jobTitle}</dd></div><div>Available time <dd className="text-white">{p.actionsRemaining} AP</dd></div><div>Difficulty <dd className="text-white">{difficultyLabel(p.difficulty)}</dd></div><div>Childhood mortality <dd className="text-white">{childMortalityLabel(p.childMortality)}</dd></div><div>Seed <dd className="text-white">{p.seed}</dd></div>{p.child&&<div>Actual dependent <dd className="text-white">{p.child} · age {p.childAge} · bond {p.childAffinity}</dd></div>}{p.contact&&<div>Actual family contact <dd className="text-white">{p.contact} · bond {p.contactAffinity}</dd></div>}{p.education&&<div>Current study <dd className="text-white">{p.education}</dd></div>}{ruler&&<div>Situation <dd className="text-white">{situations.find(x=>x.id===p.situation)?.label}</dd></div>}</dl>
+      <p>{p.setup}</p><p className="text-[#9FB0C3]">Definition {p.definitionVersion} · Catalog {p.catalogVersion??'legacy'}</p>
+      {p.condition.length>0&&<section data-testid="replay-preview-conditions" className="rounded border border-white/15 p-2 space-y-1"><b className="text-white">Actual current regional conditions</b>{p.condition.map(q=><p key={q.id} data-source-id={q.id}>{q.label} · pressure {q.severity}/100</p>)}</section>}
+      {p.arrival&&<p data-testid="replay-preview-arrival" className="text-[#F4D18C]">An actual arrival decision is pending on {catalog.planets.find(x=>x.id===p.arrival!.planet)?.name??p.arrival.planet}; resolve it before further travel.</p>}
+      {p.guardian&&<p className="text-[#F4D18C]">Actual childhood emergency requires a guardian response before time advances.</p>}
+      {p.publicTreasury&&<section data-testid="replay-preview-public-treasury" className="rounded-lg border border-[#41617A] p-3 space-y-1"><b className="block text-[#93D5FF]">Actual public treasury · not personal funds</b><strong data-testid="replay-preview-public-cash" className="text-white text-lg">{p.publicTreasury.cash.toLocaleString()} cr</strong><p>Public service arrears {p.publicTreasury.serviceArrears.toLocaleString()} cr · Compensation arrears {p.publicTreasury.salaryArrears.toLocaleString()} cr · Restitution {p.publicTreasury.restitutionDue.toLocaleString()} cr</p>{p.council?.map((q,i)=><p key={i}>{q.name} · {q.role} · recorded bond {q.affinity}</p>)}</section>}{t.goals.length>0&&<><h5 className="font-semibold text-white">Optional goals</h5><ul className="list-disc pl-4">{p.goals.map(g=><li key={g.id}>{g.label}</li>)}</ul></>}{t.endpoints?.length&&<><h5 className="font-semibold text-white">Possible reflections · optional</h5><ul className="space-y-2">{t.endpoints.map(o=><li key={o.id} className="rounded border border-white/10 p-2"><b className="block text-white">{o.label}</b><p>{o.detail}</p></li>)}</ul></>}{ruler&&<p className="rounded border border-[#41617A] p-2">You begin only with the documented scenario office and lawful public scope. No earned promotion or automatic global award. Public finances are separate; leave office lawfully whenever available and continue your private life.</p>}
     </section>}
-    <button type="button" data-testid="replay-launch-btn" disabled={!ready} onClick={()=>{if(ready){const options=buildReplayLaunchOptions(t.id,seed,difficulty);if(options)onLaunch(options);}}} className="w-full min-h-[48px] rounded-lg bg-[#D98A2B] text-[#090B0E] font-bold disabled:bg-[#26303D] disabled:text-[#A3B2C5]">Choose save slot for this replay</button>
-  </div>}
- </section>;
+    <button type="button" data-testid="replay-launch-btn" disabled={!ready} onClick={()=>{if(ready&&p){const options=buildReplayLaunchOptions(t.id,seed,difficulty,undefined,{childMortality,...(ruler?{situation}:{})});if(options)onLaunch(options,p.fingerprint);}}} className="w-full min-h-[48px] rounded-lg bg-[#D98A2B] text-[#090B0E] font-bold disabled:bg-[#26303D] disabled:text-[#A3B2C5]">Choose save slot for this {ruler?'ruler scenario':'replay'}</button>
+  </div>;
+ const group=(title:string,detail:string,id:string,templates:typeof ALL_REPLAY_TEMPLATES)=> <section data-testid={id} className="rounded-xl border border-[#41617A] bg-[#101B29] p-3 sm:p-4 space-y-3"><div><h3 className="text-base font-bold text-[#93D5FF]">{title}</h3><p className="text-xs text-[#CBD5E1]">{detail}</p></div><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{templates.map(x=><button key={x.id} type="button" data-testid={'replay-template-card-'+x.id} aria-pressed={x.id===selected} onClick={()=>{if(x.id!==selected){setSelected(x.id);setPreview(null);}}} className={`min-h-[60px] w-full rounded-lg border p-3 text-left break-words ${selected===x.id?'border-[#93D5FF] bg-[#1B3550]':'border-white/15 bg-[#0B1420]'}`}><strong className="block text-sm text-white">{x.title}</strong><span className="block text-xs text-[#CBD5E1]">{x.description}</span></button>)}</div>{templates.some(x=>x.id===selected)&&selectedPanel}</section>;
+ return <div className="space-y-3 mb-4">{group('Six replay journeys','Live an actual formative chapter. Choose a reflection, change your path, or continue freely within the same isolated life. Ordinary birth stays on the title screen.','replay-journeys-section',ALL_REPLAY_TEMPLATES.filter(x=>x.kind==='journey'))}{group('Optional Emperor / Chancellor mode','Begin directly in a documented scenario office, not an earned rank shortcut. Finite public resources and lawful authority depend on your polity and selected situation.','ruler-templates-section',ALL_REPLAY_TEMPLATES.filter(x=>x.kind==='ruler'))}{group('Original seeded beginnings','The original six templates remain playable. Their goals are optional and never award global achievements.','replay-templates-section',REPLAY_TEMPLATES)}</div>;
 }

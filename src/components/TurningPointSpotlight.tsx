@@ -10,10 +10,12 @@ import { formatGalacticYear } from '../engine/enginePrimitives';
 interface TurningPointSpotlightProps {
   turningPoint: DramaticTurningPointRecord;
   characterName: string;
+  guardianContext?:{planet:string;policy:string;source:string};
   onResolveChoice: (choiceId: string) => void;
 }
 
 const SCENE_ART_BY_KIND: Record<DramaticTurningPointKind, string> = {
+  guardian_rescue: 'art/moments/health.webp',
   war_homeworld: 'art/moments/battle.webp',
   friend_betrayal: 'art/hangar.webp',
   hostile_takeover: 'art/coruscant.webp',
@@ -25,6 +27,7 @@ const SCENE_ART_BY_KIND: Record<DramaticTurningPointKind, string> = {
 };
 
 const KIND_ICON_LABEL: Record<DramaticTurningPointKind, { icon: React.ReactNode; label: string }> = {
+  guardian_rescue:{icon:<ShieldAlert className="w-4 h-4" aria-hidden="true"/>,label:'Guardian response'},
   war_homeworld: {
     icon: <Flame className="w-4 h-4" aria-hidden="true" />,
     label: 'Homeworld Crisis',
@@ -57,7 +60,7 @@ const TONE_ACCENT: Record<TurningPointChoice['tone'], string> = {
 
 export const TurningPointSpotlight: React.FC<TurningPointSpotlightProps> = ({
   turningPoint,
-  characterName,
+  characterName,guardianContext,
   onResolveChoice,
 }) => {
   const firstChoiceRef = useRef<HTMLButtonElement | null>(null);
@@ -147,6 +150,7 @@ export const TurningPointSpotlight: React.FC<TurningPointSpotlightProps> = ({
             {turningPoint.narrative}
           </p>
 
+          {turningPoint.kind==='guardian_rescue'&&guardianContext&&<section data-testid="guardian-rescue-source" className="rounded-lg border border-[#71C6B2]/45 p-3 text-xs text-[#CBD5E1] space-y-1"><b className="text-[#B9F5E7]">Recorded emergency · {guardianContext.planet}</b><p>{guardianContext.source}</p><p>Childhood mortality: {guardianContext.policy}. Choosing safe stabilization needs no fee or action point. A treatment option appears only if actual care and payer are available.</p></section>}
           {/* Deliberate High-Stakes Choices */}
           <div className="space-y-2" role="group" aria-label="Turning point decisions">
             {turningPoint.choices.map((choice, idx) => (

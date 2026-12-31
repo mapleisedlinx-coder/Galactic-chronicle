@@ -1,3 +1,4 @@
+import {replayActionRng} from './replay/model';
 import {hasPendingMobility} from './lifeAvailability';
 import { runUsualRoutine, getUsualRoutine } from './daily/routines';
 import { affairsAlert } from './shadows';
@@ -216,7 +217,7 @@ export function executeAnnualRoutine(
   state: CharacterState,
   catalog: GameCatalog,
   configOverride?: Partial<AnnualRoutineConfig>,
-  rng: RngFn = Math.random
+  rng: RngFn = replayActionRng(state,"annual-routine")
 ): AnnualRoutineExecutionResult {
   if (!state.alive || state.prison || hasPendingRoutineDecision(state)) {
     return {
@@ -478,7 +479,7 @@ export function runSmartYears(
   state: CharacterState,
   years: number,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng?: RngFn
 ): SmartSimResult {
   const targetYears = Math.max(1, Math.min(10, Math.round(years)));
   const config = getEffectiveRoutineConfig(state);

@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import type {
   CharacterState,
   ElectionOverview,
@@ -72,6 +73,7 @@ export function evaluateElectionTierEligibility(
   const rep = state.factionRep?.[state.factionId] ?? 0;
   const fame = state.celebrity?.fame ?? 0;
   const reasons: string[] = [];
+  if(isScenarioCurrentJob(state))reasons.push('Leave the scenario office before filing for another elected appointment.');
 
   const jurisdiction=filingJurisdictionLock(state,catalog);
   if(jurisdiction)reasons.push(jurisdiction);

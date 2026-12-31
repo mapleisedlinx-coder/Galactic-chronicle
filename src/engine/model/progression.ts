@@ -256,6 +256,7 @@ export interface YouthTrackDefinition {
 }
 
 export interface SpouseCareerInfo {
+  spouseId?:string;
   spouseName: string;
   occupation: string;
   sector: string;

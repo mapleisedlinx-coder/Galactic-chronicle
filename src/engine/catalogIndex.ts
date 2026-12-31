@@ -1,3 +1,5 @@
+import {getJobCatalogIndices} from './catalogJobLookup';
+import { isScenarioCurrentJob } from './sovereignScenario/model';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { getJobArchetype as classifyCareerCategory } from './careerCategories';
 export function getJobArchetype(job: JobData): string { return classifyCareerCategory(job); }
@@ -86,42 +88,11 @@ function buildIdMap<T extends { id: string }>(items: T[] | undefined): Map<strin
   return map;
 }
 
-function buildJobIndices(jobs: JobData[]): {
-  jobsById: Map<string, JobData>;
-  jobsByEraId: Map<string, JobData[]>;
-  jobsByEraFaction: Map<string, JobData[]>;
-} {
-  const jobsById = new Map<string, JobData>();
-  const jobsByEraId = new Map<string, JobData[]>();
-  const jobsByEraFaction = new Map<string, JobData[]>();
-  for (let i = 0; i < jobs.length; i++) {
-    const job = jobs[i];
-    jobsById.set(job.id, job);
-    for (let e = 0; e < job.era.length; e++) {
-      const eraId = job.era[e];
-      let eraList = jobsByEraId.get(eraId);
-      if (!eraList) {
-        eraList = [];
-        jobsByEraId.set(eraId, eraList);
-      }
-      eraList.push(job);
-      const key = `${eraId}\u0000${job.faction}`;
-      let facList = jobsByEraFaction.get(key);
-      if (!facList) {
-        facList = [];
-        jobsByEraFaction.set(key, facList);
-      }
-      facList.push(job);
-    }
-  }
-  return { jobsById, jobsByEraId, jobsByEraFaction };
-}
-
 function getCatalogIndex(catalog: GameCatalog): CatalogIndex {
   let idx = catalogIndexCache.get(catalog);
   const milestones = catalog.careerMilestones ?? [];
   if (!idx) {
-    const jobIdx = buildJobIndices(catalog.jobs);
+    const jobIdx = getJobCatalogIndices(catalog.jobs);
     idx = {
       erasRef: catalog.eras,
       erasLen: catalog.eras.length,
@@ -168,7 +139,7 @@ function getCatalogIndex(catalog: GameCatalog): CatalogIndex {
   if (idx.jobsRef !== catalog.jobs || idx.jobsLen !== catalog.jobs.length) {
     idx.jobsRef = catalog.jobs;
     idx.jobsLen = catalog.jobs.length;
-    const jobIdx = buildJobIndices(catalog.jobs);
+    const jobIdx = getJobCatalogIndices(catalog.jobs);
     idx.jobsById = jobIdx.jobsById;
     idx.jobsByEraId = jobIdx.jobsByEraId;
     idx.jobsByEraFaction = jobIdx.jobsByEraFaction;
@@ -237,22 +208,22 @@ export function getCharacterCareerTier(
   state: CharacterState,
   catalog: GameCatalog
 ): number {
-  const currentTier = getJobById(catalog, state.currentJobId, state)?.rankTier ?? 1;
+  const currentTier = isScenarioCurrentJob(state)?1:getJobById(catalog, state.currentJobId, state)?.rankTier ?? 1;
   const historyMaxTier = (state.careerHistory ?? []).reduce(
-    (max, entry) => Math.max(max, entry.rankTier ?? 1),
+    (max, entry) => entry.source==='sovereign-scenario'?max:Math.max(max, entry.rankTier ?? 1),
     1
   );
-  const recordedMaxTier = state.highestRankTier ?? 1;
+  const recordedMaxTier = state.sovereignScenario?historyMaxTier:state.highestRankTier ?? 1;
   return Math.max(1, currentTier, historyMaxTier, recordedMaxTier);
 }
 
 export function getTotalCareerYearsServed(state: CharacterState): number {
   const historyYears = (state.careerHistory ?? []).reduce(
-    (sum, entry) => sum + (entry.yearsServed ?? 0),
+    (sum, entry) => sum + (entry.source==='sovereign-scenario'?0:entry.yearsServed ?? 0),
     0
   );
   const hasOpenEntry = (state.careerHistory ?? []).some((e) => e.endYear === null);
-  if (!hasOpenEntry && state.currentJobId && state.yearsInCurrentJob > 0) {
+  if (!hasOpenEntry && state.currentJobId && !isScenarioCurrentJob(state) && state.yearsInCurrentJob > 0) {
     return historyYears + state.yearsInCurrentJob;
   }
   return historyYears;
@@ -798,6 +769,7 @@ export function checkJobMinigameEligibility(state: CharacterState, mg: JobMiniga
   const reasons: string[] = [];
   const job = getJobById(catalog, state.currentJobId);
   if (!state.alive) reasons.push('Character is deceased');
+  if (isScenarioCurrentJob(state)) reasons.push('Use the public office duties instead of private career rewards');
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if (lifeDecisionBusy(state) || state.pendingProceduralEvent) reasons.push('Resolve active alert first');
   if(state.retirement || (job && !job.era.includes(state.eraId))) reasons.push('No active assignment in this era');

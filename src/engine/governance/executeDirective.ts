@@ -936,6 +936,6 @@ export function executeGalacticDirective(
         proceduralLoreLog: nextLoreLog.slice(0, 20),
       },
       chronicle: prependChronicle(entry, state.chronicle),
-    },profile.rankTier,'directive',directive.id,directive.minTier>=7),
+    },profile.rankTier,'directive',directive.id,directive.minTier>=7,catalog),
   };
 }

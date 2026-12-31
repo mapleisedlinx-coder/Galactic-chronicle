@@ -10,7 +10,7 @@ import { makeMonotonicChronicleId } from './chronicleIds';
 import { getStarshipDeckBonuses } from './forgeAndShowdowns';
 import { getCanonDivergenceBonusSummary } from './canonDivergence';
 import { getLivingCompanionBonuses } from './livingCompanions';
-import { evaluateBorderShiftImpact } from './borderShiftImpact';
+import { marketBorderStatus } from './borderShiftImpact';
 import type {
   CharacterState,
   GalacticCommodityDef,
@@ -120,7 +120,7 @@ export function getGalacticMarketQuotes(
     (state.militaryCombat?.deploymentsUsedThisYear ?? 0) > 0;
 
   const climate = state.world ? market(state) : null;
-  const borderImpact = catalog ? evaluateBorderShiftImpact(state, catalog, state.currentPlanetId) : null;
+  const borderImpact = catalog ? marketBorderStatus(state, catalog, state.currentPlanetId) : null;
   return COMMODITIES.map((def) => {
     let mult = 1.0;
     let reason = 'Standard sector exchange parity';

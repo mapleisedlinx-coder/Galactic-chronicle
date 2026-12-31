@@ -1,4 +1,6 @@
+import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { getJobArchetype } from '../careerCategories';
+import {createFirstCatalogJobLookup} from '../catalogJobLookup';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
 import type {
@@ -157,8 +159,10 @@ export function getJobTrackInfo(
           ? [job.promotionPath.nextJobId]
           : [];
 
+  if(branchIds.length===0)return {isTrackApex:job.rankTier>=15,maxTrackTier:job.rankTier};
+  const byId=createFirstCatalogJobLookup(catalog);
   const validNext = branchIds
-    .map((id) => catalog.jobs.find((j) => j.id === id))
+    .map(byId)
     .filter((j): j is JobData => Boolean(j));
 
   if (validNext.length === 0) {
@@ -185,7 +189,7 @@ export function getJobTrackInfo(
             ? [curr.promotionPath.nextJobId]
             : [];
     for (const nid of nextIds) {
-      const nj = catalog.jobs.find((j) => j.id === nid);
+      const nj = byId(nid);
       if (nj && !visited.has(nj.id)) queue.push(nj);
     }
   }
@@ -232,7 +236,9 @@ export function getTierAuthorityProfile(
 ): TierAuthorityProfile {
   catalog = catalogForCharacter(catalog,state);
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
-  if (!job || !isJobAgeEligible(state.age, job)) {
+  if (!job || !state.alive || state.prison || state.retirement || isScenarioCurrentJob(state) || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job) ||
+    (job.rankTier>=14&&!job.civilianInstitution&&job.faction!=='independent_civilian'&&job.faction!==state.factionId) ||
+    (job.rankTier>=14&&!state.careerHistory.some(h=>h.jobId===job.id&&h.rankTier===job.rankTier&&h.factionId===job.faction&&h.endYear===null&&Number.isSafeInteger(h.startYear)&&h.startYear<=state.currentYear))) {
     return {
       rankTier: 0,
       maxTrackTier: 1,

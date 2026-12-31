@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from './sovereignScenario/model';
 import { noteAuthorityDismissal } from './reappointment';
 /** Accountability belongs to actual offices, companies and commissions, not to
  * a title or a player's bank balance alone. All outcomes use existing systems. */
@@ -55,7 +56,7 @@ function authorityLedger(s:CharacterState):AuthorityAccountability {
   return sanitizeAuthorityAccountability(s.powerAccountability,s.id,s.currentYear)??{};
 }
 function responsibilities(s: CharacterState, c: GameCatalog): Responsibility[] {
-  if (!s.alive || s.prison || s.age < 18 || s.sandboxRules?.challenge!=null) return [];
+  if (isScenarioCurrentJob(s)||!s.alive || s.prison || s.age < 18 || s.sandboxRules?.challenge!=null) return [];
   const result: Responsibility[] = [];
   const job = getJobById(c,s.currentJobId);
   const allegianceRep = clamp(s.factionRep[s.factionId] ?? 0,-100,100);

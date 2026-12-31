@@ -27,7 +27,7 @@ function findNextPromotionJob(currentJob: JobData, catalog: GameCatalog): JobDat
 export function isOrganicPromotionTarget(state: CharacterState, targetId: string, catalog: GameCatalog): boolean {
   const current = getJobById(catalog,state.currentJobId);
   const target = getJobById(catalog,targetId);
-  return Boolean(current && target && target.rankTier===current.rankTier+1 && target.rankTier < 15 && getEarnedCareerPromotionGate(state,target.rankTier).met && !getBusinessTierFromJobId(current.id) &&
+  return Boolean(current && target && target.rankTier===current.rankTier+1 && target.rankTier < 15 && getEarnedCareerPromotionGate(state,target.rankTier,catalog,current).met && !getBusinessTierFromJobId(current.id) &&
     !getBusinessTierFromJobId(target.id) && isJobAgeEligible(state.age,current) &&
     isJobAgeEligible(state.age,target) && declaredPromotionTargets(current).includes(targetId) && checkPromotionEligibility(state,catalog,targetId).eligible);
 }

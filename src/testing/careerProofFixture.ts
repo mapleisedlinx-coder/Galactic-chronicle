@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import type { CharacterState, GameCatalog, JobData } from '../engine/types';
+import { getJobById,getMinigamesForJob,getJobArchetype } from '../engine/catalogIndex';
+import {getMeritSpecialty} from '../engine/simulation/jobMeritProfiles';
+import {ensureAnnualApLedger} from '../engine/actionPoints';
 import { getEarnedCareerPromotionGate } from '../engine/governance/apexProof';
 import { executeJobOperation, getAvailableJobOperations } from '../engine/simulation/jobOperations';
 
@@ -11,17 +14,25 @@ export function withFixtureTenure<T extends CharacterState>(state:T,years=state.
     r.jobId===state.currentJobId&&r.endYear===null?{...r,startYear:started,yearsServed:years}:r)};
 }
 /** Synthetic prerequisites for unit tests of independent reward/charter/catalog behavior, not progression. */
-export function withFixtureCareerProof<T extends CharacterState>(state:T,targetTier:number):T {
+export function withFixtureCareerProof<T extends CharacterState>(state:T,targetTier:number,catalog:GameCatalog):T {
   assert.ok(state.currentJobId);
   assert.ok(state.yearsInCurrentJob>=1);
   const dated=withFixtureTenure(state);
   const starts=dated.currentYear-dated.yearsInCurrentJob;
-  const result={...dated,apexPromotionProof:{owner:dated.id,jobId:dated.currentJobId!,startedYear:starts,outcomes:[
-    {id:'fixture-field-report',kind:'field' as const,year:starts,substantial:false},
-    {id:'fixture-exemplary-duty',kind:'duty' as const,year:dated.currentYear,substantial:true},
-    {id:'fixture-second-field-report',kind:'field' as const,year:dated.currentYear,substantial:false},
-  ]}};
-  assert.ok(getEarnedCareerPromotionGate(result,targetTier).met);
+  const job=getJobById(catalog,dated.currentJobId,dated);assert.ok(job);
+  const specialty=getMeritSpecialty(job,getJobArchetype(job));
+  const operations=getAvailableJobOperations({...dated,pendingEventId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,pendingTransitionId:null},catalog);
+  const routine=operations.find(o=>o.riskTier==='routine')?.id??job.id+'__op_'+specialty+'_routine';
+  const tactical=operations.find(o=>o.riskTier==='tactical')?.id??job.id+'__op_'+specialty+'_tactical';
+  const duty=getMinigamesForJob(job,catalog)[0];assert.ok(duty);
+  const ledger=ensureAnnualApLedger(dated);
+  const result={...dated,annualApLedger:{...ledger,actionUsage:{...ledger.actionUsage,['job_op:'+tactical]:1,['minigame:job:'+duty.id]:1}},
+    apexPromotionProof:{owner:dated.id,jobId:job.id,startedYear:starts,outcomes:[
+      {id:routine,kind:'field' as const,year:starts,substantial:false},
+      {id:duty.id,kind:'duty' as const,year:dated.currentYear,substantial:true},
+      {id:tactical,kind:'field' as const,year:dated.currentYear,substantial:true},
+    ]}};
+  assert.ok(getEarnedCareerPromotionGate(result,targetTier,catalog,job).met);
   return result;
 }
 /** Explicit prior appointment for fixtures exercising unrelated milestone or reappointment rules. */
@@ -37,4 +48,15 @@ export function doCareerOperation<T extends CharacterState>(state:T,catalog:Game
   const result=executeJobOperation(state,op.id,catalog,()=>0);
   assert.ok(result.success&&result.passed,result.message);
   return result.state;
+}
+
+/** A controlled existing office for unit tests that isolate policy/presentation
+ * from appointment acquisition. No production code calls this helper. */
+export function withFixtureAuthorityAppointment<T extends CharacterState>(state:T,catalog:GameCatalog):T{
+  const job=getJobById(catalog,state.currentJobId,state);assert.ok(job);
+  const started=state.currentYear-Math.max(0,state.yearsInCurrentJob);
+  return {...state,factionId:job.faction,careerHistory:[
+    ...state.careerHistory.filter(h=>h.endYear!==null),
+    {jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:started,endYear:null,yearsServed:Math.max(0,state.yearsInCurrentJob)}
+  ]};
 }

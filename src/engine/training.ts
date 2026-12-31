@@ -1,3 +1,4 @@
+import {replayActionRng} from './replay/model';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
 import { checkActivityEligibility } from './catalogIndex';
@@ -110,7 +111,7 @@ export function trainOnce(
   state: CharacterState,
   catalog: GameCatalog,
   focus: AnnualRoutineTrainFocus,
-  rng: RngFn = Math.random,
+  rng: RngFn = replayActionRng(state,"training:"+focus),
   budget = state.annualRoutine?.autoTrainBudget
 ) {
   const session = planTrainingSession(state, catalog, focus, budget);

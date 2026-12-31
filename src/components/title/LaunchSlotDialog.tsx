@@ -1,3 +1,4 @@
+import {SaveLifeMode} from './SaveLifeMode';
 import { useEffect, useRef, useState } from 'react';
 import { Archive, AlertTriangle, X } from 'lucide-react';
 import { formatGalacticYear } from '../../engine/enginePrimitives';
@@ -11,12 +12,14 @@ export function LaunchSlotDialog({slots,defaultSlot,name,age,busy,error,retry,on
 }){
   const [selected,setSelected]=useState<SaveSlotId>(defaultSlot);const [replace,setReplace]=useState(false);
   const close=useRef<HTMLButtonElement>(null);
+  const dialog=useRef<HTMLElement>(null);
   useEffect(()=>{close.current?.focus();},[]);
+  useEffect(()=>{const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!busy){e.preventDefault();e.stopImmediatePropagation();onCancel();return;}if(e.key==='Tab'&&dialog.current){const focusable=Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')).filter(e=>e.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable.at(-1)!;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};window.addEventListener('keydown',key,true);return()=>window.removeEventListener('keydown',key,true);},[busy,onCancel]);
   useEffect(()=>{setSelected(defaultSlot);setReplace(false);},[slots,defaultSlot]);
   const chosen=slots.find(x=>x.slot.slotId===selected);
   const occupied=chosen&&!chosen.slot.isEmpty;
   return <div className="fixed inset-0 z-[130] bg-black/80 flex items-end sm:items-center justify-center sm:p-4" onClick={e=>{if(e.target===e.currentTarget&&!busy)onCancel();}}>
-    <section role="dialog" aria-modal="true" aria-labelledby="launch-title" data-testid="launch-slot-dialog" className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-xl border border-white/20 bg-[#11151B] text-[#ECEFF4] overflow-y-auto">
+    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby="launch-title" data-testid="launch-slot-dialog" className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-xl border border-white/20 bg-[#11151B] text-[#ECEFF4] overflow-y-auto">
       <header className="sticky top-0 z-10 bg-[#11151B] border-b border-white/10 p-4 flex items-center justify-between gap-3">
         <div className="min-w-0"><h2 id="launch-title" className="text-lg font-bold">Choose where this life begins</h2><p className="text-xs text-[#CBD5E1] break-words">{name} · Age {age}. Your other lives stay unchanged.</p></div>
         <button style={{minHeight:46,minWidth:46}} ref={close} type="button" aria-label="Cancel new life" data-testid="launch-cancel-btn" disabled={busy} onClick={onCancel} className="min-w-[46px] min-h-[46px] rounded-lg border border-white/20 grid place-items-center"><X size={19}/></button>
@@ -24,7 +27,7 @@ export function LaunchSlotDialog({slots,defaultSlot,name,age,busy,error,retry,on
       <div className="p-4 space-y-3">
         <div role="group" aria-label="Destination save slot" className="space-y-2">
           {slots.map(({slot})=><button key={slot.slotId} style={{minHeight:52}} type="button" disabled={busy} data-testid={'launch-slot-'+slot.slotId} aria-pressed={selected===slot.slotId} onClick={()=>{setSelected(slot.slotId as SaveSlotId);setReplace(false);}} className={`w-full min-h-[52px] rounded-lg border p-3 text-left text-xs break-words ${selected===slot.slotId?'border-[#E0A43E] bg-[#27231C]':'border-white/15 bg-[#0D1015]'}`}>
-            <strong className="block text-sm">{slot.label} · {slot.isEmpty?'Empty':'Occupied'}</strong>{!slot.isEmpty&&<span className="block text-[#CBD5E1]">{slot.characterName} · Age {slot.age} · {slot.eraName??slot.eraId} · {slot.currentYear!==undefined?formatGalacticYear(slot.currentYear):'Unknown year'}{slot.timelineName?' · '+slot.timelineName:''}</span>}
+            <strong className="block text-sm">{slot.label} · {slot.isEmpty?'Empty':'Occupied'}</strong>{!slot.isEmpty&&<span className="block text-[#CBD5E1]">{slot.characterName} · Age {slot.age} · {slot.eraName??slot.eraId} · {slot.currentYear!==undefined?formatGalacticYear(slot.currentYear):'Unknown year'}{slot.timelineName?' · '+slot.timelineName:''}</span>}{!slot.isEmpty&&<SaveLifeMode slot={slot}/>}
           </button>)}
         </div>
         {occupied&&<div data-testid="launch-overwrite-warning" className="rounded-lg border border-[#F4D18C]/50 bg-[#291E14] p-3 space-y-2 text-sm">

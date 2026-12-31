@@ -511,13 +511,22 @@ test('premature death can trigger during hazardous wartime age-up when fatal RNG
 
   const citizen = createCharacter(
     cwCatalog,
-    { name: 'Daro', eraId: 'clone_wars', factionId: 'independent_civilian', startingAge: 10 },
+    { name: 'Daro', eraId: 'clone_wars', factionId: 'independent_civilian', startingAge: 18 },
     fixedRng(0.5)
   );
   citizen.stats.health = 20; // Critical health elevates premature death risk
   const fatalYear = ageUpYear(citizen, cwCatalog, fixedRng(0.001));
   assert.equal(fatalYear.alive, false);
   assert.ok(fatalYear.causeOfDeath && fatalYear.causeOfDeath.length > 10);
+  // The identical fatal roll in childhood now requires an actual emergency care decision.
+  const ward=createCharacter(cwCatalog,{name:'Daro ward',eraId:'clone_wars',factionId:'independent_civilian',startingAge:10},fixedRng(0.5));
+  ward.stats.health=20;
+  const emergency=ageUpYear(ward,cwCatalog,fixedRng(0.001));
+  assert.equal(emergency.alive,true);
+  assert.equal(emergency.age,ward.age+1);
+  assert.equal(emergency.guardianRescue?.kind,'annual-accident');
+  assert.equal(emergency.pendingTurningPoint?.kind,'guardian_rescue');
+  assert.equal(emergency.causeOfDeath,null);
 });
 
 test('strict age barriers, promotion ladder, species gating, and formatGalacticYear remain intact', async () => {
@@ -624,11 +633,11 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   );
 
   // Branch B works: Private (T1) -> Spec-Ops Candidate (T2) -> Death Trooper (T3)
-  const asSpecOpsStep = promoteCharacter(withFixtureCareerProof(trooper,2), empCatalog, 'imp_stormtrooper_br2_b2');
+  const asSpecOpsStep = promoteCharacter(withFixtureCareerProof(trooper,2,empCatalog), empCatalog, 'imp_stormtrooper_br2_b2');
   assert.equal(asSpecOpsStep.success, true);
   assert.equal(asSpecOpsStep.state.currentJobId, 'imp_stormtrooper_br2_b2');
   const asSpecOps = promoteCharacter(
-    withFixtureCareerProof({ ...asSpecOpsStep.state, yearsInCurrentJob: 6, promotionMerit: 95 },3),
+    withFixtureCareerProof({ ...asSpecOpsStep.state, yearsInCurrentJob: 6, promotionMerit: 95 },3,empCatalog),
     empCatalog,
     'imp_death_trooper_specops'
   );
@@ -655,7 +664,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of imperialArmyLadder) {
     armyChar.yearsInCurrentJob = 12;
     armyChar.promotionMerit = 95;
-    const res = promoteCharacter(withFixtureCareerProof(armyChar,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(armyChar,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier,empCatalog), empCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     armyChar = res.state;
@@ -699,7 +708,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of imperialNavyLadder) {
     naval.yearsInCurrentJob = 12;
     naval.promotionMerit = 95;
-    const res = promoteCharacter(withFixtureCareerProof(naval,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(naval,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier,empCatalog), empCatalog, nextId);
     assert.equal(res.success, true, `Failed naval promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     naval = res.state;
@@ -741,7 +750,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of garLadder) {
     clone.yearsInCurrentJob = 12;
     clone.promotionMerit = 95;
-    const res = promoteCharacter(withFixtureCareerProof(clone,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), cwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(clone,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier,cwCatalog), cwCatalog, nextId);
     assert.equal(res.success, true, `Failed GAR promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     clone = res.state;
@@ -846,7 +855,7 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   admiral.yearsInCurrentJob = 7;
   admiral.promotionMerit = 60;
 
-  const promo = promoteCharacter(withFixtureCareerProof(admiral,8), empCatalog, 'imp_star_destroyer_cpt');
+  const promo = promoteCharacter(withFixtureCareerProof(admiral,8,empCatalog), empCatalog, 'imp_star_destroyer_cpt');
   assert.equal(promo.success, true, promo.message);
   assert.equal(promo.state.pendingCareerMilestoneId, 'ms_mil_imperial_star_destroyer');
 
@@ -1061,7 +1070,7 @@ test('Political career ladders work end-to-end', async () => {
     polChar.yearsInCurrentJob = 12;
     polChar.promotionMerit = 95;
     polChar.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(withFixtureCareerProof(polChar,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), cwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(polChar,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier,cwCatalog), cwCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     polChar = res.state;
@@ -1104,7 +1113,7 @@ test('Political career ladders work end-to-end', async () => {
     impPol.yearsInCurrentJob = 12;
     impPol.promotionMerit = 95;
     impPol.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(withFixtureCareerProof(impPol,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(impPol,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier,empCatalog), empCatalog, nextId);
     assert.equal(res.success, true, `Failed Imperial political promotion to ${nextId}: ${res.message}`);
     impPol = res.state;
   }
@@ -1144,7 +1153,7 @@ test('Political career ladders work end-to-end', async () => {
     spacer.yearsInCurrentJob = 12;
     spacer.promotionMerit = 95;
     spacer.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(withFixtureCareerProof(spacer,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), gcwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(spacer,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier,gcwCatalog), gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent promotion to ${nextId}: ${res.message}`);
     spacer = res.state;
   }
@@ -1184,7 +1193,7 @@ test('Political career ladders work end-to-end', async () => {
     mayor.yearsInCurrentJob = 12;
     mayor.promotionMerit = 95;
     mayor.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(withFixtureCareerProof(mayor,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), gcwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(mayor,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier,gcwCatalog), gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent Politics promotion to ${nextId}: ${res.message}`);
     mayor = res.state;
   }
