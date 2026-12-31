@@ -83,6 +83,7 @@ export function applyLivingPulsePostChoice(
       currentJobId: targetJob.id,
       yearsInCurrentJob: 0,
       promotionMerit: 10,
+      apexPromotionProof: undefined,
       highestRankTier: Math.max(state.highestRankTier ?? 1, targetJob.rankTier),
       careerHistory: nextHistory,
       relationships: updatedRels,

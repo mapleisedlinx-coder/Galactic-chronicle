@@ -19,6 +19,7 @@ import { HomeShowcase } from '../HomeShowcase';
 import { ensureRealEstateState } from '../../engine/realEstateHousehold';
 import { LifeHealthSection } from '../LifeHealthSection';
 import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
+import { LocalChapterCard } from '../LocalChapterCard';
 import type { useLifePanel } from './useLifePanel';
 
 type Props = Pick<ReturnType<typeof useLifePanel>,
@@ -64,6 +65,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
             onCommitExpansionState={onCommitExpansionState}
           />
           {state.age >= 6 && <FamilySupport state={state} commit={onCommitExpansionState} />}
+          <LocalChapterCard state={state} catalog={catalog} commit={onCommitExpansionState} scope="residence" showArt/>
           <PlanetaryLivingAlmanacCard
             state={state}
             catalog={catalog}

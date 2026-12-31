@@ -1,3 +1,4 @@
+import {withFixtureCareerProof} from '../testing/careerProofFixture';
 import { getMinigamesForJob } from './catalogIndex';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -892,11 +893,14 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
       for(const duty of duties){const outcome=executeJobOperation(risingImp,duty.id,gcwCatalog,()=>0);assert.ok(outcome.success&&outcome.passed,duty.id);risingImp=outcome.state;}
       risingImp={...risingImp,stats:qualifiedStats};
     }
-    const opts = getPromotionOptions({ ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100 }, gcwCatalog);
+    const nextState={...risingImp,yearsInCurrentJob:15,promotionMerit:100,credits:500000};
+    const fromRank=getJobById(gcwCatalog,risingImp.currentJobId!,risingImp)?.rankTier??0;
+    const ready=fromRank<14?withFixtureCareerProof(nextState,fromRank+1):nextState;
+    const opts = getPromotionOptions(ready, gcwCatalog);
     assert.ok(opts.length > 0, `Expected promotion options from ${risingImp.currentJobId}`);
     const nextOpt = opts.sort((a, b) => b.targetJob.rankTier - a.targetJob.rankTier)[0];
     const pRes = promoteCharacter(
-      { ...risingImp, yearsInCurrentJob: 15, promotionMerit: 100, credits: 500000 },
+      ready,
       gcwCatalog,
       nextOpt.targetJob.id
     );
@@ -1001,7 +1005,9 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
     stats: { health: 90, morale: 90, intellect: 90, combat: 90, charisma: 92 },
     factionRep: { galactic_empire: 95 },
   };
-  const path9 = getCareerPathSummary(commodore, gcwCatalog);
+  const passivePath=getCareerPathSummary(commodore,gcwCatalog);
+  assert.notEqual(passivePath.milestones.find(m=>m.tier===10)?.shortcutType,'promote_next');
+  const path9 = getCareerPathSummary(withFixtureCareerProof(commodore,10), gcwCatalog);
   assert.equal(path9.currentTier, 9);
   assert.equal(path9.progressPct, 45);
   assert.equal(path9.nextMilestoneTier, 10);

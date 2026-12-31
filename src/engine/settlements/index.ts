@@ -91,7 +91,7 @@ export function settlementView(s:Life,c:GameCatalog,id=s.currentPlanetId){
  const holdAP=!hasActionPoints(s)?'Need 1 AP.':'';
  const current=r.project;const identity=localIdentityPolicy(s,p,q.controller);const experienceContact=s.age>=18?local.find(x=>!x.isChild&&!historyFor(s,x).estranged&&x.autonomousLife?.track===experienceTrack[identity.profile.kind]):undefined;
  const choices:{ticket:SettlementTicket;label:string;detail:string;ap:number;credits:number;lock:string}[]=[];
- function add(action:SettlementAction,label:string,detail:string,ap:number,credits:number,lock:string,kind?:InstitutionKind){choices.push({ticket:{planet:id,owner:s.id,year:s.currentYear,action,kind},label,detail,ap,credits,lock:busy||lock||(ap?holdAP:'')||(s.credits<credits?'Need '+credits+' cr.':'')});}
+ function add(action:SettlementAction,label:string,detail:string,ap:number,credits:number,lock:string,kind?:InstitutionKind){choices.push({ticket:{planet:id,owner:s.id,year:s.currentYear,action,kind},label,detail,ap,credits,lock:busy||lock||(ap?holdAP:'')||(credits>0&&s.credits<credits?'Need '+credits+' cr.':'')});}
  const age=(n:number)=>s.age<n?'Age '+n+'+.':'';
  if(r.lastReadYear!==s.currentYear)add('listen','Read the local bulletin','See what residents are dealing with. No resource change.',0,0,age(6));
  if(!current){const k=projectKind(r);if(r.improvements[k]<3)add('start','Propose '+names[k].project.toLowerCase(),'Start a local improvement; it still takes years and actual community work.',1,0,age(18)||(!canOpenCivicProject(s,p)?identity.siege?'New projects are paused during siege.':'No independent civic project authority at this remote location.':'')||identity.permitLock,k);}

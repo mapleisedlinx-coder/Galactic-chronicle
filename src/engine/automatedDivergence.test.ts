@@ -13,6 +13,7 @@ import {
   performPoliticalAction,
   recordGameplayDivergenceSignal,
   resolveElectionDay,
+  runCampaignAction,
   resolveEventChoice,
 } from './engine';
 import {
@@ -91,7 +92,9 @@ describe('Automated Hands-Free Divergence Engine', () => {
       () => 0.2
     );
     assert.equal(run.success, true);
-    let campaigned = run.state;
+    const rally=runCampaignAction(run.state,'rally',BASE_CATALOG,()=>0.2);
+    assert.ok(rally.success,rally.message);
+    let campaigned = rally.state;
     campaigned = {
       ...campaigned,
       electionState: {

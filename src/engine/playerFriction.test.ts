@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
@@ -120,13 +121,18 @@ test('Organic promotion review accepts only a declared next role, never an unrel
   assert.ok(job);
   const applied = applyForJob(state,job.id,catalog);
   assert.equal(applied.success,true);
-  const ready = { ...applied.state, age: 30, yearsInCurrentJob: 4, promotionMerit: 60 };
+  const passive=withFixtureTenure({...applied.state,age:30,promotionMerit:60,
+    stats:{health:95,morale:95,intellect:95,combat:95,charisma:95},
+    factionRep:{...applied.state.factionRep,[job.faction]:95}},8);
+  assert.ok(!evaluateOrganicCareerEvent(passive,catalog,()=>0.01)?.id.startsWith('living_career_promo__'),'Passive tenure and merit cannot generate a promotion review');
+  const ready=doCareerOperation(passive,catalog);
   const valid = evaluateOrganicCareerEvent(ready,catalog,()=>0.01);
   assert.ok(valid);
   assert.ok(valid.id.startsWith('living_career_promo__'));
   assert.equal(checkEventChoiceAvailable(ready,valid.choices[0],catalog,valid).eligible,true);
   const promoted = applyLivingPulsePostChoice(ready,valid.id,'lp_promo_accept',true,catalog);
   assert.notEqual(promoted.currentJobId,job.id);
+  assert.equal(promoted.apexPromotionProof,undefined);
   const invalidTarget = getJobsForEra(catalog,era.id).find(j => j.id!==job.id && j.id!==promoted.currentJobId &&
     !getBusinessTierFromJobId(j.id) && j.rankTier === 2 &&
     ![...(job.promotionPath?.branchJobIds??[]),...(job.promotion_paths??[])].includes(j.id))!;

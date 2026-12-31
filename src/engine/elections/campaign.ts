@@ -367,7 +367,7 @@ export function runCampaignAction(
     scandalExposure,
     debatesWon,
     actionsTakenThisYear: [...campaign.actionsTakenThisYear, actionId],
-    totalActionsTaken: campaign.totalActionsTaken + 1,
+    totalActionsTaken: completedElectionCampaignActions(campaign.totalActionsTaken) + 1,
   };
 
   return {
@@ -423,3 +423,8 @@ export function withdrawFromCampaign(
     message: `Withdrew candidacy for ${campaign.officeTitle}.`,
   };
 }
+
+/** Active participation is mandatory for an earned elected office. */
+export function requiredElectionCampaignActions(tierNumber:number):number { return tierNumber>=5?3:tierNumber>=3?2:1; }
+
+export function completedElectionCampaignActions(value:number|undefined):number {return typeof value==='number'&&Number.isSafeInteger(value)&&value>=0?value:0;}

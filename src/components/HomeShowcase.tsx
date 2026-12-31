@@ -3,6 +3,7 @@ import {readStorySaga} from '../engine/lifeSaga';
 import {formatGalacticYear} from '../engine/enginePrimitives';
 import {HOME_FURNISHINGS,ensureRealEstateState} from '../engine/realEstateHousehold';
 import {InventoryItemArt} from './InventoryItemArt';
+import {readInterestMementos} from '../engine/daily/hobbies';
 
 /** An optional view of real current possessions, not a new inventory or bonuses. */
 export function HomeShowcase({state,catalog}:{state:CharacterState;catalog:GameCatalog}) {
@@ -12,6 +13,7 @@ export function HomeShowcase({state,catalog}:{state:CharacterState;catalog:GameC
   const display=catalog.life.assets.filter(a=>owned.has(a.id)&&a.type==='collectible');
   const furniture=HOME_FURNISHINGS.filter(f=>home?.installedFurnishings.includes(f.id));
   const inherited=readStorySaga(state.storySaga,state.id,state.currentYear)?.inheritance??[];
+  const interestMementos=readInterestMementos(state);
   const archive=state.milestoneArchive?.owner===state.id?state.milestoneArchive.entries:[];
   const history=[...new Map([...state.chronicle,...archive].map(entry=>[entry.id,entry])).values()]
     .filter(e=>/^(?:Relocated:|Ended Lease:|Sold |Purchased |Leased |Primary Residence:)/.test(e.title)&&
@@ -32,6 +34,13 @@ export function HomeShowcase({state,catalog}:{state:CharacterState;catalog:GameC
       <h4 className="text-xs font-semibold">Inherited recorded memories</h4>
       <p className="text-xs text-[#A9B9CB]">These are family records, not physical items or financial entitlements.</p>
       {inherited.map(m=><article key={m.id} data-testid={'home-memory-'+m.id} className="rounded-md border border-white/10 p-2 space-y-1 text-xs"><b>{m.title}</b><p>{m.parent}{m.originYear!=null?' · '+formatGalacticYear(m.originYear):''}</p><p className="text-[#CBD5E1]">{m.fact}</p></article>)}
+    </section>}
+    {interestMementos.length>0&&<section data-testid="home-interest-mementos" className="space-y-2 border-t border-white/10 pt-2">
+      <h4 className="text-xs font-semibold">Recorded interests &amp; shared memories</h4>
+      <p className="text-xs text-[#A9B9CB]">These records reflect completed practice or sharing, not extra physical inventory or financial value.</p>
+      {interestMementos.slice(0,8).map(m=><article key={m.evidenceId} data-testid="home-interest-memory" data-evidence={m.evidenceId} className="rounded-md border border-white/10 p-2 text-xs space-y-1 break-words">
+        <b>{m.title}</b><p className="text-[#CBD5E1]">{m.planetName} · {formatGalacticYear(m.year)}{m.contactName?' · '+m.contactName:''}</p>
+      </article>)}
     </section>}
     {history.length>0&&<section data-testid="home-recorded-history" className="space-y-2 border-t border-white/10 pt-2">
       <h4 className="text-xs font-semibold">Recorded moves and property history</h4>

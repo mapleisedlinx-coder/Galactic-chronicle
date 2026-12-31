@@ -1,3 +1,4 @@
+import { runUsualRoutine, getUsualRoutine } from './daily/routines';
 import { affairsAlert } from './shadows';
 import { legendAlert } from './legends';
 import { alertFarshore } from './farshore';
@@ -231,6 +232,12 @@ export function executeAnnualRoutine(
 
   let cur = state;
   const stepsExecuted: string[] = [];
+  // This new optional habit never selects an interest, invitation, purchase or consequential choice.
+  const usual = getUsualRoutine(cur,catalog);
+  if(usual.status==='ready'){
+    const routine=runUsualRoutine(cur,catalog);
+    if(routine.success){cur=routine.state;stepsExecuted.push('Usual routine: '+usual.label+' (0 cr)');}
+  }
 
   // 0. Streamlined Youth Auto-Drill (Ages 4–16, zero AP cost)
   if (config.autoYouthFocus && cur.age >= 4 && cur.age <= 16) {

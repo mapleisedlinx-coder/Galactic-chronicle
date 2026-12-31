@@ -1,3 +1,4 @@
+import {LocalInterestsCard} from './LocalInterestsCard';
 import { authorityAccountabilityStatus } from '../engine/powerAccountability';
 import React, { useMemo, useState } from 'react';
 import {
@@ -237,6 +238,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
       className="col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/95 p-3 sm:p-3.5 space-y-3"
       style={{ gridColumn: '1 / -1' }}
     >
+      <LocalInterestsCard state={state} catalog={catalog} run={r=>commit(r.state,r.message,r.success?'confirm':'hazard')}/>
       {authorityAccountabilityStatus(state,catalog).map(review=>(
         <div key={review.kind} data-testid={'authority-status-'+review.kind} className="rounded-xl border border-white/10 bg-[#101b2a] p-3 space-y-1.5">
           <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">

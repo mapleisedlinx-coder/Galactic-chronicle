@@ -1,14 +1,9 @@
 {
-  "version": "10.4.0",
-  "codename": "Making Ends Meet",
-  "releasedLabel": "Version 10.4.0",
-  "summary": "See where your household credits go, compare an upcoming year with what actually settled, and make informed choices during hard times. Personal finances, institutional money, actual belongings and recorded family memories remain distinct.",
+  "version": "10.5.0",
+  "codename": "Living Places & Small Joys",
+  "releasedLabel": "Version 10.5.0",
+  "summary": "Make a life worth remembering through local chapters, optional interests and familiar routines. Career advancement now needs actual work and earned achievements, not passive years or merit alone.",
   "roadmap": [
-    {
-      "version": "10.5",
-      "title": "Living Places & Small Joys",
-      "goal": "Real local traditions, optional hobbies and routines, relationships with familiar places and meaningful community projects."
-    },
     {
       "version": "10.6",
       "title": "Interwoven Lives",
@@ -61,6 +56,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v105_earned_promotions",
+      "category": "careers",
+      "title": "Earn every career promotion",
+      "metric": "Tier-scaled active work proof",
+      "summary": "Ordinary and middle promotions now require successful career actions with rank-appropriate distinct evidence, while the existing apex safeguards remain. Proof is tied to the current appointment, and passive years, stale offers and direct rank skips cannot substitute for real work. Existing lawful ranks survive the update.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v105_local_chapters",
+      "category": "events",
+      "title": "Find small joys close to home",
+      "metric": "Optional local chapters · real places",
+      "summary": "Discover place-appropriate local opportunities, choose whether you want to participate or decline, and revisit recorded outcomes. Local restrictions, age, resources and actual people matter.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v105_interest",
+      "category": "upgrades",
+      "title": "Build a hobby that means something",
+      "metric": "Personal interest goals · earned progress",
+      "summary": "Choose an optional interest, pursue it through ordinary play, and share appropriate activities with actual acquaintances. Progress comes from real choices rather than a passive reward.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v105_routines",
+      "category": "upgrades",
+      "title": "Set your own everyday rhythm",
+      "metric": "Optional routine · review and opt out",
+      "summary": "Choose a familiar routine when eligible. See how it affects your year; stop it whenever you want. Critical needs and consequential decisions take priority.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v105_place",
+      "category": "artwork",
+      "title": "Your place in the galaxy",
+      "metric": "Actual residence · real recorded memories",
+      "summary": "See the location connected to your own life, with owned objects and factual visits or local recollections. Past residences remain part of your history when you move.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v104_receipt",
       "category": "upgrades",

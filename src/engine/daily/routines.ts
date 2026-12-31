@@ -1,5 +1,11 @@
 import { clampInteger as clamp } from '../limits';
 import { canTakeFreeRoutine, markFreeRoutineUsed } from '../actionPoints';
+import { smallOption, takeSmallAction } from '../yearChoices';
+import {isPeer,historyFor} from '../sharedLife';
+import {canVisit} from '../closeTies';
+import { performFamilyCheckIn } from './familyCheckIn';
+import { getQuietInterestBlock, localLeisureBlock, practiceQuietInterest, publicClubBlock } from './interest';
+import type { UsualRoutineId } from '../model/lore';
 import { enforceAttributeHardCaps } from '../statGrowth';
 import type { CharacterState, DailyRoutineDef, DailyRoutineId, GameCatalog } from '../types';
 import { getCombinedWorldCostDiscounts } from '../worldStoryEngine';
@@ -65,7 +71,7 @@ export function applyAnnualDailyRoutineEffects(
   if (d.morale) nextStats.morale = clamp(nextStats.morale + d.morale, 0, 100);
   if (d.intellect) nextStats.intellect = clamp(nextStats.intellect + d.intellect, 0, 100);
   if (d.charisma) nextStats.charisma = clamp(nextStats.charisma + d.charisma, 0, 100);
-  if (d.credits) credits = Math.max(0, credits + d.credits);
+  if (d.credits) credits += d.credits;
   if (d.forceIfSensitive && state.forceSensitive) {
     forceLevel = clamp(forceLevel + d.forceIfSensitive, 0, 100);
   }
@@ -88,6 +94,7 @@ export function enjoyLocalPlanetaryMeal(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Cannot use the local meal routine right now.' };
   }
+  if(catalog?.planets.length&&!catalog.planets.some(p=>p.id===state.currentPlanetId))return {state,success:false,message:'Current location is not charted.'};
   const daily = ensureDailyLifeState(state);
   const mealCheck = canTakeFreeRoutine(state, 'meal');
   if (!mealCheck.allowed || daily.lastMealYear === state.currentYear) {
@@ -104,7 +111,7 @@ export function enjoyLocalPlanetaryMeal(
   const mealDiscountPct = worldDiscounts.mealDiscountPct ?? 0;
   const cost = dish.price;
 
-  if (state.credits < cost) {
+  if (cost > 0 && state.credits < cost) {
     return {
       state,
       success: false,
@@ -155,6 +162,7 @@ export function celebrateActiveFestival(
   if (!state.alive || state.prison) {
     return { state, success: false, message: 'Unable to attend public festivals right now.' };
   }
+  if(catalog?.planets.length&&!catalog.planets.some(p=>p.id===state.currentPlanetId))return {state,success:false,message:'Current location is not charted.'};
   const daily = ensureDailyLifeState(state);
   if (daily.lastFestivalYear === state.currentYear) {
     return { state, success: false, message: 'You already celebrated this year’s planetary festival.' };
@@ -167,7 +175,7 @@ export function celebrateActiveFestival(
   const isChildFamilyOuting = state.age < AGE_GATES.ADULT_LOCAL_LEISURE;
   const cost = festival.cost;
 
-  if (state.credits < cost) {
+  if (cost > 0 && state.credits < cost) {
     return { state, success: false, message: `Need ${cost} cr to join ${festival.name}.` };
   }
 
@@ -205,4 +213,69 @@ export function celebrateActiveFestival(
     success: true,
     message: body,
   };
+}
+
+
+export const USUAL_ROUTINES: ReadonlyArray<{id:UsualRoutineId;label:string;ap:0|1}> = [
+  {id:'rest',label:'Rest at home',ap:0},
+  {id:'club',label:'Community strategy club',ap:0},
+  {id:'family_checkin',label:'Family holo-check-in',ap:0},
+  {id:'interest_practice',label:'Quiet interest practice',ap:1},
+];
+function routineBlock(state:CharacterState,id:UsualRoutineId,catalog:GameCatalog):string|undefined {
+  const block=localLeisureBlock(state);if(block)return block;
+  if(id==='rest')return smallOption(state,'rest').lock||undefined;
+  if(id==='club'){
+    const peer=state.relationships.find(r=>isPeer(r)&&canVisit(r)&&!historyFor(state,r).estranged);
+    if(peer&&peer.currentPlanetId!==state.currentPlanetId)return 'Club participant location is not confirmed here.';
+    return publicClubBlock(state,catalog)||smallOption(state,'club').lock||undefined;
+  }
+  if(id==='family_checkin'){
+    const living=state.relationships.filter(p=>p.alive!==false);
+    if(!living.length||living.some(p=>p.detained))return 'No safe family check-in currently available.';
+    const allowance=canTakeFreeRoutine(state,'check_in');
+    return allowance.allowed?undefined:allowance.message??'Check-in already used this year.';
+  }
+  if(id==='interest_practice')return getQuietInterestBlock(state,catalog);
+  return 'Unknown routine.';
+}
+export function getUsualRoutineOptions(state:CharacterState,catalog:GameCatalog) {
+  return USUAL_ROUTINES.map(o=>{
+    const reason=routineBlock(state,o.id,catalog);
+    return {...o,reason,pinAllowed:!reason||['Health is full','Done this year','Needs 1 AP.'].includes(reason),cost:0 as const};
+  });
+}
+export function getUsualRoutine(state:CharacterState,catalog:GameCatalog) {
+  const p=ensureDailyLifeState(state).usualRoutine;
+  const option=USUAL_ROUTINES.find(o=>o.id===p?.routineId);
+  if(!option)return {routineId:null,lastRunYear:p?.lastRunYear,recap:p?.recap,status:'off' as const,reason:undefined};
+  const used=p?.lastRunYear===state.currentYear, reason=used?'Already completed this year.':routineBlock(state,option.id,catalog);
+  return {routineId:option.id,label:option.label,ap:option.ap,lastRunYear:p?.lastRunYear,recap:p?.recap,
+    status:used?'completed' as const:reason?'suspended' as const:'ready' as const,reason};
+}
+export function pinUsualRoutine(state:CharacterState,routineId:UsualRoutineId|null,catalog:GameCatalog) {
+  const daily=ensureDailyLifeState(state);
+  if(routineId!==null){
+    if(!USUAL_ROUTINES.some(o=>o.id===routineId))return {state,success:false,message:'Unknown routine.'};
+    const reason=routineBlock(state,routineId,catalog);
+    // A useful habit may be chosen before it is needed (full health, annual free action already spent).
+    if(reason&&!['Health is full','Done this year','Needs 1 AP.'].includes(reason))
+      return {state,success:false,message:reason};
+  }
+  return {state:{...state,dailyLife:{...daily,usualRoutine:{...daily.usualRoutine,ownerId:state.id,routineId}}},
+    success:true,message:routineId?'Usual routine pinned: 0 cr. Only runs when eligible; opt out anytime.':'Usual routine switched off.'};
+}
+export function runUsualRoutine(state:CharacterState,catalog:GameCatalog) {
+  const view=getUsualRoutine(state,catalog);
+  if(view.status!=='ready'||!view.routineId)return {state,success:false,message:view.reason??'No usual routine pinned.'};
+  const id=view.routineId;
+  const result=id==='rest'?takeSmallAction(state,'rest'):id==='club'?takeSmallAction(state,'club'):
+    id==='family_checkin'?performFamilyCheckIn(state):practiceQuietInterest(state,catalog);
+  if(!result.success)return result;
+  // Never commit a routine whose underlying implementation unexpectedly changes credits.
+  if(result.state.credits!==state.credits)return {state,success:false,message:'Routine paused: cost requires your personal decision.'};
+  const daily=ensureDailyLifeState(result.state);
+  const recap=result.message.slice(0,400);
+  return {state:{...result.state,dailyLife:{...daily,usualRoutine:{ownerId:state.id,routineId:id,lastRunYear:state.currentYear,recap}}},
+    success:true,message:recap};
 }

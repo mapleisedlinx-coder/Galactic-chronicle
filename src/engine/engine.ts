@@ -1205,3 +1205,6 @@ export type {
 } from './tacticalBreakdown';
 
 export { quoteHousingTierChange } from "./simulation/housingQuote";
+
+export { getLocalChapterInvitation, resolveLocalChapterInvitation, getLocalChapterRecords } from './daily/localChapters';
+export type { LocalChapterInvitation, LocalChapterRecord, LocalChapterChoiceId } from './daily/localChapters';

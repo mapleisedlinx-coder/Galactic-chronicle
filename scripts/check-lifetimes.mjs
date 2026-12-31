@@ -1,3 +1,4 @@
+import { getApexPromotionGate, getEarnedCareerPromotionGate, readApexProof } from '../src/engine/governance/apexProof.ts';
 import { acquireVenueBusiness,getVenuePurchaseOffer,getAnnualVenueAndDroidEconomy } from '../src/engine/companions/venues.ts';
 import { settlementBook, settlementView, actSettlement } from '../src/engine/settlements/index.ts';
 import { MAX_WORLDS,institutionKinds,settlementEconomy } from '../src/engine/settlements/model.ts';
@@ -73,7 +74,7 @@ for (let i = start; i < start + count; i++) {
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
-  if(multi){
+  if(definitive){
     let logicalTime=1700000000000+i*1000000;
     Date.now=()=>logicalTime++;
   }
@@ -276,8 +277,33 @@ for (let i = start; i < start + count; i++) {
             const trained=trainOnce(s,c,focus,rng,0);
             if(trained.step){s=trained.state;results.training++;}
           }
-        }else if(current&&s.age%2===0&&s.age>=16){
-          const promotion=checkPromotionEligibility(s,c);
+        }else if(current&&!lifeDecisionBusy(s)&&s.age>=getJobMinimumAge(current)){
+          let promotion=checkPromotionEligibility(s,c);
+          const target=promotion.options.find(o=>o.targetJob.rankTier>current.rankTier&&track(o.targetJob)===path)?.targetJob;
+          if(target&&s.actionsRemaining>0){
+            const gate=target.rankTier>=15?getApexPromotionGate(s,target.rankTier):getEarnedCareerPromotionGate(s,target.rankTier);
+            if(!gate.met){
+              const proof=readApexProof(s)?.outcomes??[];
+              const seen=new Set(proof.map(o=>o.id));
+              const ops=getAvailableJobOperations(s,c);
+              const needSubstantial=target.rankTier>=6&&!gate.substantive;
+              const choices=ops.filter(op=>!proof.some(o=>o.id===op.id&&o.year===s.currentYear));
+              const ready=choices.filter(op=>!op.statCheck||(op.statCheck.stat==='forceLevel'?s.forceLevel:s.stats[op.statCheck.stat]??0)>=op.statCheck.threshold-5);
+              const op=(needSubstantial?ready.find(o=>o.riskTier!=='routine'&&!seen.has(o.id)):undefined)
+                ??ready.find(o=>!seen.has(o.id))??ready.find(o=>o.riskTier==='routine');
+              if(op){const work=executeJobOperation(s,op.id,c,rng);if(work.success){s=work.state;if(work.passed)results.fieldProofs++;}}
+              // When field expertise is not ready, practice a genuine duty minigame
+              // through its engine outcome path, not a synthetic proof mutation.
+              if(s.alive&&s.actionsRemaining>0&&!lifeDecisionBusy(s)){
+                const updated=target.rankTier>=15?getApexPromotionGate(s,target.rankTier):getEarnedCareerPromotionGate(s,target.rankTier);
+                if(!updated.met&&!updated.substantive&&target.rankTier>=6){
+                  const game=getMinigamesForJob(current,c).find(g=>!seen.has(g.id));
+                  if(game){const duty=applyMinigameOutcome(s,{mode:'job',id:game.id,title:game.title,won:true,score:90+Math.floor(rng()*10)},c,rng);if(duty.success){s=duty.state;results.dutyProofs++;}}
+                }
+              }
+            }
+          }
+          promotion=checkPromotionEligibility(s,c);
           const option=promotion.options.find(o=>o.eligible&&track(o.targetJob)===path);
           if(option){const p=promoteCharacter(s,c,option.targetJob.id);if(p.success){s=p.state;results.promotions++;}}
         }

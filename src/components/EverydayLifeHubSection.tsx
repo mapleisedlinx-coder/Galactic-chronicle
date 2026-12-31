@@ -1,3 +1,4 @@
+import {LocalInterestsCard} from './LocalInterestsCard';
 import { FreeAlternative } from './FreeAlternative';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { getHobbyQuote } from '../engine/daily/hobbies';
@@ -279,6 +280,7 @@ export const EverydayLifeHubSection: React.FC<EverydayLifeHubSectionProps> = ({
             </span>
           </div>
 
+          <LocalInterestsCard surface="living-" state={state} catalog={catalog} run={r=>onRunExpansion(r,'confirm','hazard')}/>
           {(actionsLocked || hobbies.some(h => !checkHobbyAccess(h,state.age).allowed || state.credits < h.cost)) &&
             <FreeAlternative state={state} action="club" run={onRunExpansion}/>}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

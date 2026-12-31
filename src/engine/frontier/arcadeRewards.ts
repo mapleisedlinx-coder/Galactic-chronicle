@@ -4,6 +4,7 @@ import { spendActionPoint } from '../actionPoints';
 import type { CharacterState, GameCatalog } from '../types';
 import { ensureDailyLifeState, getHobbyMasteryRank } from '../dailyLife';
 import { AGE_GATES } from '../ageAndRoleGates';
+import { recordInterestPractice } from '../daily/interest';
 import { applyScaledStatMods, enforceAttributeHardCaps } from '../statGrowth';
 import { applyFactionRepDelta, ensureFrontierState, makeChronicle, resolveCurrentPlanet } from './state';
 
@@ -60,7 +61,7 @@ export function commitPlayableSabaccResult(
     morale: won ? Math.round(7 * apSpend.multiplier) : Math.round(2 * apSpend.multiplier),
   });
   return {
-    state: enforceAttributeHardCaps({
+    state: recordInterestPractice(state,enforceAttributeHardCaps({
       ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -85,7 +86,7 @@ export function commitPlayableSabaccResult(
         sabaccWins: frontier.sabaccWins + (won ? 1 : 0),
       },
       chronicle: prependChronicle(makeChronicle(state, 'sabacc_table', 'life', `Corellian Spike Table on ${planetName}`, body), state.chronicle),
-    }),
+    }),'sabacc_nights',catalog),
     success: true,
     message: body,
   };
@@ -133,7 +134,7 @@ export function commitPlayableSwoopResult(
     morale: won ? Math.round(8 * apSpend.multiplier) : Math.round(4 * apSpend.multiplier),
   });
   return {
-    state: enforceAttributeHardCaps({
+    state: recordInterestPractice(state,enforceAttributeHardCaps({
       ...apSpend.state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
@@ -153,7 +154,7 @@ export function commitPlayableSwoopResult(
         swoopWins: frontier.swoopWins + (won ? 1 : 0),
       },
       chronicle: prependChronicle(makeChronicle(state, 'swoop_sprint', 'life', `Swoop Canyon Sprint: ${planetName}`, body), state.chronicle),
-    }),
+    }),'swoop_racing',catalog),
     success: true,
     message: body,
   };

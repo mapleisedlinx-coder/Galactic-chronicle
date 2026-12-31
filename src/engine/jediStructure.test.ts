@@ -1,3 +1,4 @@
+import {doCareerOperation} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -96,6 +97,7 @@ test('All 12 Jedi eras support Youngling induction at Age 4 and Padawan promotio
     const trainedAt11 = {
       ...joined.state,
       age: 11,
+      currentYear: joined.state.currentYear + 7,
       yearsInCurrentJob: 7,
       forceLevel: 45,
       factionRep: { ...joined.state.factionRep, jedi_order: 40 },
@@ -113,7 +115,8 @@ test('All 12 Jedi eras support Youngling induction at Age 4 and Padawan promotio
     );
 
     // At Age 12, promotion to Padawan succeeds cleanly and updates Jedi Order title
-    const trainedAt12 = { ...trainedAt11, age: 12, yearsInCurrentJob: 8 };
+    const drilledAt11=doCareerOperation(trainedAt11,catalog);
+    const trainedAt12 = { ...drilledAt11, age: 12, currentYear: trainedAt11.currentYear+1, yearsInCurrentJob: 8 };
     const promoAt12 = checkPromotionEligibility(trainedAt12, catalog, padawanJob.id);
     assert.equal(
       promoAt12.eligible,
@@ -185,6 +188,7 @@ test('Organic Age 4 to Age 12 Jedi playthrough in High Republic unlocks Turn Adv
         assert.fail('Expected an available pending event definition');
       }
     }
+    state=doCareerOperation(state,catalog);
     state = ageUpYear(state, catalog, () => 0.55);
   }
   assert.equal(state.age, 12);

@@ -235,7 +235,8 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
           <div className="grid grid-cols-1 gap-2">
             {activeScene.choices.map((choice) => {
               const choiceCost = Math.max(0, choice.creditCost ?? 0);
-              const canAffordChoice = state.credits >= choiceCost;
+              const requiredCredits=choice.requiredCredits;
+              const canAffordChoice = requiredCredits===0||state.credits >= requiredCredits;
               return (
                 <button
                   key={choice.id}
@@ -249,13 +250,13 @@ export const PlanetaryLivingAlmanacCard: React.FC<PlanetaryLivingAlmanacCardProp
                     {choice.label}
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
-                    {choiceCost > 0 && (
+                    {requiredCredits > 0 && (
                       <span
                         className={`font-mono-tabular text-[11px] whitespace-nowrap ${
                           canAffordChoice ? 'text-[#E0A43E]' : 'text-[#F07171]'
                         }`}
                       >
-                        {canAffordChoice ? `-${choiceCost} cr` : `Need ${choiceCost} cr`}
+                        {canAffordChoice ? requiredCredits>choiceCost?`Up to ${requiredCredits} cr`:`-${choiceCost} cr` : `Need ${requiredCredits} cr`}
                       </span>
                     )}
                     {choice.statCheck && choice.checkChancePct !== null && (

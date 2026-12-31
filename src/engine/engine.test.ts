@@ -1,3 +1,4 @@
+import {doCareerOperation,withFixtureTenure,withFixtureCareerProof,withPreviouslyHeldJob} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -356,7 +357,7 @@ test('Step 4C Age-Up Order of Operations: transitions.json fires FIRST, pauses t
   assert.equal(resolved.success, true);
   assert.equal(resolved.state.eraId, 'reign_of_empire');
   assert.equal(resolved.state.factionId, 'galactic_empire');
-  assert.equal(resolved.state.currentJobId, 'imp_inquisitor_acolyte');
+  assert.ok(resolved.state.currentJobId===null||((catalog.jobs.find(j=>j.id===resolved.state.currentJobId)?.rankTier??99)<=1),'An unassigned defector must not receive an unearned rank');
   assert.ok(resolved.state.forceAlignment < initialAlign, 'Surrendering to Vader must shift alignment Dark');
   assert.equal(resolved.state.pendingTransitionId, null);
 
@@ -571,6 +572,7 @@ test('strict age barriers, promotion ladder, species gating, and formatGalacticY
   assert.equal(vows.state.relationships.find(r=>r.id==='p1')?.married,true);
 
   officer = applyForJob(officer, 'gcw_reb_cell_courier', rebCatalog).state;
+  officer=doCareerOperation(officer,rebCatalog);
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
   officer = ageUpYear(officer, rebCatalog, fixedRng(0.95));
   assert.equal(checkPromotionEligibility(officer, rebCatalog).eligible, false, '2 years should not suffice for Tier 2 promotion');
@@ -622,11 +624,11 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   );
 
   // Branch B works: Private (T1) -> Spec-Ops Candidate (T2) -> Death Trooper (T3)
-  const asSpecOpsStep = promoteCharacter(trooper, empCatalog, 'imp_stormtrooper_br2_b2');
+  const asSpecOpsStep = promoteCharacter(withFixtureCareerProof(trooper,2), empCatalog, 'imp_stormtrooper_br2_b2');
   assert.equal(asSpecOpsStep.success, true);
   assert.equal(asSpecOpsStep.state.currentJobId, 'imp_stormtrooper_br2_b2');
   const asSpecOps = promoteCharacter(
-    { ...asSpecOpsStep.state, yearsInCurrentJob: 6, promotionMerit: 95 },
+    withFixtureCareerProof({ ...asSpecOpsStep.state, yearsInCurrentJob: 6, promotionMerit: 95 },3),
     empCatalog,
     'imp_death_trooper_specops'
   );
@@ -653,7 +655,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of imperialArmyLadder) {
     armyChar.yearsInCurrentJob = 12;
     armyChar.promotionMerit = 95;
-    const res = promoteCharacter(armyChar, empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(armyChar,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     armyChar = res.state;
@@ -697,7 +699,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of imperialNavyLadder) {
     naval.yearsInCurrentJob = 12;
     naval.promotionMerit = 95;
-    const res = promoteCharacter(naval, empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(naval,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
     assert.equal(res.success, true, `Failed naval promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     naval = res.state;
@@ -739,7 +741,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   for (const nextId of garLadder) {
     clone.yearsInCurrentJob = 12;
     clone.promotionMerit = 95;
-    const res = promoteCharacter(clone, cwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(clone,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), cwCatalog, nextId);
     assert.equal(res.success, true, `Failed GAR promotion to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     clone = res.state;
@@ -840,11 +842,11 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   admiral.stats.combat = 65;
   admiral.factionRep.galactic_empire = 85;
   admiral.highestRankTier = 7;
-  admiral = applyForJob(admiral, 'imp_navy_commander', empCatalog).state;
+  admiral = applyForJob(withPreviouslyHeldJob(admiral,empCatalog.jobs.find(j=>j.id==='imp_navy_commander')!), 'imp_navy_commander', empCatalog).state;
   admiral.yearsInCurrentJob = 7;
   admiral.promotionMerit = 60;
 
-  const promo = promoteCharacter(admiral, empCatalog, 'imp_star_destroyer_cpt');
+  const promo = promoteCharacter(withFixtureCareerProof(admiral,8), empCatalog, 'imp_star_destroyer_cpt');
   assert.equal(promo.success, true, promo.message);
   assert.equal(promo.state.pendingCareerMilestoneId, 'ms_mil_imperial_star_destroyer');
 
@@ -880,7 +882,7 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   senator.stats.intellect = 80;
   senator.factionRep.galactic_republic = 85;
   senator.highestRankTier = 3;
-  const senHire = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog);
+  const senHire = applyForJob(withPreviouslyHeldJob(senator,cwCatalog.jobs.find(j=>j.id==='cw_rep_galactic_senator')!), 'cw_rep_galactic_senator', cwCatalog);
   assert.equal(senHire.success, true, senHire.message);
   assert.equal(senHire.state.pendingCareerMilestoneId, 'ms_pol_galactic_senate_yacht');
   const senClaim = resolveCareerMilestone(senHire.state, 'pol_senate_coalition', cwCatalog);
@@ -903,7 +905,7 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   hunter.stats.charisma = 55;
   hunter.factionRep.bounty_hunters_guild = 85;
   hunter.highestRankTier = 10;
-  const bhHire = applyForJob(hunter, 'cw_bhg_master_contractor', cwCatalog);
+  const bhHire = applyForJob(withPreviouslyHeldJob(hunter,cwCatalog.jobs.find(j=>j.id==='cw_bhg_master_contractor')!), 'cw_bhg_master_contractor', cwCatalog);
   assert.equal(bhHire.success, true, bhHire.message);
   assert.equal(bhHire.state.pendingCareerMilestoneId, 'ms_civ_bounty_guild_legend');
   const bhClaim = resolveCareerMilestone(bhHire.state, 'bhg_carbonite_bay', cwCatalog);
@@ -929,7 +931,7 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   darth.stats.charisma = 75;
   darth.factionRep.sith_empire = 90;
   darth.highestRankTier = 9;
-  const sithHire = applyForJob(darth, 'or_sith_lord', orCatalog);
+  const sithHire = applyForJob(withPreviouslyHeldJob(darth,orCatalog.jobs.find(j=>j.id==='or_sith_lord')!), 'or_sith_lord', orCatalog);
   assert.equal(sithHire.success, true, sithHire.message);
   assert.equal(sithHire.state.pendingCareerMilestoneId, 'ms_force_sith_dark_council_citadel');
   const sithClaim = resolveCareerMilestone(sithHire.state, 'sith_embrace_wrath', orCatalog);
@@ -1059,7 +1061,7 @@ test('Political career ladders work end-to-end', async () => {
     polChar.yearsInCurrentJob = 12;
     polChar.promotionMerit = 95;
     polChar.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(polChar, cwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(polChar,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), cwCatalog, nextId);
     assert.equal(res.success, true, `Failed promoting to ${nextId}: ${res.message}`);
     assert.equal(res.state.currentJobId, nextId);
     polChar = res.state;
@@ -1102,7 +1104,7 @@ test('Political career ladders work end-to-end', async () => {
     impPol.yearsInCurrentJob = 12;
     impPol.promotionMerit = 95;
     impPol.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(impPol, empCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(impPol,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier), empCatalog, nextId);
     assert.equal(res.success, true, `Failed Imperial political promotion to ${nextId}: ${res.message}`);
     impPol = res.state;
   }
@@ -1142,7 +1144,7 @@ test('Political career ladders work end-to-end', async () => {
     spacer.yearsInCurrentJob = 12;
     spacer.promotionMerit = 95;
     spacer.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(spacer, gcwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(spacer,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent promotion to ${nextId}: ${res.message}`);
     spacer = res.state;
   }
@@ -1182,7 +1184,7 @@ test('Political career ladders work end-to-end', async () => {
     mayor.yearsInCurrentJob = 12;
     mayor.promotionMerit = 95;
     mayor.pendingCareerMilestoneId = null;
-    const res = promoteCharacter(mayor, gcwCatalog, nextId);
+    const res = promoteCharacter(withFixtureCareerProof(mayor,gcwCatalog.jobs.find(j=>j.id===nextId)!.rankTier), gcwCatalog, nextId);
     assert.equal(res.success, true, `Failed Independent Politics promotion to ${nextId}: ${res.message}`);
     mayor = res.state;
   }
@@ -1252,7 +1254,11 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   // Verify Promotion Leverage actually reduces tenure requirement on promotion checks
   let boostedPol = { ...camp1.state, politicalPromotionBoost: 40, yearsInCurrentJob: 0 };
   const promoCheckWithBoost = checkPromotionEligibility(boostedPol, cwCatalog);
-  assert.equal(promoCheckWithBoost.eligible, true, promoCheckWithBoost.reasons.join(', '));
+  assert.equal(promoCheckWithBoost.eligible, false);
+  assert.ok(promoCheckWithBoost.reasons.some(r=>r.includes('Earn career advancement')));
+  boostedPol={...boostedPol,currentYear:boostedPol.currentYear+1,yearsInCurrentJob:1};
+  const earnedBoost=checkPromotionEligibility(boostedPol,cwCatalog);
+  assert.equal(earnedBoost.eligible,true,earnedBoost.reasons.join(', '));
 
   // Draft Legislation: Intellect check passes (75 >= threshold) -> major rep gain & lowers corruption
   const legPass = performPoliticalAction(
@@ -1308,10 +1314,15 @@ test('Politics action menu: Campaign/Lobby, Corporate Bribes, Draft Legislation,
   senator.stats.intellect = 85;
   senator.factionRep.galactic_republic = 80;
   senator.highestRankTier = 3;
-  senator = applyForJob(senator, 'cw_rep_galactic_senator', cwCatalog).state;
+  senator = applyForJob(withPreviouslyHeldJob(senator,cwCatalog.jobs.find(j=>j.id==='cw_rep_galactic_senator')!), 'cw_rep_galactic_senator', cwCatalog).state;
   senator.pendingCareerMilestoneId = null; // clear Senator yacht milestone so actions are unblocked
   senator.politicalPromotionBoost = 30;
 
+  assert.equal(getPoliticalMenuSummary(senator,cwCatalog).canCallVoteOfNoConfidence,false);
+  senator={...senator,currentYear:senator.currentYear+1,yearsInCurrentJob:1};
+  senator=doCareerOperation(senator,cwCatalog);
+  senator=doCareerOperation(senator,cwCatalog,'tactical');
+  senator={...senator,actionsRemaining:4};
   const senMenu = getPoliticalMenuSummary(senator, cwCatalog);
   assert.equal(senMenu.canCallVoteOfNoConfidence, true);
   assert.equal(senMenu.apexJob?.id, 'cw_rep_supreme_chancellor_t14');
@@ -2187,7 +2198,7 @@ test('Job applications are restricted to current tier or lower; higher tiers req
   assert.equal(getCharacterCareerTier(char, cwCatalog), 1);
 
   // Promote from Tier 1 (Senate Aide) -> Tier 2 (Junior Representative)
-  char.yearsInCurrentJob = 4;
+  char=doCareerOperation(withFixtureTenure(char,4),cwCatalog);
   const promoRes = promoteCharacter(char, cwCatalog);
   assert.equal(promoRes.success, true, promoRes.message);
   char = promoRes.state;
@@ -2742,10 +2753,10 @@ test('Active Career Operations, harder Duty Merit/Tenure gates, expanded Life ca
   }
   officer.factionRep.galactic_republic = 90;
   officer.highestRankTier = 2;
-  const applyRes = applyForJob(officer, 'cw_rep_junior_representative', cwCatalog);
+  const applyRes = applyForJob(withPreviouslyHeldJob(officer,cwCatalog.jobs.find(j=>j.id==='cw_rep_junior_representative')!), 'cw_rep_junior_representative', cwCatalog);
   assert.equal(applyRes.success, true, applyRes.message);
   officer = applyRes.state;
-  officer.yearsInCurrentJob = 6;
+  officer=withFixtureTenure(officer,6);
   officer.promotionMerit = 0;
 
   const blockedNoMerit = checkPromotionEligibility(officer, cwCatalog);
