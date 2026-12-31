@@ -3,7 +3,7 @@ import { readMilestoneArchive } from '../chronicle/milestoneArchive';
 import { formatGalacticYear } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import { ensureStoryEngineState, loadHallOfLegends } from '../storyEngine';
-import { ARCHIVAL_CLOSING_NOTE, countWords, formatNameList } from './prose';
+import { ARCHIVAL_CLOSING_NOTE, countWords, formatNameList, getPronouns, sanitizeThirdPerson } from './prose';
 import type { AuthoredChapter, PronounSet } from './prose';
 import {
   describeEraSensoryTension,
@@ -79,8 +79,9 @@ export function buildEpilogue(
   const paragraphs: string[] = [];
   const dramatis: string[] = [];
   const moments=readMilestoneArchive(state.milestoneArchive,state.id,state.currentYear,state.age)?.entries.filter(e=>e.type!=='death').slice(0,3)??[];
-  paragraphs.push(state.name+"'s record spans "+formatGalacticYear(state.currentYear-state.age)+" to "+formatGalacticYear(state.currentYear)+", age "+state.age+". "+(state.alive?'The life remains open.':state.causeOfDeath??'The life has ended.'));
-  for(const m of moments) paragraphs.push('Recorded at age '+m.age+', '+formatGalacticYear(m.year)+': '+m.title+'. '+m.body);
+  const p=getPronouns(state.gender);
+  paragraphs.push(state.name+"'s record spans "+formatGalacticYear(state.currentYear-state.age)+" to "+formatGalacticYear(state.currentYear)+", age "+state.age+". "+(state.alive?'The life remains open.':sanitizeThirdPerson(state.causeOfDeath??'The life has ended.',p,state.name)));
+  for(const m of moments) paragraphs.push('Recorded at age '+m.age+', '+formatGalacticYear(m.year)+': '+sanitizeThirdPerson(m.title,p,state.name)+'. '+sanitizeThirdPerson(m.body,p,state.name));
 
   // Living & Forged Heirlooms
   const forgedNames = report.forgedHeirlooms.map(

@@ -2,7 +2,7 @@ import type { CharacterState, ChronicleEntry, GameCatalog, StoryEngineState } fr
 import { formatGalacticYear, getForceAlignmentLabel } from '../enginePrimitives';
 import type { HoloBiographyReport } from '../expansion/state';
 import { archivedMomentKey } from '../chronicle/milestoneArchive';
-import { capFirst, sanitizeThirdPerson, stripMarkdownAndNoise } from './prose';
+import { capFirst, getPronouns, sanitizeThirdPerson, stripMarkdownAndNoise } from './prose';
 import type { AuthoredAppendixSection, PronounSet } from './prose';
 
 export function buildChronicleAppendix(
@@ -37,7 +37,7 @@ export function buildChronicleAppendix(
   if(generations.length){
     const lines=generations.flatMap(g=>[
       `Generation ${g.generation}: ${g.name} · ${g.speciesName} · ${g.homeworld} · age ${g.age} · ${g.highestTitle} · last recorded ${formatGalacticYear(g.endYear)} (${g.alive?'alive at handoff':'deceased at handoff'})`,
-      ...(g.recordedMoments??[]).map(m=>`[${formatGalacticYear(m.year)} · Age ${m.age}] ${m.title} — ${m.body}`),
+      ...(g.recordedMoments??[]).map(m=>`[${formatGalacticYear(m.year)} · Age ${m.age}] ${sanitizeThirdPerson(m.title,getPronouns(g.gender),g.name)} — ${sanitizeThirdPerson(m.body,getPronouns(g.gender),g.name)}`),
       ...(!g.recordedMoments?.length?['No preserved source milestones available.']:[])
     ]);
     sections.push({id:'appendix_family_chronicle',title:'Recorded Family Chronicle',lines});
