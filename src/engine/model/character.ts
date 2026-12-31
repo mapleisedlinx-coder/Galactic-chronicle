@@ -129,6 +129,7 @@ export interface CharacterState {
   designatedHeirId?: string;
   apprenticeship?: import('../fieldNotes').Apprenticeship;
   lifePath?: import("../lifePath").LifePath;
+  regionalCauses?:import('../regionalLedger').RegionalLedger;
   lastBudget?: { year:number; expected:number; actual:number; recurring:number; shipment:number; events:number; receipt?:AnnualHouseholdReceipt };
   destinies?: import('../destinies').Destinies;
   legends?: import('../legendStories').Legends;

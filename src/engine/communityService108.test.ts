@@ -11,7 +11,7 @@ import {createEmptyAnnualApLedger} from './actionPoints';
 import type {CharacterState as Life,GameCatalog} from './types';
 const base=(c:GameCatalog,era:string):Life=>{
  const s=createCharacter(c,{name:'Community QA',eraId:era,speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',startingAge:30},()=>.44);
- return {...s,age:30,currentJobId:null,serviceObligation:undefined,retirement:null,prison:null,forceSensitive:false,forceLevel:0,stats:{health:95,morale:90,intellect:95,combat:95,charisma:95},factionRep:Object.fromEntries(c.factions.map(f=>[f.id,85])),credits:999,actionsRemaining:8,annualApLedger:createEmptyAnnualApLedger(),pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null};
+ return {...s,livingGalaxy5:undefined,age:30,currentJobId:null,serviceObligation:undefined,retirement:null,prison:null,forceSensitive:false,forceLevel:0,stats:{health:95,morale:90,intellect:95,combat:95,charisma:95},factionRep:Object.fromEntries(c.factions.map(f=>[f.id,85])),credits:999,actionsRemaining:8,annualApLedger:createEmptyAnnualApLedger(),pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null};
 };
 function quote(s:Life,c:GameCatalog,a:SettlementAction){const o=settlementView(s,c)!.choices.find(x=>x.ticket.action===a);assert.ok(o,a);return o;}
 function go(s:Life,c:GameCatalog,a:SettlementAction){const o=quote(s,c,a);assert.equal(o.lock,'',o.lock);const n=actSettlement(s,c,o.ticket);assert.notEqual(n,s);return n;}

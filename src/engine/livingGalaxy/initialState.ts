@@ -91,7 +91,7 @@ export function ensureLivingGalaxy5(
   const initialCondition = makeWorldCondition(
     contestedPlanetId,
     contestedPlanetName,
-    state.age >= 21 ? 'shortage' : 'stable',
+    state.age >= 21&&(state.sandboxRules?.instability!==0||state.sandboxRules?.challenge!=null) ? 'shortage' : 'stable',
     state.currentYear,
     3,
     state.factionId,
@@ -101,6 +101,7 @@ export function ensureLivingGalaxy5(
       : `Routine sector trade keeps ${contestedPlanetName} ports open.`
   );
 
+  initialCondition.eraId=state.eraId;
   const lg: LivingGalaxy5State = {
     version: 5,
     contestedPlanetId,
@@ -142,7 +143,7 @@ export function ensureLivingGalaxy5(
       lg.activeBeat = beat;
       lg.firedBeatIds.push('youth_bond');
     }
-  } else if (state.alive && state.age >= 22) {
+  } else if (state.alive && state.age >= 22&&(state.sandboxRules?.instability!==0||state.sandboxRules?.challenge!=null)) {
     // Older start or legacy 4.9 save migrating into 5.0 gets an immediate active blockade crisis on their contested world
     const blockade = makeWorldCondition(
       contestedPlanetId,
@@ -154,6 +155,7 @@ export function ensureLivingGalaxy5(
       opposing.name,
       `${opposing.name} picket cruisers sealed ${contestedPlanetName} during escalating border friction.`
     );
+    blockade.eraId=state.eraId;
     lg.worldConditions[contestedPlanetId] = blockade;
     lg.worldHistory.unshift({
       year: state.currentYear,

@@ -1,4 +1,5 @@
-import { adjustment, percent, regionAt } from './regions';
+import { adjustment, percent, regionAt,planetEconomy } from './regions';
+import { activeRegionalCause,regionalEmergency } from './regionalCauses';
 import { settlementEconomy } from './settlements/model';
 import type {
   CharacterState,
@@ -260,59 +261,10 @@ export function classifyMarketDemandTier(multiplier: number): MarketDemandTier {
   return 'depressed';
 }
 
-interface RecentEventPulse {
-  warPulse: number;
-  syndicatePulse: number;
-  tradePulse: number;
-  medicalPulse: number;
-  headlineDriver: string | null;
-}
-
-function deriveRecentEventPulse(state: CharacterState): RecentEventPulse {
-  const recentChronicle = (state.chronicle ?? []).filter(
-    (entry) => Math.abs(state.currentYear - entry.year) <= 1
-  );
-  const recentNews = (state.holoNetNews ?? []).filter(
-    (item) => Math.abs(state.currentYear - item.year) <= 1
-  );
-
-  const combinedText = [
-    ...recentChronicle.slice(0, 8).map((c) => `${c.title} ${c.body}`),
-    ...recentNews.slice(0, 6).map((n) => `${n.headline} ${n.summary}`),
-  ]
-    .join(' ')
-    .toLowerCase();
-
-  let warPulse = 0;
-  let syndicatePulse = 0;
-  let tradePulse = 0;
-  let medicalPulse = 0;
-  let headlineDriver: string | null = null;
-
-  if (/\b(siege|blockade|battle|invasion|war|bombard|skirmish|armada|offensive)\b/.test(combinedText)) {
-    warPulse = 0.1;
-    headlineDriver = 'Recent Wartime Fronts (+Drydocks & Bacta)';
-  }
-  if (/\b(cartel|syndicate|smuggl|heist|sabacc|spice|bounty|black market|underworld)\b/.test(combinedText)) {
-    syndicatePulse = 0.1;
-    if (!headlineDriver) headlineDriver = 'Underworld Syndicate Surge (+Casinos & Spice)';
-  }
-  if (/\b(trade|treaty|charter|senate|prosperity|commerce|expo|festival|summit|alliance)\b/.test(combinedText)) {
-    tradePulse = 0.1;
-    if (!headlineDriver) headlineDriver = 'Galactic Commerce Wave (+Cantinas & Trade)';
-  }
-  if (/\b(plague|bacta|medical|refugee|relief|famine|outbreak|crisis)\b/.test(combinedText)) {
-    medicalPulse = 0.12;
-    if (!headlineDriver) headlineDriver = 'Humanitarian Relief Spike (+Bacta Refineries)';
-  }
-
-  return { warPulse, syndicatePulse, tradePulse, medicalPulse, headlineDriver };
-}
-
 /**
  * Computes deterministic, dynamic Local Market Demand for a specific charted planet
  * based on era economic climate, planetary traits, active sieges/blockades, diplomatic
- * wars/trade pacts, recent Chronicle/Holo-Net events, and annual galactic trade waves.
+ * wars/trade pacts, typed local incident sources, and annual galactic trade waves.
  */
 export function computePlanetMarketDemand(
   planet: PlanetData,
@@ -330,7 +282,9 @@ export function computePlanetMarketDemand(
   };
 
   drivers.push(eraProfile.label);
-  const demand = adjustment(regionAt(state, planet.region)).business;
+  const site=catalog?planetEconomy(state,catalog,planet.id):undefined;
+  const cause=site?.cause??activeRegionalCause(state,planet.id);
+  const demand = (site?.regional??adjustment(regionAt(state, planet.region))).business;
   if (demand) {
     for (const type of Object.keys(mods) as VenueTypeId[]) mods[type] += demand / 100;
     drivers.push(`${planet.region} hiring ${percent(demand)}`);
@@ -383,7 +337,7 @@ export function computePlanetMarketDemand(
 
   // Controller faction flavor (uses dynamic conquered overrides when present)
   const effectiveController =
-    state.galacticState?.planetControlOverrides?.[planet.id] ??
+    site?.controller??state.galacticState?.planetControlOverrides?.[planet.id] ??
     planet.controlling_faction_by_era[state.eraId] ??
     'independent_civilian';
   if (UNDERWORLD_CONTROLLER_FACTIONS.has(effectiveController)) {
@@ -394,18 +348,33 @@ export function computePlanetMarketDemand(
     mods.spaceport_cantina -= 0.05;
   }
 
-  // 3. Active Orbital Siege / Blockade on this planet
-  const localSiege = (state.activeSieges ?? []).find((s) => s.planetId === planet.id);
-  if (localSiege) {
-    mods.corellian_drydock += localSiege.blockadeActive ? 0.34 : 0.24;
-    mods.spice_bacta_refinery += localSiege.blockadeActive ? 0.4 : 0.28;
-    mods.spaceport_cantina -= localSiege.blockadeActive ? 0.24 : 0.16;
-    mods.nar_shaddaa_casino -= localSiege.blockadeActive ? 0.28 : 0.18;
-    drivers.unshift(
-      localSiege.blockadeActive
-        ? 'Active Blockade Crisis (+Refineries & Drydocks, -Hospitality)'
-        : 'Orbital Siege Front (+Refineries & Drydocks)'
-    );
+  // One typed local incident, sector-specific effects instead of applying
+  // both generic business impact AND a second crisis demand modifier.
+  if(cause&&cause.source!=='region'){
+    const pressure=Math.min(1,cause.severity/30);
+    if(cause.blockade||cause.source==='siege'){
+      mods.corellian_drydock += cause.blockade?0.34:0.24;
+      mods.spice_bacta_refinery += cause.blockade?0.4:0.28;
+      mods.spaceport_cantina -= cause.blockade?0.24:0.16;
+      mods.nar_shaddaa_casino -= cause.blockade?0.28:0.18;
+    }else if(cause.kind==='supply'){
+      mods.spice_bacta_refinery+=.22*pressure;
+      mods.corellian_drydock+=.10*pressure;
+      mods.spaceport_cantina-=.12*pressure;
+      mods.nar_shaddaa_casino-=.15*pressure;
+    }else if(cause.kind==='civic'){
+      mods.spice_bacta_refinery+=.08*pressure;
+      mods.corellian_drydock+=.10*pressure;
+      mods.spaceport_cantina-=.08*pressure;
+      mods.nar_shaddaa_casino-=.1*pressure;
+    }else{
+      const benefit=Math.min(.12,Math.max(0,cause.business)/100);
+      mods.spaceport_cantina+=benefit;
+      mods.nar_shaddaa_casino+=benefit*.7;
+      mods.corellian_drydock+=benefit*.8;
+      mods.spice_bacta_refinery+=benefit*.5;
+    }
+    drivers.unshift(cause.label+' · documented local conditions');
   }
 
   // 4. Galactic Diplomacy, Wars, Decrees & Alternate Era Wartime Intensity
@@ -431,29 +400,9 @@ export function computePlanetMarketDemand(
     drivers.push(`Active Trade Pacts (+${Math.round(tradeLift * 100)}% Hospitality)`);
   }
 
-  // 5. Recent Galactic Events (Chronicle + Holo-Net News from current/previous year)
-  const eventPulse = deriveRecentEventPulse(state);
-  if (eventPulse.warPulse > 0) {
-    mods.corellian_drydock += eventPulse.warPulse;
-    mods.spice_bacta_refinery += eventPulse.warPulse;
-  }
-  if (eventPulse.syndicatePulse > 0) {
-    mods.nar_shaddaa_casino += eventPulse.syndicatePulse;
-    mods.spice_bacta_refinery += eventPulse.syndicatePulse * 0.8;
-  }
-  if (eventPulse.tradePulse > 0) {
-    mods.spaceport_cantina += eventPulse.tradePulse;
-    mods.nar_shaddaa_casino += eventPulse.tradePulse * 0.6;
-  }
-  if (eventPulse.medicalPulse > 0) {
-    mods.spice_bacta_refinery += eventPulse.medicalPulse;
-  }
-  if (eventPulse.headlineDriver) {
-    drivers.push(eventPulse.headlineDriver);
-  }
-
+  // Published news and personal memories describe causes; they cannot create demand.
   // 5b. Active Planetary Festival Demand Pulse (Boonta Eve, Life Day, Empire Day, etc.)
-  const activeFestival = getActivePlanetFestival(planet, state, catalog);
+  const activeFestival = regionalEmergency(state,planet.id)?undefined:getActivePlanetFestival(planet, state, catalog);
   if (activeFestival) {
     mods.spaceport_cantina += activeFestival.marketCantinaBoost;
     mods.nar_shaddaa_casino += activeFestival.marketCasinoBoost;
@@ -476,7 +425,7 @@ export function computePlanetMarketDemand(
   // Optional milestone year boost if an era milestone occurs this year
   const activeEra = catalog?.eras.find((e) => e.id === state.eraId);
   const activeMilestone = activeEra?.galacticMilestones.find(
-    (ms) => Math.abs(ms.year - state.currentYear) <= 1
+    (ms) => state.currentYear>=ms.year&&state.currentYear-ms.year<=1
   );
   const milestoneShift = activeMilestone ? 0.06 : 0;
   if (activeMilestone) {

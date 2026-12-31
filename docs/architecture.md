@@ -51,3 +51,5 @@ The smoke check verifies release metadata, catalogs, assets, TypeScript and the 
 The browser suite needs Chrome and playwright-core. Set `CHROME_BIN` to use another Chromium executable. It uses temporary profiles and exercises touch controls and save restoration at 320, 390 and 1280 pixels. For a longer simulation run, use `node --import tsx scripts/check-lifetimes.mjs 1000`.
 
 Pull requests also build an Android package. Merging to main publishes to the automatic updater. Set the version in [package.json](../package.json) and [release notes](../src/data/release_notes.json). Android and the in-game updater read the package version.
+
+For regional causes and future data-only expansions, follow the [Connected Galaxy expansion contract](connected-galaxy-contract.md).

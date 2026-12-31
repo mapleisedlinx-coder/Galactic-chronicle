@@ -38,7 +38,8 @@
     "check-enterprise-community",
     "check-slot-transactions",
     "check-save-session109",
-    "check-many-ways-to-live"
+    "check-many-ways-to-live",
+    "check-connected-galaxy"
   ],
   "shards": {
     "reimagined": [
@@ -84,7 +85,8 @@
       "check-power-accountability",
       "check-landlord-accountability",
       "check-enterprise-community",
-      "check-save-session109"
+      "check-save-session109",
+      "check-connected-galaxy"
     ]
   }
 }

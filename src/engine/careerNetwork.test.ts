@@ -54,6 +54,7 @@ test('specific local employment downturn permits actual severance and weak-revie
  hired={...hired,winds:{...winds,regions:winds.regions.map(r=>r.name===region?{...r,jobs:0}:r)},
  livingGalaxy5:{...hired.livingGalaxy5!,worldConditions:{[employer.planetId]:{planetId:employer.planetId,planetName:'Coruscant',kind:'shortage',label:'Regional shortage',severity:'high',startedYear:hired.currentYear,expiresYear:hired.currentYear+2,priceMultiplier:1.3,salaryMultiplier:.7,travelRisk:10,rulingFactionId:'independent_civilian',rulingFactionName:'Independent',headline:'Shortage',summary:'Local shortage',causedBy:'test'}}}};
  assert.notEqual(syncCareerNetwork({...hired,careerNetwork:undefined},c).careerNetwork?.active,undefined);
+ hired=syncCareerNetwork(hired,c);
  const scene=careerNetworkStories(hired,c).find(v=>v.id.startsWith('career-network-'))!;assert.ok(scene?.title.includes('Position review'));
  const retired=scene.choices.find(v=>v.id==='severance')!.run();assert.equal(retired.currentJobId,null);assert.equal(retired.credits,hired.credits+Math.round(job.salary*.15));assert.equal(retired.careerHistory.at(-1)?.endYear,hired.currentYear);
  assert.ok(!careerNetworkStories({...hired,age:2},c).some(v=>v.id.startsWith('career-network-')));
@@ -72,8 +73,9 @@ test('prolonged low-merit downturn warns annually, then closes the actual post a
  const winds=opening(s,c);s={...s,winds:{...winds,regions:winds.regions.map(r=>r.name===region?{...r,jobs:0}:r)},
  livingGalaxy5:{...s.livingGalaxy5!,worldConditions:{[employer.planetId]:{planetId:employer.planetId,planetName:'Coruscant',kind:'shortage',label:'Prolonged shortage',severity:'high',startedYear:s.currentYear,expiresYear:s.currentYear+5,priceMultiplier:1.35,salaryMultiplier:.65,travelRisk:10,rulingFactionId:'independent_civilian',rulingFactionName:'Independent',headline:'Shortage',summary:'Local shortage',causedBy:'test'}}}};
  const warned=syncCareerNetwork(s,c);assert.equal(careerNetwork(warned).notice?.year,s.currentYear);
- const wait=syncCareerNetwork(later(warned,1),c);assert.equal(wait.currentJobId,job.id);
- const closed=syncCareerNetwork(later(warned,2),c);assert.equal(closed.currentJobId,null);
+ const wait=syncCareerNetwork({...later(warned,1),yearsInCurrentJob:3},c);assert.equal(wait.currentJobId,job.id);
+ const closed=syncCareerNetwork({...later(wait,1),yearsInCurrentJob:4},c);assert.equal(closed.currentJobId,null);
+ assert.equal(careerNetwork(closed).lastDisruption?.causeId,careerNetwork(warned).notice?.causeId);
  assert.equal(closed.credits,s.credits+Math.round(job.salary*.15));assert.equal(syncCareerNetwork(closed,c).credits,closed.credits);
 });
 test('employment ending clears employer-specific pay immediately but same employer continuity preserves it',()=>{

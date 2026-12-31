@@ -56,7 +56,7 @@ test('regional shocks are reproducible across saves and keep only eight years', 
 test('a blockade depresses supply while trade pacts help restock warehouses', () => {
   const s = make();
   s.winds = opening(s, c);
-  s.activeSieges = [{ planetId: to, blockadeActive: true } as SectorSiegeRecord];
+  s.activeSieges = [{ id:'qa-freight-siege',planetId:to,planetName:'Tatooine',eraId:s.eraId,startedYear:s.currentYear,yearsActive:1,attackerFactionId:'sith_empire',defenderFactionId:'independent_civilian',warfrontProgress:40,intensity:3,blockadeActive:true } satisfies SectorSiegeRecord];
   const blockaded = step(s);
   assert.equal(outer(blockaded).event, 'Blockade');
   assert.ok(outer(blockaded).supply < 40);

@@ -1,3 +1,4 @@
+import { regionalEmergency } from './regionalCauses';
 // Local civic life is simulated from geography, services and named-world traditions.
 // Profiles are authored interpretations, not assertions of a universal canon law.
 import { namedWorldIdentity } from './planetIdentityLore';
@@ -72,10 +73,10 @@ export function planetIdentity(p:PlanetData){
 /** New ordinary public civic works are not founded at isolated field stations
  * or during an active siege; existing clinic relief is handled separately. */
 export function canOpenCivicProject(s:CharacterState,p:PlanetData):boolean{
- return !planetIdentity(p).isolated&&!(s.activeSieges??[]).some(v=>v.planetId===p.id);
+ return !planetIdentity(p).isolated&&!regionalEmergency(s,p.id);
 }
 export function localIdentityPolicy(s:CharacterState,p:PlanetData,controller:string){
- const profile=planetIdentity(p),siege=(s.activeSieges??[]).some(v=>v.planetId===p.id);
+ const profile=planetIdentity(p),siege=regionalEmergency(s,p.id);
  const restricted=/imperial|empire|first_order|sith/.test(controller);
  const permittedSector=['industrial','trade','urban','scholarly','forest','ocean'].includes(profile.kind);
  const permitRequired=permittedSector&&restricted;
@@ -88,7 +89,7 @@ function hash(s:string){let n=0;for(const c of s)n=(Math.imul(n,31)+c.charCodeAt
 export function generatedLocalFestival(p:PlanetData,s:CharacterState):PlanetaryFestivalDef|null {
  const i=planetIdentity(p); const ancestral=p.id==='pasaana',yearMod=ancestral?42:4,yearOffset=ancestral?35:hash(p.id)%4;
  const scheduled=(s.currentYear-yearOffset)%yearMod===0;
- if(i.isolated||!scheduled||(s.activeSieges??[]).some(v=>v.planetId===p.id)) return null;
+ if(i.isolated||!scheduled||regionalEmergency(s,p.id)) return null;
  return {id:ancestral?'pasaana_festival_ancestors':'local_heritage_'+p.id,name:i.festivalName,subtitle:'Community displays celebrating '+i.culture.toLowerCase()+'.',planetIds:[p.id],yearMod,yearOffset,cost:0,moraleDelta:4,affinityDelta:2,marketCantinaBoost:.08,marketCasinoBoost:0,marketDrydockBoost:i.kind==='industrial'?.08:0};
 }
 

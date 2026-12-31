@@ -1,5 +1,6 @@
 import {replayAnnualRng} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
+import {recordRegionalCauses} from '../regionalLedger';
 import { difficultyPolicy } from '../difficulty';
 import { educationYearProgress, validCompletedEducationIds } from './education';
 import { catalogForCharacter } from '../governance/registry';
@@ -1073,6 +1074,7 @@ export function ageUpYear(
   const receipt=buildAnnualReceipt(state,nextYear,annualLines,openingForecast);
   // The named execution stages are the receipt: never invent cash to force a match.
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
+  archived=recordRegionalCauses(state,archived,catalog);
   archived=tickReplayProgress(archived);
   return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

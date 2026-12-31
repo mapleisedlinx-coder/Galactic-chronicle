@@ -11,7 +11,7 @@ import { liveLegend, pitch } from './legends';
 import { act, options } from './galaxyPulse';
 import { executeRegimeDecree } from './household/property';
 import { contacts } from './letters';
-import { dispatch, loads } from './freight';
+import { dispatch, loads, quote } from './freight';
 import type { CharacterState } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');
@@ -94,11 +94,22 @@ test('free legacy conversation and declining an inherited promise work with no A
   assert.equal(answerErrand(refused,'refuse'),refused);
 });
 test('guild-funded relief spends exactly one AP and no credits',()=>{
-  const s={...make(),currentPlanetId:'coruscant',actionsRemaining:1};
+  const blocked={...make(),currentPlanetId:'coruscant',actionsRemaining:1};
+  assert.match(quote(blocked,catalog,'tatooine',loads[0])!.blocked,/actual regional blockade/);
+  assert.equal(dispatch(blocked,catalog,'tatooine',loads[0],'relief'),blocked);
+  // The initial authored Coruscant blockade closes the route even for guild aid.
+  // Isolate the credit-free AP contract on a genuinely open route.
+  const s={...blocked,livingGalaxy5:undefined};
+  assert.equal(quote(s,catalog,'tatooine',loads[0])!.blocked,'');
   const sent=dispatch(s,catalog,'tatooine',loads[0],'relief');
   assert.notEqual(sent,s);
   assert.equal(sent.credits,0);
   assert.equal(sent.actionsRemaining,0);
+  assert.equal(sent.winds!.manifest!.owner,s.id);
+  assert.equal(sent.winds!.manifest!.cost,0);
+  assert.equal(sent.winds!.manifest!.paidNow,0);
+  assert.equal(sent.winds!.manifest!.mode,'relief');
+  assert.equal(dispatch(sent,catalog,'tatooine',loads[0],'relief'),sent);
 });
 
 test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and credit-free decrees charge no AP',()=>{

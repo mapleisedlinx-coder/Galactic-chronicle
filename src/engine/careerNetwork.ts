@@ -1,3 +1,6 @@
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {catalogForCharacter} from './governance/registry';
+import {difficultyPolicy} from './difficulty';
 import { activeServiceComrade } from './lifeSaga/service';
 import { credentialReadiness } from './professionMastery';
 import type { CharacterState as Life, GameCatalog, JobData } from './types';
@@ -28,8 +31,11 @@ export type InterviewApproach='practical'|'references';
 export interface CareerInterview { jobId:string; year:number; employer:Employer; approach:InterviewApproach; merit:number; detail:string; used?:boolean }
 export interface CareerNetwork {
  owner:string; active?:Employer; assignedYear?:number; interview?:CareerInterview;
- records:string[]; lastCareerStoryYear?:number; lastServiceYear?:number; serviceReceipts:Record<string,number>; notice?:{jobId:string;year:number};
+ records:string[]; lastCareerStoryYear?:number; lastServiceYear?:number; serviceReceipts:Record<string,number>; notice?:CareerDisruptionNotice; lastDisruption?:CareerDisruptionReceipt;
 }
+export interface CareerDisruptionNotice {jobId:string;year:number;owner?:string;route?:string;employerId?:string;planetId?:string;historyIndex?:number;startedYear?:number;causeId?:string;lastYear?:number;observedYears?:number;severe?:boolean;difficulty?:import('./difficulty').LifeDifficulty}
+export interface CareerDisruptionReceipt {owner:string;route:string;year:number;causeId:string;jobId:string;employerId:string;planetId:string;historyIndex:number;startedYear:number;severance:number;outcome:'closed'}
+const route=(s:Life)=>s.timeline?.id??s.id;
 const initial=(s:Life):CareerNetwork=>({owner:s.id,records:[],serviceReceipts:{}});
 export function careerNetwork(s:Life):CareerNetwork {
  const n=s.careerNetwork;
@@ -37,7 +43,7 @@ export function careerNetwork(s:Life):CareerNetwork {
  return n;
 }
 const specialtyFor=(job:JobData)=>getMeritSpecialty(job,getJobArchetype(job));
-const available=(s:Life)=>s.age>=18&&!lifeDecisionBusy(s)&&s.sandboxRules?.challenge==null;
+const available=(s:Life)=>s.age>=18&&!lifeDecisionBusy(s)&&!s.pendingProceduralEvent&&s.sandboxRules?.challenge==null;
 export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):Employer {
  const specialty=specialtyFor(job); const n=careerNetwork(s);
  const prior=n.active;
@@ -58,15 +64,28 @@ export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
    if(!available(s))return s;
    const risk=layoffRisk(s,c,job,employer);
    if(!risk)return n.notice?{...s,careerNetwork:{...n,notice:undefined}}:s;
-   // The institution really cuts a post only after a two-year notice and
-   // continuing adverse local conditions; protecting rank/credentials.
-   if(n.notice?.jobId===job.id&&s.currentYear-n.notice.year>=2&&(s.promotionMerit??0)<20){
-     const closed=closeEmployment(s,job,employer,Math.round(job.salary*.15));
-     return {...closed,careerNetwork:{...n,active:undefined,assignedYear:undefined,notice:undefined,lastCareerStoryYear:s.currentYear,records:[...n.records,'Position abolished following two years of documented local downturn.'].slice(-50)}};
+   const station=actualCareerStation(s,c),cause=risk.cause;
+   if(!station||!cause)return n.notice?{...s,careerNetwork:{...n,notice:undefined}}:s;
+   const prior=n.notice,policy=difficultyPolicy(s),severe=cause.severity>=35;
+   const same=prior?.owner===s.id&&prior.route===route(s)&&prior.jobId===job.id&&prior.employerId===employer.id&&
+     prior.planetId===employer.planetId&&prior.historyIndex===station.historyIndex&&prior.startedYear===station.startedYear&&prior.causeId===cause.id&&prior.severe===severe&&prior.difficulty===policy.mode&&
+     Number.isSafeInteger(prior.observedYears)&&prior.observedYears!>=1&&prior.observedYears!<=100&&Number.isSafeInteger(prior.year)&&prior.year>=station.startedYear&&(cause.startedYear===undefined||prior.year>=cause.startedYear)&&prior.lastYear!-prior.year+1===prior.observedYears&&(prior.lastYear===s.currentYear-1||prior.lastYear===s.currentYear);
+   if(same&&prior.lastYear===s.currentYear)return s;
+   const notice:CareerDisruptionNotice={owner:s.id,route:route(s),jobId:job.id,employerId:employer.id,planetId:employer.planetId,
+     historyIndex:station.historyIndex,startedYear:station.startedYear,causeId:cause.id,year:same?prior.year:s.currentYear,
+     lastYear:s.currentYear,observedYears:same?prior.observedYears!+1:1,severe,difficulty:policy.mode};
+   const threshold=policy.demanding?2:policy.mode==='casual'?4:3;
+   // Only repeated eligible observations of the same actual source and posting
+   // can close an ordinary civilian position. A new incident starts a new notice.
+   if(severe&&notice.observedYears!>=threshold&&(s.promotionMerit??0)<20){
+     const severance=Math.round(job.salary*.15),closed=closeEmployment(s,job,employer,severance);
+     const lastDisruption:CareerDisruptionReceipt={owner:s.id,route:route(s),year:s.currentYear,causeId:cause.id,jobId:job.id,employerId:employer.id,planetId:employer.planetId,historyIndex:station.historyIndex,startedYear:station.startedYear,severance,outcome:'closed'};
+     return {...closed,careerNetwork:{...n,active:undefined,assignedYear:undefined,notice:undefined,lastDisruption,lastCareerStoryYear:s.currentYear,records:[...n.records,'Position abolished following '+notice.observedYears+' documented observations of '+cause.id+'.'].slice(-50)}};
    }
-   if(n.notice?.jobId===job.id)return s;
-   return addNote({...s,careerNetwork:{...n,notice:{jobId:job.id,year:s.currentYear}}},'Employment at risk · '+job.title,
-     employer.name+' reported persistent pressure from '+(risk.label??'a downturn')+'. A position review is available in My Life; two years of unresolved low-merit decline can abolish the position.');
+   const next={...s,careerNetwork:{...n,notice}};
+   if(same)return next;
+   return addNote(next,'Employment at risk · '+job.title,
+     employer.name+' reported pressure from '+(risk.label??'a local disruption')+'. A position review is available; '+(severe?threshold+' consecutive eligible observations of this same severe cause with unresolved low merit may end this posting.':'This ordinary disruption is not sufficient to automatically close the posting.'));
  }
  return {...s,relationships:scopeRelations(s,employer.id),workplace:s.workplace&&n.active&&n.active.id!==employer.id?{...s.workplace,salaryBonusPct:0}:s.workplace,careerNetwork:{...n,active:employer,assignedYear:s.currentYear,notice:undefined,
  records:[...n.records,employer.name+' confirmed the appointment as '+job.title+'.'].slice(-50)}};
@@ -87,6 +106,21 @@ function scopeRelations(s:Life,employerId:string|undefined){
    const role=r.workplaceEmployer===employerId?(activeRoles[r.role]??r.role):(formerRoles[r.role]??r.role);
    return role===r.role?r:{...r,role};
  });
+}
+/** Only a documented active history row and canonical employer identify a station.
+ * A visit abroad never creates a new employment station. */
+export function actualCareerStation(s:Life,raw:GameCatalog):{job:JobData;employer:Employer;historyIndex:number;startedYear:number}|undefined {
+ const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId),n=careerNetwork(s),employer=n.active;
+ if(!job||!employer||!s.alive||!isJobAgeEligible(s.age,job)||!job.era.includes(s.eraId)||!c.planets.some(p=>p.id===employer.planetId)||
+  (job.requirements.species?.length&&!job.requirements.species.includes(s.speciesId))||(job.requirements.originId&&job.requirements.originId!==s.originId)||((job.requirements.force.requiredSensitive||job.requirements.force_sensitivity)&&!s.forceSensitive))return;
+ const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===employer.planetId))return;
+ const rows=s.careerHistory.map((h,i)=>({h,i})).filter(x=>x.h.endYear==null);
+ const row=rows[0];
+ if(rows.length!==1||!row||row.h.jobId!==job.id||row.h.title!==job.title||row.h.factionId!==job.faction||row.h.rankTier!==job.rankTier||
+  !Number.isSafeInteger(row.h.startYear)||row.h.startYear>s.currentYear||!Number.isSafeInteger(n.assignedYear)||n.assignedYear!>s.currentYear||n.assignedYear!<s.currentYear-s.age)return;
+ const expected=employerFor({...s,currentPlanetId:employer.planetId},c,job);
+ if(expected.id!==employer.id||expected.specialty!==employer.specialty||expected.factionId!==employer.factionId||expected.civilianLineId!==employer.civilianLineId)return;
+ return {job,employer,historyIndex:row.i,startedYear:row.h.startYear};
 }
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;
@@ -141,16 +175,16 @@ function eligibleJob(s:Life,c:GameCatalog){
 const civilLayoff=(s:Life,job:JobData)=>!getBusinessTierFromJobId(job.id)&&(job.faction==='independent_civilian'||Boolean(job.civilianInstitution))&&(!s.serviceObligation||s.serviceObligation.status==='released')&&!s.electionState?.heldOffice&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
 function layoffRisk(s:Life,c:GameCatalog,job:JobData,employer:Employer){
  const economy=planetEconomy(s,c,employer.planetId);
- return civilLayoff(s,job)&&s.yearsInCurrentJob>=2&&economy.pay<=-12&&economy.business<=-15?economy:undefined;
+ return civilLayoff(s,job)&&actualCareerStation(s,c)&&economy.cause&&s.yearsInCurrentJob>=2&&economy.pay<=-12&&economy.business<=-15?economy:undefined;
 }
 function closeEmployment(s:Life,job:JobData,employer:Employer,severance:number){
  const credits=s.credits+severance;
- return addNote({...clearCareerAppointment(s),relationships:scopeRelations(s,undefined),currentJobId:null,yearsInCurrentJob:0,promotionMerit:0,pendingPromotionOffer:null,
+ return addNote({...clearCareerAppointment(s),relationships:scopeRelations(s,undefined),currentJobId:null,yearsInCurrentJob:0,promotionMerit:0,apexPromotionProof:undefined,pendingPromotionOffer:null,
  careerHistory:closeCurrentCareerEntry(s.careerHistory,s.currentYear),credits,peakCredits:Math.max(s.peakCredits,credits),
  stats:{...s.stats,morale:clamp(s.stats.morale-5,0,100)}},'Position abolished · '+job.title,employer.name+' closed your position. Received '+severance+' credits of severance; your qualifications and rank history remain.');
 }
 type WorkChoice='review'|'severance'|'mentor'|'rival'|'pass';
-function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedJob?:string,expectedYear?:number):Story[]|Life{
+function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:string):Story[]|Life{
  const job=eligibleJob(s,c), n=careerNetwork(s), employer=activeEmployer(s,c);
  if(!job||!employer||!n.active||n.lastCareerStoryYear===s.currentYear||s.yearsInCurrentJob<2)return choice?s:[];
  const downturn=layoffRisk(s,c,job,employer);
@@ -164,16 +198,25 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedJob?:str
  const readiness=Math.round(credential+(stat??0)+Math.min(10,s.yearsInCurrentJob)+Math.min(10,(s.promotionMerit??0)/10)+(mentor&&mentor.affinity>=60?8:0));
  const threshold=downturn?70:55;
  const severance=Math.round(job.salary*.15);
+ const station=actualCareerStation(s,c);
+ const notice=n.notice;
+ const offeredSeverance=!!station&&!!downturn?.cause&&downturn.cause.severity>=35&&notice?.owner===s.id&&notice.route===route(s)&&notice.employerId===employer.id&&notice.historyIndex===station.historyIndex&&notice.startedYear===station.startedYear&&notice.causeId===downturn.cause.id&&notice.severe===true&&notice.difficulty===difficultyPolicy(s).mode;
+ const decisionTicket=JSON.stringify([s.id,route(s),s.currentYear,job.id,employer.id,station?.historyIndex,station?.startedYear,downturn?.cause?.id,offeredSeverance,readiness,threshold,mentor?.id,rival?.id]);
  const qualificationNote=credential?' · +'+credential+' qualification readiness':'';
  const title=downturn?'Position review · '+employer.name:'An opportunity at '+employer.name;
  const update=(next:Life,summary:string)=>({...next,careerNetwork:{...n,active:next.currentJobId?n.active:undefined,assignedYear:next.currentJobId?n.assignedYear:undefined,notice:undefined,lastCareerStoryYear:s.currentYear,records:[...n.records,summary].slice(-50)}});
  if(choice){
-   if(expectedJob!==job.id||expectedYear!==s.currentYear)return s;
+   if(expectedTicket!==decisionTicket)return s;
    let next=s;
    if(downturn){
-     if(choice==='severance')return update(closeEmployment(s,job,employer,severance),'Accepted severance from '+employer.name);
+     if(choice==='severance'){
+       const st=actualCareerStation(s,c),cause=downturn.cause;if(!st||!cause||!offeredSeverance)return s;
+       const closed=update(closeEmployment(s,job,employer,severance),'Accepted severance from '+employer.name);
+       return {...closed,careerNetwork:{...closed.careerNetwork!,lastDisruption:{owner:s.id,route:route(s),year:s.currentYear,causeId:cause.id,jobId:job.id,employerId:employer.id,planetId:employer.planetId,historyIndex:st.historyIndex,startedYear:st.startedYear,severance,outcome:'closed'}}};
+     }
+     if(choice==='pass')return {...s,careerNetwork:{...n,lastCareerStoryYear:s.currentYear}};
      if(choice!=='review')return s;
-     if(readiness<threshold)return update(closeEmployment(s,job,employer,severance),'Position review failed at '+employer.name);
+     if(readiness<threshold)return addNote({...s,careerNetwork:{...n,lastCareerStoryYear:s.currentYear}},title,'The review did not meet the documented readiness threshold. Your posting remains at risk; actual work and later recovery still matter.');
      next=addNote({...s,promotionMerit:clamp((s.promotionMerit??0)+5,0,100)},title,'Your documented record secured continued employment.');
    }else{
      if(choice==='mentor'||choice==='rival'){
@@ -189,13 +232,14 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedJob?:str
    return update(next,title);
  }
  if(!downturn&&!mentor&&!rival)return [];
- const respond=(k:WorkChoice)=>()=>workplaceScene(s,c,k,job.id,s.currentYear) as Life;
+ const respond=(k:WorkChoice)=>(latest=s)=>workplaceScene(latest,c,k,decisionTicket) as Life;
  return [{id:'career-network-'+job.id+'-'+s.currentYear,title,text:downturn?
    (downturn.label??'A local downturn')+' affected demand on '+(c.planets.find(p=>p.id===employer.planetId)?.name??'your employer’s world')+'. The employer is reviewing your actual performance, not your faction.':
    employer.name+' has a new assignment for you: '+assignment.title+'. '+assignment.subtitle+(s.currentPlanetId!==employer.planetId?' You will discuss the assignment by HoloNet with your old team.':''),
    priority:downturn?1:3,choices:downturn?[
-   {id:'review',label:'Defend your position with your record',detail:'Free · readiness '+readiness+'/'+threshold+qualificationNote+' · '+(readiness>=threshold?'retain job, +5 merit':'position ends, +'+severance+' cr severance, −5 morale'),run:respond('review')},
-   {id:'severance',label:'Accept the offered separation',detail:'Free · lose job · '+severance+' cr severance · −5 morale',run:respond('severance')}]:
+   {id:'review',label:'Defend your position with your record',detail:'Free · readiness '+readiness+'/'+threshold+qualificationNote+' · '+(readiness>=threshold?'retain job, +5 merit':'review unresolved; posting remains at risk'),run:respond('review')},
+   {id:'severance',label:'Accept the documented separation offer',detail:'Free · lose job · '+severance+' cr severance · −5 morale',lock:offeredSeverance?undefined:'No verified severe disruption and active separation notice.',run:respond('severance')},
+   {id:'pass',label:'Keep working this year',detail:'No cost; the actual local notice remains.',run:respond('pass')}]:
    [...(mentor?[{id:'mentor',label:'Ask '+mentor.name+' to guide the assignment',detail:'1 AP · '+(readiness>=threshold?8:3)+' merit · +6 bond'+qualificationNote,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:respond('mentor')}]:[]),
    ...(rival?[{id:'rival',label:'Invite '+rival.name+' to share the work',detail:'1 AP · '+(readiness>=threshold?8:3)+' merit · +4 bond'+qualificationNote,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:respond('rival')}]:[]),
    {id:'pass',label:'Keep your usual assignment',detail:'Free · no promotion reward',run:respond('pass')}]}];

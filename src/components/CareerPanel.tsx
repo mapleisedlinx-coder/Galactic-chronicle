@@ -27,6 +27,12 @@ import { ReadinessView } from './career/ReadinessView';
 import { JobBoardView } from './career/JobBoardView';
 import { CareerWorkCard } from './career/CareerWorkCard';
 import { WorkplaceDesk } from './WorkplaceDesk';
+import { RegionalCauseCard } from './RegionalCauseCard';
+import { actualCareerStation, careerNetwork } from '../engine/careerNetwork';
+import { regionalLedger } from '../engine/regionalLedger';
+import { regionalCausesAt } from '../engine/regionalCauses';
+import { formatGalacticYear } from '../engine/enginePrimitives';
+import { DirectoryContext } from './wayfinding';
 
 const AffairsDesk = lazy(() =>
   import('./AffairsDesk').then((m) => ({ default: m.AffairsDesk }))
@@ -115,6 +121,15 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
     careerSubTabs,
   } = panel;
 
+  const actualStation=actualCareerStation(state,catalog);
+  const employment=careerNetwork(state),notice=employment.notice,disruption=employment.lastDisruption;
+  const directory=React.useContext(DirectoryContext);
+  const agenda=directory.find(x=>x.id==='jump-year'&&!x.locked);
+  const route=state.timeline?.id??state.id;
+  const validNotice=actualStation&&notice?.owner===state.id&&notice.route===route&&notice.jobId===actualStation.job.id&&notice.employerId===actualStation.employer.id&&notice.historyIndex===actualStation.historyIndex&&notice.startedYear===actualStation.startedYear;
+  const actualClosure=disruption?.owner===state.id&&disruption.route===route&&disruption.outcome==='closed'?disruption:null;
+  const causeLabel=(id:string,planet:string)=>regionalCausesAt(state,planet).find(x=>x.id===id)?.label??regionalLedger(state).records.find(x=>x.cause.id===id&&x.cause.planet===planet)?.cause.label??'Recorded regional disruption';
+
   return (
     <div className="datapad-stack">
       {!hideHeaderNav && (
@@ -139,9 +154,20 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         />
       )}
 
+      {(activeSubTab==='duty'||activeSubTab==='jobs')&&actualStation&&<RegionalCauseCard state={state} catalog={catalog} planetId={actualStation.employer.planetId} compact pid="career-regional-cause"/>}
+      {(activeSubTab==='duty'||activeSubTab==='jobs')&&validNotice&&notice?.causeId&&<section data-testid="career-regional-notice" data-source-id={notice.causeId} className="rounded-lg border border-[#D79A58]/60 bg-[#291D13] p-3 space-y-2 text-xs text-[#CBD5E1]">
+        <h3 className="font-bold text-sm text-[#F4D18C]">Actual posting under review · {actualStation?.employer.name}</h3>
+        <p>{actualStation?.job.title} · {causeLabel(notice.causeId,actualStation!.employer.planetId)}. Notice recorded {formatGalacticYear(notice.year)}{notice.observedYears!==undefined?' · '+notice.observedYears+' documented observation'+(notice.observedYears===1?'':'s'):''}.</p>
+        <p>This notice is not a dismissal. Review the real work options in Your Year or compare eligible roles. You may continue ordinarily; decisions and any eventual change must use the owning employment system.</p>
+        {agenda&&<button type="button" data-testid="career-regional-review-jump" className="min-h-[46px] w-full rounded-lg border border-amber-300/40 text-[#F4D18C] font-semibold px-3" onClick={agenda.action}>Open Your Year decisions</button>}
+      </section>}
+      {activeSubTab==='jobs'&&actualClosure&&<section data-testid="career-regional-closure-receipt" data-source-id={actualClosure.causeId} className="rounded-lg border border-[#41617A] bg-[#10202E] p-3 text-xs text-[#CBD5E1] space-y-1">
+        <h3 className="font-bold text-white">Recorded employment closure · {formatGalacticYear(actualClosure.year)}</h3>
+        <p>{causeLabel(actualClosure.causeId,actualClosure.planetId)}. Your real posting ended; recorded severance {actualClosure.severance.toLocaleString()} cr. Qualifications and rank history remain. This is a settled receipt, not a repeatable payout.</p>
+      </section>}
       {(() => {
         if (activeSubTab !== 'duty' && activeSubTab !== 'jobs') return null;
-        const borderImpact = evaluateBorderShiftImpact(state, catalog, state.currentPlanetId);
+        const borderImpact = evaluateBorderShiftImpact(state, catalog, actualStation?.employer.planetId??state.currentPlanetId);
         if (!borderImpact.currentJobDisplaced || !onCommitExpansionState) return null;
         const handleResolveDisplaced = (actionId: DisplacedCareerActionId) => {
           const res = resolveDisplacedCareerAction(state, catalog, actionId);
@@ -161,8 +187,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
                 {borderImpact.controllerName} now holds {borderImpact.planetName}
               </h3>
               <p className="text-xs text-[#CBD5E1] leading-relaxed">
-                Your {borderImpact.currentJobFactionName ?? 'faction'} post is displaced under the
-                new local administration. Choose how to resolve your accreditation.
+                Your actual {borderImpact.currentJobFactionName ?? 'faction'} posting is affected by the new administration. Review the lawful options below. This notice is not an automatic job loss.
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -173,7 +198,7 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
                   data-testid={`career-displaced-action-${opt.id}`}
                   disabled={!opt.available}
                   onClick={() => handleResolveDisplaced(opt.id)}
-                  className="min-h-[44px] rounded-lg border border-white/[0.12] bg-[#0D131D] hover:border-[#E0A43E] px-3 py-2 text-left space-y-0.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="min-h-[46px] rounded-lg border border-white/[0.12] bg-[#0D131D] hover:border-[#E0A43E] px-3 py-2 text-left space-y-0.5 transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <div className="text-xs font-semibold text-white">
                     {opt.label}

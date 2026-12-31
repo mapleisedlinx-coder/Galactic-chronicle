@@ -1,3 +1,4 @@
+import { activeRegionalCause } from './regionalCauses';
 import { prependChronicle } from './chronicle/entries';
 import {
   hash,
@@ -174,7 +175,8 @@ export function invokeSeal(s: Life, job: string) {
   return next;
 }
 function setPort(p: Pulse, port: Port) {
-  p.ports = [port, ...p.ports.filter((v) => v.id !== port.id)].slice(0, 16);
+  const old=p.ports.find(v=>v.id===port.id&&v.kind===port.kind&&v.source===port.source&&v.until>p.year);
+  p.ports = [{...port,startedYear:old?old.startedYear:port.startedYear??p.year}, ...p.ports.filter((v) => v.id !== port.id)].slice(0, 16);
 }
 const key = (v: Pact) => pairKey(v.a, v.b);
 
@@ -792,7 +794,7 @@ export function act(s: Life, c: GameCatalog, id: string): Life {
       }[id];
   } else if (id.startsWith('aid/')) {
     port = id.slice(4);
-    setPort(p, { id: port, kind: 'Recovery', until: s.currentYear + 2 });
+    setPort(p, { id: port, kind: 'Recovery', until: s.currentYear + 2, source:'player-relief' });
     w.votes = bound(w.votes + 5);
     p.relief = s.currentYear;
     category = 'economy';
@@ -855,6 +857,10 @@ export function act(s: Life, c: GameCatalog, id: string): Life {
       ? s.name + ' backs ' + v.name
       : v.name + ' helps ' + s.name + ' through a tight spot';
     body = v.name + ' · ' + position(v) + ' · Bond ' + v.bond + ' · ' + v.savings + ' cr saved.';
+  }
+  if(id.startsWith('aid/')||id.startsWith('broker/')){
+    const cause=activeRegionalCause(next,port);
+    if(cause?.kind==='recovery')p.interventionReceipts=[{owner:s.id,route:s.timeline?.id??s.id,year:s.currentYear,planet:port,causeId:cause.id,action:id.startsWith('aid/')?('relief' as const):('treaty' as const),amount:next.credits-s.credits,ap:s.actionsRemaining-next.actionsRemaining},...(p.interventionReceipts??[])].slice(0,24);
   }
   const report = item(s, c, id, headline, body, port, category);
   p.outbox = [report, ...p.outbox].slice(0, 6);

@@ -90,7 +90,7 @@ export function routeQuote(s: Life | undefined, w: World, f: Company, b: Board, 
 }
 
 // This same plan is used for the forecast, the deposit and the receipt.
-export function operations(s: Life | undefined, w: World, f: Company, sales: number) {
+export function operations(s: Life | undefined, w: World, f: Company, sales: number,recognizedDemandLoss=0) {
   const b = f.board;
   const idle = { rent: 0, freight: 0, disruption: 0, used: 0, message: '',
     delivery: undefined as Delivery | undefined };
@@ -103,7 +103,7 @@ export function operations(s: Life | undefined, w: World, f: Company, sales: num
   const rent = yard?.buildings.includes('homes') ? 220 : 0;
   const reserve = yard?.lots[port ? 1 : 0];
   const covered = reserve != null && !!reason;
-  const rawDisruption = reason && !covered ? Math.round(sales * 0.6) + 180 : 0;
+  const rawDisruption = reason && !covered ? Math.max(0,Math.round((sales+recognizedDemandLoss) * 0.6) + 180-recognizedDemandLoss) : 0;
   const { shieldPct } = syndicateSupplyShield(s);
   const disruption = rawDisruption > 0
     ? Math.max(0, Math.round(rawDisruption * (1 - shieldPct / 100)))

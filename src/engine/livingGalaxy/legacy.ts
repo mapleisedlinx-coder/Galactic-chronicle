@@ -14,7 +14,7 @@ import { buildFuneralAccounts, ensureLivingGalaxy5 } from './initialState';
  * Computes real economic effects of Living Galaxy 5.0 planetary conditions on the player's current world.
  * Applies to military, merchants, AND civilians equally so living on a blockaded world changes real costs & wages.
  */
-export function getLivingGalaxy5EconomyEffect(state: CharacterState): LivingGalaxyEconomyEffect {
+export function getLivingGalaxy5EconomyEffect(state: CharacterState, planetId=state.currentPlanetId): LivingGalaxyEconomyEffect {
   const lg = state.livingGalaxy5;
   if (!lg) {
     return {
@@ -24,12 +24,8 @@ export function getLivingGalaxy5EconomyEffect(state: CharacterState): LivingGala
       activeCondition: null,
     };
   }
-  const cond =
-    activeWorldCondition(state, state.currentPlanetId) ??
-    (state.birthPlanetId === state.currentPlanetId
-      ? activeWorldCondition(state, lg.contestedPlanetId)
-      : undefined) ??
-    null;
+  const found=activeWorldCondition(state,planetId);
+  const cond=found&&found.planetId===planetId&&(!('eraId' in found)||found.eraId==null||found.eraId===state.eraId)?found:null;
 
   if (!cond) {
     return {

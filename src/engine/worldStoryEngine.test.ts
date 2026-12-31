@@ -228,6 +228,42 @@ test('travel triggers arrival vignette on first visit, skips on routine repeat, 
   assert.equal(thirdTrip.worldStory.pendingArrival?.reason, 'regime_change');
 });
 
+test('local chapter and arrival outcomes preserve signed household balances', () => {
+  const indebted = makeTestState({ credits: -741, peakCredits: 3500 });
+  const chapter = getActiveWorldStoryChapter(indebted, mockCatalog).chapter!;
+  for (const [id, earned] of [['cor_c1_decode',420], ['cor_c1_report',180]] as const) {
+    const choice = chapter.choices.find(c => c.id === id)!;
+    assert.equal(choice.costCredits ?? 0, 0);
+    assert.equal(choice.creditsDelta, earned);
+    const result = advanceWorldStoryChapter(indebted, id, mockCatalog, () => 0);
+    assert.equal(result.success, true);
+    assert.equal(result.state.credits, -741 + earned);
+    const repeat = advanceWorldStoryChapter(result.state, id, mockCatalog, () => 0);
+    assert.equal(repeat.success, false);
+    assert.equal(repeat.state.credits, result.state.credits);
+  }
+  const trip = recordWorldArrivalOnTravel(makeTestState(), 'tatooine', mockCatalog);
+  assert.equal(trip.triggeredVignette, true);
+  const pending = trip.worldStory.pendingArrival!;
+  const free = pending.choices.find(c => c.id === 'arrival_civic_register')!;
+  assert.equal(free.costCredits ?? 0, 0);
+  assert.equal(free.creditsDelta, 120);
+  // Stress the arrival settlement after the actual vignette is generated.
+  // An indebted life may have a legitimate outstanding arrival on reload.
+  const arrival = {...indebted, currentPlanetId:'tatooine', worldStory:trip.worldStory};
+  const result = resolveWorldArrivalChoice(arrival, free.id, mockCatalog, () => 0);
+  assert.equal(result.success, true);
+  assert.equal(result.state.credits, -621);
+  assert.equal(result.state.worldStory?.pendingArrival, null);
+  const repeat = resolveWorldArrivalChoice(result.state, free.id, mockCatalog, () => 0);
+  assert.equal(repeat.success, false);
+  assert.equal(repeat.state.credits, -621);
+  const paid = pending.choices.find(c => (c.costCredits ?? 0)>0)!;
+  const blocked = resolveWorldArrivalChoice(arrival, paid.id, mockCatalog, () => 0);
+  assert.equal(blocked.success, false);
+  assert.equal(blocked.state.credits, -741);
+});
+
 test('3-chapter planetary storyline progresses once per year and records notable memories', () => {
   let state = makeTestState();
   state = { ...state, worldStory: ensureWorldStoryState(state, mockCatalog) };

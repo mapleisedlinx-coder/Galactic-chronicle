@@ -168,6 +168,7 @@ export interface StarshipUpgradeDef {
 
 export interface SectorSiegeRecord {
   id: string;
+  eraId?:string;
   planetId: string;
   planetName: string;
   attackerFactionId: string;

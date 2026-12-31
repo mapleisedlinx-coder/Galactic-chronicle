@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import type { CharacterState as Life, GameCatalog } from './types';
+import type { CharacterState as Life, GameCatalog, SectorSiegeRecord } from './types';
 import { BASE_CATALOG } from './catalog';
 import { ageUpYear, createCharacter, getAnnualEconomyBreakdown, migrateCharacterState } from './engine';
 import { climates, evolveWorld, inheritWorld, seeded } from './livingWorld';
@@ -32,7 +32,7 @@ function start() {
 const firm = (s: Life) => s.world!.firms[0];
 const board = (s: Life) => firm(s).board!;
 const yard = (s: Life) => board(s).yard!;
-const books = (s: Life) => statement(firm(s), s.world!, climates[s.world!.climate].demand, 0, s);
+const books = (s: Life) => statement(firm(s), s.world!, climates[s.world!.climate].demand, 0, s,c);
 const shop = (s: Life, kind = 2) => worldMenu(s, c, 'Work', undefined,
   { kind, price: 800, term: 3, name: '', port: 'tatooine' });
 function act(s: Life, id: string, kind = 2) {
@@ -44,7 +44,11 @@ const found = () => act(start(), 'firm2');
 const next = (s: Life) => evolveWorld(s, { ...s, currentYear: s.currentYear + 1,
   age: s.age + 1, actionsRemaining: 6 }, c);
 const reload = (s: Life) => migrateCharacterState(JSON.parse(JSON.stringify(s)))!;
-const blocked = (s: Life) => ({ ...s, activeSieges: [{ planetId: 'coruscant', blockadeActive: true }] } as Life);
+const blocked = (s: Life):Life => ({ ...s, activeSieges: [{
+  id:'qa-hq-blockade',planetId:'coruscant',planetName:'Coruscant',eraId:s.eraId,
+  startedYear:s.currentYear,yearsActive:1,attackerFactionId:'sith_empire',defenderFactionId:'galactic_republic',
+  warfrontProgress:40,intensity:3,blockadeActive:true,
+} satisfies SectorSiegeRecord] });
 
 test('every industry sources legal stock at its own HQ price, with no repeat charge or foreign cargo', () => {
   industries.forEach((_, k) => {
@@ -101,6 +105,10 @@ test('dispatch reprices the annual forecast, settles once and retains the real c
 test('supplies wait in quiet years and cover an HQ blockade even while the owner travels', () => {
   const s = next(act(found(), 'source'));
   assert.equal(yard(s).lots.length, 1);
+  const future=blocked(s);
+  future.activeSieges![0].startedYear=s.currentYear+1;
+  assert.equal(books(future).yard.freight,0,'a future blockade cannot consume current reserve stock');
+  assert.equal(books(future).yard.used,0);
   const away = { ...blocked(s), currentPlanetId: 'taris' };
   assert.equal(books(away).yard.disruption, 0);
   assert.equal(books(away).yard.freight, inputFor(2).basePrice);

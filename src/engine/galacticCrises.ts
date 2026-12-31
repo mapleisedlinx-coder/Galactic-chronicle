@@ -104,10 +104,10 @@ export function ensureGalacticCrisesState(
 export function getRelevantActiveCrises(state: CharacterState): GalacticCrisisRecord[] {
   const crises = state.galacticState?.activeCrises ?? [];
   return crises.filter(
-    (c) =>
+    (c) => c.eraId===state.eraId&&c.startedYear<=state.currentYear&&c.yearsElapsed<c.totalYears&&state.currentYear<c.startedYear+c.totalYears&&(
       c.challengerFactionId === state.factionId ||
       c.defenderFactionId === state.factionId ||
-      c.worldsAtStake.some((w) => w.planetId === state.currentPlanetId)
+      c.worldsAtStake.some((w) => w.planetId === state.currentPlanetId))
   );
 }
 
@@ -457,19 +457,9 @@ export function stepAnnualGalacticCrises(
   const logEntries: ChronicleEntry[] = [];
   let reshapedCount = 0;
 
-  // Respect explicit Canon Lock ('fixed') sandbox rule: do not alter planetary borders
-  if (state.sandboxRules?.history === 'fixed') {
-    return {
-      galacticState: {
-        ...gState,
-        activeCrises,
-        crisisHistory,
-        lastCrisisYear,
-      },
-      logEntries,
-      reshapedCount,
-    };
-  }
+  // Historical mode preserves borders, not stale crises forever. Already
+  // active episodes can end lawfully without rewriting territorial outcomes.
+  const fixed=state.sandboxRules?.history==='fixed';
 
   let nextOverrides = { ...(gState.planetControlOverrides ?? {}) };
   let nextBalance = { ...(gState.factionPowerBalance ?? {}) };
@@ -479,7 +469,7 @@ export function stepAnnualGalacticCrises(
 
   for (const crisis of activeCrises) {
     // Discard stale crises if era shifted out cleanly
-    if (crisis.eraId !== state.eraId) {
+    if (crisis.eraId !== state.eraId||crisis.startedYear>nextYear) {
       continue;
     }
 
@@ -493,7 +483,7 @@ export function stepAnnualGalacticCrises(
 
     const updated: GalacticCrisisRecord = {
       ...crisis,
-      yearsElapsed: crisis.yearsElapsed + 1,
+      yearsElapsed: Math.max(crisis.yearsElapsed + 1,nextYear-crisis.startedYear),
       escalation: clamp(crisis.escalation + drift, 2, 98),
       playerStanceTakenThisYear: null,
     };
@@ -515,7 +505,8 @@ export function stepAnnualGalacticCrises(
         },
         catalog,
         nextYear,
-        nextAge
+        nextAge,
+        fixed?'ceasefire':undefined
       );
       nextOverrides = outcome.nextOverrides;
       nextBalance = outcome.nextBalance;
@@ -538,9 +529,9 @@ export function stepAnnualGalacticCrises(
     lastResolvedYear !== null ? Math.abs(nextYear - lastResolvedYear) : yearsSinceStart;
   const yearsSinceQuiet = Math.min(yearsSinceStart, yearsSinceResolved);
   const shouldAttemptSpawn =
-    isInitialCrisis ||
+    !fixed&&state.sandboxRules?.instability!==0&&(isInitialCrisis ||
     (remainingCrises.length === 0 && yearsSinceQuiet >= CRISIS_QUIET_PERIOD_YEARS && rng() < 0.42) ||
-    (remainingCrises.length === 1 && yearsSinceStart >= 9 && rng() < 0.18);
+    (remainingCrises.length === 1 && yearsSinceStart >= 9 && rng() < 0.18));
 
   if (shouldAttemptSpawn) {
     const spawned = spawnGalacticCrisis(
@@ -624,7 +615,7 @@ export function interveneInGalacticCrisis(
 
   const gState = buildDefaultGalacticState(state, catalog);
   const crises = [...(gState.activeCrises ?? [])];
-  const idx = crises.findIndex((c) => c.id === crisisId);
+  const idx = crises.findIndex((c) => c.id === crisisId&&c.eraId===state.eraId&&c.startedYear<=state.currentYear&&c.yearsElapsed<c.totalYears&&state.currentYear<c.startedYear+c.totalYears);
   if (idx === -1) {
     return { state, success: false, message: 'That galactic crisis has already concluded.' };
   }

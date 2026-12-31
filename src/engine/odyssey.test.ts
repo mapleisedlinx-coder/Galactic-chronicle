@@ -11,6 +11,7 @@ import {
   getQuickTravelSummary,
   hydrateCatalogForEra,
   travelToPlanet,
+  resolveWorldArrivalChoice,
 } from './engine';
 import {
   initiateHyperspaceVoyage,
@@ -162,7 +163,14 @@ test('passport combines prior records with current location, direct travel and r
     c = await load;
   const first = travelToPlanet(s, 'naboo', c, () => 0.99);
   assert.ok(first.success);
-  const next = initiateHyperspaceVoyage(first.state, 'bespin', 600, 'safe_core', c, () => 0.99);
+  const pending=first.state.worldStory?.pendingArrival;
+  assert.ok(pending,'first visit creates mandatory arrival decision');
+  const blocked=initiateHyperspaceVoyage(first.state,'bespin',600,'safe_core',c,()=>.99);
+  assert.equal(blocked.success,false);
+  assert.strictEqual(blocked.state,first.state);
+  const arrival=resolveWorldArrivalChoice(first.state,pending.choices[0].id,c,()=>.99);
+  assert.ok(arrival.success,arrival.message);
+  const next = initiateHyperspaceVoyage(arrival.state, 'bespin', 600, 'safe_core', c, () => 0.99);
   assert.ok(next.success && !next.triggeredEncounter);
   const exp = next.state.expansionState!;
   assert.deepEqual(

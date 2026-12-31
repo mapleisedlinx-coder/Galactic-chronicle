@@ -28,6 +28,7 @@ import type {
 } from '../engine/types';
 import {
   advanceAlternateEraCrisis,
+  getAlternateEraCrisisBlockReason,
   buildSupremacyRoleCard,
   enactDynasticSuccessionLaw,
   ensureGalacticTimelineState,
@@ -922,7 +923,8 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                 };
                 const nextStage = campaign.stage + 1;
                 const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
-                const busy = !state.alive || Boolean(state.prison) || isOutOfActions(state);
+                const crisisBlockReason = getAlternateEraCrisisBlockReason(state, catalog);
+                const busy = Boolean(crisisBlockReason) || isOutOfActions(state);
                 return (
                   <div
                     data-testid="alternate-era-crisis-campaign"
@@ -946,6 +948,8 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                       <p className="text-xs text-[#86EFAC]">
                         {campaign.rewardAssetName} commissioned and recorded in your Hall of Fame legacy.
                       </p>
+                    ) : crisisBlockReason ? (
+                      <p className="text-xs text-[#F4D18C]" data-testid="alternate-crisis-command-locked">{crisisBlockReason}</p>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <button

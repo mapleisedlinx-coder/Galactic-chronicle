@@ -327,7 +327,9 @@ export function resolveWorldArrivalChoice(
     lastVisitYear: state.currentYear,
   };
 
-  const nextCredits = Math.max(0, state.credits + creditsNet);
+  // Personal balances are signed. A local choice may reduce debt only by
+  // its actual quoted net; it must never silently forgive the remainder.
+  const nextCredits = state.credits + creditsNet;
   const nextMorale = clamp((state.stats.morale ?? 50) + moraleDelta, 0, 100);
   const nextHeat = clamp((state.galactic_heat ?? 0) + heatDelta, 0, 100);
   const repTarget = pending.controllerId !== 'independent' ? pending.controllerId : state.factionId;

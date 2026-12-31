@@ -1,3 +1,4 @@
+import { RegionalCauseArchive, RegionalCauseCard } from './RegionalCauseCard';
 import React, { useMemo, useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, GitBranch, Newspaper, Radio, Volume2, VolumeX } from 'lucide-react';
 import type {
@@ -165,6 +166,7 @@ export const HoloNetNewsFeed: React.FC<HoloNetNewsFeedProps> = React.memo(({
         </button>
       </div>
 
+      <div className="px-4 sm:px-5"><RegionalCauseCard state={state} catalog={catalog} planetId={state.currentPlanetId} compact pid="holonet-regional-cause"/><RegionalCauseArchive state={state} catalog={catalog} pid="holonet-regional-ledger"/></div>
       {divergences.length > 0 && (
         <div
           data-testid="holonet-canon-divergence-banner"

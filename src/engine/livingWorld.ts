@@ -1,9 +1,10 @@
+import {siteExposure} from './economicExposure';
 import {replayRun,replayHash} from './replay/model';
 import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import { position, type Pulse } from './pulseModel';
 import { statement, closeBooks, office, type Board } from './companies';
-import { localEconomy } from './regions';
+import { planetEconomy, localEconomy } from './regions';
 import type {
   CharacterState as Player,
   GameCatalog,
@@ -375,17 +376,28 @@ export function finishWorld(s: Player, w: World, text: string) {
   return { ...s, world: w, peakCredits: Math.max(s.peakCredits, s.credits) };
 }
 
-export function profit(f: Company, w: World, regionalDemand = 0, s?: Player) {
-  return statement(f, w, climates[w.climate].demand, regionalDemand, s).net;
+export function profit(f: Company, w: World, regionalDemand = 0, s?: Player,c?:GameCatalog) {
+  return statement(f, w, climates[w.climate].demand, regionalDemand, s,c).net;
 }
-export function worldIncome(s: Player, w: World, regionalDemand = 0) {
+export function worldIncome(s: Player, w: World, regionalDemand = 0,c?:GameCatalog) {
   if (s.prison || s.age < 17) return 0;
   return (
     (w.role < 0 ? 0 : Math.round((1200 + 1550 * w.rank) * worldPay(s))) +
-    w.firms.reduce((a, f) => a + profit(f, w, regionalDemand, s), 0) +
+    w.firms.reduce((a, f) => a + profit(f, w, regionalDemand, s,c), 0) +
     Object.values(w.land).reduce((a, v) => a + Math.round(v * v * 85 * market(s).demand), 0) +
     (w.office ? 1500 : 0)
   );
+}
+/** Optional provenance for the business component of the mixed World Income
+ * line. Weight describes the modeled firm-site count, not a cash allocation
+ * across employment, land, public work or signed firm profits. */
+export function worldIncomeExposures(s:Player,c:GameCatalog) {
+  if(!s.world||s.prison||s.age<17||s.sandboxRules?.challenge!=null)return [];
+  const sites=s.world.firms.filter(f=>!f.crisis&&(f.board?.losses??0)<2)
+    .flatMap(f=>f.board?[f.board.hq,...f.board.branches]:[]);
+  const counts=new Map<string,number>();
+  for(const p of sites)counts.set(p.id,(counts.get(p.id)??0)+1);
+  return [...counts].flatMap(([id,count])=>siteExposure(s,c,id,'business',planetEconomy(s,c,id).business,count/Math.max(1,sites.length)));
 }
 export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player {
   if (!prev.world) return next;
@@ -396,7 +408,7 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
   const headline = (text: string) => addNews(w, year, text);
   if (s.alive) {
     const regionalDemand = localEconomy(prev, c).business;
-    const income = worldIncome(prev, w, regionalDemand);
+    const income = worldIncome(prev, w, regionalDemand,c);
     if (income) {
       s.credits += income;
       headline(`Businesses, land and public work paid ${income.toLocaleString()} cr net.`);
@@ -408,7 +420,7 @@ export function evolveWorld(prev: Player, next: Player, c: GameCatalog): Player 
         f.lastProfit = 0;
         continue;
       }
-      const books = statement(f, w, climates[w.climate].demand, regionalDemand, prev);
+      const books = statement(f, w, climates[w.climate].demand, regionalDemand, prev,c);
       f.lastProfit = books.net;
       const b = f.board ??= office(prev, c, f);
       const risk = seeded(hash(`${w.seed}/board/${year}/${f.kind}`))();

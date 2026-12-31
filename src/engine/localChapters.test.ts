@@ -10,7 +10,7 @@ import type { CharacterState as Life, RelationshipRecord } from './types';
 const c=buildCatalogForEra('clone_wars');
 function life(planet='coruscant',age=35):Life{
  const s=createCharacter(c,{name:'Local life QA',eraId:'clone_wars',speciesId:'human',startingAge:age,homeworld:'Coruscant'},()=>.64);
- return {...s,id:'local-qa',currentPlanetId:planet,age,credits:100000,actionsRemaining:5,relationships:[],
+ return {...s,livingGalaxy5:undefined,id:'local-qa',currentPlanetId:planet,age,credits:100000,actionsRemaining:5,relationships:[],
   pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null,pendingPromotionOffer:null,pendingTurningPoint:null,activeSieges:[]};
 }
 function person(s:Life,id:string,role='Friend',age=35,planet=s.currentPlanetId,track:NonNullable<RelationshipRecord['autonomousLife']>['track']='technical'):RelationshipRecord{
@@ -76,7 +76,7 @@ test('actual current planet, exact contact and year constrain choices; no forced
  assert.equal(getLocalChapterInvitation({...s,currentPlanetId:'fake-world'},c),null);
  assert.equal(getLocalChapterInvitation({...s,alive:false},c),null);
  assert.equal(getLocalChapterInvitation({...s,pendingEventId:'blocking-event'},c),null);
- assert.equal(getLocalChapterInvitation({...s,activeSieges:[{planetId:s.currentPlanetId} as NonNullable<Life['activeSieges']>[number]]},c),null);
+ assert.equal(getLocalChapterInvitation({...s,activeSieges:[{id:'qa-siege',planetId:s.currentPlanetId,planetName:s.currentPlanetId,startedYear:s.currentYear,eraId:s.eraId,intensity:3,yearsActive:1,warfrontProgress:40,blockadeActive:true,attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic'}]},c),null);
  const child=life('coruscant',10);assert.equal(getLocalChapterInvitation(child,c),null);
  const supervised={...child,relationships:[person(child,'guardian','Guardian',35)]};assert.equal(getLocalChapterInvitation(supervised,c)?.contactId,'guardian');
  const remote={...child,relationships:[person(child,'guardian','Guardian',35,'naboo')]};assert.equal(getLocalChapterInvitation(remote,c),null);

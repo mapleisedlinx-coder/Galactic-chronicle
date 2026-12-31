@@ -8,7 +8,7 @@ import {meetLocalNeighbor,toggleRoommate,hostCulturalWedding} from './daily/hous
 import {actSettlement,settlementView} from './settlements';
 import type {CharacterState,GameCatalog,RelationshipRecord} from './types';
 const c=buildCatalogForEra('reign_of_empire');
-const start=(age=30):CharacterState=>({...createCharacter(c,{name:'Local audit',eraId:'reign_of_empire',speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',startingAge:Math.min(age,30)},makeSeededRng(12)),age,credits:1500,actionsRemaining:5,currentPlanetId:'coruscant',homeworld:'Coruscant',birthPlanetId:'coruscant',alive:true,prison:null,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,worldStory:undefined,relationships:[]});
+const start=(age=30):CharacterState=>({...createCharacter(c,{name:'Local audit',eraId:'reign_of_empire',speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',startingAge:Math.min(age,30)},makeSeededRng(12)),age,livingGalaxy5:undefined,credits:1500,actionsRemaining:5,currentPlanetId:'coruscant',homeworld:'Coruscant',birthPlanetId:'coruscant',alive:true,prison:null,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,worldStory:undefined,relationships:[]});
 const catalogForScene=(id:string):GameCatalog=>({...c,dailyLife:{...c.dailyLife!,scenes:c.dailyLife!.scenes.filter(s=>s.id===id)}});
 const contact=(id:string,age=30,world='coruscant',more:Partial<RelationshipRecord>={}):RelationshipRecord=>({id,name:id,role:'Friend',species:'Human',alive:true,age,affinity:80,currentPlanetId:world,...more});
 const noRoll=()=>{throw Error('rejected choice rolled RNG');};

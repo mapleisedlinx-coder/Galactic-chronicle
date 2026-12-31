@@ -28,6 +28,9 @@ import {
   readHome,
 } from './homecoming';
 import { lifePriorities } from './lifePriorities';
+import { makeWorldCondition } from './livingGalaxy/world';
+import { ensureLivingGalaxy5 } from './livingGalaxy/initialState';
+import { regionalEmergency } from './regionalCauses';
 import { routes } from './wayfinder';
 import { answer } from './letters';
 import { routedTab } from './navigation';
@@ -318,6 +321,32 @@ test('A nursery memory reaches age six without unlocking other visits early', ()
   const grown = advanceHome({ ...started, age: 6, currentYear: started.currentYear + 6 });
   assert.match(home(grown).album[0].text, /familiar tune/);
   assert.ok(invitations(grown).every((v) => v.kind !== 'cradle'));
+});
+
+test('actual regional pressure remains factual in childhood without adult prompts displacing family or school', () => {
+  const natural=(age:number)=>createCharacter(c,{name:'Regional childhood QA',eraId:'old_republic',
+    startingAge:age,homeworld:'Coruscant',speciesId:'human',livingGalaxy:true,forceSensitive:false},()=>.5);
+  function underBlockade(s:Life):Life {
+    const world=ensureLivingGalaxy5(s,c,()=>.5);
+    const condition=makeWorldCondition(s.currentPlanetId,'Coruscant','blockade',s.currentYear,3,
+      s.factionId,s.factionId,'actual-regional-pressure-fixture');
+    return {...s,livingGalaxy5:{...world,worldConditions:{[s.currentPlanetId]:condition}}};
+  }
+  for(const age of [0,5,6,15]){
+    const s=underBlockade(natural(age));
+    assert.equal(regionalEmergency(s),true,'The same actual authored blockade still exists for the child');
+    const keys=lifePriorities(s,c).map(item=>item.key);
+    assert.ok(!keys.some(key=>['local-world','residence','board','winds'].includes(key)),`Age ${age} must not receive actionable regional economic or transit priorities`);
+    if(age<6) {
+      assert.deepEqual(invitations(s).map(v=>v.kind),['cradle']);
+      assert.equal(keys[0],'visits');
+    }
+  }
+  const adult=underBlockade(natural(30));
+  assert.equal(regionalEmergency(adult),true);
+  assert.ok(lifePriorities(adult,c).some(item=>item.key==='local-world'&&item.urgent),'Adult regional source remains a real priority');
+  const injured=underBlockade(natural(0));
+  assert.equal(lifePriorities({...injured,stats:{...injured.stats,health:20}},c)[0].key,'bacta','Actual urgent health still takes precedence');
 });
 
 test('care from a trusted contact spends one earned visit and a wellness break, never clears an injury', () => {

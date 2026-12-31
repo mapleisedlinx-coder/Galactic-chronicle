@@ -39,7 +39,7 @@ try {
  const showHome=async()=>{await sub('self','living');await openSection(residence);};
  async function readReceipt(kind){
   const receipt=residence.getByTestId(kind+'-annual-receipt');await receipt.waitFor();
-  const details=receipt.getByTestId(kind+'-receipt-details');if(!await details.evaluate(el=>el.open))await details.locator('summary').click();
+  const details=receipt.getByTestId(kind+'-receipt-details');if(!await details.evaluate(el=>el.open))await details.locator(':scope > summary').click();
   const result=await receipt.evaluate((el,kind)=>({opening:Number(el.dataset.opening),closing:Number(el.dataset.closing),year:Number(el.dataset.year),lines:[...el.querySelectorAll('[data-testid="'+kind+'-receipt-line"]')].map(row=>({source:row.dataset.source,amount:Number(row.dataset.amount),text:row.innerText}))}),kind);
   assert.ok(result.lines.length>0);assert.ok(result.lines.every(l=>l.source&&Number.isFinite(l.amount)&&l.text.includes('Household')));
   assert.ok(Math.abs(result.opening+result.lines.reduce((n,l)=>n+l.amount,0)-result.closing)<.001,kind+' itemized amounts reconcile');

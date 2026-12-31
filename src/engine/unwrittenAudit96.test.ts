@@ -68,7 +68,7 @@ test('steward appointments respect the same wartime project permission and impor
  let n=tickSettlements(s,step(s),c);n=tickContactLives(s,n,c);
  n={...n,relationships:n.relationships.map(r=>({...r,autonomousLife:{...r.autonomousLife!,careerStep:3,track:'care'}}))};
  const r=n.settlements!.worlds.coruscant;
- n={...n,settlements:{...n.settlements!,worlds:{...n.settlements!.worlds,coruscant:{...r,project:undefined,metrics:{...r.metrics,clinic:30}}}},activeSieges:[{planetId:'coruscant'} as NonNullable<Life['activeSieges']>[number]]};
+ n={...n,settlements:{...n.settlements!,worlds:{...n.settlements!.worlds,coruscant:{...r,project:undefined,metrics:{...r.metrics,clinic:30}}}},activeSieges:[{id:'qa-steward-siege',eraId:n.eraId,planetId:'coruscant',planetName:'Coruscant',attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',warfrontProgress:40,intensity:3,blockadeActive:false,startedYear:n.currentYear,yearsActive:1}]};
  const result=tickInstitutionStewards(n,c,unwrittenBook(n));
  assert.ok(result.book.stewards.length);assert.equal(result.state.settlements?.worlds.coruscant.project,undefined);
  const post=result.book.stewards[0],dupes=[post,{...post,kind:'school' as const},{...post,personId:'second'}];

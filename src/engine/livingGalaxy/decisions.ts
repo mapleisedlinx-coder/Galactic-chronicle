@@ -425,7 +425,7 @@ export function resolveLivingGalaxy5Decision(
           2,
           state.factionId,
           getFactionName(catalog, state.factionId),
-          `Civic donations led by ${state.name} accelerated post-blockade recovery.`
+          `Civic donations led by ${state.name} accelerated post-blockade recovery.`,state.eraId
         );
         summary = `Your 600 cr grant funded new bacta bays on ${lg.contestedPlanetName}, softening bitter memories of the blockade and kickstarting recovery.`;
         whyItMatters = 'Repairing trust now changes who trusts you when harder choices return in your 30s and 40s.';
@@ -536,7 +536,7 @@ export function resolveLivingGalaxy5Decision(
           3,
           newRuler,
           getFactionName(catalog, newRuler),
-          `Rebellion backed by ${state.name} and ${envoy?.name ?? 'local reformers'} toppled the old garrison.`
+          `Rebellion backed by ${state.name} and ${envoy?.name ?? 'local reformers'} toppled the old garrison.`,state.eraId
         );
         if (nextPlanetControlOverrides) {
           nextPlanetControlOverrides[lg.contestedPlanetId] = newRuler;
@@ -580,7 +580,7 @@ export function resolveLivingGalaxy5Decision(
           3,
           state.factionId,
           getFactionName(catalog, state.factionId),
-          `A municipal truce brokered by ${state.name} prevented street fighting and reopened trade.`
+          `A municipal truce brokered by ${state.name} prevented street fighting and reopened trade.`,state.eraId
         );
         summary = `Drawing on decades of credibility, you brought both sides to a private table and secured tariff relief before a single shot was fired on ${lg.contestedPlanetName}.`;
         whyItMatters = 'Diplomacy turned a looming rebellion into a reconstruction boom.';

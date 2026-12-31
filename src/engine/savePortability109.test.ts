@@ -84,7 +84,7 @@ test('actual career schedule and childhood memory retain exact appointment ident
 });
 
 test('actual local project receipts preserve successor history, foreign/future books cannot affect rates',()=>{
- const s=make(),v=settlementView(s,c)!;
+ const s={...make(),livingGalaxy5:undefined},v=settlementView(s,c)!;
  const controlled={...s,settlements:{...v.book,worlds:{...v.book.worlds,[v.record.planet]:{...v.record,metrics:{clinic:15,school:80,market:80,housing:80}}}}};
  const offer=settlementView(controlled,c)!.choices.find(x=>x.ticket.action==='start')!;assert.ok(offer&&!offer.lock,offer?.lock);
  const started=actSettlement(controlled,c,offer.ticket),volunteer=settlementView(started,c)!.choices.find(x=>x.ticket.action==='volunteer')!;assert.ok(volunteer&&!volunteer.lock,volunteer?.lock);

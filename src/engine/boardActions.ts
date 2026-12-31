@@ -341,7 +341,7 @@ export function companies(
         'branch',
         'Open on ' + p.name,
         'Current net ' +
-          cash(branchNet(s, branch, demand)) +
+          cash(branchNet(s, branch, demand,c)) +
           '/yr. Docks improve returns. Hostile bids become possible.',
         () => {
           b.branches.push(branch);

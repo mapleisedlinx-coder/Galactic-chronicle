@@ -1,8 +1,7 @@
 import { prependChronicle } from './chronicle/entries';
 import { clampRange as clamp, isPositiveWholeQuantity } from './limits';
-import { underBlockade } from './horizonAtlas';
-import { localShift, shifts } from './pulseModel';
-import { adjustment, percent, regionAt } from './regions';
+import { activeRegionalCause } from './regionalCauses';
+import { adjustment, percent, regionAt,planetEconomy } from './regions';
 import { market } from './livingWorld';
 import commoditiesJson from '../data/galactic_commodities.json';
 import { checkGalacticExchangeAccess, checkTradeCargoAccess } from './ageAndRoleGates';
@@ -105,7 +104,9 @@ export function getGalacticMarketQuotes(
 ): CommodityMarketQuote[] {
   const planet = catalog?.planets.find((p) => p.id === state.currentPlanetId);
   const biome = resolvePlanetMarketBiome(state.currentPlanetId, planet?.name);
-  const regional = adjustment(regionAt(state, planet?.region));
+  const local=catalog?planetEconomy(state,catalog,state.currentPlanetId):undefined;
+  const regional = local?.regional??adjustment(regionAt(state, planet?.region));
+  const cause=local?.cause??activeRegionalCause(state,state.currentPlanetId);
   const portfolio = ensureGalacticMarketPortfolio(state);
   const canon = getCanonDivergenceBonusSummary(state);
 
@@ -117,9 +118,7 @@ export function getGalacticMarketQuotes(
     state.eraId === 'yuuzhan_vong_war' ||
     (state.militaryCombat?.deploymentsUsedThisYear ?? 0) > 0;
 
-  const embargo = underBlockade(state);
   const climate = state.world ? market(state) : null;
-  const condition = localShift(state);
   const borderImpact = catalog ? evaluateBorderShiftImpact(state, catalog, state.currentPlanetId) : null;
   return COMMODITIES.map((def) => {
     let mult = 1.0;
@@ -149,29 +148,17 @@ export function getGalacticMarketQuotes(
       mult *= climate.price;
       reason = climate.name + ' · ' + reason;
     }
-    if (condition && !def.illegal) {
-      const delta = shifts[condition].cargo;
-      mult *= 1 + delta / 100;
-      reason = condition + ' ' + percent(delta) + ' · ' + reason;
+    if (!def.illegal) {
+      const cargo=local?.cargo??(regional.cargo+(cause&&cause.source!=='region'?cause.cargo:0));
+      if(cargo){mult*=1+cargo/100;reason=(cause?.label??planet?.region??'Sector inventory')+' '+percent(cargo)+' · '+reason;}
     }
-    if (embargo && condition !== 'Blockade' && !def.illegal) {
-      mult *= 1 + shifts.Blockade.cargo / 100;
-      reason = 'Blockade ' + percent(shifts.Blockade.cargo) + ' · ' + reason;
-    }
-    if (regional.cargo && !def.illegal) {
-      mult *= 1 + regional.cargo / 100;
-      reason = `${planet?.region} supply ${percent(regional.cargo)} · ${reason}`;
-    }
-    if (borderImpact && borderImpact.isFlipped) {
-      const borderMult = def.illegal
-        ? borderImpact.contrabandMultiplier
-        : borderImpact.marketPriceMultiplier;
-      if (borderMult !== 1) {
-        mult *= borderMult;
-      }
-      if (borderImpact.marketReason) {
-        reason = `${borderImpact.marketReason} · ${reason}`;
-      }
+    // Long-standing changed customs are distinct from the finite border incident.
+    // Never stack the same siege/occupation price premium from borderImpact on
+    // top of the canonical legal cargo signal. Contraband retains its own
+    // lawful customs-risk pricing, not the household cost multiplier.
+    if (borderImpact?.isFlipped&&cause?.source!=='border') {
+      const borderMult=def.illegal?1.14:1.08;
+      mult*=borderMult;reason=borderImpact.controllerName+' customs · '+reason;
     }
     const wave = (deterministicHash(`${state.currentPlanetId}:${state.currentYear}:${def.id}`) - 0.5) * 0.8 * def.volatility;
     mult = clamp(mult * (1 + wave), 0.52, 2.05);

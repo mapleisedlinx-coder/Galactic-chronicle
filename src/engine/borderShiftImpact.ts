@@ -1,10 +1,11 @@
-import { settleBusinessCareerExit } from './businessExit';
-import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
-import { MIN_DEFECTION_AGE, closeCurrentCareerEntry } from './enginePrimitives';
+import {actualCareerStation} from './careerNetwork';
+import {getJobArchetype} from './careerCategories';
+import {lifeDecisionBusy} from './lifeAvailability';
+import {resignFromJob} from './simulation/employment';
+import {getBusinessTierFromJobId} from './businessEmpire';
 import { clampRange as clamp } from './limits';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
-import { getFactionById } from './catalogIndex';
-import { makeMonotonicChronicleId } from './chronicleIds';
+import { getFactionById,getJobById } from './catalogIndex';
 import type {
   CharacterState,
   DiplomaticPosture,
@@ -203,14 +204,13 @@ export function evaluateBorderShiftImpact(
   const marketReason = reasons.length > 0 ? reasons.join(' · ') : null;
 
   // Job Recruiter & Employer Displacement Detection
-  const currentJob = state.currentJobId
-    ? catalog.jobs.find((j) => j.id === state.currentJobId)
-    : undefined;
+  const station=actualCareerStation(state,catalog);
+  const currentJob=station?.job??getJobById(catalog,state.currentJobId,state);
   const jobFactionId = currentJob?.faction ?? null;
   const jobFaction = jobFactionId ? getFactionById(catalog, jobFactionId) : undefined;
   const jobFactionName = jobFaction?.shortName ?? jobFaction?.name ?? jobFactionId;
 
-  const isPlayerOnThisPlanet = planetId === state.currentPlanetId;
+  const isPlayerOnThisPlanet = station?.employer.planetId===planetId;
   const isFactionBoundJob = Boolean(jobFactionId && !NEUTRAL_FACTION_IDS.has(jobFactionId));
   const controllerMismatch = Boolean(jobFactionId && jobFactionId !== controllerFactionId);
   const currentJobDisplaced =
@@ -223,55 +223,23 @@ export function evaluateBorderShiftImpact(
 
   const transferOptions: DisplacedCareerOption[] = [];
   if (currentJobDisplaced && currentJob) {
-    const alliedPlanet = catalog.planets.find(
-      (p) =>
-        p.id !== planetId &&
-        getEffectiveControllerRespectingCanon(state, p.id, catalog).controllerFactionId === jobFactionId
-    );
-    const transferFee = 450;
-    const relocateFare = (state.ownedStarshipIds?.length ?? 0) > 0 ? 150 : 650;
-
+    const civilian=ordinaryDeparture(state,currentJob);
+    const busy=lifeDecisionBusy(state)||!!state.pendingProceduralEvent;
     transferOptions.push({
-      id: 'transfer_regime',
-      label: `Transfer to ${controllerName}`,
-      summary: `Re-accredit your ${currentJob.title} post under ${controllerName} authority (+6 ${controllerName} rep, -8 ${jobFactionName ?? 'former'} rep).`,
-      costCredits: state.credits >= transferFee ? transferFee : 0,
-      targetFactionId: controllerFactionId,
-      targetFactionName: controllerName,
-      available: currentJob.rankTier < 15 && state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison && !NEUTRAL_FACTION_IDS.has(controllerFactionId),
-      unavailableReason: currentJob.rankTier >= 15 ? 'Sovereign authority cannot transfer by local accreditation. Relocate or resign to operate independently.' : state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : NEUTRAL_FACTION_IDS.has(controllerFactionId)
-        ? 'World is currently under independent administration.'
-        : undefined,
+      id:'transfer_regime',label:'Transfer accreditation (not yet available)',
+      summary:'A new regime does not automatically recognize your qualifications or appoint you. Use the lawful job board instead.',
+      costCredits:0,available:false,unavailableReason:'Automatic cross-regime appointments are disabled until a lawful transfer process exists.',
     });
-
     transferOptions.push({
-      id: 'go_independent',
-      label: 'Go Independent',
-      summary: `Sever faction accreditation and operate independently without losing your accumulated skills (+4 Independent rep).`,
-      costCredits: 0,
-      targetFactionId: 'independent',
-      targetFactionName: 'Independent',
-      available: state.age >= MIN_DEFECTION_AGE && state.alive && !state.prison,
-      unavailableReason: state.age < MIN_DEFECTION_AGE ? `Requires Age ${MIN_DEFECTION_AGE}+ to change allegiance.` : undefined,
+      id:'go_independent',label:'Leave this posting',
+      summary:'Close the actual civilian appointment through ordinary resignation. Your affiliation, qualifications and signed household balance are preserved.',
+      costCredits:0,available:civilian&&!busy,
+      unavailableReason:busy?'Resolve the current decision first.':civilian?undefined:'This protected service, business or authority appointment requires its normal lawful release.',
     });
-
     transferOptions.push({
-      id: 'relocate_allied',
-      label: alliedPlanet ? `Relocate to ${alliedPlanet.name}` : 'Relocate to Allied World',
-      summary: alliedPlanet
-        ? `Transfer your posting to ${alliedPlanet.name} (${alliedPlanet.region}) where ${jobFactionName ?? 'your faction'} still holds authority.`
-        : `No other ${jobFactionName ?? 'allied'} world is currently charted in this era.`,
-      costCredits: relocateFare,
-      targetPlanetId: alliedPlanet?.id,
-      targetPlanetName: alliedPlanet?.name,
-      targetFactionId: jobFactionId ?? undefined,
-      targetFactionName: jobFactionName ?? undefined,
-      available: state.age >= AGE_GATES.SOLO_TRAVEL && Boolean(alliedPlanet) && state.alive && !state.prison && state.credits >= relocateFare,
-      unavailableReason: state.age < AGE_GATES.SOLO_TRAVEL ? `Requires Age ${AGE_GATES.SOLO_TRAVEL}+ for independent relocation.` : !alliedPlanet
-        ? `No other ${jobFactionName ?? 'allied'} stronghold remains.`
-        : state.credits < relocateFare
-          ? `Requires ${relocateFare.toLocaleString()} cr transit fare.`
-          : undefined,
+      id:'relocate_allied',label:'Travel to another world',
+      summary:'Use the ordinary Travel and Job boards to arrange a lawful new posting; a journey alone never transfers an appointment.',
+      costCredits:0,available:false,unavailableReason:'Automatic posting relocation is disabled until a lawful transfer process exists.',
     });
   }
 
@@ -304,161 +272,22 @@ export function evaluateBorderShiftImpact(
   };
 }
 
+function ordinaryDeparture(state:CharacterState,job:import('./types').JobData):boolean{
+ return state.age>=18&&!state.retirement&&!state.electionState?.heldOffice&&(!state.serviceObligation||state.serviceObligation.status==='released')&&
+ !job.serviceGroup&&!getBusinessTierFromJobId(job.id)&&job.rankTier<15&&
+ !job.requirements.force.requiredSensitive&&!job.requirements.force_sensitivity&&
+ (job.faction==='independent_civilian'||!!job.civilianInstitution)&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
+}
 export function resolveDisplacedCareerAction(
-  state: CharacterState,
-  catalog: GameCatalog,
-  action: DisplacedCareerActionId
-): { state: CharacterState; success: boolean; message: string } {
-  const minAge = action === 'relocate_allied' ? AGE_GATES.SOLO_TRAVEL : MIN_DEFECTION_AGE;
-  if (state.age < minAge) return {state, success:false, message:`Requires Age ${minAge}+ for this career transition.`};
-  if (!state.alive || state.prison) {
-    return {
-      state,
-      success: false,
-      message: 'Career accreditation cannot be altered right now.',
-    };
-  }
-
-  const impact = evaluateBorderShiftImpact(state, catalog, state.currentPlanetId);
-  if (!impact.currentJobDisplaced) {
-    return {
-      state,
-      success: false,
-      message: 'Your current posting is not displaced by a planetary regime change.',
-    };
-  }
-
-  const option = impact.transferOptions.find((o) => o.id === action);
-  if (!option || !option.available) {
-    return {
-      state,
-      success: false,
-      message: option?.unavailableReason ?? 'That transfer option is currently unavailable.',
-    };
-  }
-
-  const currentJob = state.currentJobId
-    ? catalog.jobs.find((j) => j.id === state.currentJobId)
-    : undefined;
-  const oldFactionId = impact.currentJobFactionId ?? state.factionId;
-  const nextFactionRep = { ...state.factionRep };
-
-  if (action === 'transfer_regime') {
-    const newFacId = impact.controllerFactionId;
-    nextFactionRep[newFacId] = clamp((nextFactionRep[newFacId] ?? 0) + 6, -100, 100);
-    if (oldFactionId && oldFactionId !== newFacId) {
-      nextFactionRep[oldFactionId] = clamp((nextFactionRep[oldFactionId] ?? 0) - 8, -100, 100);
-    }
-
-    // Attempt to map to an equivalent tier job under the new controller; if none exists, retain current job title & update allegiance
-    const equivalentJob = catalog.jobs.find(
-      (j) =>
-        j.faction === newFacId && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
-        (j.rankTier<=(currentJob?.rankTier??1)&&j.rankTier>=Math.max(1,(currentJob?.rankTier??1)-1)) &&
-        (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
-          state.forceSensitive)
-    );
-
-    const nextCredits = Math.max(0, state.credits - option.costCredits);
-    const entry = {
-      id: makeMonotonicChronicleId('border_career', state.currentYear, state.age, state.chronicle.length + 1),
-      year: state.currentYear,
-      age: state.age,
-      type: 'career' as const,
-      title: `Re-Accredited Under ${impact.controllerName}`,
-      body: equivalentJob
-        ? `Following the regime shift on ${impact.planetName}, transferred credentials into ${impact.controllerName} service as ${equivalentJob.title}.`
-        : `Following the regime shift on ${impact.planetName}, pledged civil accreditation to ${impact.controllerName} while retaining local post duties.`,
-    };
-
-    return {
-      state: settleBusinessCareerExit(state,{
-        ...state,
-        credits: nextCredits,
-        factionId: newFacId,
-        currentJobId: equivalentJob ? equivalentJob.id : state.currentJobId,
-        yearsInCurrentJob: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.yearsInCurrentJob:0,
-        promotionMerit: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.promotionMerit:0,
-        apexPromotionProof: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.apexPromotionProof:undefined,
-        careerHistory: (!equivalentJob||equivalentJob.id===state.currentJobId)?state.careerHistory:[...closeCurrentCareerEntry(state.careerHistory,state.currentYear),...(equivalentJob?[{jobId:equivalentJob.id,title:equivalentJob.title,factionId:equivalentJob.faction,rankTier:equivalentJob.rankTier,startYear:state.currentYear,endYear:null,yearsServed:0}]:[])],
-        factionRep: nextFactionRep,
-        chronicle: [entry, ...state.chronicle].slice(0, 140),
-      },catalog,'forced exit'),
-      success: true,
-      message: equivalentJob
-        ? `Transferred into ${impact.controllerName} as ${equivalentJob.title}.`
-        : `Re-accredited under ${impact.controllerName} authority.`,
-    };
-  }
-
-  if (action === 'go_independent') {
-    nextFactionRep.independent_civilian = clamp((nextFactionRep.independent_civilian ?? 0) + 4, -100, 100);
-    const independentJob = catalog.jobs.find(
-      (j) =>
-        (j.faction === 'independent_civilian' || j.faction === 'independent') && j.rankTier < 15 && isJobAgeEligible(state.age,j) &&
-        (j.rankTier<=(currentJob?.rankTier??1)&&j.rankTier>=Math.max(1,(currentJob?.rankTier??1)-1)) &&
-        (!(j.requirements?.force?.requiredSensitive || j.requirements?.force_sensitivity) ||
-          state.forceSensitive)
-    );
-    const entry = {
-      id: makeMonotonicChronicleId('border_indep', state.currentYear, state.age, state.chronicle.length + 1),
-      year: state.currentYear,
-      age: state.age,
-      type: 'career' as const,
-      title: 'Independent Transition',
-      body: `Resigned ousted ${impact.currentJobFactionName ?? 'faction'} accreditation on ${impact.planetName} to operate independently.`,
-    };
-
-    return {
-      state: settleBusinessCareerExit(state,{
-        ...state,
-        factionId: 'independent_civilian',
-        currentJobId: independentJob ? independentJob.id : null,
-        yearsInCurrentJob: independentJob?.id===state.currentJobId?state.yearsInCurrentJob:0,
-        promotionMerit: independentJob?.id===state.currentJobId?state.promotionMerit:0,
-        apexPromotionProof: independentJob?.id===state.currentJobId?state.apexPromotionProof:undefined,
-        careerHistory: independentJob?.id===state.currentJobId?state.careerHistory:[...closeCurrentCareerEntry(state.careerHistory,state.currentYear),...(independentJob?[{jobId:independentJob.id,title:independentJob.title,factionId:independentJob.faction,rankTier:independentJob.rankTier,startYear:state.currentYear,endYear:null,yearsServed:0}]:[])],
-        factionRep: nextFactionRep,
-        chronicle: [entry, ...state.chronicle].slice(0, 140),
-      },catalog,'forced exit'),
-      success: true,
-      message: independentJob
-        ? `Transitioned to independent contractor (${independentJob.title}).`
-        : 'Resigned ousted accreditation and went independent.',
-    };
-  }
-
-  // relocate_allied
-  const targetPlanetId = option.targetPlanetId!;
-  const targetPlanetName = option.targetPlanetName ?? targetPlanetId;
-  const nextCredits = Math.max(0, state.credits - option.costCredits);
-  const prevExpVisited = state.expansionState?.visitedPlanetIds ?? [];
-  const nextExpVisited = prevExpVisited.includes(targetPlanetId)
-    ? prevExpVisited
-    : [...prevExpVisited, targetPlanetId];
-  const entry = {
-    id: makeMonotonicChronicleId('border_reloc', state.currentYear, state.age, state.chronicle.length + 1),
-    year: state.currentYear,
-    age: state.age,
-    type: 'career' as const,
-    title: `Relocated to ${targetPlanetName}`,
-    body: `Evacuated ${impact.planetName} after the border shift to continue serving ${impact.currentJobFactionName ?? 'your faction'} on ${targetPlanetName}.`,
-  };
-
-  return {
-    state: {
-      ...state,
-      credits: nextCredits,
-      currentPlanetId: targetPlanetId,
-      expansionState: state.expansionState
-        ? {
-            ...state.expansionState,
-            visitedPlanetIds: nextExpVisited,
-          }
-        : state.expansionState,
-      chronicle: [entry, ...state.chronicle].slice(0, 140),
-    },
-    success: true,
-    message: `Relocated to allied stronghold ${targetPlanetName} (${option.costCredits.toLocaleString()} cr).`,
-  };
+ state:CharacterState,catalog:GameCatalog,action:DisplacedCareerActionId
+):{state:CharacterState;success:boolean;message:string}{
+ const station=actualCareerStation(state,catalog);
+ if(!station||lifeDecisionBusy(state)||state.pendingProceduralEvent)return {state,success:false,message:'No confirmed posting, or a current decision must be resolved first.'};
+ const impact=evaluateBorderShiftImpact(state,catalog,station.employer.planetId);
+ const option=impact.transferOptions.find(o=>o.id===action);
+ if(!impact.currentJobDisplaced||!option?.available||action!=='go_independent'||!ordinaryDeparture(state,station.job))
+ return {state,success:false,message:option?.unavailableReason??'Your confirmed posting is not under a qualifying regime change.'};
+ const next=resignFromJob(state,catalog);
+ if(next.currentJobId||next.factionId!==state.factionId||next.credits!==state.credits)return {state,success:false,message:'Ordinary posting closure could not be confirmed without unrelated changes.'};
+ return {state:next,success:true,message:'Closed the documented civilian appointment. Your affiliation and signed balance are unchanged.'};
 }

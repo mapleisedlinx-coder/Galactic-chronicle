@@ -14,10 +14,10 @@ const c=buildCatalogForEra('clone_wars');
 function fixture(id='tatooine',age=30):Life {
  const p=c.planets.find(p=>p.id===id)!;
  const s=createCharacter(c,{name:'World audit',homeworld:p.name,eraId:'clone_wars',speciesId:'human',factionId:'independent_civilian',startingAge:age},()=>.6);
- return {...s,age,currentPlanetId:id,birthPlanetId:id,credits:500000,actionsRemaining:6,annualApLedger:createEmptyAnnualApLedger(),stats:{...s.stats,intellect:100,charisma:100,combat:100,morale:70,health:100},relationships:[],activeSieges:[],pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingTurningPoint:null,worldStory:undefined};
+ return {...s,livingGalaxy5:undefined,age,currentPlanetId:id,birthPlanetId:id,credits:500000,actionsRemaining:6,annualApLedger:createEmptyAnnualApLedger(),stats:{...s.stats,intellect:100,charisma:100,combat:100,morale:70,health:100},relationships:[],activeSieges:[],pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingTurningPoint:null,worldStory:undefined};
 }
 function choice(s:Life,action:string){return settlementView(s,c)!.choices.find(o=>o.ticket.action===action)!;}
-const siege=(id:string)=>({planetId:id,planetName:id,attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',yearsActive:2,warfrontProgress:40,intensity:1,blockadeActive:true}) as NonNullable<Life['activeSieges']>[number];
+const siege=(id:string)=>({id:'qa-siege-'+id,startedYear:-22,eraId:'clone_wars',planetId:id,planetName:id,attackerFactionId:'cis_separatists',defenderFactionId:'galactic_republic',yearsActive:2,warfrontProgress:40,intensity:1,blockadeActive:true}) as NonNullable<Life['activeSieges']>[number];
 test('actual employer wage station survives travel and independent residence change; genuine hire adopts new station',()=>{
  const job=c.jobs.find(j=>j.title==='Moisture Farm Harvester')!;
  const hired=applyForJob(fixture(),job.id,c);assert.ok(hired.success,hired.message);

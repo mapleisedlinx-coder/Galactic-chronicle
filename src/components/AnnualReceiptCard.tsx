@@ -1,6 +1,7 @@
 import { formatGalacticYear } from '../engine/enginePrimitives';
 
 import type {AnnualHouseholdReceipt} from '../engine/types';
+import { RegionalExposureList } from './RegionalExposureList';
 
 /** Presentation only: the engine owns all receipt arithmetic and validation. */
 const money = (value: number) => value.toLocaleString(undefined, {maximumFractionDigits: 2}) + ' cr';
@@ -30,6 +31,7 @@ export function AnnualReceiptCard({receipt,ownerId,kind,compact=false}:{receipt:
           className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
           <span className="break-words min-w-0 text-[#D1DBE6]">{line.reason}<small className="block text-[#8FA3B7]">{line.owner==='household'?'Household':line.owner}</small></span>
           <span className={'whitespace-nowrap '+tone(line.amount)}>{signed(line.amount)}</span>
+          {line.causes?.length? <div className="col-span-2 min-w-0"><RegionalExposureList sites={line.causes} kind={kind} pid={kind+'-'+line.sourceId}/></div>:null}
         </li>)}
       </ul>
       {!receipt.lines.length&&<p className="text-[#A9B9CB]">No cash entries recorded.</p>}

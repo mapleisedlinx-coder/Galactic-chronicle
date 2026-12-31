@@ -518,6 +518,7 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
             data-testid="annual-budget-ledger"
             className="rounded-xl border border-white/[0.08] bg-[#080D15]/85 p-2.5 text-[11px] font-mono-tabular space-y-1 text-[#9FB0C3]"
           >
+            {economy.freightStatus&&<p data-testid="budget-freight-status" className="text-[#CBD5E1]">{economy.freightStatus.message}</p>}
             {economy.receipt ? <AnnualReceiptCard receipt={economy.receipt} ownerId={state.id} kind="forecast"/> : <>
             <div className="flex justify-between gap-2">
               <span>

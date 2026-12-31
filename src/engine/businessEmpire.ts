@@ -1,3 +1,4 @@
+import {siteExposure} from './economicExposure';
 import { difficultyPolicy } from './difficulty';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { MAX_GOV_CONTRACT_PAYOUT,applyCompanyOperations, companyCashAction, quoteCompanyOperations, restoreBusinessTreasury, treasuryOf, type BusinessOperatingReceipt, type BusinessTreasuryState, type BusinessTender } from './businessTreasury';
@@ -118,9 +119,12 @@ export function checkBusinessEmpireAccess(state: CharacterState, catalog: GameCa
 }
 
 /** A branch earns where it operates, not wherever its owner happens to travel. */
+function companySiteFactor(state:CharacterState,catalog:GameCatalog,id:string){
+  return clamp(planetEconomy(state,catalog,id).business-(state.sandboxRules?.challenge!=null&&(state.activeSieges??[]).some(v=>v.planetId===id)?10:0),-35,30);
+}
 export function getCompanyMarketAdjustment(state: CharacterState, catalog: GameCatalog, planetIds: readonly string[]): number {
   if (!planetIds.length) return 0;
-  const total = planetIds.reduce((sum, id) => sum + clamp(planetEconomy(state,catalog,id).business-(state.sandboxRules?.challenge!=null&&(state.activeSieges??[]).some(v=>v.planetId===id)?10:0),-35,30),0);
+  const total = planetIds.reduce((sum,id)=>sum+companySiteFactor(state,catalog,id),0);
   return Math.round(total / planetIds.length);
 }
 
@@ -503,9 +507,11 @@ export function computeBusinessEmpireSnapshot(
   const effectiveDividendRate = clampFloat(dividendPolicy.payoutRate + bonuses.dividendRateBonus,0.15,0.55);
   const ownerActive=activeCareerTier>0&&!detained&&state.alive;
   const managementTarget=managementCompensationTarget;
-  const operatingReceipt=quoteCompanyOperations(emp,settlementYear,{revenue:annualRevenue,ownerWageRevenue:coreRevenue+annualVenueNetProfit,operatingCost:nonManagementOperatingCost,
+  const quotedOperation=quoteCompanyOperations(emp,settlementYear,{revenue:annualRevenue,ownerWageRevenue:coreRevenue+annualVenueNetProfit,operatingCost:nonManagementOperatingCost,
     managementTarget,ownerPayFactor:difficultyPolicy(state).wage,ownerActive,canDistribute:!detained&&checkCompanyManagementAccess({...state,prison:null},tier>=4).allowed,
     dividendRate:effectiveDividendRate,equityPct:emp.founderEquityPct});
+  const marketSites=emp.branches.flatMap(b=>siteExposure(state,catalog,b.planetId,'business',companySiteFactor(state,catalog,b.planetId),1/Math.max(1,emp.branches.length)));
+  const operatingReceipt={...quotedOperation,...(marketSites.length&&!treasury.quarantined?{marketSites}:{})};
   const annualManagementCompensation=Math.abs(operatingReceipt.lines.find(l=>l.source==='management-pay')?.cashDelta??0);
   const annualOwnerCompensation=operatingReceipt.ownerCompensation;
   const annualOperatingCost=nonManagementOperatingCost+(ownerActive?annualManagementCompensation:managementTarget);

@@ -1,6 +1,7 @@
 import { hasActionPoints } from '../actionPoints';
 import type { CharacterState, GameCatalog, TurnAdvisorHint } from '../types';
 import { getMythicSovereignActions } from '../governance/sovereignActions';
+import { getAlternateEraCrisisBlockReason } from '../governance/crisis';
 import { ADULT_AGE } from '../enginePrimitives';
 import { checkJobEligibility } from './employment';
 import { checkPromotionEligibility } from './promotions';
@@ -94,6 +95,7 @@ export function getTurnAdvisorHint(
     state.galacticState?.timelineMode === 'divergent' &&
     activeCrisis &&
     activeCrisis.status === 'active' &&
+    !getAlternateEraCrisisBlockReason(state, catalog) &&
     hasActionPoints(state)
   ) {
     return {

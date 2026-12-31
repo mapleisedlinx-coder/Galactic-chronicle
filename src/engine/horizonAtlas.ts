@@ -1,14 +1,9 @@
 import sites from '../data/horizons.json';
 import type { CharacterState as Life } from './types';
-import { localShift } from './pulseModel';
+import { regionalBlockade } from './regionalCauses';
 
 // Travel, the local economy and the field journal read the same live disruption.
-export function underBlockade(s: Life, id=s.currentPlanetId) {
-  const condition=s.livingGalaxy5?.worldConditions?.[id];
-  return !!(s.activeSieges?.some(v=>v.planetId===id && v.blockadeActive) ||
-    s.galacticState?.activeCrises?.some(v=>v.category==='blockade' && v.worldsAtStake?.some(w=>w.planetId===id)) ||
-    (condition?.kind==='blockade' && condition.startedYear<=s.currentYear && condition.expiresYear>s.currentYear) || localShift(s,id)==='Blockade');
-}
+export function underBlockade(s: Life, id=s.currentPlanetId) {return regionalBlockade(s,id);}
 
 export const terrain = {
   city: ['City lights','Restore a transit line','a power cut','Locals leave the first lift empty for night workers.',

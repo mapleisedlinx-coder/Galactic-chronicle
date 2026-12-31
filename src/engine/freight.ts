@@ -1,3 +1,6 @@
+import {activeFreightManifest,freightManifestId} from './freightManifest';
+import {regionalCausesAt,regionalBlockade} from './regionalCauses';
+import {lifeDecisionBusy} from './lifeAvailability';
 import { prependChronicle } from './chronicle/entries';
 import { spendActionPoint } from './actionPoints';
 import { getDestinyBonuses } from './destinies';
@@ -53,23 +56,16 @@ export function quote(s: Life, c: GameCatalog, to: string, item: string) {
     destinyTradeBonus;
   const open = aceBonusPct > 0 ? Math.round(there.unitPrice * (1 + aceBonusPct / 100)) : there.unitPrice;
   const relief = 180 + (acePerkCount > 0 ? 40 : 0) + destinyTradeBonus;
+  const blockade=regionalCausesAt(s,source.id).find(v=>v.blockade)??regionalCausesAt(s,dest.id).find(v=>v.blockade);
   const blocked =
-    !s.alive || s.prison
-      ? 'Unavailable while off duty.'
-      : s.pendingEventId ||
-          s.pendingTransitionId ||
-          s.pendingCareerMilestoneId ||
-          s.pendingPromotionOffer ||
-          s.electionState?.pendingResolution ||
-          s.worldStory?.pendingArrival
-        ? 'Resolve the pending decision first.'
-        : w.manifest
-          ? 'A shipment is already in transit.'
-          : s.age < 18
-            ? 'Freight work opens at age 18.'
-            : s.actionsRemaining < 1 && !s.sandboxRules?.unlimitedActions
-              ? 'You need 1 AP.'
-              : '';
+    !s.alive || s.prison ? 'Unavailable while off duty.'
+      : lifeDecisionBusy(s)||s.pendingProceduralEvent ? 'Resolve the pending decision first.'
+      : w.manifest ? 'A shipment is already in transit.'
+      : blockade||regionalBlockade(s,source.id)||regionalBlockade(s,dest.id) ? 'Freight route closed by an actual regional blockade'+(blockade?' · '+blockade.label:'')+'. Choose another destination or wait.'
+      : s.age < 18 ? 'Freight work opens at age 18.'
+      : s.actionsRemaining < 1 && !s.sandboxRules?.unlimitedActions ? 'You need 1 AP.'
+      : '';
+
   return {
     here,
     source,
@@ -114,7 +110,9 @@ export function dispatch(s: Life, c: GameCatalog, to: string, item: string, mode
     cost: aid ? 0 : q.cost,
     quote: q[mode],
     year: s.currentYear,
+    owner:s.id,route:s.timeline?.id??s.id,paidNow:pay,heldBasis:aid?0:q.cost-pay,
   };
+  manifest.id=freightManifestId(s,manifest);
   const ap = spendActionPoint(s, `freight:dispatch:${mode}`);
   if (!ap.allowed) return s;
   const next: Life = {
@@ -137,13 +135,33 @@ export function dispatch(s: Life, c: GameCatalog, to: string, item: string, mode
   return aid?markObjective(next,'route'):next;
 }
 export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
-  if (!s.alive || !c.planets.length || s.winds?.year === s.currentYear) return s;
+  if (!s.alive || !c.planets.length || s.winds?.year === s.currentYear || s.currentYear!==prev.currentYear+1||prev.id!==s.id||(prev.timeline?.id??prev.id)!==(s.timeline?.id??s.id)) return s;
   const old = liveMarkets(prev, c);
   if (!old.regions.length) return s;
-  const { manifest: m, ...prior } = old;
-  const winds: Winds = { ...prior, ...tickRegions(s, c, old), year: s.currentYear };
-  const next = { ...s, winds };
-  if (!m || m.year >= s.currentYear) return next;
+  const {manifest:_,...prior}=old;
+  const candidate=prev.id===s.id&&(prev.timeline?.id??prev.id)===(s.timeline?.id??s.id)?activeFreightManifest(prev,c):undefined;
+  const m=candidate&&s.winds?.manifest?.id===candidate.id?candidate:undefined;
+  const due=!!m&&m.year<s.currentYear;
+  const held=!!m&&(regionalBlockade(s,m.from)||regionalBlockade(s,m.to));
+  // Supply and docks are boosted only by an actual delivery, never a dispatch,
+  // future manifest, unowned record or cargo still waiting at a closure.
+  const delivered=!!m&&due&&!held;
+  const winds:Winds={...prior,...tickRegions(s,c,delivered?{...prior,manifest:m}:prior),year:s.currentYear};
+  const next={...s,winds};
+  if(!m)return next;
+  if(!due||held){
+    const where=regionalBlockade(s,m.to)?m.to:m.from;
+    const cause=held?regionalCausesAt(s,where).find(v=>v.blockade):undefined;
+    const causeId=cause?.id??(held?'blockade/'+where+'/'+s.eraId:undefined);
+    winds.manifest=held?{...m,heldCauseId:causeId,heldPlanetId:where,heldSinceYear:m.heldCauseId===causeId&&m.heldPlanetId===where?m.heldSinceYear:s.currentYear}:m;
+    if(held&&(m.heldCauseId!==causeId||m.heldPlanetId!==where)){
+      const title='Freight held · '+(c.planets.find(p=>p.id===where)?.name??where);
+      const text='Actual blockade '+(cause?.label??'closed the route')+'. The paid shipment remains in transit. No new fee, payout, completed delivery, or regional supply credit this year.';
+      winds.reports=[{year:s.currentYear,title,text,causeId,planetId:where,action:'held' as const,amount:0,owner:s.id,route:s.timeline?.id??s.id,shipmentId:m.id},...old.reports].slice(0,8);
+      next.chronicle=entry(s,title,text);
+    }
+    return next;
+  }
   const r = winds.regions.find((v) => v.port === m.to);
   const port = c.planets.find((p) => p.id === m.to);
   const price = getGalacticMarketQuotes({ ...next, currentPlanetId: m.to }, c).find(
@@ -175,7 +193,7 @@ export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
   winds.completed++;
   const title = `${names[m.mode]} · ${port?.name ?? m.to}`;
   const text = `Received ${credits(paid)} · Net ${signed(net)}. ${aid ? 'Families received emergency supplies.' : price?.def.name + ' arrived.'} ${r ? r.name + ' supply ' + r.supply + '/100 · Docks ' + r.docks + '/4.' : ''}`;
-  winds.reports = [{ year: s.currentYear, title, text }, ...old.reports].slice(0, 8);
+  winds.reports = [{ year: s.currentYear, title, text, ...(m.heldCauseId?{causeId:m.heldCauseId}:{}), planetId:m.heldPlanetId??m.to,action:'delivered' as const, amount:paid,owner:s.id,route:s.timeline?.id??s.id,shipmentId:m.id }, ...old.reports].slice(0, 8);
   next.chronicle = entry(s, title, text);
   if (s.world) {
     next.world = { ...s.world, news: [...s.world.news] };

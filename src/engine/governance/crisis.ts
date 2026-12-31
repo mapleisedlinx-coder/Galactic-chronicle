@@ -1,4 +1,5 @@
 import { prependChronicle } from '../chronicle/entries';
+import { AGE_GATES } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { spendActionPoint } from '../actionPoints';
@@ -15,6 +16,34 @@ import type {
 import { formatYear } from './rules';
 import type { RngFn } from './rules';
 import { ensureGalacticTimelineState } from './timeline';
+import { getTierAuthorityProfile } from './authority';
+import { findJobInStateOrCatalog } from './registry';
+
+/** A preserved timeline is history, not a personal entitlement to command.
+ * Use current effective appointment and the ruling faction, not lifetime rank. */
+export function getAlternateEraCrisisBlockReason(state: CharacterState, catalog: GameCatalog): string | null {
+  if (!state.alive) return 'Deceased characters cannot direct crisis campaigns.';
+  if (state.prison) return 'Crisis command is unavailable while incarcerated.';
+  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+    return 'Resolve the active galactic alert first.';
+  }
+  const gState = ensureGalacticTimelineState(state, catalog);
+  const altEra = gState.activeAlternateEra;
+  if (gState.timelineMode !== 'divergent' || !altEra) return 'Requires an active Divergent Alternate Era.';
+  if (altEra.sovereignClaimed === false || altEra.preservedOnly === true) {
+    return 'This regime was preserved, but its sovereign throne has not been claimed.';
+  }
+  const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
+  const profile = getTierAuthorityProfile(state, catalog);
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS || profile.effectiveAuthorityTier < 15 ||
+      !job || job.faction !== altEra.rulingFactionId || state.factionId !== altEra.rulingFactionId) {
+    return 'Requires an active Tier XV+ appointment in the ruling faction. Historical rank or inherited history does not confer command.';
+  }
+  if (altEra.crisisCampaign?.status === 'resolved' || (altEra.crisisCampaign?.stage ?? 0) >= 3) {
+    return `${altEra.crisisVector} has already been decisively resolved!`;
+  }
+  return null;
+}
 
 /**
  * 3-Stage Playable Alternate-Era Crisis Campaign:
@@ -26,14 +55,13 @@ export function advanceAlternateEraCrisis(
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): GalacticDirectiveResult {
-  if (!state.alive) {
-    return { state, success: false, outcome: 'blocked', message: 'Deceased characters cannot direct crisis campaigns.' };
+  const blockReason = getAlternateEraCrisisBlockReason(state, catalog);
+  if (blockReason) return { state, success: false, outcome: 'blocked', message: blockReason };
+  if (approach !== 'military' && approach !== 'diplomatic' && approach !== 'covert') {
+    return { state, success: false, outcome: 'blocked', message: 'Unknown crisis approach.' };
   }
   const gState = ensureGalacticTimelineState(state, catalog);
-  const altEra = gState.activeAlternateEra;
-  if (gState.timelineMode !== 'divergent' || !altEra) {
-    return { state, success: false, outcome: 'blocked', message: 'Requires an active Divergent Alternate Era.' };
-  }
+  const altEra = gState.activeAlternateEra!;
   const campaign: AlternateEraCrisisCampaign = altEra.crisisCampaign ?? {
     stage: 0,
     maxStages: 3,
