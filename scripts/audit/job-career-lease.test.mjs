@@ -45,9 +45,9 @@ test('stale worker cannot append after coordinator lease replacement; old cleanu
  releaseCoordinatorLease(dir,current);
 });
 test('phase-one strict founder gate rejects duplicate owners, wrong terminal statuses and incoherent receipts',()=>{
- const expected={era:'era-a',difficulty:'standard',path:'civilian'};const base={...expected,case:23,pin,seed:82023,ambientSeed:197000023,initialAge:0,finalAge:75,years:75,receipts:75,missingReceipts:0,finalCash:-42,terminal:true,alive:false,initialOwner:'founder_23',finalOwner:'founder_23',anomalies:[]};
+ const expected={era:'era-a',difficulty:'standard',path:'civilian'};const base={...expected,case:23,pin,seed:82023,ambientSeed:197000023,initialAge:0,workPolicy:'adaptive',finalAge:75,finalYear:-3000,years:75,annualRecords:75,receipts:75,missingReceipts:0,finalCash:-42,terminal:true,alive:false,initialOwner:'founder_23',finalOwner:'founder_23',anomalies:[]};
  const good=(r,rows=new Set(),owners=new Set())=>validFounderRow(r,expected,pin,rows,owners);
  assert.equal(good(base),true);assert.equal(good({...base,receipts:74,missingReceipts:1,anomalies:[{kind:'actual missing receipt'}]}),true);
- for(const candidate of [{...base,terminal:1},{...base,alive:0},{...base,initialOwner:'',finalOwner:''},{...base,initialOwner:' ',finalOwner:' '},{...base,finalOwner:'other'},{...base,finalAge:76},{...base,years:75.5},{...base,receipts:74},{...base,receipts:76,missingReceipts:-1},{...base,missingReceipts:null},{...base,finalCash:Infinity},{...base,ambientSeed:999},{...base,anomalies:null}])assert.equal(good(candidate),false,JSON.stringify(candidate));
+ for(const candidate of [{...base,terminal:1},{...base,alive:0},{...base,initialOwner:'',finalOwner:''},{...base,initialOwner:' ',finalOwner:' '},{...base,finalOwner:'other'},{...base,finalAge:76},{...base,workPolicy:'fixed'},{...base,annualRecords:74},{...base,finalYear:NaN},{...base,years:75.5},{...base,receipts:74},{...base,receipts:76,missingReceipts:-1},{...base,missingReceipts:null},{...base,finalCash:Infinity},{...base,ambientSeed:999},{...base,anomalies:null}])assert.equal(good(candidate),false,JSON.stringify(candidate));
  assert.equal(good(base,new Set([23])),false);assert.equal(good(base,new Set(),new Set(['founder_23'])),false);
 });
