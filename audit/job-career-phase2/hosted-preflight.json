@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 1,
+  "founderSha": "9851a9e5d85f301b5b4f4e89544b60f911259472",
+  "founders": {
+    "completed": 15000,
+    "annualYears": 986993,
+    "receipts": 986993,
+    "anomalies": 0,
+    "closedBatches": 680
+  },
+  "phase2Base": "e70d83fbaacdb84a020ff7659a61fa10b1fb7576",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "bun": "1.5.0",
+  "fingerprint": {
+    "version": 2,
+    "mode": "official",
+    "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+    "tree": "488749ad8e4fa1549edbab8a07c9a216be18bce5",
+    "manifestHash": "73bb2ab7e8daef25a874ea71567b3876adb0478539e754e8ceb69cebe834b885",
+    "phase1ManifestHash": "4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c774",
+    "requestedRows": 12652,
+    "contextVersion": 1,
+    "protocolHash": "2fe2412ffb9a11f650147f38d4ad4a7f48c65aab9ab67711e1f5ee51e51c85a2",
+    "watchdog": 280,
+    "batchSize": 16,
+    "orderedBatchPlanHash": "a93292eb53ce771410b91743ec6ffbcd604775b1305afab529d87c0d23dfef37",
+    "orderedBatches": 797
+  },
+  "smokeSemanticSha256": "9fc5762ace7bcdfb71324af58bc0bf24f9690e55899c71f17dc484f338a9ebd5",
+  "smokeSemanticRow": {
+    "schemaVersion": 2,
+    "index": 1642,
+    "seed": 4022910829,
+    "attemptIndex": 0,
+    "attemptSeed": 4022910829,
+    "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+    "eraId": "clone_wars",
+    "jobId": "cw_jedi_youngling",
+    "tier": 1,
+    "difficulty": "standard",
+    "startClass": "qualified-entry",
+    "status": "career-ended",
+    "reason": "era-closure",
+    "actualEntry": true,
+    "firstAppointmentEnd": {
+      "key": "[\"char_1716420000000_1373\",0,-22,\"cw_jedi_youngling\"]",
+      "jobId": "cw_jedi_youngling",
+      "owner": "char_1716420000000_1373",
+      "historyIndex": 0,
+      "startYear": -22,
+      "year": -19,
+      "age": 7,
+      "reason": "era-closure",
+      "action": "era:guardian_follow_trans_19_bby_order_66",
+      "closedHistory": {
+        "promoted": false,
+        "jobId": "cw_jedi_youngling",
+        "title": "Jedi Temple Youngling",
+        "factionId": "jedi_order",
+        "rankTier": 1,
+        "startYear": -22,
+        "endYear": -19,
+        "yearsServed": 3
+      },
+      "deathEvidence": null,
+      "openingCredits": 15860,
+      "closingCredits": 15860,
+      "actualCashDelta": 0
+    },
+    "careerEnd": {
+      "key": "[\"char_1716420000000_1373\",0,-22,\"cw_jedi_youngling\"]",
+      "jobId": "cw_jedi_youngling",
+      "owner": "char_1716420000000_1373",
+      "historyIndex": 0,
+      "startYear": -22,
+      "year": -19,
+      "age": 7,
+      "reason": "era-closure",
+      "action": "era:guardian_follow_trans_19_bby_order_66",
+      "closedHistory": {
+        "promoted": false,
+        "jobId": "cw_jedi_youngling",
+        "title": "Jedi Temple Youngling",
+        "factionId": "jedi_order",
+        "rankTier": 1,
+        "startYear": -22,
+        "endYear": -19,
+        "yearsServed": 3
+      },
+      "deathEvidence": null,
+      "openingCredits": 15860,
+      "closingCredits": 15860,
+      "actualCashDelta": 0
+    },
+    "controlledFixture": {
+      "creation": {
+        "candidateIndex": 0,
+        "variantCount": 8,
+        "requestedSpecies": "human",
+        "requestedSite": null,
+        "species": "human",
+        "initialAge": 4,
+        "requestedMinimumAge": 4,
+        "world": "naboo",
+        "faction": "jedi_order",
+        "initialYear": -22,
+        "lifeSpan": [
+          72,
+          92
+        ]
+      },
+      "qualification": {
+        "controlled": true,
+        "qualificationBefore": {
+          "stats": {
+            "health": 90,
+            "morale": 86,
+            "intellect": 23,
+            "combat": 18,
+            "charisma": 31
+          },
+          "forceLevel": 17,
+          "forceAlignment": 15,
+          "factionRep": 25,
+          "credits": 0
+        },
+        "qualificationRequested": {
+          "stats": {
+            "health": 90,
+            "morale": 86,
+            "intellect": 57,
+            "combat": 57,
+            "charisma": 57
+          },
+          "forceLevel": 48,
+          "forceAlignment": 0,
+          "factionRep": 75,
+          "credits": 3000
+        },
+        "qualificationAfter": {
+          "stats": {
+            "health": 90,
+            "morale": 86,
+            "intellect": 57,
+            "combat": 57,
+            "charisma": 57
+          },
+          "forceLevel": 48,
+          "forceAlignment": 0,
+          "factionRep": 75,
+          "credits": 3000
+        },
+        "effectiveCaps": {
+          "intellect": 80,
+          "combat": 73,
+          "charisma": 92,
+          "forceLevel": 88
+        },
+        "capLimited": [],
+        "forceSensitive": true,
+        "priorHistory": null
+      }
+    },
+    "preEntryYears": 0,
+    "actualYears": 3,
+    "annualReceipts": 3,
+    "actualSalary": 9239,
+    "actualPension": 0,
+    "entryCredits": 3000,
+    "finalCredits": 15860,
+    "operations": 9,
+    "successfulOperations": 9,
+    "duties": 0,
+    "successfulDuties": 0,
+    "actualPromotions": [],
+    "preEntryPromotions": [],
+    "deniedPassiveApex": 0,
+    "verifiedStationYears": 0,
+    "youthAssignmentYears": 3,
+    "missingStationYears": 0,
+    "careerTransitions": [],
+    "careerChain": [
+      {
+        "appointment": {
+          "valid": true,
+          "structural": true,
+          "key": "[\"char_1716420000000_1373\",0,-22,\"cw_jedi_youngling\"]",
+          "owner": "char_1716420000000_1373",
+          "historyIndex": 0,
+          "startYear": -22,
+          "jobId": "cw_jedi_youngling",
+          "rank": 1,
+          "faction": "jedi_order",
+          "era": "clone_wars",
+          "year": -22,
+          "age": 4,
+          "stationKind": "lawful-youth",
+          "employerId": null,
+          "siteId": null,
+          "history": {
+            "promoted": false,
+            "jobId": "cw_jedi_youngling",
+            "title": "Jedi Temple Youngling",
+            "factionId": "jedi_order",
+            "rankTier": 1,
+            "startYear": -22,
+            "endYear": null,
+            "yearsServed": 0
+          }
+        },
+        "end": {
+          "key": "[\"char_1716420000000_1373\",0,-22,\"cw_jedi_youngling\"]",
+          "jobId": "cw_jedi_youngling",
+          "owner": "char_1716420000000_1373",
+          "historyIndex": 0,
+          "startYear": -22,
+          "year": -19,
+          "age": 7,
+          "reason": "era-closure",
+          "action": "era:guardian_follow_trans_19_bby_order_66",
+          "closedHistory": {
+            "promoted": false,
+            "jobId": "cw_jedi_youngling",
+            "title": "Jedi Temple Youngling",
+            "factionId": "jedi_order",
+            "rankTier": 1,
+            "startYear": -22,
+            "endYear": -19,
+            "yearsServed": 3
+          },
+          "deathEvidence": null,
+          "openingCredits": 15860,
+          "closingCredits": 15860,
+          "actualCashDelta": 0
+        },
+        "continuation": null
+      }
+    ],
+    "stationChanges": [],
+    "unsupportedAuthoredLinks": [],
+    "lastBlockedPromotionReasons": [
+      "Requires Age 12+",
+      "Requires Age 18+"
+    ],
+    "terminalReceipt": {
+      "receipt": {
+        "year": -19,
+        "ownerId": "char_1716420000000_1373",
+        "openingCredits": 12274,
+        "closingCredits": 15860,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "salary",
+            "reason": "Employment wages or lawful owner compensation",
+            "amount": 3341,
+            "owner": "household",
+            "year": -19,
+            "causes": [
+              {
+                "planetId": "naboo",
+                "sourceId": "region/Mid Rim",
+                "label": "Mid Rim market",
+                "eraId": "clone_wars",
+                "openingYear": -20,
+                "channel": "wage",
+                "percent": -1.0000000000000009,
+                "weight": 1
+              }
+            ]
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 125,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      },
+      "year": -19,
+      "opening": 12274,
+      "closing": 15860,
+      "salary": 3341,
+      "pension": 0,
+      "net": 3586
+    },
+    "preEntryReceipt": null,
+    "entrySettlement": {
+      "jobId": "cw_jedi_youngling",
+      "year": -22,
+      "owner": "char_1716420000000_1373",
+      "beforeCredits": 3000,
+      "afterCredits": 3000,
+      "actualDelta": 0,
+      "controlledInduced": true,
+      "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+    },
+    "entry": {
+      "valid": true,
+      "structural": true,
+      "key": "[\"char_1716420000000_1373\",0,-22,\"cw_jedi_youngling\"]",
+      "owner": "char_1716420000000_1373",
+      "historyIndex": 0,
+      "startYear": -22,
+      "jobId": "cw_jedi_youngling",
+      "rank": 1,
+      "faction": "jedi_order",
+      "era": "clone_wars",
+      "year": -22,
+      "age": 4,
+      "stationKind": "lawful-youth",
+      "employerId": null,
+      "siteId": null,
+      "history": {
+        "promoted": false,
+        "jobId": "cw_jedi_youngling",
+        "title": "Jedi Temple Youngling",
+        "factionId": "jedi_order",
+        "rankTier": 1,
+        "startYear": -22,
+        "endYear": null,
+        "yearsServed": 0
+      },
+      "openingCredits": 3000
+    },
+    "finalAge": 7,
+    "finalYear": -19,
+    "finalEra": "reign_of_empire",
+    "finalJob": null,
+    "alive": true,
+    "owner": "char_1716420000000_1373",
+    "pendingContinuation": null,
+    "attempts": [
+      {
+        "attemptIndex": 0,
+        "attemptSeed": 4022910829,
+        "owner": "char_1716420000000_1373",
+        "actualEntry": true,
+        "status": "career-ended",
+        "reason": "era-closure",
+        "setup": {
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 8,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 4,
+            "requestedMinimumAge": 4,
+            "world": "naboo",
+            "faction": "jedi_order",
+            "initialYear": -22,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 90,
+                "morale": 86,
+                "intellect": 23,
+                "combat": 18,
+                "charisma": 31
+              },
+              "forceLevel": 17,
+              "forceAlignment": 15,
+              "factionRep": 25,
+              "credits": 0
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 90,
+                "morale": 86,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 48,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 90,
+                "morale": 86,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 48,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 80,
+              "combat": 73,
+              "charisma": 92,
+              "forceLevel": 88
+            },
+            "capLimited": [],
+            "forceSensitive": true,
+            "priorHistory": null
+          }
+        },
+        "entryReasons": [],
+        "controlledCapGaps": [],
+        "preEntryYears": 0,
+        "entrySettlement": {
+          "jobId": "cw_jedi_youngling",
+          "year": -22,
+          "owner": "char_1716420000000_1373",
+          "beforeCredits": 3000,
+          "afterCredits": 3000,
+          "actualDelta": 0,
+          "controlledInduced": true,
+          "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+        },
+        "unsupportedAuthoredLinks": []
+      }
+    ],
+    "attemptCount": 1,
+    "entryClassification": "controlled-qualification-actual-hire-or-progression",
+    "auditMode": "non-counting-smoke",
+    "manifestHash": "73bb2ab7e8daef25a874ea71567b3876adb0478539e754e8ceb69cebe834b885",
+    "auditBatch": {
+      "version": 1,
+      "planHash": "0d224c998ff001390b83064916b077f4f87229427584e1ce1669217184e7c5cd",
+      "batchId": "b0-7b11d664ac64ac71",
+      "batchOrdinal": 0,
+      "rowOrdinal": 0
+    }
+  }
+}

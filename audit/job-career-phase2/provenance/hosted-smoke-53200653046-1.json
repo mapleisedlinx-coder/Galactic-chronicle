@@ -1,0 +1,17 @@
+{
+  "source": "bdf194cbe59be630a08fd918f6a2115464bed2f5",
+  "run": "53200653046",
+  "attempt": "1",
+  "officialProcessedAtPreflight": 0,
+  "nonCounting": true,
+  "smokeRows": 2,
+  "officialSmokeCount": 0,
+  "originalSmokeSha256": "b8da6d19417c2e9b20f973172eb5bee428871d09d9cab1cbebdcbf779aad370f",
+  "repeatedSmokeSha256": "16226c4ac7644ad5efac1c0e7d70fb5e468cbe3b7d4e75f2d160a538ae664613",
+  "elapsedMs": [
+    94,
+    93
+  ],
+  "semanticSha256": "9fc5762ace7bcdfb71324af58bc0bf24f9690e55899c71f17dc484f338a9ebd5",
+  "exactSemanticMatch": true
+}
