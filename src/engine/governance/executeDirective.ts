@@ -1,4 +1,5 @@
 import {GEAR_STIPEND} from '../gearStipendTerms';
+import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { recordApexOutcome } from './apexProof';
 import { foundingImpact } from './divergenceImpact';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -67,6 +68,11 @@ export function executeGalacticDirective(
       outcome: 'blocked',
       message: 'Resolve active galactic alert first.',
     };
+  }
+  // A sovereign directive creates the same age-22 appointment as the historical
+  // transition route. Recheck before any AP or credit settlement.
+  if (directiveId === 'diverge_timeline' && !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
+    return { state, success: false, outcome: 'blocked', message: `Requires Age ${AGE_GATES.SOVEREIGN_DIVERGENCE}+ to claim the sovereign appointment.` };
   }
   const apDir = spendActionPoint(state, `directive:${directiveId}`);
   if (!apDir.allowed) {

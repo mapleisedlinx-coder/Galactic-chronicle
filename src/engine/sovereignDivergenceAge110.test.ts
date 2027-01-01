@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { getTierAuthorityProfile } from './governance/authority';
+import { getGalacticDirectivesForCharacter } from './governance/directives';
+import { executeGalacticDirective } from './governance/executeDirective';
 import { createCharacter, applyForJob, getJobById, getTransitionOutcomeForCharacter, resolveEraTransition } from './engine';
 import { checkJobEligibility } from './simulation/employment';
 import { enforceAttributeHardCaps } from './statGrowth';
@@ -15,7 +17,7 @@ const job=getJobById(catalog,'fo_fleet_admiral_t15')!;
 // Disclosed controlled zero-service prior-rank fixture, matching the official
 // case11996 eligibility setup. The current appointment itself is actually hired
 // by the canonical resolver with personal caps enforced, not a fabricated title.
-function appointed(age:number):CharacterState {
+function appointed(age:number,pending=true):CharacterState {
  const created=createCharacter(catalog,{name:'Controlled divergence fixture',eraId:'rise_of_first_order',factionId:'first_order',
   startingAge:age,startingYear:transition.trigger_year,speciesId:'human'},makeSeededRng(3411750150));
  const qualified=enforceAttributeHardCaps({...created,stats:{...created.stats,intellect:100,combat:100,charisma:100,health:100},
@@ -24,7 +26,7 @@ function appointed(age:number):CharacterState {
  assert.equal(checkJobEligibility(qualified,job,catalog).eligible,true);
  const hired=applyForJob(qualified,job.id,catalog);
  assert.equal(hired.success,true,hired.message);
- const state={...hired.state,pendingTransitionId:transition.id};
+ const state={...hired.state,pendingTransitionId:pending?transition.id:null};
  assert.equal(state.age,age);assert.equal(state.currentYear,transition.trigger_year);
  assert.equal(getTierAuthorityProfile(state,catalog).rankTier,15);
  assert.equal(state.careerHistory.filter(h=>h.endYear===null).length,1);
@@ -79,4 +81,37 @@ test('Age22 lawful Exegol divergence creates an eligible scoped sovereign and re
  assert.equal(getJobById(catalog,sovereign.id),undefined,'dynamic office is owner-scoped');
  const replay=resolveEraTransition(next,choice.id,catalog,()=>.99);
  assert.equal(replay.success,false);assert.equal(replay.state,next);
+});
+
+test('Sovereign Command uses the generated appointment age before any AP or credit charge',()=>{
+ for(const age of [18,21]){
+  const state=appointed(age,false);
+  const directive=getGalacticDirectivesForCharacter(state,catalog).find(d=>d.id==='diverge_timeline')!;
+  assert.equal(directive.unlocked,false);assert.match(directive.lockReason??'',/Age 22/);
+  assert.ok(getGalacticDirectivesForCharacter(state,catalog).some(d=>d.id==='field_operation'&&d.unlocked));
+  const denied=executeGalacticDirective(state,'diverge_timeline',catalog,()=>.1);
+  assert.equal(denied.success,false);assert.equal(denied.outcome,'blocked');assert.match(denied.message,/Age 22/);
+  assert.equal(denied.state,state);assert.equal(denied.state.credits,state.credits);
+  assert.equal(denied.state.actionsRemaining,state.actionsRemaining);
+  assert.equal(getTierAuthorityProfile(denied.state,catalog).rankTier,15);
+ }
+});
+
+test('Age22 direct Sovereign Command lawfully creates the same scoped sovereign appointment',()=>{
+ const state=appointed(22,false);
+ const directive=getGalacticDirectivesForCharacter(state,catalog).find(d=>d.id==='diverge_timeline')!;
+ assert.equal(directive.unlocked,true);
+ const result=executeGalacticDirective(state,'diverge_timeline',catalog,()=>.1);
+ assert.equal(result.success,true,result.message);assert.equal(result.divergedTimeline,true);
+ const next=result.state,sovereign=getJobById(catalog,next.currentJobId,next)!;
+ assert.ok(sovereign?.id.startsWith('alt_sovereign_'));
+ assert.equal(getJobMinimumAge(sovereign),AGE_GATES.SOVEREIGN_DIVERGENCE);
+ assert.equal(isJobAgeEligible(next.age,sovereign),true);
+ assert.equal(getTierAuthorityProfile(next,catalog).rankTier,15);
+ assert.equal(next.id,state.id);assert.equal(next.currentYear,state.currentYear);
+ const oldIndex=state.careerHistory.findIndex(h=>h.endYear===null);
+ assert.equal(next.careerHistory[oldIndex].jobId,job.id);assert.equal(next.careerHistory[oldIndex].endYear,state.currentYear);
+ const open=next.careerHistory.filter(h=>h.endYear===null);
+ assert.equal(open.length,1);assert.equal(open[0].jobId,sovereign.id);
+ assert.equal(getJobById(catalog,sovereign.id),undefined);
 });
