@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { AlertTriangle, Globe2, TrendingUp } from 'lucide-react';
 import { activeRegionalCause, regionalCausesAt, regionalEmergency } from '../engine/regionalCauses';
 import { planetEconomy } from '../engine/regions';
-import { regionalLedger } from '../engine/regionalLedger';
+import { regionalLedger, type RegionalEffect } from '../engine/regionalLedger';
 import { actualCareerStation } from '../engine/careerNetwork';
 import { registeredResidenceId } from '../engine/settlements/model';
 import { formatGalacticYear } from '../engine/enginePrimitives';
@@ -44,9 +44,10 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
    <div className="flex gap-2 items-start min-w-0">
     {critical?<AlertTriangle size={19} className="shrink-0 text-[#F4D18C]" aria-hidden="true"/>:selected.kind==='recovery'?<TrendingUp size={19} className="shrink-0 text-[#95E3CF]" aria-hidden="true"/>:<Globe2 size={19} className="shrink-0 text-[#93D5FF]" aria-hidden="true"/>}
     <div className="min-w-0"><span className="block text-[#CBD5E1]">{kindLabels[selected.kind]} · {title}</span><h3 className="text-sm font-bold text-white break-words">{selected.label}</h3>
-      <p>{sourceLabels[selected.source]}{source?' · '+source.shortName:''} · {selected.startedYear!==undefined?'Observed episode began '+formatGalacticYear(selected.startedYear):'Start date not recorded'}{selected.endsYear!==undefined?' · Scheduled until '+formatGalacticYear(selected.endsYear):''}</p>
+      <p>{sourceLabels[selected.source]}{source?' · '+source.shortName:''} · {selected.source==='region'?'Market report for '+formatGalacticYear(selected.startedYear??s.currentYear):selected.startedYear!==undefined?'Observed episode began '+formatGalacticYear(selected.startedYear):'Start date not recorded'}{selected.endsYear!==undefined?' · Scheduled until '+formatGalacticYear(selected.endsYear):''}</p>
     </div>
    </div>
+   {selected.source==='region' && !restrictions.length && <p className="text-[#93D5FF]">Regional supply changes are included in local prices. No local blockade is recorded here.</p>}
    {selected.kind==='recovery'?<p className="text-[#95E3CF]">Recorded improvement in local conditions. This is not a direct household payout.</p>:<p className="text-[#F4D18C]">Recorded pressure score: <strong>{selected.severity}/100</strong>. Your actual consequences depend on where you live, work or operate.</p>}
    {restrictions.length>0&&<p role="status" data-testid={pid+'-blockade'} className="rounded-md border border-[#D79A58]/45 p-2 text-[#F4D18C]"><strong>Physical route restriction remains:</strong> {restrictions.map(x=>x.label).join(' · ')}. Improved finances or relief alone do not open blocked routes.</p>}
    {!compact&&cause&&<details className="rounded border border-white/10 p-2 bg-black/15">
@@ -67,6 +68,28 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
  </section>;
 }
 
+const lineNames: Record<string, string> = {
+  salary: 'Pay', 'living-cost': 'Living expenses', 'operating-receipts': 'Company revenue',
+  'business-dividend': 'Dividend', 'world-income': 'Business and property income',
+};
+const channelNames = { wage: 'Local wages', cost: 'Living costs', business: 'Business activity' };
+
+function ReceiptDetail({effect}: {effect: RegionalEffect}) {
+  const { rate, amount, amountScope, sourceId, outcome } = effect;
+  const credits = amount === undefined ? '' : amount.toLocaleString(undefined, {
+    maximumFractionDigits: 2, signDisplay: 'exceptZero',
+  }) + ' cr';
+  if (amountScope !== 'whole-line') {
+    return <span>{outcome ?? 'Recorded effect'}{credits && ' · ' + credits}</span>;
+  }
+  return <>
+    <span className="block">{lineNames[sourceId] ?? 'Settlement'} · Full line {credits}</span>
+    {rate && <span className="block text-[#93D5FF]" data-rate-channel={rate.channel}>
+      {channelNames[rate.channel]} {pct(rate.percent)} · Site weight {(rate.weight * 100).toLocaleString(undefined,{maximumFractionDigits:2})}%
+    </span>}
+  </>;
+}
+
 const roleNames={station:'Current location',residence:'Registered household',employer:'Employer station',business:'Owned business site',institution:'Local institution',freight:'Actual freight route'} as const;
 export function RegionalCauseArchive({state:s,catalog:c,planetId,pid='regional-ledger'}:{state:CharacterState;catalog:GameCatalog;planetId?:string;pid?:string}){
  const book=regionalLedger(s),records=book.records.filter(r=>!planetId||r.cause.planet===planetId).slice(0,10);
@@ -74,7 +97,7 @@ export function RegionalCauseArchive({state:s,catalog:c,planetId,pid='regional-l
  const place=(id:string)=>c.planets.find(p=>p.id===id)?.name??id;
  return <details data-testid={pid} className="rounded-lg border border-[#41617A] bg-[#0D1722] p-3 text-xs text-[#CBD5E1] space-y-2">
    <summary className="min-h-[46px] flex items-center cursor-pointer font-bold text-white">Recorded regional causes and receipts ({records.length})</summary>
-   <p>Observed episodes at actual locations, not a complete history of the galaxy. Old saves do not invent missing records.</p>
+   <p>Each full line shows the total settled across all sites. The site rate includes other local factors. The same payment can appear under several places.</p>
    <div className="space-y-2">
     {records.map(r=>{const receipts=book.effects.filter(e=>e.causeId===r.cause.id&&e.planet===r.cause.planet).slice(0,6);return <article key={r.key} data-testid={pid+'-record'} data-source-id={r.cause.id} data-planet-id={r.cause.planet} className="rounded-md border border-white/10 p-2 break-words">
       <h4 className="font-bold text-white">{r.cause.label} · {place(r.cause.planet)}</h4>
@@ -83,12 +106,11 @@ export function RegionalCauseArchive({state:s,catalog:c,planetId,pid='regional-l
       {(r.originOwner!==s.id||r.originRoute!==(s.timeline?.id??s.id))&&<p>Inherited or earlier timeline observation; not a current personal award.</p>}
       {receipts.length>0&&<ul className="mt-2 divide-y divide-white/10">{receipts.map(e=><li key={e.id} data-testid={pid+'-effect'} data-source-id={e.sourceId} data-effect-id={e.id} className="py-1.5">
         <strong className="block text-white">{e.system==='employment'?'Employment receipt':e.system[0].toUpperCase()+e.system.slice(1)+' receipt'} · {formatGalacticYear(e.year)}</strong>
-        <span>{e.outcome??'Recorded effect'}{e.amount!==undefined?' · '+e.amount.toLocaleString(undefined,{maximumFractionDigits:2})+' cr in the underlying receipt':''}</span>
+        <ReceiptDetail effect={e}/>
         {(e.owner!==s.id||e.route!==(s.timeline?.id??s.id))&&<span className="block text-[#9FB0C3]">Earlier owner/timeline receipt</span>}
       </li>)}</ul>}
       {!receipts.length&&<p className="text-[#9FB0C3]">No matching monetary or employment receipt recorded for this observation.</p>}
     </article>})}
    </div>
-   <p className="text-[#9FB0C3]">Receipt amounts can belong to the same settlement line. Do not add them as extra earnings or losses; the owning ledger remains authoritative.</p>
  </details>;
 }

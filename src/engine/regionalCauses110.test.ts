@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {BASE_CATALOG} from './catalog';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,migrateCharacterState} from './engine';
-import {planetEconomy} from './regions';
+import {lifePriorities} from './lifePriorities';
+import {planetEconomy, opening} from './regions';
 import {activeRegionalCause,regionalBlockade} from './regionalCauses';
 import {makeWorldCondition} from './livingGalaxy/world';
 import {getGalacticMarketQuotes} from './galacticMarket';
@@ -79,6 +80,7 @@ test('Authorized paid relief mitigates real local crisis while physical restrict
  const paid={...natural,world:{...natural.world!,pulse:{...p,relief:s.currentYear,ports:[{...p.ports[0],source:'player-relief'}]}}};
  assert.equal(activeRegionalCause(paid,'coruscant')?.kind,'recovery');assert.ok(regionalBlockade(paid,'coruscant'));
  assert.ok(planetEconomy(paid,c,'coruscant').cost<planetEconomy(natural,c,'coruscant').cost);
+ assert.ok(lifePriorities(paid,c,key=>key==='local-world').some(x=>x.urgent && x.title.includes('limits travel')));
  const forged={...paid,world:{...paid.world!,pulse:{...paid.world!.pulse!,relief:undefined}}};
  assert.equal(activeRegionalCause(forged,'coruscant')?.kind,'supply');
 });
@@ -115,4 +117,40 @@ test('Actual paid relief records its exact personal debit/AP and one subsequent 
  const paid=aided.world!.pulse!.interventionReceipts![0];assert.equal(paid.amount,aided.credits-local.credits);assert.equal(paid.amount,-320);assert.equal(paid.ap,local.actionsRemaining-aided.actionsRemaining);
  const n=recordRegionalCauses(aided,{...aided,age:aided.age+1,currentYear:aided.currentYear+1},c),effects=regionalLedger(n).effects.filter(e=>e.sourceId==='pulse-relief');
  assert.equal(effects.length,1);assert.equal(effects[0].amount,-320);assert.equal(effects[0].causeId,paid.causeId);assert.equal(n.credits,aided.credits);assert.equal(recordRegionalCauses(aided,n,c),n);
+});
+
+
+test('11.0 · One annual step from an actual hub across all 15 eras, without exporting a route closure', () => {
+  for (const era of BASE_CATALOG.eras) {
+    const c = buildCatalogForEra(era.id);
+    const start = fixture(c, era.id);
+    const blocked = withCondition({...start,winds:opening(start,c)}, 'blockade');
+    const nearby = (s:Life) => planetEconomy(s,c,'corellia');
+    assert.equal(nearby(blocked).cause,undefined,'no immediate propagation');
+    const next = {...blocked,currentYear:start.currentYear+1,winds:{...blocked.winds!,year:start.currentYear+1}};
+    const quote = nearby(next);
+    const source = activeRegionalCause(next,'coruscant')!;
+    assert.equal(quote.cause?.source,'region');
+    assert.ok(quote.cause?.id.endsWith(source.id));
+    assert.equal(regionalBlockade(next,'corellia'),false);
+    assert.equal(regionalBlockade(next,'coruscant'),true);
+    assert.ok(Math.abs(quote.cost - 5) < 1e-8, 'bounded cost pressure applied once');
+    assert.equal(quote.business,-5);
+    assert.ok(quote.cargo>0 && quote.cargo<=5 && quote.pay<0 && quote.pay>=-5);
+    assert.deepEqual(planetEconomy(next,c,'coruscant'),planetEconomy({...next,winds:undefined},c,'coruscant'));
+    assert.equal(planetEconomy(next,c,'naboo').cause,undefined);
+    const falseHub = {...next.winds,regions:next.winds.regions.map(r=>r.port==='coruscant'?{...r,port:'alderaan'}:r)};
+    assert.equal(nearby({...next,winds:falseHub}).cause,undefined);
+    const own = withCondition(next,'shortage','corellia');
+    const both = {...own,livingGalaxy5:{...own.livingGalaxy5!,worldConditions:{
+      ...next.livingGalaxy5!.worldConditions,...own.livingGalaxy5!.worldConditions,
+    }}};
+    assert.deepEqual(nearby(both),nearby(own),'local quote takes precedence');
+    const wrong = withCondition(start,'blockade','coruscant','wrong-era');
+    assert.equal(nearby({...next,livingGalaxy5:wrong.livingGalaxy5}).cause,undefined);
+    assert.equal(nearby({...next,winds:blocked.winds}).cause,undefined);
+    assert.equal(nearby({...next,currentYear:start.currentYear+2,winds:{...next.winds,year:start.currentYear+2}}).cause,undefined);
+    assert.equal(nearby({...next,sandboxRules:{...next.sandboxRules,instability:0}}).cause,undefined);
+    assert.equal(nearby({...next,sandboxRules:{...next.sandboxRules,challenge:110}}).cause,undefined);
+  }
 });

@@ -17,7 +17,7 @@ import { getEducationStatus } from './simulation/education';
 import { actionCostLabel } from './actionCostLabel';
 import { careerWorkView } from './careerWork';
 import { settlementView } from './settlements';
-import { regionalEmergency } from './regionalCauses';
+import { regionalCausesAt, regionalEmergency } from './regionalCauses';
 import { planetEconomy } from './regions';
 import { actualCareerStation, careerNetwork } from './careerNetwork';
 import { registeredResidenceId } from './settlements/model';
@@ -80,15 +80,21 @@ export function lifePriorities(
   }
   // One canonical source, different real exposures: a station is not an
   // employer or household residence simply because the player is visiting it.
-  const currentCause=planetEconomy(s,c,s.currentPlanetId).cause;
+  // Reuse one quote per world within this immutable dashboard snapshot.
+  const quotes = new Map<string, ReturnType<typeof planetEconomy>>();
+  function causeAt(id: string) {
+    if (!quotes.has(id)) quotes.set(id, planetEconomy(s, c, id));
+    return quotes.get(id)?.cause;
+  }
+  const currentCause = causeAt(s.currentPlanetId);
   // Children can learn what is happening in the read-only World lens;
   // actionable regional employment, market and passage priorities belong to
   // the same age gate as ordinary independent travel and Living Galaxy beats.
   // Do not let an adult economic prompt displace nursery or school choices.
   if(s.age>=AGE_GATES.SOLO_TRAVEL&&s.sandboxRules?.challenge==null){
     const station=actualCareerStation(s,c),notice=careerNetwork(s).notice;
-    const workCause=station&&planetEconomy(s,c,station.employer.planetId).cause;
-    const homeId=registeredResidenceId(s)??s.currentPlanetId,homeCause=planetEconomy(s,c,homeId).cause;
+    const workCause=station&&causeAt(station.employer.planetId);
+    const homeId=registeredResidenceId(s)??s.currentPlanetId,homeCause=causeAt(homeId);
     const world=(id:string)=>c.planets.find(p=>p.id===id)?.name??id;
     const pressure=s.age>=18?housingPressureQuote(s):null;
     if(pressure)add('residence','Review housing recovery',pressure.closingDebt.toLocaleString()+' cr last settled deficit · Actual housing obligations and lawful recovery',true);
@@ -99,11 +105,16 @@ export function lifePriorities(
     else if(station&&workCause&&workCause.severity>0&&workCause.pay<0)
       add('role',workCause.label+' affects your posting',world(station.employer.planetId)+' · Review actual wages and role',regionalEmergency(s,station.employer.planetId));
     if(station&&station.employer.planetId!==s.currentPlanetId)add('role','Your posting is on another world',station.job.title+' · '+world(station.employer.planetId)+' · Review return or actual local alternatives');
+    // A paid intervention can improve prices while the physical route stays closed.
+    const restriction = currentCause && !currentCause.blockade &&
+      regionalCausesAt(s, s.currentPlanetId).find(cause => cause.blockade);
+    if (restriction)
+      add('local-world', restriction.label + ' limits travel', world(s.currentPlanetId) + ' · Review route restrictions', true);
     if(homeId!==s.currentPlanetId&&s.age>=18)add('local-world','Your registered household is on '+world(homeId),'Review return passage and eligible household relocation',regionalEmergency(s,homeId));
     if(homeCause&&homeCause.severity>0&&homeCause.cost>0&&s.age>=18)
       add('residence',homeCause.label+' affects household costs',world(homeId)+' · Review the actual household forecast',regionalEmergency(s,homeId));
     if(s.age>=AGE_GATES.COMPANY_MANAGEMENT&&s.businessEmpire){
-      const exposed=s.businessEmpire.branches.flatMap(b=>{const cause=planetEconomy(s,c,b.planetId).cause;return cause&&cause.severity>0&&cause.business<0?[{b,cause}]:[];}).sort((a,b)=>b.cause.severity-a.cause.severity)[0];
+      const exposed=s.businessEmpire.branches.flatMap(b=>{const cause=causeAt(b.planetId);return cause&&cause.severity>0&&cause.business<0?[{b,cause}]:[];}).sort((a,b)=>b.cause.severity-a.cause.severity)[0];
       if(exposed)add('board',exposed.cause.label+' affects your company',world(exposed.b.planetId)+' · Review company reserve and operations',regionalEmergency(s,exposed.b.planetId));
     }
     if(currentCause&&currentCause.severity>0)

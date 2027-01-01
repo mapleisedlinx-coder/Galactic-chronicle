@@ -1,4 +1,4 @@
-import type {CharacterState as Life} from './types';
+import type {CharacterState as Life, GameCatalog, PlanetData} from './types';
 import {activeWorldCondition} from './livingGalaxy/world';
 import {localShift,shifts} from './pulseModel';
 import {localTimelineShock} from './divergence/context';
@@ -97,4 +97,34 @@ export function regionalBaselineCause(s:Life,planet:string,regionName:string|und
  if(!regionName||!r||!year(s.winds?.year)||s.winds!.year>s.currentYear||s.sandboxRules?.challenge!=null)return;
  if(base.business>-12&&r.supply>30)return;
  return {...make(s,planet,'region','supply','region/'+s.eraId+'/'+regionName+'/'+s.winds!.year,'Regional supply and hiring strain',base,{startedYear:s.winds!.year}),region:regionName};
+}
+
+/** One annual step from the actual freight hub to another world in its region.
+ * Only direct source records can propagate. Never read another planet's quote,
+ * a headline, a stale survey, or the player's history as a market input.
+ * Sieges already feed tickRegions, so never use them as a second price shock.
+ */
+export function regionalRoutePressure(
+  s: Life, c: GameCatalog, planet: PlanetData | undefined, port: string | undefined,
+): RegionalCause | undefined {
+  if (!planet?.region || !port || planet.id === port || s.winds?.year !== s.currentYear ||
+      s.sandboxRules?.challenge != null || s.sandboxRules?.instability === 0 ||
+      !regionalBlockade(s, port)) return;
+  // opening() assigns the first catalog world in each region as its freight hub.
+  const hub = c.planets.find(p => p.region === planet.region);
+  if (hub?.id !== port || siegesAt(s, port).length) return;
+  const source = regionalCausesAt(s, port).find(cause =>
+    cause.blockade && year(cause.startedYear) && cause.startedYear < s.currentYear);
+  if (!source) return;
+
+  // One quarter of the hub pressure, capped at five points per channel.
+  // Rates have no authority to close a route or transfer credits.
+  const share = (value: number) => Math.sign(value) * Math.min(5, Math.round(Math.abs(value) / 4));
+  const changes = {
+    pay: share(source.pay), business: share(source.business),
+    cost: share(source.cost), cargo: share(source.cargo),
+  };
+  const id = 'route/' + s.eraId + '/' + port + '/' + source.id;
+  const label = 'Supply delays from ' + hub.name + ' · ' + source.label;
+  return { ...make(s, planet.id, 'region', 'supply', id, label, changes), region: planet.region };
 }

@@ -1,11 +1,14 @@
-import type {CharacterState as Life,GameCatalog} from './types';
+import {actualCareerStation} from './careerNetwork';
+import {activeFreightManifest} from './freightManifest';
+import type {CharacterState as Life,GameCatalog,EconomicExposure} from './types';
 import {planetEconomy} from './regions';
 import {regionalCausesAt,type RegionalCause} from './regionalCauses';
 import {registeredResidenceId} from './settlements/model';
 
 export type RegionalPerspective='station'|'residence'|'employer'|'business'|'institution'|'freight';
 export type RegionalRecord={key:string;cause:RegionalCause;observedFrom:number;observedThrough:number;endedYear?:number;originOwner:string;originRoute:string;perspectives:RegionalPerspective[];lastSelectedYear?:number};
-export type RegionalEffect={id:string;owner:string;route:string;year:number;causeId:string;planet:string;system:'household'|'company'|'employment'|'freight'|'settlement';sourceId:string;amount?:number;amountScope?:'whole-line'|'actual-transfer';outcome?:string};
+type SiteRate = Pick<EconomicExposure, 'channel' | 'percent' | 'weight' | 'openingYear'>;
+export type RegionalEffect={rate?:SiteRate;id:string;owner:string;route:string;year:number;causeId:string;planet:string;system:'household'|'company'|'employment'|'freight'|'settlement';sourceId:string;amount?:number;amountScope?:'whole-line'|'actual-transfer';outcome?:string};
 export type RegionalLedger={version:1;owner:string;route:string;throughYear:number;records:RegionalRecord[];effects:RegionalEffect[]};
 export const REGIONAL_RECORD_LIMIT=500,REGIONAL_EFFECT_LIMIT=240;
 const route=(s:Life)=>s.timeline?.id??s.id;
@@ -17,6 +20,16 @@ const kinds=['supply','civic','recovery'];
 const systems=['household','company','employment','freight','settlement'];
 const keyFor=(cause:RegionalCause)=>JSON.stringify([cause.id,cause.planet]);
 const effectKey=(e:Omit<RegionalEffect,'id'>)=>JSON.stringify([e.system,e.owner,e.route,e.year,e.sourceId,e.causeId,e.planet,e.outcome??'']);
+// Keep only the rate and weight actually used by this receipt. A site
+// percentage is not a cash loss and must never be applied to the total again.
+function siteRate(raw: SiteRate | undefined, year: number): SiteRate | undefined {
+  if (!raw || !['wage', 'business', 'cost'].includes(raw.channel) ||
+      !int(raw.openingYear) || raw.openingYear < year - 1 || raw.openingYear > year ||
+      !Number.isFinite(raw.percent) || raw.percent < -100 || raw.percent > 200 ||
+      !Number.isFinite(raw.weight) || raw.weight <= 0 || raw.weight > 1) return;
+  const { channel, percent, weight, openingYear } = raw;
+  return { channel, percent, weight, openingYear };
+}
 function validCause(c:RegionalCause,year:number){
  return c&&text(c.id)&&text(c.planet,100)&&text(c.era,100)&&text(c.label,180)&&kinds.includes(c.kind)&&sources.includes(c.source)&&
  (c.startedYear===undefined||int(c.startedYear)&&c.startedYear<=year)&&(c.endsYear===undefined||int(c.endsYear)&&(c.startedYear===undefined||c.endsYear>c.startedYear))&&
@@ -39,7 +52,9 @@ export function readRegionalLedger(raw:unknown,s:Life):RegionalLedger|undefined{
  for(const e of b.effects.slice(0,REGIONAL_EFFECT_LIMIT)){
   if(!e||!text(e.id)||seen.has(e.id)||!text(e.owner)||!text(e.route)||!int(e.year)||e.year>b.throughYear||!text(e.causeId)||!text(e.planet,100)||!text(e.sourceId)||!systems.includes(e.system)||
     (e.amount!==undefined&&!Number.isFinite(e.amount))||(e.amountScope!==undefined&&!['whole-line','actual-transfer'].includes(e.amountScope))||(e.outcome!==undefined&&!text(e.outcome,180))||!keys.has(JSON.stringify([e.causeId,e.planet])))continue;
-  const id=effectKey(e);if(seen.has(id))continue;seen.add(id);effects.push({id,owner:e.owner,route:e.route,year:e.year,causeId:e.causeId,planet:e.planet,system:e.system,sourceId:e.sourceId,amount:e.amount,amountScope:e.amountScope,outcome:e.outcome});if(effects.length>=REGIONAL_EFFECT_LIMIT)break;
+  const id=effectKey(e);if(seen.has(id))continue;seen.add(id);
+  const rate=e.amountScope==='whole-line'?siteRate(e.rate,e.year):undefined;
+  effects.push({id,...(rate?{rate}:{}),owner:e.owner,route:e.route,year:e.year,causeId:e.causeId,planet:e.planet,system:e.system,sourceId:e.sourceId,amount:e.amount,amountScope:e.amountScope,outcome:e.outcome});if(effects.length>=REGIONAL_EFFECT_LIMIT)break;
  }
  return {version:1,owner:b.owner,route:b.route,throughYear:b.throughYear,records,effects};
 }
@@ -50,13 +65,12 @@ function perspectives(s:Life,c:GameCatalog){
  const out=new Map<string,RegionalPerspective[]>();
  const add=(id:string|undefined,p:RegionalPerspective)=>{if(!id||!c.planets.some(x=>x.id===id))return;const a=out.get(id)??[];if(!a.includes(p))out.set(id,[...a,p]);};
  add(s.currentPlanetId,'station');add(registeredResidenceId(s),'residence');
- const e=s.careerNetwork?.owner===s.id?s.careerNetwork.active:undefined;
- if(e&&s.currentJobId)add(e.planetId,'employer');
+ if(s.currentJobId)add(actualCareerStation(s,c)?.employer.planetId,'employer');
  // Headquarters is the actual isHeadquarters branch record, never current visitor location.
  const branches=s.businessEmpire?.branches??[];
  for(const b of branches.filter(x=>x.isHeadquarters))add(b.planetId,'business');
- const m=s.winds?.manifest;
- if(m&&m.owner===s.id&&m.route===route(s)&&int(m.year)&&m.year<=s.currentYear){add(m.from,'freight');add(m.to,'freight');}
+ const m=activeFreightManifest(s,c);
+ if(m){add(m.from,'freight');add(m.to,'freight');}
  for(const report of s.winds?.reports??[])if(report.owner===s.id&&report.route===route(s)&&report.year===s.currentYear)add(report.planetId,'freight');
  for(const receipt of s.world?.pulse?.interventionReceipts??[])if(receipt.owner===s.id&&receipt.route===route(s)&&receipt.year===s.currentYear)add(receipt.planet,'institution');
  for(const b of branches.filter(x=>!x.isHeadquarters))add(b.planetId,'business');
@@ -71,12 +85,18 @@ export function recordRegionalCauses(before:Life,after:Life,c:GameCatalog):Life{
  if(!before.alive||before.id!==after.id||route(before)!==route(after)||after.currentYear!==before.currentYear+1||after.sandboxRules?.challenge!=null)return after;
  const b=regionalLedger(after);if(b.throughYear>=after.currentYear)return after;
  const records=new Map(b.records.map(r=>[r.key,r]));
- const earlier=perspectives(before,c),later=perspectives(after,c),ids=[...new Set([...earlier.keys(),...later.keys()])].slice(0,24);
+ const earlier=perspectives(before,c),later=perspectives(after,c);
+ // Reserve space for new destinations before filling the bounded book with branches.
+ const prioritySites = (sites: Map<string,RegionalPerspective[]>) =>
+   [...sites].filter(([,roles])=>roles.some(role=>role!=='business')).map(([id])=>id);
+ const ids=[...new Set([...prioritySites(earlier),...prioritySites(later),...earlier.keys(),...later.keys()])].slice(0,24);
+ const selectedSites = new Set<string>();
  function observe(s:Life,planet:string,roles:RegionalPerspective[],existingOnly=false){
   const q=planetEconomy(s,c,planet),facts=regionalCausesAt(s,planet);if(q.cause?.source==='region')facts.push(q.cause);
   for(const cause of facts){
    const key=keyFor(cause),old=records.get(key),selected=q.cause?.id===cause.id;
    if(existingOnly&&!old)continue;
+   if(selected&&roles.length)selectedSites.add(JSON.stringify([s.currentYear,s.eraId,planet,cause.id]));
    records.set(key,{key,cause,observedFrom:old?.observedFrom??s.currentYear,observedThrough:s.currentYear,originOwner:old?.originOwner??s.id,originRoute:old?.originRoute??route(s),
     perspectives:[...new Set([...(old?.perspectives??[]),...roles])],lastSelectedYear:selected?s.currentYear:old?.lastSelectedYear});
   }
@@ -93,45 +113,59 @@ export function recordRegionalCauses(before:Life,after:Life,c:GameCatalog):Life{
  }
  const effects=new Map(b.effects.map(e=>[e.id,e]));
  // Collect actual recorded owner-specific outcomes only, never apply money here.
- const career=after.careerNetwork as typeof after.careerNetwork & {lastDisruption?:{owner:string;route:string;year:number;causeId:string;jobId:string;employerId:string;planetId:string;severance:number;outcome:string}}|undefined;
- const loss=career?.lastDisruption;
- if(loss&&loss.owner===after.id&&loss.route===route(after)&&loss.year===after.currentYear&&Number.isFinite(loss.severance)){
-  const effect:RegionalEffect={id:JSON.stringify(['employment',loss.owner,loss.route,loss.year,loss.jobId,loss.causeId]),owner:loss.owner,route:loss.route,year:loss.year,causeId:loss.causeId,planet:loss.planetId,system:'employment',sourceId:loss.jobId,amount:loss.severance,amountScope:'actual-transfer',outcome:loss.outcome};
-  if(records.has(JSON.stringify([effect.causeId,effect.planet])))effects.set(effectKey(effect),{...effect,id:effectKey(effect)});
+ function record(effect: Omit<RegionalEffect, 'id'>) {
+   if (!records.has(JSON.stringify([effect.causeId, effect.planet]))) return;
+   const id = effectKey(effect);
+   effects.set(id, { ...effect, id });
  }
- // References to actual settled lines: the number is the entire owner line,
- // never the loss attributable to one cause in isolation. Many sites can
- // reference the same line; do not aggregate these references as money.
- const receipt=after.lastBudget?.receipt;
- if(receipt?.ownerId===after.id&&receipt.year===after.currentYear){
-  for(const line of receipt.lines){
-   const causes=line.causes;
-   if(line.year!==after.currentYear||line.owner!=='household'||!Number.isFinite(line.amount))continue;
-   for(const cause of causes??[]){
-    if(!records.has(JSON.stringify([cause.sourceId,cause.planetId])))continue;
-    const id=JSON.stringify(['household',after.id,route(after),after.currentYear,line.sourceId,cause.sourceId,cause.planetId,cause.channel]);
-    const effect:RegionalEffect={id,owner:after.id,route:route(after),year:after.currentYear,causeId:cause.sourceId,planet:cause.planetId,system:'household',sourceId:line.sourceId,amount:line.amount,amountScope:'whole-line',outcome:'Settled household line (includes all factors)'};effects.set(effectKey(effect),{...effect,id:effectKey(effect)});
+ const loss = after.careerNetwork?.lastDisruption;
+ if (loss && loss.owner === after.id && loss.route === route(after) &&
+     loss.year === after.currentYear && Number.isFinite(loss.severance)) {
+   record({owner:loss.owner, route:loss.route, year:loss.year, causeId:loss.causeId,
+     planet:loss.planetId, system:'employment', sourceId:loss.jobId, amount:loss.severance,
+     amountScope:'actual-transfer', outcome:loss.outcome});
+ }
+
+ // A matching record from an earlier year is insufficient. Link only a
+ // selected source at the actual site, era and opening year of the receipt.
+ function linkLine(system: 'household' | 'company', sourceId: string, amount: number, sites?: EconomicExposure[]) {
+   if (!Number.isFinite(amount)) return;
+   for (const site of sites ?? []) {
+     const rate = siteRate(site, after.currentYear);
+     if (!rate || !selectedSites.has(JSON.stringify([site.openingYear, site.eraId, site.planetId, site.sourceId]))) continue;
+     record({owner:after.id, route:route(after), year:after.currentYear, system, sourceId,
+       causeId:site.sourceId, planet:site.planetId, amount, rate, amountScope:'whole-line',
+       outcome:system==='company'?'Settled company operating receipts (includes all factors)':'Settled household line (includes all factors)'});
    }
-  }
  }
- const company=after.businessEmpire?.treasury?.lastAnnual;
- if(company&&company.year===after.currentYear){
-  const operating=company.lines.find(l=>l.source==='operating-receipts');
-  for(const cause of company.marketSites??[]){
-   if(!records.has(JSON.stringify([cause.sourceId,cause.planetId]))||!operating||!Number.isFinite(operating.cashDelta))continue;
-   const id=JSON.stringify(['company',after.id,route(after),after.currentYear,company.charterId,operating.source,cause.sourceId,cause.planetId]);
-   const effect:RegionalEffect={id,owner:after.id,route:route(after),year:after.currentYear,causeId:cause.sourceId,planet:cause.planetId,system:'company',sourceId:operating.source,amount:operating.cashDelta,amountScope:'whole-line',outcome:'Settled company operating receipts (includes all factors)'};effects.set(effectKey(effect),{...effect,id:effectKey(effect)});
-  }
+ const receipt = after.lastBudget?.receipt;
+ if (receipt?.ownerId === after.id && receipt.year === after.currentYear) {
+   for (const line of receipt.lines) {
+     if (line.year === receipt.year && line.owner === 'household') {
+       linkLine('household', line.sourceId, line.amount, line.causes);
+     }
+   }
  }
- for(const r of after.winds?.reports??[]){
-  if(r.year!==after.currentYear||r.owner!==after.id||r.route!==route(after)||!r.causeId||!r.planetId||!r.shipmentId||!r.action||!records.has(JSON.stringify([r.causeId,r.planetId])))continue;
-  const id=JSON.stringify(['freight',r.owner,r.route,r.year,r.shipmentId,r.action,r.causeId]);
-  const effect:RegionalEffect={id,owner:r.owner,route:r.route,year:r.year,causeId:r.causeId,planet:r.planetId,system:'freight',sourceId:r.shipmentId,amount:Number.isFinite(r.amount)?r.amount:undefined,amountScope:'actual-transfer',outcome:r.action};effects.set(effectKey(effect),{...effect,id:effectKey(effect)});
+ const treasury = after.businessEmpire?.treasury;
+ const company = treasury?.lastAnnual;
+ if (company && company.year === after.currentYear && company.charterId === treasury?.charterId &&
+     company.charterId === (after.businessEmpire?.charterId ?? 'legacy-company:' + after.businessEmpire?.foundedYear)) {
+   const operating = company.lines.find(line => line.source === 'operating-receipts');
+   if (operating) linkLine('company', operating.source, operating.cashDelta, company.marketSites);
  }
- for(const r of before.world?.pulse?.interventionReceipts??[]){
-  if(r.year!==before.currentYear||r.owner!==before.id||r.route!==route(before)||!Number.isFinite(r.amount)||r.amount>=0||!records.has(JSON.stringify([r.causeId,r.planet])))continue;
-  const e:RegionalEffect={id:'pending',owner:r.owner,route:r.route,year:r.year,causeId:r.causeId,planet:r.planet,system:'settlement',sourceId:'pulse-'+r.action,amount:r.amount,amountScope:'actual-transfer',outcome:r.action==='relief'?'Paid relief intervention':'Paid treaty sponsorship'};
-  effects.set(effectKey(e),{...e,id:effectKey(e)});
+ for (const r of after.winds?.reports ?? []) {
+   if (r.year !== after.currentYear || r.owner !== after.id || r.route !== route(after) ||
+       !r.causeId || !r.planetId || !r.shipmentId || !r.action) continue;
+   record({owner:r.owner, route:r.route, year:r.year, causeId:r.causeId, planet:r.planetId,
+     system:'freight', sourceId:r.shipmentId, amount:Number.isFinite(r.amount)?r.amount:undefined,
+     amountScope:'actual-transfer', outcome:r.action});
+ }
+ for (const r of before.world?.pulse?.interventionReceipts ?? []) {
+   if (r.year !== before.currentYear || r.owner !== before.id || r.route !== route(before) ||
+       !Number.isFinite(r.amount) || r.amount >= 0) continue;
+   record({owner:r.owner, route:r.route, year:r.year, causeId:r.causeId, planet:r.planet,
+     system:'settlement', sourceId:'pulse-'+r.action, amount:r.amount, amountScope:'actual-transfer',
+     outcome:r.action==='relief'?'Paid relief intervention':'Paid treaty sponsorship'});
  }
  const rows=[...records.values()].sort((a,d)=>Number(a.endedYear!==undefined)-Number(d.endedYear!==undefined)||d.observedThrough-a.observedThrough||a.key.localeCompare(d.key)).slice(0,REGIONAL_RECORD_LIMIT);
  const retained=new Set(rows.map(r=>r.key));

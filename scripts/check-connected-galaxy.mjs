@@ -33,21 +33,43 @@ try{
   await t.local();const card=t.id('local-world-regional-cause');await card.waitFor();assert.equal(await card.getAttribute('data-source-id'),source);assert.equal(await card.getAttribute('data-planet-id'),'coruscant');assert.match(await card.innerText(),/Orbital Blockade/);await t.id('local-world-regional-cause-blockade').waitFor();
   const before=await t.read();await card.locator(':scope > details > summary').tap();
   assert.match(await card.innerText(),/Local wages/);assert.deepEqual(await t.read(),before,'reading cause and expanding information is inert');
-  for(const width of [320,390,1280]){await t.page.setViewportSize({width,height:844});assert.ok(await t.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits '+width);assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'regional card fits '+width);assert.ok(await card.locator('button,summary').evaluateAll(bs=>bs.length>0&&bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44)),'regional controls fit '+width);}
+  for(const width of [320,390,720,960,1280]){await t.page.setViewportSize({width,height:844});assert.ok(await t.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits '+width);assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'regional card fits '+width);assert.ok(await card.locator('button,summary').evaluateAll(bs=>bs.length>0&&bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44)),'regional controls fit '+width);}
   await t.page.setViewportSize({width:390,height:844});return card;
  }
  async function exposure(t,pid){const l=t.id(pid+'-regional-exposures');await l.waitFor();await l.locator('summary').tap();const row=l.locator('[data-source-id="'+source+'"][data-planet-id="coruscant"]').first();await row.waitFor();return row.evaluate(el=>({sourceId:el.dataset.sourceId,planetId:el.dataset.planetId,channel:el.dataset.channel,percent:Number(el.dataset.percent),weight:Number(el.dataset.weight)}));}
  async function household(t,kind,line){await t.home();const d=t.id(kind+'-receipt-details');if(!await d.evaluate(el=>el.open))await d.locator(':scope > summary').tap();return exposure(t,kind+'-'+line);}
  function compare(site,actual){assert.ok(actual,'actual regional record');for(const k of ['sourceId','planetId','channel','percent','weight'])assert.equal(actual[k],site[k],k+' canonical forecast versus actual');}
+ // The actual hub is blockaded. A neighbouring port sees the cause without
+ // inheriting a route lock or an immediate cash transaction.
+ const neighbour=await create({
+   currentPlanetId:'corellia',currentYear:1,winds:{...fixture.winds,year:1,manifest:undefined},
+   livingGalaxy5:{...base.livingGalaxy5,worldConditions:{coruscant:fixture.livingGalaxy5.worldConditions.coruscant}},
+ });
+ await neighbour.page.setViewportSize({width:320,height:844});
+ const beforeRead=await neighbour.read();
+ await neighbour.local();
+ const notice=neighbour.id('local-world-regional-cause');
+ await notice.waitFor();
+ assert.equal(await notice.getAttribute('data-planet-id'),'corellia');
+ assert.ok((await notice.getAttribute('data-source-id')).endsWith(source));
+ assert.match(await notice.innerText(),/Supply delays from Coruscant/);
+ assert.equal(await neighbour.id('local-world-regional-cause-blockade').count(),0);
+ assert.ok(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ assert.deepEqual(await neighbour.read(),beforeRead);
+ await neighbour.context.close();
+ console.log('A neighbouring port shows the supply source and keeps local routes open.');
  const w=await create();await chapter(w);await w.path('jobs');const registry=w.id('career-registry-section');await w.expand(registry);await registry.getByRole('searchbox',{name:'Search career registry'}).fill('Clinic Med-Bay Orderly');
  const job='gcw_ind_med_orderly',jobCard=w.id('job-card-'+job);await jobCard.locator(':scope > summary').tap();await jobCard.getByRole('button',{name:'Apply for Clinic Med-Bay Orderly'}).tap();await w.page.waitForFunction(({key,job})=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state;return s.currentJobId===job&&s.careerNetwork?.active?.planetId==='coruscant';},{key,job});
  await w.path('duty');const appointment=w.id('career-regional-cause');await appointment.waitFor();assert.equal(await appointment.getAttribute('data-source-id'),source);const wage=await household(w,'forecast','salary');assert.equal(wage.channel,'wage');assert.equal(wage.weight,1);
  const worker=await w.advance(),salary=worker.lastBudget.receipt.lines.find(x=>x.sourceId==='salary');assert.ok(salary.amount>0);compare(wage,salary.causes.find(x=>x.sourceId===source));assert.ok(worker.regionalCauses.records.some(r=>r.cause.id===source&&r.perspectives.includes('employer')));
- await w.reload();const settled=await household(w,'settled','salary');compare(wage,settled);await w.local();await w.id('local-world-tab-history').tap();const ledger=w.id('local-world-regional-ledger');await ledger.waitFor();await ledger.locator('summary').tap();await ledger.locator('[data-testid="local-world-regional-ledger-record"][data-source-id="'+source+'"]').waitFor();await w.context.close();console.log('Real worker wage exposure, exact annual settlement and archived world source after reload.');
+ await w.reload();const settled=await household(w,'settled','salary');compare(wage,settled);await w.local();await w.id('local-world-tab-history').tap();const ledger=w.id('local-world-regional-ledger');await ledger.waitFor();await ledger.locator('summary').tap();await ledger.locator('[data-testid="local-world-regional-ledger-record"][data-source-id="'+source+'"]').waitFor();const payLine=ledger.locator('[data-source-id="salary"]').first();
+ await payLine.waitFor();assert.match(await payLine.innerText(),/Pay · Full line/);
+ assert.match(await payLine.locator('[data-rate-channel="wage"]').innerText(),/Local wages.*Site weight 100%/);
+ await w.context.close();console.log('Real worker wage exposure, exact annual settlement and archived world source after reload.');
  const b=await create();await b.path('company');await b.id('business-start-solo-btn').tap();await b.id('business-company-treasury').waitFor();await b.page.waitForFunction(key=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state,t=s.businessEmpire?.treasury;return s.currentJobId==='gcw_civ_business_owner'&&t?.charterId===s.businessEmpire?.charterId&&t?.cash===0;},key);
  const founder=await b.read();await b.id('business-transfer-amount').fill('15000');await b.id('business-transfer-confirm').tap();await b.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.businessEmpire?.treasury?.contributed===15000,key);const funded=await b.read();assert.equal(funded.credits,founder.credits-15000);assert.equal(funded.businessEmpire.treasury.cash,15000);
  const market=await exposure(b,'company-forecast');assert.equal(market.channel,'business');const annual=await b.advance(),receipt=annual.businessEmpire.treasury.lastAnnual;compare(market,receipt.marketSites.find(x=>x.sourceId===source));assert.equal(receipt.openingCash+receipt.lines.reduce((n,x)=>n+x.cashDelta,0),receipt.closingCash);await b.reload();await b.path('company');compare(market,await exposure(b,'company-settled'));await b.context.close();console.log('Real founder, separate company capital and regional operating receipt after reload.');
  const c=await create();await c.sub('family');await c.expand(c.id('family-companions-panel'));const adopt=c.id('adopt-foundling-btn');await adopt.waitFor();await adopt.tap();await c.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.relationships.some(r=>r.isChild&&r.age<18),key);const parent=await c.read();assert.ok(parent.credits<base.credits);await c.sub('overview');await c.id('life-story').waitFor();const plan=c.id('answer-household-budget-essentials');if(!await plan.isVisible()){const moment=c.id('open-household-budget');await moment.waitFor({state:'attached'});if(!await moment.isVisible())await c.id('browse-year-moments').tap();await moment.tap();}await plan.tap();await c.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.lifePath?.budget==='essentials',key);await chapter(c);const cost=await household(c,'forecast','living-cost');assert.equal(cost.channel,'cost');const settledParent=await c.advance();compare(cost,settledParent.lastBudget.receipt.lines.find(x=>x.sourceId==='living-cost').causes.find(x=>x.sourceId===source));assert.equal(settledParent.lastBudget.receipt.lines.find(x=>x.sourceId==='family-care')?.amount,-120);await c.context.close();console.log('Real adopted dependent, regional household cost and independent family-care settlement.');
  assert.deepEqual(errors,[]);
- console.log('10.10 connected galaxy browser checks passed at 320, 390 and 1280px.');
+ console.log('Regional browser checks passed at 320, 390, 720, 960 and 1280px.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}

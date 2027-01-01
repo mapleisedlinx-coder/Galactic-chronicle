@@ -1,10 +1,13 @@
+import {ageUpYear,getAnnualEconomyBreakdown} from './engine';
+import {advanceWinds} from './freight';
+import {opening, storedWinds} from './regions';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter } from './simulation/characterCreation';
 import { ensureLivingGalaxy5 } from './livingGalaxy/initialState';
 import { makeWorldCondition } from './livingGalaxy/world';
-import { regionalCausesAt } from './regionalCauses';
+import { regionalBlockade, regionalCausesAt } from './regionalCauses';
 import { recordRegionalCauses, regionalLedger, readRegionalLedger } from './regionalLedger';
 import type { CharacterState as Life } from './types';
 
@@ -48,4 +51,41 @@ test('regional projection and ledger observation are read-only outside the factu
   assert.deepEqual(regionalLedger({...observed,regionalCauses:forged}).records,[]);
   const roundTrip=readRegionalLedger(JSON.parse(JSON.stringify(book)),observed);
   assert.deepEqual(roundTrip,book,'Portable ledger data is stable and remains nonexecuting.');
+});
+
+test('11.0 · A nearby household sees a signed expense, a separate site rate and no invented local blockade', () => {
+  const base = {...setup(),id:'corellia-neighbour-test'};
+  const condition = makeWorldCondition('coruscant','Coruscant','blockade',base.currentYear,2,
+    'galactic_republic','Galactic Republic','Regional routes',base.eraId);
+  const start: Life = {...base,currentPlanetId:'corellia',settlements:undefined,
+    sandboxRules:{...base.sandboxRules,instability:1},winds:opening(base,catalog),
+    livingGalaxy5:{...base.livingGalaxy5!,worldConditions:{coruscant:condition}}};
+  const step = (s: Life) => advanceWinds(s, {...s,currentYear:s.currentYear+1,age:s.age+1},catalog);
+  const exposed = step(start);
+  const control = step({...start,livingGalaxy5:{...start.livingGalaxy5!,worldConditions:{}}});
+  const source = regionalCausesAt(exposed,'coruscant').find(cause=>cause.blockade)!;
+  assert.equal(exposed.credits,control.credits);
+  assert.deepEqual(exposed.winds,control.winds,'direct hub economy cannot receive a second hit');
+  assert.equal(exposed.actionsRemaining,control.actionsRemaining);
+  assert.deepEqual(storedWinds(JSON.parse(JSON.stringify(exposed.winds))),exposed.winds);
+  assert.equal(regionalBlockade(exposed),false);
+  const quote = (s:Life) => getAnnualEconomyBreakdown(s,catalog,true).receipt.lines.find(x=>x.sourceId==='living-cost')!;
+  const expected = quote(exposed);
+  assert.ok(expected.amount<quote(control).amount);
+  assert.ok(expected.causes?.some(site=>site.sourceId.endsWith(source.id) && site.planetId==='corellia'));
+  const after = ageUpYear(exposed,catalog,()=>.45);
+  const line = after.lastBudget!.receipt!.lines.find(x=>x.sourceId==='living-cost')!;
+  const effect = regionalLedger(after).effects.find(e=>e.sourceId==='living-cost'&&e.planet==='corellia')!;
+  assert.equal(line.amount,expected.amount);
+  assert.equal(effect.amount,line.amount);
+  assert.equal(effect.amountScope,'whole-line');
+  assert.equal(effect.rate?.channel,'cost');
+  assert.equal(effect.rate?.percent,expected.causes![0].percent);
+  assert.equal(effect.rate?.weight,1);
+  assert.equal(recordRegionalCauses(exposed,after,catalog),after);
+  assert.ok(!regionalCausesAt(after,'coruscant').some(cause=>cause.id===source.id));
+  assert.ok(regionalLedger(after).records.some(r=>r.cause.id===effect.causeId&&r.endedYear===after.currentYear));
+  const prior = structuredClone(after.regionalCauses!);
+  prior.effects.find(e=>e.sourceId==='living-cost')!.rate!.weight=9;
+  assert.equal(readRegionalLedger(prior,after)!.effects.find(e=>e.sourceId==='living-cost')!.rate,undefined);
 });
