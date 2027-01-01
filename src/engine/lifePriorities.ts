@@ -20,6 +20,7 @@ import { settlementView } from './settlements';
 import { regionalCausesAt, regionalEmergency } from './regionalCauses';
 import { planetEconomy } from './regions';
 import { actualCareerStation, careerNetwork } from './careerNetwork';
+import { worldIncomeSites } from './livingWorld';
 import { registeredResidenceId } from './settlements/model';
 import { AGE_GATES } from './ageAndRoleGates';
 
@@ -116,6 +117,16 @@ export function lifePriorities(
     if(s.age>=AGE_GATES.COMPANY_MANAGEMENT&&s.businessEmpire){
       const exposed=s.businessEmpire.branches.flatMap(b=>{const cause=causeAt(b.planetId);return cause&&cause.severity>0&&cause.business<0?[{b,cause}]:[];}).sort((a,b)=>b.cause.severity-a.cause.severity)[0];
       if(exposed)add('board',exposed.cause.label+' affects your company',world(exposed.b.planetId)+' · Review company reserve and operations',regionalEmergency(s,exposed.b.planetId));
+    }
+    // Legacy Life/World firms use a separate real income line and route.
+    const remoteFirms=[...new Set(worldIncomeSites(s).map(site=>site.id))].flatMap(id=>{
+      if(!c.planets.some(p=>p.id===id))return [];
+      const cause=causeAt(id);
+      return cause&&cause.severity>0&&cause.business<0?[{id,cause}]:[];
+    }).sort((a,b)=>b.cause.severity-a.cause.severity);
+    if(remoteFirms[0]){
+      const affected=remoteFirms[0];
+      add('world',affected.cause.label+' affects your World company',world(affected.id)+' · Review your actual company activity and household World Income',regionalEmergency(s,affected.id));
     }
     if(currentCause&&currentCause.severity>0)
       add('local-world',currentCause.label+' in your local world',world(s.currentPlanetId)+' · Review the source and legal options',regionalEmergency(s));

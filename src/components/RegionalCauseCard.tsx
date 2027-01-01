@@ -5,6 +5,7 @@ import { activeRegionalCause, regionalCausesAt, regionalEmergency } from '../eng
 import { planetEconomy } from '../engine/regions';
 import { regionalLedger, type RegionalEffect } from '../engine/regionalLedger';
 import { actualCareerStation } from '../engine/careerNetwork';
+import { worldIncomeSites } from '../engine/livingWorld';
 import { registeredResidenceId } from '../engine/settlements/model';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import type { CharacterState,GameCatalog } from '../engine/types';
@@ -26,6 +27,7 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
  const station=actualCareerStation(s,c);
  const workHere=station?.employer.planetId===planetId;
  const companyHere=s.businessEmpire?.branches.some(b=>b.planetId===planetId);
+ const legacyFirmHere=worldIncomeSites(s).some(b=>b.id===planetId);
  const currentHere=s.currentPlanetId===planetId;
  const homeHere=registeredResidenceId(s)===planetId;
  const activeRoute=activeFreightManifest(s,c);
@@ -38,6 +40,7 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
   ...(currentHere?[['atlas','Review legal travel routes']]:[]),
   ...(workHere?[['role','Review your actual posting'],['jobs','Compare eligible work']]:[]),
   ...(companyHere?[['board','Review company reserve and contracts']]:[]),
+  ...(legacyFirmHere?[['world','Review Living Galaxy companies']]:[]),
   ...(routeHere?[['winds','Check actual shipment']]:[])
  ].flatMap(([key,label])=>{const d=directory.find(x=>x.id==='jump-'+key&&!x.locked);return d?[{key,label,action:d.action}]:[];});
  return <section data-testid={pid} data-source-id={cause?.id??selected.id} data-planet-id={planetId} data-origin-planet-id={selected.originPlanet} data-shock-kind={selected.kind} className={`rounded-lg border p-3 space-y-2 min-w-0 text-xs ${critical?'border-[#D79A58]/65 bg-[#2A1E13]':'border-[#41617A] bg-[#10202E]'}`} aria-label={'Regional conditions in '+title}>
@@ -63,6 +66,7 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
     {homeHere&&<p className="mt-2">Your registered household residence is here; the household forecast uses the actual residence and current station.</p>}
     {workHere&&<p className="mt-2">Your actual {station?.job.title} appointment is based here.</p>}
     {companyHere&&<p className="mt-1">A real company branch is located here; view Company HQ for reserve and operating receipts.</p>}
+    {legacyFirmHere&&<p className="mt-1">An active Living Galaxy company site is located here; its actual mixed World Income entry belongs to the household receipt.</p>}
     {routeHere&&<p className="mt-1">A booked freight shipment includes this world. Its existing freight quote or receipt determines the actual cash outcome.</p>}
    </details>}
    {!compact&&allowedLinks.length>0&&<div className="space-y-1"><p className="font-semibold text-white">Legal responses · optional</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">{allowedLinks.map(x=><button key={x.key} type="button" data-testid={pid+'-jump-'+x.key} onClick={x.action} className="min-h-[46px] rounded-lg border border-white/15 text-[#93D5FF] text-left font-semibold px-3 py-2 bg-[#0B1722]">{x.label}</button>)}</div><p className="text-[#CBD5E1]">You can also continue your ordinary life. These links review actual available actions; reading this report does not settle fees, wages or rewards.</p></div>}

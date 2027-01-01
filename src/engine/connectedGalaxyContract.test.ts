@@ -11,6 +11,7 @@ import { regionalBlockade, regionalCausesAt } from './regionalCauses';
 import { recordRegionalCauses, regionalLedger, readRegionalLedger } from './regionalLedger';
 import { activateWorld, worldIncomeExposures, type Company } from './livingWorld';
 import { office } from './companies';
+import { lifePriorities } from './lifePriorities';
 import type { CharacterState as Life } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');
@@ -101,6 +102,9 @@ test('11.0 · A distant active legacy firm is linked to the actual mixed World I
     'galactic_republic','Galactic Republic','Actual distant firm exposure',base.eraId);
   const life:Life={...base,world:{...base.world!,firms:[{...company,board}]},
     livingGalaxy5:{...base.livingGalaxy5!,worldConditions:{corellia:localCause}}};
+  const priority=lifePriorities(life,catalog,k=>k==='world');
+  assert.equal(priority[0]?.key,'world');
+  assert.match(priority[0]?.detail??'',/Corellia/);
   const expected=getAnnualEconomyBreakdown(life,catalog,true).receipt.lines.find(l=>l.sourceId==='world-income')!;
   const site=expected.causes?.find(v=>v.planetId==='corellia')!;
   assert.ok(site&&site.channel==='business');

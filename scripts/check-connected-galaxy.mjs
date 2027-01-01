@@ -36,9 +36,48 @@ try{
   for(const width of [320,390,720,960,1280]){await t.page.setViewportSize({width,height:844});assert.ok(await t.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page fits '+width);assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'regional card fits '+width);assert.ok(await card.locator('button,summary').evaluateAll(bs=>bs.length>0&&bs.every(b=>b.getBoundingClientRect().height>=44&&b.getBoundingClientRect().width>=44)),'regional controls fit '+width);}
   await t.page.setViewportSize({width:390,height:844});return card;
  }
- async function exposure(t,pid){const l=t.id(pid+'-regional-exposures');await l.waitFor();await l.locator('summary').tap();const row=l.locator('[data-source-id="'+source+'"][data-planet-id="coruscant"]').first();await row.waitFor();return row.evaluate(el=>({sourceId:el.dataset.sourceId,planetId:el.dataset.planetId,channel:el.dataset.channel,percent:Number(el.dataset.percent),weight:Number(el.dataset.weight)}));}
- async function household(t,kind,line){await t.home();const d=t.id(kind+'-receipt-details');if(!await d.evaluate(el=>el.open))await d.locator(':scope > summary').tap();return exposure(t,kind+'-'+line);}
+ async function exposure(t,pid,sourceId=source,planet='coruscant'){const l=t.id(pid+'-regional-exposures');await l.waitFor();if(!await l.evaluate(el=>el.open))await l.locator('summary').tap();const row=l.locator('[data-source-id="'+sourceId+'"][data-planet-id="'+planet+'"]').first();await row.waitFor();return row.evaluate(el=>({sourceId:el.dataset.sourceId,planetId:el.dataset.planetId,channel:el.dataset.channel,percent:Number(el.dataset.percent),weight:Number(el.dataset.weight)}));}
+ async function receiptDetails(t,kind){await t.home();const d=t.id(kind+'-receipt-details');await d.waitFor();if(!await d.evaluate(el=>el.open))await d.locator(':scope > summary').tap();return d;}
+ async function household(t,kind,line,sourceId=source,planet='coruscant'){await receiptDetails(t,kind);return exposure(t,kind+'-'+line,sourceId,planet);}
+ async function receiptAmount(t,kind,line){const d=await receiptDetails(t,kind);const row=d.locator('[data-source="'+line+'"]');await row.waitFor();return Number(await row.getAttribute('data-amount'));}
  function compare(site,actual){assert.ok(actual,'actual regional record');for(const k of ['sourceId','planetId','channel','percent','weight'])assert.equal(actual[k],site[k],k+' canonical forecast versus actual');}
+ // Matched browser actions: lawful local hire and a real freight contract, not an injected appointment or manifest.
+ async function hireAt(t,planet){
+   await t.path('jobs');const registry=t.id('career-registry-section');await t.expand(registry);
+   await registry.getByRole('searchbox',{name:'Search career registry'}).fill('Clinic Med-Bay Orderly');
+   const job='gcw_ind_med_orderly',card=t.id('job-card-'+job);
+   if(!await card.evaluate(el=>el.open))await card.locator(':scope > summary').tap();
+   await card.getByRole('button',{name:'Apply for Clinic Med-Bay Orderly'}).tap();
+   await t.page.waitForFunction(({key,job,planet})=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state;return s.currentJobId===job&&s.careerNetwork?.active?.planetId===planet;},{key,job,planet});
+ }
+ async function shipFromNeighbour(t){
+   await t.id('mobile-command-sheet-btn').tap();await t.id('command-sheet-search').fill('Trade Winds');
+   await t.id('quick-jump-item-jump-winds').tap();await t.id('tw-Freight').tap();
+   await t.id('tw-dest').selectOption('naboo');await t.id('tw-load-3').tap();await t.id('tw-mode-fixed').tap();
+   const send=t.id('tw-send');await send.waitFor();assert.equal(await send.isEnabled(),true,'No exported blockage on Corellia → Naboo');
+   const opening=await t.read();await send.tap();
+   await t.page.waitForFunction(key=>Boolean(JSON.parse(localStorage.getItem(key)).slot_1.state.winds?.manifest?.id),key);
+   const state=await t.read(),m=state.winds.manifest;
+   assert.equal(m.from,'corellia');assert.equal(m.to,'naboo');assert.equal(m.item,'aurodium_bullion');
+   assert.equal(m.mode,'fixed');assert.equal(m.owner,state.id);assert.equal(m.route,state.timeline?.id??state.id);
+   assert.equal(state.credits,opening.credits-m.paidNow);assert.equal(state.actionsRemaining,opening.actionsRemaining-1);
+   await t.id('tw-close').tap();return m;
+ }
+ const annualLine=(s,id)=>s.lastBudget.receipt.lines.find(l=>l.sourceId===id);
+ function annualReceipt(s,opening){
+   const receipt=s.lastBudget.receipt,cents=n=>Math.round(n*100);
+   assert.equal(receipt.ownerId,s.id);assert.equal(receipt.year,s.currentYear);
+   assert.equal(cents(receipt.openingCredits),cents(opening));assert.equal(cents(receipt.closingCredits),cents(s.credits));
+   assert.equal(receipt.lines.reduce((sum,l)=>sum+cents(l.amount),0),cents(receipt.closingCredits)-cents(receipt.openingCredits));
+ }
+ function freightReceipt(s,m,opening){
+   assert.equal(s.winds.manifest,undefined);
+   assert.equal(s.winds.completed,opening.winds.completed+1);
+   const receipt=s.winds.reports.find(r=>r.shipmentId===m.id);
+   assert.equal(receipt?.action,'delivered','Real lawful open route delivers despite distant blockade');
+   assert.equal(receipt.amount,m.quote);assert.equal(receipt.owner,s.id);assert.equal(receipt.route,s.timeline?.id??s.id);
+   assert.equal(s.winds.net,opening.winds.net+m.quote-m.cost);
+ }
  // The actual hub is blockaded. A neighbouring port sees the cause without
  // inheriting a route lock or an immediate cash transaction.
  const neighbour=await create({
@@ -58,15 +97,54 @@ try{
  assert.equal(await neighbour.id('local-world-regional-cause-blockade').count(),0);
  assert.ok(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  assert.deepEqual(await neighbour.read(),beforeRead);
+ const neighbourSource=await notice.getAttribute('data-source-id');
+ await neighbour.page.setViewportSize({width:390,height:844});
+ await hireAt(neighbour,'corellia');const neighbourShipment=await shipFromNeighbour(neighbour);
+ const neighbourOpening=await neighbour.read();
+ const wageQuote=await household(neighbour,'forecast','salary',neighbourSource,'corellia');
+ const costQuote=await household(neighbour,'forecast','living-cost',neighbourSource,'corellia');
+ const wageAmount=await receiptAmount(neighbour,'forecast','salary'),costAmount=await receiptAmount(neighbour,'forecast','living-cost');
+ assert.equal(wageQuote.channel,'wage');assert.ok(wageQuote.percent<0);assert.equal(wageQuote.weight,1);
+ assert.equal(costQuote.channel,'cost');assert.ok(costQuote.percent>0);assert.equal(costQuote.weight,1);
  const settledNeighbour=await neighbour.advance();
+ annualReceipt(settledNeighbour,neighbourOpening.credits);freightReceipt(settledNeighbour,neighbourShipment,neighbourOpening);
+ assert.equal(annualLine(settledNeighbour,'salary').amount,wageAmount);
+ assert.equal(annualLine(settledNeighbour,'living-cost').amount,costAmount);
+ compare(wageQuote,annualLine(settledNeighbour,'salary').causes.find(x=>x.sourceId===neighbourSource));
+ compare(costQuote,annualLine(settledNeighbour,'living-cost').causes.find(x=>x.sourceId===neighbourSource));
+ for(const [id,site] of [['salary',wageQuote],['living-cost',costQuote]]){
+   const effect=settledNeighbour.regionalCauses.effects.find(e=>e.causeId===neighbourSource&&e.planet==='corellia'&&e.sourceId===id);
+   assert.ok(effect,'Actual '+id+' signed receipt is archived');assert.equal(effect.amount,annualLine(settledNeighbour,id).amount);
+   assert.equal(effect.amountScope,'whole-line');assert.equal(effect.owner,settledNeighbour.id);
+   assert.equal(effect.rate.channel,site.channel);assert.equal(effect.rate.percent,site.percent);assert.equal(effect.rate.weight,site.weight);
+ }
+
  const neighbourRecord=settledNeighbour.regionalCauses?.records.find(r=>r.cause.planet==='corellia'&&r.cause.originCauseId===source);
  assert.ok(neighbourRecord,'Actual annual observation retains the hub source.');
- await neighbour.reload();await neighbour.local();await neighbour.id('local-world-tab-history').tap();
+ await neighbour.reload();
+ compare(wageQuote,await household(neighbour,'settled','salary',neighbourSource,'corellia'));
+ compare(costQuote,await household(neighbour,'settled','living-cost',neighbourSource,'corellia'));
+ await neighbour.local();await neighbour.id('local-world-tab-history').tap();
  const neighbourLedger=neighbour.id('local-world-regional-ledger');
  await neighbourLedger.waitFor();await neighbourLedger.locator('summary').tap();
  const neighbourRow=neighbourLedger.locator('[data-origin-planet-id="coruscant"]').first();
  await neighbourRow.waitFor();assert.match(await neighbourRow.innerText(),/Source freight hub: Coruscant/);
+ const neighborPay=neighbourRow.locator('[data-source-id="salary"]');await neighborPay.waitFor();
+ assert.match(await neighborPay.innerText(),/Pay · Full line/);assert.match(await neighborPay.locator('[data-rate-channel="wage"]').innerText(),/Local wages.*Site weight 100%/);
+ const neighborCost=neighbourRow.locator('[data-source-id="living-cost"]');await neighborCost.waitFor();assert.match(await neighborCost.innerText(),/Living expenses · Full line/);
+ assert.match(await neighborCost.locator('[data-rate-channel="cost"]').innerText(),/Living costs.*Site weight 100%/);
  await neighbour.context.close();
+ // The same exact location, hire, paid freight and annual actions without the upstream incident.
+ const control=await create({currentPlanetId:'corellia',currentYear:1,winds:{...fixture.winds,year:1,manifest:undefined},livingGalaxy5:{...base.livingGalaxy5,worldConditions:{}}});
+ await hireAt(control,'corellia');const controlShipment=await shipFromNeighbour(control);
+ const controlOpening=await control.read(),controlWage=await receiptAmount(control,'forecast','salary'),controlCost=await receiptAmount(control,'forecast','living-cost');
+ assert.ok(neighbourShipment.paidNow>controlShipment.paidNow,'Real cargo purchase costs more at the exposed neighboring source');
+ assert.ok(wageAmount<controlWage,'Actual local role wage is lower under propagated pressure');
+ assert.ok(costAmount<controlCost,'Signed living expenses are higher under propagated pressure');
+ const settledControl=await control.advance();annualReceipt(settledControl,controlOpening.credits);freightReceipt(settledControl,controlShipment,controlOpening);
+ assert.equal(annualLine(settledControl,'salary').amount,controlWage);assert.equal(annualLine(settledControl,'living-cost').amount,controlCost);
+ assert.ok(!settledControl.regionalCauses.records.some(r=>r.cause.originCauseId===source),'No fabricated propagated cause in matched control');
+ await control.context.close();
  // Controlled alternate-location save fixture: retain the actual settled book,
  // but verify a distant archive remains readable without another trip or payout.
  const distant=await create({...settledNeighbour,currentPlanetId:'naboo'});
