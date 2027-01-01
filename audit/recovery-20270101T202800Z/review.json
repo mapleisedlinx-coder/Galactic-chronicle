@@ -1,0 +1,35 @@
+{
+  "previousHost": "d06d316a422a",
+  "newHost": "2a2cace31d08",
+  "originalTerminalRows": 8175,
+  "originalClosedRows": 8136,
+  "recovery": [
+    {
+      "base": "dawn_of_jedi-hard-10440-2027-01-01T20-04-18-398Z-5",
+      "originalRows": 18,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 6,
+      "adoptedAnnualReceipts": 432,
+      "originalSha256": "ed871d3d9f29239915078a12e3d87672a6e0d1ac8ae4d77ae0ef31a286f60c2d",
+      "replaySha256": "48670f65e081952316006372b1b1f99303e9af3dde17142f571acb4baa02bc8e",
+      "indicesSha256": "5ebf8bb4be95f9c3b9741945aeb92726e542c3909759dfc214e28877c7fcb158",
+      "suffixSha256": "0401413ce2d6da4c036daafe5194448f1b833add8e0beeaa4fe789d37e69a796"
+    },
+    {
+      "base": "great_hyperspace_war-survival-14226-2027-01-01T20-04-18-398Z-5",
+      "originalRows": 21,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 3,
+      "adoptedAnnualReceipts": 152,
+      "originalSha256": "f32ca68a19f4272a2fde36d3beaf35ad7249ee809417d7691983c12b0538072e",
+      "replaySha256": "2d39a9c40a137e205ee8eb8131cd95b8cd1ebe1520d85fe45fd3c7208ed331c9",
+      "indicesSha256": "0f5f5ceaba2e06d80e017f37ac813f6ac31285668c41700aa40deee6650cb4ce",
+      "suffixSha256": "bfb170a7d7a1b3172e34daad57daea57fe65d46c4cb731a2e4cecdafed4fcbf6"
+    }
+  ],
+  "finalRows": 8184,
+  "finalReceipts": 538456,
+  "completeOriginalContexts": 362
+}
