@@ -53,11 +53,31 @@ try{
  assert.equal(await notice.getAttribute('data-planet-id'),'corellia');
  assert.ok((await notice.getAttribute('data-source-id')).endsWith(source));
  assert.match(await notice.innerText(),/Supply delays from Coruscant/);
+ assert.equal(await notice.getAttribute('data-origin-planet-id'),'coruscant');
+ assert.match(await notice.innerText(),/Source freight hub: Coruscant/);
  assert.equal(await neighbour.id('local-world-regional-cause-blockade').count(),0);
  assert.ok(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
  assert.deepEqual(await neighbour.read(),beforeRead);
+ const settledNeighbour=await neighbour.advance();
+ const neighbourRecord=settledNeighbour.regionalCauses?.records.find(r=>r.cause.planet==='corellia'&&r.cause.originCauseId===source);
+ assert.ok(neighbourRecord,'Actual annual observation retains the hub source.');
+ await neighbour.reload();await neighbour.local();await neighbour.id('local-world-tab-history').tap();
+ const neighbourLedger=neighbour.id('local-world-regional-ledger');
+ await neighbourLedger.waitFor();await neighbourLedger.locator('summary').tap();
+ const neighbourRow=neighbourLedger.locator('[data-origin-planet-id="coruscant"]').first();
+ await neighbourRow.waitFor();assert.match(await neighbourRow.innerText(),/Source freight hub: Coruscant/);
  await neighbour.context.close();
- console.log('A neighbouring port shows the supply source and keeps local routes open.');
+ // Controlled alternate-location save fixture: retain the actual settled book,
+ // but verify a distant archive remains readable without another trip or payout.
+ const distant=await create({...settledNeighbour,currentPlanetId:'naboo'});
+ await distant.local();await distant.id('local-world-tab-history').tap();
+ const elsewhere=distant.id('local-world-other-worlds-ledger');
+ await elsewhere.waitFor();await elsewhere.locator('summary').tap();
+ const distantRow=elsewhere.locator('[data-origin-planet-id="coruscant"][data-planet-id="corellia"]').first();
+ await distantRow.waitFor();const distantBefore=await distant.read();
+ assert.match(await distantRow.innerText(),/Source freight hub: Coruscant/);
+ assert.deepEqual(await distant.read(),distantBefore);await distant.context.close();
+ console.log('A neighbouring port shows the source and keeps routes open; real annual history is readable locally and from a distant controlled save.');
  const w=await create();await chapter(w);await w.path('jobs');const registry=w.id('career-registry-section');await w.expand(registry);await registry.getByRole('searchbox',{name:'Search career registry'}).fill('Clinic Med-Bay Orderly');
  const job='gcw_ind_med_orderly',jobCard=w.id('job-card-'+job);await jobCard.locator(':scope > summary').tap();await jobCard.getByRole('button',{name:'Apply for Clinic Med-Bay Orderly'}).tap();await w.page.waitForFunction(({key,job})=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state;return s.currentJobId===job&&s.careerNetwork?.active?.planetId==='coruscant';},{key,job});
  await w.path('duty');const appointment=w.id('career-regional-cause');await appointment.waitFor();assert.equal(await appointment.getAttribute('data-source-id'),source);const wage=await household(w,'forecast','salary');assert.equal(wage.channel,'wage');assert.equal(wage.weight,1);

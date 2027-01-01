@@ -2,7 +2,8 @@ import {actualCareerStation} from './careerNetwork';
 import {activeFreightManifest} from './freightManifest';
 import type {CharacterState as Life,GameCatalog,EconomicExposure} from './types';
 import {planetEconomy} from './regions';
-import {regionalCausesAt,type RegionalCause} from './regionalCauses';
+import {regionalCausesAt,regionalRoutePressureFactsAt,type RegionalCause} from './regionalCauses';
+import {worldIncomeSites} from './livingWorld';
 import {registeredResidenceId} from './settlements/model';
 
 export type RegionalPerspective='station'|'residence'|'employer'|'business'|'institution'|'freight';
@@ -30,11 +31,16 @@ function siteRate(raw: SiteRate | undefined, year: number): SiteRate | undefined
   const { channel, percent, weight, openingYear } = raw;
   return { channel, percent, weight, openingYear };
 }
+function validOrigin(c:RegionalCause){
+ if(c.originPlanet===undefined&&c.originCauseId===undefined)return true; // Existing receipts predate structured provenance.
+ return c.source==='region'&&c.kind==='supply'&&!c.blockade&&text(c.originPlanet,100)&&c.originPlanet!==c.planet&&text(c.originCauseId)&&
+   c.id==='route/'+c.era+'/'+c.originPlanet+'/'+c.originCauseId&&int(c.startedYear);
+}
 function validCause(c:RegionalCause,year:number){
  return c&&text(c.id)&&text(c.planet,100)&&text(c.era,100)&&text(c.label,180)&&kinds.includes(c.kind)&&sources.includes(c.source)&&
  (c.startedYear===undefined||int(c.startedYear)&&c.startedYear<=year)&&(c.endsYear===undefined||int(c.endsYear)&&(c.startedYear===undefined||c.endsYear>c.startedYear))&&
  [c.pay,c.cost,c.business,c.cargo].every(v=>Number.isFinite(v)&&Math.abs(v)<=100)&&int(c.severity)&&c.severity>=0&&c.severity<=100&&int(c.magnitude)&&c.magnitude>=0&&c.magnitude<=100&&
- typeof c.blockade==='boolean'&&(c.actorId===undefined||text(c.actorId,100))&&(c.region===undefined||text(c.region,100));
+ typeof c.blockade==='boolean'&&validOrigin(c)&&(c.actorId===undefined||text(c.actorId,100))&&(c.region===undefined||text(c.region,100));
 }
 function blank(s:Life):RegionalLedger{return {version:1,owner:s.id,route:route(s),throughYear:s.currentYear-1,records:[],effects:[]};}
 export function readRegionalLedger(raw:unknown,s:Life):RegionalLedger|undefined{
@@ -46,7 +52,7 @@ export function readRegionalLedger(raw:unknown,s:Life):RegionalLedger|undefined{
     (r.endedYear!==undefined&&(!int(r.endedYear)||r.endedYear<r.observedFrom||r.endedYear>s.currentYear))||
     (r.lastSelectedYear!==undefined&&(!int(r.lastSelectedYear)||r.lastSelectedYear<r.observedFrom||r.lastSelectedYear>r.observedThrough))||
     !text(r.originOwner)||!text(r.originRoute)||!Array.isArray(r.perspectives)||r.perspectives.some(p=>!types.includes(p)))continue;
-  keys.add(r.key);const cause=r.cause;records.push({key:r.key,cause:{id:cause.id,kind:cause.kind,source:cause.source,era:cause.era,planet:cause.planet,startedYear:cause.startedYear,endsYear:cause.endsYear,label:cause.label,severity:cause.severity,magnitude:cause.magnitude,region:cause.region,pay:cause.pay,cost:cause.cost,business:cause.business,cargo:cause.cargo,blockade:cause.blockade,actorId:cause.actorId},observedFrom:r.observedFrom,observedThrough:r.observedThrough,endedYear:r.endedYear,originOwner:r.originOwner,originRoute:r.originRoute,perspectives:[...new Set(r.perspectives)],lastSelectedYear:r.lastSelectedYear});if(records.length>=REGIONAL_RECORD_LIMIT)break;
+  keys.add(r.key);const cause=r.cause;records.push({key:r.key,cause:{id:cause.id,kind:cause.kind,source:cause.source,era:cause.era,planet:cause.planet,startedYear:cause.startedYear,endsYear:cause.endsYear,label:cause.label,severity:cause.severity,magnitude:cause.magnitude,region:cause.region,...(cause.originPlanet?{originPlanet:cause.originPlanet,originCauseId:cause.originCauseId}:{}),pay:cause.pay,cost:cause.cost,business:cause.business,cargo:cause.cargo,blockade:cause.blockade,actorId:cause.actorId},observedFrom:r.observedFrom,observedThrough:r.observedThrough,endedYear:r.endedYear,originOwner:r.originOwner,originRoute:r.originRoute,perspectives:[...new Set(r.perspectives)],lastSelectedYear:r.lastSelectedYear});if(records.length>=REGIONAL_RECORD_LIMIT)break;
  }
  const seen=new Set<string>(),effects:RegionalEffect[]=[];
  for(const e of b.effects.slice(0,REGIONAL_EFFECT_LIMIT)){
@@ -73,6 +79,8 @@ function perspectives(s:Life,c:GameCatalog){
  if(m){add(m.from,'freight');add(m.to,'freight');}
  for(const report of s.winds?.reports??[])if(report.owner===s.id&&report.route===route(s)&&report.year===s.currentYear)add(report.planetId,'freight');
  for(const receipt of s.world?.pulse?.interventionReceipts??[])if(receipt.owner===s.id&&receipt.route===route(s)&&receipt.year===s.currentYear)add(receipt.planet,'institution');
+ // The mixed World Income line uses these actual active firm sites, not just BusinessEmpire branches.
+ for(const site of worldIncomeSites(s))add(site.id,'business');
  for(const b of branches.filter(x=>!x.isHeadquarters))add(b.planetId,'business');
  for(const v of s.ownedVenues??[])add(v.planetId,'business');
  for(const w of Object.values(s.settlements?.owner===s.id?s.settlements.worlds:{}))if(w.project&&w.planet===s.currentPlanetId)add(w.planet,'institution');
@@ -92,7 +100,11 @@ export function recordRegionalCauses(before:Life,after:Life,c:GameCatalog):Life{
  const ids=[...new Set([...prioritySites(earlier),...prioritySites(later),...earlier.keys(),...later.keys()])].slice(0,24);
  const selectedSites = new Set<string>();
  function observe(s:Life,planet:string,roles:RegionalPerspective[],existingOnly=false){
-  const q=planetEconomy(s,c,planet),facts=regionalCausesAt(s,planet);if(q.cause?.source==='region')facts.push(q.cause);
+  const q=planetEconomy(s,c,planet),facts=regionalCausesAt(s,planet);
+  // An ongoing upstream episode remains factual even when a stronger local
+  // cause or already-priced inventory strain wins the economic selection.
+  facts.push(...regionalRoutePressureFactsAt(s,c,planet));
+  if(q.cause?.source==='region'&&!facts.some(f=>keyFor(f)===keyFor(q.cause!)))facts.push(q.cause);
   for(const cause of facts){
    const key=keyFor(cause),old=records.get(key),selected=q.cause?.id===cause.id;
    if(existingOnly&&!old)continue;

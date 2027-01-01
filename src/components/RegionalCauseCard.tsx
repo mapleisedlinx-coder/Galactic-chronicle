@@ -40,13 +40,14 @@ export function RegionalCauseCard({state:s,catalog:c,planetId,compact=false,pid=
   ...(companyHere?[['board','Review company reserve and contracts']]:[]),
   ...(routeHere?[['winds','Check actual shipment']]:[])
  ].flatMap(([key,label])=>{const d=directory.find(x=>x.id==='jump-'+key&&!x.locked);return d?[{key,label,action:d.action}]:[];});
- return <section data-testid={pid} data-source-id={cause?.id??selected.id} data-planet-id={planetId} data-shock-kind={selected.kind} className={`rounded-lg border p-3 space-y-2 min-w-0 text-xs ${critical?'border-[#D79A58]/65 bg-[#2A1E13]':'border-[#41617A] bg-[#10202E]'}`} aria-label={'Regional conditions in '+title}>
+ return <section data-testid={pid} data-source-id={cause?.id??selected.id} data-planet-id={planetId} data-origin-planet-id={selected.originPlanet} data-shock-kind={selected.kind} className={`rounded-lg border p-3 space-y-2 min-w-0 text-xs ${critical?'border-[#D79A58]/65 bg-[#2A1E13]':'border-[#41617A] bg-[#10202E]'}`} aria-label={'Regional conditions in '+title}>
    <div className="flex gap-2 items-start min-w-0">
     {critical?<AlertTriangle size={19} className="shrink-0 text-[#F4D18C]" aria-hidden="true"/>:selected.kind==='recovery'?<TrendingUp size={19} className="shrink-0 text-[#95E3CF]" aria-hidden="true"/>:<Globe2 size={19} className="shrink-0 text-[#93D5FF]" aria-hidden="true"/>}
     <div className="min-w-0"><span className="block text-[#CBD5E1]">{kindLabels[selected.kind]} · {title}</span><h3 className="text-sm font-bold text-white break-words">{selected.label}</h3>
-      <p>{sourceLabels[selected.source]}{source?' · '+source.shortName:''} · {selected.source==='region'?'Market report for '+formatGalacticYear(selected.startedYear??s.currentYear):selected.startedYear!==undefined?'Observed episode began '+formatGalacticYear(selected.startedYear):'Start date not recorded'}{selected.endsYear!==undefined?' · Scheduled until '+formatGalacticYear(selected.endsYear):''}</p>
+      <p>{sourceLabels[selected.source]}{source?' · '+source.shortName:''} · {selected.originPlanet&&selected.startedYear!==undefined?'Regional effect began '+formatGalacticYear(selected.startedYear):selected.source==='region'?'Market report for '+formatGalacticYear(selected.startedYear??s.currentYear):selected.startedYear!==undefined?'Observed episode began '+formatGalacticYear(selected.startedYear):'Start date not recorded'}{selected.endsYear!==undefined?' · Scheduled until '+formatGalacticYear(selected.endsYear):''}</p>
     </div>
    </div>
+   {selected.originPlanet&&<p className="text-[#93D5FF]">Source freight hub: <strong>{c.planets.find(p=>p.id===selected.originPlanet)?.name??selected.originPlanet}</strong>. This is a regional economic effect, not an additional payment or a local route closure.</p>}
    {selected.source==='region' && !restrictions.length && <p className="text-[#93D5FF]">Regional supply changes are included in local prices. No local blockade is recorded here.</p>}
    {selected.kind==='recovery'?<p className="text-[#95E3CF]">Recorded improvement in local conditions. This is not a direct household payout.</p>:<p className="text-[#F4D18C]">Recorded pressure score: <strong>{selected.severity}/100</strong>. Your actual consequences depend on where you live, work or operate.</p>}
    {restrictions.length>0&&<p role="status" data-testid={pid+'-blockade'} className="rounded-md border border-[#D79A58]/45 p-2 text-[#F4D18C]"><strong>Physical route restriction remains:</strong> {restrictions.map(x=>x.label).join(' · ')}. Improved finances or relief alone do not open blocked routes.</p>}
@@ -91,17 +92,18 @@ function ReceiptDetail({effect}: {effect: RegionalEffect}) {
 }
 
 const roleNames={station:'Current location',residence:'Registered household',employer:'Employer station',business:'Owned business site',institution:'Local institution',freight:'Actual freight route'} as const;
-export function RegionalCauseArchive({state:s,catalog:c,planetId,pid='regional-ledger'}:{state:CharacterState;catalog:GameCatalog;planetId?:string;pid?:string}){
- const book=regionalLedger(s),records=book.records.filter(r=>!planetId||r.cause.planet===planetId).slice(0,10);
+export function RegionalCauseArchive({state:s,catalog:c,planetId,excludePlanetId,pid='regional-ledger'}:{state:CharacterState;catalog:GameCatalog;planetId?:string;excludePlanetId?:string;pid?:string}){
+ const book=regionalLedger(s),records=book.records.filter(r=>(!planetId||r.cause.planet===planetId)&&r.cause.planet!==excludePlanetId).slice(0,10);
  if(!records.length)return null;
  const place=(id:string)=>c.planets.find(p=>p.id===id)?.name??id;
  return <details data-testid={pid} className="rounded-lg border border-[#41617A] bg-[#0D1722] p-3 text-xs text-[#CBD5E1] space-y-2">
-   <summary className="min-h-[46px] flex items-center cursor-pointer font-bold text-white">Recorded regional causes and receipts ({records.length})</summary>
+   <summary className="min-h-[46px] flex items-center cursor-pointer font-bold text-white">{excludePlanetId?'Other connected worlds':'Recorded regional causes and receipts'} ({records.length})</summary>
    <p>Each full line shows the total settled across all sites. The site rate includes other local factors. The same payment can appear under several places.</p>
    <div className="space-y-2">
-    {records.map(r=>{const receipts=book.effects.filter(e=>e.causeId===r.cause.id&&e.planet===r.cause.planet).slice(0,6);return <article key={r.key} data-testid={pid+'-record'} data-source-id={r.cause.id} data-planet-id={r.cause.planet} className="rounded-md border border-white/10 p-2 break-words">
+    {records.map(r=>{const receipts=book.effects.filter(e=>e.causeId===r.cause.id&&e.planet===r.cause.planet).slice(0,6);return <article key={r.key} data-testid={pid+'-record'} data-source-id={r.cause.id} data-planet-id={r.cause.planet} data-origin-planet-id={r.cause.originPlanet} className="rounded-md border border-white/10 p-2 break-words">
       <h4 className="font-bold text-white">{r.cause.label} · {place(r.cause.planet)}</h4>
       <p>{sourceLabels[r.cause.source]} · observed {formatGalacticYear(r.observedFrom)} through {formatGalacticYear(r.observedThrough)}{r.endedYear!==undefined?' · No longer observed from '+formatGalacticYear(r.endedYear):''}</p>
+      {r.cause.originPlanet&&<p className="text-[#93D5FF]">Source freight hub: {place(r.cause.originPlanet)}{r.lastSelectedYear!==undefined?' · Last selected in '+formatGalacticYear(r.lastSelectedYear):' · Observed but not selected in the local quote'}</p>}
       {!!r.perspectives.length&&<p className="text-[#93D5FF]">Observed through {r.perspectives.map(x=>roleNames[x]).join(', ')}</p>}
       {(r.originOwner!==s.id||r.originRoute!==(s.timeline?.id??s.id))&&<p>Inherited or earlier timeline observation; not a current personal award.</p>}
       {receipts.length>0&&<ul className="mt-2 divide-y divide-white/10">{receipts.map(e=><li key={e.id} data-testid={pid+'-effect'} data-source-id={e.sourceId} data-effect-id={e.id} className="py-1.5">

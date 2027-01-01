@@ -9,6 +9,8 @@ import { ensureLivingGalaxy5 } from './livingGalaxy/initialState';
 import { makeWorldCondition } from './livingGalaxy/world';
 import { regionalBlockade, regionalCausesAt } from './regionalCauses';
 import { recordRegionalCauses, regionalLedger, readRegionalLedger } from './regionalLedger';
+import { activateWorld, worldIncomeExposures, type Company } from './livingWorld';
+import { office } from './companies';
 import type { CharacterState as Life } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');
@@ -88,4 +90,34 @@ test('11.0 · A nearby household sees a signed expense, a separate site rate and
   const prior = structuredClone(after.regionalCauses!);
   prior.effects.find(e=>e.sourceId==='living-cost')!.rate!.weight=9;
   assert.equal(readRegionalLedger(prior,after)!.effects.find(e=>e.sourceId==='living-cost')!.rate,undefined);
+});
+
+test('11.0 · A distant active legacy firm is linked to the actual mixed World Income receipt',()=>{
+  const base=activateWorld({...setup(),currentPlanetId:'naboo',credits:100000,settlements:undefined,
+    sandboxRules:{...setup().sandboxRules,instability:1}});
+  const company:Company={kind:0,staff:2,product:1,sites:1,crisis:false,lastProfit:0};
+  const board=office({...base,currentPlanetId:'corellia'},catalog,company);
+  const localCause=makeWorldCondition('corellia','Corellia','shortage',base.currentYear,3,
+    'galactic_republic','Galactic Republic','Actual distant firm exposure',base.eraId);
+  const life:Life={...base,world:{...base.world!,firms:[{...company,board}]},
+    livingGalaxy5:{...base.livingGalaxy5!,worldConditions:{corellia:localCause}}};
+  const expected=getAnnualEconomyBreakdown(life,catalog,true).receipt.lines.find(l=>l.sourceId==='world-income')!;
+  const site=expected.causes?.find(v=>v.planetId==='corellia')!;
+  assert.ok(site&&site.channel==='business');
+  assert.deepEqual(worldIncomeExposures({...life,world:{...life.world!,firms:[{...company,board,crisis:true}]}},catalog),[]);
+  assert.deepEqual(worldIncomeExposures({...life,world:{...life.world!,firms:[{...company,board:{...board,hq:{...board.hq,id:'missing'}}}]}},catalog),[]);
+  const closed=ageUpYear(life,catalog,()=>.45);
+  const actual=closed.lastBudget!.receipt!.lines.find(l=>l.sourceId==='world-income')!;
+  const book=regionalLedger(closed);
+  const row=book.records.find(r=>r.cause.id===site.sourceId&&r.cause.planet==='corellia');
+  const effect=book.effects.find(e=>e.sourceId==='world-income'&&e.planet==='corellia');
+  assert.ok(row?.perspectives.includes('business'));
+  assert.ok(effect);
+  assert.equal(actual.amount,expected.amount);
+  assert.equal(effect.amount,actual.amount);
+  assert.equal(effect.amountScope,'whole-line');
+  assert.equal(effect.rate?.percent,site.percent);
+  assert.equal(effect.rate?.weight,site.weight);
+  assert.equal(effect.owner,life.id);
+  assert.ok(book.effects.filter(x=>x.id===effect.id).length===1);
 });
