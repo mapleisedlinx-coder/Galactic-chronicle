@@ -180,6 +180,8 @@ export interface CharacterState {
   causeOfDeath: string | null;
   factionId: string;
   allegianceReview?: import('../allegianceReview').AllegianceReviewRecord;
+  /** Latest actual voluntary affiliation change, preserved through quiet annual reviews. */
+  lastAllegianceChange?: import('../allegianceReview').AllegianceReviewRecord;
   factionRep: Record<string, number>;
   stats: CharacterStats;
   credits: number;

@@ -10,7 +10,7 @@ import { planTrainingSession, trainOnce } from './training';
 import { acceptGrant, takeRest } from './infiniteLives';
 import { answer, due, mailLocked } from './letters';
 import { supportFrom, takeSupport } from './homecoming';
-import { performFamilyCheckIn } from './tacticalFeedback';
+import { performFamilyCheckIn,familyCheckInContacts } from './daily/familyCheckIn';
 import { conditions, keepCard, MAX_CARDS } from './immersion';
 import { act, briefing, personnel } from './frontlines';
 import { collectEvidence, investigation, proof } from './lanternInquiry';
@@ -92,11 +92,11 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
     const shift = work.options.find(o=>o.id==='gig' && !o.locked && !o.cost);
     if (shift) routine.push({title:shift.label,ap:1,run:()=>work.perform(shift.id).state});
   }
-  const people = s.relationships.filter(r=>r.alive!==false);
+  const people=familyCheckInContacts(s);
   if (people.length && canTakeFreeRoutine(s,'check_in').allowed) {
     const who = people[s.age%people.length].name;
     routine.push({title:(s.age < 3 ? 'Family time with ' : 'Catch up with ')+who,ap:0,
-      detail:s.age < 3 ? 'Your caregivers arranged gentle family time. Living contacts gain up to 4 affinity each.' : who+' stayed on the line until the signal faded. Your living contacts gained up to 4 affinity each.',
+      detail:s.age < 3 ? 'Your caregivers arranged gentle family time. Participating contacts gain up to 4 affinity each.' : who+' stayed on the line until the signal faded. Your participating contacts gained up to 4 affinity each.',
       run:()=>performFamilyCheckIn(s).state});
   }
   if (ap && s.age>=6) {

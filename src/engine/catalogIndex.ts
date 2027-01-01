@@ -398,17 +398,19 @@ export function resolveHomeworldPlanet(
   if (!trimmed) return undefined;
   const lower = trimmed.toLowerCase();
 
-  const aliasId = HOMEWORLD_ALIASES[lower];
-  if (aliasId) {
-    const aliased = getPlanetById(catalog, aliasId);
-    if (aliased) return aliased;
-  }
-
   const byId = getPlanetById(catalog, trimmed) ?? getPlanetById(catalog, lower);
   if (byId) return byId;
 
   const byName = catalog.planets.find((p) => p.name.toLowerCase() === lower);
   if (byName) return byName;
+
+  // A historical alias is only a fallback: it must not replace a charted
+  // exact ID or name (e.g. Ossus and Ruusan).
+  const aliasId = HOMEWORLD_ALIASES[lower];
+  if (aliasId) {
+    const aliased = getPlanetById(catalog, aliasId);
+    if (aliased) return aliased;
+  }
 
   const slug = normalizeHomeworldSlug(trimmed);
   if (slug) {

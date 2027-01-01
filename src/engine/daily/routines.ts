@@ -3,7 +3,7 @@ import { canTakeFreeRoutine, markFreeRoutineUsed } from '../actionPoints';
 import { smallOption, takeSmallAction } from '../yearChoices';
 import {isPeer,historyFor} from '../sharedLife';
 import {canVisit} from '../closeTies';
-import { performFamilyCheckIn } from './familyCheckIn';
+import { performFamilyCheckIn,familyCheckInContacts } from './familyCheckIn';
 import { getQuietInterestBlock, localLeisureBlock, practiceQuietInterest, publicClubBlock } from './interest';
 import type { UsualRoutineId } from '../model/lore';
 import { enforceAttributeHardCaps } from '../statGrowth';
@@ -231,8 +231,8 @@ function routineBlock(state:CharacterState,id:UsualRoutineId,catalog:GameCatalog
     return publicClubBlock(state,catalog)||smallOption(state,'club').lock||undefined;
   }
   if(id==='family_checkin'){
-    const living=state.relationships.filter(p=>p.alive!==false);
-    if(!living.length||living.some(p=>p.detained))return 'No safe family check-in currently available.';
+    const living=familyCheckInContacts(state);
+    if(!living.length)return 'No safe family check-in currently available.';
     const allowance=canTakeFreeRoutine(state,'check_in');
     return allowance.allowed?undefined:allowance.message??'Check-in already used this year.';
   }

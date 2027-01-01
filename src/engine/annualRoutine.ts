@@ -14,7 +14,7 @@ import { checkPromotionEligibility } from './simulation/promotions';
 import { executeJobOperation, getAvailableJobOperations } from './simulation/jobOperations';
 import { hasPendingRoutineDecision, trainOnce, trainingFeesThisYear } from './training';
 import { evaluateCareerGoalProgress } from './careerGoalPlanner';
-import { performFamilyCheckIn } from './tacticalFeedback';
+import { performFamilyCheckIn,familyCheckInContacts } from './daily/familyCheckIn';
 import { canTakeFreeRoutine } from './actionPoints';
 import { ensureRealEstateState, hostHouseholdActivity } from './realEstateHousehold';
 import { SHIP_ERRANDS, ensureShipInteriorState, launchShipErrand } from './shipInteriorEngine';
@@ -362,7 +362,7 @@ export function executeAnnualRoutine(
   if (
     config.autoFamilyCheckIn &&
     canTakeFreeRoutine(cur, 'check_in').allowed &&
-    cur.relationships.some((r) => r.alive !== false)
+    familyCheckInContacts(cur).length>0
   ) {
     const famRes = performFamilyCheckIn(cur);
     if (famRes.success) {

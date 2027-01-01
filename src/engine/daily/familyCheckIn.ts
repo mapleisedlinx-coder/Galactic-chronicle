@@ -1,9 +1,14 @@
+import { identityFor,personalBoundaryFor } from '../people/personality';
 import { afterInteraction, isParent } from '../sharedLife';
 import { clampRange as clamp } from '../limits';
 import { makeUniqueChronicleId } from '../chronicleIds';
 import { canTakeFreeRoutine, markFreeRoutineUsed } from '../actionPoints';
 import type { CharacterState, ChronicleEntry } from '../types';
 
+export function familyCheckInContacts(state:CharacterState){
+ return state.relationships.filter(r=>r.alive!==false&&!r.detained&&!personalBoundaryFor(state,r)&&
+  state.relationships.filter(x=>x.id===r.id).length===1&&state.relationships.filter(x=>identityFor(x).key===identityFor(r).key).length===1);
+}
 export function performFamilyCheckIn(
   state: CharacterState
 ): { state: CharacterState; success: boolean; message: string } {
@@ -22,26 +27,13 @@ export function performFamilyCheckIn(
     };
   }
 
-  const livingIndices: number[] = [];
-  state.relationships.forEach((rel, idx) => {
-    if (rel.alive !== false) livingIndices.push(idx);
-  });
-
-  if (livingIndices.length === 0) {
-    return { state, success: false, message: 'No living family or close contacts to check in with.' };
-  }
-
-  const sender = state.relationships.find(r => r.alive !== false && !r.detained && isParent(r))
-    ?? state.relationships.find(r => r.alive !== false && !r.detained);
-  const updatedRelationships = state.relationships.map((rel) =>
-    rel.alive === false
-      ? rel
-      : afterInteraction(state, { ...rel, affinity: clamp(rel.affinity + 4, 0, 100) },
-          rel === sender ? 'checkIn' : 'gather', state.age < 3 ? 'Your caregivers arranged family time.' : 'You caught up on a family call.')
-  );
-
+  const contacts=familyCheckInContacts(state);
+  if (!contacts.length) return { state, success: false, message: 'No available contact for a family check-in; respect their personal space.' };
+  const sender=contacts.find(isParent)??contacts[0];
+  const updatedRelationships = state.relationships.map(rel => contacts.includes(rel)
+    ? afterInteraction(state,{...rel,affinity:clamp(rel.affinity+4,0,100)},rel===sender?'checkIn':'gather',state.age<3?'Your caregivers arranged family time.':'You caught up on a family call.'):rel);
   const nextMorale = clamp(state.stats.morale + 3, 0, 100);
-  const count = livingIndices.length;
+  const count=contacts.length;
   const entry: ChronicleEntry = {
     id: makeUniqueChronicleId('chron_family_checkin', state.currentYear, state.chronicle),
     year: state.currentYear,
@@ -50,7 +42,7 @@ export function performFamilyCheckIn(
     title: state.age < 3 ? 'Caregiver & Family Time' : 'Family Holo-Check-In',
     body: `${state.age < 3 ? "Your caregivers arranged family time with" : "Spent quality time checking in across the HoloNet and local quarters with"} ${count} loved ${
       count === 1 ? 'one' : 'ones'
-    }, raising all living bonds by +4 affinity and lifting Morale (Free Annual Routine · 0 AP).`,
+    }, raising participating bonds by +4 affinity and lifting Morale (Free Annual Routine · 0 AP).`,
   };
 
   const nextState = markFreeRoutineUsed(
