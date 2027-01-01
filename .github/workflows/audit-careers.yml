@@ -1,0 +1,32 @@
+name: Galactic career audit only
+on:
+  push:
+    branches: [audit/job-career-phase2]
+    paths: ['audit/job-career-phase2-trigger.json']
+permissions: {}
+concurrency:
+  group: gc-career-audit-exclusive
+  cancel-in-progress: false
+jobs:
+  careers:
+    if: github.repository == 'mapleisedlinx-coder/Galactic-chronicle' && github.ref == 'refs/heads/audit/job-career-phase2'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+          check-latest: false
+          package-manager-cache: false
+      - name: Gate, prove and checkpoint exact career audit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/audit/hosted-career-phase2.sh
