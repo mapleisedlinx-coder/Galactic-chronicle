@@ -8,7 +8,7 @@ import { catalogForCharacter } from '../governance/registry';
 import { servicePostingId } from '../serviceJobCatalog';
 import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
-import { getJobMinimumAge } from '../ageAndRoleGates';
+import { AGE_GATES, getJobMinimumAge, isAgeInRange } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type {
@@ -501,6 +501,14 @@ export function resolveEraTransition(
 
   // Handle Tier 15+ True Supremacy Timeline Divergence Choice inside Era Transition
   if (choice.isTimelineDivergence) {
+    if (!isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
+      return {
+        state,
+        success: false,
+        message: `The sovereign appointment requires Age ${AGE_GATES.SOVEREIGN_DIVERGENCE}+; you may preserve your current posting.`,
+        nextEraId: state.eraId,
+      };
+    }
     const profile = getTierAuthorityProfile(state, catalog);
     if (profile.rankTier < 15) {
       return {

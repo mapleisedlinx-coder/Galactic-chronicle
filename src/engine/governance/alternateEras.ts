@@ -8,6 +8,7 @@ import type {
   JobData,
 } from '../types';
 import { formatYear } from './rules';
+import { AGE_GATES } from '../ageAndRoleGates';
 import type { RngFn } from './rules';
 import { TIER_ROMAN_NUMERALS, getTierAuthorityProfile } from './authority';
 import { findJobInStateOrCatalog, registerProceduralJobsAndEvents } from './registry';
@@ -238,7 +239,7 @@ export function generateProceduralAlternateEra(
         85000 + Math.max(0, targetSovereignTier - 15) * 18000
       ),
       requirements: {
-        minAge: 22,
+        minAge: AGE_GATES.SOVEREIGN_DIVERGENCE,
         minFactionRep: 35,
         minStats: {},
         force: {
