@@ -3,7 +3,7 @@ import { autonomyPolicies,autonomyPolicy,interwovenRoute } from '../engine/peopl
 import { institutionPosts, unwrittenBook } from '../engine/unwritten';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Globe2, Heart, Users, Network, MessageCircle } from 'lucide-react';
-import { circlePressure, contactAmbition, contactInvitations, contactReplyOffer, replyToContact, type ContactReply } from '../engine/contactLives';
+import { circlePressure, contactAmbition, contactInvitations, documentedContactAffiliation, contactReplyOffer, replyToContact, type ContactReply } from '../engine/contactLives';
 import { planetEconomy } from '../engine/regions';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -150,11 +150,13 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const knownWorld=c.planets.find(p=>p.id===r.currentPlanetId);
             const name=knownWorld?.name??'Location not recorded';
-            const faction=c.factions.find(f=>f.id===n?.factionId)?.name??(n?.factionId==='independent_civilian'?'Independent':'Not recorded');
+            const affiliation=documentedContactAffiliation(s,c,r);
+            const faction=c.factions.find(f=>f.id===affiliation)?.name??(affiliation==='independent_civilian'?'Unaligned':'Not recorded');
+            const reported=n&&affiliation===undefined&&c.factions.find(f=>f.id===n.factionId)?.name;
             const boundary=personalBoundaryFor(s,r);
             const availability=r.alive===false?'Remembered, not available':r.detained?'Detained':!knownWorld?'Current location unconfirmed':knownWorld.id===s.currentPlanetId?'Same world':'On another world';
             const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Occupation not recorded');
-            const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
+            const match=!filter.trim()||[r.name,r.role,work,name,faction,reported,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
               <summary className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 text-sm cursor-pointer">
                 <div className="flex items-center gap-2 min-w-0"><CharacterAvatar size="sm" {...contactPortrait(s,c,r)}/><div className="min-w-0"><strong className="block break-words">{r.name}</strong><small className="text-[#94A3B8]">{r.role} · {r.alive===false?'In memoriam':r.detained?'Detained':name} · {work}</small></div></div>
@@ -167,7 +169,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 </div>
                 <section data-testid={'person-belonging-'+r.id} className="rounded border border-[#344359] p-2 space-y-1 break-words">
                   <p><strong>Current world:</strong> {name} · {availability}</p>
-                  {n&&(r.age??0)>=18&&<p><strong>{r.alive===false?'Last recorded affiliation':'Recorded affiliation'}:</strong> {faction}</p>}
+                  {(r.age??0)>=18&&(affiliation!==undefined||reported)&&<p><strong>{reported?'Reported affiliation (unverified)':r.alive===false?'Last documented affiliation':'Documented affiliation'}:</strong> {reported||faction}</p>}
                   {boundary&&<p data-testid={'person-boundary-'+r.id} className="text-[#F4D18C]"><strong>{boundary.source==='player'?'You requested space':r.name+' requested space'}</strong> · until {formatGalacticYear(boundary.untilYear)}</p>}
                 </section>
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
@@ -206,7 +208,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 {bond.memory.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Your shared memories · {bond.memory.length}</summary><ul className="space-y-1 list-disc pl-4">{bond.memory.slice(0,6).map((m,i)=><li key={m.year+'-'+i}>{formatGalacticYear(m.year)} · {m.text}</li>)}</ul></details>}
               </div>
               {n&&<div className="text-xs space-y-2 pt-2">
-                <details className="rounded border border-[#344359] p-2 space-y-2"><summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Their life and work</summary><p><b>Career direction:</b> {contactAmbition(r)}{(r.age??0)>=18&&faction!=='Not recorded'?' · loyalty '+n.loyalty+'/100':''}</p>
+                <details className="rounded border border-[#344359] p-2 space-y-2"><summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Their life and work</summary><p><b>Career direction:</b> {contactAmbition(r)}{(r.age??0)>=18&&affiliation!==undefined&&affiliation!=='independent_civilian'?' · loyalty '+n.loyalty+'/100':''}</p>
                 <p><b>Annual income:</b> {money(n.lastIncome)} · <b>Savings:</b> {money(n.savings)}</p>
                 {n.partner&&<p><b>Family:</b> {n.partner}{n.externalPartner?' · age '+n.externalPartner.age:''} · {n.children} {n.children===1?'child':'children'}</p>}
                 {r.alive!==false&&knownWorld&&<p><b>At their current station:</b> {pct(planetEconomy(s,c,knownWorld.id).pay)} wages · {pct(planetEconomy(s,c,knownWorld.id).cost)} costs</p>}

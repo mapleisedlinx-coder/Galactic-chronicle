@@ -22,9 +22,10 @@ try{
  const distant={...mockPerson('people-remote','Remote Contact','female'),currentPlanetId:'naboo',currentHomeworld:'Naboo',affinity:35};
  const deceased={...mockPerson('people-deceased','Remembered Contact','male'),alive:false,affinity:35};
  const detained={...mockPerson('people-detained','Detained Contact','male'),detained:true,affinity:35};
+ const strained=mockPerson('people-strained','Strained Contact','female');strained.affinity=35;strained.personalBond.trust=30;strained.personalBond.grievance=65;
  const ids=[a.personality.key,b.personality.key].sort();
  const edge={id:JSON.stringify(ids),a:ids[0],b:ids[1],kind:'friendship',affinity:65,trust:62,tension:30,metYear:y-3,lastYear:y,lastMomentYear:y,history:[{year:y,kind:'conflict',text:'Mira Vale and Tovan Pell disagreed about a shared project.'}]};
- Object.assign(p,{age:30,relationships:[a,b,distant,deceased,detained],pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,prison:null,actionsRemaining:4,
+ Object.assign(p,{age:30,relationships:[a,b,distant,deceased,detained,strained],pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,prison:null,actionsRemaining:4,
   socialGalaxy:{owner:p.id,lastYear:y,edges:[edge],notices:[{id:'ui-people-dispute',edgeId:edge.id,year:y,kind:'conflict',title:'A disagreement between friends',text:edge.history[0].text}]}});
  page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(15000);
@@ -69,7 +70,7 @@ try{
  assert.match(await context.innerText(),/Current world: Coruscant/);
  assert.match(await context.innerText(),/Starting home: Coruscant|Registered residence: Coruscant/);
  assert.match(await id('person-belonging-people-a').innerText(),/Coruscant · Same world/);
- assert.match(await id('person-belonging-people-a').innerText(),/Recorded affiliation: Galactic Republic/);
+ assert.match(await id('person-belonging-people-a').innerText(),/Reported affiliation \(unverified\): Galactic Republic/);
  assert.match(await profile.innerText(),/Trust/);assert.match(await profile.innerText(),/Fairness/);
  assert.match(await id('person-connections-people-a').innerText(),/Tovan Pell/);
  assert.equal(await profile.getByText('Shared with you in confidence').count(),0);
@@ -119,6 +120,18 @@ try{
  const held=await openContact('people-detained');
  assert.match(await id('person-belonging-people-detained').innerText(),/Detained/);
  assert.equal(await held.getByTestId('person-talk-people-detained-listen').count(),0);
+ const strainedProfile=await openContact('people-strained');
+ await strainedProfile.getByText('Spend time together',{exact:true}).tap();
+ const preRefusal=await snapshot();
+ const repair=id('person-talk-people-strained-repair');
+ assert.match(await repair.innerText(),/not ready to reconcile/);await repair.tap();
+ await id('person-boundary-people-strained').waitFor({state:'visible'});
+ assert.match(await id('person-boundary-people-strained').innerText(),/Strained Contact requested space/);
+ await page.waitForFunction(y=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships.find(r=>r.id==='people-strained')?.personalBond?.lastConversationYear===y,y);
+ const refused=await snapshot();
+ assert.equal(refused.actionsRemaining,preRefusal.actionsRemaining);
+ assert.equal(refused.credits,preRefusal.credits);
+ assert.equal(refused.relationships.find(r=>r.id==='people-strained').personalBond.grievance,preRefusal.relationships.find(r=>r.id==='people-strained').personalBond.grievance);
  for(const width of [320,390]){
   await page.setViewportSize({width,height:844});
   const boundary=id('person-boundary-people-b');await boundary.scrollIntoViewIfNeeded();
@@ -136,6 +149,8 @@ try{
  assert.match(await id('person-boundary-people-b').innerText(),/You requested space/);
  await id('person-profile-people-b').getByText('Spend time together',{exact:true}).tap();
  assert.ok(await id('person-talk-people-b-listen').isDisabled());
+ const strainedAgain=page.locator('#circle-person-people-strained');if(!(await strainedAgain.evaluate(e=>e.open)))await strainedAgain.locator(':scope > summary').tap();
+ assert.match(await id('person-boundary-people-strained').innerText(),/Strained Contact requested space/);
  assert.deepEqual(errors,[]);
  console.log('9.4: real NPC pair, mediation, direct Find, private confidence, one-use conversation, relationship navigation, three widths and current save passed.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
