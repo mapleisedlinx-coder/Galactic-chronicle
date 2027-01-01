@@ -157,6 +157,30 @@
   ],
   "capers": [
     {
+      "id": "cradle_quiet_play",
+      "minAge": 0,
+      "maxAge": 5,
+      "title": "A Quiet Moment",
+      "category": "Wonder",
+      "prompt": "You notice shifting light and gentle patterns in your surroundings. There is no available caregiver recorded for a guided outing.",
+      "choices": [
+        {
+          "id": "watch_light",
+          "label": "Watch the changing light",
+          "hint": "+Intellect & morale",
+          "successText": "You enjoy the gentle colors and discover a little more about the world around you.",
+          "statDelta": {"intellect": 1, "morale": 2}
+        },
+        {
+          "id": "listen_quietly",
+          "label": "Listen to the familiar sounds",
+          "hint": "+Morale & calm",
+          "successText": "The familiar sounds bring a small moment of comfort and calm.",
+          "statDelta": {"morale": 3}
+        }
+      ]
+    },
+    {
       "id": "cradle_holoblocks",
       "minAge": 0,
       "maxAge": 3,
