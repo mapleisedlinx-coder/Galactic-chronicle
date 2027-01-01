@@ -58,7 +58,16 @@ try{
   const p=await ctx.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errors.push(e.message));const id=n=>p.getByTestId(n);
   const read=()=>p.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key);
   const resume=async()=>{await id('title-continue-btn').tap();await id('life-story').waitFor();};
-  const credit=async()=>{await id('mobile-command-sheet-btn').tap();await id('command-sheet-search').fill('Credit & debt');await id('quick-jump-item-jump-debt').tap();const panel=id('adult-credit-sinks-panel');await panel.waitFor();if(await panel.getAttribute('data-collapsed')==='true')await panel.locator(':scope > button').tap();await id('credit-current-balance').waitFor();return panel;};
+  const credit=async()=>{
+   await id('mobile-command-sheet-btn').tap();await id('command-sheet-search').fill('Credit & debt');await id('quick-jump-item-jump-debt').tap();
+   const panel=id('adult-credit-sinks-panel');
+   // Find opens the collapsed section asynchronously after the tab mounts.
+   // Do not tap its header mid-reveal: that can close the section just opened
+   // by wayfinding. The actual balance must become visible through Find alone.
+   await p.locator('[data-testid="adult-credit-sinks-panel"][data-collapsed="false"]').waitFor({state:'visible'});
+   await id('credit-current-balance').waitFor({state:'visible'});
+   assert.equal(await panel.getAttribute('data-collapsed'),'false');return panel;
+  };
   const career=async()=>{await id('mobile-tab-path').tap();if(await id('path-subtab-duty').isVisible())await id('path-subtab-duty').tap();};
   const waitRevision=(rev)=>p.waitForFunction(({key,rev})=>(JSON.parse(localStorage.getItem(key)).slot_1.state.debtState?.creditBook?.revision??0)>rev,{key,rev});
   await p.goto(origin);await resume();return {ctx,p,id,read,resume,credit,career,waitRevision};
