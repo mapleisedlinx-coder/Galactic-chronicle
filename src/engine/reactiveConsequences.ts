@@ -9,23 +9,27 @@ import type {
 } from './types';
 import { ensureGalacticExpansionState } from './travelLog';
 import { evaluateMultiDecadeCallbackEvent,recordNpcMemory } from './npcMemory';
-import { identityFor,recordPersonInteraction } from './people/personality';
+import { identityFor,recordPersonInteraction,personalBoundaryFor } from './people/personality';
 import { interwovenRoute } from './people/interwovenModel';
 
 function clampVal(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
 }
 
-function findPrimaryHouseholdConfidant(state: CharacterState): RelationshipRecord | null {
-  const living = (state.relationships ?? []).filter((r) => r.alive !== false);
-  if (living.length === 0) return null;
-  const spouse = living.find(isLivingSpouseRelationship);
-  if (spouse) return spouse;
-  const adultKin = living.find(
-    (r) => !r.isChild && (r.role === 'Parent' || r.role === 'Sibling' || r.role === 'Mentor')
-  );
-  if (adultKin) return adultKin;
-  return living.find((r) => !r.isChild) ?? living[0] ?? null;
+const uniqueActor=(state:CharacterState,r:RelationshipRecord)=>state.relationships.filter(x=>x.id===r.id).length===1&&state.relationships.filter(x=>identityFor(x).key===identityFor(r).key).length===1;
+const availableAdult=(state:CharacterState,r:RelationshipRecord)=>r.alive!==false&&!r.detained&&!r.isChild&&(r.age??0)>=18&&uniqueActor(state,r);
+const localAdult=(state:CharacterState,catalog:GameCatalog,r:RelationshipRecord)=>availableAdult(state,r)&&!personalBoundaryFor(state,r)&&!(r.sharedLife?.owner===state.id&&r.sharedLife.estranged)&&r.currentPlanetId===state.currentPlanetId&&catalog.planets.some(p=>p.id===r.currentPlanetId);
+function findPrimaryHouseholdConfidant(state: CharacterState,catalog:GameCatalog): RelationshipRecord | null {
+ const living=state.relationships.filter(r=>localAdult(state,catalog,r));
+ return living.find(isLivingSpouseRelationship)??living.find(r=>['Parent','Sibling','Mentor','Guardian'].includes(r.role))??null;
+}
+const affiliation=(r:RelationshipRecord)=>r.autonomousLife?.contactId===r.id?
+ r.autonomousLife.factionId:r.serviceIdentity?.factionId;
+const loyalty=(r:RelationshipRecord)=>r.autonomousLife?.contactId===r.id?r.autonomousLife.loyalty:r.serviceIdentity?.factionId?70:0;
+const defectionMemoryText=(r:RelationshipRecord)=>'A change of political affiliation caused disagreement with '+r.name+'.';
+function actualDefectionConfidant(state:CharacterState,catalog:GameCatalog,oldFaction:string){
+ return state.relationships.find(r=>localAdult(state,catalog,r)&&affiliation(r)===oldFaction&&loyalty(r)>=50&&
+  state.npcMemoryLedger?.some(m=>m.kind==='rivalry'&&!m.resolved&&m.owner===state.id&&m.route===interwovenRoute(state)&&m.contactId===r.id&&m.identityKey===identityFor(r).key&&m.factionId===oldFaction&&m.summary===defectionMemoryText(r)&&m.originYear<=state.currentYear&&m.originAge<=state.age));
 }
 
 /**
@@ -47,10 +51,8 @@ export function applyDefectionRelationshipRipples(
   const memorySubjects:RelationshipRecord[]=[];
   let strainedName: string | null = null;
   const nextRelationships = (state.relationships ?? []).map((rel) => {
-    if(rel.alive===false||rel.detained||rel.isChild||(rel.age??0)<18||state.relationships.filter(x=>x.id===rel.id).length!==1)return rel;
-    const allegiance=rel.serviceIdentity?.factionId??rel.autonomousLife?.factionId;
-    const loyalty=rel.autonomousLife?.loyalty??(rel.serviceIdentity?.factionId?70:0);
-    if(!oldPolitical||allegiance!==oldFaction.id||loyalty<50)return rel;
+    if(!availableAdult(state,rel))return rel;
+    if(!oldPolitical||affiliation(rel)!==oldFaction.id||loyalty(rel)<50)return rel;
     const conflict=newPolitical&&(oldFaction.rivals.includes(newFaction.id)||newFaction.rivals.includes(oldFaction.id));
     const delta=conflict?-8:-4;
     memorySubjects.push(rel);
@@ -70,11 +72,16 @@ export function applyDefectionRelationshipRipples(
 
 /** Only actual known contacts with stable owner/worldline identity can remember this change. */
 export function applyDefectionSocialMemory(next:CharacterState,ripples:ReturnType<typeof applyDefectionRelationshipRipples>):CharacterState {
- const actual=ripples.memorySubjects.find(r=>next.relationships.some(x=>x.id===r.id&&x.alive!==false&&identityFor(x).key===identityFor(r).key));
- if(!actual)return next;
- return recordNpcMemory(next,{npcName:actual.name,role:actual.occupation??actual.role,factionId:ripples.oldFactionId,planetId:actual.currentPlanetId??next.currentPlanetId,
-  contactId:actual.id,identityKey:identityFor(actual).key,owner:next.id,route:interwovenRoute(next),kind:'rivalry',intensity:50,originAge:next.age,originYear:next.currentYear,
-  summary:'A change of political affiliation caused disagreement with '+actual.name+'.'});
+ // Store bounded actual subjects individually, not an arbitrary generic confidant.
+ let result=next;
+ for(const prior of ripples.memorySubjects.slice(0,12)){
+  const actual=result.relationships.find(x=>x.id===prior.id&&identityFor(x).key===identityFor(prior).key);
+  if(!actual||!availableAdult(result,actual)||affiliation(actual)!==ripples.oldFactionId||loyalty(actual)<50||!actual.currentPlanetId)continue;
+  result=recordNpcMemory(result,{npcName:actual.name,role:actual.occupation??actual.role,factionId:ripples.oldFactionId,planetId:actual.currentPlanetId,
+   contactId:actual.id,identityKey:identityFor(actual).key,owner:result.id,route:interwovenRoute(result),kind:'rivalry',intensity:50,originAge:result.age,originYear:result.currentYear,
+   summary:defectionMemoryText(actual)});
+ }
+ return result;
 }
 
 /**
@@ -89,12 +96,14 @@ export function evaluateReactiveConsequenceEvent(
 ): EventData | null {
   if (!state.alive || state.age < 12) return null;
   const seen = new Set(state.triggeredUniqueEvents ?? []);
-  const confidant = findPrimaryHouseholdConfidant(state);
+  const confidant = findPrimaryHouseholdConfidant(state,catalog);
 
   // 1. Faction Defection Confrontation (highest narrative urgency after betrayal)
   const betrayedIds = state.expansionState?.factionsBetrayed ?? [];
   const latestBetrayedId = betrayedIds.filter(id=>!['independent_civilian','independent','neutral','unaligned'].includes(id)&&id!==state.factionId).at(-1);
-  if (latestBetrayedId && confidant) {
+  const defectionActor=latestBetrayedId?actualDefectionConfidant(state,catalog,latestBetrayedId):undefined;
+  if (latestBetrayedId && defectionActor) {
+    const confidant=defectionActor;
     const evId = `reactive_defection_${latestBetrayedId}`;
     if (!seen.has(evId)) {
       const oldFaction = catalog.factions.find((f) => f.id === latestBetrayedId);
@@ -286,7 +295,7 @@ export function evaluateReactiveConsequenceEvent(
   }
 
   // 4. Growing Child Milestone Mini-Arcs (Age 10–14 Calling & Age 18–22 Launch)
-  const livingChildren = (state.relationships ?? []).filter((r) => r.alive !== false && r.isChild);
+  const livingChildren = (state.relationships ?? []).filter(r=>r.alive!==false&&!r.detained&&r.isChild&&uniqueActor(state,r)&&!personalBoundaryFor(state,r)&&r.currentPlanetId===state.currentPlanetId&&catalog.planets.some(p=>p.id===r.currentPlanetId));
   for (const child of livingChildren) {
     const childAge = child.age ?? 0;
 

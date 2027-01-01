@@ -80,7 +80,7 @@ test('only actual identified adult relevant allegiance can produce political rel
  const clean=applyDefectionRelationshipRipples({...s,factionId:neutral.id},neutral,old);
  assert.equal(clean.memorySubjects.length,0);assert.equal(clean.expansionState.factionsBetrayed.includes(neutral.id),false);
  assert.deepEqual(applyDefectionSocialMemory(s,clean).npcMemoryLedger,s.npcMemoryLedger);
- const spouse={id:'spouse',name:'Known adult',role:'Spouse',age:29,alive:true,affinity:80,species:'Human',currentPlanetId:'coruscant',autonomousLife:{factionId:old.id,loyalty:80}} as Life['relationships'][number];
+ const spouse={id:'spouse',name:'Known adult',role:'Spouse',age:29,alive:true,affinity:80,species:'Human',currentPlanetId:'coruscant',autonomousLife:{contactId:'spouse',factionId:old.id,loyalty:80}} as Life['relationships'][number];
  const child={...spouse,id:'child',age:12,isChild:true};const unknown={...spouse,id:'friend',name:'No allegiance',autonomousLife:undefined};
  const actual={...s,relationships:[spouse,child,unknown]};const r=applyDefectionRelationshipRipples(actual,old,newF);
  assert.deepEqual(r.memorySubjects.map(v=>v.id),['spouse']);assert.equal(r.relationships[0].affinity,72);assert.equal(r.relationships[1].affinity,80);assert.equal(r.relationships[2].affinity,80);

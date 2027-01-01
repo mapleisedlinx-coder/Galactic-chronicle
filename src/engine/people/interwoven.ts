@@ -2,7 +2,7 @@ import {simulationIdentityKey} from '../replay/model';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { Story } from '../lifeStories';
 import { autonomyPolicies,interwovenBook,interwovenRoute,chapterId,INTERWOVEN_LIMIT,type AutonomyPolicy,type RelationshipChapter,type RelationshipTheme,type InterwovenChoice } from './interwovenModel';
-import { identityFor,bondFor,recordPersonInteraction,socialRoll } from './personality';
+import { identityFor,bondFor,recordPersonInteraction,socialRoll,personalBoundaryFor,rememberPersonalBoundary,personalDialogueAgeCompatible,repairNeedsSpace } from './personality';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { hasActionPoints,spendActionPoint } from '../actionPoints';
 import { historyFor,isParent,isFormer,isPartner } from '../sharedLife';
@@ -25,7 +25,7 @@ export const interwovenTemplates:Record<RelationshipTheme,Template>={
 };
 const canTalk=(s:Life,r:Person)=>r.alive!==false&&!r.detained&&!historyFor(s,r).estranged&&Number.isFinite(r.age)&&(r.age??0)>=8&&!!r.currentPlanetId&&r.affinity>=25;
 const adult=(s:Life,r:Person)=>s.age>=18&&(r.age??0)>=18;
-const ageCompatible=(s:Life,r:Person)=>adult(s,r)||(r.age??0)<18||isParent(r)||/mentor|teacher|guardian/i.test(r.role);
+const ageCompatible=personalDialogueAgeCompatible;
 const recent=(s:Life,r:Person,kind:string)=>r.autonomousLife?.contactId===r.id?r.autonomousLife.history.find(m=>m.kind===kind&&m.year<=s.currentYear&&s.currentYear-m.year<=4):undefined;
 type Source={theme:RelationshipTheme;fact:string;sourceYear:number;priority:number};
 function sources(s:Life,r:Person):Source[]{
@@ -33,7 +33,7 @@ function sources(s:Life,r:Person):Source[]{
  const isFamily=isParent(r)||r.isChild||isPartner(r)||/sibling|brother|sister|grandchild/i.test(r.role);
  const arr:Source[]=[];
  const add=(theme:RelationshipTheme,fact:string,sourceYear=s.currentYear,priority=2)=>arr.push({theme,fact:fact.slice(0,420),sourceYear,priority});
- if(!canTalk(s,r)||!ageCompatible(s,r))return arr;
+ if(!canTalk(s,r)||!ageCompatible(s,r)||personalBoundaryFor(s,r)||b.lastConversationYear===s.currentYear)return arr;
  const move=recent(s,r,'move');if(move&&adult(s,r))add('relocation-advice',move.text,move.year,5);
  if(adult(s,r)&&isFormer(r))add('breakup-boundaries',r.name+' is recorded as '+r.role+'.',s.currentYear,5);
  if(r.affinity>=40&&s.age>=12)add('saying-no',r.name+' is a known '+r.role.toLowerCase()+(id.values.includes('freedom')?' who values personal freedom.':'.'),s.currentYear,1);
@@ -94,7 +94,7 @@ export function tickInterwoven(before:Life,s:Life,c:GameCatalog):Life{
   }
   // Accepted choices return as an actual optional personal remembrance, not a promotion, forced trip or romance.
   const mode=person.currentPlanetId===s.currentPlanetId?'The actual contact remains local. ':'The actual contact now lives on another world. ';
-  const callback=mode+'A remembered decision with '+person.name+' from '+formatGalacticYear(r.year)+'. '+(r.choice==='accept'?interwovenTemplates[r.theme].callback:'They remember that you listened without making a commitment.')+' This is a remembrance of the recorded choice, not a new visit, reply or obligation.';
+  const callback=mode+'A remembered decision with '+person.name+' from '+formatGalacticYear(r.year)+'. '+(r.choice==='accept'?r.response==='space-requested'?'They asked for space rather than accepting reconciliation.':interwovenTemplates[r.theme].callback:'They remember that you listened without making a commitment.')+' This is a remembrance of the recorded choice, not a new visit, reply or obligation.';
   entries.push({...makeChronicle(s,'interwoven-'+r.contactId,'milestone',person.name+' · A shared chapter remembered',callback),id:'interwoven-return/'+r.id+'/'+s.currentYear});
   changed=true;return {...r,status:'completed' as const,closureYear:s.currentYear,callback};
  });
@@ -119,7 +119,7 @@ export function activeInterwoven(s:Life,c:GameCatalog){
  const where=record.mode==='in person'?'On the same world':'By correspondence from '+(c.planets.find(p=>p.id===record.contactPlanet)?.name??record.contactPlanet);
  const choice=(id:InterwovenChoice,label:string,ap:number,detail:string)=>({id,label,ap,detail,lock:ap&&!hasActionPoints(s,ap)?'Needs '+ap+' AP':undefined});
  return {record,person,title:person.name+' · '+t.title,text:where+'. '+record.fact+' '+t.reflection+' are at stake; they remain free to choose their own path.',
-  choices:[choice('accept',t.accept,t.ap,(t.ap?t.ap+' AP':'Free')+' · '+t.result),choice('listen',t.listen,0,'Free · Listen without making a promise.'),choice('decline','Decline respectfully',0,'Free · No obligation or effect.')]};
+  choices:[choice('accept',t.accept,record.theme==='reconciliation'&&repairNeedsSpace(s,person)?0:t.ap,record.theme==='reconciliation'&&repairNeedsSpace(s,person)?'Free · They are not ready to reconcile; acknowledge their request for space.':(t.ap?t.ap+' AP':'Free')+' · '+t.result),choice('listen',t.listen,0,'Free · Listen without making a promise.'),choice('decline','Decline respectfully',0,'Free · No obligation or effect.')]};
 }
 export function resolveInterwoven(s:Life,c:GameCatalog,id:string,choice:InterwovenChoice):Life{
  const invite=activeInterwoven(s,c);if(!invite||invite.record.id!==id)return s;
@@ -128,14 +128,17 @@ export function resolveInterwoven(s:Life,c:GameCatalog,id:string,choice:Interwov
  let n=s;
  if(option.ap){const paid=spendActionPoint(s,'people-interwoven:'+record.theme,option.ap);if(!paid.allowed)return s;n=paid.state;}
  const before=bondFor(s,person);
- const outcome=choice==='decline'?'You declined respectfully; no obligation was made.':choice==='listen'?'You listened to '+person.name+' without making a promise.':t.result;
- const changed=choice==='decline'?person:recordPersonInteraction(s,{...person,affinity:clamp(person.affinity+(choice==='listen'?1:t.action==='boundary'?0:3),0,100)},choice==='listen'?'listen':t.action,outcome);
+ const refused=choice==='accept'&&record.theme==='reconciliation'&&repairNeedsSpace(s,person);
+ const boundary=choice==='accept'&&t.action==='boundary';
+ const outcome=refused?person.name+' declined reconciliation for now and asked for personal space. You accepted their decision.':choice==='decline'?'You declined respectfully; no obligation was made.':choice==='listen'?'You listened to '+person.name+' without making a promise.':t.result;
+ let changed=choice==='decline'?person:refused||boundary?rememberPersonalBoundary(s,person,refused?'contact':'player',outcome):recordPersonInteraction(s,{...person,affinity:clamp(person.affinity+(choice==='listen'?1:3),0,100)},choice==='listen'?'listen':t.action,outcome);
+ if(choice!=='decline')changed={...changed,personalBond:{...bondFor(s,changed),lastConversationYear:s.currentYear}};
  const after=bondFor(s,changed),trustDelta=after.trust-before.trust,grievanceDelta=after.grievance-before.grievance;
- const result:RelationshipChapter={...record,status:choice==='decline'?'declined':'accepted',choice,answerYear:s.currentYear,closureYear:choice==='decline'?s.currentYear:undefined,outcome,trustDelta,grievanceDelta};
+ const result:RelationshipChapter={...record,status:choice==='decline'?'declined':'accepted',choice,answerYear:s.currentYear,closureYear:choice==='decline'?s.currentYear:undefined,...(refused?{response:'space-requested' as const}:boundary?{response:'space-respected' as const}:{}),outcome,trustDelta,grievanceDelta};
  const updated=withRecords({...n,relationships:n.relationships.map(r=>r.id===person.id?changed:r)},interwovenRecords(s).map(r=>r.id===record.id?result:r));
  return {...updated,chronicle:prependChronicle(makeChronicle(updated,'interwoven-response','life',invite.title,outcome+' Trust '+(trustDelta>=0?'+':'')+trustDelta+' · grievance '+(grievanceDelta>=0?'+':'')+grievanceDelta+'.'),updated.chronicle)};
 }
 export function interwovenStories(s:Life,c:GameCatalog):Story[]{
  const i=activeInterwoven(s,c);return i?[{id:i.record.id,title:i.title,text:i.text,priority:2,locationId:i.record.contactPlanet,
-  choices:i.choices.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>resolveInterwoven(s,c,i.record.id,o.id)}))}]:[];
+  choices:i.choices.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:(latest=s)=>resolveInterwoven(latest,c,i.record.id,o.id)}))}]:[];
 }

@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { BASE_CATALOG } from './catalog';
+import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, getFactionById } from './engine';
 import {
-  applyDefectionRelationshipRipples,
+  applyDefectionRelationshipRipples,applyDefectionSocialMemory,
   evaluateReactiveConsequenceEvent,
 } from './reactiveConsequences';
 import { computePrioritySuggestions } from './navigation';
@@ -86,8 +87,9 @@ test('saveSlots chronicle compaction preserves milestones while bounding localSt
 });
 
 test('reactiveConsequences generates defection fallout, Dark Side pleas, notoriety stakeouts, and child milestones', () => {
+  const reactiveCatalog=buildCatalogForEra('clone_wars');
   const base = createCharacter(
-    BASE_CATALOG,
+    reactiveCatalog,
     {
       name: 'Kira Sol',
       eraId: 'clone_wars',
@@ -97,8 +99,8 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
     },
     () => 0.45
   );
-  const oldFaction = getFactionById(BASE_CATALOG, 'galactic_republic')!;
-  const newFaction = getFactionById(BASE_CATALOG, 'sith_empire')!;
+  const oldFaction = getFactionById(reactiveCatalog, 'galactic_republic')!;
+  const newFaction = getFactionById(reactiveCatalog, 'cis_separatists')!;
   const withFamily = {
     ...base,
     relationships: [
@@ -110,7 +112,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
         married: true,
         affinity: 85,
         alive: true,
-        age: 33,
+        age: 33, currentPlanetId:base.currentPlanetId,
       },
       {
         id: 'rel_kid',
@@ -120,7 +122,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
         species: 'Human',
         affinity: 90,
         alive: true,
-        age: 11,
+        age: 11, currentPlanetId:base.currentPlanetId,
       },
     ],
   };
@@ -132,14 +134,14 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
   assert.equal(ripples.memorySubjects.length,0);
   assert.equal(ripples.relationships[1].affinity,90);
 
-  // 1. Defection confrontation event fires first
-  const afterDefection = {
-    ...withFamily,
-    factionId: 'sith_empire',
-    relationships: ripples.relationships,
-    expansionState: ripples.expansionState,
-  };
-  const defEv = evaluateReactiveConsequenceEvent(afterDefection, BASE_CATALOG, () => 0.5);
+  // No documented disagreement means no political confrontation.
+  const unsourced={...withFamily,factionId:newFaction.id,relationships:ripples.relationships,expansionState:ripples.expansionState};
+  assert.ok(!evaluateReactiveConsequenceEvent(unsourced,reactiveCatalog,()=>.5)?.id.startsWith('reactive_defection_'));
+  // Establish a real affiliated adult and record the actual consequence first.
+  const sourced={...withFamily,relationships:withFamily.relationships.map(r=>r.id==='rel_sp'?{...r,serviceIdentity:{owner:base.id,slot:'test-service',replacement:0,tours:1,status:'ready' as const,lastPost:'Coruscant',factionId:oldFaction.id}}:r)};
+  const actual=applyDefectionRelationshipRipples(sourced,oldFaction,newFaction);
+  const afterDefection=applyDefectionSocialMemory({...sourced,factionId:newFaction.id,relationships:actual.relationships,expansionState:actual.expansionState},actual);
+  const defEv = evaluateReactiveConsequenceEvent(afterDefection, reactiveCatalog, () => 0.5);
   assert.ok(defEv && defEv.id === 'reactive_defection_galactic_republic');
   assert.ok(defEv.prompt.includes('Talen Sol'));
 
@@ -149,7 +151,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
     forceAlignment: -60,
     triggeredUniqueEvents: [defEv.id],
   };
-  const darkEv = evaluateReactiveConsequenceEvent(darkState, BASE_CATALOG, () => 0.5);
+  const darkEv = evaluateReactiveConsequenceEvent(darkState, reactiveCatalog, () => 0.5);
   assert.ok(darkEv && darkEv.id === 'reactive_dark_side_home');
 
   // 3. Growing child calling milestone fires at Age 11
@@ -157,7 +159,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
     ...darkState,
     triggeredUniqueEvents: [defEv.id, darkEv.id],
   };
-  const kidEv = evaluateReactiveConsequenceEvent(childCallingState, BASE_CATALOG, () => 0.2);
+  const kidEv = evaluateReactiveConsequenceEvent(childCallingState, reactiveCatalog, () => 0.2);
   assert.ok(kidEv && kidEv.id === 'reactive_child_calling_rel_kid');
   assert.ok(kidEv.title.includes('Jori Sol'));
 
@@ -169,7 +171,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
       r.id === 'rel_kid' ? { ...r, age: 19 } : r
     ),
   };
-  const launchEv = evaluateReactiveConsequenceEvent(childLaunchState, BASE_CATALOG, () => 0.5);
+  const launchEv = evaluateReactiveConsequenceEvent(childLaunchState, reactiveCatalog, () => 0.5);
   assert.ok(launchEv && launchEv.id === 'reactive_child_launch_rel_kid');
 });
 
