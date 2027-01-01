@@ -4,7 +4,7 @@ import {readDecisionAnchors,readRelationshipCallbackClosures,type DecisionAnchor
 import { formatGalacticYear } from '../enginePrimitives';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { Story } from '../lifeStories';
-import { identityFor,bondFor,confidenceText,goalNames,recordPersonInteraction,styleNames,valueNames,socialRoll } from './personality';
+import { identityFor,bondFor,confidenceText,goalNames,recordPersonInteraction,styleNames,valueNames,socialRoll,personalBoundaryFor,rememberPersonalBoundary,personalDialogueAgeCompatible,repairNeedsSpace } from './personality';
 import { activeCircleNotices,circleResponseInfo,resolveCircleNotice,connectionsFor,socialBook,type CircleResponse } from './network';
 import { clampRange as clamp } from '../limits';
 import { lifeDecisionBusy } from '../lifeAvailability';
@@ -35,7 +35,7 @@ const choices:PersonConversation[]=['listen','encourage','repair','boundary'];
 const uniqueContact=(s:Life,r:Person)=>s.relationships.filter(p=>p.id===r.id).length===1&&s.relationships.filter(p=>identityFor(p).key===identityFor(r).key).length===1&&s.relationships.some(p=>p.id===r.id&&identityFor(p).key===identityFor(r).key);
 const knownPlace=(s:Life,r:Person,c?:GameCatalog)=>!!s.currentPlanetId&&!!r.currentPlanetId&&(!c||c.planets.some(p=>p.id===s.currentPlanetId)&&c.planets.some(p=>p.id===r.currentPlanetId));
 const eligible=(s:Life,r:Person,c?:GameCatalog)=>s.age>=6&&!lifeDecisionBusy(s)&&s.sandboxRules?.challenge==null&&r.alive!==false&&!r.detained&&
- !(r.sharedLife?.owner===s.id&&r.sharedLife.estranged)&&r.affinity>=20&&Number.isFinite(r.age)&&(r.age??0)>=6&&uniqueContact(s,r)&&knownPlace(s,r,c);
+ !(r.sharedLife?.owner===s.id&&r.sharedLife.estranged)&&r.affinity>=20&&personalDialogueAgeCompatible(s,r)&&!personalBoundaryFor(s,r)&&uniqueContact(s,r)&&knownPlace(s,r,c);
 function actualGuardianMemory(s:Life,r:Person,a:DecisionAnchor):boolean{
  return readGuardianReceipts(s.guardianRescueReceipts,s).some(v=>{
   if(v.id!==a.sourceId||v.year!==a.year||!v.alive||v.choice==='wait'||v.guardianId!==r.id||v.guardianKey!==identityFor(r).key||!v.id.startsWith('guardian/'))return false;
@@ -75,7 +75,7 @@ export function tickRelationshipCallbacks(before:Life,s:Life,c:GameCatalog):Life
  });
  return changed?{...s,relationships}:s;
 }
-const conversationTicket=(s:Life,r:Person,a?:DecisionAnchor)=>JSON.stringify([s.id,interwovenRoute(s),s.currentYear,s.currentPlanetId,r.id,identityFor(r).key,r.currentPlanetId,a?.id??null]);
+const conversationTicket=(s:Life,r:Person,a?:DecisionAnchor)=>{const b=bondFor(s,r);return JSON.stringify([s.id,interwovenRoute(s),s.currentYear,s.currentPlanetId,r.id,identityFor(r).key,r.currentPlanetId,r.role,r.age,r.affinity,b.trust,b.grievance,b.lastConversationYear??null,personalBoundaryFor(s,r)?.untilYear??null,a?.id??null]);};
 const callbackNouns:Record<DecisionAnchor['kind'],string>={school:'the school project',support:'the support you offered',conflict:'the disagreement',repair:'the earlier effort to repair things'};
 function callbackLabel(a:DecisionAnchor,id:PersonConversation,r:Person):string {
  if(id==='boundary')return 'Leave that chapter where it is';
@@ -93,12 +93,13 @@ function callbackBasic(a:DecisionAnchor,id:PersonConversation,r:Person):string {
 }
 export function conversationOptions(s:Life,r:Person,c?:GameCatalog) {
  const b=bondFor(s,r),i=identityFor(r),callback=pendingRelationshipCallback(s,r,c);
- const lock=!eligible(s,r,c)?'Unavailable right now.':b.lastConversationYear===s.currentYear?'You already had this conversation this year.':undefined;
+ const lock=personalBoundaryFor(s,r)?'Personal space was requested; check back in a later year.':!eligible(s,r,c)?'Unavailable right now.':b.lastConversationYear===s.currentYear?'You already had this conversation this year.':undefined;
  const available=choices.filter(id=>(callback?.kind!=='conflict'||id!=='encourage')&&(id!=='repair'||callback?.kind==='conflict'||b.grievance>=8||b.trust<45));
  return available.map(id=>{
-  const ap=(id==='repair'||id==='encourage')&&s.age>=12?1:0;
+  const refused=id==='repair'&&repairNeedsSpace(s,r);
+  const ap=!refused&&(id==='repair'||id==='encourage')&&s.age>=12?1:0;
   const label=callback?callbackLabel(callback,id,r):id==='listen'?'Ask what matters to '+r.name:id==='encourage'?'Encourage their own goal':id==='repair'?'Acknowledge the hurt and rebuild trust':'Respect their space';
-  const detail=id==='listen'?'Free · Build trust and hear their perspective':id==='encourage'?(ap?'1 AP · ':'Free · ')+'Support their ambition; they choose their own path':id==='repair'?(ap?'1 AP · ':'Free · ')+'Build trust and ease the grievance':'Free · No new commitment';
+  const detail=id==='listen'?'Free · Build trust and hear their perspective':id==='encourage'?(ap?'1 AP · ':'Free · ')+'Support their ambition; they choose their own path':id==='repair'?(refused?'Free · They are not ready to reconcile; acknowledge their request for space.':(ap?'1 AP · ':'Free · ')+'Try to rebuild trust; forgiveness is not guaranteed.'): 'Free · Give this personal conversation two years of space.';
   return {id,ap,label,detail,anchorId:callback?.id,lock:lock||(ap&&!hasActionPoints(s,ap)?'Needs 1 AP':undefined),context:styleNames[i.style],ticket:conversationTicket(s,r,callback)};
  });
 }
@@ -111,13 +112,15 @@ export function talkToPerson(s:Life,personId:string,year:number,choice:PersonCon
  const option=conversationOptions(s,r,c).find(o=>o.id===choice);if(!option||option.lock)return s;
  let n=s;if(option.ap){const payment=spendActionPoint(s,'people:conversation:'+r.id,option.ap);if(!payment.allowed)return s;n=payment.state;}
  const old=bondFor(s,r),i=identityFor(r);
- const amount=choice==='listen'?2:choice==='encourage'?4:choice==='repair'?3:0;
+ const refused=choice==='repair'&&repairNeedsSpace(s,r);
+ const amount=choice==='listen'?2:choice==='encourage'?4:choice==='repair'&&!refused?3:0;
  const action=choice==='boundary'?'boundary':choice;
- const basic=callback?callbackBasic(callback,choice,r):choice==='listen'?r.name+' told you that '+valueNames[i.values[0]].toLowerCase()+' and '+valueNames[i.values[1]].toLowerCase()+' matter to them.':
+ let basic=callback?callbackBasic(callback,choice,r):choice==='listen'?r.name+' told you that '+valueNames[i.values[0]].toLowerCase()+' and '+valueNames[i.values[1]].toLowerCase()+' matter to them.':
    choice==='encourage'?'You encouraged '+r.name+' to pursue their own goal: '+goalNames[i.goal].toLowerCase()+'. No career or family outcome was promised.':
    choice==='repair'?'You acknowledged the hurt between you and '+r.name+'. They have not forgotten the past, but your attempt matters.':
    'You respected '+r.name+'’s boundaries and did not press for more.';
- let changed=recordPersonInteraction(s,{...r,affinity:clamp(r.affinity+amount,0,100)},action,basic);
+ if(refused)basic=(callback?'You returned to the recorded moment with '+r.name+': '+callback.text+'. ':'You acknowledged the hurt between you and '+r.name+'. ')+r.name+' declined reconciliation for now and asked for personal space. You accepted their decision without spending credits or action points.';
+ let changed=refused||choice==='boundary'?rememberPersonalBoundary(s,r,refused?'contact':'player',basic):recordPersonInteraction(s,{...r,affinity:clamp(r.affinity+amount,0,100)},action,basic);
  // A later response changes the actual bond, not its original historical decision.
  changed={...changed,personalBond:{...bondFor(s,changed),lastConversationYear:s.currentYear,
   ...(callback?{anchors:old.anchors,callbackReceipts:[{anchorId:callback.id,year:s.currentYear,choice},...(old.callbackReceipts??[])].slice(0,24)}:{})}};
@@ -166,7 +169,7 @@ export function peopleStories(s:Life,_c:GameCatalog):Story[]{
   const {notice,edge,a,b}=circle;
   const responses:CircleResponse[]=['listen','mediate','support-a','support-b','pass'];
   story.push({id:'people-circle-'+notice.id,title:notice.title,text:notice.text+' They have their own relationship; how will you respond?',priority:1,
-   choices:responses.map(id=>({id,...circleResponseInfo(s,notice,edge,a,b,id)})).filter(o=>o.valid).map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>resolveCircleNotice(s,notice.id,o.id)})),
+   choices:responses.map(id=>({id,...circleResponseInfo(s,notice,edge,a,b,id)})).filter(o=>o.valid).map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:(latest=s)=>resolveCircleNotice(latest,notice.id,o.id)})),
    locationId:a.currentPlanetId});
  }
  // Offer one relevant conversation, not a new list of obligatory side quests.

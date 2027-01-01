@@ -86,13 +86,19 @@ export function buildChapterSupplements(
       const fac = catalog.factions.find((f) => f.id === j.factionId)?.name ?? j.factionId;
       const station = describeRankAsLiteraryStation(j.rankTier, j.title);
       const duration = j.yearsServed > 1 ? ` for ${j.yearsServed} years` : '';
+      // A career row proves work, not an oath or personal allegiance.
+      const recordedJob = catalog.jobs.find(job => job.id === j.jobId && job.faction === j.factionId);
       extraParagraphs.push(
-        `${state.name} served the ${fac} as ${station}${duration}.`
+        recordedJob && !recordedJob.civilianInstitution && j.factionId !== 'independent_civilian'
+          ? `${state.name} held the role of ${station} with ${fac}${duration}.`
+          : `${state.name} worked as ${station}${duration}.`
       );
     } else {
       const jobSegments = matchingJobs.map((j) => {
         const fac = catalog.factions.find((f) => f.id === j.factionId)?.shortName ?? j.factionId;
-        return `${j.title} for the ${fac}`;
+        const recordedJob = catalog.jobs.find(job => job.id === j.jobId && job.faction === j.factionId);
+        return recordedJob && !recordedJob.civilianInstitution && j.factionId !== 'independent_civilian'
+          ? `${j.title} with ${fac}` : j.title;
       });
       extraParagraphs.push(
         `The course of ${p.possessive} working life led through a succession of roles: ${formatNameList(jobSegments)}. Each belonged to a different stage of the story.`
@@ -392,9 +398,9 @@ export function buildChapterSupplements(
 
     if (report.factionsBetrayed.length > 0) {
       extraParagraphs.push(
-        `Oaths meant nothing once conscience turned. Having broken cleanly with ${formatNameList(
+        `${state.name}'s recorded former affiliations included ${formatNameList(
           report.factionsBetrayed
-        )}, ${p.subject} answered only to ${p.possessive} own compass across shifting regimes.`
+        )}. A change of affiliation is a part of that life, distinct from employment and office.`
       );
     }
 

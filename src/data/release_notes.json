@@ -1,13 +1,13 @@
 {
-  "version": "11.0.1",
-  "codename": "Living Galaxy · Audit Follow-through",
-  "releasedLabel": "Version 11.0.1",
-  "summary": "The audit follow-through makes ordinary and advanced careers easier to understand without making promotions easier. It improves truthful historical transitions, preserves actual wealth, protects family and contact choices, and makes save previews respond only to the latest selection.",
+  "version": "11.1.0",
+  "codename": "Identity & Belonging",
+  "releasedLabel": "Version 11.1.0",
+  "summary": "Your life belongs to its own people and places. See the difference between where you were born, where you live, and where you are today; choose how you belong to galactic institutions, respect personal boundaries, and meet contacts whose own careers can change independently of yours.",
   "roadmap": [
     {
-      "version": "11.1",
-      "title": "Identity & Belonging",
-      "goal": "Make affiliation, hometown, history and real relationships change coherently, with lawful choices to belong, remain neutral or reconcile."
+      "version": "11.2",
+      "title": "Homes, Routes & Resettlement",
+      "goal": "Make actual household movement, work continuity and changed hometowns more coherent without inventing ownership or authority."
     },
     {
       "version": "11.6",
@@ -16,6 +16,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v111_identity",
+      "category": "life",
+      "title": "Understand where your life belongs",
+      "metric": "Birthplace · presence · residence · household",
+      "summary": "Your birth and family background remain separate from your current world and recorded home. Discover local culture and participation through existing local choices, without invented citizenship or beliefs.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v111_allegiance",
+      "category": "life",
+      "title": "Choose your own allegiance",
+      "metric": "Actual affiliation · voluntary adult review",
+      "summary": "Belonging, remaining neutral, departing and reconciliation carry the terms of your actual choices. Membership is not the same as reputation, a political office or Force ability. Assigned service keeps its actual obligations.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v111_boundaries",
+      "category": "life",
+      "title": "Relationships can require space",
+      "metric": "Real person · consent · respectful repair",
+      "summary": "People can decline reconciliation, ask for space or respect a boundary. Actual contacts, availability and the current decision matter; a stale offer cannot magically restore a relationship.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v111_npc_ambition",
+      "category": "careers",
+      "title": "Other lives change independently",
+      "metric": "Actual appointment · local route · personal savings",
+      "summary": "Contacts can pursue worthwhile opportunities, decline advancement, and relocate when their own circumstances allow. Their actual profession and whereabouts matter, rather than an invented posting or promotion.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v1101_transition",
       "category": "careers",

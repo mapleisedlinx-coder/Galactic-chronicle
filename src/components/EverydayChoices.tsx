@@ -5,7 +5,7 @@ import { canVisit, socialLock } from '../engine/closeTies';
 import { historyFor } from '../engine/sharedLife';
 import { interactWithRelationship } from '../engine/simulation/relationships';
 import { MEDBAY_PATCH_COST, treatWoundsMedbay } from '../engine/simulation/medicalCare';
-import { performFamilyCheckIn } from '../engine/tacticalFeedback';
+import { performFamilyCheckIn,familyCheckInContacts } from '../engine/daily/familyCheckIn';
 import { conversations, hasEverydayChoice, relationshipOffer, smallOption, takeSmallAction } from '../engine/yearChoices';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
@@ -30,7 +30,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
   const rest = smallOption(s,'rest');
   const club = smallOption(s,'club');
   const gift = smallOption(s,'keepsake',person);
-  const canCheckIn = person && canTakeFreeRoutine(s,'check_in').allowed;
+  const canCheckIn=familyCheckInContacts(s).length>0&&canTakeFreeRoutine(s,'check_in').allowed;
   const showCare = s.stats.health < 75 || !!s.activeInjury;
   const hasAP = hasActionPoints(s);
   const patch = hasAP && s.credits >= MEDBAY_PATCH_COST;

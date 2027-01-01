@@ -69,11 +69,32 @@ export function compatibility(a:Person,b:Person){
  return clamp(Math.round(47+shared*12-similar*.55+(mutualCare-50)*.3),5,95);
 }
 
+/** Personal space is a recorded voluntary choice, not an estranged family status. */
+export function personalBoundaryFor(s:Life,r:Person){
+ const b=bondFor(s,r),v=b.personalBoundary;
+ return v&&v.contactId===r.id&&v.identityKey===identityFor(r).key&&Number.isSafeInteger(v.year)&&v.year<=s.currentYear&&v.untilYear===v.year+2&&v.untilYear>s.currentYear&&['player','contact'].includes(v.source)?v:undefined;
+}
+export function rememberPersonalBoundary(s:Life,r:Person,source:'player'|'contact',text:string):Person{
+ const b=bondFor(s,r),i=identityFor(r);
+ return {...r,personality:i,personalBond:{...b,contactId:r.id,identityKey:i.key,lastConversationYear:s.currentYear,lastMeaningfulYear:s.currentYear,
+  personalBoundary:{year:s.currentYear,untilYear:s.currentYear+2,source,contactId:r.id,identityKey:i.key},
+  memory:[{year:s.currentYear,kind:source==='player'?'boundary':'repair-refused',text},...b.memory].slice(0,12)}};
+}
+/** Adult strangers and unrelated minors do not receive personal dialogue. Actual family and mentor ties remain. */
+export function personalDialogueAgeCompatible(s:Life,r:Person){
+ const age=r.age??0;
+ if(!Number.isFinite(age)||age<6)return false;
+ if(s.age>=18&&age>=18)return true;
+ if(s.age<18&&age<18)return Math.abs(s.age-age)<=6||r.isChild||/parent|guardian|mother|father|sibling|brother|sister|grandparent|grandchild/i.test(r.role);
+ return !!r.isChild||/parent|guardian|mother|father|sibling|brother|sister|grandparent|grandchild|mentor|teacher|apprentice/i.test(r.role);
+}
+export const repairNeedsSpace=(s:Life,r:Person)=>{const b=bondFor(s,r);return b.grievance>=60||b.grievance>=35&&b.trust<35;};
+
 export function contactAvailableForRomance(r:Person):boolean {
  return !(r.autonomousLife?.partner||r.autonomousLife?.partnerContactId);
 }
 export function romanceReady(s:Life,r:Person):boolean {
- if(s.age<18||r.alive===false||r.detained||r.speciesId==='droid'||r.species?.toLowerCase()==='droid'||typeof r.age==='number'&&r.age<18||!contactAvailableForRomance(r)||r.friendsOnlyWith===s.id||(r.sharedLife?.owner===s.id&&r.sharedLife.estranged))return false;
+ if(personalBoundaryFor(s,r)||s.age<18||r.alive===false||r.detained||r.speciesId==='droid'||r.species?.toLowerCase()==='droid'||typeof r.age==='number'&&r.age<18||!contactAvailableForRomance(r)||r.friendsOnlyWith===s.id||(r.sharedLife?.owner===s.id&&r.sharedLife.estranged))return false;
  const bond=r.personalBond?.owner===s.id?r.personalBond:undefined;
  return !bond||(bond.trust>=55&&bond.grievance<=35);
 }
@@ -128,6 +149,7 @@ export function readPersonalBond(raw:PersonalBond|undefined,owner:string,year:nu
  const closures=readRelationshipCallbackClosures(raw.callbackClosures,year,anchors);
  return {owner,contactId:raw.contactId,identityKey:raw.identityKey,trust:number(raw.trust),grievance:number(raw.grievance),goalSupport:number(raw.goalSupport),lastMeaningfulYear:raw.lastMeaningfulYear,
   anchors,
+  ...(raw.personalBoundary&&raw.contactId&&raw.identityKey&&raw.personalBoundary.contactId===raw.contactId&&raw.personalBoundary.identityKey===raw.identityKey&&Number.isSafeInteger(raw.personalBoundary.year)&&raw.personalBoundary.year<=year&&raw.personalBoundary.untilYear===raw.personalBoundary.year+2&&['player','contact'].includes(raw.personalBoundary.source)?{personalBoundary:{year:raw.personalBoundary.year,untilYear:raw.personalBoundary.untilYear,source:raw.personalBoundary.source,contactId:raw.contactId,identityKey:raw.identityKey}}:{}),
   ...(closures.length?{callbackClosures:closures}:{}),
   callbackReceipts:readRelationshipCallbackReceipts(raw.callbackReceipts,year).filter(a=>!contactId||a.anchorId.startsWith(contactId+'/')),
   confidenceKnown:raw.confidenceKnown===true,lastConversationYear:Number.isInteger(raw.lastConversationYear)&&raw.lastConversationYear!<=year?raw.lastConversationYear:undefined,

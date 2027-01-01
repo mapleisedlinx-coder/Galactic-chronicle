@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import { createCharacter,applyForJob,checkJobEligibility,quoteAllegianceChange,resolveAllegianceReview } from './engine';
+import {buildCatalogForEra} from './testCatalog';
 import { exportLifeStoryText } from './galacticExpansion';
 import { composeLifeStory } from './narrativeEngine';
 import { compileSagaHolocron } from './sagaChapters';
@@ -670,4 +671,24 @@ test('a chronological chapter never moves a later event before an earlier era-tr
   assert.ok(flow.indexOf('began the course') < flow.indexOf('witnessed the change'));
   assert.ok(flow.indexOf('witnessed the change') < flow.indexOf('completed the course'));
   assert.equal(new Set(story.chapters.map(ch => ch.id)).size, story.chapters.length);
+});
+
+
+test('ordinary former affiliation is not an oath or career; actual civilian appointment remains independent in the exported story',()=>{
+ const c=buildCatalogForEra('clone_wars');
+ const created=createCharacter(c,{name:'Mira Sol',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:28,sandboxRules:{instability:0}},()=>.5);
+ const base={...created,credits:30000,stats:{health:90,morale:90,intellect:85,charisma:85,combat:85},factionRep:{...created.factionRep,galactic_republic:90},relationships:[]};
+ const job=c.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier===1&&j.civilianInstitution&&checkJobEligibility(base,j,c).eligible);
+ assert.ok(job);
+ const employed=applyForJob(base,job.id,c);assert.ok(employed.success,employed.message);
+ const remain=resolveAllegianceReview(employed.state,c,quoteAllegianceChange(employed.state,'galactic_republic',c).ticket,'remain');assert.ok(remain.success,remain.message);
+ const quiet=composeLifeStory(remain.state,c).text;
+ assert.doesNotMatch(quiet,/recorded former affiliations included|Oaths meant nothing/);
+ const later={...remain.state,age:remain.state.age+1,currentYear:remain.state.currentYear+1};
+ const leave=resolveAllegianceReview(later,c,quoteAllegianceChange(later,'independent_civilian',c).ticket,'change',()=>.99);assert.ok(leave.success,leave.message);
+ assert.equal(leave.state.currentJobId,job.id);
+ const story=composeLifeStory(leave.state,c).text;
+ assert.match(story,/recorded former affiliations included Galactic Republic/i);
+ assert.doesNotMatch(story,/Oaths meant nothing|Having broken cleanly|Mira Sol served the Galactic Republic as/i);
+ assert.ok(story.toLowerCase().includes(job.title.toLowerCase()));
 });

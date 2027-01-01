@@ -466,6 +466,7 @@ export function useTitleScreen({
             eraName: selectedEra.name,
             factionName: selectedFaction?.name ?? 'Galactic Citizens',
             originName: selectedOrigin?.name ?? 'Core World Aristocrat',
+            startingAge: sandboxRules.startingAge ?? 0,
           }
         ),
       };

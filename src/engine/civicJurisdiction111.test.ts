@@ -7,6 +7,7 @@ import {declareCandidacy,runCampaignAction} from './elections/campaign';
 import {resolveElectionDay} from './elections/results';
 import {tickElectionsOnAgeUp} from './elections/terms';
 import {civicController,civicResidence,forkElectionJurisdiction,heldOfficeJurisdictionLock} from './elections/jurisdiction';
+import {preserveServicePerson} from './lifeSaga/service';
 import {applyDefectionRelationshipRipples,applyDefectionSocialMemory} from './reactiveConsequences';
 import {residenceRegistrationPolicy,planetIdentity,employerWagePlanetId} from './planetIdentity';
 import {planetEconomy} from './regions';
@@ -77,14 +78,14 @@ test('Canon Lock consistently ignores foreign override across political, market 
 });
 test('only actual identified adult relevant allegiance can produce political relationship memory; ordinary neutral pledge no betrayal',()=>{
  const s=resident(),old=c.factions.find(f=>f.id==='galactic_republic')!,newF=c.factions.find(f=>f.id==='cis_separatists')!,neutral=c.factions.find(f=>f.id==='independent_civilian')!;
- const clean=applyDefectionRelationshipRipples({...s,factionId:neutral.id},neutral,old);
+ const clean=applyDefectionRelationshipRipples({...s,factionId:neutral.id},neutral,old,c);
  assert.equal(clean.memorySubjects.length,0);assert.equal(clean.expansionState.factionsBetrayed.includes(neutral.id),false);
- assert.deepEqual(applyDefectionSocialMemory(s,clean).npcMemoryLedger,s.npcMemoryLedger);
- const spouse={id:'spouse',name:'Known adult',role:'Spouse',age:29,alive:true,affinity:80,species:'Human',currentPlanetId:'coruscant',autonomousLife:{factionId:old.id,loyalty:80}} as Life['relationships'][number];
- const child={...spouse,id:'child',age:12,isChild:true};const unknown={...spouse,id:'friend',name:'No allegiance',autonomousLife:undefined};
- const actual={...s,relationships:[spouse,child,unknown]};const r=applyDefectionRelationshipRipples(actual,old,newF);
- assert.deepEqual(r.memorySubjects.map(v=>v.id),['spouse']);assert.equal(r.relationships[0].affinity,72);assert.equal(r.relationships[1].affinity,80);assert.equal(r.relationships[2].affinity,80);
- const next=applyDefectionSocialMemory({...actual,relationships:r.relationships,factionId:newF.id},r);assert.equal(next.npcMemoryLedger?.length,1);assert.equal(next.npcMemoryLedger?.[0].contactId,'spouse');assert.equal(next.npcMemoryLedger?.[0].owner,s.id);
+ assert.deepEqual(applyDefectionSocialMemory(s,clean,c).npcMemoryLedger,s.npcMemoryLedger);
+ const spouse={...preserveServicePerson({...s,relationships:[]},{id:'service-spouse',name:'Known adult',species:'Human',role:'Guard',specialtyTrait:'Service',trust:80,tours:1,readyYear:s.currentYear,lastPost:'Coruscant',status:'ready'}).relationships[0],role:'Spouse',married:true};
+ const child={...spouse,id:'child',age:12,isChild:true};const unknown={...spouse,id:'friend',name:'No allegiance',autonomousLife:undefined,serviceIdentity:undefined};
+ const actual={...s,relationships:[spouse,child,unknown]};const r=applyDefectionRelationshipRipples(actual,old,newF,c);
+ assert.deepEqual(r.memorySubjects.map(v=>v.id),[spouse.id]);assert.equal(r.relationships[0].affinity,72);assert.equal(r.relationships[1].affinity,80);assert.equal(r.relationships[2].affinity,80);
+ const next=applyDefectionSocialMemory({...actual,relationships:r.relationships,factionId:newF.id},r,c);assert.equal(next.npcMemoryLedger?.length,1);assert.equal(next.npcMemoryLedger?.[0].contactId,spouse.id);assert.equal(next.npcMemoryLedger?.[0].owner,s.id);
 });
 
 test('each of all 15 authored eras retains at least one lawful local office route using real territorial catalog',()=>{

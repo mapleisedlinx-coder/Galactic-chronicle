@@ -40,5 +40,8 @@ export function readVaultScenario(value:unknown, heirId:string, currentYear:numb
  if(!record(value)||value.version!==1||value.mode!=='vault_scenario'||!id(value.parentId)||value.parentId===heirId||
   value.heirId!==heirId||!id(value.sourceEraId)||!id(value.targetEraId)||typeof value.sourceYear!=='number'||!Number.isSafeInteger(value.sourceYear)||
   typeof value.targetYear!=='number'||!Number.isSafeInteger(value.targetYear)||value.targetYear>currentYear)return undefined;
- return value as unknown as VaultScenarioReceipt;
+ const b=value.birthplace;
+ const birthplace=record(b)&&id(b.childId)&&b.childId!==heirId&&b.childId!==value.parentId&&id(b.planetId)?{childId:b.childId,planetId:b.planetId}:undefined;
+ const {birthplace:_unverified,...base}=value;
+ return {...base,...(birthplace?{birthplace}:{})} as unknown as VaultScenarioReceipt;
 }

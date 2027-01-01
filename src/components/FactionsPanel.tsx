@@ -905,7 +905,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                             <h3 className="text-sm font-bold text-[#ECEFF4] truncate">{fac.name}</h3>
                             {isAligned && (
                               <span className="font-mono-tabular text-[10px] font-bold uppercase text-[#D98A2B]">
-                                Aligned
+                                {fac.id==='independent_civilian'?'Unaligned':'Affiliated'}
                               </span>
                             )}
                           </div>
@@ -983,7 +983,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                         mode="full"
                         pactSlot={
                           <>
-                            {!isAligned && <AllegianceReviewCard state={state} catalog={catalog} targetId={fac.id} onChoice={onDefect}/>}
+                            <AllegianceReviewCard state={state} catalog={catalog} targetId={fac.id} onChoice={onDefect}/>
                             {!isAligned && onCommitState && diplomacyOptions.length > 0 && (
                               <div
                                 data-testid={`faction-diplomacy-${fac.id}`}

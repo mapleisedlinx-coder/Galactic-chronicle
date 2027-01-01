@@ -127,6 +127,8 @@ export interface VaultScenarioReceipt {
   sourceEraId: string;
   targetYear: number;
   targetEraId: string;
+  /** Known only when this scenario starts from an actual selected child record. */
+  birthplace?: {childId:string;planetId:string};
   /** This is an alternate-life scenario, not a settlement of a documented estate. */
   mode: 'vault_scenario';
 }

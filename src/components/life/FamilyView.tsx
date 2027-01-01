@@ -35,7 +35,8 @@ import {
   relocateChildToParentPlanet,
   toggleRoommate,
 } from '../../engine/engine';
-import { computeRelationshipMilestoneInfo, performFamilyCheckIn } from '../../engine/tacticalFeedback';
+import { computeRelationshipMilestoneInfo } from '../../engine/tacticalFeedback';
+import { performFamilyCheckIn,familyCheckInContacts } from '../../engine/daily/familyCheckIn';
 import {
   DYNASTY_ROLE_META,
   appointAdultChildToDynastyRole,
@@ -198,7 +199,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                 Meet residents via Cantina Networking, Local Promenade, or Coruscant Opera Galas.
               </span>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                {onCommitExpansionState && livingRelationshipsCount > 0 && (() => {
+                {onCommitExpansionState && familyCheckInContacts(state).length>0 && (() => {
                   const checkInUsed = Boolean(state.annualApLedger?.freeCheckInUsed) && !state.sandboxRules?.unlimitedActions;
                   const checkInDisabled = !state.alive || Boolean(state.prison) || checkInUsed;
                   return (

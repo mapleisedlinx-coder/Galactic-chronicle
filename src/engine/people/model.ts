@@ -14,6 +14,7 @@ export interface PersonalBond {
   owner:string; contactId?:string; identityKey?:string; trust:number; grievance:number; lastMeaningfulYear:number;
   confidenceKnown:boolean; goalSupport:number;
   lastConversationYear?:number;
+  personalBoundary?:{year:number;untilYear:number;source:'player'|'contact';contactId:string;identityKey:string};
   memory:{year:number;kind:string;text:string}[];
   anchors?: import("./decisionAnchors").DecisionAnchor[];
   callbackReceipts?: import("./decisionAnchors").RelationshipCallbackReceipt[];
