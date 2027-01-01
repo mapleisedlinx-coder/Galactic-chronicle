@@ -1,0 +1,2836 @@
+{
+  "snapshot": "5edc28f9daab08f7699bbaa072106347de198a6b",
+  "cases": [
+    {
+      "index": 1772,
+      "eraId": "clone_wars",
+      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t4",
+      "tier": 4,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-service-predecessor-left-target-path",
+      "status": "entry-ineligible",
+      "actualEntry": false,
+      "batchPath": "audit/job-career-phase2/batches/official-b691-7d6937cc20d5fcd7.jsonl",
+      "batchSha": "7a2b69802db579e0a6fdde72cd4d8912d7b28110",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 1,
+          "requestedSpecies": "droid",
+          "requestedSite": null,
+          "species": "droid",
+          "initialAge": 16,
+          "requestedMinimumAge": 16,
+          "world": "ord_mantell",
+          "faction": "cis_separatists",
+          "initialYear": -22,
+          "lifeSpan": [
+            120,
+            240
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 99,
+              "morale": 82,
+              "intellect": 39,
+              "combat": 34,
+              "charisma": 27
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 25,
+            "credits": 2063
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 99,
+              "morale": 82,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 99,
+              "morale": 82,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 100,
+            "combat": 96,
+            "charisma": 66,
+            "forceLevel": 62
+          },
+          "capLimited": [],
+          "forceSensitive": false,
+          "priorHistory": null
+        },
+        "servicePredecessor": {
+          "group": "battle_droid",
+          "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+          "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t4",
+          "pathIds": [
+            "posting_clone_wars_battle_droid_cis_separatists",
+            "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "posting_clone_wars_battle_droid_cis_separatists_t3",
+            "posting_clone_wars_battle_droid_cis_separatists_t4"
+          ],
+          "rootAppointment": {
+            "valid": true,
+            "structural": true,
+            "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+            "owner": "char_1717722000000_2310",
+            "historyIndex": 0,
+            "startYear": -22,
+            "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+            "rank": 1,
+            "faction": "cis_separatists",
+            "era": "clone_wars",
+            "year": -22,
+            "age": 16,
+            "stationKind": "lawful-youth",
+            "employerId": null,
+            "siteId": null,
+            "history": {
+              "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "title": "B1 Battle Droid",
+              "factionId": "cis_separatists",
+              "rankTier": 1,
+              "startYear": -22,
+              "endYear": null,
+              "yearsServed": 0
+            }
+          },
+          "closed": [
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -21,
+                "age": 17,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 1
+                }
+              },
+              "end": {
+                "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 0,
+                "startYear": -22,
+                "year": -21,
+                "age": 17,
+                "reason": "canonical-promotion",
+                "action": "promotion",
+                "closedHistory": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": -21,
+                  "yearsServed": 1
+                },
+                "deathEvidence": null,
+                "openingCredits": 9007,
+                "closingCredits": 11357,
+                "actualCashDelta": 2350
+              },
+              "continuation": {
+                "kind": "canonical-promotion",
+                "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "sourceLink": "next",
+                "fromEra": "clone_wars",
+                "toEra": "clone_wars",
+                "fromTier": 1,
+                "toTier": 2,
+                "toKey": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]"
+              }
+            },
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 1,
+                "startYear": -21,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "rank": 2,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -20,
+                "age": 18,
+                "stationKind": "verified-adult",
+                "employerId": "cis_separatists/ord_mantell/infantry",
+                "siteId": "ord_mantell",
+                "history": {
+                  "promoted": true,
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                  "title": "Battle Droid Squad Leader",
+                  "factionId": "cis_separatists",
+                  "rankTier": 2,
+                  "startYear": -21,
+                  "endYear": null,
+                  "yearsServed": 1
+                }
+              },
+              "end": {
+                "key": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 1,
+                "startYear": -21,
+                "year": -20,
+                "age": 18,
+                "reason": "canonical-promotion",
+                "action": "promotion",
+                "closedHistory": {
+                  "promoted": true,
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                  "title": "Battle Droid Squad Leader",
+                  "factionId": "cis_separatists",
+                  "rankTier": 2,
+                  "startYear": -21,
+                  "endYear": -20,
+                  "yearsServed": 1
+                },
+                "deathEvidence": null,
+                "openingCredits": 20056,
+                "closingCredits": 23906,
+                "actualCashDelta": 3850
+              },
+              "continuation": {
+                "kind": "canonical-promotion",
+                "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "toJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "sourceLink": "next",
+                "fromEra": "clone_wars",
+                "toEra": "clone_wars",
+                "fromTier": 2,
+                "toTier": 3,
+                "toKey": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]"
+              }
+            },
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 2,
+                "startYear": -20,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "rank": 3,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -19,
+                "age": 19,
+                "stationKind": "verified-adult",
+                "employerId": "cis_separatists/ord_mantell/infantry",
+                "siteId": "ord_mantell",
+                "history": {
+                  "promoted": true,
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                  "title": "Battle Droid Platoon Coordinator",
+                  "factionId": "cis_separatists",
+                  "rankTier": 3,
+                  "startYear": -20,
+                  "endYear": null,
+                  "yearsServed": 1
+                }
+              },
+              "end": {
+                "key": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 2,
+                "startYear": -20,
+                "year": -19,
+                "age": 19,
+                "reason": "documented-era-mapping",
+                "action": "era:o66_cis_insurgent",
+                "closedHistory": {
+                  "promoted": true,
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                  "title": "Battle Droid Platoon Coordinator",
+                  "factionId": "cis_separatists",
+                  "rankTier": 3,
+                  "startYear": -20,
+                  "endYear": -19,
+                  "yearsServed": 1
+                },
+                "deathEvidence": null,
+                "openingCredits": 35568,
+                "closingCredits": 35568,
+                "actualCashDelta": 0
+              },
+              "continuation": {
+                "kind": "documented-era-mapping",
+                "transitionId": "trans_19_bby_order_66",
+                "choiceId": "o66_cis_insurgent",
+                "fromEra": "clone_wars",
+                "toEra": "reign_of_empire",
+                "expectedJobId": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                "eligible": true,
+                "matchedFromCareer": true,
+                "preservedTenureYears": 1,
+                "preservedPromotionMerit": 78,
+                "actualNextEra": "reign_of_empire",
+                "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "toJob": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                "toKey": "[\"char_1717722000000_2310\",3,-19,\"v314_reign_of_empire_reb_sfp_t1_army_t3\"]"
+              }
+            }
+          ]
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1695670845,
+          "owner": "char_1717720000000_6497",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "setup": {
+            "creation": {
+              "candidateIndex": 0,
+              "variantCount": 1,
+              "requestedSpecies": "droid",
+              "requestedSite": null,
+              "species": "droid",
+              "initialAge": 16,
+              "requestedMinimumAge": 16,
+              "world": "ord_mantell",
+              "faction": "cis_separatists",
+              "initialYear": -22,
+              "lifeSpan": [
+                120,
+                240
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 96,
+                  "morale": 84,
+                  "intellect": 33,
+                  "combat": 35,
+                  "charisma": 28
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 1674
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 96,
+                  "morale": 84,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 96,
+                  "morale": 84,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 100,
+                "combat": 80,
+                "charisma": 79,
+                "forceLevel": 62
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": null
+            },
+            "servicePredecessor": {
+              "group": "battle_droid",
+              "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t4",
+              "pathIds": [
+                "posting_clone_wars_battle_droid_cis_separatists",
+                "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "posting_clone_wars_battle_droid_cis_separatists_t4"
+              ],
+              "rootAppointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717720000000_6497\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717720000000_6497",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -22,
+                "age": 16,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 0
+                }
+              },
+              "closed": [
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717720000000_6497\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "rank": 1,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -21,
+                    "age": 17,
+                    "stationKind": "lawful-youth",
+                    "employerId": null,
+                    "siteId": null,
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717720000000_6497\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "year": -21,
+                    "age": 17,
+                    "reason": "canonical-promotion",
+                    "action": "promotion",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": -21,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 8957,
+                    "closingCredits": 11307,
+                    "actualCashDelta": 2350
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 1,
+                    "toTier": 2,
+                    "toKey": "[\"char_1717720000000_6497\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717720000000_6497\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "rank": 2,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -20,
+                    "age": 18,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717720000000_6497\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "year": -20,
+                    "age": 18,
+                    "reason": "canonical-promotion",
+                    "action": "promotion",
+                    "closedHistory": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": -20,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 20051,
+                    "closingCredits": 23901,
+                    "actualCashDelta": 3850
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 2,
+                    "toTier": 3,
+                    "toKey": "[\"char_1717720000000_6497\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717720000000_6497\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 2,
+                    "startYear": -20,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "rank": 3,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -19,
+                    "age": 19,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                      "title": "Battle Droid Platoon Coordinator",
+                      "factionId": "cis_separatists",
+                      "rankTier": 3,
+                      "startYear": -20,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717720000000_6497\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "owner": "char_1717720000000_6497",
+                    "historyIndex": 2,
+                    "startYear": -20,
+                    "year": -19,
+                    "age": 19,
+                    "reason": "documented-era-mapping",
+                    "action": "era:o66_cis_insurgent",
+                    "closedHistory": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                      "title": "Battle Droid Platoon Coordinator",
+                      "factionId": "cis_separatists",
+                      "rankTier": 3,
+                      "startYear": -20,
+                      "endYear": -19,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 35064,
+                    "closingCredits": 35064,
+                    "actualCashDelta": 0
+                  },
+                  "continuation": {
+                    "kind": "documented-era-mapping",
+                    "transitionId": "trans_19_bby_order_66",
+                    "choiceId": "o66_cis_insurgent",
+                    "fromEra": "clone_wars",
+                    "toEra": "reign_of_empire",
+                    "expectedJobId": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                    "eligible": true,
+                    "matchedFromCareer": true,
+                    "preservedTenureYears": 1,
+                    "preservedPromotionMerit": 78,
+                    "actualNextEra": "reign_of_empire",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "toJob": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                    "toKey": "[\"char_1717720000000_6497\",3,-19,\"v314_reign_of_empire_reb_sfp_t1_army_t3\"]"
+                  }
+                }
+              ]
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 4,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 55139318,
+          "owner": "char_1717721000000_7753",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:death",
+          "setup": {
+            "creation": {
+              "candidateIndex": 1,
+              "variantCount": 1,
+              "requestedSpecies": "droid",
+              "requestedSite": null,
+              "species": "droid",
+              "initialAge": 16,
+              "requestedMinimumAge": 16,
+              "world": "ord_mantell",
+              "faction": "cis_separatists",
+              "initialYear": -22,
+              "lifeSpan": [
+                120,
+                240
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 92,
+                  "morale": 91,
+                  "intellect": 43,
+                  "combat": 28,
+                  "charisma": 34
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 1869
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 92,
+                  "morale": 91,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 92,
+                  "morale": 91,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 87,
+                "combat": 79,
+                "charisma": 68,
+                "forceLevel": 62
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": null
+            },
+            "servicePredecessor": {
+              "group": "battle_droid",
+              "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t4",
+              "pathIds": [
+                "posting_clone_wars_battle_droid_cis_separatists",
+                "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "posting_clone_wars_battle_droid_cis_separatists_t4"
+              ],
+              "rootAppointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717721000000_7753\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717721000000_7753",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -22,
+                "age": 16,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 0
+                }
+              },
+              "closed": [
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717721000000_7753\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "owner": "char_1717721000000_7753",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "rank": 1,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -20,
+                    "age": 18,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": null,
+                      "yearsServed": 2
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717721000000_7753\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "owner": "char_1717721000000_7753",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "year": -20,
+                    "age": 18,
+                    "reason": "canonical-promotion",
+                    "action": "event:lp_promo_accept",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": -20,
+                      "yearsServed": 2
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 14139,
+                    "closingCredits": 15577,
+                    "actualCashDelta": 1438
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 1,
+                    "toTier": 2,
+                    "toKey": "[\"char_1717721000000_7753\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "organicEventId": "living_career_promo__posting_clone_wars_battle_droid_cis_separatists_t2__-20",
+                    "organicTarget": "posting_clone_wars_battle_droid_cis_separatists_t2"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717721000000_7753\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "owner": "char_1717721000000_7753",
+                    "historyIndex": 1,
+                    "startYear": -20,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "rank": 2,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -19,
+                    "age": 19,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -20,
+                      "endYear": null,
+                      "yearsServed": 1,
+                      "promoted": true
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717721000000_7753\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "owner": "char_1717721000000_7753",
+                    "historyIndex": 1,
+                    "startYear": -20,
+                    "year": -19,
+                    "age": 19,
+                    "reason": "death",
+                    "action": "era:o66_cis_insurgent",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -20,
+                      "endYear": -19,
+                      "yearsServed": 1,
+                      "promoted": true
+                    },
+                    "deathEvidence": "Perished during Order 66 & Declaration of the Galactic Empire (19 BBY).",
+                    "openingCredits": 24298,
+                    "closingCredits": 24298,
+                    "actualCashDelta": 0
+                  },
+                  "continuation": null
+                }
+              ]
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 3,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2709575087,
+          "owner": "char_1717722000000_2310",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "setup": {
+            "creation": {
+              "candidateIndex": 2,
+              "variantCount": 1,
+              "requestedSpecies": "droid",
+              "requestedSite": null,
+              "species": "droid",
+              "initialAge": 16,
+              "requestedMinimumAge": 16,
+              "world": "ord_mantell",
+              "faction": "cis_separatists",
+              "initialYear": -22,
+              "lifeSpan": [
+                120,
+                240
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 99,
+                  "morale": 82,
+                  "intellect": 39,
+                  "combat": 34,
+                  "charisma": 27
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 2063
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 99,
+                  "morale": 82,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 99,
+                  "morale": 82,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 100,
+                "combat": 96,
+                "charisma": 66,
+                "forceLevel": 62
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": null
+            },
+            "servicePredecessor": {
+              "group": "battle_droid",
+              "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t4",
+              "pathIds": [
+                "posting_clone_wars_battle_droid_cis_separatists",
+                "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "posting_clone_wars_battle_droid_cis_separatists_t3",
+                "posting_clone_wars_battle_droid_cis_separatists_t4"
+              ],
+              "rootAppointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717722000000_2310",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -22,
+                "age": 16,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 0
+                }
+              },
+              "closed": [
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "rank": 1,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -21,
+                    "age": 17,
+                    "stationKind": "lawful-youth",
+                    "employerId": null,
+                    "siteId": null,
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "year": -21,
+                    "age": 17,
+                    "reason": "canonical-promotion",
+                    "action": "promotion",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": -21,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 9007,
+                    "closingCredits": 11357,
+                    "actualCashDelta": 2350
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 1,
+                    "toTier": 2,
+                    "toKey": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "rank": 2,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -20,
+                    "age": 18,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "year": -20,
+                    "age": 18,
+                    "reason": "canonical-promotion",
+                    "action": "promotion",
+                    "closedHistory": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": -20,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 20056,
+                    "closingCredits": 23906,
+                    "actualCashDelta": 3850
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 2,
+                    "toTier": 3,
+                    "toKey": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 2,
+                    "startYear": -20,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "rank": 3,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -19,
+                    "age": 19,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                      "title": "Battle Droid Platoon Coordinator",
+                      "factionId": "cis_separatists",
+                      "rankTier": 3,
+                      "startYear": -20,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "owner": "char_1717722000000_2310",
+                    "historyIndex": 2,
+                    "startYear": -20,
+                    "year": -19,
+                    "age": 19,
+                    "reason": "documented-era-mapping",
+                    "action": "era:o66_cis_insurgent",
+                    "closedHistory": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                      "title": "Battle Droid Platoon Coordinator",
+                      "factionId": "cis_separatists",
+                      "rankTier": 3,
+                      "startYear": -20,
+                      "endYear": -19,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 35568,
+                    "closingCredits": 35568,
+                    "actualCashDelta": 0
+                  },
+                  "continuation": {
+                    "kind": "documented-era-mapping",
+                    "transitionId": "trans_19_bby_order_66",
+                    "choiceId": "o66_cis_insurgent",
+                    "fromEra": "clone_wars",
+                    "toEra": "reign_of_empire",
+                    "expectedJobId": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                    "eligible": true,
+                    "matchedFromCareer": true,
+                    "preservedTenureYears": 1,
+                    "preservedPromotionMerit": 78,
+                    "actualNextEra": "reign_of_empire",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+                    "toJob": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+                    "toKey": "[\"char_1717722000000_2310\",3,-19,\"v314_reign_of_empire_reb_sfp_t1_army_t3\"]"
+                  }
+                }
+              ]
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 4,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        }
+      ],
+      "finalAge": 20,
+      "finalYear": -18,
+      "finalEra": "reign_of_empire",
+      "finalJob": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+      "preEntryYears": 4,
+      "preEntryPromotions": [
+        {
+          "year": -21,
+          "from": "posting_clone_wars_battle_droid_cis_separatists",
+          "to": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "gateMet": true
+        },
+        {
+          "year": -20,
+          "from": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "to": "posting_clone_wars_battle_droid_cis_separatists_t3",
+          "gateMet": true
+        }
+      ],
+      "careerTransitions": [
+        {
+          "year": -21,
+          "fromKey": "[\"char_1717722000000_2310\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+          "toKey": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+          "from": "posting_clone_wars_battle_droid_cis_separatists",
+          "to": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "reason": "canonical-promotion",
+          "continuation": {
+            "kind": "canonical-promotion",
+            "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+            "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "sourceLink": "next",
+            "fromEra": "clone_wars",
+            "toEra": "clone_wars",
+            "fromTier": 1,
+            "toTier": 2,
+            "toKey": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]"
+          },
+          "successorStationVerified": true
+        },
+        {
+          "year": -20,
+          "fromKey": "[\"char_1717722000000_2310\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+          "toKey": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+          "from": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "to": "posting_clone_wars_battle_droid_cis_separatists_t3",
+          "reason": "canonical-promotion",
+          "continuation": {
+            "kind": "canonical-promotion",
+            "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "toJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+            "sourceLink": "next",
+            "fromEra": "clone_wars",
+            "toEra": "clone_wars",
+            "fromTier": 2,
+            "toTier": 3,
+            "toKey": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]"
+          },
+          "successorStationVerified": true
+        },
+        {
+          "year": -19,
+          "fromKey": "[\"char_1717722000000_2310\",2,-20,\"posting_clone_wars_battle_droid_cis_separatists_t3\"]",
+          "toKey": "[\"char_1717722000000_2310\",3,-19,\"v314_reign_of_empire_reb_sfp_t1_army_t3\"]",
+          "from": "posting_clone_wars_battle_droid_cis_separatists_t3",
+          "to": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+          "reason": "documented-era-mapping",
+          "continuation": {
+            "kind": "documented-era-mapping",
+            "transitionId": "trans_19_bby_order_66",
+            "choiceId": "o66_cis_insurgent",
+            "fromEra": "clone_wars",
+            "toEra": "reign_of_empire",
+            "expectedJobId": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+            "eligible": true,
+            "matchedFromCareer": true,
+            "preservedTenureYears": 1,
+            "preservedPromotionMerit": 78,
+            "actualNextEra": "reign_of_empire",
+            "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t3",
+            "toJob": "v314_reign_of_empire_reb_sfp_t1_army_t3",
+            "toKey": "[\"char_1717722000000_2310\",3,-19,\"v314_reign_of_empire_reb_sfp_t1_army_t3\"]"
+          },
+          "successorStationVerified": false
+        }
+      ],
+      "firstAppointmentEnd": null,
+      "careerEnd": null,
+      "careerChain": [],
+      "lastBlockedPromotionReasons": [
+        "Need 1 more year in current role (0/1 yrs — earn Duty Merit to fast-track)",
+        "Earn career advancement: 2/1 distinct successful outcomes, 1/1 service years. Complete at least one year in this appointment."
+      ]
+    },
+    {
+      "index": 10483,
+      "eraId": "old_republic",
+      "jobId": "v314_old_republic_force_shadow_t8_b19",
+      "tier": 19,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-canonical-entry-check",
+      "status": "entry-ineligible",
+      "actualEntry": false,
+      "batchPath": "audit/job-career-phase2/batches/official-b696-0221b76107e7cde6.jsonl",
+      "batchSha": "d1cc929eb66765a252bd6b63dc9bc0f4e03f5901",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 6,
+          "requestedSpecies": "miraluka",
+          "requestedSite": null,
+          "species": "miraluka",
+          "initialAge": 30,
+          "requestedMinimumAge": 40,
+          "world": "chandrila",
+          "faction": "jedi_order",
+          "initialYear": -3681,
+          "lifeSpan": [
+            74,
+            92
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 75,
+              "morale": 26,
+              "intellect": 38,
+              "combat": 24,
+              "charisma": 34
+            },
+            "forceLevel": 28,
+            "forceAlignment": 15,
+            "factionRep": 25,
+            "credits": -31201
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 85,
+              "morale": 26,
+              "intellect": 92,
+              "combat": 92,
+              "charisma": 92
+            },
+            "forceLevel": 95,
+            "forceAlignment": 0,
+            "factionRep": 94,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 85,
+              "morale": 26,
+              "intellect": 88,
+              "combat": 76,
+              "charisma": 92
+            },
+            "forceLevel": 95,
+            "forceAlignment": 0,
+            "factionRep": 94,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 88,
+            "combat": 76,
+            "charisma": 95,
+            "forceLevel": 100
+          },
+          "capLimited": [
+            "intellect",
+            "combat"
+          ],
+          "forceSensitive": true,
+          "priorHistory": {
+            "jobId": "v314_old_republic_force_shadow_t8_b19",
+            "title": "Mythic Sovereign (Shadow Vaults)",
+            "factionId": "jedi_order",
+            "rankTier": 19,
+            "startYear": -3671,
+            "endYear": -3671,
+            "yearsServed": 0,
+            "source": "audit-controlled-prerequisite"
+          }
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 758874372,
+          "owner": "char_1804830000000_695",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-personal-cap-qualification",
+          "setup": {
+            "creation": {
+              "candidateIndex": 0,
+              "variantCount": 6,
+              "requestedSpecies": "human",
+              "requestedSite": null,
+              "species": "human",
+              "initialAge": 30,
+              "requestedMinimumAge": 40,
+              "world": "fondor",
+              "faction": "jedi_order",
+              "initialYear": -3681,
+              "lifeSpan": [
+                72,
+                92
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 90,
+                  "morale": 60,
+                  "intellect": 41,
+                  "combat": 26,
+                  "charisma": 38
+                },
+                "forceLevel": 40,
+                "forceAlignment": 15,
+                "factionRep": 33,
+                "credits": -11691
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 90,
+                  "morale": 60,
+                  "intellect": 92,
+                  "combat": 92,
+                  "charisma": 92
+                },
+                "forceLevel": 95,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 90,
+                  "morale": 60,
+                  "intellect": 92,
+                  "combat": 80,
+                  "charisma": 85
+                },
+                "forceLevel": 94,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 100,
+                "combat": 80,
+                "charisma": 85,
+                "forceLevel": 94
+              },
+              "capLimited": [
+                "combat",
+                "charisma",
+                "forceLevel"
+              ],
+              "forceSensitive": true,
+              "priorHistory": {
+                "jobId": "v314_old_republic_force_shadow_t8_b19",
+                "title": "Mythic Sovereign (Shadow Vaults)",
+                "factionId": "jedi_order",
+                "rankTier": 19,
+                "startYear": -3671,
+                "endYear": -3671,
+                "yearsServed": 0,
+                "source": "audit-controlled-prerequisite"
+              }
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +7"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +7"
+            }
+          ],
+          "preEntryYears": 10,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3413310141,
+          "owner": "char_1804831000000_6333",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-personal-cap-qualification",
+          "setup": {
+            "creation": {
+              "candidateIndex": 1,
+              "variantCount": 6,
+              "requestedSpecies": "chiss",
+              "requestedSite": null,
+              "species": "chiss",
+              "initialAge": 30,
+              "requestedMinimumAge": 40,
+              "world": "eriadu",
+              "faction": "jedi_order",
+              "initialYear": -3681,
+              "lifeSpan": [
+                76,
+                94
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 100,
+                  "morale": 46,
+                  "intellect": 45,
+                  "combat": 35,
+                  "charisma": 35
+                },
+                "forceLevel": 26,
+                "forceAlignment": 15,
+                "factionRep": 25,
+                "credits": -27843
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 100,
+                  "morale": 46,
+                  "intellect": 92,
+                  "combat": 92,
+                  "charisma": 92
+                },
+                "forceLevel": 95,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 100,
+                  "morale": 46,
+                  "intellect": 92,
+                  "combat": 76,
+                  "charisma": 75
+                },
+                "forceLevel": 78,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 100,
+                "combat": 76,
+                "charisma": 75,
+                "forceLevel": 78
+              },
+              "capLimited": [
+                "combat",
+                "charisma",
+                "forceLevel"
+              ],
+              "forceSensitive": true,
+              "priorHistory": {
+                "jobId": "v314_old_republic_force_shadow_t8_b19",
+                "title": "Mythic Sovereign (Shadow Vaults)",
+                "factionId": "jedi_order",
+                "rankTier": 19,
+                "startYear": -3671,
+                "endYear": -3671,
+                "yearsServed": 0,
+                "source": "audit-controlled-prerequisite"
+              }
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +11"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +11"
+            }
+          ],
+          "preEntryYears": 10,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1772778614,
+          "owner": "char_1804832000000_1972",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-canonical-entry-check",
+          "setup": {
+            "creation": {
+              "candidateIndex": 2,
+              "variantCount": 6,
+              "requestedSpecies": "miraluka",
+              "requestedSite": null,
+              "species": "miraluka",
+              "initialAge": 30,
+              "requestedMinimumAge": 40,
+              "world": "chandrila",
+              "faction": "jedi_order",
+              "initialYear": -3681,
+              "lifeSpan": [
+                74,
+                92
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 75,
+                  "morale": 26,
+                  "intellect": 38,
+                  "combat": 24,
+                  "charisma": 34
+                },
+                "forceLevel": 28,
+                "forceAlignment": 15,
+                "factionRep": 25,
+                "credits": -31201
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 85,
+                  "morale": 26,
+                  "intellect": 92,
+                  "combat": 92,
+                  "charisma": 92
+                },
+                "forceLevel": 95,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 85,
+                  "morale": 26,
+                  "intellect": 88,
+                  "combat": 76,
+                  "charisma": 92
+                },
+                "forceLevel": 95,
+                "forceAlignment": 0,
+                "factionRep": 94,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 88,
+                "combat": 76,
+                "charisma": 95,
+                "forceLevel": 100
+              },
+              "capLimited": [
+                "intellect",
+                "combat"
+              ],
+              "forceSensitive": true,
+              "priorHistory": {
+                "jobId": "v314_old_republic_force_shadow_t8_b19",
+                "title": "Mythic Sovereign (Shadow Vaults)",
+                "factionId": "jedi_order",
+                "rankTier": 19,
+                "startYear": -3671,
+                "endYear": -3671,
+                "yearsServed": 0,
+                "source": "audit-controlled-prerequisite"
+              }
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "prison",
+              "label": "Legal status",
+              "gap": "Cannot apply while incarcerated"
+            },
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +11"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_combat",
+              "label": "Combat",
+              "gap": "Need +11"
+            }
+          ],
+          "preEntryYears": 10,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        }
+      ],
+      "finalAge": 40,
+      "finalYear": -3671,
+      "finalEra": "old_republic",
+      "finalJob": null,
+      "entryReasons": [
+        {
+          "id": "prison",
+          "label": "Legal status",
+          "gap": "Cannot apply while incarcerated"
+        },
+        {
+          "id": "stat_combat",
+          "label": "Combat",
+          "gap": "Need +11"
+        }
+      ],
+      "preEntryYears": 10,
+      "preEntryPromotions": [],
+      "careerTransitions": [],
+      "firstAppointmentEnd": null,
+      "careerEnd": null,
+      "careerChain": [],
+      "lastBlockedPromotionReasons": []
+    },
+    {
+      "index": 12483,
+      "eraId": "rise_of_first_order",
+      "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+      "tier": 15,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "unverified-successor-or-closure-scope:era:high_tier_diverge_trans_36_aby_exegol_mandalorians",
+      "status": "blocked",
+      "actualEntry": true,
+      "batchPath": "audit/job-career-phase2/batches/official-b679-782c61b658fa87b6.jsonl",
+      "batchSha": "41bc9106ddd6de04ce88d26e50599e8c100defbd",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 0,
+          "variantCount": 7,
+          "requestedSpecies": "human",
+          "requestedSite": "mandalore",
+          "species": "human",
+          "initialAge": 19,
+          "requestedMinimumAge": 19,
+          "world": "mandalore",
+          "faction": "mandalorians",
+          "initialYear": 34,
+          "lifeSpan": [
+            72,
+            92
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 88,
+              "morale": 81,
+              "intellect": 26,
+              "combat": 40,
+              "charisma": 38
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 25,
+            "credits": 1797
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 88,
+              "morale": 81,
+              "intellect": 85,
+              "combat": 85,
+              "charisma": 85
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 85,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 88,
+              "morale": 81,
+              "intellect": 85,
+              "combat": 85,
+              "charisma": 85
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 85,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 89,
+            "combat": 94,
+            "charisma": 93,
+            "forceLevel": 85
+          },
+          "capLimited": [],
+          "forceSensitive": false,
+          "priorHistory": {
+            "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+            "title": "Grand Drop-Marshal of Mandalore",
+            "factionId": "mandalorians",
+            "rankTier": 15,
+            "startYear": 34,
+            "endYear": 34,
+            "yearsServed": 0,
+            "source": "audit-controlled-prerequisite"
+          }
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 107675650,
+          "owner": "char_1824830000000_4254",
+          "actualEntry": true,
+          "status": "blocked",
+          "reason": "unverified-successor-or-closure-scope:era:high_tier_diverge_trans_36_aby_exegol_mandalorians",
+          "setup": {
+            "creation": {
+              "candidateIndex": 0,
+              "variantCount": 7,
+              "requestedSpecies": "human",
+              "requestedSite": "mandalore",
+              "species": "human",
+              "initialAge": 19,
+              "requestedMinimumAge": 19,
+              "world": "mandalore",
+              "faction": "mandalorians",
+              "initialYear": 34,
+              "lifeSpan": [
+                72,
+                92
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 88,
+                  "morale": 81,
+                  "intellect": 26,
+                  "combat": 40,
+                  "charisma": 38
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 1797
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 88,
+                  "morale": 81,
+                  "intellect": 85,
+                  "combat": 85,
+                  "charisma": 85
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 85,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 88,
+                  "morale": 81,
+                  "intellect": 85,
+                  "combat": 85,
+                  "charisma": 85
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 85,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 89,
+                "combat": 94,
+                "charisma": 93,
+                "forceLevel": 85
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": {
+                "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+                "title": "Grand Drop-Marshal of Mandalore",
+                "factionId": "mandalorians",
+                "rankTier": 15,
+                "startYear": 34,
+                "endYear": 34,
+                "yearsServed": 0,
+                "source": "audit-controlled-prerequisite"
+              }
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 0,
+          "entrySettlement": {
+            "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+            "year": 34,
+            "owner": "char_1824830000000_4254",
+            "beforeCredits": 3000,
+            "afterCredits": 245400,
+            "actualDelta": 242400,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          },
+          "unsupportedAuthoredLinks": []
+        }
+      ],
+      "finalAge": 21,
+      "finalYear": 36,
+      "finalEra": "rise_of_first_order",
+      "finalJob": "alt_sovereign_rise_of_first_order_mandalorians_1_char%5F1824830000000%5F4254",
+      "preEntryYears": 0,
+      "preEntryPromotions": [],
+      "careerTransitions": [],
+      "firstAppointmentEnd": {
+        "key": "[\"char_1824830000000_4254\",1,34,\"v314_rise_of_first_order_mnd_sf_t5_army_t15\"]",
+        "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+        "owner": "char_1824830000000_4254",
+        "historyIndex": 1,
+        "startYear": 34,
+        "year": 36,
+        "age": 21,
+        "reason": "unverified-reassignment",
+        "action": "era:high_tier_diverge_trans_36_aby_exegol_mandalorians",
+        "closedHistory": {
+          "promoted": false,
+          "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+          "title": "Grand Drop-Marshal of Mandalore",
+          "factionId": "mandalorians",
+          "rankTier": 15,
+          "startYear": 34,
+          "endYear": 36,
+          "yearsServed": 2
+        },
+        "deathEvidence": null,
+        "openingCredits": 637769,
+        "closingCredits": 637769,
+        "actualCashDelta": 0
+      },
+      "careerEnd": null,
+      "careerChain": [
+        {
+          "appointment": {
+            "valid": true,
+            "structural": true,
+            "key": "[\"char_1824830000000_4254\",1,34,\"v314_rise_of_first_order_mnd_sf_t5_army_t15\"]",
+            "owner": "char_1824830000000_4254",
+            "historyIndex": 1,
+            "startYear": 34,
+            "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+            "rank": 15,
+            "faction": "mandalorians",
+            "era": "rise_of_first_order",
+            "year": 34,
+            "age": 19,
+            "stationKind": "verified-adult",
+            "employerId": "mandalorians/mandalore/mandalorian",
+            "siteId": "mandalore",
+            "history": {
+              "promoted": false,
+              "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+              "title": "Grand Drop-Marshal of Mandalore",
+              "factionId": "mandalorians",
+              "rankTier": 15,
+              "startYear": 34,
+              "endYear": null,
+              "yearsServed": 0
+            }
+          },
+          "end": {
+            "key": "[\"char_1824830000000_4254\",1,34,\"v314_rise_of_first_order_mnd_sf_t5_army_t15\"]",
+            "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+            "owner": "char_1824830000000_4254",
+            "historyIndex": 1,
+            "startYear": 34,
+            "year": 36,
+            "age": 21,
+            "reason": "unverified-reassignment",
+            "action": "era:high_tier_diverge_trans_36_aby_exegol_mandalorians",
+            "closedHistory": {
+              "promoted": false,
+              "jobId": "v314_rise_of_first_order_mnd_sf_t5_army_t15",
+              "title": "Grand Drop-Marshal of Mandalore",
+              "factionId": "mandalorians",
+              "rankTier": 15,
+              "startYear": 34,
+              "endYear": 36,
+              "yearsServed": 2
+            },
+            "deathEvidence": null,
+            "openingCredits": 637769,
+            "closingCredits": 637769,
+            "actualCashDelta": 0
+          },
+          "continuation": null
+        }
+      ],
+      "lastBlockedPromotionReasons": [
+        "Need 7 more years in current role (1/8 yrs — earn Duty Merit to fast-track)"
+      ]
+    },
+    {
+      "index": 1771,
+      "eraId": "clone_wars",
+      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+      "tier": 3,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "mapped-adult-station-unverified-after-real-annual",
+      "status": "blocked",
+      "actualEntry": false,
+      "batchPath": "audit/job-career-phase2/batches/official-b691-7d6937cc20d5fcd7.jsonl",
+      "batchSha": "7a2b69802db579e0a6fdde72cd4d8912d7b28110",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 1,
+          "variantCount": 1,
+          "requestedSpecies": "droid",
+          "requestedSite": null,
+          "species": "droid",
+          "initialAge": 16,
+          "requestedMinimumAge": 16,
+          "world": "bespin",
+          "faction": "cis_separatists",
+          "initialYear": -22,
+          "lifeSpan": [
+            120,
+            240
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 97,
+              "morale": 79,
+              "intellect": 40,
+              "combat": 27,
+              "charisma": 35
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 25,
+            "credits": 1679
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 97,
+              "morale": 79,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 97,
+              "morale": 79,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 100,
+            "combat": 87,
+            "charisma": 73,
+            "forceLevel": 62
+          },
+          "capLimited": [],
+          "forceSensitive": false,
+          "priorHistory": null
+        },
+        "servicePredecessor": {
+          "group": "battle_droid",
+          "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+          "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+          "pathIds": [
+            "posting_clone_wars_battle_droid_cis_separatists",
+            "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "posting_clone_wars_battle_droid_cis_separatists_t3"
+          ],
+          "rootAppointment": {
+            "valid": true,
+            "structural": true,
+            "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+            "owner": "char_1717711000000_3333",
+            "historyIndex": 0,
+            "startYear": -22,
+            "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+            "rank": 1,
+            "faction": "cis_separatists",
+            "era": "clone_wars",
+            "year": -22,
+            "age": 16,
+            "stationKind": "lawful-youth",
+            "employerId": null,
+            "siteId": null,
+            "history": {
+              "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "title": "B1 Battle Droid",
+              "factionId": "cis_separatists",
+              "rankTier": 1,
+              "startYear": -22,
+              "endYear": null,
+              "yearsServed": 0
+            }
+          },
+          "closed": [
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717711000000_3333",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -20,
+                "age": 18,
+                "stationKind": "verified-adult",
+                "employerId": "cis_separatists/bespin/infantry",
+                "siteId": "bespin",
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 2
+                }
+              },
+              "end": {
+                "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "owner": "char_1717711000000_3333",
+                "historyIndex": 0,
+                "startYear": -22,
+                "year": -20,
+                "age": 18,
+                "reason": "canonical-promotion",
+                "action": "event:lp_promo_accept",
+                "closedHistory": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": -20,
+                  "yearsServed": 2
+                },
+                "deathEvidence": null,
+                "openingCredits": 8512,
+                "closingCredits": 9950,
+                "actualCashDelta": 1438
+              },
+              "continuation": {
+                "kind": "canonical-promotion",
+                "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "sourceLink": "next",
+                "fromEra": "clone_wars",
+                "toEra": "clone_wars",
+                "fromTier": 1,
+                "toTier": 2,
+                "toKey": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                "organicEventId": "living_career_promo__posting_clone_wars_battle_droid_cis_separatists_t2__-20",
+                "organicTarget": "posting_clone_wars_battle_droid_cis_separatists_t2"
+              }
+            },
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                "owner": "char_1717711000000_3333",
+                "historyIndex": 1,
+                "startYear": -20,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "rank": 2,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -19,
+                "age": 19,
+                "stationKind": "verified-adult",
+                "employerId": "cis_separatists/bespin/infantry",
+                "siteId": "bespin",
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                  "title": "Battle Droid Squad Leader",
+                  "factionId": "cis_separatists",
+                  "rankTier": 2,
+                  "startYear": -20,
+                  "endYear": null,
+                  "yearsServed": 1,
+                  "promoted": true
+                }
+              },
+              "end": {
+                "key": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "owner": "char_1717711000000_3333",
+                "historyIndex": 1,
+                "startYear": -20,
+                "year": -19,
+                "age": 19,
+                "reason": "documented-era-mapping",
+                "action": "era:o66_cis_insurgent",
+                "closedHistory": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                  "title": "Battle Droid Squad Leader",
+                  "factionId": "cis_separatists",
+                  "rankTier": 2,
+                  "startYear": -20,
+                  "endYear": -19,
+                  "yearsServed": 1,
+                  "promoted": true
+                },
+                "deathEvidence": null,
+                "openingCredits": 16445,
+                "closingCredits": 16445,
+                "actualCashDelta": 0
+              },
+              "continuation": {
+                "kind": "documented-era-mapping",
+                "transitionId": "trans_19_bby_order_66",
+                "choiceId": "o66_cis_insurgent",
+                "fromEra": "clone_wars",
+                "toEra": "reign_of_empire",
+                "expectedJobId": "re_reb_partisan_saboteur",
+                "eligible": true,
+                "matchedFromCareer": true,
+                "preservedTenureYears": 1,
+                "preservedPromotionMerit": 92,
+                "actualNextEra": "reign_of_empire",
+                "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "toJob": "re_reb_partisan_saboteur",
+                "toKey": "[\"char_1717711000000_3333\",2,-19,\"re_reb_partisan_saboteur\"]"
+              }
+            }
+          ]
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 2394993131,
+          "owner": "char_1717710000000_5534",
+          "actualEntry": false,
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:death",
+          "setup": {
+            "creation": {
+              "candidateIndex": 0,
+              "variantCount": 1,
+              "requestedSpecies": "droid",
+              "requestedSite": null,
+              "species": "droid",
+              "initialAge": 16,
+              "requestedMinimumAge": 16,
+              "world": "ord_mantell",
+              "faction": "cis_separatists",
+              "initialYear": -22,
+              "lifeSpan": [
+                120,
+                240
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 100,
+                  "morale": 88,
+                  "intellect": 42,
+                  "combat": 34,
+                  "charisma": 25
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 2285
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 100,
+                  "morale": 88,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 100,
+                  "morale": 88,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 83,
+                "combat": 84,
+                "charisma": 71,
+                "forceLevel": 62
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": null
+            },
+            "servicePredecessor": {
+              "group": "battle_droid",
+              "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+              "pathIds": [
+                "posting_clone_wars_battle_droid_cis_separatists",
+                "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "posting_clone_wars_battle_droid_cis_separatists_t3"
+              ],
+              "rootAppointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717710000000_5534\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717710000000_5534",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -22,
+                "age": 16,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 0
+                }
+              },
+              "closed": [
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717710000000_5534\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "owner": "char_1717710000000_5534",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "rank": 1,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -21,
+                    "age": 17,
+                    "stationKind": "lawful-youth",
+                    "employerId": null,
+                    "siteId": null,
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": null,
+                      "yearsServed": 1
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717710000000_5534\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "owner": "char_1717710000000_5534",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "year": -21,
+                    "age": 17,
+                    "reason": "canonical-promotion",
+                    "action": "promotion",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": -21,
+                      "yearsServed": 1
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 12820,
+                    "closingCredits": 15170,
+                    "actualCashDelta": 2350
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 1,
+                    "toTier": 2,
+                    "toKey": "[\"char_1717710000000_5534\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717710000000_5534\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "owner": "char_1717710000000_5534",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "rank": 2,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -19,
+                    "age": 19,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/ord_mantell/infantry",
+                    "siteId": "ord_mantell",
+                    "history": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": null,
+                      "yearsServed": 2
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717710000000_5534\",1,-21,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "owner": "char_1717710000000_5534",
+                    "historyIndex": 1,
+                    "startYear": -21,
+                    "year": -19,
+                    "age": 19,
+                    "reason": "death",
+                    "action": "era:o66_cis_insurgent",
+                    "closedHistory": {
+                      "promoted": true,
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -21,
+                      "endYear": -19,
+                      "yearsServed": 2
+                    },
+                    "deathEvidence": "Perished during Order 66 & Declaration of the Galactic Empire (19 BBY).",
+                    "openingCredits": 28644,
+                    "closingCredits": 28644,
+                    "actualCashDelta": 0
+                  },
+                  "continuation": null
+                }
+              ]
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 3,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 754461604,
+          "owner": "char_1717711000000_3333",
+          "actualEntry": false,
+          "status": "blocked",
+          "reason": "mapped-adult-station-unverified-after-real-annual",
+          "setup": {
+            "creation": {
+              "candidateIndex": 1,
+              "variantCount": 1,
+              "requestedSpecies": "droid",
+              "requestedSite": null,
+              "species": "droid",
+              "initialAge": 16,
+              "requestedMinimumAge": 16,
+              "world": "bespin",
+              "faction": "cis_separatists",
+              "initialYear": -22,
+              "lifeSpan": [
+                120,
+                240
+              ]
+            },
+            "qualification": {
+              "controlled": true,
+              "qualificationBefore": {
+                "stats": {
+                  "health": 97,
+                  "morale": 79,
+                  "intellect": 40,
+                  "combat": 27,
+                  "charisma": 35
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 25,
+                "credits": 1679
+              },
+              "qualificationRequested": {
+                "stats": {
+                  "health": 97,
+                  "morale": 79,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "qualificationAfter": {
+                "stats": {
+                  "health": 97,
+                  "morale": 79,
+                  "intellect": 57,
+                  "combat": 57,
+                  "charisma": 57
+                },
+                "forceLevel": 0,
+                "forceAlignment": 0,
+                "factionRep": 75,
+                "credits": 3000
+              },
+              "effectiveCaps": {
+                "intellect": 100,
+                "combat": 87,
+                "charisma": 73,
+                "forceLevel": 62
+              },
+              "capLimited": [],
+              "forceSensitive": false,
+              "priorHistory": null
+            },
+            "servicePredecessor": {
+              "group": "battle_droid",
+              "rootJobId": "posting_clone_wars_battle_droid_cis_separatists",
+              "targetJobId": "posting_clone_wars_battle_droid_cis_separatists_t3",
+              "pathIds": [
+                "posting_clone_wars_battle_droid_cis_separatists",
+                "posting_clone_wars_battle_droid_cis_separatists_t2",
+                "posting_clone_wars_battle_droid_cis_separatists_t3"
+              ],
+              "rootAppointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                "owner": "char_1717711000000_3333",
+                "historyIndex": 0,
+                "startYear": -22,
+                "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                "rank": 1,
+                "faction": "cis_separatists",
+                "era": "clone_wars",
+                "year": -22,
+                "age": 16,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                  "title": "B1 Battle Droid",
+                  "factionId": "cis_separatists",
+                  "rankTier": 1,
+                  "startYear": -22,
+                  "endYear": null,
+                  "yearsServed": 0
+                }
+              },
+              "closed": [
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "owner": "char_1717711000000_3333",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "rank": 1,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -20,
+                    "age": 18,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/bespin/infantry",
+                    "siteId": "bespin",
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": null,
+                      "yearsServed": 2
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                    "owner": "char_1717711000000_3333",
+                    "historyIndex": 0,
+                    "startYear": -22,
+                    "year": -20,
+                    "age": 18,
+                    "reason": "canonical-promotion",
+                    "action": "event:lp_promo_accept",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists",
+                      "title": "B1 Battle Droid",
+                      "factionId": "cis_separatists",
+                      "rankTier": 1,
+                      "startYear": -22,
+                      "endYear": -20,
+                      "yearsServed": 2
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 8512,
+                    "closingCredits": 9950,
+                    "actualCashDelta": 1438
+                  },
+                  "continuation": {
+                    "kind": "canonical-promotion",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+                    "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "sourceLink": "next",
+                    "fromEra": "clone_wars",
+                    "toEra": "clone_wars",
+                    "fromTier": 1,
+                    "toTier": 2,
+                    "toKey": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "organicEventId": "living_career_promo__posting_clone_wars_battle_droid_cis_separatists_t2__-20",
+                    "organicTarget": "posting_clone_wars_battle_droid_cis_separatists_t2"
+                  }
+                },
+                {
+                  "appointment": {
+                    "valid": true,
+                    "structural": true,
+                    "key": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "owner": "char_1717711000000_3333",
+                    "historyIndex": 1,
+                    "startYear": -20,
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "rank": 2,
+                    "faction": "cis_separatists",
+                    "era": "clone_wars",
+                    "year": -19,
+                    "age": 19,
+                    "stationKind": "verified-adult",
+                    "employerId": "cis_separatists/bespin/infantry",
+                    "siteId": "bespin",
+                    "history": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -20,
+                      "endYear": null,
+                      "yearsServed": 1,
+                      "promoted": true
+                    }
+                  },
+                  "end": {
+                    "key": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+                    "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "owner": "char_1717711000000_3333",
+                    "historyIndex": 1,
+                    "startYear": -20,
+                    "year": -19,
+                    "age": 19,
+                    "reason": "documented-era-mapping",
+                    "action": "era:o66_cis_insurgent",
+                    "closedHistory": {
+                      "jobId": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                      "title": "Battle Droid Squad Leader",
+                      "factionId": "cis_separatists",
+                      "rankTier": 2,
+                      "startYear": -20,
+                      "endYear": -19,
+                      "yearsServed": 1,
+                      "promoted": true
+                    },
+                    "deathEvidence": null,
+                    "openingCredits": 16445,
+                    "closingCredits": 16445,
+                    "actualCashDelta": 0
+                  },
+                  "continuation": {
+                    "kind": "documented-era-mapping",
+                    "transitionId": "trans_19_bby_order_66",
+                    "choiceId": "o66_cis_insurgent",
+                    "fromEra": "clone_wars",
+                    "toEra": "reign_of_empire",
+                    "expectedJobId": "re_reb_partisan_saboteur",
+                    "eligible": true,
+                    "matchedFromCareer": true,
+                    "preservedTenureYears": 1,
+                    "preservedPromotionMerit": 92,
+                    "actualNextEra": "reign_of_empire",
+                    "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+                    "toJob": "re_reb_partisan_saboteur",
+                    "toKey": "[\"char_1717711000000_3333\",2,-19,\"re_reb_partisan_saboteur\"]"
+                  }
+                }
+              ]
+            }
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "preEntryYears": 4,
+          "entrySettlement": null,
+          "unsupportedAuthoredLinks": []
+        }
+      ],
+      "finalAge": 20,
+      "finalYear": -18,
+      "finalEra": "reign_of_empire",
+      "finalJob": "re_reb_partisan_saboteur",
+      "preEntryYears": 4,
+      "preEntryPromotions": [],
+      "careerTransitions": [
+        {
+          "year": -20,
+          "fromKey": "[\"char_1717711000000_3333\",0,-22,\"posting_clone_wars_battle_droid_cis_separatists\"]",
+          "toKey": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+          "from": "posting_clone_wars_battle_droid_cis_separatists",
+          "to": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "reason": "canonical-promotion",
+          "continuation": {
+            "kind": "canonical-promotion",
+            "fromJob": "posting_clone_wars_battle_droid_cis_separatists",
+            "toJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "sourceLink": "next",
+            "fromEra": "clone_wars",
+            "toEra": "clone_wars",
+            "fromTier": 1,
+            "toTier": 2,
+            "toKey": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+            "organicEventId": "living_career_promo__posting_clone_wars_battle_droid_cis_separatists_t2__-20",
+            "organicTarget": "posting_clone_wars_battle_droid_cis_separatists_t2"
+          },
+          "successorStationVerified": true
+        },
+        {
+          "year": -19,
+          "fromKey": "[\"char_1717711000000_3333\",1,-20,\"posting_clone_wars_battle_droid_cis_separatists_t2\"]",
+          "toKey": "[\"char_1717711000000_3333\",2,-19,\"re_reb_partisan_saboteur\"]",
+          "from": "posting_clone_wars_battle_droid_cis_separatists_t2",
+          "to": "re_reb_partisan_saboteur",
+          "reason": "documented-era-mapping",
+          "continuation": {
+            "kind": "documented-era-mapping",
+            "transitionId": "trans_19_bby_order_66",
+            "choiceId": "o66_cis_insurgent",
+            "fromEra": "clone_wars",
+            "toEra": "reign_of_empire",
+            "expectedJobId": "re_reb_partisan_saboteur",
+            "eligible": true,
+            "matchedFromCareer": true,
+            "preservedTenureYears": 1,
+            "preservedPromotionMerit": 92,
+            "actualNextEra": "reign_of_empire",
+            "fromJob": "posting_clone_wars_battle_droid_cis_separatists_t2",
+            "toJob": "re_reb_partisan_saboteur",
+            "toKey": "[\"char_1717711000000_3333\",2,-19,\"re_reb_partisan_saboteur\"]"
+          },
+          "successorStationVerified": false
+        }
+      ],
+      "firstAppointmentEnd": null,
+      "careerEnd": null,
+      "careerChain": [],
+      "lastBlockedPromotionReasons": [
+        "Need 2 more years in current role (0/2 yrs — earn Duty Merit to fast-track)",
+        "Earn career advancement: 3/1 distinct successful outcomes, 1/1 service years. Complete at least one year in this appointment."
+      ]
+    }
+  ]
+}
