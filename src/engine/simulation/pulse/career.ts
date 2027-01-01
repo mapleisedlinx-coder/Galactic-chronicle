@@ -4,11 +4,37 @@ import { getJobMinimumAge, isJobAgeEligible } from '../../ageAndRoleGates';
 import { ADULT_AGE } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
 import { getJobById } from '../../catalogIndex';
-import type { CharacterState, EventData, GameCatalog, JobData } from '../../types';
+import type { CharacterState, EventChoice, EventData, GameCatalog, JobData } from '../../types';
 import { pick, makePulseChoice } from './choices';
 import { createJobEligibilityChecker } from '../employment';
 import { checkPromotionEligibility } from '../promotions';
 
+export const organicPromotionPrefix='living_career_promo__';
+export const organicEntryPrefix='living_career_entry__';
+export const promotionDeclineChoice:EventChoice={id:'lp_promo_decline',label:'Decline this review',description:'Keep your existing appointment without signing anything.',effects:{}};
+/** Match the exact current-year ID, including IDs whose literal underscores survive encodeURIComponent. */
+export function organicOfferTarget(state:CharacterState,eventId:string,catalog:GameCatalog):JobData|undefined{
+ const prefix=eventId.startsWith(organicPromotionPrefix)?organicPromotionPrefix:eventId.startsWith(organicEntryPrefix)?organicEntryPrefix:undefined;
+ if(!prefix)return;
+ const end=eventId.lastIndexOf('__');
+ if(end<prefix.length||eventId.slice(end+2)!==String(state.currentYear))return;
+ try{
+  const job=getJobById(catalog,decodeURIComponent(eventId.slice(prefix.length,end)));
+  return job&&eventId===prefix+encodeURIComponent(job.id)+'__'+state.currentYear?job:undefined;
+ }catch{return undefined;}
+}
+function promotionBinding(s:CharacterState,targetId:string):NonNullable<EventData['organicPromotion']>{
+ return {owner:s.id,route:s.timeline?.id??s.id,year:s.currentYear,eraId:s.eraId,jobId:s.currentJobId??'',targetId,planetId:s.currentPlanetId,
+  appointment:JSON.stringify([s.careerHistory.map(h=>[h.jobId,h.startYear,h.endYear]),s.careerNetwork?.owner===s.id?s.careerNetwork.active?.id:undefined])};
+}
+export function organicPromotionOfferMatches(s:CharacterState,event:EventData,target:JobData):boolean{
+ const binding=event.organicPromotion,expected=promotionBinding(s,target.id);
+ return !s.triggeredUniqueEvents?.includes('seen:'+event.id)&&!!binding&&Object.keys(expected).every(k=>expected[k as keyof typeof expected]===binding[k as keyof typeof binding]);
+}
+/** Ignore only the exact pending review being resolved, not any other mandatory gate. */
+export function organicReviewState(s:CharacterState,event:EventData):CharacterState{
+ return s.pendingEventId===event.id&&s.pendingProceduralEvent?.id===event.id?{...s,pendingEventId:null,pendingProceduralEvent:null}:s;
+}
 function declaredPromotionTargets(job: JobData): string[] {
   return [...new Set([
     job.promotionPath?.nextJobId ?? job.promotion_path,
@@ -127,6 +153,7 @@ export function evaluateOrganicCareerEvent(
 
     return {
       id: `living_career_promo__${encodeURIComponent(nextJob.id)}__${yr}`,
+      organicPromotion:promotionBinding(state,nextJob.id),
       title: `Promotion Review: ${nextJob.title}`,
       category: 'career',
       min_age: Math.max(ADULT_AGE,getJobMinimumAge(nextJob)),
@@ -178,6 +205,7 @@ export function evaluateOrganicCareerEvent(
             stat_changes: { morale: 6, health: 2 },
           }
         ),
+        promotionDeclineChoice,
       ],
     };
   }

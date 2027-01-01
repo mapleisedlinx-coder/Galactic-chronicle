@@ -10,9 +10,9 @@ import { canInvite, eligibleAdult } from '../../closeTies';
 import { clampInteger as clamp } from '../../limits';
 import { MIN_MARRIAGE_AGE, closeCurrentCareerEntry, extractDynastySurname, makeLogId } from '../../enginePrimitives';
 import type { RngFn } from '../../enginePrimitives';
-import { getJobById } from '../../catalogIndex';
 import { checkJobEligibility } from '../employment';
-import { isOrganicPromotionTarget } from './career';
+import { isOrganicPromotionTarget,organicOfferTarget } from './career';
+import {recordCareerPromotion} from '../../careerNetwork';
 import type { CharacterState, GameCatalog, RelationshipRecord } from '../../types';
 import { makeUniqueNpcName } from './choices';
 
@@ -36,9 +36,7 @@ export function applyLivingPulsePostChoice(
       (choiceId === 'lp_promo_accept' || choiceId === 'lp_promo_negotiate')) ||
     (eventId.startsWith('living_career_entry__') && choiceId === 'lp_entry_accept')
   ) {
-    const parts = eventId.split('__');
-    const targetJobId = decodeURIComponent(parts[1] ?? '');
-    const targetJob = getJobById(catalog, targetJobId);
+    const targetJob = organicOfferTarget(state,eventId,catalog);
     if (state.age < ADULT_AGE || !targetJob || targetJob.rankTier >= 15 || !isJobAgeEligible(state.age,targetJob)) return state;
     const isEntry = eventId.startsWith('living_career_entry__');
     const companyTier=getBusinessTierFromJobId(targetJob.id);
@@ -78,7 +76,7 @@ export function applyLivingPulsePostChoice(
         : r
     );
 
-    return syncBusinessEmpireOnJobChange(settleBusinessCareerExit(state,{
+    const next=syncBusinessEmpireOnJobChange(settleBusinessCareerExit(state,{
       ...state,
       currentJobId: targetJob.id,
       yearsInCurrentJob: 0,
@@ -98,6 +96,7 @@ export function applyLivingPulsePostChoice(
           body: `Your career climbs to ${targetJob.title} at ${targetJob.salary.toLocaleString()} cr/yr.`,
         }, state.chronicle),
     },catalog),catalog);
+    return isEntry?next:recordCareerPromotion(state,next,catalog,targetJob);
   }
 
   // B. Workplace Drama Resolution
