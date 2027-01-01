@@ -64,3 +64,31 @@ Candidate exact pure nominations had 2,349/2,349 intro contexts available to aud
 The marked increase in active-promotion and wealth outcomes and decline in busy observations warrant a separate audit. These are adaptive Standard results, not a proof of passive bypass or eased formal gates. The sample compares actual gameplay by the same policy, with story changes altering branching, availability, choice counts and RNG consumption. Attribution requires explicit actual-year receipt and pending-decision trace and passive/active paired probes; do not claim that UX improvements prove stronger challenge balance.
 
 Raw complete row journals and matched per-path aggregate are in `docs/audit-evidence/story-rhythm-10.12-baseline90.jsonl`, `story-rhythm-10.13-candidate90.jsonl` and `story-rhythm-10.13-paired-summary.json`. No official bulk founder or career audit count is affected.
+
+### Explaining the promotion-reminder comparator confounder
+
+The original adaptive harness never accepted or deferred `pendingPromotionOffer` before its career action stage; `lifeDecisionBusy` includes this optional modal. On the old runtime, identical eligible offers would reappear on later years. In the candidate, promotion evaluation newly requires any actual mandatory story decision to resolve first (`hasPendingRoutineDecision`), so `annualEvents.ts`'s end-of-year eligibility check no longer creates an offer while a mandatory event is pending. The old bot's omission artificially blocked many lawful action years; a real player can defer or accept the reminder. Formal earned and apex proof gates are unchanged and the new appointment/alignment/mandatory-decision checks are stricter.
+
+Isolated actual same-seed Dawn of Jedi business case5 without observer illustrates this: old 54/55 occupied years blocked by repeated reminder, one actual field proof, zero explicit promotions, 176,769 salary, 13,940 company dividend. Candidate 61 occupied years, zero reminder block, 30 field proofs, 14 actual explicit promotions all satisfying gate, Tier15 at age73 with genuine 9 years in its prior appointment. Candidate annual receipt totals included 7,195,613 salary and 1,202,886 dividend. This is a standalone matched diagnostic, not an identical reconstruction of the original 90-case cohort.
+
+Better comparator: same actual original adaptive founder policy, but explicitly defer actual optional reminders before career activity in **both** versions. Fifteen rotating path / era indices `0,7,14,21,28,35,36,43,50,57,64,71,72,79,86`, one per era, Standard; two actual policies (adaptive career action and no voluntary career duties, still other original story choices), each on prior two exact pins. All 60 terminal rows completed successfully, 3,921 exact signed annual household receipt reconciliations.
+
+| Outcome | 10.12 adaptive | 10.13 adaptive | 10.12 no duty | 10.13 no duty |
+|---|---:|---:|---:|---:|
+| Terminal founders | 15 | 15 | 15 | 15 |
+| Actual annuals | 1,040 | 1,006 | 952 | 923 |
+| Actual reminder deferrals | 116 | 4 | 0 | 0 |
+| Blocked occupied years after deferral | 0 | 0 | 0 | 0 |
+| Actual explicit promotions | 155 | 165 | 0 | 0 |
+| Successful field work | 346 | 337 | 0 | 0 |
+| Median peak tier | 14 | 15 | 1 | 1 |
+| Reached Tier15+ | 6 | 8 | 0 | 0 |
+| Median terminal credits | 2,753,602 | 3,748,665 | 356,398 | 277,813 |
+| Aggregate actual annual salary | 62,313,888 | 65,886,542 | 2,435,783 | 2,342,165 |
+| Aggregate actual business dividends | 1,623,733 | 2,276,362 | 44,685 | 40,527 |
+
+All 320 explicit promotions observed met the actual source proof gate. All 25 recorded explicit Tier15+ promotions across the two adaptive cohorts were substantive; candidate individual apex steps took six to ten actual years in the previous appointment and occurred at ages 56–78. Neither corrected no-duty cohort reached apex. No synthetic tenure/merit/appointment was inserted.
+
+The large 90-case apparent promotion/wealth drift was predominantly an invalid reminder-handling comparator. The corrected adaptive policy still shows modestly higher earned progression and salary/dividend totals, and high active-life wealth merits calibrated difficulty design rather than restoring invalid blocking. These are only 15 matched seeds per policy/version with life-path branching; no universal or human-experience claim. No arbitrary nerf was made.
+
+Run the diagnostic with `scripts/check-lifetimes.mjs 15 0 --definitive --seed-ambient --work-policy=adaptive --defer-promotion-reminders --balance-indices=0,7,14,21,28,35,36,43,50,57,64,71,72,79,86 --balance-journal=<empty-file>`, then with `--work-policy=passive`. Same diagnostic trace-only instrumentation on baseline; raw gzipped JSONL includes actual year, busy flags, appointment IDs, gate evidence and signed annual source totals. The original default harness is not changed unless explicitly passing these diagnostic flags.
