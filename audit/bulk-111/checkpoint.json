@@ -5,22 +5,22 @@
   "runtimeGit": "9850ac19ecae654730c1f0e57d80f39da73759b9",
   "workerHarnessHash": "31fe3b5581b9a0efe913da1b4c5064d01ea98bb9d36fc3a97f65d9b13ceab1c3",
   "contextRecovery": {
-    "inputFiles": 342,
-    "journalFiles": 342,
-    "completeBatches": 342,
+    "inputFiles": 343,
+    "journalFiles": 343,
+    "completeBatches": 343,
     "incompleteBatches": 0,
-    "claimedKeys": 7704,
-    "terminalRowsChecked": 7704,
+    "claimedKeys": 7728,
+    "terminalRowsChecked": 7728,
     "requiresRecovery": false,
     "issues": [],
     "activeObservation": false
   },
   "goal": 15000,
-  "completed": 7704,
-  "remaining": 7296,
+  "completed": 7728,
+  "remaining": 7272,
   "blocked": [],
-  "annualYears": 506944,
-  "receipts": 506944,
+  "annualYears": 508723,
+  "receipts": 508723,
   "anomalies": [],
   "invalid": [],
   "byEra": {
@@ -110,9 +110,9 @@
     },
     "rise_of_first_order": {
       "expected": 1000,
-      "complete": 432,
-      "annualYears": 29646,
-      "receipts": 29646,
+      "complete": 456,
+      "annualYears": 31425,
+      "receipts": 31425,
       "anomalies": 0
     },
     "new_jedi_order": {
@@ -133,9 +133,9 @@
   "byMode": {
     "casual": {
       "expected": 3750,
-      "complete": 1884,
-      "annualYears": 136689,
-      "receipts": 136689,
+      "complete": 1908,
+      "annualYears": 138468,
+      "receipts": 138468,
       "anomalies": 0
     },
     "standard": {
@@ -739,13 +739,13 @@
     },
     "rise_of_first_order/casual": {
       "expected": 250,
-      "complete": 168,
-      "annualYears": 12229,
-      "receipts": 12229,
+      "complete": 192,
+      "annualYears": 14008,
+      "receipts": 14008,
       "anomalies": 0,
-      "entered": 152,
+      "entered": 174,
       "minorDeaths": 0,
-      "medianFinalCash": 494437.5,
+      "medianFinalCash": 504418.5,
       "maxRank": 14,
       "negativeEnds": 0
     },
