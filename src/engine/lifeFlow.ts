@@ -15,7 +15,7 @@ import { conditions, keepCard, MAX_CARDS } from './immersion';
 import { act, briefing, personnel } from './frontlines';
 import { collectEvidence, investigation, proof } from './lanternInquiry';
 import { explore, fieldGuide } from './horizons';
-import { ensureYouthJourneyState, getYearlyYouthDrill, resolveYouthDrillOutcome } from './youthEngine';
+import { youthDrillReady, getYearlyYouthDrill, resolveYouthDrillOutcome } from './youthEngine';
 
 export const inStory = (s: Life) => !s.lifeLine?.manual && s.sandboxRules?.challenge == null;
 export { lifeDecisionBusy as busy } from './lifeAvailability';
@@ -83,7 +83,7 @@ export function freeTime(s: Life, c: GameCatalog): Activity | undefined {
     if (action) return {title:action.title,ap:1,run:()=>explore(s,c,action.ticket)};
   }
   const routine:Activity[] = [];
-  if (s.age>=4 && s.age<=16 && ensureYouthJourneyState(s).drillPlayedAge!==s.age) {
+  if (s.age>=4 && s.age<=16 && youthDrillReady(s)) {
     const drill = getYearlyYouthDrill(s.age);
     routine.push({title:drill.name,ap:0,run:()=>resolveYouthDrillOutcome(s,drill.id,'standard','After-school practice').state});
   }

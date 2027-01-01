@@ -379,6 +379,14 @@ export function bondWithLivingCompanion(
   };
 }
 
+/** The same current loyalty, stage and affordability terms used by notices and settlement. */
+export function quoteLivingCompanionQuest(state:CharacterState,companionId:string,stage:1|2){
+ const target=ensureLivingCompanionState(state).roster.find(r=>r.companionId===companionId),def=getLivingCompanionDef(companionId);
+ const reason=!state.alive?'Deceased characters cannot run companion quests.':!target||!def?'Companion not found in your crew.':stage!==1&&stage!==2?'Invalid quest stage.':stage===1?target.stageOneCompleted?`${def.name}'s Stage I personal quest is already complete.`:target.loyalty<40?`Reach Loyalty 40+ with ${def.name} to unlock Stage I quest.`:'':!target.stageOneCompleted?`Complete ${def.name}'s Stage I quest first.`:target.stageTwoCompleted?`${def.name}'s Stage II Blood-Oath quest is already complete.`:target.loyalty<70?`Reach Loyalty 70+ with ${def.name} to unlock Stage II quest.`:'';
+ const unlocked=!reason;
+ const choices=unlocked&&def?(stage===1?def.stageOneQuest:def.stageTwoQuest).choices.map(choice=>({...choice,affordable:choice.creditsDelta>=0||state.credits>=Math.abs(choice.creditsDelta)})):[];
+ return {unlocked,reason,choices,ready:unlocked&&choices.some(ch=>ch.affordable)};
+}
 export function resolveLivingCompanionQuest(
   state: CharacterState,
   companionId: string,
@@ -395,38 +403,12 @@ export function resolveLivingCompanionQuest(
     return { state, success: false, message: 'Companion not found in your crew.' };
   }
 
-  if (stage !== 1 && stage !== 2) return { state, success: false, message: 'Invalid quest stage.' };
-  if (stage === 1) {
-    if (target.stageOneCompleted) {
-      return { state, success: false, message: `${def.name}'s Stage I personal quest is already complete.` };
-    }
-    if (target.loyalty < 40) {
-      return { state, success: false, message: `Reach Loyalty 40+ with ${def.name} to unlock Stage I quest.` };
-    }
-  } else {
-    if (!target.stageOneCompleted) {
-      return { state, success: false, message: `Complete ${def.name}'s Stage I quest first.` };
-    }
-    if (target.stageTwoCompleted) {
-      return { state, success: false, message: `${def.name}'s Stage II Blood-Oath quest is already complete.` };
-    }
-    if (target.loyalty < 70) {
-      return { state, success: false, message: `Reach Loyalty 70+ with ${def.name} to unlock Stage II quest.` };
-    }
-  }
-
-  const quest = stage === 1 ? def.stageOneQuest : def.stageTwoQuest;
-  const choice = quest.choices.find((c) => c.id === choiceId);
-  if (!choice) {
-    return { state, success: false, message: 'Invalid quest choice.' };
-  }
-  if (choice.creditsDelta < 0 && state.credits < Math.abs(choice.creditsDelta)) {
-    return {
-      state,
-      success: false,
-      message: `Need ${Math.abs(choice.creditsDelta).toLocaleString()} cr for this choice.`,
-    };
-  }
+  const quote=quoteLivingCompanionQuest(state,companionId,stage);
+  if(!quote.unlocked)return {state,success:false,message:quote.reason};
+  const quest=stage===1?def.stageOneQuest:def.stageTwoQuest;
+  const choice=quote.choices.find(c=>c.id===choiceId);
+  if(!choice)return {state,success:false,message:'Invalid quest choice.'};
+  if(!choice.affordable)return {state,success:false,message:`Need ${Math.abs(choice.creditsDelta).toLocaleString()} cr for this choice.`};
 
   const nextLoyalty = clamp(target.loyalty + choice.loyaltyDelta, -100, 100);
   const nextStageOne = stage === 1 ? true : target.stageOneCompleted;

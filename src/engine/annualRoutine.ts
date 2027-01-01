@@ -20,7 +20,7 @@ import { ensureRealEstateState, hostHouseholdActivity } from './realEstateHouseh
 import { SHIP_ERRANDS, ensureShipInteriorState, launchShipErrand } from './shipInteriorEngine';
 import { ensureUnderworldCantinaState, operateSyndicateRacket } from './underworldRackets';
 import { ensureMentorshipState, trainWithMaster } from './sandbox/mentorship';
-import { ensureYouthJourneyState, resolveYouthDrillOutcome, getYearlyYouthDrill } from './youthEngine';
+import { youthDrillReady, resolveYouthDrillOutcome, getYearlyYouthDrill } from './youthEngine';
 import type {
   AutopilotYear,
   AnnualRoutineConfig,
@@ -243,8 +243,7 @@ export function executeAnnualRoutine(
 
   // 0. Streamlined Youth Auto-Drill (Ages 4–16, zero AP cost)
   if (config.autoYouthFocus && cur.age >= 4 && cur.age <= 16) {
-    const journey = ensureYouthJourneyState(cur);
-    if (journey.drillPlayedAge !== cur.age) {
+    if (youthDrillReady(cur)) {
       const drill = getYearlyYouthDrill(cur.age);
       const tier = rng() < 0.45 ? 'silver' : 'standard';
       const drillRes = resolveYouthDrillOutcome(cur, drill.id, tier, 'autopilot practice');

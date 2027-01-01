@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
+import {createCharacter} from './engine';
+import {generateFamilyBackgroundSeed} from './familyLore';
+import {selectYouthFirstKeepsake,youthActivityReadiness,youthDrillAvailable,youthDrillReady,getYearlyYouthDrill,resolveYouthDrillOutcome,getAvailableCapersForState,resolveYouthCaperChoice} from './youthEngine';
+import {computeTabBadges} from './navigation/badges';
+import {computeNextTurnDirective} from './navigation/priorities';
+import type {CharacterState,FamilyStructureType} from './types';
+const c=buildCatalogForEra('clone_wars');
+function child(age:number,structure:FamilyStructureType){
+ const base={eraId:'clone_wars',speciesId:'human',homeworld:'Coruscant',factionId:'independent_civilian',startingAge:age};
+ const familySeed=generateFamilyBackgroundSeed(c,{...base,characterName:'Ward',forcedStructure:structure},makeSeededRng(112));
+ return createCharacter(c,{...base,name:'Ward',familySeed},makeSeededRng(82055));
+}
+const notify=(s:CharacterState)=>computeTabBadges(s,c).path.items.filter(x=>x.text==='Yearly youth drill').length;
+test('notifications and actual drill eligibility share same caregiver, pending decision and age gate',()=>{
+ for(const s of [child(0,'orphan'),child(5,'orphan'),child(0,'two_parents'),child(5,'two_parents'),child(6,'orphan')]){
+   const ready=youthActivityReadiness(s);assert.equal(notify(s),Number(ready.drill));
+   const drill=getYearlyYouthDrill(s.age);const result=resolveYouthDrillOutcome(s,drill.id,'standard');
+   assert.equal(result.success,youthDrillAvailable(s));
+   if(!ready.drill){assert.equal(result.state,s);assert.equal(ready.keepsake,true);assert.equal(ready.caper,true);}
+   else{assert.ok(result.success);assert.equal(youthDrillReady(result.state),false);assert.equal(notify(result.state),0);}
+   const pending={...s,pendingEventId:'mandatory-event'};
+   assert.deepEqual(youthActivityReadiness(pending),{keepsake:false,drill:false,caper:false,rite:false,club:false});
+   assert.equal(notify(pending),0);assert.equal(resolveYouthDrillOutcome(pending,drill.id,'gold').state,pending);
+   assert.equal(computeNextTurnDirective(pending,c).id,'youth_decision_waiting');
+ }
+});
+test('orphan keepsake and quiet play remain ready without false drill or activity-complete prompt',()=>{
+ let s=child(0,'orphan');assert.equal(notify(s),0);assert.equal(youthActivityReadiness(s).keepsake,true);
+ const keep=selectYouthFirstKeepsake(s,'mini_starfighter');assert.ok(keep.success);s=keep.state;
+ const choice=getAvailableCapersForState(s)[0];assert.equal(choice.id,'cradle_quiet_play');
+ const ready=computeNextTurnDirective(s,c);assert.doesNotMatch(ready.detail,/timing drill/);
+ const played=resolveYouthCaperChoice(s,choice.id,choice.choices[0].id,()=>.5);assert.ok(played.success);
+ assert.equal(youthActivityReadiness(played.state).caper,false);assert.equal(notify(played.state),0);
+ assert.doesNotMatch(computeNextTurnDirective(played.state,c).detail,/timing drill/);
+});

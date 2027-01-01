@@ -1,3 +1,5 @@
+import {activeFreightManifest} from './freightManifest';
+import {youthDrillReady} from './youthEngine';
 import { startPromotionGoal,readPromotionGoal,goalAppointmentMatches,currentPromotionAppointment } from './promotionGoal';
 import { checkPromotionEligibility } from './simulation/promotions';
 import { actualCareerStation } from './careerNetwork';
@@ -441,7 +443,7 @@ export function buildTodayPriorityDeck(
     title:site.title, detail:site.detail, meta:'Local discovery · 1 AP',
     ctaLabel:'Return to the site', target:destination('horizons'),
   });
-  const cargo = state.winds?.manifest;
+  const cargo = activeFreightManifest(state,catalog);
   if (cargo) {
     decisionCards.push({
       id: 'today_delivery',
@@ -622,8 +624,8 @@ export function buildTodayPriorityDeck(
         id: 'today_youth_path',
         tier: 'routine',
         tierLabel: 'Youth Growth',
-        title: 'School Drills & Coming-of-Age',
-        detail: 'Complete this year’s youth drill, club activity, or neighborhood caper.',
+        title: youthDrillReady(state)?'School Drills & Coming-of-Age':'Growing Up · Optional Activities',
+        detail: youthDrillReady(state)?'Complete this year’s youth drill, club activity, or neighborhood caper.':'Explore age-appropriate optional activities when available.',
         meta: `Age ${state.age} / 16`,
         ctaLabel: 'Open Youth',
         target: { tab: 'path' },

@@ -128,9 +128,13 @@ try{
     const start=base(0,withCaregiver?'keepsake-with-caregiver':'keepsake-orphan');
     const child={...start,youthJourney:undefined,relationships:withCaregiver?start.relationships:start.relationships.map(r=>({...r,alive:false})),familyStructure:withCaregiver?'two_parents':'orphan'};
     const page=await open(child,320);
-    await page.getByTestId('mobile-tab-path').click();
+    const youthTab=page.getByTestId('mobile-tab-path');await youthTab.waitFor();
+    const youthNotice=await youthTab.getAttribute('aria-label');
+    assert.equal(/Yearly youth drill/i.test(youthNotice??''),withCaregiver,'A ready drill notice must reflect real supervised availability');
+    await youthTab.click();
     const hub=page.getByTestId('youth-hub-card');await hub.waitFor();
     if(await hub.getAttribute('data-collapsed')==='true')await hub.locator(':scope > button').click();
+    assert.equal(await page.getByTestId('youth-reflex-drill').count(),Number(withCaregiver),'The ready notice and actual drill control must agree');
     const keepsake=page.getByTestId('youth-keepsake-droid_motivator');await keepsake.waitFor();
     const beforeKeep=await read(page);assert.ok(await keepsake.isEnabled());await keepsake.click();
     await readWhen(page,({key})=>JSON.parse(localStorage.getItem(key)).slot_1.state.youthJourney?.firstKeepsakeId==='droid_motivator');

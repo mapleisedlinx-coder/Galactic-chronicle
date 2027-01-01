@@ -1,3 +1,5 @@
+import {generateFamilyBackgroundSeed} from './familyLore';
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { BASE_CATALOG } from './catalog';
@@ -31,6 +33,13 @@ import {
   VOLLEY_MINE_GRACE_MS,
   YOUTH_DRILL_GAMES,
 } from './youthEngine';
+
+// Positive supervised-drill fixtures contain genuine local adult parents.
+function supervisedChild(name:string,eraId:string,speciesId:string,age:number){
+ const catalog=buildCatalogForEra(eraId);
+ const familySeed=generateFamilyBackgroundSeed(catalog,{characterName:name,eraId,speciesId,homeworld:'Coruscant',factionId:'independent_civilian',startingAge:age,forcedStructure:'two_parents'},makeSeededRng(112));
+ return createCharacter(catalog,{name,eraId,speciesId,factionId:'independent_civilian',homeworld:'Coruscant',startingAge:age,familySeed},makeSeededRng(82055));
+}
 
 describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
   it('resolves all four growth stages cleanly across ages 0-16', () => {
@@ -91,7 +100,7 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(evaluateSlicingDrillTier(1, 4, true), 'standard');
 
     // Unified outcome commits lastDrillGameId and incremental tier upgrades cleanly
-    const age2Kid = { ...teen, age: 2 };
+    const age2Kid=supervisedChild('Talia Voss','clone_wars','human',2);
     const silverOutcome = resolveYouthDrillOutcome(age2Kid, 'holo_targets', 'silver', '6 hits · 1 mine');
     assert.equal(silverOutcome.success, true);
     assert.equal(ensureYouthJourneyState(silverOutcome.state).lastDrillGameId, 'holo_targets');
@@ -118,13 +127,7 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
     assert.equal(evaluateReflexPulseSeriesTier([0.1, 0.9, 0.12], 'cradle').tier, 'standard');
 
     // End-to-end 3-pulse series resolution
-    const age0Kid = createCharacter(BASE_CATALOG, {
-      name: 'Pulse Kid',
-      eraId: 'reign_of_empire',
-      speciesId: 'human',
-      factionId: 'independent',
-      startingAge: 0,
-    });
+    const age0Kid = supervisedChild('Pulse Kid','reign_of_empire','human',0);
     const seriesSilver = resolveYouthReflexPulseSeries(age0Kid, [0.5, 0.59, 0.1]);
     assert.equal(seriesSilver.success, true);
     assert.equal(getYouthDrillYearTier(seriesSilver.state), 'silver');
@@ -209,13 +212,7 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
   });
 
   it('resolves multi-choice capers, adds childhood friends to relationships, and awards reflex drills', () => {
-    let kid = createCharacter(BASE_CATALOG, {
-      name: 'Kira Solis',
-      eraId: 'clone_wars',
-      speciesId: 'togruta',
-      factionId: 'independent',
-      startingAge: 5,
-    });
+    let kid = supervisedChild('Kira Solis','clone_wars','togruta',5);
     kid = { ...kid, age: 5 };
 
     const capers = getAvailableCapersForState(kid);
@@ -243,13 +240,7 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
   });
 
   it('supports retrying reflex drills without infinite reward farming and resets cleanly on the next age', () => {
-    const kid = createCharacter(BASE_CATALOG, {
-      name: 'Wren Kestis',
-      eraId: 'reign_of_empire',
-      speciesId: 'human',
-      factionId: 'independent',
-      startingAge: 0,
-    });
+    const kid = supervisedChild('Wren Kestis','reign_of_empire','human',0);
     const baseCredits = kid.credits;
     const baseHealth = kid.stats.health;
 
@@ -313,13 +304,7 @@ describe('youthEngine (Ages 0-16 childhood overhaul)', () => {
   });
 
   it('tracks pacing milestones to Age 16 and graduates youth perks, stats, merit, and childhood allies into adulthood', () => {
-    let kid = createCharacter(BASE_CATALOG, {
-      name: 'Lyra Bren',
-      eraId: 'galactic_civil_war',
-      speciesId: 'human',
-      factionId: 'independent',
-      startingAge: 0,
-    });
+    let kid = supervisedChild('Lyra Bren','age_of_rebellion','human',0);
 
     const earlyPacing = getYouthPacingSummary(kid);
     assert.equal(earlyPacing.nextMilestoneAge, 4);

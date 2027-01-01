@@ -518,6 +518,21 @@ export function getYouthCaregiver(state: CharacterState): RelationshipRecord | u
   return state.relationships.filter(r=>r.alive!==false&&!r.detained&&!r.isChild&&(r.age??0)>=18&&!!state.currentPlanetId&&r.currentPlanetId===state.currentPlanetId&&(isParent(r)||/guardian|mentor/i.test(r.role))&&!historyFor(state,r).estranged&&state.relationships.filter(x=>x.id===r.id).length===1&&state.relationships.filter(x=>identityFor(x).key===identityFor(r).key).length===1)
     .sort((a,b)=>b.affinity-a.affinity||a.id.localeCompare(b.id))[0];
 }
+/** Shared availability for actual drill controls, routine and notification. */
+export function youthDrillAvailable(state: CharacterState): boolean {
+  return !lifeDecisionBusy(state) && isAgeInRange(state.age,0,AGE_GATES.YOUTH_JOURNEY_MAX) && (state.age>5 || !!getYouthCaregiver(state));
+}
+export function youthDrillReady(state: CharacterState): boolean {
+  return youthDrillAvailable(state) && ensureYouthJourneyState(state).drillPlayedAge!==state.age;
+}
+export function youthActivityReadiness(state: CharacterState) {
+  const j=ensureYouthJourneyState(state),available=!youthActionLock(state);
+  return {keepsake:available&&!j.firstKeepsakeId&&YOUTH_KEEPSAKES.length>0,
+    drill:youthDrillReady(state),
+    caper:available&&j.caperPlayedAge!==state.age&&getAvailableCapersForState(state).length>0,
+    rite:available&&state.age>=15&&state.age<=16&&!j.riteCompletedId&&YOUTH_RITES.some(r=>!r.requiresForceSensitive||state.forceSensitive),
+    club:available&&state.age>=6&&!j.clubId&&j.clubJoinedYear!==state.currentYear&&YOUTH_CLUBS.some(c=>state.age>=c.minAge&&(!c.requiresForceSensitive||state.forceSensitive))};
+}
 export function getAvailableCapersForState(state: CharacterState): YouthCaperDef[] {
   if(youthActionLock(state))return [];
   const journey = ensureYouthJourneyState(state);
@@ -828,6 +843,7 @@ export function resolveYouthDrillOutcome(
 ): YouthActionResult {
   const ageLock = youthActionLock(state);
   if (ageLock) return ageLock;
+  if(!youthDrillAvailable(state))return {state,success:false,headline:'Drill unavailable',narrative:'A local available adult caregiver is needed for this supervised drill.',rewardSummary:'',tone:'alert'};
   if (!state.alive) {
     return {
       state,

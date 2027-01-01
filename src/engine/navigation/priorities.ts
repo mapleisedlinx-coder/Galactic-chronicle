@@ -1,12 +1,14 @@
+import {getAvailableJobOperations} from '../simulation/jobOperations';
 import type { CharacterState, GameCatalog } from '../types';
 import { hasActionPoints, isOutOfActions } from '../actionPoints';
 import { checkPromotionEligibility } from '../simulation/promotions';
 import { ADULT_AGE } from '../enginePrimitives';
 import { MEDBAY_PATCH_COST } from '../simulation/medicalCare';
 import { ensureSagaExpansionState } from '../saga/state';
-import { ensureLivingCompanionState, getLivingCompanionDef } from '../livingCompanions';
+import { ensureLivingCompanionState, getLivingCompanionDef, quoteLivingCompanionQuest } from '../livingCompanions';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { ensureYouthJourneyState, getYouthStageForAge } from '../youthEngine';
+import { youthActivityReadiness, getYouthStageForAge, getYearlyYouthDrill, getYouthCaregiver } from '../youthEngine';
+import { lifeDecisionBusy } from '../lifeAvailability';
 import { evaluateCareerGoalProgress } from '../careerGoalPlanner';
 import { isActiveJediYoungling } from '../jediYounglingRecruitment';
 import { getYearlySovereignAgenda } from '../sovereignAgenda';
@@ -108,12 +110,10 @@ export function computeNextTurnDirective(
 
   // Childhood & Youth loop priority (Ages 0–16)
   if (state.age <= 16) {
-    const journey = ensureYouthJourneyState(state);
+    const ready=youthActivityReadiness(state);
     const stage = getYouthStageForAge(state.age);
-    const needsKeepsake = !journey.firstKeepsakeId;
-    const needsDrill = journey.drillPlayedAge !== state.age;
-    const needsCaper = journey.caperPlayedAge !== state.age;
-    const needsRite = state.age >= 15 && !journey.riteCompletedId;
+    if(lifeDecisionBusy(state))return {id:'youth_decision_waiting',kicker:'DECISION WAITING',title:'Resolve your current decision',detail:'Optional childhood activities are not available until the current decision is resolved.',ctaLabel:'Review your year',tone:'amber',actionKind:'switch_tab',targetTab:'self',targetSubTab:'overview'};
+    const needsKeepsake=ready.keepsake,needsDrill=ready.drill,needsCaper=ready.caper,needsRite=ready.rite;
     const youthPending =
       (needsKeepsake ? 1 : 0) +
       (needsDrill ? 1 : 0) +
@@ -126,8 +126,8 @@ export function computeNextTurnDirective(
         : needsRite
           ? 'Complete your Coming-of-Age Rite of Passage'
           : needsDrill
-            ? `Run the ${stage.drillTitle} timing drill`
-            : `Play an Age ${state.age} childhood adventure`;
+            ? `Run the ${getYearlyYouthDrill(state.age).id==='reflex_pulse'?stage.drillTitle:getYearlyYouthDrill(state.age).name} drill`
+            : state.age<=5&&!getYouthCaregiver(state)?'Choose quiet play':`Play an Age ${state.age} childhood adventure`;
       return {
         id: 'youth_milestone',
         kicker: `${stage.title.toUpperCase()} · AGE ${state.age}`,
@@ -141,7 +141,7 @@ export function computeNextTurnDirective(
       };
     }
 
-    if (state.age >= 6 && !journey.clubId) {
+    if (ready.club) {
       return {
         id: 'youth_club',
         kicker: 'YOUTH PROGRESSION',
@@ -157,12 +157,12 @@ export function computeNextTurnDirective(
 
     return {
       id: 'youth_advance',
-      kicker: `AGE ${state.age} COMPLETE`,
+      kicker: `AGE ${state.age} · OPTIONAL ACTIVITIES`,
       title: 'Ready for the Next Year',
       detail:
         state.age === 16
-          ? 'Adulthood begins next year—careers, starships, and galactic politics unlock.'
-          : 'All childhood actions for this year are done. Advance to unlock new capers.',
+          ? 'The youth journey ends at 17; adulthood begins at 18.'
+          : 'No additional optional childhood activity is ready right now. Advance when you are ready.',
       ctaLabel: 'Advance +1 Year',
       tone: 'sage',
       actionKind: 'age_up',
@@ -236,11 +236,11 @@ export function computePrioritySuggestions(
   };
 
   // 1. Active Jedi Youngling Temple drills
-  if (isActiveJediYoungling(state) && hasActionPoints(state)) {
+  if (isActiveJediYoungling(state) && hasActionPoints(state) && getAvailableJobOperations(state,catalog).length>0) {
     push({
       id: 'temple_youngling_drills',
       label: 'Temple Youngling Drills',
-      meta: 'Coruscant',
+      meta: catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??'Current world',
       tone: 'ice',
       directive: {
         id: 'temple_youngling_drills',
@@ -281,11 +281,7 @@ export function computePrioritySuggestions(
 
   // 2. Living Companion personal quest ready
   const companions = ensureLivingCompanionState(state);
-  const readyCompanion = companions.roster.find(
-    (c) =>
-      (!c.stageOneCompleted && c.loyalty >= 30) ||
-      (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
-  );
+  const readyCompanion=companions.roster.find(m=>quoteLivingCompanionQuest(state,m.companionId,m.stageOneCompleted?2:1).ready);
   if (readyCompanion) {
     const companionName = getLivingCompanionDef(readyCompanion.companionId)?.name ?? 'Companion';
     push({

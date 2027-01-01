@@ -3,9 +3,10 @@ import type { CharacterState, GameCatalog } from '../types';
 import { checkPromotionEligibility } from '../simulation/promotions';
 import { ADULT_AGE, getPlayableChildren } from '../enginePrimitives';
 import { ensureSagaExpansionState } from '../saga/state';
-import { ensureLivingCompanionState } from '../livingCompanions';
+import { ensureLivingCompanionState,quoteLivingCompanionQuest } from '../livingCompanions';
+import {activeFreightManifest} from '../freightManifest';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { ensureYouthJourneyState } from '../youthEngine';
+import { youthActivityReadiness } from '../youthEngine';
 import { getYearlySovereignAgenda } from '../sovereignAgenda';
 import type { PrimaryTabId } from './tabs';
 import type { TabBadgeItem, TabBadgeInfo } from './preferences';
@@ -58,8 +59,8 @@ export function computeTabBadges(
   let youthReady = 0;
   const youthItems: TabBadgeItem[] = [];
   if (state.age <= 16) {
-    const journey = ensureYouthJourneyState(state);
-    if (!journey.firstKeepsakeId) {
+    const ready = youthActivityReadiness(state);
+    if (ready.keepsake) {
       youthReady += 1;
       youthItems.push({
         text: 'Choose first keepsake',
@@ -68,7 +69,7 @@ export function computeTabBadges(
         scrollTargetId: 'youth-first-keepsake',
       });
     }
-    if (journey.drillPlayedAge !== state.age) {
+    if (ready.drill) {
       youthReady += 1;
       youthItems.push({
         text: 'Yearly youth drill',
@@ -77,7 +78,7 @@ export function computeTabBadges(
         scrollTargetId: 'youth-reflex-drill',
       });
     }
-    if (journey.caperPlayedAge !== state.age) {
+    if (ready.caper) {
       youthReady += 1;
       youthItems.push({
         text: 'Yearly youth caper',
@@ -86,7 +87,7 @@ export function computeTabBadges(
         scrollTargetId: 'youth-capers-section',
       });
     }
-    if (state.age >= 15 && !journey.riteCompletedId) {
+    if (ready.rite) {
       youthReady += 1;
       youthItems.push({
         text: 'Rite of passage ready',
@@ -132,7 +133,7 @@ export function computeTabBadges(
   const buybackCount = state.pendingAssetBuybacks?.length ?? 0;
   const assetAlerts = state.prison ? 0 :
     Number(Boolean(state.pendingCourtMartial)) + buybackCount;
-  const hasFreightManifest = !state.prison && Boolean(state.winds?.manifest);
+  const hasFreightManifest = !state.prison && Boolean(activeFreightManifest(state,catalog));
   const assetCount = assetAlerts + Number(hasFreightManifest);
   const assetItems: TabBadgeItem[] = [];
   if (!state.prison) {
@@ -307,11 +308,7 @@ export function computeTabBadges(
   }
 
   const companions = ensureLivingCompanionState(state);
-  const questReadyCount = companions.roster.filter(
-    (c) =>
-      (!c.stageOneCompleted && c.loyalty >= 30) ||
-      (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
-  ).length;
+  const questReadyCount=companions.roster.filter(m=>quoteLivingCompanionQuest(state,m.companionId,m.stageOneCompleted?2:1).ready).length;
   const prisonAlert = Boolean(state.prison);
   const hasIllness = Boolean(state.deepLife?.activeIllnesses.length);
   const medicalAlert = Boolean(state.activeInjury || state.stats.health < 75 || hasIllness);

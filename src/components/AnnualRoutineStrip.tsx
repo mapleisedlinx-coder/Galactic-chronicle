@@ -1,3 +1,4 @@
+import {youthDrillReady} from '../engine/youthEngine';
 import {UsualRoutineControls} from './LocalInterestsCard';
 import { isOutOfActions } from '../engine/actionPoints';
 import React, { useMemo } from 'react';
@@ -70,7 +71,7 @@ export const AnnualRoutineStrip: React.FC<AnnualRoutineStripProps> = React.memo(
     }
 
     const activeSummaryParts: string[] = [];
-    if (state.age >= 4 && state.age <= 16 && config.autoYouthFocus) activeSummaryParts.push('Youth Drill');
+    if (state.age >= 4 && state.age <= 16 && config.autoYouthFocus && youthDrillReady(state)) activeSummaryParts.push('Youth Drill');
     if (config.autoMedbay) activeSummaryParts.push('Medbay');
     if (config.autoWorkShift && state.currentJobId) activeSummaryParts.push('Job Shift');
     if (config.autoMentorCheckIn && state.mentorship?.activeMaster) activeSummaryParts.push('Master');

@@ -1,3 +1,4 @@
+import {quoteLivingCompanionQuest} from '../engine/livingCompanions';
 import React, { useMemo, useState } from 'react';
 import { Bot, HeartHandshake, MessageSquareQuote, ShieldCheck, UserMinus, UserPlus, X } from 'lucide-react';
 import type { CharacterState } from '../engine/types';
@@ -177,9 +178,8 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                   const def = getLivingCompanionDef(member.companionId);
                   if (!def) return null;
                   const tier = getCompanionLoyaltyTier(member.loyalty, member.bloodOathActive);
-                  const stageOneReady = !member.stageOneCompleted && member.loyalty >= 40;
-                  const stageTwoReady =
-                    member.stageOneCompleted && !member.stageTwoCompleted && member.loyalty >= 70;
+                  const quest1=quoteLivingCompanionQuest(state,def.id,1),quest2=quoteLivingCompanionQuest(state,def.id,2);
+                  const stageOneReady=quest1.unlocked,stageTwoReady=quest2.unlocked;
                   const interactedThisYear = member.lastInteractionYear === state.currentYear;
                   const questKey1 = `${def.id}:1`;
                   const questKey2 = `${def.id}:2`;
@@ -284,7 +284,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                             }
                             className="min-h-[44px] px-3.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold"
                           >
-                            Quest I: {def.stageOneQuest.title}
+                            {quest1.ready?'Quest I: ':'Review Quest I: '}{def.stageOneQuest.title}
                           </button>
                         )}
 
@@ -296,7 +296,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                             }
                             className="min-h-[44px] px-3.5 rounded-lg bg-[#38BDF8] text-[#090D12] text-xs font-bold"
                           >
-                            Blood-Oath Quest: {def.stageTwoQuest.title}
+                            {quest2.ready?'Blood-Oath Quest: ':'Review Blood-Oath Quest: '}{def.stageTwoQuest.title}
                           </button>
                         )}
 
@@ -331,10 +331,11 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                             {def.stageOneQuest.prompt}
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {def.stageOneQuest.choices.map((ch) => (
+                            {quest1.choices.map((ch) => (
                               <button
                                 key={ch.id}
                                 type="button"
+                                disabled={!ch.affordable}
                                 onClick={() => {
                                   setExpandedQuestKey(null);
                                   runAction(
@@ -342,7 +343,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                                     'confirm'
                                   );
                                 }}
-                                className="min-h-[44px] text-left rounded-lg border border-[#2C425E] bg-[#111C2C] hover:border-[#E0A43E] p-3 transition-colors"
+                                className="min-h-[44px] text-left rounded-lg border border-[#2C425E] bg-[#111C2C] hover:border-[#E0A43E] p-3 transition-colors disabled:opacity-40"
                               >
                                 <div className="text-xs font-semibold text-white">{ch.label}</div>
                                 <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-1">
@@ -368,10 +369,11 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                             {def.stageTwoQuest.prompt}
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {def.stageTwoQuest.choices.map((ch) => (
+                            {quest2.choices.map((ch) => (
                               <button
                                 key={ch.id}
                                 type="button"
+                                disabled={!ch.affordable}
                                 onClick={() => {
                                   setExpandedQuestKey(null);
                                   runAction(
@@ -379,7 +381,7 @@ export const LivingCompanionsView: React.FC<LivingCompanionsViewProps> = ({
                                     'confirm'
                                   );
                                 }}
-                                className="min-h-[44px] text-left rounded-lg border border-[#2C425E] bg-[#111C2C] hover:border-[#38BDF8] p-3 transition-colors"
+                                className="min-h-[44px] text-left rounded-lg border border-[#2C425E] bg-[#111C2C] hover:border-[#38BDF8] p-3 transition-colors disabled:opacity-40"
                               >
                                 <div className="text-xs font-semibold text-white">{ch.label}</div>
                                 <div className="font-mono-tabular text-[11px] text-[#94A3B8] mt-1">

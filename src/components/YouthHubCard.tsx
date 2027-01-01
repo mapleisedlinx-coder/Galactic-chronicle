@@ -25,6 +25,8 @@ import {
   getAvailableCapersForState,
   getYouthClubById,
   getYouthCaregiver,
+  youthActivityReadiness,
+  youthDrillAvailable,
   getYouthPacingSummary,
   getYouthStageForAge,
   joinYouthClub,
@@ -84,7 +86,6 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       setShowClubs(false);
     }, [state.id, state.age]);
 
-    const drillPlayedThisYear = journey.drillPlayedAge === state.age;
     const caperDoneThisYear = journey.caperPlayedAge === state.age;
 
     const commitYouthResult = (res: YouthActionResult) => {
@@ -105,11 +106,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
     const actionBlocked = busy || supervisionBlocked;
     const yearsToAdult = Math.max(0, 18-state.age);
     const showRiteSection = state.age >= 15 && state.age <= 16;
-    const remainingActions =
-      (caperDoneThisYear ? 0 : 1) +
-      (drillPlayedThisYear || supervisionBlocked ? 0 : 1) +
-      (!journey.firstKeepsakeId ? 1 : 0) +
-      (showRiteSection && !journey.riteCompletedId ? 1 : 0);
+    const ready=youthActivityReadiness(state);
+    const remainingActions=Number(ready.keepsake)+Number(ready.drill)+Number(ready.caper)+Number(ready.rite);
 
     return (
       <CollapsibleSection
@@ -121,7 +119,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             : `${yearsToAdult} yr${yearsToAdult === 1 ? '' : 's'} to Age 18`
         }`}
         meta={
-          busy ? 'Resolve current decision' : remainingActions > 0 ? 'Optional activities' : 'Activities completed'
+          busy ? 'Resolve current decision' : remainingActions > 0 ? 'Optional activities' : 'No optional activities ready'
         }
         metaAccentClass={remainingActions > 0 ? 'text-[#E0A43E]' : 'text-[#4EBA87]'}
         icon={<Sparkles className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
@@ -304,7 +302,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
           )}
 
           {/* 3. Rotating Yearly Skill Drills (Reflex, Memory, Holo-Targets, Datapad Slicing) */}
-          {!actionBlocked && <YouthRotatingDrill state={state} open={open} onCommitResult={commitYouthResult} />}
+          {youthDrillAvailable(state) && <YouthRotatingDrill state={state} open={open} onCommitResult={commitYouthResult} />}
 
           {/* 4. Yearly Multi-Choice Childhood Adventures */}
           <div data-testid="youth-capers-section" className="space-y-2.5">
