@@ -1,3 +1,4 @@
+import {quoteOverdraftInterest} from '../creditBook';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {quoteSovereignAnnual} from '../sovereignScenario/treasury';
 import {siteExposure} from '../economicExposure';
@@ -230,6 +231,11 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   add('difficulty-income-contribution','Harder difficulty contribution · Wages above 16,000 cr',-extra.wages);
   add('difficulty-passive-contribution','Harder difficulty contribution · Net passive surplus above 8,000 cr',-extra.passive);
   add('difficulty-wealth-contribution','Harder difficulty contribution · Liquid savings above 75,000 cr',-extra.wealth);
+  // The prior annual household line totals are the actual recurring means test,
+  // before interest and without speculative events or public/company funds.
+  const protectedFee=quoteOverdraftInterest(state,openingForTax,year,receiptTotal(lines)-taxAndInterest.loanInterest,taxAndInterest.overdraftFee);
+  taxAndInterest.overdraftFee=protectedFee;
+  taxAndInterest.debtInterest=protectedFee+taxAndInterest.loanInterest;
   add('debt-interest','Loan and overdraft interest',-taxAndInterest.debtInterest);
   return {lines, publicReceipt, spousePayment, companyReceipt, companyOpening, privateNet, openingForTax, salary,pension,milestoneStipend,decreeRevenue,decreeUpkeep,assetIncome,assetUpkeep,starshipIncome,endgameIncome,crewIncome,
     strongholdIncome,livingCost,sectorTax:totalTax,debtInterest:taxAndInterest.debtInterest,net:receiptTotal(lines),taxAndInterest:{...taxAndInterest,sectorTax:totalTax},

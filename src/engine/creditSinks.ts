@@ -1,4 +1,4 @@
-import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH} from './creditBook';
+import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH,overdraftReview,overdraftCovered} from './creditBook';
 import {getLifeDifficulty} from './difficulty';
 import {lifeDecisionBusy} from './lifeAvailability';
 import { prependChronicle } from './chronicle/entries';
@@ -230,7 +230,7 @@ export function processAnnualDebtAndCollectors(
     }
   }
 
-  if (nextAge >= 18 && !isPrison && state.credits <= -2500 && rng() < 0.45) {
+  if (nextAge >= 18 && !isPrison && state.credits <= -2500 && rng() < 0.45 && -state.credits-overdraftCovered(state)>=2500) {
     const surcharge = 450;
     creditsDelta -= surcharge;
     moraleDelta -= 6;
@@ -352,8 +352,8 @@ export function repayLoan(state:CharacterState,loanId:string,mode:'quarter'|'ful
  return {state:{...state,credits:q.closingCredits,debtState:recordCreditTransaction(state,debt,nextLoans,{kind:'repay',year:state.currentYear,cashIn:0,cashOut:q.amount,issued:0,paid:q.amount,forgiven:0,loanIds:[loanId]}),chronicle:prependChronicle(entry,state.chronicle)},success:true,message:msg};
 }
 export function getCreditRecovery(s:CharacterState){
- const d=creditDebt(s),policy=creditRecoveryPolicy(getLifeDifficulty(s));
- return {principal:creditTotal(d.activeLoans),overdraft:Math.max(0,-s.credits),protectedReserve:policy.reserve,
+ const d=creditDebt(s),policy=creditRecoveryPolicy(getLifeDifficulty(s)),o=overdraftReview(s,d);
+ return {overdraftSeasonedYears:o.years,eligibleOverdraft:o.eligible,overdraftPlan:o.plan,overdraftCoveredRemaining:o.coveredRemaining,principal:creditTotal(d.activeLoans),overdraft:Math.max(0,-s.credits),protectedReserve:policy.reserve,
    delinquent:d.activeLoans.filter(l=>l.yearsElapsed>=3&&(!l.restructure||s.currentYear>l.restructure.graceUntil)).length,
    restructured:d.activeLoans.filter(l=>!!l.restructure).length,quarantined:d.quarantinedLoans?.length??0,
    lastAction:d.creditBook?.lastAction,lastAnnual:d.creditBook?.lastAnnual,loans:d.activeLoans};

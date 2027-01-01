@@ -10,6 +10,7 @@ import {
   toggleFleetMothball,
   type WarBondQuote,
 } from '../engine/preYearLedger';
+import {OverdraftRecoverySummary} from './OverdraftRecoverySummary';
 import {getCreditRecovery} from '../engine/creditSinks';
 import {useGameState} from '../context/GameStateContext';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -160,6 +161,8 @@ export const PreYearLedgerModal: React.FC<Props> = ({
           </section>
 
           {(debt.principal>0||debt.overdraft>0||debt.quarantined>0)&&<div data-testid="ledger-credit-recovery" className="uh-alert-strip"><span>Actual note principal {fmtCr(debt.principal)} · Overdraft {fmtCr(debt.overdraft)} · {debt.delinquent} note(s) due for collection. Protected cash reserve {fmtCr(debt.protectedReserve)}. {debt.quarantined?'Disputed records preserved; review via Credit & debt.':'Review existing note repayments and restructuring in Assets → Wealth → Credit & debt. No asset is automatically sold by restructuring.'}</span></div>}
+
+          <OverdraftRecoverySummary recovery={debt} year={state.currentYear} testId="ledger-overdraft-status"/>
 
           {report.spikeReason && (
             <div className="uh-alert-strip" role="status" data-testid="ledger-spike-warning">

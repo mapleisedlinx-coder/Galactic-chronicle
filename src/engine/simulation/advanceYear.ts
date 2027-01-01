@@ -19,6 +19,7 @@ import { ensureMilitaryCombatState } from '../military/rules';
 import { getAnnualYouthClubProgression } from '../youthEngine';
 import { evaluateAnnualEraPressure, resolveDueDecisionRipples, sanitizeDecisionRipples } from '../livingHistory';
 import { processAnnualDebtAndCollectors } from '../creditSinks';
+import {recordOverdraftYear} from '../creditBook';
 import type {
   AnnualReceiptLine,
   ActiveTempEraEvent,
@@ -1087,6 +1088,7 @@ export function ageUpYear(
   const receipt=buildAnnualReceipt(state,nextYear,annualLines,openingForecast);
   // The named execution stages are the receipt: never invent cash to force a match.
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
+  archived=recordOverdraftYear(state,archived);
   archived=recordRegionalCauses(state,archived,catalog);
   archived=reconcileSovereignAppointment(archived,catalog);
   archived=tickReplayProgress(archived);
