@@ -5,22 +5,22 @@
   "runtimeGit": "9850ac19ecae654730c1f0e57d80f39da73759b9",
   "workerHarnessHash": "31fe3b5581b9a0efe913da1b4c5064d01ea98bb9d36fc3a97f65d9b13ceab1c3",
   "contextRecovery": {
-    "inputFiles": 284,
-    "journalFiles": 284,
-    "completeBatches": 284,
+    "inputFiles": 288,
+    "journalFiles": 288,
+    "completeBatches": 288,
     "incompleteBatches": 0,
-    "claimedKeys": 6312,
-    "terminalRowsChecked": 6312,
+    "claimedKeys": 6408,
+    "terminalRowsChecked": 6408,
     "requiresRecovery": false,
     "issues": [],
     "activeObservation": false
   },
   "goal": 15000,
-  "completed": 6312,
-  "remaining": 8688,
+  "completed": 6408,
+  "remaining": 8592,
   "blocked": [],
-  "annualYears": 415576,
-  "receipts": 415576,
+  "annualYears": 421672,
+  "receipts": 421672,
   "anomalies": [],
   "invalid": [],
   "byEra": {
@@ -68,30 +68,30 @@
     },
     "high_republic": {
       "expected": 1000,
-      "complete": 408,
-      "annualYears": 27132,
-      "receipts": 27132,
+      "complete": 432,
+      "annualYears": 28946,
+      "receipts": 28946,
       "anomalies": 0
     },
     "late_republic": {
       "expected": 1000,
-      "complete": 408,
-      "annualYears": 24829,
-      "receipts": 24829,
+      "complete": 432,
+      "annualYears": 26445,
+      "receipts": 26445,
       "anomalies": 0
     },
     "clone_wars": {
       "expected": 1000,
-      "complete": 408,
-      "annualYears": 26242,
-      "receipts": 26242,
+      "complete": 432,
+      "annualYears": 27789,
+      "receipts": 27789,
       "anomalies": 0
     },
     "reign_of_empire": {
       "expected": 1000,
-      "complete": 408,
-      "annualYears": 25301,
-      "receipts": 25301,
+      "complete": 432,
+      "annualYears": 26420,
+      "receipts": 26420,
       "anomalies": 0
     },
     "age_of_rebellion": {
@@ -133,30 +133,30 @@
   "byMode": {
     "casual": {
       "expected": 3750,
-      "complete": 1548,
-      "annualYears": 112254,
-      "receipts": 112254,
+      "complete": 1572,
+      "annualYears": 114068,
+      "receipts": 114068,
       "anomalies": 0
     },
     "standard": {
       "expected": 3750,
-      "complete": 1620,
-      "annualYears": 113776,
-      "receipts": 113776,
+      "complete": 1644,
+      "annualYears": 115392,
+      "receipts": 115392,
       "anomalies": 0
     },
     "hard": {
       "expected": 3750,
-      "complete": 1608,
-      "annualYears": 110000,
-      "receipts": 110000,
+      "complete": 1632,
+      "annualYears": 111547,
+      "receipts": 111547,
       "anomalies": 0
     },
     "survival": {
       "expected": 3750,
-      "complete": 1536,
-      "annualYears": 79546,
-      "receipts": 79546,
+      "complete": 1560,
+      "annualYears": 80665,
+      "receipts": 80665,
       "anomalies": 0
     }
   },
@@ -451,13 +451,13 @@
     },
     "high_republic/casual": {
       "expected": 250,
-      "complete": 72,
-      "annualYears": 5331,
-      "receipts": 5331,
+      "complete": 96,
+      "annualYears": 7145,
+      "receipts": 7145,
       "anomalies": 0,
-      "entered": 72,
+      "entered": 96,
       "minorDeaths": 0,
-      "medianFinalCash": 1777035.5,
+      "medianFinalCash": 1843204.5,
       "maxRank": 14,
       "negativeEnds": 0
     },
@@ -511,13 +511,13 @@
     },
     "late_republic/standard": {
       "expected": 250,
-      "complete": 72,
-      "annualYears": 4535,
-      "receipts": 4535,
+      "complete": 96,
+      "annualYears": 6151,
+      "receipts": 6151,
       "anomalies": 0,
-      "entered": 72,
+      "entered": 96,
       "minorDeaths": 0,
-      "medianFinalCash": 729119,
+      "medianFinalCash": 830740,
       "maxRank": 14,
       "negativeEnds": 0
     },
@@ -571,15 +571,15 @@
     },
     "clone_wars/hard": {
       "expected": 250,
-      "complete": 72,
-      "annualYears": 4639,
-      "receipts": 4639,
+      "complete": 96,
+      "annualYears": 6186,
+      "receipts": 6186,
       "anomalies": 0,
-      "entered": 71,
+      "entered": 94,
       "minorDeaths": 0,
-      "medianFinalCash": 314667.5,
+      "medianFinalCash": 314765,
       "maxRank": 9,
-      "negativeEnds": 0
+      "negativeEnds": 1
     },
     "clone_wars/survival": {
       "expected": 250,
@@ -631,14 +631,14 @@
     },
     "reign_of_empire/survival": {
       "expected": 250,
-      "complete": 72,
-      "annualYears": 3589,
-      "receipts": 3589,
+      "complete": 96,
+      "annualYears": 4708,
+      "receipts": 4708,
       "anomalies": 0,
-      "entered": 64,
-      "minorDeaths": 8,
-      "medianFinalCash": 188256,
-      "maxRank": 8,
+      "entered": 87,
+      "minorDeaths": 10,
+      "medianFinalCash": 187139,
+      "maxRank": 9,
       "negativeEnds": 1
     },
     "age_of_rebellion/casual": {

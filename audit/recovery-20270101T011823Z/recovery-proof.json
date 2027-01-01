@@ -1,0 +1,51 @@
+{
+  "priorHost": "3795e73a1391",
+  "recoveryHost": "7af1947c22ae",
+  "originalPrefixRows": 30,
+  "newSuffixRows": 66,
+  "newAnnualReceipts": 3935,
+  "completed": 6408,
+  "annualReceipts": 421672,
+  "batches": [
+    {
+      "base": "clone_wars-hard-9768-2027-01-01T01-08-50-064Z-5",
+      "originalPrefix": 3,
+      "newSuffix": 21,
+      "replaySha256": "a755acd2f06364ac7b39b0fd0b3d854a81b912f2ff01ea26c58506bfbcfb3892",
+      "prefixSha256": "3275989a6502168856820663bb6ea8f2e5a07f460361e96a9811c791a3776363",
+      "suffixSha256": "238b4a4d97b79ca8e8a0da5be91c510f33782d3a923fdaccc368d5c1cb7a1403",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "63a322eac43d197deada8e7041547dee5d2513929e75c260e131b310498c337b"
+    },
+    {
+      "base": "high_republic-casual-2196-2027-01-01T01-08-50-064Z-5",
+      "originalPrefix": 13,
+      "newSuffix": 11,
+      "replaySha256": "508a46fceed02bc94e71ee4d8accdeeb527a1613f41541754afcce301b0d581b",
+      "prefixSha256": "e821988a5eb88249e5ad8a4b55d951fa998214d46c5c5c72dffe3c80550fa8ff",
+      "suffixSha256": "cf4f4a7eba9dc5ae93ef563f5697c60709a3cea43d72cc16d114726e475cde65",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "63c914202d5c916813fb47c58fe17f1a72709b9fd20750f585fc7a870f9346f2"
+    },
+    {
+      "base": "late_republic-standard-5982-2027-01-01T01-08-50-064Z-5",
+      "originalPrefix": 14,
+      "newSuffix": 10,
+      "replaySha256": "015e28b0f0166503ce1a59848939e4fb107c5a53edf1634f7721967be6acdc49",
+      "prefixSha256": "903e9f17a24fdcafa4bee824db14cc247a420a682eaaa9b8f62ce76bfcdb277c",
+      "suffixSha256": "d3a3ad337951052508bcba556d1c03092bdbeb0745c21a3111f0d602b6969b79",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "6a90bd858972c11f083ef0552171f665fbb7b0781816e9d1e6c8d9077be9e326"
+    },
+    {
+      "base": "reign_of_empire-survival-13554-2027-01-01T01-08-50-064Z-5",
+      "originalPrefix": 0,
+      "newSuffix": 24,
+      "replaySha256": "89505f99968ee64e1b0ba67e37ed3f381e191a0b50ebb7c0c2467d2540ef3382",
+      "prefixSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "suffixSha256": "89505f99968ee64e1b0ba67e37ed3f381e191a0b50ebb7c0c2467d2540ef3382",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "d37d523bdf3a549f3566c878d2f4b5c82fac3b3a2982b45f61ff34a185459be8"
+    }
+  ]
+}
