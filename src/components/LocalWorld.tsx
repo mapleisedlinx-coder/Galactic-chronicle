@@ -56,7 +56,7 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
    <h4 className="text-sm font-bold text-[#FDE68A]">Your connection to this world</h4>
    <p><strong>Current station:</strong> {lived.currentPlace?.name??'Not recorded'} · {v.resident?'Resident':'Visiting'}</p>
    <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}</p>
-   {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
+   {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.unaligned?'Unaligned':belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
    {s.age<18&&<p><strong>Upbringing:</strong> {lived.upbringing.label}. {lived.upbringing.detail}{lived.upbringing.guardian?' · Caregiver: '+lived.upbringing.guardian.name:''}</p>}
    <p><strong>Birthplace:</strong> {lived.birthplace?.name??'Not recorded'}. {s.age>=18?'Affiliation does not automatically grant local office, citizenship or an appointment.':'A child’s location and family context do not establish adult membership.'}</p>
   </section>

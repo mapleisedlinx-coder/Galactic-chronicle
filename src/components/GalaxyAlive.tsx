@@ -98,14 +98,15 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       <h3 className="text-sm font-semibold">Your place in the galaxy</h3>
       <p><strong>Current world:</strong> {lived.currentPlace?.name??'Not recorded'}</p>
       <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}{lived.awayFromResidence?' · Away from home':''}</p>
-      {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
+      {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.unaligned?'Unaligned':belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
       <details className="border-t border-white/10">
         <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Identity and local context</summary>
         <p><strong>Birthplace:</strong> {lived.birthplace?.name??'Not recorded'}</p>
         <p><strong>Upbringing:</strong> {lived.upbringing.label}. {lived.upbringing.detail}</p>
         {lived.upbringing.guardian&&<p><strong>Current caregiver:</strong> {lived.upbringing.guardian.name} · {lived.upbringing.guardian.role}</p>}
         {lived.localCulture&&<p><strong>Local culture:</strong> {lived.localCulture.culture}. {lived.localCulture.custom}</p>}
-        {s.age>=18&&<><p><strong>Appointment:</strong> {belonging.appointmentTitle??(belonging.retired?'Retired':'None recorded')}</p><p><strong>Service:</strong> {belonging.serviceName??'No recorded obligation'}{belonging.serviceStatus?' · '+belonging.serviceStatus:''}</p><p>Personal affiliation is separate from residence, local authority, employment and Force potential.</p></>}
+        {lived.currentPlace&&<p><strong>Recorded local connections:</strong> {lived.community.localContacts} contacts · {lived.community.participations} participation records · {lived.community.contributions} contribution records</p>}
+        {s.age>=18&&<><p><strong>Appointment:</strong> {belonging.appointmentTitle??(belonging.retired?'Retired':'None recorded')}</p><p><strong>Service:</strong> {belonging.serviceName??'No recorded obligation'}{belonging.serviceStatus?' · '+belonging.serviceStatus:''}</p><p>Personal affiliation is separate from residence, local authority, employment and Force potential.</p>{belonging.lastChange&&<p><strong>Last recorded affiliation change:</strong> {formatGalacticYear(belonging.lastChange.year)} · {c.factions.find(f=>f.id===belonging.lastChange?.fromFactionId)?.name??belonging.lastChange.fromFactionId} → {c.factions.find(f=>f.id===belonging.lastChange?.targetFactionId)?.name??belonging.lastChange.targetFactionId}</p>}</>}
       </details>
     </section>
     <details data-testid="people-market-details" className="rounded-lg border border-[#344359] p-2 space-y-2">
@@ -140,7 +141,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
         </label>
         <div className="space-y-2">
           {contacts.map(r=>{
-            const n=r.autonomousLife;const personality=identityFor(r),bond=bondFor(s,r);
+            const n=r.autonomousLife?.contactId===r.id?r.autonomousLife:undefined;const personality=identityFor(r),bond=bondFor(s,r);
             const traits=personTraits(r).slice(0,3);
             const related=connectionsFor(s,r).filter(({other})=>other&&contacts.some(x=>x.id===other.id));
             const known=confidenceText(s,r);
@@ -149,7 +150,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const knownWorld=c.planets.find(p=>p.id===r.currentPlanetId);
             const name=knownWorld?.name??'Location not recorded';
-            const faction=c.factions.find(f=>f.id===n?.factionId)?.name??(n?.factionId==='independent'?'Independent':'Not recorded');
+            const faction=c.factions.find(f=>f.id===n?.factionId)?.name??(n?.factionId==='independent_civilian'?'Independent':'Not recorded');
             const boundary=personalBoundaryFor(s,r);
             const availability=r.alive===false?'Remembered, not available':r.detained?'Detained':!knownWorld?'Current location unconfirmed':knownWorld.id===s.currentPlanetId?'Same world':'On another world';
             const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Occupation not recorded');
@@ -166,7 +167,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 </div>
                 <section data-testid={'person-belonging-'+r.id} className="rounded border border-[#344359] p-2 space-y-1 break-words">
                   <p><strong>Current world:</strong> {name} · {availability}</p>
-                  {n&&(r.age??0)>=18&&<p><strong>Recorded affiliation:</strong> {faction}</p>}
+                  {n&&(r.age??0)>=18&&<p><strong>{r.alive===false?'Last recorded affiliation':'Recorded affiliation'}:</strong> {faction}</p>}
                   {boundary&&<p data-testid={'person-boundary-'+r.id} className="text-[#F4D18C]"><strong>{boundary.source==='player'?'You requested space':r.name+' requested space'}</strong> · until {formatGalacticYear(boundary.untilYear)}</p>}
                 </section>
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
