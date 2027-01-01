@@ -123,7 +123,7 @@ test('11.1 history is not proof of current membership, and a vault heir cannot c
 });
 
 test('11.1 retired ordinary adult can remain neutral without altering earned pension, former occupation or Force ability',()=>{
- const worker=hire(start('galactic_republic',62),j=>j.faction==='galactic_republic'&&!!j.civilianInstitution);
+ const worker=hire({...start('galactic_republic'),age:62},j=>j.faction==='galactic_republic'&&!!j.civilianInstitution);
  const retired=retireFromCareer(worker,c);assert.ok(retired.success,retired.message);
  const s=retired.state,q=quoteAllegianceChange(s,'independent_civilian',c);
  assert.ok(q.eligible);assert.equal(q.serviceExit,null);
