@@ -1,3 +1,4 @@
+import {estateBalanceDisclosure} from './estateBalance';
 import {usablePropertyRecords,restoreRealEstateState} from '../propertyIntegrity';
 import { inheritRegionalLedger } from '../regionalLedger';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
@@ -194,6 +195,8 @@ export function continueAsChild(
       affinity: clamp(Math.max(74, child.affinity), 0, 100),
       age: parentState.age,
       alive: true,
+      ...(parentState.prison&&parentState.prison.yearsRemaining>0?{detained:true,detentionReason:parentState.prison.crimeReason,
+        predecessorDetention:{parentId:parentState.id,handoffYear:parentState.currentYear,releaseYear:parentState.currentYear+parentState.prison.yearsRemaining}}:{}),
       currentPlanetId: parentState.currentPlanetId,
       currentHomeworld: parentState.homeworld,
       occupation: parentState.retirement?.formerJobTitle ?? parentState.careerHistory.findLast(r=>r.endYear===null)?.title,
@@ -838,6 +841,7 @@ export function continueAsChild(
       company,
       consortium,
       grossCredits: Math.max(0, parentState.credits),
+      parentBalance:estateBalanceDisclosure(parentState),
       transferredCredits: hydratedChildState.credits,
       transferredStarshipIds: (hydratedChildState.ownedStarshipIds ?? []).filter(id => inheritance.starshipIds.includes(id)),
       transferredAssetIds: (hydratedChildState.ownedAssetIds ?? []).filter(id => inheritance.assetIds.includes(id)),

@@ -1,4 +1,4 @@
-import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH} from './creditBook';
+import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH,overdraftReview,overdraftCovered} from './creditBook';
 import {getLifeDifficulty} from './difficulty';
 import {lifeDecisionBusy} from './lifeAvailability';
 import { prependChronicle } from './chronicle/entries';
@@ -136,14 +136,16 @@ export interface AnnualDebtTickResult {
 
 /** Guaranteed principal collections only from actual disposable cash after
  * recurring household obligations; unpaid principal remains on the same note. */
-export function quoteDebtCollections(s:CharacterState,nextYear:number,nextAge:number,isPrison:boolean,availableCredits=s.credits) {
+export function quoteDebtCollections(s:CharacterState,nextYear:number,nextAge:number,isPrison:boolean,availableCredits=s.credits,realizedCartelDebit?:number) {
  const loans=creditDebt(s).activeLoans,mode=getLifeDifficulty(s),reserve=creditRecoveryPolicy(mode).reserve;
- let available=creditMoney(Math.max(0,availableCredits-reserve)),principal=0,certainCartel=0;
+ const certainCartel=nextAge>=18&&!isPrison?loans.reduce((sum,l)=>sum+(l.isSyndicate&&l.principalRemaining>0&&l.yearsElapsed+1>=4?Math.max(1200,Math.round(l.principalRemaining*.22)):0),0):0;
+ // Preserve disposable household funds after known compulsory collections.
+ let available=creditMoney(Math.max(0,availableCredits-reserve-(realizedCartelDebit??certainCartel))),principal=0;
  const payments:Record<string,number>={};
  if(nextAge>=18&&!isPrison){
    for(const l of loans){
      if(l.yearsElapsed+1<3)continue;
-     if(l.isSyndicate){if(l.yearsElapsed+1>=4)certainCartel+=Math.max(1200,Math.round(l.principalRemaining*.22));continue;}
+     if(l.isSyndicate)continue;
      if(l.restructure&&nextYear<=l.restructure.graceUntil)continue;
      const due=Math.min(l.principalRemaining,l.restructure?Math.max(250,Math.round(l.principalRemaining*.10)):Math.max(800,Math.round(l.principalRemaining*.25)));
      const pay=creditMoney(Math.min(due,available));
@@ -166,7 +168,15 @@ export function processAnnualDebtAndCollectors(
   rng: RngFn = Math.random
 ): AnnualDebtTickResult {
   const prevDebt = creditDebt(state);
-  const collection=quoteDebtCollections(state,nextYear,nextAge,isPrison);
+  const cartelDebits=new Map<string,number>();
+  let realizedCartelDebit=0;
+  if(nextAge>=18&&!isPrison)for(const loan of prevDebt.activeLoans){
+    const elapsed=loan.yearsElapsed+1;
+    if(!loan.isSyndicate||loan.principalRemaining<=0||elapsed<3||!(rng()<(elapsed>=4?1:.6)))continue;
+    const penalty=Math.max(1200,Math.round(loan.principalRemaining*.22));
+    cartelDebits.set(loan.loanId,penalty);realizedCartelDebit+=penalty;
+  }
+  const collection=quoteDebtCollections(state,nextYear,nextAge,isPrison,state.credits,realizedCartelDebit);
   const logs: ChronicleEntry[] = [];
   let creditsDelta = 0;
   let principalPaid = 0;
@@ -183,9 +193,8 @@ export function processAnnualDebtAndCollectors(
 
     if (nextAge >= 18 && !isPrison && agedLoan.yearsElapsed >= 3 && agedLoan.principalRemaining > 0) {
       if (agedLoan.isSyndicate) {
-        const shakedownChance = agedLoan.yearsElapsed >= 4 ? 1 : 0.6;
-        if (rng() < shakedownChance) {
-          const penalty = Math.max(1200, Math.round(agedLoan.principalRemaining * 0.22));
+        const penalty=cartelDebits.get(loan.loanId)??0;
+        if (penalty>0) {
           creditsDelta -= penalty;
           healthDelta -= 10;
           moraleDelta -= 8;
@@ -230,7 +239,7 @@ export function processAnnualDebtAndCollectors(
     }
   }
 
-  if (nextAge >= 18 && !isPrison && state.credits <= -2500 && rng() < 0.45) {
+  if (nextAge >= 18 && !isPrison && state.credits <= -2500 && rng() < 0.45 && -state.credits-overdraftCovered(state)>=2500) {
     const surcharge = 450;
     creditsDelta -= surcharge;
     moraleDelta -= 6;
@@ -352,8 +361,8 @@ export function repayLoan(state:CharacterState,loanId:string,mode:'quarter'|'ful
  return {state:{...state,credits:q.closingCredits,debtState:recordCreditTransaction(state,debt,nextLoans,{kind:'repay',year:state.currentYear,cashIn:0,cashOut:q.amount,issued:0,paid:q.amount,forgiven:0,loanIds:[loanId]}),chronicle:prependChronicle(entry,state.chronicle)},success:true,message:msg};
 }
 export function getCreditRecovery(s:CharacterState){
- const d=creditDebt(s),policy=creditRecoveryPolicy(getLifeDifficulty(s));
- return {principal:creditTotal(d.activeLoans),overdraft:Math.max(0,-s.credits),protectedReserve:policy.reserve,
+ const d=creditDebt(s),policy=creditRecoveryPolicy(getLifeDifficulty(s)),o=overdraftReview(s,d);
+ return {overdraftSeasonedYears:o.years,eligibleOverdraft:o.eligible,overdraftPlan:o.plan,overdraftCoveredRemaining:o.coveredRemaining,principal:creditTotal(d.activeLoans),overdraft:Math.max(0,-s.credits),protectedReserve:policy.reserve,
    delinquent:d.activeLoans.filter(l=>l.yearsElapsed>=3&&(!l.restructure||s.currentYear>l.restructure.graceUntil)).length,
    restructured:d.activeLoans.filter(l=>!!l.restructure).length,quarantined:d.quarantinedLoans?.length??0,
    lastAction:d.creditBook?.lastAction,lastAnnual:d.creditBook?.lastAnnual,loans:d.activeLoans};

@@ -1,3 +1,5 @@
+import {computeTabBadges} from './navigation/badges';
+import {buildTodayPriorityDeck} from './todayDeck';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
@@ -69,6 +71,9 @@ test('manifest import and fork scope rejects forged records and dispatch during 
  const s=make(),q=quote(s,c,'tatooine',loads[0])!,sent=dispatch(s,c,'tatooine',loads[0],'fixed'),m=sent.winds!.manifest!;
  assert.equal(m.paidNow,q.paidNow);assert.equal(m.paidNow!+m.heldBasis!,m.cost);
  const wrong={...sent,id:'another-life'};assert.equal(activeFreightManifest(wrong,c),undefined);assert.equal(restoreFreightManifest(wrong)?.manifest,undefined);
+ assert.ok(computeTabBadges(sent,c).assets.items.some(x=>/freight|shipment|cargo|delivery/i.test(x.text)));
+ assert.ok(!computeTabBadges(wrong,c).assets.items.some(x=>/freight|shipment|cargo|delivery/i.test(x.text)));
+ assert.ok(!buildTodayPriorityDeck(wrong,c).cards.some(x=>x.id==='today_delivery'));
  const other={...nextYear(wrong)};assert.equal(advanceWinds(sent,other,c),other);
  const future={...sent,winds:{...sent.winds!,manifest:{...m,year:sent.currentYear+2}}};assert.equal(activeFreightManifest(future,c),undefined);
  const {owner:_,route:__,id:___,paidNow:____,heldBasis:_____,...legacy}=m;

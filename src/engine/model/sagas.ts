@@ -318,7 +318,10 @@ export interface LoanOfferDef {
 export type CreditSource='ordinary-note'|'emergency-war-bond';
 export type CreditIssue = {owner:string;route:string;year:number;serial:number;source:CreditSource;cash:number;principal:number;openingCredits:number;closingCredits:number};
 export type CreditRestructure = {year:number;mode:'casual'|'standard'|'hard'|'survival';before:number;paid:number;forgiven:number;remaining:number;annualRate:number;graceUntil:number};
-export type CreditReceipt = {kind:'borrow'|'repay'|'war-bond'|'restructure'|'annual';owner:string;route:string;year:number;revision:number;openingCredits:number;closingCredits:number;openingPrincipal:number;closingPrincipal:number;issued:number;paid:number;forgiven:number;cashIn:number;cashOut:number;interestDebited?:number;loanIds:string[]};
+export type CreditReceipt = {kind:'borrow'|'repay'|'war-bond'|'restructure'|'annual';owner:string;route:string;year:number;revision:number;openingCredits:number;closingCredits:number;openingPrincipal:number;closingPrincipal:number;issued:number;paid:number;forgiven:number;cashIn:number;cashOut:number;interestDebited?:number;overdraftDischarged?:number;loanIds:string[]};
+export type OverdraftYear = {year:number;age:number;opening:number;closing:number};
+export type OverdraftPlan = {year:number;mode:'casual'|'standard'|'hard'|'survival';seasoned:number;discharged:number;openingOverdraft:number;remainingOverdraft:number;protectedOverdraft:number;graceUntil:number;annualRate:number;annualRatePct:number;annualInterestCap:number;disposableSharePct:25;proof:OverdraftYear[];filingRevision:number;closedYear?:number};
+export type OverdraftRecord = {version:1;owner:string;route:string;years:OverdraftYear[];coveredRemaining:number;plan?:OverdraftPlan};
 export type CreditBook = {version:1;owner:string;route:string;nextIssue:number;revision:number;lastBorrowYear?:number;lastWarBondYear?:number;lastRestructureYear?:number;lastAction?:CreditReceipt;lastAnnual?:CreditReceipt;reviewRequired?:true};
 export interface ActiveLoanRecord {
   loanId: string;
@@ -363,5 +366,6 @@ export interface DebtAndCreditSinkState {
   totalCreditsLostToSinks: number;
   lastSinkActionYear?: Record<string, number>;
   creditBook?:CreditBook;
+  overdraft?:OverdraftRecord;
   quarantinedLoans?:unknown[];
 }

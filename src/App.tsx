@@ -1,3 +1,4 @@
+import {hasPendingMobility} from './engine/lifeAvailability';
 import {describeReplayStart} from './engine/replay';
 import {sovereignAppointment} from './engine/sovereignScenario/model';
 import { PlayingSaveBadge } from './components/PlayingSaveBadge';
@@ -714,7 +715,7 @@ function AppInner({ resume }: { resume: boolean }) {
       } else if (directive.targetTab) {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
-          scrollTargetId: ({
+          scrollTargetId: directive.scrollTargetId ?? ({
             active_galactic_siege: 'factions-sieges',
             canon_flashpoint_ready: 'galaxy-canon-divergence',
             yearly_sovereign_agenda: 'yearly-sovereign-agenda-card',
@@ -789,7 +790,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
   const turnBlocked = Boolean(
-    state.pendingEventId ||
+    hasPendingMobility(state) || state.pendingEventId ||
       state.pendingTransitionId ||
       state.pendingCareerMilestoneId ||
       state.pendingTurningPoint ||

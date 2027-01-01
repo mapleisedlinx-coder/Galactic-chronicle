@@ -1,3 +1,4 @@
+import {GEAR_STIPEND} from '../gearStipendTerms';
 import { prependChronicle } from '../chronicle/entries';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { clampInteger as clamp } from '../limits';
@@ -150,7 +151,7 @@ export function advanceAlternateEraCrisis(
           itemId: `crisis_flagship_${altEra.id}`,
           itemName: rewardAssetName!,
           itemDescription: `Legendary dreadnought flagship awarded for decisively ending the ${altEra.crisisVector}.`,
-          annualStipend: 12000,
+          annualStipend: GEAR_STIPEND.crisis,
           passiveBonus: {
             type: 'combat_check',
             value: 12,

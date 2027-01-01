@@ -25,6 +25,7 @@ import {
   getAvailableCapersForState,
   getYouthClubById,
   getYouthCaregiver,
+  youthDrillAvailable,
   getYouthPacingSummary,
   getYouthStageForAge,
   joinYouthClub,
@@ -34,6 +35,7 @@ import {
   type YouthActionResult,
   type YouthKeepsakeDef,
 } from '../engine/youthEngine';
+import { youthNavigation } from '../engine/navigation/youth';
 import { CollapsibleSection } from './CollapsibleSection';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { YouthRotatingDrill } from './YouthRotatingDrill';
@@ -77,14 +79,16 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
       rewardSummary: string;
       success: boolean;
     } | null>(null);
-    const [showClubs, setShowClubs] = useState(false);
+    const [showClubs, setShowClubs] = useState(!activeClub);
 
     useEffect(() => {
       setLastOutcome(null);
-      setShowClubs(false);
     }, [state.id, state.age]);
 
-    const drillPlayedThisYear = journey.drillPlayedAge === state.age;
+    useEffect(() => {
+      setShowClubs(!activeClub);
+    }, [state.id, state.age, activeClub]);
+
     const caperDoneThisYear = journey.caperPlayedAge === state.age;
 
     const commitYouthResult = (res: YouthActionResult) => {
@@ -105,11 +109,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
     const actionBlocked = busy || supervisionBlocked;
     const yearsToAdult = Math.max(0, 18-state.age);
     const showRiteSection = state.age >= 15 && state.age <= 16;
-    const remainingActions =
-      (caperDoneThisYear ? 0 : 1) +
-      (drillPlayedThisYear || supervisionBlocked ? 0 : 1) +
-      (!journey.firstKeepsakeId ? 1 : 0) +
-      (showRiteSection && !journey.riteCompletedId ? 1 : 0);
+    const { next } = youthNavigation(state);
 
     return (
       <CollapsibleSection
@@ -121,15 +121,15 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             : `${yearsToAdult} yr${yearsToAdult === 1 ? '' : 's'} to Age 18`
         }`}
         meta={
-          busy ? 'Resolve current decision' : remainingActions > 0 ? 'Optional activities' : 'Activities completed'
+          busy ? 'Resolve current decision' : next ? 'Optional activities' : 'No optional activities ready'
         }
-        metaAccentClass={remainingActions > 0 ? 'text-[#E0A43E]' : 'text-[#4EBA87]'}
+        metaAccentClass={next ? 'text-[#E0A43E]' : 'text-[#4EBA87]'}
         icon={<Sparkles className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
         open={open}
         onToggle={onToggle}
       >
         <div className="datapad-card-body space-y-3">
-          {state.age <= 5 && <p className="text-xs leading-relaxed text-[#CBD5E1]">{caregiver ? `Caregiver-guided play with ${caregiver.name}.` : 'No available local caregiver is recorded. Your first keepsake and quiet play are still available; supervised drills can wait.'} Activities are optional and confer no adult authority.</p>}
+          {state.age <= 5 && <p className="text-xs leading-relaxed text-[#CBD5E1]">{caregiver ? `Caregiver-guided play with ${caregiver.name}.` : 'Supervised drills need a local caregiver. You can choose a keepsake once and enjoy quiet play once a year.'} Activities are optional and confer no adult authority.</p>}
           {busy && <p className="text-xs text-[#F4D18C]">Resolve your current decision before optional activities.</p>}
           {/* 1. Four-Stage Childhood Roadmap & Chapter Pacing Strip */}
           <div className="space-y-2">
@@ -267,7 +267,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
           {/* 2. First Childhood Keepsake Pick (once per life, Ages 0-16) */}
           {!journey.firstKeepsakeId && (
             <div
-              data-testid="youth-first-keepsake"
+              data-testid="youth-first-keepsake" role="group" aria-label="First keepsake"
               className="rounded-xl border border-[#38BDF8]/35 bg-[#0B1522] p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">
@@ -304,10 +304,10 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
           )}
 
           {/* 3. Rotating Yearly Skill Drills (Reflex, Memory, Holo-Targets, Datapad Slicing) */}
-          {!actionBlocked && <YouthRotatingDrill state={state} open={open} onCommitResult={commitYouthResult} />}
+          {youthDrillAvailable(state) && <YouthRotatingDrill state={state} open={open} onCommitResult={commitYouthResult} />}
 
           {/* 4. Yearly Multi-Choice Childhood Adventures */}
-          <div data-testid="youth-capers-section" className="space-y-2.5">
+          <div data-testid="youth-capers-section" role="group" aria-label="Childhood adventures" className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
@@ -367,14 +367,14 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
 
           {/* 5. Youth Crew / Club Selector (Ages 6-16) */}
           {state.age >= 6 && (
-            <div className="rounded-xl border border-[#243449] bg-[#0B111B] p-3 space-y-2">
+            <div data-testid="youth-crew-section" role="group" aria-label="Youth crew" className="rounded-xl border border-[#243449] bg-[#0B111B] p-3 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs font-bold text-white flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
                     <span>Youth Crew &amp; After-School Club</span>
                   </div>
-                  <div className="text-[11px] text-[#94A3B8] truncate">
+                  <div className="text-[11px] text-[#94A3B8] break-words">
                     {activeClub
                       ? `Active: ${activeClub.name} (+${activeClub.annualCredits} cr/yr)`
                       : 'Join a crew for yearly stats & pocket credits'}
@@ -382,6 +382,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                 </div>
                 <button
                   type="button"
+                  aria-expanded={showClubs}
+                  aria-controls="youth-crew-options"
                   onClick={() => setShowClubs((v) => !v)}
                   className="min-h-[44px] px-3 rounded-lg border border-[#2B3E57] bg-[#101824] text-[11px] font-semibold text-[#7DD3FC] hover:border-[#38BDF8] shrink-0"
                 >
@@ -389,8 +391,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                 </button>
               </div>
 
-              {(showClubs || !activeClub) && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              {showClubs && (
+                <div id="youth-crew-options" className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                   {YOUTH_CLUBS.map((club) => {
                     const isCurrent = journey.clubId === club.id;
                     const locked = Boolean(club.requiresForceSensitive && !state.forceSensitive) || state.age < club.minAge || journey.clubJoinedYear === state.currentYear;
@@ -437,7 +439,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
           {/* 6. Age 15-16 Signature Coming-of-Age Rite of Passage (Compact Preview Before 15) */}
           {showRiteSection ? (
             <div
-              data-testid="youth-rite-section"
+              data-testid="youth-rite-section" role="group" aria-label="Rite of passage"
               className="rounded-xl border-2 border-[#E0A43E]/60 bg-[#14110B] p-3.5 space-y-2.5"
             >
               <div className="flex items-center justify-between gap-2">

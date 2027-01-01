@@ -15,6 +15,12 @@ test('each directory destination has a distinct persistent id and can be found b
   for (const entry of entries) assert.equal(searchEntries(entries, entry.label)[0].id, entry.id);
 });
 
+test('free activities shortcut does not promise free adult deep talk', () => {
+  const entry = searchEntries(entries, 'Free activities')[0];
+  assert.equal(entry.id, 'free-activities');
+  assert.match(entry.hint, /Free basic chat/);
+  assert.match(entry.hint, /Adult deep talk may cost 1 AP/);
+});
 test('search matches multiple terms, punctuation and accents across fields', () => {
   assert.equal(searchEntries(entries, ' BÁCTA med-bay ')[0].id, 'bacta');
   assert.equal(searchEntries(entries, 'jobs military')[0].id, 'jobs');

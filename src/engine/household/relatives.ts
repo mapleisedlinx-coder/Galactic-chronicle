@@ -2,6 +2,7 @@ import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type { CharacterState, OwnedPetRecord, RelationshipRecord } from '../types';
 import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './state';
+import {activePredecessorDetention} from '../dynasty/predecessorDetention';
 
 // ============================================================================
 // 1. FAMILY & LIVING NPC AUTONOMY (SPEND TIME ALL, IN-LAWS, ACADEMIES, CRISES)
@@ -138,6 +139,7 @@ export function resolveNpcLifeCrisis(
   }
 
   if (action === 'bail') {
+    if(activePredecessorDetention(rel,state))return {state,ok:false,message:'The predecessor must complete the recorded sentence; no bail entitlement is documented.'};
     if (!rel.detained) return { state, ok: false, message: `${rel.name} is not detained.` };
     const cost = rel.bailCost ?? 1500;
     if (state.credits < cost) {

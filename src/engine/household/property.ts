@@ -1,5 +1,12 @@
 import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {isScenarioCurrentJob} from '../sovereignScenario/model';
+import {getTierAuthorityProfile} from '../governance/authority';
+import {findJobInStateOrCatalog} from '../governance/registry';
+import {isElectedOfficeJobId,isPoliticalCatalogJob,makeElectedOfficeJobId} from '../elections/office';
+import {heldOfficeJurisdictionLock} from '../elections/jurisdiction';
+import {getElectionCatalog} from '../elections/rules';
 import { AGE_GATES, checkIndependentHousingAccess } from '../ageAndRoleGates';
 import type {
   CharacterState,
@@ -14,45 +21,62 @@ import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './
 // 5. POLITICS 2.0 — AUTHORITARIAN STATECRAFT & REGIME DECREES (TIER 12+)
 // ============================================================================
 
+/** Legacy statecraft remains an ordinary appointment feature, not a shortcut
+ * into a scenario-owned public treasury or a reward from historical rank.
+ * The same quote guards both the visible controls and actual settlement. */
+export function getRegimeDecreeOverview(state:CharacterState,catalog:GameCatalog) {
+  const unavailable=(reason:string)=>({rankTier:0,eligible:false,reason});
+  const office=(()=>{
+    if(!state.alive||state.prison||state.retirement)return unavailable('An active, living office holder is required.');
+    if(state.age<AGE_GATES.SENATE_FLOOR_POLITICS)return unavailable(`Executive regime decrees require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`);
+    if(isScenarioCurrentJob(state))return unavailable('Use the Sovereign Room and its actual public treasury. Legacy private regime decrees are unavailable in a scenario office.');
+    if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return unavailable('Resolve the current required decision before issuing a decree.');
+    const job=findJobInStateOrCatalog(state,catalog,state.currentJobId);
+    const noOffice='Requires a current eligible political office at Tier XII+. A former title or historical rank does not confer authority.';
+    if(!job||job.rankTier<12||job.faction!==state.factionId)return unavailable(noOffice);
+    // A lawful supreme elected office is political by its own actual term,
+    // even in an era's nonstandard council/patronage regimes.
+    const elected=isElectedOfficeJobId(job.id);
+    if(!elected&&!isPoliticalCatalogJob(job))return unavailable(noOffice);
+    const profile=getTierAuthorityProfile(state,catalog);
+    if((!elected&&profile.trackCategory!=='political')||profile.effectiveAuthorityTier<12)return unavailable(noOffice);
+    const rows=state.careerHistory.filter(h=>h.endYear===null);
+    const row=rows[0];
+    if(rows.length!==1||!row||row.source==='sovereign-scenario'||row.jobId!==job.id||row.title!==job.title||row.factionId!==job.faction||row.rankTier!==job.rankTier||!Number.isSafeInteger(row.startYear)||row.startYear>state.currentYear)
+      return unavailable('The current office must have an actual open appointment record.');
+    let rank=profile.effectiveAuthorityTier;
+    if(elected){
+      const held=state.electionState?.heldOffice;
+      const def=held&&getElectionCatalog(catalog).tiers.find(t=>t.id===held.tierId&&t.tierNumber===held.tierNumber);
+      if(!held||!def||heldOfficeJurisdictionLock(state,catalog,held)||(held.linkedJobId??makeElectedOfficeJobId(held.tierId,held.factionId,held.eraId))!==job.id||held.termYears!==def.termYears||held.termYearsLeft>held.termYears)
+        return unavailable('The elected office is not supported by a current lawful term.');
+      rank=Math.min(rank,def.unlockedPoliticalRankTier);
+    }
+    if(rank<12)return unavailable('The recorded current office does not authorize Tier XII executive statecraft.');
+    return {rankTier:rank,eligible:true,reason:null};
+  })();
+  const ovh=ensureLivingOverhaulState(state);
+  const choices=OVERHAUL_CATALOG.regimeDecrees.map(decree=>{
+    // This legacy route owns no public treasury account. Ordinary political
+    // decrees may charge a real private fee, never invent a public transfer.
+    const reason=office.reason??(decree.id==='siphon_sector_treasury'||decree.creditsGain>0?'No public treasury is owned by this legacy route. Use the Sovereign Room when an actual public account is available.'
+      :office.rankTier<decree.minTier?`Requires current Rank Tier ${decree.minTier}+.`
+      :ovh.lastDecreeYear===state.currentYear?'Already enacted an executive regime decree this year.'
+      :!Number.isFinite(state.credits)||state.credits<decree.costCredits?`Need ${decree.costCredits.toLocaleString()} cr to execute ${decree.title}.`:null);
+    return {decree,eligible:reason===null,reason};
+  });
+  return {office,choices};
+}
+
 export function executeRegimeDecree(
   state: CharacterState,
   decreeId: RegimeDecreeId,
   catalog: GameCatalog,
   rng: RngFn = Math.random
 ): { state: CharacterState; ok: boolean; coupTriggered: boolean; message: string } {
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
-    return {
-      state,
-      ok: false,
-      coupTriggered: false,
-      message: `Executive regime decrees require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
-    };
-  }
-  const decree = OVERHAUL_CATALOG.regimeDecrees.find((d) => d.id === decreeId);
-  if (!decree) return { state, ok: false, coupTriggered: false, message: 'Regime decree not found.' };
-
-  const activeJob = catalog.jobs.find((j) => j.id === state.currentJobId);
-  const currentTier = Math.max(activeJob?.rankTier ?? 0, state.highestRankTier ?? 0);
-  if (currentTier < decree.minTier) {
-    return {
-      state,
-      ok: false,
-      coupTriggered: false,
-      message: `Requires Rank Tier ${decree.minTier}+ to enact ${decree.title}.`,
-    };
-  }
-  const ovh = ensureLivingOverhaulState(state);
-  if (ovh.lastDecreeYear === state.currentYear) {
-    return { state, ok: false, coupTriggered: false, message: 'Already enacted an executive regime decree this year.' };
-  }
-  if (state.credits < decree.costCredits) {
-    return {
-      state,
-      ok: false,
-      coupTriggered: false,
-      message: `Need ${decree.costCredits.toLocaleString()} cr to execute ${decree.title}.`,
-    };
-  }
+  const quote=getRegimeDecreeOverview(state,catalog).choices.find(q=>q.decree.id===decreeId);
+  if(!quote?.eligible)return {state,ok:false,coupTriggered:false,message:quote?.reason??'Regime decree not found.'};
+  const decree=quote.decree,ovh=ensureLivingOverhaulState(state);
 
   const nextAuthority = clamp(ovh.regimeAuthority + decree.authorityDelta, 0, 100);
   let nextCoupRisk = clamp(ovh.regimeCoupRisk + decree.coupRiskDelta, 0, 100);
@@ -70,11 +94,11 @@ export function executeRegimeDecree(
           : 'Constitutional';
 
   const currentRep = state.factionRep[state.factionId] ?? 50;
-  let nextCredits = state.credits - decree.costCredits + decree.creditsGain;
+  let nextCredits = state.credits - decree.costCredits;
   let nextMorale = clamp(state.stats.morale + decree.moraleDelta, 0, 100);
   let nextRep = clamp(currentRep + decree.factionRepDelta, 0, 100);
   let coupTriggered = false;
-  let msg = `Enacted ${decree.title}! Regime is now ${nextTitle} (Authority ${nextAuthority}/100, Coup Risk ${nextCoupRisk}%).`;
+  let msg = `Enacted ${decree.title}! Paid ${decree.costCredits.toLocaleString()} cr in household fees; no public funds were credited to your household. Regime is now ${nextTitle} (Authority ${nextAuthority}/100, Coup Risk ${nextCoupRisk}%).`;
 
   if (nextCoupRisk >= 55 && rng() < (nextCoupRisk - 40) / 100) {
     coupTriggered = true;
@@ -92,6 +116,7 @@ export function executeRegimeDecree(
     }
   }
 
+  if(coupTriggered)msg+=` Household decree fee ${decree.costCredits.toLocaleString()} cr; no public funds credited.`;
   return {
     ok: true,
     coupTriggered,

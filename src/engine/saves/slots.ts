@@ -1,3 +1,4 @@
+import {estateBalanceDisclosure,readEstateBalanceDisclosure} from '../dynasty/estateBalance';
 import {getCuratedScenarioById} from '../curatedScenarios';
 import {replayRun,replayTemplate} from '../replay/model';
 import {sovereignScenarioRecord,sovereignScenarioDefinition,scenarioOfficeActive} from '../sovereignScenario/model';
@@ -326,6 +327,9 @@ function dynastyTransitionRevision(parent:CharacterState,next:CharacterState,slo
  if(getActiveSaveSlotId()!==slot||parent.id===next.id||(pendingHall&&(pendingHall.id!=='legend_'+parent.id||pendingHall.archivedYear!==parent.currentYear)))return {valid:false,revision:null};
  if(mode==='estate'){
   if(!receipt||receipt.version!==1||receipt.parentId!==parent.id||receipt.heirId!==next.id||receipt.year!==parent.currentYear||next.currentYear!==parent.currentYear)return {valid:false,revision:null};
+  // Newly prepared signed disclosure must match the actual parent snapshot.
+  // Legacy receipts without this optional field are still readable.
+  if(receipt.parentBalance!==undefined){const actual=estateBalanceDisclosure(parent),shown=readEstateBalanceDisclosure(receipt.parentBalance,receipt.grossCredits);if(!shown||shown.signedCredits!==actual.signedCredits||shown.overdraftLiability!==actual.overdraftLiability)return {valid:false,revision:null};}
  }else{
   const scenario=next.vaultScenario;
   if(receipt||!scenario||scenario.version!==1||scenario.mode!=='vault_scenario'||scenario.parentId!==parent.id||scenario.heirId!==next.id||scenario.sourceYear!==parent.currentYear||scenario.sourceEraId!==parent.eraId||scenario.targetYear!==next.currentYear||scenario.targetEraId!==next.eraId||next.parentEntryId!==parent.id)return {valid:false,revision:null};

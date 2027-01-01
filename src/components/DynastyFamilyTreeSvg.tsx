@@ -593,10 +593,15 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
             <p>{formatGalacticYear(state.handoffReceipt.year)} · {state.handoffReceipt.mode==='early'?'Living retirement':'After death'} · {state.handoffReceipt.willDirectiveId.replaceAll('_',' ')}</p>
             <div className="grid grid-cols-2 gap-2">
               <p>Gross parent credits<br/><b>{state.handoffReceipt.grossCredits.toLocaleString()} cr</b></p>
-              <p>Estate debt<br/><b>{state.handoffReceipt.inheritance.debt.toLocaleString()} cr</b></p>
+              <p>Estate note principal<br/><b>{state.handoffReceipt.inheritance.debt.toLocaleString()} cr</b></p>
               <p>Calculated share<br/><b>{state.handoffReceipt.inheritance.creditsShare.toLocaleString()} cr</b></p>
               <p>Heir starting credits<br/><b>{state.handoffReceipt.transferredCredits.toLocaleString()} cr</b></p>
             </div>
+            {state.handoffReceipt.parentBalance?<div className="space-y-1" data-testid="legacy-handoff-parent-balance">
+              <p>Signed parent household balance: <b data-testid="legacy-handoff-signed-credits">{state.handoffReceipt.parentBalance.signedCredits.toLocaleString()} cr</b></p>
+              <p>Overdraft already included in that balance: <b data-testid="legacy-handoff-overdraft">{state.handoffReceipt.parentBalance.overdraftLiability.toLocaleString()} cr</b></p>
+              <p className="text-[#94A3B8]">Historical predecessor liability only; no debt was inherited from this balance.</p>
+            </div>:<p className="text-[#94A3B8]" data-testid="legacy-handoff-balance-unknown">An older receipt: the signed parent balance and any overdraft were not separately recorded.</p>}
             <p>Company: {state.handoffReceipt.company.receives?state.handoffReceipt.company.name:'Not received'} · Consortium: {state.handoffReceipt.consortium.receives?state.handoffReceipt.consortium.name:'Not received'}</p>
             {([['Ships',state.handoffReceipt.transferredStarshipIds],['Assets',state.handoffReceipt.transferredAssetIds],['Properties',state.handoffReceipt.transferredPropertyIds],['Venues',state.handoffReceipt.transferredVenueIds]] as const).map(([label,ids])=><div key={label} className="break-all"><b>{label} ({ids.length})</b><p>{ids.join(', ')||'None'}</p></div>)}
             <p className="text-[#94A3B8]">Historical settlement only. Assets and balances may have changed since this handoff.</p>

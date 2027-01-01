@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
@@ -21,6 +21,7 @@ import {
   ensureLivingOverhaulState,
   enrollNightUniversity,
   executeRegimeDecree,
+  getRegimeDecreeOverview,
   interactWithColleague,
   OVERHAUL_CATALOG,
   performMilitaryLifeAction,
@@ -28,6 +29,7 @@ import {
   selectMilitarySpecialization,
   type ColleagueActionDef,
 } from '../engine/livingGalaxyOverhaul';
+import {useGameState} from '../context/GameStateContext';
 import { playDatapadTone } from '../engine/sound';
 import { CollapsibleSection } from './CollapsibleSection';
 
@@ -255,14 +257,19 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
   onCommitExpansionState,
 }) => {
   const ovh = useMemo(() => ensureLivingOverhaulState(state), [state]);
+  const {latestStateRef}=useGameState();
+  const [decreeFeedback,setDecreeFeedback]=useState('');
+  const route=state.timeline?.id??state.id;
+  useEffect(()=>setDecreeFeedback(''),[state.id,route,state.currentYear,state.currentJobId]);
+  const regime=useMemo(()=>getRegimeDecreeOverview(state,catalog),[state,catalog]);
   if (!onCommitExpansionState || state.age < 16) return null;
 
   const activeJob = state.currentJobId
     ? catalog.jobs.find((j) => j.id === state.currentJobId) ?? null
     : null;
-  const currentTier = Math.max(activeJob?.rankTier ?? 0, state.highestRankTier ?? 0);
+  const currentTier = regime.office.rankTier;
+  const showRegime=regime.office.eligible||(activeJob?.rankTier??0)>=12||(state.highestRankTier??0)>=12;
   const therapyDone = ovh.lastCombatTherapyYear === state.currentYear;
-  const decreeDone = ovh.lastDecreeYear === state.currentYear;
 
   const handleSelectSpec = (specId: MilitarySpecializationId) => {
     const res = selectMilitarySpecialization(state, specId);
@@ -277,9 +284,12 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
   };
 
   const handleRegimeDecree = (decreeId: RegimeDecreeId) => {
-    const res = executeRegimeDecree(state, decreeId, catalog);
-    playDatapadTone(res.coupTriggered ? 'alert' : 'victory');
-    onCommitExpansionState(res.state, res.message);
+    const latest=latestStateRef.current;
+    if(!latest||latest!==state){setDecreeFeedback('The office or decision changed; review the current terms.');return;}
+    const res = executeRegimeDecree(latest, decreeId, catalog);
+    setDecreeFeedback(res.message);
+    playDatapadTone(res.ok ? 'confirm' : 'alert');
+    if(res.ok)onCommitExpansionState(res.state, res.message);
   };
 
   return (
@@ -363,13 +373,13 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
       </CollapsibleSection>
 
       {/* Politics 2.0: Authoritarian Statecraft & Regime Decrees (Tier 12+) */}
-      {currentTier >= 12 && (
+      {showRegime && (
         <CollapsibleSection
           sectionKey="overhaul_politics_regime"
           defaultOpen
           compact
           testId="politics-regime-panel"
-          title={`Politics 2.0 — Executive Regime Statecraft (Tier ${currentTier})`}
+          title={regime.office.eligible?`Executive regime statecraft · Current Tier ${currentTier}`:'Executive regime statecraft · Unavailable'}
           meta={`${ovh.regimeTitle} · Coup ${ovh.regimeCoupRisk}%`}
           metaAccentClass={ovh.regimeCoupRisk >= 50 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}
           icon={<Crown className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />}
@@ -378,18 +388,17 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
         >
           <div className="p-3.5 space-y-2.5">
             <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-              Decrees have no AP cost; selected outcomes may cause treasury losses from a coup. Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
+              Decrees use no AP; displayed household fees and possible coup losses are personal costs. This legacy route does not pay private public-treasury rewards. Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
               <strong>{ovh.regimeAuthority}</strong> · Coup Risk{' '}
               <strong className={ovh.regimeCoupRisk >= 50 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
                 {ovh.regimeCoupRisk}%
               </strong>
             </div>
 
+            {regime.office.reason&&<p role="status" data-testid="regime-office-lock" className="text-xs text-[#F4D18C]">{regime.office.reason}</p>}
+            {decreeFeedback&&<p role="status" data-testid="regime-decree-feedback" className="text-xs text-[#CBD5E1]">{decreeFeedback}</p>}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {OVERHAUL_CATALOG.regimeDecrees.map((dec) => {
-                const lockedTier = currentTier < dec.minTier;
-                const canEnact =
-                  !lockedTier && !decreeDone && state.credits >= dec.costCredits && state.alive;
+              {regime.choices.map(({decree:dec,eligible:canEnact,reason}) => {
                 return (
                   <button
                     key={dec.id}
@@ -400,16 +409,12 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
                     className="min-h-[58px] p-2.5 rounded-lg border border-[#3F3017] bg-[#100D08] text-left hover:border-[#E0A43E] disabled:opacity-40"
                   >
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold text-white">
-                      <span className="truncate">{dec.title}</span>
+                      <span className="min-w-0 break-words text-left">{dec.title}</span>
                       <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">
-                        {lockedTier
-                          ? `Tier ${dec.minTier}+`
-                          : dec.costCredits > 0
-                            ? `${dec.costCredits.toLocaleString()} cr fee · 0 AP`
-                            : '0 cr fee · 0 AP'}
+                        {canEnact?`${dec.costCredits.toLocaleString()} cr fee · 0 AP`:'Unavailable'}
                       </span>
                     </div>
-                    <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-0.5">{dec.summary}</div>
+                    <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-0.5">{dec.summary}</div>{reason&&regime.office.eligible&&<p className="mt-1 text-[11px] text-[#F4D18C] whitespace-normal break-words">{reason}</p>}
                   </button>
                 );
               })}

@@ -53,6 +53,8 @@ export interface RelationshipRecord {
   lastAdvisedYear?: number;
   detained?: boolean;
   detentionReason?: string;
+  /** The living predecessor’s actual remaining sentence at the handoff. */
+  predecessorDetention?: {parentId:string;handoffYear:number;releaseYear:number};
   bailCost?: number;
   addiction?: string | null;
   academyId?: string | null;
@@ -129,6 +131,12 @@ export interface VaultScenarioReceipt {
   mode: 'vault_scenario';
 }
 
+/** Snapshot of the parent only; separate from regulated loan principal. */
+export interface EstateBalanceDisclosure {
+  signedCredits: number;
+  overdraftLiability: number;
+}
+
 export interface HandoffReceipt {
   version: 1;
   id: string;
@@ -143,6 +151,8 @@ export interface HandoffReceipt {
   company: { name?: string; beneficiary?: string; receives: boolean; transfers: boolean; stake: number };
   consortium: { name?: string; beneficiary?: string; receives: boolean; transfers: boolean; stake: number };
   grossCredits: number;
+  /** Absent in older receipts; never infer an unrecorded signed balance. */
+  parentBalance?: EstateBalanceDisclosure;
   transferredCredits: number;
   transferredStarshipIds: string[];
   transferredAssetIds: string[];
@@ -209,6 +219,8 @@ export interface SuccessionReadinessPreview {
   hasLivingChildren: boolean;
   reconciledWill: ReconciledWillState;
   grossCredits: number;
+  parentBalance: EstateBalanceDisclosure;
+  /** Outstanding recorded loan principal, not the already-signed overdraft. */
   totalDebt: number;
   netEstate: number;
   institutionEndowmentGift: number;

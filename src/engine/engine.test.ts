@@ -870,7 +870,7 @@ test('Career milestones unlock command ships, unique gear, and passive bonuses a
   assert.ok(claimed.state.unlockedMilestoneIds.includes('ms_mil_imperial_star_destroyer'));
   assert.equal(claimed.state.ownedUniqueGear.length, 1);
   assert.equal(claimed.state.credits, creditsBefore + 14000);
-  assert.equal(getMilestoneAnnualStipendTotal(claimed.state), 4200);
+  assert.equal(getMilestoneAnnualStipendTotal(claimed.state,empCatalog), 4200);
 
   // Passive bonus (+10 Combat) applies to evaluateStatCheck
   const combatCheck = evaluateStatCheck(claimed.state, { stat: 'combat', threshold: 50 }, empCatalog);

@@ -1,3 +1,4 @@
+import {GEAR_STIPEND} from '../gearStipendTerms';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -246,7 +247,7 @@ export function executeMythicSovereignAction(
             itemId: mythicRelicId,
             itemName: `Tier XV Sovereign Armada Signet (${facName})`,
             itemDescription: 'Transcendent command seal conferring supreme fleet authority across every charted hyperlane.',
-            annualStipend: 10000,
+            annualStipend: GEAR_STIPEND.mythicArmada,
             passiveBonus: {
               type: 'all_checks',
               value: 10,
@@ -415,7 +416,7 @@ export function executeMythicSovereignAction(
           itemId: cosmicRelicId,
           itemName: `Tier XX Eternal Cosmic Regalia (${facName})`,
           itemDescription: 'Immortal crown-seal of Tier XX sovereignty conferring universal command authority across all 15 eras.',
-          annualStipend: 18000,
+          annualStipend: GEAR_STIPEND.mythicCosmic,
           passiveBonus: {
             type: 'all_checks',
             value: 15,

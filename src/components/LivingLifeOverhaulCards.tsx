@@ -1,3 +1,4 @@
+import {activePredecessorDetention} from '../engine/dynasty/predecessorDetention';
 import React, { useMemo, useState } from 'react';
 import {
   Building2,
@@ -133,14 +134,14 @@ export const FamilyOverhaulBar: React.FC<OverhaulLifeCardProps> = ({
                       >
                         Visit Detention (+12 Bond)
                       </button>
-                      <button
+                      {activePredecessorDetention(rel,state)?<span className="text-xs text-[#CBD5E1]">Recorded sentence: {activePredecessorDetention(rel,state)!.releaseYear-state.currentYear} year(s) remain.</span>:<button
                         type="button"
                         disabled={state.credits < (rel.bailCost ?? 1500)}
                         onClick={() => handleCrisis(rel.id, 'bail')}
                         className="min-h-[44px] px-3 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold disabled:opacity-40"
                       >
                         Post Bail ({(rel.bailCost ?? 1500).toLocaleString()} cr)
-                      </button>
+                      </button>}
                     </>
                   )}
                   {rel.addiction && (

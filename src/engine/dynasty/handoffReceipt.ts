@@ -1,4 +1,5 @@
 import type { HandoffReceipt, VaultScenarioReceipt } from '../types';
+import {readEstateBalanceDisclosure} from './estateBalance';
 
 const directives = new Set(['equal_children', 'primary_heir', 'spouse_and_heirs', 'institution_endowment', 'galactic_charity']);
 const cashDirectives = new Set(['equal_children', 'primary_heir', 'spouse_and_heirs', 'galactic_charity']);
@@ -28,7 +29,11 @@ export function readHandoffReceipt(value: unknown, heirId: string, currentYear: 
       !ids(p.starshipIds) || !ids(p.assetIds) || !optionalIds(p.realEstatePropertyIds) || !optionalIds(p.venueIds) ||
       p.isPosthumous !== (value.mode === 'posthumous') || !amount(p.childrenCount) ||
       (p.trustBonus !== undefined && !amount(p.trustBonus))) return undefined;
-  return value as unknown as HandoffReceipt;
+  // Old receipts keep their original documented facts. A malformed optional
+  // disclosure is not a reason to erase an otherwise valid historical handoff.
+  const parentBalance=readEstateBalanceDisclosure(value.parentBalance,Number(value.grossCredits));
+  const {parentBalance:_unverified,...base}=value;
+  return {...base,...(parentBalance?{parentBalance}:{})} as unknown as HandoffReceipt;
 }
 
 export function readVaultScenario(value:unknown, heirId:string, currentYear:number): VaultScenarioReceipt|undefined {

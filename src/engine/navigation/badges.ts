@@ -3,9 +3,10 @@ import type { CharacterState, GameCatalog } from '../types';
 import { checkPromotionEligibility } from '../simulation/promotions';
 import { ADULT_AGE, getPlayableChildren } from '../enginePrimitives';
 import { ensureSagaExpansionState } from '../saga/state';
-import { ensureLivingCompanionState } from '../livingCompanions';
+import { ensureLivingCompanionState,quoteLivingCompanionQuest } from '../livingCompanions';
+import {activeFreightManifest} from '../freightManifest';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { ensureYouthJourneyState } from '../youthEngine';
+import { youthNavigation } from './youth';
 import { getYearlySovereignAgenda } from '../sovereignAgenda';
 import type { PrimaryTabId } from './tabs';
 import type { TabBadgeItem, TabBadgeInfo } from './preferences';
@@ -55,47 +56,7 @@ export function computeTabBadges(
     };
   }
 
-  let youthReady = 0;
-  const youthItems: TabBadgeItem[] = [];
-  if (state.age <= 16) {
-    const journey = ensureYouthJourneyState(state);
-    if (!journey.firstKeepsakeId) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Choose first keepsake',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-first-keepsake',
-      });
-    }
-    if (journey.drillPlayedAge !== state.age) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Yearly youth drill',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-reflex-drill',
-      });
-    }
-    if (journey.caperPlayedAge !== state.age) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Yearly youth caper',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-capers-section',
-      });
-    }
-    if (state.age >= 15 && !journey.riteCompletedId) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Rite of passage ready',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-rite-section',
-      });
-    }
-  }
+  const youthItems = state.age <= 16 ? youthNavigation(state).badges : [];
 
   const chronicleCount = unreadEventNotice ? 1 : 0;
   const chronicleAlert = unreadEventNotice === 'galactic';
@@ -132,7 +93,7 @@ export function computeTabBadges(
   const buybackCount = state.pendingAssetBuybacks?.length ?? 0;
   const assetAlerts = state.prison ? 0 :
     Number(Boolean(state.pendingCourtMartial)) + buybackCount;
-  const hasFreightManifest = !state.prison && Boolean(state.winds?.manifest);
+  const hasFreightManifest = !state.prison && Boolean(activeFreightManifest(state,catalog));
   const assetCount = assetAlerts + Number(hasFreightManifest);
   const assetItems: TabBadgeItem[] = [];
   if (!state.prison) {
@@ -183,7 +144,7 @@ export function computeTabBadges(
     activeRescue +
     (urgentFrontline ? 1 : 0) +
     (sovereignAgendaPending ? 1 : 0) +
-    (state.prison ? 0 : youthReady);
+    youthItems.length;
   const pathItems: TabBadgeItem[] = [];
   if (sovereignAgendaPending) {
     pathItems.push({
@@ -264,7 +225,7 @@ export function computeTabBadges(
       urgent: true,
     });
   }
-  if (!state.prison && youthItems.length > 0) pathItems.push(...youthItems);
+  pathItems.push(...youthItems);
 
   const canSeeWarAlerts = state.age >= ADULT_AGE;
   const activeSiegesCount = canSeeWarAlerts ? (state.activeSieges ?? []).length : 0;
@@ -307,11 +268,7 @@ export function computeTabBadges(
   }
 
   const companions = ensureLivingCompanionState(state);
-  const questReadyCount = companions.roster.filter(
-    (c) =>
-      (!c.stageOneCompleted && c.loyalty >= 30) ||
-      (c.stageOneCompleted && !c.stageTwoCompleted && c.loyalty >= 65)
-  ).length;
+  const questReadyCount=companions.roster.filter(m=>quoteLivingCompanionQuest(state,m.companionId,m.stageOneCompleted?2:1).ready).length;
   const prisonAlert = Boolean(state.prison);
   const hasIllness = Boolean(state.deepLife?.activeIllnesses.length);
   const medicalAlert = Boolean(state.activeInjury || state.stats.health < 75 || hasIllness);

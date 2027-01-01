@@ -1,3 +1,4 @@
+import {GEAR_STIPEND} from '../gearStipendTerms';
 import { recordApexOutcome } from './apexProof';
 import { foundingImpact } from './divergenceImpact';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -843,7 +844,7 @@ export function executeGalacticDirective(
         itemId: superItemId,
         itemName: tpl.superprojectItemName,
         itemDescription: `${tpl.superprojectSub} (${tpl.superprojectLore})`,
-        annualStipend: 4500,
+        annualStipend: GEAR_STIPEND.superproject,
         passiveBonus: {
           type: 'all_checks',
           value: 10,

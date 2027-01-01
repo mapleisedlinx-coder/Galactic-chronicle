@@ -41,7 +41,7 @@ export const routes: Route[] = [
   ['frontlines', 'Conflict', 'Frontlines', 'path', 'duty', 'Operation Meridian, military squad, supplies, command, rescue and pension', 'frontlines'],
   ['tribunal', 'Conflict', 'Court-martial', 'assets', 'wealth', 'Answer a summons or appeal your sentence', 'recovery-and-alias-panel'],
   ['recovery', 'Money', 'Asset recovery & aliases', 'assets', 'wealth', 'Buy back seized assets, review scars or adopt an alias', 'recovery-and-alias-panel'],
-  ['free-activities', 'Life', 'Free activities', 'self', 'overview', '0 cr · 0 AP · conversations, family call, handmade keepsake, rest and strategy club', 'everyday'],
+  ['free-activities', 'Life', 'Free activities', 'self', 'overview', '0 cr · Free basic chat, family call, keepsake, rest and strategy club · Adult deep talk may cost 1 AP', 'everyday'],
   ['overview', 'Life', 'Life overview', 'self', 'overview', 'Character, health and priorities for this year'],
   ['support', 'Life', 'Family support', 'self', 'living', 'Get a day of rest with a trusted friend or relative', 'family-support'],
   ['visits', 'Life', 'Family visits', 'self', 'overview', 'Homecoming, friendships, childhood, sibling claims and dreams', 'life-visits'],

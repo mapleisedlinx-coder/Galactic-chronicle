@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
+import {createCharacter,adoptFoundling,commitCrimeSidegig,continueAsChild,ageUpYear,migrateCharacterState} from './engine';
+import {readGuardianRescue} from './childMortality';
+import {resolveTurningPointChoice} from './dramaticPacing';
+import {resolveNpcLifeCrisis} from './household/relatives';
+import {activePredecessorDetention} from './dynasty/predecessorDetention';
+test('actual living detained predecessor is unavailable until the recorded remaining term completes',()=>{
+ const c=buildCatalogForEra('old_republic'),p=createCharacter(c,{name:'Parent audit',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',startingAge:30,sandboxRules:{difficulty:'survival',childMortality:'off',startingCreditsOverride:3000,frequency:0,instability:0}},makeSeededRng(82055));
+ const a=adoptFoundling(p,c,'Ward',()=>0);assert.ok(a.success&&a.child,a.message);assert.equal(a.child.age,0);
+ const rolls=[.99,.99,0];const k=commitCrimeSidegig(a.state,'crime_droid_fencing',c,0,()=>rolls.shift()??.99);assert.equal(k.state.prison?.yearsRemaining,2,k.message);
+ const h=continueAsChild(k.state,a.child.id,c,makeSeededRng(991));assert.ok(h.success,h.message);const id='parent_'+k.state.id;
+ const round=(v:typeof h.state)=>migrateCharacterState(JSON.parse(JSON.stringify(v)),false)!;const contact=(v:typeof h.state)=>v.relationships.find(r=>r.id===id)!;
+ const saved=round(h.state);assert.ok(saved);assert.equal(saved.parentEntryId,k.state.id);assert.equal(contact(saved).detained,true);assert.equal(activePredecessorDetention(contact(saved),saved)?.releaseYear,k.state.currentYear+2);
+ assert.equal(resolveNpcLifeCrisis(saved,id,'bail').state,saved);
+ const first=ageUpYear(saved,c,()=>0);assert.equal(first.age,1);assert.equal(first.currentYear,saved.currentYear+1);assert.equal(contact(first).detained,true);assert.equal(contact(first).autonomousLife,undefined);assert.ok(readGuardianRescue(first.guardianRescue,first));assert.equal(first.guardianRescue?.guardianId,undefined);assert.equal(first.pendingTurningPoint?.subjectName,undefined);
+ const loaded=round(first);const calm=resolveTurningPointChoice(loaded,loaded.pendingTurningPoint!.choices.find(x=>x.id.startsWith('stabilize/'))!.id,c).state;assert.ok(calm.alive);assert.equal(calm.credits,loaded.credits);assert.equal(calm.age,loaded.age);assert.equal(calm.guardianRescue,undefined);
+ const second=ageUpYear(calm,c,()=>0);assert.equal(second.age,2);assert.equal(second.currentYear,saved.currentYear+2);assert.equal(contact(second).detained,false);assert.equal(activePredecessorDetention(contact(second),second),undefined);assert.ok(second.chronicle.some(e=>e.title.includes('Completed Their Recorded Sentence')));
+ assert.equal(readGuardianRescue(second.guardianRescue,second)?.guardianId,id);const healed=resolveTurningPointChoice(second,second.pendingTurningPoint!.choices.find(x=>x.id.startsWith('stabilize/'))!.id,c).state;assert.ok(healed.alive);assert.equal(healed.credits,second.credits);assert.equal(healed.age,second.age);assert.equal(round(healed).relationships.find(r=>r.id===id)?.detained,false);
+});

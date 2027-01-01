@@ -47,7 +47,10 @@ const available=(s:Life)=>s.age>=18&&!lifeDecisionBusy(s)&&!s.pendingProceduralE
 export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):Employer {
  const specialty=specialtyFor(job); const n=careerNetwork(s);
  const prior=n.active;
- if(continuing&&prior&&prior.specialty===specialty&&prior.factionId===job.faction&&prior.civilianLineId===job.civilianInstitution?.lineId)return prior;
+ if(continuing&&prior&&prior.specialty===specialty&&prior.factionId===job.faction&&prior.civilianLineId===job.civilianInstitution?.lineId){
+  const required=getRequiredPlanetsForJob(job,c);
+  if(!required.length||required.some(p=>p.id===prior.planetId))return prior;
+ }
  const planet=c.planets.find(p=>p.id===s.currentPlanetId)?.name??'Local';
  const faction=c.factions.find(f=>f.id===job.faction)?.shortName??'Independent';
  return {id:[job.faction,s.currentPlanetId,...(job.civilianInstitution?[job.civilianInstitution.lineId]:[]),specialty].join('/'),planetId:s.currentPlanetId,factionId:job.faction,specialty,civilianLineId:job.civilianInstitution?.lineId,
@@ -59,7 +62,10 @@ export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
  if(s.age<18||!s.alive||s.sandboxRules?.challenge!=null)return s;
  const n=careerNetwork(s), job=getJobById(c,s.currentJobId);
  if(!job||!isJobAgeEligible(s.age,job))return clearCareerAppointment(s);
- const employer=employerFor(s,c,job,true);
+ const required=getRequiredPlanetsForJob(job,c),currentAllowed=!required.length||required.some(p=>p.id===s.currentPlanetId),priorAllowed=required.some(p=>p.id===n.active?.planetId);
+ if(!currentAllowed&&!priorAllowed)return clearCareerAppointment(s);
+ const stationState=!currentAllowed&&priorAllowed?{...s,currentPlanetId:n.active!.planetId}:s;
+ const employer=employerFor(stationState,c,job,true);
  if(n.active?.id===employer.id){
    if(!available(s))return s;
    const risk=layoffRisk(s,c,job,employer);
@@ -124,7 +130,8 @@ export function actualCareerStation(s:Life,raw:GameCatalog):{job:JobData;employe
 }
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;
- return employerFor(s,c,job,true);
+ const employer=employerFor(s,c,job,true),required=getRequiredPlanetsForJob(job,c);
+ return !required.length||required.some(p=>p.id===employer.planetId)?employer:undefined;
 }
 function interviewReference(s:Life,job:JobData){
  const p=s.relationships.find(r=>r.alive!==false&&!r.detained&&r.affinity>=65&&r.occupation&&(
@@ -163,6 +170,16 @@ export function recordCareerHire(before:Life,after:Life,c:GameCatalog,job:JobDat
  careerNetwork:{...n,active:employer,assignedYear:after.currentYear,notice:undefined,interview:prep?{...prep,used:true}:n.interview,
  records:[...n.records,text].slice(-50)},
  chronicle:after.chronicle.map((e,i)=>i===0&&e.type==='career'?{...e,body:e.body+' '+text}:e)};
+}
+// A real promotion adopts its legal posting without moving an unbound lawful station.
+export function recordCareerPromotion(before:Life,after:Life,c:GameCatalog,job:JobData):Life {
+ if(after.age<18||!after.alive||after.sandboxRules?.challenge!=null||before.id!==after.id||before.currentYear!==after.currentYear||after.currentJobId!==job.id)return after;
+ const n=careerNetwork(after),prior=actualCareerStation(before,c),required=getRequiredPlanetsForJob(job,c);
+ const priorPlanet=prior?.employer.planetId,station=priorPlanet&&(!required.length||required.some(p=>p.id===priorPlanet))?priorPlanet:after.currentPlanetId;
+ if(required.length&&!required.some(p=>p.id===station))return after;
+ const employer=employerFor({...after,currentPlanetId:station},c,job,!!prior),same=prior?.employer.id===employer.id;
+ return {...after,relationships:scopeRelations(after,employer.id),workplace:after.workplace&&!same?{...after.workplace,salaryBonusPct:0}:after.workplace,
+  careerNetwork:{...n,active:employer,assignedYear:after.currentYear,notice:undefined,records:[...n.records,employer.name+' confirmed the promotion to '+job.title+'.'].slice(-50)}};
 }
 function addNote(s:Life,title:string,body:string):Life{
  return {...s,chronicle:prependChronicle(makeChronicle(s,'careerNetwork','career',title,body),s.chronicle)};

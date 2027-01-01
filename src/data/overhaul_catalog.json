@@ -297,10 +297,10 @@
       "costCredits": 8500,
       "authorityDelta": 24,
       "coupRiskDelta": 16,
-      "creditsGain": 12000,
+      "creditsGain": 0,
       "factionRepDelta": -4,
       "moraleDelta": 2,
-      "summary": "+24 Authority · +12,000 cr Levy · +16% Coup Risk"
+      "summary": "+24 Authority · +16% Coup Risk · No private levy payout"
     },
     {
       "id": "purge_political_rival",
@@ -318,15 +318,15 @@
     {
       "id": "siphon_sector_treasury",
       "title": "Divert Sector Treasury Reserve",
-      "subtitle": "Channel off-ledger infrastructure funds into your personal dynasty vault",
+      "subtitle": "Requires a real scoped public treasury account",
       "minTier": 12,
       "costCredits": 0,
       "authorityDelta": -6,
       "coupRiskDelta": 14,
-      "creditsGain": 48000,
+      "creditsGain": 0,
       "factionRepDelta": -8,
       "moraleDelta": 5,
-      "summary": "+48,000 cr Personal Vault · +14% Scandal/Coup Risk"
+      "summary": "Not available in legacy statecraft · Use the actual Sovereign Room public account"
     },
     {
       "id": "proclaim_sovereign_mandate",
@@ -336,10 +336,10 @@
       "costCredits": 25000,
       "authorityDelta": 35,
       "coupRiskDelta": 22,
-      "creditsGain": 75000,
+      "creditsGain": 0,
       "factionRepDelta": 14,
       "moraleDelta": 10,
-      "summary": "Absolute Regime State · +75,000 cr Imperial Tribute · High Rebellion Risk"
+      "summary": "Absolute Regime State · High Rebellion Risk · No private tribute payout"
     }
   ],
   "planetaryDistricts": [
