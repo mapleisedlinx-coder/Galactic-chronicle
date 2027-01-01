@@ -54,7 +54,11 @@ test('actual annual market loss is an arrear, no household guarantor; contributi
  const s=founder(),planet=c.planets.find(p=>p.id===s.currentPlanetId)!,winds=opening(s,c),living=ensureLivingGalaxy5(s,c);
  const condition=makeWorldCondition(planet.id,planet.name,'blockade',s.currentYear,3,s.factionId,'Controlled adverse environment','QA fixture');
  const mature=syncBusinessEmpireOnJobChange({...s,currentJobId:t(20).id},c);
- const distressed={...mature,businessEmpire:{...mature.businessEmpire!,staffCount:250000,isPublic:true},galactic_heat:100,
+ // This controlled stress scenario explicitly supplies a real, available
+ // local adult confidant. 11.1 no longer invents a local witness from an
+ // adult-start family whose present location was never established.
+ const witness={id:'enterprise-local-witness',name:'Local mentor witness',role:'Mentor',age:35,alive:true,affinity:80,species:'Human',speciesId:'human',currentPlanetId:planet.id,currentHomeworld:planet.name};
+ const distressed={...mature,relationships:[witness],businessEmpire:{...mature.businessEmpire!,staffCount:250000,isPublic:true},galactic_heat:100,
   winds:{...winds,regions:winds.regions.map(r=>r.name===planet.region?{...r,jobs:0}:r)},livingGalaxy5:{...living,worldConditions:{...living.worldConditions,[planet.id]:condition}}};
  const q=computeBusinessEmpireSnapshot(distressed,c),annual=q.operatingReceipt;assert.ok(q.annualOperatingLoss>0);assert.ok(annual.closingArrears>0);assertReceipt(annual);assert.equal(annual.ownerCompensation,0);assert.equal(annual.ownerDividend,0);
  const next=ageUpYear(distressed,c,()=>.97),b=treasuryOf(next.businessEmpire!);assert.deepEqual(b.lastAnnual,annual);
@@ -62,7 +66,7 @@ test('actual annual market loss is an arrear, no household guarantor; contributi
  assert.equal(b.cash,0);assert.equal(b.arrears,annual.closingArrears);assert.equal(hireBusinessStaff(next,c).success,false);
  // The severe heat fixture produces a real annual decision. Resolve it using
  // the engine before the company can receive capital; no extra cash/AP granted.
- assert.ok(next.pendingProceduralEvent);assert.equal(transferBusinessCapital(next,c,'contribute',b.arrears+1000).success,false);
+ assert.equal(next.pendingProceduralEvent?.id,'reactive_notoriety_home_stakeout');assert.ok(next.pendingProceduralEvent?.prompt.includes(witness.name));assert.equal(transferBusinessCapital(next,c,'contribute',b.arrears+1000).success,false);
  const resolved=resolveEventChoice(next,next.pendingProceduralEvent!.choices[0].id,c,()=>.97);assert.ok(resolved.success,resolved.message);
  const ready=resolved.state;assert.equal(ready.pendingEventId,null);assert.equal(ready.pendingProceduralEvent,null);assert.ok(ready.credits>=b.arrears+1000);
  const funded=fund(ready,b.arrears+1000),household=funded.credits;
