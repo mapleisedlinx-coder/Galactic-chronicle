@@ -11,7 +11,7 @@ import {createCharacter,applyForJob} from '../../src/engine/engine.ts';
 import {checkJobEligibility,resignFromJob} from '../../src/engine/simulation/employment.ts';
 const input=process.env.CAREER_SMOKE_JOURNALS?.split(':')??[];
 const manifest=gunzipSync(fs.readFileSync('docs/audit/job-career-phase2-manifest.jsonl.gz')).toString().trimEnd().split('\n').map(JSON.parse);
-const ctx={pin:'fee8dcc98221849ce7cb6f085c46d373c5c57c96',mode:'non-counting-smoke',hash:'73bb2ab7e8daef25a874ea71567b3876adb0478539e754e8ceb69cebe834b885'};
+const ctx={pin:'fee8dcc98221849ce7cb6f085c46d373c5c57c96',mode:'non-counting-smoke',legacyQualificationSmoke:true,hash:'73bb2ab7e8daef25a874ea71567b3876adb0478539e754e8ceb69cebe834b885'};
 const actual=input.flatMap(f=>fs.readFileSync(f,'utf8').trimEnd().split('\n').map(JSON.parse));
 test('actual same-ID same-year rehire has distinct exact history index/key and closed former source',()=>{
  const c=buildCatalogForEra('old_republic'),s=createCharacter(c,{name:'Rehire QA',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',startingAge:24},makeSeededRng(7731));

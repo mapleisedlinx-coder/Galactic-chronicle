@@ -9,7 +9,7 @@ import {serviceJobGroup} from '../../src/engine/serviceJobCatalog.ts';
 const catalog=new Map(),cat=e=>{if(!catalog.has(e))catalog.set(e,buildCatalogForEra(e));return catalog.get(e);};
 const integer=Number.isSafeInteger,finite=Number.isFinite,cents=n=>Math.round(n*100),nonempty=x=>typeof x==='string'&&x.length>0;
 const endReasons=new Set(['death','retirement','performance-dismissal','era-closure','event-closure','appointment-closure','same-id-rehire','era-transition','event-reassignment','annual-reassignment','appointment-reassignment']);
-export function validateCareerResult(r,m,{pin,mode,hash}){
+export function validateCareerResult(r,m,{pin,mode,hash,legacyQualificationSmoke=false}){
  const errors=[],need=(ok,msg)=>{if(!ok)errors.push(msg);};
  if(!r||!m)return ['missing row or manifest key'];
  need(r.schemaVersion===2,'schema version');
@@ -21,11 +21,25 @@ export function validateCareerResult(r,m,{pin,mode,hash}){
  need(finite(r.actualSalary)&&finite(r.actualPension),'signed payroll amount');
  need(Array.isArray(r.attempts)&&r.attempts.length>=1&&r.attempts.length<=3&&r.attemptCount===r.attempts.length,'bounded controlled attempts');
  if(Array.isArray(r.attempts))need(new Set(r.attempts.filter(a=>a.owner!=null).map(a=>a.owner)).size===r.attempts.filter(a=>a.owner!=null).length,'independent attempt owner uniqueness');
- const classes=['controlled-higher-rank-rehire','controlled-qualification-actual-hire-or-progression','intrinsic-catalog-incompatible','bounded-controlled-attempts-not-entered','unverified'];
+ const classes=['bounded-personal-cap-qualification','controlled-higher-rank-rehire','controlled-qualification-actual-hire-or-progression','intrinsic-catalog-incompatible','bounded-controlled-attempts-not-entered','unverified'];
  need(classes.includes(r.entryClassification),'honest entry classification');
  if(r.actualEntry)need(r.entryClassification===(r.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'),'controlled source classification');
- if(!r.actualEntry)need(r.entryClassification===(r.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':r.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'),'nonentry classification');
+ if(!r.actualEntry)need(r.entryClassification===(r.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':r.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':r.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'),'nonentry classification');
  if(Array.isArray(r.attempts))r.attempts.forEach((a,i)=>{need(a.attemptIndex===i&&a.attemptSeed===attemptSeedFor(m.seed,i),'attempt seed '+i);if(i<r.attempts.length-1)need(!a.actualEntry&&a.status==='entry-ineligible','only pre-entry qualification retry');else need(a.actualEntry===r.actualEntry&&a.status===r.status&&a.reason===r.reason&&a.owner===r.owner&&a.attemptSeed===r.attemptSeed,'selected attempt matches row');});
+ // Old non-counting diagnostics are retained as historical artifacts only.
+ // Never allow an official row to inherit an over-cap controlled qualification.
+ if(Array.isArray(r.attempts))for(const [i,a]of r.attempts.entries()){
+  const q=a.setup?.qualification;if(!q)continue;
+  if(legacyQualificationSmoke&&mode==='non-counting-smoke'&&!q.effectiveCaps)continue;
+  const caps=q.effectiveCaps,requested=q.qualificationRequested,after=q.qualificationAfter,before=q.qualificationBefore,keys=['intellect','combat','charisma','forceLevel'],value=(v,k)=>k==='forceLevel'?v?.forceLevel:v?.stats?.[k];
+  need(q.controlled===true&&typeof q.forceSensitive==='boolean'&&caps&&requested&&after&&before&&Array.isArray(q.capLimited),'recorded actual qualification caps '+i);
+  if(caps&&requested&&after&&before){
+   need(keys.every(k=>integer(caps[k])&&caps[k]>=50&&caps[k]<=100&&integer(value(requested,k))&&value(requested,k)>=0&&value(requested,k)<=100&&integer(value(after,k))&&value(after,k)===(k==='forceLevel'&&!q.forceSensitive?0:Math.max(0,Math.min(caps[k],value(requested,k))))&&finite(value(before,k))),'canonical personal cap settlement '+i);
+   need(JSON.stringify(q.capLimited)===JSON.stringify(keys.filter(k=>value(after,k)<value(requested,k))),'disclosed cap-limited fields '+i);
+  }
+  if(a.reason==='controlled-personal-cap-qualification')need(a.status==='entry-ineligible'&&!a.actualEntry&&Array.isArray(a.controlledCapGaps)&&a.controlledCapGaps.length>0&&a.controlledCapGaps.length===a.entryReasons?.length,'bounded controlled profile, not intrinsic refusal '+i);
+  if(i===r.attempts.length-1)need(JSON.stringify(q)===JSON.stringify(r.controlledFixture?.qualification),'selected qualification matches actual attempt '+i);
+ }
  if(r.owner!=null)need(nonempty(r.owner)&&integer(r.finalAge)&&r.finalAge>=0&&integer(r.finalYear)&&nonempty(r.finalEra)&&finite(r.finalCredits)&&typeof r.alive==='boolean','final life metadata');
  if(r.entrySettlement){const q=r.entrySettlement;need(q.owner===r.owner&&integer(q.year)&&nonempty(q.jobId)&&q.controlledInduced===true&&finite(q.beforeCredits)&&finite(q.afterCredits)&&finite(q.actualDelta)&&cents(q.beforeCredits)+cents(q.actualDelta)===cents(q.afterCredits),'explicit controlled signing settlement');}
  const chain=r.careerChain;if(!Array.isArray(chain)){errors.push('career chain missing');return errors;}

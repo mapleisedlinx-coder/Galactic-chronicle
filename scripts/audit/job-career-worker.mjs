@@ -25,6 +25,7 @@ import {lifeDecisionBusy} from '../../src/engine/lifeAvailability.ts';
 import {travelToPlanet,getTravelCost} from '../../src/engine/simulation/travel.ts';
 import {actualCareerStation} from '../../src/engine/careerNetwork.ts';
 import {isGarCloneJob,serviceJobGroup} from '../../src/engine/serviceJobCatalog.ts';
+import {enforceAttributeHardCaps,getEffectiveAttributeCap} from '../../src/engine/statGrowth.ts';
 const catalogs=new Map(),getCatalog=era=>{if(!catalogs.has(era))catalogs.set(era,buildCatalogForEra(era));return catalogs.get(era);};
 const cents=n=>Math.round(n*100);
 const proofCount=s=>readApexProof(s)?.outcomes?.length??0;
@@ -80,7 +81,7 @@ function applyExact(s,j,c){
  const r=applyForJob(s,j.id,c,stance?.id);
  return {...r,reasons:r.success?[]:[{id:'resolver',gap:r.message}]};
 }
-function qualified(s,j,prior){
+export function qualifyControlledEntry(s,j,prior){
  // Qualification fixture, once before actual entry; no synthetic proof,
  // work years, treasury, elected office or reward. Explicitly logged.
  const min=j.requirements.minStats??{},stat={...s.stats};
@@ -90,7 +91,12 @@ function qualified(s,j,prior){
  const old={stats:s.stats,forceLevel:s.forceLevel,forceAlignment:s.forceAlignment,factionRep:s.factionRep[j.faction],credits:s.credits};
  const rep=Math.min(100,Math.max(s.factionRep[j.faction]??0,j.requirements.minFactionRep??j.requirements.reputation??0,75));
  let n={...s,stats:stat,factionRep:{...s.factionRep,[j.faction]:rep},credits:Math.max(s.credits,3000),...(force?{forceLevel:Math.max(s.forceLevel,f.minForceLevel??0,Math.min(95,45+j.rankTier*3)),forceAlignment:tag==='light'?75:tag==='dark'?-75:0}:{})};
- const fixture={controlled:true,qualificationBefore:old,qualificationAfter:{stats:n.stats,forceLevel:n.forceLevel,forceAlignment:n.forceAlignment,factionRep:n.factionRep[j.faction],credits:n.credits},priorHistory:null};
+ const snapshot=x=>({stats:{...x.stats},forceLevel:x.forceLevel,forceAlignment:x.forceAlignment,factionRep:x.factionRep[j.faction],credits:x.credits});
+ const requested=snapshot(n),keys=['intellect','combat','charisma','forceLevel'],effectiveCaps=Object.fromEntries(keys.map(k=>[k,getEffectiveAttributeCap(n,k)]));
+ n=enforceAttributeHardCaps(n);
+ const after=snapshot(n),value=(v,k)=>k==='forceLevel'?v.forceLevel:v.stats[k];
+ const capLimited=keys.filter(k=>value(after,k)<value(requested,k));
+ const fixture={controlled:true,qualificationBefore:old,qualificationRequested:requested,qualificationAfter:after,effectiveCaps,capLimited,forceSensitive:n.forceSensitive,priorHistory:null};
  if(prior){
   assert.equal(n.careerHistory.length,0,'no fake coexisting historical career');
   const h={jobId:j.id,title:j.title,factionId:j.faction,rankTier:j.rankTier,startYear:n.currentYear,endYear:n.currentYear,yearsServed:0,source:'audit-controlled-prerequisite'};
@@ -269,16 +275,16 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
   if(s.currentJobId&&s.currentJobId!==startJob.id)return finish('entry-ineligible','controlled-pre-entry-event-appointment-conflict');
   if(!s.currentJobId){
    if(s.careerHistory.length&&startJob.rankTier>1&&!predecessorPath)return finish('entry-ineligible','controlled-preexisting-history-conflict');
-   const q=qualified(s,startJob,startJob.rankTier>1&&!predecessorPath);s=q.state;out.controlledFixture.qualification=q.fixture;
+   const q=qualifyControlledEntry(s,startJob,startJob.rankTier>1&&!predecessorPath);s=q.state;out.controlledFixture.qualification=q.fixture;
    const before=s,hired=applyExact(s,startJob,c);
-   if(!hired.success){out.entryReasons=hired.reasons;return finish('entry-ineligible','controlled-canonical-entry-check');}
+   if(!hired.success){out.entryReasons=hired.reasons;const capped=new Set(q.fixture.capLimited.map(k=>k==='forceLevel'?'force_level':'stat_'+k));out.controlledCapGaps=hired.reasons.filter(g=>capped.has(g.id));return finish('entry-ineligible',out.controlledCapGaps.length&&out.controlledCapGaps.length===hired.reasons.length?'controlled-personal-cap-qualification':'controlled-canonical-entry-check');}
    s=hired.state;out.entrySettlement={jobId:startJob.id,year:s.currentYear,owner:s.id,beforeCredits:before.credits,afterCredits:s.credits,actualDelta:s.credits-before.credits,controlledInduced:true,interpretation:'actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth'};
   }
   active=captureAppointment(s,c);if(!active.valid||active.jobId!==startJob.id)return finish('entry-ineligible','controlled-entry-provenance:'+active.reason);
   if(servicePath){
    // The actual service root can be assigned at creation rather than hired;
    // controlled starting qualification is still explicit, never work proof.
-   if(!out.controlledFixture.qualification){const q=qualified(s,startJob,false);s=q.state;out.controlledFixture.qualification=q.fixture;}
+   if(!out.controlledFixture.qualification){const q=qualifyControlledEntry(s,startJob,false);s=q.state;out.controlledFixture.qualification=q.fixture;}
    out.controlledFixture.servicePredecessor.rootAppointment=active;
   }
   recordEntry(active);let interruptions=0,totalYears=0;
@@ -347,10 +353,10 @@ export async function runCareer(row,{watchdog=280,onFailure=()=>{}}={}){
  const attempts=[];let result;
  for(let attemptIndex=0;attemptIndex<3;attemptIndex++){
   result=await runAttempt(row,{watchdog,onFailure,attemptIndex});
-  attempts.push({attemptIndex,attemptSeed:result.attemptSeed,owner:result.owner,actualEntry:result.actualEntry,status:result.status,reason:result.reason,setup:result.controlledFixture,entryReasons:result.entryReasons??[],preEntryYears:result.preEntryYears,entrySettlement:result.entrySettlement,unsupportedAuthoredLinks:result.unsupportedAuthoredLinks});
+  attempts.push({attemptIndex,attemptSeed:result.attemptSeed,owner:result.owner,actualEntry:result.actualEntry,status:result.status,reason:result.reason,setup:result.controlledFixture,entryReasons:result.entryReasons??[],controlledCapGaps:result.controlledCapGaps??[],preEntryYears:result.preEntryYears,entrySettlement:result.entrySettlement,unsupportedAuthoredLinks:result.unsupportedAuthoredLinks});
   // Only controlled qualification/setup failure can retry independently. No
   // re-rolling actual entry, end, engine error, invariant failure or watchdog.
   if(result.actualEntry||result.status!=='entry-ineligible'||result.reason==='no-valid-species-in-era')break;
  }
- return {...result,attempts,attemptCount:attempts.length,entryClassification:result.actualEntry?(result.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'):result.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':result.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'};
+ return {...result,attempts,attemptCount:attempts.length,entryClassification:result.actualEntry?(result.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'):result.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':result.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':result.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'};
 }
