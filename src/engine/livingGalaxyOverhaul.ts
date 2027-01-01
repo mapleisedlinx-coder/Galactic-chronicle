@@ -31,6 +31,7 @@ export {
 export { selectMilitarySpecialization, performMilitaryLifeAction } from './household/military';
 export {
   executeRegimeDecree,
+  getRegimeDecreeOverview,
   relocatePlanetaryDistrict,
   toggleEstateSteward,
   maintainAllOwnedProperties,

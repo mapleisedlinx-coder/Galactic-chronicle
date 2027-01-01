@@ -1,6 +1,6 @@
 import { settlePromotionGoal } from '../promotionGoal';
 import { hasPendingRoutineDecision } from '../lifeAvailability';
-import { actualCareerStation } from '../careerNetwork';
+import { actualCareerStation,recordCareerPromotion } from '../careerNetwork';
 import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { difficultyPolicy } from '../difficulty';
 import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
@@ -793,10 +793,11 @@ export function promoteCharacter(
     };
   }
 
-  const syncedPromoState = syncBusinessEmpireOnJobChange(
+  let syncedPromoState = syncBusinessEmpireOnJobChange(
     syncYearlyApCapacity(settleBusinessCareerExit(state,nextState,catalog), catalog, { refillOnIncrease: true }),
     catalog
   );
+  syncedPromoState=recordCareerPromotion(state,syncedPromoState,catalog,nextJob);
   if(state.pinnedTodayGoalId==='earn_promotion'&&(state.age<18||actualCareerStation(state,catalog)))syncedPromoState.promotionGoal=settlePromotionGoal(state,syncedPromoState);
   const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);
   if (triggeredMilestone && !syncedPromoState.pendingCareerMilestoneId) {

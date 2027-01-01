@@ -1,13 +1,13 @@
 {
-  "version": "10.13.0",
-  "codename": "Story Rhythm & Coverage",
-  "releasedLabel": "Version 10.13.0",
-  "summary": "Make the moments you already earn matter more. Returning stories and remembered care are easier to find, career readiness is factual, and credit recovery is transparent rather than an exploitable shortcut.",
+  "version": "10.14.0",
+  "codename": "Cohesion & Confidence",
+  "releasedLabel": "Version 10.14.0",
+  "summary": "Strengthen the galaxy you already play: hard-earned recovery, truthful career and household records, meaningful authority, age-appropriate stories, and reliable navigation.",
   "roadmap": [
     {
-      "version": "10.14",
-      "title": "Cohesion & Confidence",
-      "goal": "Integrate 10.x, improve measured friction and accessibility, validate real devices, migration and long-life performance. Verify all difficulty modes, financial recovery, fairness and exact release coverage."
+      "version": "11.0",
+      "title": "Living Galaxy",
+      "goal": "Build on the established 10.x systems with wider, causally consistent world histories and actual institutions."
     },
     {
       "version": "11.6",
@@ -16,6 +16,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1014_credit",
+      "category": "upgrades",
+      "title": "Hardship recovery with real consequences",
+      "metric": "Signed balances · verified proof",
+      "summary": "Persistent household overdraft can qualify for partial noncash relief after verified years of hardship. Credit restrictions and actual disposable-income limits remain, with no invented money or hidden spare assets.",
+      "jumpTarget": "assets"
+    },
+    {
+      "id": "v1014_career",
+      "category": "careers",
+      "title": "Your promotion belongs to a real posting",
+      "metric": "Actual appointment · actual world",
+      "summary": "Legal advancement updates the active employer and wage location, while past workplaces and lost authority remain historical rather than granting present powers.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1014_family",
+      "category": "life",
+      "title": "Family care and wealth records stay factual",
+      "metric": "Recorded sentences · real cash",
+      "summary": "A detained predecessor remains unavailable until their documented term ends. Estates show historical overdrafts separately from heir funds, and actual earned wealth peaks and stipends are retained accurately.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1014_story",
+      "category": "events",
+      "title": "Age-appropriate conversations and choices",
+      "metric": "Actual contact · current terms",
+      "summary": "Childhood and adult discussions select an eligible real actor, resolve stale offers honestly, and show when travel or another required decision blocks advancement.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v1013_due",
       "category": "life",

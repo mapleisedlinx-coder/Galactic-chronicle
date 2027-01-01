@@ -38,12 +38,16 @@ function currentJob(s:Life,c:GameCatalog):JobData|undefined {
 function living(s:Life,r:RelationshipRecord) {
  return r.alive!==false&&!r.detained&&!r.sharedLife?.estranged&&r.affinity>=20&&r.id!==s.id&&s.relationships.filter(p=>p.id===r.id).length===1;
 }
+function conversationalActor(s:Life,r:RelationshipRecord,seed:Seed,originAge=s.age,startedYear=s.currentYear) {
+ const minAge=seed.kind==='profession'||(originAge>=18&&seed.kind!=='home'&&seed.kind!=='youth')?18:6;
+ return living(s,r)&&Number.isFinite(r.age)&&(r.age??0)>=minAge&&(r.age??0)-(s.currentYear-startedYear)>=minAge&&!!r.currentPlanetId&&s.relationships.filter(p=>identityFor(p).key===identityFor(r).key).length===1;
+}
 const actorSource=(r:RelationshipRecord)=>({id:r.id,identity:identityFor(r).key,name:r.name,species:r.species});
 function personFor(s:Life,seed:Seed) {
  const role = (r:RelationshipRecord) => seed.kind==='profession'?/cowork|mentor|colleague|comrade|partner/i.test(r.role):
    seed.kind==='youth'?/friend|sibling|classmate|parent|guardian/i.test(r.role):
    seed.kind==='home'?/friend|family|spouse|parent|guardian|sibling|child/i.test(r.role):true;
- return s.relationships.filter(r=>living(s,r)&&role(r)&&(seed.kind!=='profession'||(r.age??0)>=18))
+ return s.relationships.filter(r=>conversationalActor(s,r,seed)&&role(r))
   .sort((a,b)=>Number(b.currentPlanetId===s.currentPlanetId)-Number(a.currentPlanetId===s.currentPlanetId)||b.affinity-a.affinity||a.id.localeCompare(b.id))[0];
 }
 function historyOrigins(s:Life,c:GameCatalog):DirectorOrigin[] {
@@ -165,15 +169,15 @@ export function tickStoryDirector(s:Life,c:GameCatalog):Life {
  const arcs=b.arcs.map(a=>!a.closed&&s.currentYear-a.dueYear>5?{...a,closed:true,disposition:{year:s.currentYear,reason:'expired' as const}}:a);
  const eligible={...b,arcs,offer:undefined,offerYear:undefined};
  const next=enabled(s)?offer(s,c,eligible):undefined;
- if(b.version===2&&b.route===route(s)&&b.offerYear===s.currentYear&&(!enabled(s)&&!b.offer||enabled(s)&&b.offer?.id===next?.id)&&arcs.every((a,i)=>a===b.arcs[i]))return s;
+ if(b.version===2&&b.route===route(s)&&b.offerYear===s.currentYear&&(!enabled(s)&&!b.offer||enabled(s)&&JSON.stringify(b.offer)===JSON.stringify(next))&&arcs.every((a,i)=>a===b.arcs[i]))return s;
  return {...s,storyDirector:{...eligible,version:2,route:route(s),offer:next,offerYear:enabled(s)?s.currentYear:undefined,offered:Object.fromEntries(Object.entries(b.offered).filter(([,year])=>s.currentYear-year<8).slice(-40))}};
 }
 function liveContact(s:Life,a:DirectorArc) {
  const source=a.source?.contact;if(!source)return;
  const matches=s.relationships.filter(r=>r.id===source.id);
  if(matches.length!==1)return;
- const r=matches[0];
- return living(s,r)&&a.personId===r.id&&identityFor(r).key===source.identity&&r.name===source.name&&r.species===source.species?r:undefined;
+ const r=matches[0],seed=seedById.get(a.seedId);
+ return seed&&conversationalActor(s,r,seed,a.originAge,a.startedYear)&&a.personId===r.id&&identityFor(r).key===source.identity&&r.name===source.name&&r.species===source.species?r:undefined;
 }
 function sourceValid(s:Life,c:GameCatalog,a:DirectorArc) {
  if(!a.source||a.eraId!==s.eraId)return false;

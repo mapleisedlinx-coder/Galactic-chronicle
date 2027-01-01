@@ -151,7 +151,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
   const assetDetails = (share: typeof preview.heirs[number]['earlyTransferPreview']) => {
     const ids=[...share.starshipIds,...share.assetIds,...(share.realEstatePropertyIds??[]),...(share.venueIds??[])];
     return <div className="space-y-1">
-      <p>Estate debt: {share.debt.toLocaleString()} cr · Institution gift: {share.gift.toLocaleString()} cr{share.trustBonus?' · Trust share: '+share.trustBonus.toLocaleString()+' cr':''}</p>
+      <p>Estate note principal: {share.debt.toLocaleString()} cr · Institution gift: {share.gift.toLocaleString()} cr{share.trustBonus?' · Trust share: '+share.trustBonus.toLocaleString()+' cr':''}</p>
       {ids.length?<details className="break-all"><summary className="min-h-[44px] flex items-center cursor-pointer">Exact allocated asset IDs ({ids.length})</summary>
       <ul className="list-disc pl-4">{ids.map((id,index)=><li key={id+'/'+index}>{id}</li>)}</ul></details>:<p>No individual asset allocation</p>}
     </div>;
@@ -238,7 +238,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
               </div>
             </div>
             <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5">
-              <div className="text-[10px] text-[#94A3B8]">Active Debt</div>
+              <div className="text-[10px] text-[#94A3B8]">Active note principal</div>
               <div
                 className={`text-sm font-bold mt-0.5 ${
                   preview.totalDebt > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'
@@ -260,6 +260,11 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                 {preview.assetsCount} Prop
               </div>
             </div>
+          </div>
+          <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5 text-xs space-y-1" data-testid="succession-parent-balance">
+            <p>Signed parent household balance: <b data-testid="succession-signed-parent-credits">{preview.parentBalance.signedCredits.toLocaleString()} cr</b></p>
+            <p>Overdraft already included in that balance: <b data-testid="succession-parent-overdraft">{preview.parentBalance.overdraftLiability.toLocaleString()} cr</b></p>
+            <p className="text-[#94A3B8]">This is the predecessor's liability, separate from note principal. It is not deducted twice or transferred as a debt to the heir.</p>
           </div>
 
           {(preview.spouseReserve > 0 ||

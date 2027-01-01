@@ -268,6 +268,8 @@ export function applyMomentumFromOutcome(
   return {
     ...resolvedState,
     credits: finalCredits,
+    // Record the actual settled receipt, including the earned momentum addition.
+    peakCredits: Math.max(prevState.peakCredits, prevState.credits, resolvedState.peakCredits, finalCredits),
     momentum: nextMomentum,
     chronicle:
       newLogs.length > 0
@@ -591,6 +593,7 @@ export function spinYearlyGambit(
     state: {
       ...state,
       credits: nextCredits,
+      peakCredits: Math.max(state.peakCredits, state.credits, nextCredits),
       stats: {
         ...state.stats,
         morale: clamp(state.stats.morale + moraleDelta, 0, 100),

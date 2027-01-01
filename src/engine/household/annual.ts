@@ -3,6 +3,7 @@ import { clampRange as clamp } from '../limits';
 import type { CharacterState, GameCatalog } from '../types';
 import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './state';
 import { ensureJobColleagues } from './work';
+import {activePredecessorDetention} from '../dynasty/predecessorDetention';
 
 // ============================================================================
 // 8. ANNUAL SIMULATION TICK (CALLED IN ageUpYear)
@@ -99,6 +100,7 @@ export function tickLivingGalaxyOverhaulYear(
       }
     }
 
+    if(activePredecessorDetention(updated,next))return updated;
     const relAge = updated.age ?? 25;
     if (relAge >= 18 && !updated.detained && !updated.addiction && rng() < 0.055) {
       const roll = rng();

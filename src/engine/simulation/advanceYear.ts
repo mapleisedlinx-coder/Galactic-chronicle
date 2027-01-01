@@ -19,6 +19,7 @@ import { ensureMilitaryCombatState } from '../military/rules';
 import { getAnnualYouthClubProgression } from '../youthEngine';
 import { evaluateAnnualEraPressure, resolveDueDecisionRipples, sanitizeDecisionRipples } from '../livingHistory';
 import { processAnnualDebtAndCollectors } from '../creditSinks';
+import {recordOverdraftYear} from '../creditBook';
 import type {
   AnnualReceiptLine,
   ActiveTempEraEvent,
@@ -1009,7 +1010,8 @@ export function ageUpYear(
     stats: { health, morale, intellect, combat, charisma },
     statProgress,
     credits,
-    peakCredits: Math.max(state.peakCredits, credits),
+    // Preserve the actual opening balance even if an older save under-recorded its peak.
+    peakCredits: Math.max(state.peakCredits, state.credits, credits),
     forceLevel,
     currentJobId: nextJobId,
     businessEmpire:settleQuotedBusinessOperatingYear(state,settlement.companyReceipt,settlement.companyOpening),
@@ -1087,9 +1089,14 @@ export function ageUpYear(
   const receipt=buildAnnualReceipt(state,nextYear,annualLines,openingForecast);
   // The named execution stages are the receipt: never invent cash to force a match.
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
+  archived=recordOverdraftYear(state,archived);
   archived=recordRegionalCauses(state,archived,catalog);
   archived=reconcileSovereignAppointment(archived,catalog);
   archived=tickReplayProgress(archived);
   if(archived.guardianRescue)archived=restoreGuardianRescue(archived,catalog);
+  // The actual final household cash includes all later annual stages. Only
+  // observed opening/closing balances and an existing recorded peak qualify.
+  const settledPeak=Math.max(state.peakCredits,state.credits,archived.peakCredits,archived.credits);
+  if(archived.peakCredits!==settledPeak)archived={...archived,peakCredits:settledPeak};
   return archived.chronicle.length > CHRONICLE_LIMIT ? {...archived,chronicle:recentChronicle(archived.chronicle)} : archived;
 }

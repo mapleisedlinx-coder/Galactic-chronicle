@@ -74,7 +74,9 @@ export function lifePriorities(
     if(debt.quarantined)add('debt','Review disputed credit records',debt.quarantined+' records preserved · Exact balances unavailable until recovery',true);
     else if(debt.delinquent||debt.overdraft>0)add('debt','Review household credit recovery',
       (debt.overdraft>0?debt.overdraft.toLocaleString()+' cr overdrawn · ':'')+
-      (debt.delinquent?debt.delinquent+' note(s) due for collection · ':'')+'Actual note principal '+debt.principal.toLocaleString()+' cr · Review repayment and lawful recovery',true);
+      (debt.delinquent?debt.delinquent+' note(s) due for collection · ':'')+
+      (debt.overdraftCoveredRemaining>0?debt.overdraftCoveredRemaining.toLocaleString()+' cr covered by actual recovery plan · ':debt.overdraft>0?debt.overdraftSeasonedYears+'/3 documented consecutive deficit years · ':'')+
+      'Actual note principal '+debt.principal.toLocaleString()+' cr · Review repayment and lawful recovery',true);
   }
   // One canonical source, different real exposures: a station is not an
   // employer or household residence simply because the player is visiting it.

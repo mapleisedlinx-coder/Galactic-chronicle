@@ -3,17 +3,21 @@ import { CollapsibleSection } from '../CollapsibleSection';
 import { MedalRibbonSvg } from '../FactionAndRankSvg';
 import { ShipModuleAndGearSvg } from '../StarshipBlueprintSvg';
 import { formatGalacticYear } from '../../engine/engine';
+import {canonicalGearStipends,canonicalGearStipendAmount} from '../../engine/gearStipendTerms';
 import type { useCareerPanel } from './useCareerPanel';
 
 type Props = Pick<ReturnType<typeof useCareerPanel>,
   | 'state'
+  | 'catalog'
   | 'openMilestones'
   | 'toggleMilestones'
   | 'upcomingMilestones'
 >;
 
 export function CommandView({ panel }: { panel: Props }) {
-  const { state, openMilestones, toggleMilestones, upcomingMilestones } = panel;
+  const { state, catalog, openMilestones, toggleMilestones, upcomingMilestones } = panel;
+  const verifiedStipends=canonicalGearStipends(state,catalog),paidGear=new Set<string>();
+  const displayGear=(state.ownedUniqueGear??[]).filter(gear=>gear&&typeof gear.itemId==='string'&&typeof gear.itemName==='string');
 
   return (
     <>
@@ -30,9 +34,15 @@ export function CommandView({ panel }: { panel: Props }) {
 
         {(state.ownedUniqueGear ?? []).length > 0 ? (
           <div className="grid grid-cols-1 gap-2.5">
-            {(state.ownedUniqueGear ?? []).map((gear) => (
+            {displayGear.map((gear,index) => {
+              const canonical=canonicalGearStipendAmount(state,catalog,gear),maximum=verifiedStipends.get(gear.itemId)??0;
+              const stipend=canonical>0&&canonical===maximum&&!paidGear.has(gear.itemId)?canonical:0;
+              if(stipend>0)paidGear.add(gear.itemId);
+              const duplicate=canonical>0&&stipend===0;
+              const summary=(typeof gear.passiveBonus?.summary==='string'?gear.passiveBonus.summary:'').split(' · ').filter(part=>!/(?:cr\/yr|stipend)/i.test(part)).join(' · ');
+              return (
               <div
-                key={gear.itemId}
+                key={gear.itemId+'-'+index}
                 className="rounded-xl border border-[#E0A43E]/40 bg-[#0D131B] p-3.5 flex items-start gap-3"
               >
                 <ShipModuleAndGearSvg
@@ -51,14 +61,12 @@ export function CommandView({ panel }: { panel: Props }) {
                   </div>
                   <p className="text-xs text-[#A5B4C6] leading-relaxed">{gear.itemDescription}</p>
                   <div className="font-mono-tabular text-[11px] text-[#4EBA87]">
-                    {gear.passiveBonus.summary}
-                    {gear.annualStipend > 0 && !gear.passiveBonus.summary.includes('cr/yr')
-                      ? ` · +${gear.annualStipend.toLocaleString()} cr/yr stipend`
-                      : ''}
+                    {summary}
+                    {stipend>0 ? `${summary?' · ':''}+${stipend.toLocaleString()} cr/yr stipend` : duplicate ? `${summary?' · ':''}Duplicate record · no extra stipend` : gear.annualStipend>0 ? `${summary?' · ':''}No verified stipend` : ''}
                   </div>
                 </div>
               </div>
-            ))}
+            );})}
           </div>
         ) : (
           <p className="text-xs text-[#94A3B8] leading-relaxed">

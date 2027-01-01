@@ -102,7 +102,7 @@ export function ReadinessView({ panel }: { panel: Props }) {
           defaultOpen={false}
           testId="career-living-overhaul-section"
           title="Pay, colleagues & night school"
-          subtitle="Renegotiate pay, interact with peers, study nights without quitting, pick Military Specialization, or issue Tier 12+ Regime Decrees"
+          subtitle="Renegotiate pay, interact with peers, study nights without quitting, pick Military Specialization, or review decisions from a current eligible political office"
           icon={<Briefcase className="w-5 h-5 text-[#38BDF8]" aria-hidden="true" />}
         >
           <div className="p-4 sm:p-5 space-y-3">

@@ -1,3 +1,4 @@
+import {hasPendingMobility} from './engine/lifeAvailability';
 import {describeReplayStart} from './engine/replay';
 import {sovereignAppointment} from './engine/sovereignScenario/model';
 import { PlayingSaveBadge } from './components/PlayingSaveBadge';
@@ -789,7 +790,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
   const turnBlocked = Boolean(
-    state.pendingEventId ||
+    hasPendingMobility(state) || state.pendingEventId ||
       state.pendingTransitionId ||
       state.pendingCareerMilestoneId ||
       state.pendingTurningPoint ||
