@@ -169,7 +169,7 @@ export function createHeirFromDynastyVault(
     serviceRecord: undefined,
     id: isReplayLife(parentState)?uniqueReplayOwner():`char_gen${preview.nextGeneration}_${Date.now()}`,
     name: fullName,
-    homeworld: selectedBirth?.name??'',
+    homeworld: selectedBirth?.name??'Unknown',
     birthPlanetId: selectedBirth?.id,
     currentPlanetId: openingPlanetId,
     familyStructure: undefined,

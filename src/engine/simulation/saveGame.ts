@@ -237,7 +237,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     }, BASE_CATALOG),
     handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
     vaultScenario: vault,
-    ...(vault?{familyStructure:undefined,familyPrologue:undefined,originId:undefined,originName:undefined,...(!vaultBirth?{homeworld:''}:{})}:{}),
+    ...(vault?{familyStructure:undefined,familyPrologue:undefined,originId:undefined,originName:undefined,...(!vaultBirth?{homeworld:'Unknown'}:{})}:{}),
     ...(vault&&Array.isArray(parsed.expansionState?.travelHistory)?{expansionState:{...parsed.expansionState,travelHistory:parsed.expansionState!.travelHistory!.map(r=>r?.mode==='birth'&&r.year===vault.targetYear?{...r,mode:'stationed' as const}:r)}}:{}),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
