@@ -16,7 +16,7 @@ try {
     const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:'reduce'});
     page.on('pageerror',e=>errors.push(e.message));
     page.setDefaultTimeout(15000);
-    const state={...seed,age,credits:80000,actionsRemaining:3,activeInjury:null,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null,pendingTurningPoint:null,familyFinance:undefined,relationships:[divorced?{...spouse,married:false,role:'Former Spouse'}:spouse,divorced?{...kid,custody:{coParentId:spouse.id,plan:'shared',agreedYear:seed.currentYear,reviewed:false}}:kid]};
+    const state={...seed,age,credits:80000,actionsRemaining:3,activeInjury:null,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null,pendingTurningPoint:null,familyFinance:undefined,relationships:[divorced?{...spouse,married:false,role:'Former Spouse'}:spouse,divorced?{...kid,currentPlanetId:seed.currentPlanetId,currentHomeworld:seed.homeworld,custody:{coParentId:spouse.id,plan:'shared',agreedYear:seed.currentYear,reviewed:false}}:kid]};
     await page.addInitScript(state=>{if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},state);
     await page.goto('http://127.0.0.1:4298/');
     await page.getByTestId('title-continue-btn').tap();
@@ -31,7 +31,19 @@ try {
   await married.reload();await married.getByTestId('title-continue-btn').tap();
   assert.equal((await stored(married)).familyFinance.plan,'separate');
   await married.close();
+  // The selected child physically starts on the seed's known world; the
+  // actual co-parent is on Naboo. An old unknown-location child cannot be
+  // teleported by selecting a custody plan.
   const divorced=await boot(35,true);
+  const custodyButton=divorced.getByTestId('journey-household-custody-kid-qa-other');
+  await custodyButton.waitFor({state:'visible'});
+  assert.ok(await custodyButton.isEnabled());
+  const beforeCustody=await stored(divorced);
+  assert.equal(beforeCustody.relationships.find(r=>r.id==='kid-qa').currentPlanetId,seed.currentPlanetId);
+  assert.equal(beforeCustody.relationships.find(r=>r.id===spouse.id).currentPlanetId,'naboo');
+  const fareMatch=(await custodyButton.innerText()).match(/([\d,]+) cr escorted passage/);
+  assert.ok(fareMatch,'The actual custody passage must disclose its price.');
+  const fare=Number(fareMatch[1].replaceAll(',',''));assert.ok(fare>0);
   for(const [width,height] of [[320,650],[720,960],[960,720]]) {
     await divorced.setViewportSize({width,height});
     const button=divorced.getByTestId('journey-household-custody-kid-qa-other');
@@ -43,6 +55,16 @@ try {
   await divorced.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.relationships.find(r=>r.id==='kid-qa')?.custody?.plan==='other');
   const state=await stored(divorced);assert.equal(state.relationships.find(r=>r.id==='kid-qa').custody.plan,'other');
   assert.equal(state.relationships.find(r=>r.id==='kid-qa').currentPlanetId,'naboo');
+  assert.equal(state.relationships.find(r=>r.id===spouse.id).currentPlanetId,'naboo');
+  assert.equal(state.currentPlanetId,beforeCustody.currentPlanetId);
+  assert.equal(state.credits,beforeCustody.credits-fare,'Actual escorted passage charges the quoted fare.');
+  assert.equal(state.actionsRemaining,beforeCustody.actionsRemaining);
+  assert.match(await divorced.getByTestId('journey-receipt').innerText(),new RegExp('Escorted commercial passage paid '+fare+' cr'));
+  await divorced.reload();await divorced.getByTestId('title-continue-btn').tap();
+  const reloadedCustody=await stored(divorced);
+  assert.equal(reloadedCustody.relationships.find(r=>r.id==='kid-qa').custody.plan,'other');
+  assert.equal(reloadedCustody.relationships.find(r=>r.id==='kid-qa').currentPlanetId,'naboo');
+  assert.equal(reloadedCustody.credits,state.credits);assert.equal(reloadedCustody.actionsRemaining,state.actionsRemaining);
   await divorced.close();
   // 10.3: use the actual succession entry point, not an engine-only fixture.
   // Reject the heir on both durable backends first; then allow the actual IDB
