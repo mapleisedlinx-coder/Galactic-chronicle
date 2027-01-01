@@ -1,0 +1,56 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: age_of_rebellion/standard/near-worker-freight control open route completes
++ actual - expected
+
++ {
++   cost: 2693,
++   from: 'corellia',
++   heldBasis: 0,
++   heldCauseId: 'siege/siege_corellia_1',
++   heldPlanetId: 'corellia',
++   heldSinceYear: 1,
++   id: 'freight/["char_1712210000000_7933","char_1712210000000_7933",0,"corellia","naboo","bacta_vials","fixed"]',
++   item: 'bacta_vials',
++   mode: 'fixed',
++   owner: 'char_1712210000000_7933',
++   paidNow: 2693,
++   quote: 3003,
++   route: 'char_1712210000000_7933',
++   to: 'naboo',
++   year: 0
++ }
+- undefined
+
+    at settleFreight (file:///workspace/scratch/ce9d47afea45/gc11-upstream-sentinel/scripts/check-upstream-profiles110.mjs:121:9)
+    at file:///workspace/scratch/ce9d47afea45/gc11-upstream-sentinel/scripts/check-upstream-profiles110.mjs:171:48
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    from: 'corellia',
+    to: 'naboo',
+    item: 'bacta_vials',
+    mode: 'fixed',
+    cost: 2693,
+    quote: 3003,
+    year: 0,
+    owner: 'char_1712210000000_7933',
+    route: 'char_1712210000000_7933',
+    paidNow: 2693,
+    heldBasis: 0,
+    id: 'freight/["char_1712210000000_7933","char_1712210000000_7933",0,"corellia","naboo","bacta_vials","fixed"]',
+    heldCauseId: 'siege/siege_corellia_1',
+    heldPlanetId: 'corellia',
+    heldSinceYear: 1
+  },
+  expected: undefined,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
