@@ -1,3 +1,5 @@
+import { documentedContactAffiliation } from './contactLives';
+import { BASE_CATALOG } from './catalog';
 import { isLivingSpouseRelationship } from './personal/relationships';
 import type { RngFn } from './enginePrimitives';
 import type {
@@ -23,13 +25,15 @@ function findPrimaryHouseholdConfidant(state: CharacterState,catalog:GameCatalog
  const living=state.relationships.filter(r=>localAdult(state,catalog,r));
  return living.find(isLivingSpouseRelationship)??living.find(r=>['Parent','Sibling','Mentor','Guardian'].includes(r.role))??null;
 }
-const affiliation=(r:RelationshipRecord)=>r.autonomousLife?.contactId===r.id?
- r.autonomousLife.factionId:r.serviceIdentity?.factionId;
-const loyalty=(r:RelationshipRecord)=>r.autonomousLife?.contactId===r.id?r.autonomousLife.loyalty:r.serviceIdentity?.factionId?70:0;
-const defectionMemoryText=(r:RelationshipRecord)=>'A change of political affiliation caused disagreement with '+r.name+'.';
+function committedTo(s:CharacterState,catalog:GameCatalog,r:RelationshipRecord,faction:string){
+ if(documentedContactAffiliation(s,catalog,r)!==faction)return false;
+ const p=r.autonomousLife;
+ return (p?.contactId===r.id&&p.factionId===faction&&Number.isFinite(p.loyalty)?p.loyalty:70)>=50;
+}
+const defectionMemoryText=(name:string)=>'A change of political affiliation caused disagreement with '+name+'.';
 function actualDefectionConfidant(state:CharacterState,catalog:GameCatalog,oldFaction:string){
- return state.relationships.find(r=>localAdult(state,catalog,r)&&affiliation(r)===oldFaction&&loyalty(r)>=50&&
-  state.npcMemoryLedger?.some(m=>m.kind==='rivalry'&&!m.resolved&&m.owner===state.id&&m.route===interwovenRoute(state)&&m.contactId===r.id&&m.identityKey===identityFor(r).key&&m.factionId===oldFaction&&m.summary===defectionMemoryText(r)&&m.originYear<=state.currentYear&&m.originAge<=state.age));
+ return state.relationships.find(r=>localAdult(state,catalog,r)&&committedTo(state,catalog,r,oldFaction)&&
+  state.npcMemoryLedger?.some(m=>m.kind==='rivalry'&&!m.resolved&&m.owner===state.id&&m.route===interwovenRoute(state)&&m.contactId===r.id&&m.identityKey===identityFor(r).key&&m.factionId===oldFaction&&m.summary===defectionMemoryText(m.npcName)&&m.originYear<=state.currentYear&&m.originAge<=state.age));
 }
 
 /**
@@ -39,7 +43,8 @@ function actualDefectionConfidant(state:CharacterState,catalog:GameCatalog,oldFa
 export function applyDefectionRelationshipRipples(
   state: CharacterState,
   oldFaction: FactionData,
-  newFaction: FactionData
+  newFaction: FactionData,
+  catalog:GameCatalog=BASE_CATALOG
 ): {
   relationships: RelationshipRecord[];
   expansionState: NonNullable<CharacterState['expansionState']>;
@@ -52,7 +57,7 @@ export function applyDefectionRelationshipRipples(
   let strainedName: string | null = null;
   const nextRelationships = (state.relationships ?? []).map((rel) => {
     if(!availableAdult(state,rel))return rel;
-    if(!oldPolitical||affiliation(rel)!==oldFaction.id||loyalty(rel)<50)return rel;
+    if(!oldPolitical||!committedTo(state,catalog,rel,oldFaction.id))return rel;
     const conflict=newPolitical&&(oldFaction.rivals.includes(newFaction.id)||newFaction.rivals.includes(oldFaction.id));
     const delta=conflict?-8:-4;
     memorySubjects.push(rel);
@@ -71,15 +76,15 @@ export function applyDefectionRelationshipRipples(
 }
 
 /** Only actual known contacts with stable owner/worldline identity can remember this change. */
-export function applyDefectionSocialMemory(next:CharacterState,ripples:ReturnType<typeof applyDefectionRelationshipRipples>):CharacterState {
+export function applyDefectionSocialMemory(next:CharacterState,ripples:ReturnType<typeof applyDefectionRelationshipRipples>,catalog:GameCatalog=BASE_CATALOG):CharacterState {
  // Store bounded actual subjects individually, not an arbitrary generic confidant.
  let result=next;
  for(const prior of ripples.memorySubjects.slice(0,12)){
   const actual=result.relationships.find(x=>x.id===prior.id&&identityFor(x).key===identityFor(prior).key);
-  if(!actual||!availableAdult(result,actual)||affiliation(actual)!==ripples.oldFactionId||loyalty(actual)<50||!actual.currentPlanetId)continue;
+  if(!actual||!availableAdult(result,actual)||!committedTo(result,catalog,actual,ripples.oldFactionId)||!actual.currentPlanetId)continue;
   result=recordNpcMemory(result,{npcName:actual.name,role:actual.occupation??actual.role,factionId:ripples.oldFactionId,planetId:actual.currentPlanetId,
    contactId:actual.id,identityKey:identityFor(actual).key,owner:result.id,route:interwovenRoute(result),kind:'rivalry',intensity:50,originAge:result.age,originYear:result.currentYear,
-   summary:defectionMemoryText(actual)});
+   summary:defectionMemoryText(actual.name)});
  }
  return result;
 }

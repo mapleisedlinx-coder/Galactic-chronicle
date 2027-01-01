@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { identityFor } from './people/personality';
+import { preserveServicePerson } from './lifeSaga/service';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, getFactionById } from './engine';
@@ -128,7 +130,7 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
   };
 
   // Defection ripples record betrayed faction & shift spouse affinity
-  const ripples = applyDefectionRelationshipRipples(withFamily, oldFaction, newFaction);
+  const ripples = applyDefectionRelationshipRipples(withFamily,oldFaction,newFaction,reactiveCatalog);
   assert.ok(ripples.expansionState?.factionsBetrayed.includes('galactic_republic'));
   assert.equal(ripples.relationships[0].affinity, 85,'Unknown spouse allegiance cannot be invented');
   assert.equal(ripples.memorySubjects.length,0);
@@ -138,9 +140,10 @@ test('reactiveConsequences generates defection fallout, Dark Side pleas, notorie
   const unsourced={...withFamily,factionId:newFaction.id,relationships:ripples.relationships,expansionState:ripples.expansionState};
   assert.ok(!evaluateReactiveConsequenceEvent(unsourced,reactiveCatalog,()=>.5)?.id.startsWith('reactive_defection_'));
   // Establish a real affiliated adult and record the actual consequence first.
-  const sourced={...withFamily,relationships:withFamily.relationships.map(r=>r.id==='rel_sp'?{...r,serviceIdentity:{owner:base.id,slot:'test-service',replacement:0,tours:1,status:'ready' as const,lastPost:'Coruscant',factionId:oldFaction.id}}:r)};
-  const actual=applyDefectionRelationshipRipples(sourced,oldFaction,newFaction);
-  const afterDefection=applyDefectionSocialMemory({...sourced,factionId:newFaction.id,relationships:actual.relationships,expansionState:actual.expansionState},actual);
+  const actualComrade=preserveServicePerson({...base,relationships:[]},{id:'test-service',name:'Talen Sol',species:'Human',role:'Guard',specialtyTrait:'Service',trust:85,tours:1,readyYear:base.currentYear,lastPost:'Coruscant',status:'ready'}).relationships[0];
+  const sourced={...withFamily,relationships:[{...actualComrade,role:'Spouse',married:true},withFamily.relationships[1]]};
+  const actual=applyDefectionRelationshipRipples(sourced,oldFaction,newFaction,reactiveCatalog);
+  const afterDefection=applyDefectionSocialMemory({...sourced,factionId:newFaction.id,relationships:actual.relationships,expansionState:actual.expansionState},actual,reactiveCatalog);
   const defEv = evaluateReactiveConsequenceEvent(afterDefection, reactiveCatalog, () => 0.5);
   assert.ok(defEv && defEv.id === 'reactive_defection_galactic_republic');
   assert.ok(defEv.prompt.includes('Talen Sol'));
@@ -253,4 +256,30 @@ test('uiModalReducer manages open, exclusive, toggle, close, and close_all predi
   flags = uiModalReducer(flags, { type: 'set', modal: 'hallOfFame', value: true });
   flags = uiModalReducer(flags, { type: 'close_all' });
   assert.deepEqual(getOpenUiModals(flags), []);
+});
+
+test('reactive political consequences never infer membership from old territorial profiles or ended service',()=>{
+ const c=buildCatalogForEra('clone_wars'),old=getFactionById(c,'galactic_republic')!,neutral=getFactionById(c,'independent_civilian')!;
+ const start=createCharacter(c,{name:'Proof QA',eraId:'clone_wars',factionId:old.id,homeworld:'Coruscant',startingAge:30,speciesId:'human'},()=>.45);
+ const original={...start,relationships:[]};
+ const actor=preserveServicePerson(original,{id:'proof',name:'Known guard',species:'Human',role:'Guard',specialtyTrait:'Service',trust:80,tours:2,readyYear:start.currentYear,lastPost:'Coruscant',status:'ready'}).relationships[0];
+ const legacy={id:'legacy-resident',name:'Old resident',role:'Friend',species:'Human',age:32,alive:true,affinity:80,currentPlanetId:'coruscant',autonomousLife:{contactId:'legacy-resident',track:'trade' as const,careerStep:2,yearsInRole:3,income:2000,lastIncome:2000,savings:500,factionId:old.id,controller:old.id,loyalty:80,lastYear:start.currentYear,children:0,history:[]}};
+ for(const invalid of [legacy,...(['deserted','defected','kia','captured'] as const).map(status=>({...actor,serviceIdentity:{...actor.serviceIdentity!,status}}))]){
+  const s={...start,relationships:[invalid]},r=applyDefectionRelationshipRipples(s,old,neutral,c);
+  assert.deepEqual(r.memorySubjects,[]);assert.equal(r.relationships[0],invalid);
+  const changed=applyDefectionSocialMemory({...s,factionId:neutral.id,expansionState:r.expansionState},r,c);
+  assert.ok(!evaluateReactiveConsequenceEvent(changed,c,()=>.99)?.id.startsWith('reactive_defection_'));
+ }
+ const explicit={...legacy,autonomousLife:{...legacy.autonomousLife,affiliationEvidence:{kind:'voluntary' as const,identityKey:identityFor(legacy).key,factionId:old.id,year:start.currentYear,planetId:'coruscant'}}};
+ const explicitState={...start,relationships:[explicit]},explicitRipple=applyDefectionRelationshipRipples(explicitState,old,neutral,c);
+ assert.deepEqual(explicitRipple.memorySubjects.map(x=>x.id),[explicit.id]);assert.ok(explicitRipple.relationships[0].affinity<explicit.affinity);
+ const wrongEvidence={...explicit,autonomousLife:{...explicit.autonomousLife,affiliationEvidence:{...explicit.autonomousLife.affiliationEvidence,identityKey:'another'}}};
+ assert.equal(applyDefectionRelationshipRipples({...start,relationships:[wrongEvidence]},old,neutral,c).memorySubjects.length,0);
+ const proven={...start,relationships:[actor]},r=applyDefectionRelationshipRipples(proven,old,neutral,c);
+ assert.deepEqual(r.memorySubjects.map(x=>x.id),[actor.id]);assert.ok(r.relationships[0].affinity<actor.affinity);
+ const next=applyDefectionSocialMemory({...proven,factionId:neutral.id,relationships:r.relationships,expansionState:r.expansionState},r,c);
+ assert.match(evaluateReactiveConsequenceEvent(next,c,()=>.99)?.prompt??'',/Known guard/);
+ const renamed={...next,relationships:[{...next.relationships[0],name:'Known guard, renamed'}]};assert.match(evaluateReactiveConsequenceEvent(renamed,c,()=>.99)?.prompt??'',/renamed/);
+ const deserted={...next,relationships:[{...next.relationships[0],serviceIdentity:{...actor.serviceIdentity!,status:'deserted' as const}}]};
+ assert.ok(!evaluateReactiveConsequenceEvent(deserted,c,()=>.99)?.id.startsWith('reactive_defection_'));
 });
