@@ -11,7 +11,7 @@ import { checkPromotionEligibility } from '../promotions';
 
 export const organicPromotionPrefix='living_career_promo__';
 export const organicEntryPrefix='living_career_entry__';
-export const promotionDeclineChoice:EventChoice={id:'lp_promo_decline',label:'Decline this review',description:'Keep your existing appointment without signing anything.',effects:{}};
+export const promotionDeclineChoice:EventChoice={id:'lp_promo_decline',label:'Decline this review',outcomeText:'Keep your existing appointment without signing anything.',effects:{}};
 /** Match the exact current-year ID, including IDs whose literal underscores survive encodeURIComponent. */
 export function organicOfferTarget(state:CharacterState,eventId:string,catalog:GameCatalog):JobData|undefined{
  const prefix=eventId.startsWith(organicPromotionPrefix)?organicPromotionPrefix:eventId.startsWith(organicEntryPrefix)?organicEntryPrefix:undefined;
