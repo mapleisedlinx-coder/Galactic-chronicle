@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,travelToPlanet,migrateCharacterState,ageUpYear,getAnnualEconomyBreakdown} from './engine';
+import {createCharacter,getTravelCost,travelToPlanet,migrateCharacterState,ageUpYear,getAnnualEconomyBreakdown} from './engine';
 import {actSettlement,settlementView,settlementBook} from './settlements';
 import {readHouseholdMoves} from './settlements/model';
 import {identityFor,bondFor,rememberPersonalBoundary} from './people/personality';
@@ -11,6 +11,8 @@ import {buyOrLeaseProperty,ensureRealEstateState,annualPropertyQuote,togglePrope
 import {getBankruptcyQuote} from './creditRestructure';
 import {quoteChildRelocation,relocateChildToParentPlanet,mentorDynastyChild,mentorDynastyChildLock} from './dynasty/mentorship';
 import {custodyPlanQuote,setCustodyPlan,tickFamilyRealism} from './familyRealism';
+import {familyGatheringQuote,spendTimeWithAllRelatives} from './household/relatives';
+import {quoteHyperspaceVoyage,boardQuotedVoyage} from './frontier/hyperspace';
 import {forkLife,present} from './butterfly';
 import type {CharacterState as Life,RelationshipRecord as Person} from './types';
 const c=buildCatalogForEra('clone_wars');
@@ -70,4 +72,15 @@ test('actual separated co-parent custody passage costs quoted fare; annual safet
  const safe=tickFamilyRealism(n,advanced,c);assert.equal(safe.relationships[1].custody?.plan,'primary');assert.equal(safe.relationships[1].currentPlanetId,'naboo');
  const reunite=quoteChildRelocation(safe,kid.id,c);assert.ok(reunite.eligible,reunite.reason);assert.equal(reunite.cost,quoteHouseholdPassage(safe,c,'naboo','coruscant').fare);
  const reunited=relocateChildToParentPlanet(safe,kid.id,c,reunite.signature);assert.ok(reunited.success,reunited.message);assert.equal(reunited.state.credits,safe.credits-reunite.cost);assert.equal(reunited.state.relationships[1].currentPlanetId,'coruscant');assert.equal(reunited.state.relationships[1].birthPlanetId,kid.birthPlanetId);
+});
+
+test('physical gathering uses only actual available local contacts and is unavailable during a real paid pending voyage',()=>{
+ const a=start(),local=person(a,'local','Friend',30),remote=person(a,'remote','Friend',30,'naboo'),missing={...person(a,'missing','Friend',30),currentPlanetId:undefined},detained={...person(a,'detained','Friend',30),detained:true},boundary=rememberPersonalBoundary(a,person(a,'boundary','Friend',30),'contact','Requested space.');
+ const dupe=person(a,'duplicate','Friend',30),duplicate={...dupe,id:'same-identity',personality:identityFor(dupe)},s={...a,relationships:[local,remote,missing,detained,boundary,dupe,duplicate]};
+ assert.deepEqual(familyGatheringQuote(s).contacts.map(r=>r.id),[local.id]);
+ const result=spendTimeWithAllRelatives(s);assert.ok(result.ok);assert.equal(result.state.relationships[0].affinity,local.affinity+8);assert.equal(result.state.credits,s.credits);for(let i=1;i<s.relationships.length;i++)assert.equal(result.state.relationships[i],s.relationships[i]);
+ assert.equal(spendTimeWithAllRelatives(result.state).state,result.state);
+ const quote=quoteHyperspaceVoyage(s,'naboo',getTravelCost(s,'naboo',c),'shadow_run',c);assert.ok(quote.allowed&&quote.ticket);
+ const boarding=boardQuotedVoyage(s,quote.ticket,c,()=>.01);assert.ok(boarding.success&&boarding.state.frontier?.pendingTransit,boarding.message);
+ const flight=boarding.state;assert.ok(familyGatheringQuote(flight).lock);assert.equal(spendTimeWithAllRelatives(flight).state,flight);
 });

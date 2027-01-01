@@ -20,7 +20,7 @@ import {
   OVERHAUL_CATALOG,
   relocatePlanetaryDistrict,
   resolveNpcLifeCrisis,
-  spendTimeWithAllRelatives,
+  spendTimeWithAllRelatives,familyGatheringQuote,
   toggleEstateSteward,
 } from '../engine/livingGalaxyOverhaul';
 import { playDatapadTone } from '../engine/sound';
@@ -36,7 +36,7 @@ export const FamilyOverhaulBar: React.FC<OverhaulLifeCardProps> = ({
   onCommitExpansionState,
 }) => {
   const [expandedChildId, setExpandedChildId] = useState<string | null>(null);
-  const ovh = useMemo(() => ensureLivingOverhaulState(state), [state]);
+  const gathering=useMemo(()=>familyGatheringQuote(state),[state]);
 
   if (!onCommitExpansionState) return null;
 
@@ -46,7 +46,7 @@ export const FamilyOverhaulBar: React.FC<OverhaulLifeCardProps> = ({
   const academyChildren = livingRels.filter(
     (r) => r.isChild && (r.age ?? 0) >= 4 && (r.age ?? 0) <= 16
   );
-  const alreadySpentAll = ovh.lastSpendTimeAllYear === state.currentYear;
+  const alreadySpentAll=gathering.alreadySpent;
 
   const handleSpendAll = () => {
     const res = spendTimeWithAllRelatives(state);
@@ -74,24 +74,24 @@ export const FamilyOverhaulBar: React.FC<OverhaulLifeCardProps> = ({
         sectionKey="overhaul_family_gather_all"
         defaultOpen
         compact
-        title="Spend Time With All Living Kin & Circle"
-        meta={`${livingRels.length} Living`}
+        title="Gather with local family and friends"
+        meta={`${gathering.contacts.length} local`}
         icon={<HeartHandshake className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />}
         borderClass="border-[#243449]"
         bgClass="bg-[#0F1724]"
       >
         <div className="p-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <p className="text-[11px] text-[#94A3B8] flex-1 min-w-[200px]">
-            Bond with all {livingRels.filter((r) => !r.detained).length} available relatives & friends in one sweep (+8 affinity each, +Morale).
+            {gathering.lock||('Gather with '+gathering.contacts.length+' available contacts on your actual world (+8 affinity each, +Morale). Distant contacts can be reached by holo-call.')}
           </p>
           <button
             type="button"
             data-testid="spend-time-all-btn"
-            disabled={!state.alive || alreadySpentAll || livingRels.length === 0}
+            disabled={!!gathering.lock}
             onClick={handleSpendAll}
             className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold hover:bg-[#EBBA61] disabled:opacity-40 whitespace-nowrap"
           >
-            {alreadySpentAll ? 'Gathered This Year' : `Spend Time With All (${livingRels.length})`}
+            {alreadySpentAll ? 'Gathered This Year' : `Gather Locally (${gathering.contacts.length})`}
           </button>
         </div>
       </CollapsibleSection>

@@ -16,7 +16,7 @@ export type {
   OverhaulCatalogData,
 } from './household/state';
 export {
-  spendTimeWithAllRelatives,
+  spendTimeWithAllRelatives, familyGatheringQuote,
   enrollChildInAcademy,
   resolveNpcLifeCrisis,
   generateInLawsForSpouse,
