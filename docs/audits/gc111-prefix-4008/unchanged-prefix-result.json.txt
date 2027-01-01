@@ -1,0 +1,227 @@
+{
+  "unchangedOldRows": 3384,
+  "newRows": 624,
+  "newAnnualYears": 40703,
+  "newAnnualReceipts": 40703,
+  "newByDifficulty": {
+    "hard": 168,
+    "survival": 144,
+    "casual": 144,
+    "standard": 168
+  },
+  "newMinorDeathsByDifficulty": {
+    "survival": 18,
+    "hard": 1
+  },
+  "newMinorCases": [
+    {
+      "case": 9737,
+      "era": "mandalorian_wars",
+      "difficulty": "hard",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 13178,
+      "era": "high_republic",
+      "difficulty": "survival",
+      "finalAge": 17,
+      "finalYear": -215,
+      "finalEra": "high_republic"
+    },
+    {
+      "case": 13293,
+      "era": "age_of_rebellion",
+      "difficulty": "survival",
+      "finalAge": 2,
+      "finalYear": 2,
+      "finalEra": "age_of_rebellion"
+    },
+    {
+      "case": 13380,
+      "era": "age_of_rebellion",
+      "difficulty": "survival",
+      "finalAge": 17,
+      "finalYear": 17,
+      "finalEra": "new_republic"
+    },
+    {
+      "case": 13515,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 4,
+      "finalYear": -3972,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13545,
+      "era": "late_republic",
+      "difficulty": "survival",
+      "finalAge": 1,
+      "finalYear": -48,
+      "finalEra": "late_republic"
+    },
+    {
+      "case": 13569,
+      "era": "new_republic",
+      "difficulty": "survival",
+      "finalAge": 16,
+      "finalYear": 21,
+      "finalEra": "new_republic"
+    },
+    {
+      "case": 13602,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 5,
+      "finalYear": -3971,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13607,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 15,
+      "finalYear": -3961,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13611,
+      "era": "jedi_civil_war",
+      "difficulty": "survival",
+      "finalAge": 1,
+      "finalYear": -3958,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 13613,
+      "era": "jedi_civil_war",
+      "difficulty": "survival",
+      "finalAge": 8,
+      "finalYear": -3951,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 13693,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 13,
+      "finalYear": -3963,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13694,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 4,
+      "finalYear": -3972,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13695,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 13727,
+      "era": "late_republic",
+      "difficulty": "survival",
+      "finalAge": 17,
+      "finalYear": -32,
+      "finalEra": "late_republic"
+    },
+    {
+      "case": 13750,
+      "era": "new_republic",
+      "difficulty": "survival",
+      "finalAge": 13,
+      "finalYear": 18,
+      "finalEra": "new_republic"
+    },
+    {
+      "case": 13782,
+      "era": "mandalorian_wars",
+      "difficulty": "survival",
+      "finalAge": 8,
+      "finalYear": -3968,
+      "finalEra": "mandalorian_wars"
+    },
+    {
+      "case": 13789,
+      "era": "jedi_civil_war",
+      "difficulty": "survival",
+      "finalAge": 11,
+      "finalYear": -3948,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 13840,
+      "era": "new_republic",
+      "difficulty": "survival",
+      "finalAge": 10,
+      "finalYear": 15,
+      "finalEra": "new_republic"
+    }
+  ],
+  "journalFields": [
+    "actualAppointmentChanges",
+    "actualDismissals",
+    "alive",
+    "allegianceTransitions",
+    "ambientSeed",
+    "annualCompanyDividends",
+    "annualLiving",
+    "annualPassiveContribution",
+    "annualPension",
+    "annualPropertyNet",
+    "annualRecords",
+    "annualSalary",
+    "annualWealthContribution",
+    "anomalies",
+    "apexYears",
+    "careerDisruptionClosures",
+    "careerReviewWarnings",
+    "case",
+    "companyArrearsYears",
+    "difficulty",
+    "entered",
+    "era",
+    "finalAge",
+    "finalCash",
+    "finalEra",
+    "finalFaction",
+    "finalJob",
+    "finalOwner",
+    "finalPlanet",
+    "finalYear",
+    "firstJobAge",
+    "firstJobId",
+    "highestActualRank",
+    "highestHistoryTier",
+    "initialAge",
+    "initialCredits",
+    "initialFaction",
+    "initialOwner",
+    "initialPlanet",
+    "maxCash",
+    "minCash",
+    "missingReceipts",
+    "negativeYears",
+    "path",
+    "peakCredits",
+    "pin",
+    "receipts",
+    "receiptsRevised",
+    "seed",
+    "stateBytes",
+    "terminal",
+    "totalCareerHistory",
+    "totalLoans",
+    "workPolicy",
+    "years"
+  ]
+}
