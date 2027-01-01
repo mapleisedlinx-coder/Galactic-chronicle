@@ -16,6 +16,7 @@ import { planetEconomy } from './regions';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import type { Story } from './lifeStories';
 import { recordPersonInteraction } from './people/personality';
+import { familyReferralCandidates, validFamilyReferral, type FamilyReferralTicket, type FamilyReferralReceipt } from './familyReferral';
 
 const institutions:Record<MeritSpecialty,string> = {
  infantry:'Ground Service Command',recon:'Survey Corps',navy:'Fleet Personnel Office',pilot:'Flight Operations',racing:'Racing Association',
@@ -27,10 +28,11 @@ const institutions:Record<MeritSpecialty,string> = {
  smuggling:'Independent Freight Circle',syndicate:'Commercial Circle',mandalorian:'Clan Chapter',service:'Service Cooperative'
 };
 export interface Employer { id:string; name:string; planetId:string; factionId:string; specialty:MeritSpecialty; civilianLineId?:string }
-export type InterviewApproach='practical'|'references';
-export interface CareerInterview { jobId:string; year:number; employer:Employer; approach:InterviewApproach; merit:number; detail:string; used?:boolean }
+export type InterviewApproach='practical'|'references'|'family';
+export interface CareerInterview { jobId:string; year:number; employer:Employer; approach:InterviewApproach; merit:number; detail:string; used?:boolean; familyReferral?:FamilyReferralTicket }
 export interface CareerNetwork {
  owner:string; active?:Employer; assignedYear?:number; interview?:CareerInterview;
+ familyReferralUsed?:boolean; familyReferralReceipt?:FamilyReferralReceipt;
  records:string[]; lastCareerStoryYear?:number; lastServiceYear?:number; serviceReceipts:Record<string,number>; notice?:CareerDisruptionNotice; lastDisruption?:CareerDisruptionReceipt;
 }
 export interface CareerDisruptionNotice {jobId:string;year:number;owner?:string;route?:string;employerId?:string;planetId?:string;historyIndex?:number;startedYear?:number;causeId?:string;lastYear?:number;observedYears?:number;severe?:boolean;difficulty?:import('./difficulty').LifeDifficulty}
@@ -140,7 +142,12 @@ function interviewReference(s:Life,job:JobData){
  return p;
 }
 export function interviewBrief(s:Life,c:GameCatalog,job:JobData,approach:InterviewApproach){
- const employer=employerFor(s,c,job); const assignment=getMeritAssignments(job,s.age,getJobArchetype(job))[0];
+ const employer=employerFor(s,c,job);
+ if(approach==='family'){
+  const referral=familyReferralCandidates(s,c,job)[0];
+  return {employer,merit:referral?.ticket.merit??0,detail:referral?referral.person.name+' has documented local '+referral.person.autonomousLife!.track+' career experience. A recommendation uses 1 AP; acceptance costs '+referral.ticket.affinityCost+' relationship affinity. It cannot qualify or promote you.': 'No qualified, trusted local adult relative can make this recommendation.',familyReferral:referral?.ticket};
+ }
+ const assignment=getMeritAssignments(job,s.age,getJobArchetype(job))[0];
  const v=assignment.stat==='forceLevel'?s.forceLevel:s.stats[assignment.stat as 'intellect'|'combat'|'charisma'];
  const ref=interviewReference(s,job);
  const credential=credentialReadiness(s,job);
@@ -149,10 +156,21 @@ export function interviewBrief(s:Life,c:GameCatalog,job:JobData,approach:Intervi
  return {employer,merit,detail:(approach==='practical'?assignment.title+'. '+assignment.subtitle:
  (ref?'Discuss your actual work with '+ref.name+'.':'Explain your own work record and motivation; no invented referral.'))+(credential?' Matching professional qualification: +'+credential+' interview readiness.':'')};
 }
+export function preparedInterviewDetail(s:Life,c:GameCatalog,job:JobData):string {
+ const interview=careerNetwork(s).interview;
+ if(!interview||interview.jobId!==job.id||interview.used)return 'Interview preparation used this year. You can still apply as usual.';
+ if(interview.approach==='family'&&!validFamilyReferral(s,c,job,interview.familyReferral))return 'The family recommendation is no longer valid. You can still apply without it.';
+ return 'Your interview is prepared for this post; the merit bonus follows lawful acceptance.';
+}
 export function savePreparedInterview(s:Life,c:GameCatalog,job:JobData,approach:InterviewApproach):Life{
- if(!available(s)||!isJobAgeEligible(s.age,job)||!['practical','references'].includes(approach))return s;
+ if(!available(s)||!isJobAgeEligible(s.age,job)||s.currentJobId===job.id||!['practical','references','family'].includes(approach))return s;
  const n=careerNetwork(s); if(n.interview?.year===s.currentYear)return s;
  const b=interviewBrief(s,c,job,approach);
+ if(approach==='family'){
+   if(!b.familyReferral||!hasActionPoints(s))return s;
+   const spent=spendActionPoint(s,'career-family-referral');if(!spent.allowed)return s;
+   return {...spent.state,careerNetwork:{...n,interview:{...b,jobId:job.id,approach,year:s.currentYear}}};
+ }
  return {...s,careerNetwork:{...n,interview:{...b,jobId:job.id,approach,year:s.currentYear}}};
 }
 /** Only a successfully settled appointment may consume preparation. No fictional
@@ -162,12 +180,17 @@ export function recordCareerHire(before:Life,after:Life,c:GameCatalog,job:JobDat
  const n=careerNetwork(before);
  const employer=employerFor(after,c,job);
  const prep=!n.interview?.used&&n.interview?.year===before.currentYear&&n.interview.jobId===job.id&&n.interview.employer?.id===employer.id?n.interview:undefined;
+ // Family recommendation must still match the actual source and applicant.
+ const family=prep?.approach==='family'&&before.id===after.id&&before.currentYear===after.currentYear&&before.currentJobId!==job.id&&after.currentJobId===job.id?
+  validFamilyReferral(before,c,job,prep.familyReferral):undefined;
  // Business owners employ themselves; no contract interview bonus.
- const bonus=getBusinessTierFromJobId(job.id)?0:prep?Math.min(prep.merit,interviewBrief(before,c,job,prep.approach).merit):0;
- const text=employer.name+' confirmed '+job.title+(prep&&bonus?' after a '+prep.approach+' interview; +'+bonus+' initial merit.':'.');
- return {...after,relationships:scopeRelations(after,employer.id),promotionMerit:clamp((after.promotionMerit??0)+bonus,0,100),
+ const bonus=getBusinessTierFromJobId(job.id)?0:family?family.ticket.merit:prep&&['practical','references'].includes(prep.approach)&&Number.isFinite(prep.merit)?clamp(Math.min(prep.merit,interviewBrief(before,c,job,prep.approach).merit),0,6):0;
+ const text=employer.name+' confirmed '+job.title+(family?' after '+family.person.name+' made a family recommendation; +'+bonus+' initial merit; −'+family.ticket.affinityCost+' relationship affinity.':prep&&bonus?' after a '+prep.approach+' interview; +'+bonus+' initial merit.':'.');
+ const bonded=family&&bonus?{...after,relationships:after.relationships.map(r=>r.id===family.person.id?recordPersonInteraction(after,{...r,affinity:clamp(r.affinity-family.ticket.affinityCost,0,100)},'boundary',family.person.name+' vouched for your application and asked that you prove yourself.'):r)}:after;
+ return {...bonded,relationships:scopeRelations(bonded,employer.id),promotionMerit:clamp((after.promotionMerit??0)+bonus,0,100),
  workplace:after.workplace&&(!before.currentJobId||!n.active||n.active.id!==employer.id)?{...after.workplace,salaryBonusPct:0}:after.workplace,
  careerNetwork:{...n,active:employer,assignedYear:after.currentYear,notice:undefined,interview:prep?{...prep,used:true}:n.interview,
+ ...(family&&bonus?{familyReferralUsed:true,familyReferralReceipt:{owner:before.id,year:before.currentYear,jobId:job.id,contactId:family.person.id,merit:bonus}}:{}),
  records:[...n.records,text].slice(-50)},
  chronicle:after.chronicle.map((e,i)=>i===0&&e.type==='career'?{...e,body:e.body+' '+text}:e)};
 }

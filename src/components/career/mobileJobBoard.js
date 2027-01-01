@@ -1,5 +1,5 @@
 import {jobAffiliationChange} from '../../engine/simulation/employment';
-import { careerNetwork, interviewBrief } from '../../engine/careerNetwork';
+import { careerNetwork, interviewBrief, preparedInterviewDetail } from '../../engine/careerNetwork';
 import { isBusinessOwnerJob } from '../../engine/venuePortfolio';
 import { rolePortraitSrc } from '../../engine/jobPortrait';
 import React from 'react';
@@ -378,12 +378,13 @@ export function MobileJobBoardView({
                   h('summary',{className:'cursor-pointer min-h-[44px] flex items-center font-semibold text-[#D6E4F2]'},'Interview · '+interviewBrief(state,effectiveCatalog,job,'practical').employer.name),
                   h('div',{className:'grid gap-2 pb-1'},
                     careerNetwork(state).interview?.year===state.currentYear?
-                      h('p',{className:'text-[#A6B9CC]'},careerNetwork(state).interview?.jobId===job.id&&!careerNetwork(state).interview?.used?'Your interview is prepared for this post; the merit bonus follows acceptance.':'Interview preparation used this year. You can still apply as usual.'):
-                      ['practical','references'].map(approach=>{
+                      h('p',{className:'text-[#A6B9CC]'},preparedInterviewDetail(state,effectiveCatalog,job)):
+                      ['practical','references','family'].map(approach=>{
                         const briefing=interviewBrief(state,effectiveCatalog,job,approach);
-                        return h('button',{type:'button',key:approach,className:'min-h-[44px] text-left rounded-lg border border-[#34475C] bg-[#142234] px-2 py-2','data-testid':`job-interview-${approach}-${job.id}`,onClick:()=>onPrepareInterview(job,approach)},
-                          h('strong',{className:'block text-[#F2D7A0]'},approach==='practical'?'Prepare a practical case':'Prepare references & motivation'),
-                          h('span',{className:'block leading-relaxed text-[#CBD5E1]'},briefing.detail+' · Free · Up to '+briefing.merit+' starting merit if hired.'));
+                        if(approach==='family'&&!briefing.familyReferral)return null;
+                        return h('button',{type:'button',key:approach,className:'min-h-[44px] text-left rounded-lg border border-[#34475C] bg-[#142234] px-2 py-2','data-testid':`job-interview-${approach}-${job.id}`,disabled:approach==='family'&&state.actionsRemaining<1&&!state.sandboxRules?.unlimitedActions,onClick:()=>onPrepareInterview(job,approach)},
+                          h('strong',{className:'block text-[#F2D7A0]'},approach==='practical'?'Prepare a practical case':approach==='family'?'Ask for a family recommendation':'Prepare references & motivation'),
+                          h('span',{className:'block leading-relaxed text-[#CBD5E1]'},briefing.detail+' · '+(approach==='family'?'1 AP':'Free')+' · Up to '+briefing.merit+' starting merit if hired.'));
                       })
                   )),
               !check.eligible &&
