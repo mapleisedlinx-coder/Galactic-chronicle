@@ -51,6 +51,7 @@ import { readHouse } from '../bloodlines';
 import { restoreOdyssey } from '../odyssey';
 import { readHome } from '../homecoming';
 import { sanitizeApStateForLoad } from '../actionPoints';
+import {restoreFamilyReferral,FAMILY_REFERRAL_AP_KEY} from '../familyReferral';
 import { restoreHistory, readApprenticeship } from '../fieldNotes';
 import { restoreDestinies } from '../destinies';
 import { restoreLegends } from '../legends';
@@ -469,6 +470,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.annualApLedger = sanitizedAp.annualApLedger;
   restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
   restored.actionsRemaining = sanitizedAp.actionsRemaining;
+  restored.careerNetwork=restoreFamilyReferral(restored,parsed.annualApLedger?.actionUsage?.[FAMILY_REFERRAL_AP_KEY]);
   restored.apexPromotionProof=readApexProof(restored);
   // Do not decide whether an event is obsolete using an unloaded or unrelated
   // era registry. The hydrated-era recovery step will resolve or dismiss it.

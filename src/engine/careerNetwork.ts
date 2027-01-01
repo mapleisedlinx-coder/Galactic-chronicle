@@ -16,7 +16,7 @@ import { planetEconomy } from './regions';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import type { Story } from './lifeStories';
 import { recordPersonInteraction } from './people/personality';
-import { familyReferralCandidates, validFamilyReferral, type FamilyReferralTicket, type FamilyReferralReceipt } from './familyReferral';
+import { familyReferralCandidates, validFamilyReferral, familyReferralRedeemed, readFamilyReferralReceipt, FAMILY_REFERRAL_AP_KEY, type FamilyReferralTicket, type FamilyReferralReceipt } from './familyReferral';
 
 const institutions:Record<MeritSpecialty,string> = {
  infantry:'Ground Service Command',recon:'Survey Corps',navy:'Fleet Personnel Office',pilot:'Flight Operations',racing:'Racing Association',
@@ -41,7 +41,7 @@ const route=(s:Life)=>s.timeline?.id??s.id;
 const initial=(s:Life):CareerNetwork=>({owner:s.id,records:[],serviceReceipts:{}});
 export function careerNetwork(s:Life):CareerNetwork {
  const n=s.careerNetwork;
- if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return initial(s);
+ if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return {...initial(s),familyReferralUsed:familyReferralRedeemed(s)||undefined,familyReferralReceipt:n?.owner===s.id?readFamilyReferralReceipt(s,n.familyReferralReceipt):undefined};
  return n;
 }
 const specialtyFor=(job:JobData)=>getMeritSpecialty(job,getJobArchetype(job));
@@ -144,8 +144,8 @@ function interviewReference(s:Life,job:JobData){
 export function interviewBrief(s:Life,c:GameCatalog,job:JobData,approach:InterviewApproach){
  const employer=employerFor(s,c,job);
  if(approach==='family'){
-  const referral=familyReferralCandidates(s,c,job)[0];
-  return {employer,merit:referral?.ticket.merit??0,detail:referral?referral.person.name+' has documented local '+referral.person.autonomousLife!.track+' career experience. A recommendation uses 1 AP; acceptance costs '+referral.ticket.affinityCost+' relationship affinity. It cannot qualify or promote you.': 'No qualified, trusted local adult relative can make this recommendation.',familyReferral:referral?.ticket};
+  const referral=(s.annualApLedger?.actionUsage?.[FAMILY_REFERRAL_AP_KEY]??0)===0?familyReferralCandidates(s,c,job)[0]:undefined;
+  return {employer,merit:referral?.ticket.merit??0,detail:referral?referral.person.name+' has documented local '+referral.person.autonomousLife!.track+' career experience. Only one accepted family recommendation per lifetime. '+(s.sandboxRules?.unlimitedActions?'':'Spent AP is not refunded if it expires. ')+'Acceptance costs '+referral.ticket.affinityCost+' relationship affinity. It cannot qualify or promote you.': 'No qualified, trusted local adult relative can make this recommendation.',familyReferral:referral?.ticket};
  }
  const assignment=getMeritAssignments(job,s.age,getJobArchetype(job))[0];
  const v=assignment.stat==='forceLevel'?s.forceLevel:s.stats[assignment.stat as 'intellect'|'combat'|'charisma'];
@@ -167,8 +167,8 @@ export function savePreparedInterview(s:Life,c:GameCatalog,job:JobData,approach:
  const n=careerNetwork(s); if(n.interview?.year===s.currentYear)return s;
  const b=interviewBrief(s,c,job,approach);
  if(approach==='family'){
-   if(!b.familyReferral||!hasActionPoints(s))return s;
-   const spent=spendActionPoint(s,'career-family-referral');if(!spent.allowed)return s;
+   if(!b.familyReferral||!hasActionPoints(s)||(s.annualApLedger?.actionUsage?.[FAMILY_REFERRAL_AP_KEY]??0)!==0)return s;
+   const spent=spendActionPoint(s,FAMILY_REFERRAL_AP_KEY);if(!spent.allowed)return s;
    return {...spent.state,careerNetwork:{...n,interview:{...b,jobId:job.id,approach,year:s.currentYear}}};
  }
  return {...s,careerNetwork:{...n,interview:{...b,jobId:job.id,approach,year:s.currentYear}}};

@@ -295,7 +295,8 @@ export function applyForJob(
   const chosenStance = bandDilemma ? resolveDilemmaChoice(bandDilemma, dilemmaChoiceId) : null;
 
   const faction = getFactionById(catalog, job.faction);
-  const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
+  // Empty history may be returned by reference; never mutate the pre-hire state.
+  const updatedHistory = [...closeCurrentCareerEntry(state.careerHistory, state.currentYear)];
   updatedHistory.push({
     promoted: false,
     jobId: job.id,

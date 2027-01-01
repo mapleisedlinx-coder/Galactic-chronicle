@@ -384,7 +384,7 @@ export function MobileJobBoardView({
                         if(approach==='family'&&!briefing.familyReferral)return null;
                         return h('button',{type:'button',key:approach,className:'min-h-[44px] text-left rounded-lg border border-[#34475C] bg-[#142234] px-2 py-2','data-testid':`job-interview-${approach}-${job.id}`,disabled:approach==='family'&&state.actionsRemaining<1&&!state.sandboxRules?.unlimitedActions,onClick:()=>onPrepareInterview(job,approach)},
                           h('strong',{className:'block text-[#F2D7A0]'},approach==='practical'?'Prepare a practical case':approach==='family'?'Ask for a family recommendation':'Prepare references & motivation'),
-                          h('span',{className:'block leading-relaxed text-[#CBD5E1]'},briefing.detail+' · '+(approach==='family'?'1 AP':'Free')+' · Up to '+briefing.merit+' starting merit if hired.'));
+                          h('span',{className:'block leading-relaxed text-[#CBD5E1]'},briefing.detail+' · '+(approach==='family'?(state.sandboxRules?.unlimitedActions?'Free · unlimited actions':'1 AP'):'Free')+' · Up to '+briefing.merit+' starting merit if hired.'));
                       })
                   )),
               !check.eligible &&
