@@ -1,13 +1,13 @@
 {
-  "version": "11.1.0",
-  "codename": "Identity & Belonging",
-  "releasedLabel": "Version 11.1.0",
-  "summary": "Your life belongs to its own people and places. See the difference between where you were born, where you live, and where you are today; choose how you belong to galactic institutions, respect personal boundaries, and meet contacts whose own careers can change independently of yours.",
+  "version": "11.2.0",
+  "codename": "Homes, Routes & Resettlement",
+  "releasedLabel": "Version 11.2.0",
+  "summary": "Every visit, journey and new home belongs to your own lived history. Plan travel with actual costs and companions, decide who moves into a new household, keep real property and career records separate from your current presence, and return to a world changed by time.",
   "roadmap": [
     {
-      "version": "11.2",
-      "title": "Homes, Routes & Resettlement",
-      "goal": "Make actual household movement, work continuity and changed hometowns more coherent without inventing ownership or authority."
+      "version": "11.3",
+      "title": "Institutions & Distinct Careers",
+      "goal": "Make professions genuinely distinct through actual roles, decisions, specialization, work projects and institutional responsibility."
     },
     {
       "version": "11.6",
@@ -16,6 +16,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v112_routes",
+      "category": "life",
+      "title": "A visit is not a move",
+      "metric": "Exact journey · paid fare · actual arrival",
+      "summary": "Your travel route and real arrival are distinct from where your household actually lives. Repeated visits cannot grant new arrival rewards or turn a past trip into a free return.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v112_home",
+      "category": "life",
+      "title": "Decide who actually comes home",
+      "metric": "Real household · individual consent · registered residence",
+      "summary": "See actual eligible household members and the cost of resettlement. Family, custody, personal boundaries and current presence matter; a remote or unavailable person cannot silently relocate.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v112_station",
+      "category": "careers",
+      "title": "A real posting has a real place",
+      "metric": "Documented employer · lawful attendance · paid return",
+      "summary": "Understand where your current job is based and the terms of being away. Physical appointments require real attendance, while valid independent or remote accounts retain their own rules.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v112_lineage",
+      "category": "upgrades",
+      "title": "Inherited history belongs to the right person",
+      "metric": "Known birth · opening station · truthful history",
+      "summary": "A successor with missing old birth records does not invent a birthplace or inherit a predecessor’s personal journeys. Actual world and household records remain distinct from public history.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v111_identity",
       "category": "life",
