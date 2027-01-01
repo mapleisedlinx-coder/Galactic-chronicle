@@ -171,7 +171,7 @@ jobs:
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 5
       matrix: ${{ fromJSON(needs.prepare.outputs.browser_matrix) }}
     steps:
       - name: Checkout repository
@@ -623,12 +623,19 @@ jobs:
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
               -f sha="$GITHUB_SHA" \
               -F force=true >/dev/null
-            gh release upload "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              dist-apk/galactic-chronicle-bundle.zip \
-              dist-apk/update-manifest.json \
-              dist-apk/galactic-chronicle-debug.apk \
-              --clobber
+            for attempt in 1 2; do
+              if gh release upload "$TAG" \
+                --repo "$GITHUB_REPOSITORY" \
+                dist-apk/galactic-chronicle-bundle.zip \
+                dist-apk/update-manifest.json \
+                dist-apk/galactic-chronicle-debug.apk \
+                --clobber; then
+                break
+              fi
+              [ "$attempt" -eq 2 ] && exit 1
+              echo "::warning::GitHub release asset upload failed on attempt $attempt; retrying in 5s."
+              sleep 5
+            done
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --target "$GITHUB_SHA" \
@@ -638,15 +645,22 @@ jobs:
               --prerelease=false \
               --latest
           else
-            gh release create "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --target "$GITHUB_SHA" \
-              dist-apk/galactic-chronicle-bundle.zip \
-              dist-apk/update-manifest.json \
-              dist-apk/galactic-chronicle-debug.apk \
-              --title "$TITLE" \
-              --notes-file dist-apk/release-notes.md \
-              --latest
+            for attempt in 1 2; do
+              if gh release create "$TAG" \
+                --repo "$GITHUB_REPOSITORY" \
+                --target "$GITHUB_SHA" \
+                dist-apk/galactic-chronicle-bundle.zip \
+                dist-apk/update-manifest.json \
+                dist-apk/galactic-chronicle-debug.apk \
+                --title "$TITLE" \
+                --notes-file dist-apk/release-notes.md \
+                --latest; then
+                break
+              fi
+              [ "$attempt" -eq 2 ] && exit 1
+              echo "::warning::GitHub release creation failed on attempt $attempt; retrying in 5s."
+              sleep 5
+            done
           fi
 
       - name: Upload APK artifact

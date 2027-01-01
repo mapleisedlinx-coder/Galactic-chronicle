@@ -89,10 +89,10 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v410',
+          cacheId: 'galactic-chronicle-v411',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
-          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           // Precache only the lean boot shell, icons, and core gameplay runtime;
           // lazy modals, 3D maps, minigame packs, and scene art cache offline on first visit.
           globPatterns: [
