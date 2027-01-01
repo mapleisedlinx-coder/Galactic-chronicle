@@ -1,3 +1,4 @@
+import {estateBalanceDisclosure} from './estateBalance';
 import {usablePropertyRecords,restoreRealEstateState} from '../propertyIntegrity';
 import { inheritRegionalLedger } from '../regionalLedger';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
@@ -838,6 +839,7 @@ export function continueAsChild(
       company,
       consortium,
       grossCredits: Math.max(0, parentState.credits),
+      parentBalance:estateBalanceDisclosure(parentState),
       transferredCredits: hydratedChildState.credits,
       transferredStarshipIds: (hydratedChildState.ownedStarshipIds ?? []).filter(id => inheritance.starshipIds.includes(id)),
       transferredAssetIds: (hydratedChildState.ownedAssetIds ?? []).filter(id => inheritance.assetIds.includes(id)),

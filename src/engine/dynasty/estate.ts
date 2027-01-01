@@ -1,3 +1,4 @@
+import {estateBalanceDisclosure} from './estateBalance';
 import {usablePropertyRecords} from '../propertyIntegrity';
 import { treasuryNet, treasuryOf } from '../businessTreasury';
 import { getConsortiumValuation } from '../simulation/tycoon/valuation';
@@ -391,7 +392,8 @@ export function getSuccessionReadinessPreview(
   const primaryHeir = chosen ?? (parent.designatedHeirId ? sortedByAge[0] : children[0]);
   const backupHeir = sortedByAge.find((c) => c.id !== primaryHeir?.id);
 
-  const grossCredits = Math.max(0, parent.credits);
+  const parentBalance=estateBalanceDisclosure(parent);
+  const grossCredits = Math.max(0, parentBalance.signedCredits);
   const totalDebt = (parent.debtState?.activeLoans ?? []).reduce(
     (sum, loan) => sum + Math.max(0, loan.principalRemaining),
     0
@@ -501,6 +503,7 @@ export function getSuccessionReadinessPreview(
     hasLivingChildren: children.length > 0,
     reconciledWill,
     grossCredits,
+    parentBalance,
     totalDebt,
     netEstate,
     institutionEndowmentGift,

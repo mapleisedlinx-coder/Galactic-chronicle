@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildCatalogForEra } from './testCatalog';
-import { createCharacter } from './engine';
+import { createCharacter,adoptFoundling } from './engine';
+import {takeLoan} from './creditSinks';
+import {creditDebt} from './creditBook';
 import { continueAsChild } from './dynasty/succession';
-import { calculateChildInheritance, companySuccession, consortiumSuccession, setUnifiedEstateWill } from './dynasty/estate';
+import { calculateChildInheritance, companySuccession, consortiumSuccession, setUnifiedEstateWill,getSuccessionReadinessPreview } from './dynasty/estate';
 import { buildDefaultBusinessEmpireState } from './businessEmpire';
 import { ensureTycoonEmpireState, SUBSIDIARY_TARGETS } from './simulation/tycoonEmpire';
 import { loadHallOfLegends, HALL_OF_LEGENDS_STORAGE_KEY } from './storyEngine';
@@ -107,6 +109,9 @@ test('durable handoff refuses failed, wrong-slot, and replayed writes and permit
     const persist= (slotStorage as unknown as { persistSuccessionState?: (parent:CharacterState,next:CharacterState,slotId:'slot_1'|'slot_2')=>boolean }).persistSuccessionState;
     assert.ok(persist,'durable handoff API missing');
     const original=storage.map.get(SAVE_SLOTS_STORAGE_KEY);
+    const falseHistory={...next.state,handoffReceipt:{...next.state.handoffReceipt!,grossCredits:0,parentBalance:{signedCredits:-999,overdraftLiability:999}}};
+    assert.equal(persist(state,falseHistory,'slot_1'),false,'self-consistent but false signed estate history cannot commit');
+    assert.equal(storage.map.get(SAVE_SLOTS_STORAGE_KEY),original);
     assert.equal(persist(state,next.state,'slot_2'),false);
     storage.failWrites();
     assert.equal(persist(state,next.state,'slot_1'),false);
@@ -244,4 +249,24 @@ test('durable revision allows unsaved local edits but rejects cross-tab changes 
     assert.equal(slotStorage.persistSuccessionState(freshLocal,fresh.state,'slot_1',undefined,freshRevision),true);
     assert.equal(loadRawStateFromSlot('slot_1')?.id,fresh.state.id);
   }finally{storage.restore();}
+});
+
+
+test('signed predecessor overdraft is disclosed separately from actual note principal in preview and both lawful handoff modes',()=>{
+ const c=buildCatalogForEra('old_republic');const created=createCharacter(c,{name:'Estate stress QA',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',startingAge:28},()=>.5);
+ const adopted=adoptFoundling({...created,credits:15000},c,'Actual ward',()=>.42);assert.ok(adopted.success,adopted.message);assert.ok(adopted.child);
+ const borrowed=takeLoan(adopted.state,'igbc_citizen_loan');assert.ok(borrowed.success,borrowed.message);
+ // Explicit signed stress (not a new loan). All note and child creation above is actual.
+ const parent={...borrowed.state,credits:-15209.25};const snap=JSON.stringify(parent);
+ const preview=getSuccessionReadinessPreview(parent,c);assert.deepEqual(preview.parentBalance,{signedCredits:-15209.25,overdraftLiability:15209.25});assert.equal(preview.grossCredits,0);assert.equal(preview.totalDebt,5000);assert.equal(preview.netEstate,0);
+ for(const posthumous of [false,true]){
+  const predecessor={...parent,alive:!posthumous};const result=continueAsChild(predecessor,adopted.child.id,c,()=>.42);assert.ok(result.success,result.message);
+  const heir=result.state,receipt=heir.handoffReceipt!;assert.deepEqual(receipt.parentBalance,preview.parentBalance);assert.equal(receipt.grossCredits,0);assert.equal(receipt.inheritance.debt,5000);assert.equal(receipt.transferredCredits,0);assert.equal(heir.credits,0);assert.equal(creditDebt(heir).activeLoans.length,0);assert.equal(Object.hasOwn(creditDebt(heir),'overdraft'),false);
+  const raw=JSON.parse(JSON.stringify(heir));assert.deepEqual(migrateCharacterState(raw,false)?.handoffReceipt,raw.handoffReceipt);
+  const {parentBalance:_,...legacy}=raw.handoffReceipt;const old=migrateCharacterState({...raw,handoffReceipt:legacy},false);assert.deepEqual(old?.handoffReceipt,legacy);
+  for(const falseBalance of [{signedCredits:-7,overdraftLiability:9},{signedCredits:100,overdraftLiability:0},{signedCredits:Infinity,overdraftLiability:0},null]){
+   const recovered=migrateCharacterState({...raw,handoffReceipt:{...legacy,parentBalance:falseBalance}},false);assert.ok(recovered);assert.deepEqual(recovered.handoffReceipt,legacy,'malformed new metadata cannot invent history or erase the old receipt');
+  }
+ }
+ assert.equal(JSON.stringify(parent),snap,'preview and preparation do not alter the real parent estate');
 });

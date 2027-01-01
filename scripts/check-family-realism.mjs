@@ -80,14 +80,14 @@ try {
   },parent);
   await legacy.goto('http://127.0.0.1:4298/');
   await legacy.getByTestId('title-continue-btn').tap();
-  async function showEstate(){
-    await legacy.getByTestId('mobile-tab-self').tap();
-    await legacy.getByTestId('life-subtab-family').tap();
-    const drawer=legacy.getByTestId('life-more-family-drawer');
+  async function showEstate(page=legacy){
+    await page.getByTestId('mobile-tab-self').tap();
+    await page.getByTestId('life-subtab-family').tap();
+    const drawer=page.getByTestId('life-more-family-drawer');
     await drawer.waitFor();
     if(await drawer.getAttribute('data-collapsed')==='true')await drawer.locator('button').first().tap();
-    await legacy.getByTestId('life-open-succession-preview-btn').tap();
-    await legacy.getByTestId('age50-succession-preview-modal').waitFor();
+    await page.getByTestId('life-open-succession-preview-btn').tap();
+    await page.getByTestId('age50-succession-preview-modal').waitFor();
   }
   const confirm=async()=>{
     await legacy.getByTestId('continue-as-heir-btn-legacy-adult').tap();
@@ -96,6 +96,8 @@ try {
   const hall=()=>legacy.evaluate(()=>JSON.parse(localStorage.getItem('galactic_chronicle_hall_of_legends_v1')??'[]'));
   const baselineHall=await hall();
   await showEstate();
+  assert.equal(await legacy.getByTestId('succession-signed-parent-credits').innerText(),(100000).toLocaleString('en-US')+' cr');
+  assert.equal(await legacy.getByTestId('succession-parent-overdraft').innerText(),'0 cr');
   assert.match(await legacy.getByTestId('legacy-estate-early-company-legacy-adult').innerText(),/No transfer/);
   assert.match(await legacy.getByTestId('legacy-estate-posthumous-company-legacy-adult').innerText(),/Receives Legacy Freight/);
   const idbSlot=()=>legacy.evaluate(()=>new Promise((resolve,reject)=>{
@@ -140,6 +142,31 @@ try {
   assert.equal((await stored(legacy)).id,successor.id,'Committed IDB-only successor must survive reload and restore local mirror');
   assert.equal((await hall()).filter(entry=>entry.id==='legend_'+parent.id).length,1,'Outbox recovery cannot archive the same parent twice');
   await legacy.close();
+  // Actual signed negative estate in an independent slot, through the same
+  // public handoff route. The historical parent liability never becomes the heir's debt.
+  const overdrawn=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+  overdrawn.on('pageerror',e=>errors.push(e.message));overdrawn.setDefaultTimeout(15000);
+  const stressed={...parent,id:'qa-overdrawn-parent',credits:-15209.25,businessEmpire:undefined,debtState:undefined};
+  await overdrawn.addInitScript(state=>{if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},stressed);
+  await overdrawn.goto('http://127.0.0.1:4298/');await overdrawn.getByTestId('title-continue-btn').tap();await showEstate(overdrawn);
+  assert.equal(await overdrawn.getByTestId('succession-signed-parent-credits').innerText(),(-15209.25).toLocaleString('en-US')+' cr');
+  assert.equal(await overdrawn.getByTestId('succession-parent-overdraft').innerText(),(15209.25).toLocaleString('en-US')+' cr');
+  assert.match(await overdrawn.getByTestId('succession-parent-balance').innerText(),/not deducted twice or transferred as a debt/);
+  assert.equal(await overdrawn.getByTestId('succession-net-estate').innerText(),'0 cr');
+  await overdrawn.getByTestId('continue-as-heir-btn-legacy-adult').tap();await overdrawn.getByTestId('confirm-continue-heir-legacy-adult').tap();
+  await overdrawn.waitForFunction(id=>{const current=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')??'{}').slot_1?.state?.id;return !!current&&current!==id;},stressed.id);
+  const signedHeir=await stored(overdrawn);assert.equal(signedHeir.credits,0);assert.equal(signedHeir.debtState?.activeLoans?.length??0,0);assert.ok(!signedHeir.debtState?.overdraft);
+  assert.deepEqual(signedHeir.handoffReceipt.parentBalance,{signedCredits:-15209.25,overdraftLiability:15209.25});
+  await overdrawn.reload();await overdrawn.getByTestId('title-continue-btn').tap();
+  await overdrawn.getByTestId('mobile-tab-self').tap();await overdrawn.getByTestId('life-subtab-family').tap();
+  const familyDrawer=overdrawn.getByTestId('life-more-family-drawer');await familyDrawer.waitFor();if(await familyDrawer.getAttribute('data-collapsed')==='true')await familyDrawer.locator('button').first().tap();
+  const albumTab=overdrawn.getByTestId('life-family-consoles-tab-family_album');await albumTab.waitFor({state:'visible'});await albumTab.tap();
+  const historic=overdrawn.getByTestId('legacy-handoff-receipt');await historic.waitFor();await historic.locator('summary').tap();
+  assert.equal(await overdrawn.getByTestId('legacy-handoff-signed-credits').innerText(),(-15209.25).toLocaleString('en-US')+' cr');
+  assert.equal(await overdrawn.getByTestId('legacy-handoff-overdraft').innerText(),(15209.25).toLocaleString('en-US')+' cr');
+  assert.match(await overdrawn.getByTestId('legacy-handoff-parent-balance').innerText(),/no debt was inherited/);
+  await overdrawn.close();
+  console.log('Signed estate: actual negative predecessor balance is disclosed separately, heir carries no liability, historical receipt survives reload.');
   console.log('Legacy handoff: both-backend rejection preserves parent and Hall; IDB-only retry commits heir and outbox, restores mirror on reload, archives once.');
   assert.deepEqual(errors,[]);
   console.log('Family realism: adult finance agreement stored, co-parent custody moved named child, three Fold viewports readable.');
