@@ -1,0 +1,14 @@
+{
+  "run": "53197793954",
+  "source": "49ff8771bad0635413015e3bf5198ae165208c79",
+  "node": "v24.24.0",
+  "v8": "13.6.233.17-node.66",
+  "bun": "1.5.0",
+  "batch": "dawn_of_jedi-casual-1620-2026-12-31T23-21-34-446Z-23",
+  "verifiedRows": 24,
+  "verifiedAnnualYears": 1742,
+  "originalSha256": "2d89f6d406e26b218319690cb25609a1d4e88c371dd232b492956f9214115d27",
+  "scratchSha256": "2d89f6d406e26b218319690cb25609a1d4e88c371dd232b492956f9214115d27",
+  "allFieldsIdentical": true,
+  "nonCounting": true
+}
