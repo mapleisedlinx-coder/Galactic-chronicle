@@ -21,7 +21,7 @@ export interface BankruptcyQuote {
 /** Actual liquid assets count only for ability-to-pay review; this does not
  * sell, seize, pledge, or access public/company operating funds. */
 function liquidationReview(s:CharacterState,catalog?:GameCatalog){
- const deeds=usablePropertyRecords(s).filter(p=>p.ownership==='owned'&&p.mode==='rental'&&p.id!==s.realEstate?.primaryPropertyId);
+ const deeds=usablePropertyRecords(s).filter(p=>p.ownership==='owned'&&p.id!==s.realEstate?.primaryPropertyId);
  const property=deeds.reduce((sum,p)=>sum+deedSaleProceeds(p),0);
  const holdings=Object.entries(s.portfolio??{}).filter(([,h])=>h.shares>0);
  if(!catalog&&(holdings.length||s.businessEmpire))return {available:false,total:creditMoney(property),identity:[deeds,holdings]};
@@ -32,7 +32,7 @@ function liquidationReview(s:CharacterState,catalog?:GameCatalog){
    shares+=p*h.shares;
  }
  if(catalog&&s.businessEmpire){const q=quoteBusinessTransfer(s,catalog,'return-capital',1);if(q.eligible||q.reason==='Requires one annual action.')returnedCapital=q.maxAmount;}
- return {available:true,total:creditMoney(property+shares+returnedCapital),identity:[deeds.map(p=>[p.id,p.condition,p.purchaseValue]),holdings.map(([id,h])=>[id,h.shares,s.marketPrices?.[id]]),returnedCapital]};
+ return {available:true,total:creditMoney(property+shares+returnedCapital),identity:[deeds.map(p=>[p.id,p.mode,p.condition,p.purchaseValue]),holdings.map(([id,h])=>[id,h.shares,s.marketPrices?.[id]]),returnedCapital]};
 }
 export function getBankruptcyQuote(state:CharacterState,catalog?:GameCatalog):BankruptcyQuote {
  const dl=ensureDeepLifeState(state),d=creditDebt(state),mode=getLifeDifficulty(state),policy=creditRecoveryPolicy(mode);

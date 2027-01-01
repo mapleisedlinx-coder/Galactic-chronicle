@@ -27,6 +27,7 @@ try{
  raw.worldStory.pendingArrival.choices.find(x=>x.id==='arrival_civic_register').creditsDelta=500000;
  const p=await boot(raw);
  await p.getByTestId('world-arrival-vignette-modal').waitFor();
+ assert.ok(await p.getByTestId('mobile-ageup-btn').isDisabled(),'Annual advance visibly blocked until pending arrival resolves');
  const choice=p.getByTestId('world-arrival-choice-arrival_civic_register');await choice.waitFor();
  assert.ok(await choice.isEnabled());
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -35,6 +36,7 @@ try{
  const settled=await saved(p);assert.equal(settled.currentPlanetId,'naboo');
  assert.ok([120,36].includes(settled.credits-raw.credits),'Only canonical civic-register success/failure credit values');
  assert.deepEqual(settled.expansionState.travelHistory,raw.expansionState.travelHistory);
+ assert.ok(await p.getByTestId('mobile-ageup-btn').isEnabled(),'Arrival resolution restores annual advance');
  await p.reload();await p.getByTestId('title-continue-btn').click();
  assert.equal((await saved(p)).credits,settled.credits);assert.equal(await p.getByTestId('world-arrival-vignette-modal').count(),0);
  await p.close();
@@ -46,11 +48,13 @@ try{
  // A genuine old in-flight record has no signed boarding provenance. Recover
  // at origin; do not mint a refund or fictitious destination stamp.
  const t=await boot(transit);
- const cancel=t.getByTestId('hyperspace-choice-voyage_cancel');await cancel.waitFor();assert.ok(await cancel.isEnabled());await cancel.click();
+ const cancel=t.getByTestId('hyperspace-choice-voyage_cancel');await cancel.waitFor();assert.ok(await cancel.isEnabled());
+ assert.ok(await t.getByTestId('mobile-ageup-btn').isDisabled(),'Annual advance visibly blocked during pending travel');await cancel.click();
  await t.waitForFunction(key=>JSON.parse(localStorage.getItem(key)||'{}').slot_1?.state?.frontier?.pendingTransit===null,key);
  const closed=await saved(t);assert.equal(closed.credits,transit.credits);assert.equal(closed.currentPlanetId,transit.currentPlanetId);
  assert.deepEqual(closed.expansionState?.travelHistory,transit.expansionState?.travelHistory);
  assert.deepEqual(closed.expansionState?.visitedPlanetIds,transit.expansionState?.visitedPlanetIds);
+ assert.ok(await t.getByTestId('mobile-ageup-btn').isEnabled(),'Neutral transit resolution restores annual advance');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({result:'PASS',exact1010Arrival:true,canonicalReward:true,debtNeutral:true,legacyTransitRecovery:true,noRefundOrStamp:true,reload:true,viewport:320,pageErrors:errors}));
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
