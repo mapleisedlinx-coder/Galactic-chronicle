@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
 import {createCharacter,applyForJob,checkJobEligibility,ageUpYear,resignFromJob,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
+import {getProfessionMastery,resolveProfessionMastery} from './professionMastery';
 import {careerSagaStories} from './lifeSaga/career';
 import {careerWorkView,resolveCareerWork,workSchedulePayFactor} from './careerWork';
 import {actualCareerStation,careerAttendance} from './careerNetwork';
@@ -90,4 +91,21 @@ test('a prior reduced-hours arrangement does not migrate to a visitor world; sep
  assert.equal(getAnnualEconomyBreakdown(away,c,true).salary,0,'Independent attendance rule, not a fabricated schedule');
  const {arrived:home}=voyage(away,'coruscant');assert.equal(workSchedulePayFactor(home,job.id,c),.6);
  assert.equal(getAnnualEconomyBreakdown(home,c,true).salary,quote);
+});
+
+test('earned portfolio can be reviewed by correspondence, but on-site practical demonstration waits for actual return',()=>{
+ const {s,job}=worker(),op=getAvailableJobOperations(s,c).find(v=>v.riskTier==='routine')!;
+ const worked=executeJobOperation(s,op.id,c,()=>.99);assert.ok(worked.passed);
+ const mg=getMinigamesForJob(job,c)[0];
+ const evidence=applyMinigameOutcome(worked.state,{id:mg.id,title:mg.title,mode:'job',won:true,score:100},c,()=>.99);assert.ok(evidence.success);
+ const local=getProfessionMastery(evidence.state,c)!;assert.equal(local.missing.length,0,local.missing.join(';'));
+ const {arrived:away}=voyage(evidence.state,'naboo'),remote=getProfessionMastery(away,c)!;
+ assert.equal(remote.proofCount,local.proofCount);assert.equal(remote.cases.find(v=>v.id==='review')?.lock,undefined);
+ assert.ok(remote.cases.find(v=>v.id==='demonstration')?.lock);
+ assert.equal(resolveProfessionMastery(away,c,remote.jobId,remote.year,'demonstration').state,away);
+ assert.ok(resolveProfessionMastery(away,c,remote.jobId,remote.year,'review').passed,'actual earned portfolio may be reviewed remotely');
+ const {arrived:returned}=voyage(away,'coruscant'),ready=getProfessionMastery(returned,c)!;
+ assert.equal(ready.cases.find(v=>v.id==='demonstration')?.lock,undefined);
+ const pass=resolveProfessionMastery(returned,c,ready.jobId,ready.year,'demonstration');assert.ok(pass.success&&pass.passed,pass.message);
+ assert.equal(pass.state.actionsRemaining,returned.actionsRemaining-1);
 });

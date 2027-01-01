@@ -1,3 +1,4 @@
+import {careerAttendance} from './careerNetwork';
 import type { CharacterState, GameCatalog, JobData, JobOperationDef, JobMinigameDef } from './types';
 import { getMasteryCase, masterySpecialties } from './professionMasteryCases';
 import { lifeDecisionBusy } from './lifeAvailability';
@@ -129,13 +130,14 @@ export function getProfessionMastery(state:CharacterState,catalog:GameCatalog) {
   const active=state.careerNetwork?.owner===state.id?state.careerNetwork.active:undefined;
   const employer=!youth&&active?.specialty===specialty&&active.factionId===job.faction?active:undefined;
   const mentor=employer&&state.relationships.find(p=>p.alive!==false&&!p.detained&&p.workplaceEmployer===employer.id&&(p.role==='Boss'||p.role==='Professional mentor')&&p.affinity>=65);
+  const practicalLock=state.careerNetwork?.active?careerAttendance(state,catalog).dutyLock:undefined;
   const cases=([
     {id:'review',label:youth?'Submit instructor-reviewed practice portfolio':situation.review,task:band===0?foundation.title:specialist.title,stat:safeStat(specialist.stat),threshold:spec.threshold,grade:'certified' as const,meritBonus:10,failMorale:3,failRep:0},
     {id:'demonstration',label:youth?'Complete instructor-supervised practical demonstration':situation.demonstration,task:masterwork.title,stat:safeStat(masterwork.stat),threshold:spec.threshold+9,grade:'distinguished' as const,meritBonus:20,failMorale:youth?3:6,failRep:youth?0:3},
    ]as const).filter(c=>r.grade!=='certified'||c.id==='demonstration').map(c=>{
      const raw=evaluateStatCheck(state,{stat:c.stat,threshold:c.threshold},catalog);
      const assisted=c.id==='review'&&mentor?5:0;
-     return {...c,check:{...raw,current:raw.current+assisted,bonus:raw.bonus+assisted,passed:raw.current+assisted>=c.threshold},skillLabel:skillName(c.stat),assistedBy:assisted?mentor?.name:undefined};
+     return {...c,lock:c.id==='demonstration'?practicalLock:undefined,check:{...raw,current:raw.current+assisted,bonus:raw.bonus+assisted,passed:raw.current+assisted>=c.threshold},skillLabel:skillName(c.stat),assistedBy:assisted?mentor?.name:undefined};
    });
   return {key,jobId:job.id,year:state.currentYear,title,situation:youth?'Your instructor reviews safe practice in '+job.title+' and checks your progress without independent deployment.':situation.situation,jobTitle:job.title,employer:youth?'Training instructor':employer?.name, youth,specialty: specialty as MeritSpecialty, scope:youth?'your instructor reviews supervised practice only; no adult authority is granted':spec.scope,proofCount,required:spec.need,fieldProofs:r.fieldProofs,dutyProofs:r.dutyProofs,exemplary:r.exemplary,grade:r.grade,bonus:masteryMeritBonus(state,job),missing,cases};
 }
@@ -145,7 +147,7 @@ export function resolveProfessionMastery(state:CharacterState,catalog:GameCatalo
   const blocked=(message:string)=>({state,success:false,passed:false,message});
   if(!panel||panel.jobId!==expectedJobId||panel.year!==expectedYear||panel.grade==='distinguished')return blocked('No current unqualified professional review.');
   const c=panel.cases.find(c=>c.id===assessment);
-  if(!c||panel.missing.length)return blocked(panel.missing[0]??'Review unavailable.');
+  if(!c||panel.missing.length||c.lock)return blocked(c?.lock??panel.missing[0]??'Review unavailable.');
   const ap=spendActionPoint(state,'professional_review:'+panel.key);
   if(!ap.allowed)return blocked(ap.message);
   const job=getJobById(catalog,panel.jobId)!;
