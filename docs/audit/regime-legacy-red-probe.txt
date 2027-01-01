@@ -1,0 +1,41 @@
+[
+  {
+    "label": "controlled-current-office",
+    "job": "re_imp_pol_grand_vizier",
+    "highest": 12,
+    "authority": 0,
+    "scenario": null,
+    "ok": true,
+    "creditDelta": 48000,
+    "apDelta": 0,
+    "regimeChanged": true,
+    "publicTreasuryBefore": null,
+    "publicTreasuryAfter": null
+  },
+  {
+    "label": "controlled-former-closed-office",
+    "job": null,
+    "highest": 12,
+    "authority": 0,
+    "scenario": null,
+    "ok": true,
+    "creditDelta": 48000,
+    "apDelta": 0,
+    "regimeChanged": true,
+    "publicTreasuryBefore": null,
+    "publicTreasuryAfter": null
+  },
+  {
+    "label": "actual-created-sovereign-scenario",
+    "job": "re_imp_pol_grand_vizier_t20",
+    "highest": 1,
+    "authority": 0,
+    "scenario": "sovereign_emperor",
+    "ok": true,
+    "creditDelta": 48000,
+    "apDelta": 0,
+    "regimeChanged": true,
+    "publicTreasuryBefore": 160000,
+    "publicTreasuryAfter": 160000
+  }
+]

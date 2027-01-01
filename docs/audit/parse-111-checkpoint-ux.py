@@ -64,7 +64,7 @@ def main():
     for path in manifest["paths"]:
         rr=[r for r in rows if r["path"]==path]
         paths[path]={"n":len(rr),"entered":sum(r["entered"] for r in rr),
-                     "firstActualJob":sum(r["firstJobId"] is not None for r in rr),
+                     "firstJobFieldPopulated":sum(r["firstJobId"] is not None for r in rr),
                      "adultTerminalNotEntered":sum(not r["entered"] and r["finalAge"]>=18 for r in rr)}
     cells=collections.Counter((r["era"],r["difficulty"],r["path"]) for r in rows)
     adult=[r for r in rows if r["finalAge"]>=18]
@@ -78,9 +78,9 @@ def main():
         "manifestCells":{"n":len(cells),"min":min(cells.values()),"max":max(cells.values())},
         "perEra":dict(collections.Counter(r["era"] for r in rows)),
         "terminalAges":quantiles([r["finalAge"] for r in rows]),"agesAtMaximum":sum(r["finalAge"]==longest for r in rows),
-        "pathEntry":{"entered":sum(r["entered"] for r in rows),"actualFirstJob":sum(r["firstJobAge"] is not None for r in rows),
+        "pathEntry":{"entered":sum(r["entered"] for r in rows),"firstJobFieldPopulated":sum(r["firstJobAge"] is not None for r in rows),
                      "adultTerminal":len(adult),"adultEntered":sum(r["entered"] for r in adult),
-                     "adultNoFirstJob":sum(r["firstJobId"] is None for r in adult),"byPath":paths},
+                     "adultFirstJobFieldMissing":sum(r["firstJobId"] is None for r in adult),"byPath":paths},
         "firstJobAgeCounts":dict(collections.Counter(str(r["firstJobAge"]) for r in rows)),
         "under18TerminalByDifficulty":{m:{"n":sum(r["difficulty"]==m for r in rows),"under18":sum(r["difficulty"]==m and r["finalAge"]<18 for r in rows)} for m in manifest["modes"]},
         "careerHistoryRows":quantiles([r["totalCareerHistory"] for r in rows]),

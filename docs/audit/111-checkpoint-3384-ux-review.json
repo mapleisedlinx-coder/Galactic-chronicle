@@ -1,0 +1,107 @@
+{
+  "allEarlierRowsUnchanged": true,
+  "cells": {
+    "max": 14,
+    "min": 8,
+    "n": 360
+  },
+  "closed3384": {
+    "adultFirstJobFieldMissing": 8,
+    "adultFirstJobFieldMissingAndEmptyCareerHistory": 1,
+    "adultIntendedEntry": 3250,
+    "adultTerminal": 3288,
+    "annualYears": 222821,
+    "careerRowsAbove30": 123,
+    "entered": 3280,
+    "firstJobFieldMissing": 74,
+    "firstJobRecorded": 3310,
+    "historicalTier12Plus": 567,
+    "historicalTier12PlusAndTerminalNoCurrentJob": [
+      5238,
+      1284,
+      5335,
+      5605
+    ],
+    "maximumCareerRows": 66,
+    "missingFirstJobFieldWithHistory": [
+      {
+        "case": 1399,
+        "finalAge": 22,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 9139,
+        "finalAge": 22,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 12559,
+        "finalAge": 22,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 12739,
+        "finalAge": 22,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 4915,
+        "finalAge": 19,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 5185,
+        "finalAge": 19,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      },
+      {
+        "case": 5905,
+        "finalAge": 19,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      }
+    ],
+    "n": 3384
+  },
+  "new672": {
+    "adultFirstJobFieldMissing": 1,
+    "adultFirstJobFieldMissingAndEmptyCareerHistory": 0,
+    "adultIntendedEntry": 652,
+    "adultTerminal": 656,
+    "annualYears": 43883,
+    "careerRowsAbove30": 27,
+    "entered": 657,
+    "firstJobFieldMissing": 12,
+    "firstJobRecorded": 660,
+    "historicalTier12Plus": 129,
+    "historicalTier12PlusAndTerminalNoCurrentJob": [
+      5238
+    ],
+    "maximumCareerRows": 62,
+    "missingFirstJobFieldWithHistory": [
+      {
+        "case": 9139,
+        "finalAge": 22,
+        "finalJob": "gcw_reb_cell_courier",
+        "path": "force",
+        "totalCareerHistory": 1
+      }
+    ],
+    "n": 672
+  },
+  "runtimePin": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+  "tree": "488749ad8e4fa1549edbab8a07c9a216be18bce5"
+}

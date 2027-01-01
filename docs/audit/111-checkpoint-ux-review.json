@@ -52,49 +52,49 @@
   ],
   "missingReceipts": 0,
   "pathEntry": {
-    "actualFirstJob": 2650,
     "adultEntered": 2598,
-    "adultNoFirstJob": 7,
+    "adultFirstJobFieldMissing": 7,
     "adultTerminal": 2632,
     "byPath": {
       "business": {
         "adultTerminalNotEntered": 0,
         "entered": 438,
-        "firstActualJob": 438,
+        "firstJobFieldPopulated": 438,
         "n": 452
       },
       "civilian": {
         "adultTerminalNotEntered": 0,
         "entered": 441,
-        "firstActualJob": 441,
+        "firstJobFieldPopulated": 441,
         "n": 452
       },
       "criminal": {
         "adultTerminalNotEntered": 0,
         "entered": 446,
-        "firstActualJob": 446,
+        "firstJobFieldPopulated": 446,
         "n": 452
       },
       "force": {
         "adultTerminalNotEntered": 6,
         "entered": 443,
-        "firstActualJob": 443,
+        "firstJobFieldPopulated": 443,
         "n": 452
       },
       "military": {
         "adultTerminalNotEntered": 0,
         "entered": 443,
-        "firstActualJob": 443,
+        "firstJobFieldPopulated": 443,
         "n": 452
       },
       "political": {
         "adultTerminalNotEntered": 28,
         "entered": 412,
-        "firstActualJob": 439,
+        "firstJobFieldPopulated": 439,
         "n": 452
       }
     },
-    "entered": 2623
+    "entered": 2623,
+    "firstJobFieldPopulated": 2650
   },
   "perEra": {
     "age_of_rebellion": 168,

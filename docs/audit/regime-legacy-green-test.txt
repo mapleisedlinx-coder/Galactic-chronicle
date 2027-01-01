@@ -1,0 +1,12 @@
+✔ sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and authorized executive decrees charge their actual fee but no AP (54.957272ms)
+✔ a genuinely reappointed political office can perform actual fee-paid executive actions; former/current forged scopes cannot (85.712227ms)
+✔ a lawful current supreme elected term remains eligible only at its actual defined tier and jurisdiction (8.949851ms)
+✔ actual direct sovereign must use its owner-bound public account; legacy action is inert and lawful/corrupt scenario transaction settles both sides (16.009285ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3235.983107
