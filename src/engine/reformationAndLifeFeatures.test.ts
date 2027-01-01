@@ -1313,7 +1313,7 @@ test('CharacterAvatar conditional status badges: Force Star (Light/Dark/Balance)
 });
 
 test('All species homeworlds resolve to real charted worlds and characters/children stay locked on their birth planet until moved', async () => {
-  const { resolveHomeworldPlanet, travelToPlanet, courtCompanion, haveChildWithPartner, adoptFoundling } =
+  const { resolveHomeworldPlanet, travelToPlanet, getTravelCost, purchaseStarship, resolveCurrentWorldArrivalChoice, courtCompanion, haveChildWithPartner, adoptFoundling } =
     await import('./engine');
 
   // 1. Every homeworld listed across all 11 eras resolves accurately without unintended Coruscant fallback
@@ -1380,16 +1380,36 @@ test('All species homeworlds resolve to real charted worlds and characters/child
   assert.equal(adopted.success, true);
   assert.equal(adopted.child?.birthPlanetId, 'csilla');
 
-  // Parent explicitly moves to Naboo
-  const moved = travelToPlanet({ ...adopted.state, credits: 80000 }, 'naboo', cwCatalog);
-  assert.equal(moved.success, true);
-  assert.equal(moved.state.currentPlanetId, 'naboo');
-  assert.equal(moved.state.birthPlanetId, 'csilla');
+  // Outbound passage from the Unknown Regions is not an ordinary commercial
+  // route. The earlier controlled household budget now funds an actual ship
+  // purchase plus the actual passage; no injected hangar or free relocation.
+  const blocked=travelToPlanet(adopted.state,'naboo',cwCatalog,()=>.99);
+  assert.equal(blocked.success,false);assert.equal(blocked.state,adopted.state);
+  const ship=cwCatalog.starships.find(s=>s.id==='ship_yt1300_freighter')!;
+  assert.ok(ship);const bought=purchaseStarship(adopted.state,ship.id,cwCatalog);
+  assert.ok(bought.success,bought.message);assert.equal(adopted.state.credits-bought.state.credits,ship.price);
+  const fare=getTravelCost(bought.state,'naboo',cwCatalog);
+  const moved=travelToPlanet(bought.state,'naboo',cwCatalog,()=>.99);
+  assert.ok(moved.success,moved.message);assert.equal(bought.state.credits-moved.state.credits,fare);
+  const receipt=moved.state.frontier?.lastVoyageReceipt;
+  assert.equal(receipt?.origin,'csilla');assert.equal(receipt?.destination,'naboo');assert.equal(receipt?.fare,fare);assert.equal(receipt?.status,'landed');
+  assert.equal(moved.state.currentPlanetId,'naboo');
+  assert.equal(moved.state.birthPlanetId,'csilla');
+  // A visit is not a registered household move: children remain at their
+  // actual Csilla home. Complete the genuine arrival choice if presented.
+  let arrived=moved.state;
+  if(arrived.worldStory?.pendingArrival){
+    const done=resolveCurrentWorldArrivalChoice(arrived,'arrival_continue',cwCatalog,()=>.99);
+    assert.ok(done.success,done.message);arrived=done.state;
+  }
+  assert.equal(arrived.settlements?.residence.planet,'csilla');
+  assert.equal(arrived.relationships.find(r=>r.id===bio.child!.id)?.currentPlanetId,'csilla');
+  assert.equal(arrived.relationships.find(r=>r.id===adopted.child!.id)?.currentPlanetId,'csilla');
 
-  // Continuing as the child restores the child onto Csilla (their own birth planet), NOT Naboo!
+  // Continuing as the child restores their actual current home, Csilla, NOT the parent's visit destination Naboo.
   const agedChildState = {
-    ...moved.state,
-    relationships: moved.state.relationships.map((r) =>
+    ...arrived,
+    relationships: arrived.relationships.map((r) =>
       r.id === bio.child!.id ? { ...r, age: 18 } : r
     ),
   };
