@@ -113,6 +113,7 @@ if(releaseSentinel)assert.equal(stride,1,'release sentinel original order');
 for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   if(seedAmbient)Math.random=makeSeededRng(197000000+i);
   const rhythm=rhythmStats();
+  const releaseCeilingSeen=new Set();
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
@@ -355,7 +356,9 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
             const higher=getBranchTargetIds(current,c).some(id=>{
               const job=getJobById(c,id,s);return job&&job.rankTier>current.rankTier&&job.era.includes(s.eraId);
             });
-            if(!higher){
+            const ceilingKey=JSON.stringify([s.id,s.eraId,s.currentYear,current.id]);
+            if(!higher&&!releaseCeilingSeen.has(ceilingKey)){
+              releaseCeilingSeen.add(ceilingKey);
               releaseAudit.ceilingYears++;
               const op=getAvailableJobOperations(s,c).find(o=>o.riskTier==='routine');
               if(op&&s.actionsRemaining>0){
