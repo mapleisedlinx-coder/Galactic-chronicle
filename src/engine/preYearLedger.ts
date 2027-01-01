@@ -1,6 +1,8 @@
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getFleetLogisticsReport, toggleFleetMothball } from './chronicleSystems';
-import { ensureDebtState, MAX_ACTIVE_LOANS } from './creditSinks';
+import { MAX_ACTIVE_LOANS } from './creditSinks';
+import {WAR_BOND,MAX_CREDIT_CASH,creditDebt,creditRoute,creditMoney,creditTotal,newCreditLoan,recordCreditTransaction} from './creditBook';
+import {lifeDecisionBusy} from './lifeAvailability';
 import { clamp } from './enginePrimitives';
 import {
   evaluateCourtMartialAppealChance,
@@ -10,7 +12,6 @@ import {
 import { getAnnualEconomyBreakdown } from './simulation/annualEconomy';
 import { creditPrecision } from './annualReceipt';
 import type {
-  ActiveLoanRecord,
   CharacterState,
   ChronicleEntry,
   GameCatalog,
@@ -27,6 +28,7 @@ export interface LedgerLineItem {
   spike?: boolean;
 }
 
+export interface WarBondQuote {owner:string;route:string;year:number;serial:number;eligible:boolean;reason?:string;payout:number;principal:number;annualRatePct:number;openingCredits:number;closingCredits:number;openingPrincipal:number;closingPrincipal:number;signature:string}
 export interface PreYearLedgerReport {
   openingCredits: number;
   totalIncome: number;
@@ -51,6 +53,7 @@ export interface PreYearLedgerReport {
     payout: number;
     principalAdded: number;
     annualRatePct: number;
+    quote:WarBondQuote;
     reason?: string;
   };
   courtMartial: {
@@ -62,9 +65,9 @@ export interface PreYearLedgerReport {
   buybacks: PendingAssetBuyback[];
 }
 
-export const EMERGENCY_WAR_BOND_PAYOUT = 1500;
-export const EMERGENCY_WAR_BOND_PRINCIPAL = 1800;
-export const EMERGENCY_WAR_BOND_APR = 0.06;
+export const EMERGENCY_WAR_BOND_PAYOUT = WAR_BOND.cash;
+export const EMERGENCY_WAR_BOND_PRINCIPAL = WAR_BOND.principal;
+export const EMERGENCY_WAR_BOND_APR = WAR_BOND.annualRate;
 
 export function buildPreYearLedger(
   state: CharacterState,
@@ -116,13 +119,16 @@ export function buildPreYearLedger(
     }
   }
 
-  const debt = ensureDebtState(state);
-  const usedThisYear = state.unifiedHorizon?.lastWarBondYear === state.currentYear;
+  const debt = creditDebt(state);
+  const usedThisYear = state.unifiedHorizon?.lastWarBondYear === state.currentYear||debt.creditBook?.lastWarBondYear===state.currentYear||debt.activeLoans.some(l=>l.source==='emergency-war-bond'&&l.takenYear===state.currentYear);
   const needsLiquidity = projectedClosing < 0 || openingCredits < 600;
   let bondReason: string | undefined;
-  if (!state.alive || state.prison) bondReason = 'Unavailable right now.';
+  if(!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH||state.credits+WAR_BOND.cash>MAX_CREDIT_CASH)bondReason='Invalid household balance.';
+  else if (lifeDecisionBusy(state)) bondReason = 'Resolve the current mandatory decision before taking emergency credit.';
+  else if(debt.quarantinedLoans?.length)bondReason='Unverified credit records require review.';
   else if (state.age < 18) bondReason = 'Available from age 18.';
   else if (usedThisYear) bondReason = 'Emergency bond already drawn this year.';
+  else if(debt.activeLoans.some(l=>l.source==='emergency-war-bond'))bondReason='An emergency war bond is already outstanding.';
   else if (debt.activeLoans.length >= MAX_ACTIVE_LOANS) bondReason = `At maximum active loans (${MAX_ACTIVE_LOANS}).`;
   else if (!needsLiquidity) bondReason = 'Reserved for tight budgets (under 600 cr or projected deficit).';
 
@@ -154,6 +160,10 @@ export function buildPreYearLedger(
       principalAdded: EMERGENCY_WAR_BOND_PRINCIPAL,
       annualRatePct: Math.round(EMERGENCY_WAR_BOND_APR * 100),
       reason: bondReason,
+      quote:{owner:state.id,route:creditRoute(state),year:state.currentYear,serial:debt.creditBook!.revision,eligible:!bondReason,reason:bondReason,
+       payout:WAR_BOND.cash,principal:WAR_BOND.principal,annualRatePct:6,openingCredits:creditMoney(state.credits),closingCredits:creditMoney(state.credits+WAR_BOND.cash),
+       openingPrincipal:creditTotal(debt.activeLoans),closingPrincipal:creditMoney(creditTotal(debt.activeLoans)+WAR_BOND.principal),
+       signature:JSON.stringify([state.credits,projectedClosing,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.source]),debt.creditBook!.nextIssue,usedThisYear,lifeDecisionBusy(state)])},
     },
     courtMartial: {
       pending: state.pendingCourtMartial ?? null,
@@ -167,10 +177,10 @@ export function buildPreYearLedger(
 
 export function issueEmergencyWarBond(
   state: CharacterState,
-  catalog: GameCatalog
+  catalog: GameCatalog,expected?:WarBondQuote
 ): { state: CharacterState; success: boolean; message: string } {
   const report = buildPreYearLedger(state, catalog);
-  if (!report.warBond.eligible) {
+  if (!report.warBond.eligible||expected&&JSON.stringify(expected)!==JSON.stringify(report.warBond.quote)) {
     return {
       state,
       success: false,
@@ -178,21 +188,11 @@ export function issueEmergencyWarBond(
     };
   }
 
-  const debt = ensureDebtState(state);
-  const loan: ActiveLoanRecord = {
-    loanId: `warbond_${state.currentYear}_${debt.activeLoans.length + 1}`,
-    offerId: 'coronet_merchant_note',
-    lenderName: 'Sector Treasury Bond Desk',
-    title: 'Emergency Sector War Bond',
-    principalRemaining: EMERGENCY_WAR_BOND_PRINCIPAL,
-    annualInterestRate: EMERGENCY_WAR_BOND_APR,
-    takenYear: state.currentYear,
-    yearsElapsed: 0,
-    isSyndicate: false,
-    totalPaid: 0,
-  };
+  const debt = creditDebt(state);
+  const loan=newCreditLoan(state,'emergency-war-bond','coronet_merchant_note',debt);
+  if(!loan)return {state,success:false,message:'Emergency credit could not be verified.'};
 
-  const nextCredits = state.credits + EMERGENCY_WAR_BOND_PAYOUT;
+  const nextCredits = creditMoney(state.credits + EMERGENCY_WAR_BOND_PAYOUT);
   const chronicle = Array.isArray(state.chronicle) ? state.chronicle : [];
   const entry: ChronicleEntry = {
     id: makeUniqueChronicleId('warbond', state.currentYear, chronicle, state.age),
@@ -210,10 +210,7 @@ export function issueEmergencyWarBond(
       ...state,
       credits: nextCredits,
       peakCredits: Math.max(state.peakCredits, nextCredits),
-      debtState: {
-        ...debt,
-        activeLoans: [...debt.activeLoans, loan],
-      },
+      debtState:recordCreditTransaction(state,debt,[...debt.activeLoans,loan],{kind:'war-bond',year:state.currentYear,cashIn:WAR_BOND.cash,cashOut:0,issued:WAR_BOND.principal,paid:0,forgiven:0,loanIds:[loan.loanId]}),
       stats: { ...state.stats, morale: clamp(state.stats.morale - 2, 0, 100) },
       unifiedHorizon: {
         ...state.unifiedHorizon,

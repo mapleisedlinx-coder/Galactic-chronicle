@@ -4,7 +4,7 @@ import {ensureReactiveDivergenceState,getEffectiveDivergenceRankTier} from './di
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
-import {createCharacter,applyForJob,getAvailableJobOperations,promoteCharacter,executeJobOperation,retireFromCareer} from './engine';
+import {createCharacter,applyForJob,getAvailableJobOperations,promoteCharacter,executeJobOperation,retireFromCareer,resolveEventChoice} from './engine';
 import {buildReplayLaunchOptions} from './replay/setup';
 import {sovereignAppointment,sovereignScenarioRecord} from './sovereignScenario/model';
 import {sovereignExitQuote,abdicateSovereignScenario,reconcileSovereignAppointment} from './sovereignScenario/exit';
@@ -16,7 +16,7 @@ import {getApexPromotionGate,readApexProof} from './governance/apexProof';
 import {executeGalacticDirective} from './governance/executeDirective';
 import {performPoliticalAction} from './simulation/politicalActions';
 import {migrateCharacterState} from './simulation/saveGame';
-import type {CharacterState} from './types';
+import type {CharacterState,EventData} from './types';
 const offices=['sovereign_emperor','sovereign_chancellor'] as const;
 const situations=['established','fragile','inherited-crisis'] as const;
 const modes=['casual','standard','hard','survival'] as const;
@@ -45,6 +45,16 @@ test('24 lawful sovereign starts: actual office, no unearned career rank or priv
   assert.equal(previewReactiveApexFork(rich,c,'diplomatic_reform','fracture_open'),null);
   const deniedFork=enactReactiveDivergenceFork(rich,c,'diplomatic_reform','fracture_open');
   assert.equal(deniedFork.success,false);assert.strictEqual(deniedFork.state,rich);
+  // Controlled event payload isolates the real event dispatcher from narrative
+  // content: a scenario ruler may resolve the personal choice, not gain generic
+  // career-scale power or mutate the polity via an unearned rank.
+  const directEvent:EventData={id:'qa_scenario_generic_impact',title:'Controlled impact',category:'galactic',prompt:'Review a fictional archived report.',eras:[s.eraId],minAge:18,maxAge:80,weight:1,choices:[{id:'review',label:'Review',success_outcome:{text:'Reviewed.',stat_changes:{},credits_delta:0,reputation_delta:{},death_chance:0,stability_delta:-12,rival_power_shift:8},fail_outcome:{text:'No change.',stat_changes:{},credits_delta:0,reputation_delta:{},death_chance:0}}]};
+  const eventState={...s,pendingEventId:directEvent.id};
+  const eventResult=resolveEventChoice(eventState,'review',{...c,events:[...c.events,directEvent]},()=>.99);
+  assert.ok(eventResult.success);
+  assert.equal(eventResult.state.galacticState?.galacticStability,s.galacticState?.galacticStability);
+  assert.deepEqual(eventResult.state.galacticState?.factionPowerBalance,s.galacticState?.factionPowerBalance);
+
   assert.equal(getSupremacyThronePerks(s,c).annualStipendCredits,0);
   assert.strictEqual(applySupremacyAscensionAck(s,c).state,s);
   assert.equal(getAvailableJobOperations(s,c).length,0);

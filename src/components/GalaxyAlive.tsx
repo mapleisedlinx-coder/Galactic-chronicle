@@ -13,15 +13,19 @@ import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,person
 import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
 import { conversationOptions,talkToPerson,goalProgress,personalConversationText } from '../engine/people/stories';
 import { formatGalacticYear } from '../engine/enginePrimitives';
+import {useGameState} from '../context/GameStateContext';
 import { DirectoryContext } from './wayfinding';
 
 const pct=(n:number)=>`${n>=0?'+':''}${Math.round(n)}%`;
 const money=(n:number)=>n.toLocaleString()+' cr';
 export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;catalog:GameCatalog;commit:ExpansionCommitFn}){
   const links=useContext(DirectoryContext);
+  const {latestStateRef}=useGameState();
   const [filter,setFilter]=useState('');
   useEffect(()=>{const clear=()=>setFilter('');document.addEventListener('circle-find',clear);return ()=>document.removeEventListener('circle-find',clear);},[]);
   const [receipt,setReceipt]=useState('');
+  const route=interwovenRoute(s);
+  useEffect(()=>setReceipt(''),[s.id,route,s.currentYear]);
   const report=useMemo(()=>circlePressure(s,c),[s,c]);
   const contacts=useMemo(()=>s.relationships.filter(r=>r.alive!==false||r.autonomousLife).sort((a,b)=>Number(!!b.autonomousLife?.invitation)-Number(!!a.autonomousLife?.invitation)||Number(b.alive!==false)-Number(a.alive!==false)||b.affinity-a.affinity),[s.relationships]);
   const invitations=contactInvitations(s);
@@ -114,7 +118,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const traits=personTraits(r).slice(0,3);
             const related=connectionsFor(s,r);
             const known=confidenceText(s,r);
-            const conversation=conversationOptions(s,r);
+            const conversation=conversationOptions(s,r,c);
             const chapters=interwovenRecords(s,r);
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
             const name=c.planets.find(p=>p.id===r.currentPlanetId)?.name??r.currentHomeworld??report.planet;
@@ -151,8 +155,9 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
                   <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> Spend time together</summary>
                   {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r)}</p>}
-                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const n=talkToPerson(s,r.id,s.currentYear,o.id,o.anchorId,interwovenRoute(s));if(n!==s){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const latest=latestStateRef.current;if(!latest||latest!==s){setReceipt('This conversation has changed. Choose again.');return;}const n=talkToPerson(latest,r.id,s.currentYear,o.id,o.anchorId,route,o.ticket,c);if(n!==latest){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}else setReceipt('This conversation is no longer available. Review the current choices.');}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
                 </details>}
+                {!!bond.callbackClosures?.length&&<details className="rounded border border-[#344359] p-2" data-testid={'person-callback-archive-'+r.id}><summary className="min-h-[44px] cursor-pointer">Earlier opportunities · {bond.callbackClosures.length} archived</summary>{bond.callbackClosures.map(cl=>{const anchor=bond.anchors?.find(a=>a.id===cl.anchorId);return anchor?<div className="border-t border-[#344359] p-2 break-words" key={cl.anchorId}><b>{formatGalacticYear(anchor.year)} · {anchor.text}</b><p>{formatGalacticYear(cl.year)} · {cl.reason==='window-passed'?'Opportunity passed without a conversation.':cl.reason==='contact-unavailable'?'Contact became unavailable.':'Life ended before a response.'}</p></div>:null;})}</details>}
                 {chapters.length>0&&<details className="rounded border border-[#344359] p-2" data-testid={'interwoven-history-'+r.id}>
                   <summary className="min-h-[44px] flex items-center cursor-pointer">Interwoven history · {chapters.length}</summary>
                   <ul className="space-y-2">{chapters.map(ch=><li className="break-words border-b border-[#344359] pb-2" key={ch.id} data-status={ch.status} data-record-id={ch.id}>

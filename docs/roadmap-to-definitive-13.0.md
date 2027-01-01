@@ -71,6 +71,8 @@ Implementation and known scope: [10.12 Replay Journeys contract](replay-journeys
 
 ### 10.13 Story Rhythm & Coverage
 
+Implementation contract: [Story Rhythm & Coverage](story-rhythm-10.13.md). The [preflight audit](preflight/10.13-career-and-economy.md) records actual prior-version findings and planned gates.
+
 **Experience:** See an important promise years later, a relevant career setback, or an ordinary quiet year rather than repetitive generic drama. Different careers require different decisions, not just distinct job names. Missing an opportunity or refusing it can produce an honest consequence without forced romance, grind or repeated punishment.
 
 **Build:** Instrument semantic beat family, actual actor, source event, location, role, route, earliest/latest year, prior exposure and resolved outcome in `storyDirector`, `careerArcs`, `dramaticPacing.ts`, `npcMemory.ts`, `relationshipCallbacks`, `turningPoints`, `personalAmbition.ts`, `yearAgenda.ts` and `careerNetwork.ts`. Re-rank optional, eligible stories by current salience and due consequences. Preserve mandatory era history, age gates, existing cooldowns/quiet year, already-earned records; expired or dead/remote actor gets lawful closure, not physical meeting. Query actual blocked job requirement and routes first; repair false location/species/education restrictions and unusable alternatives, never loosen canonical laws or earned authority. Start with bounded edits to repetitive wording and up to eight alternative closure/recovery patterns only for demonstrated gaps. Use current My Life priorities, optional browse, one summary of consequences. Decline is not failure.

@@ -2,7 +2,7 @@ import { interactWithRelationship } from './simulation/relationships';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra } from './testCatalog';
-import { createCharacter,migrateCharacterState,courtCompanion } from './engine';
+import { createCharacter,migrateCharacterState,courtCompanion,checkEventChoiceAvailable } from './engine';
 import { activeInterwoven,resolveInterwoven,tickInterwoven,setAutonomyPolicy,interwovenRecords } from './people/interwoven';
 import { autonomyPolicy,relationshipThemes,INTERWOVEN_LIMIT } from './people/interwovenModel';
 import { identityFor,bondFor,recordPersonInteraction,confidenceText } from './people/personality';
@@ -168,4 +168,17 @@ test('lawful courtship and breakup lead to a respectful former-partner chapter w
   assert.equal(after.relationships[0].role,'Former Partner');assert.equal(after.credits,n.credits);assert.equal(after.actionsRemaining,n.actionsRemaining);found=true;break;
  }
  assert.ok(found);
+});
+
+test('an accepted real relationship chapter defers during mandatory interruption, never claims a new player reply',()=>{
+ const s=findTheme('long-distance'),a=activeInterwoven(s,c)!;const accepted=resolveInterwoven(s,c,a.record.id,'accept');const first=step(accepted);
+ const next=advance(first),authored=c.events.find(ev=>ev.choices.some(o=>checkEventChoiceAvailable(next,o,c,ev).eligible));assert.ok(authored);
+ const busy=tickInterwoven(first,{...next,pendingEventId:authored.id},c);
+ assert.equal(interwovenRecords(busy).find(v=>v.id===a.record.id)?.status,'accepted');
+ assert.equal(busy.chronicle.filter(e=>e.id.startsWith('interwoven-return/')).length,0);
+ assert.ok(!interwovenRecords(busy).some(v=>v.year===busy.currentYear&&v.status==='offered'));
+ const resumed=tickInterwoven(busy,{...advance(busy),pendingEventId:null},c),record=interwovenRecords(resumed).find(v=>v.id===a.record.id)!;
+ assert.equal(record.status,'completed');assert.match(record.callback!,/not a new visit, reply or obligation/);assert.equal(resumed.credits,busy.credits);
+ const busyThird=tickInterwoven(busy,advance(busy),c),closed=tickInterwoven(busyThird,advance(busyThird),c);
+ assert.equal(interwovenRecords(closed).find(v=>v.id===a.record.id)?.status,'expired');assert.equal(closed.chronicle.filter(e=>e.id.startsWith('interwoven-return/')).length,0);
 });

@@ -122,6 +122,33 @@ try{
     }
     await page.close();
   }
+  // First keepsake must remain reachable for a real local caregiver and an
+  // orphan/legacy save without an available one. Quiet play must not invent help.
+  for(const withCaregiver of [true,false]){
+    const start=base(0,withCaregiver?'keepsake-with-caregiver':'keepsake-orphan');
+    const child={...start,youthJourney:undefined,relationships:withCaregiver?start.relationships:start.relationships.map(r=>({...r,alive:false})),familyStructure:withCaregiver?'two_parents':'orphan'};
+    const page=await open(child,320);
+    await page.getByTestId('mobile-tab-path').click();
+    const hub=page.getByTestId('youth-hub-card');await hub.waitFor();
+    if(await hub.getAttribute('data-collapsed')==='true')await hub.locator(':scope > button').click();
+    const keepsake=page.getByTestId('youth-keepsake-droid_motivator');await keepsake.waitFor();
+    const beforeKeep=await read(page);assert.ok(await keepsake.isEnabled());await keepsake.click();
+    await readWhen(page,({key})=>JSON.parse(localStorage.getItem(key)).slot_1.state.youthJourney?.firstKeepsakeId==='droid_motivator');
+    const kept=await read(page);assert.equal(kept.credits,beforeKeep.credits+120);assert.equal(kept.actionsRemaining,beforeKeep.actionsRemaining);
+    assert.equal(kept.youthJourney.treasures.filter(x=>x==='Tinkered Droid Motivator').length,1);
+    const section=page.getByTestId('youth-capers-section');await section.waitFor();
+    const play=withCaregiver?section.locator('[data-testid^="youth-caper-"]').first():page.getByTestId('youth-caper-cradle_quiet_play-watch_light');
+    assert.match(await section.innerText(),withCaregiver?/Caregiver-guided play/:/Quiet play/);
+    await play.waitFor();assert.ok(await play.isEnabled());await play.click();
+    await readWhen(page,({key})=>JSON.parse(localStorage.getItem(key)).slot_1.state.youthJourney?.caperPlayedAge===0);
+    const played=await read(page);assert.equal(played.age,beforeKeep.age);assert.equal(played.currentYear,beforeKeep.currentYear);assert.equal(played.actionsRemaining,beforeKeep.actionsRemaining);
+    if(!withCaregiver){assert.equal(played.credits,kept.credits);assert.deepEqual(played.relationships,kept.relationships);}
+    await page.reload({waitUntil:'domcontentloaded'});await page.getByTestId('title-continue-btn').click();await page.getByTestId('life-overview').waitFor();
+    await page.getByTestId('mobile-tab-path').click();const resumed=page.getByTestId('youth-hub-card');await resumed.waitFor();
+    if(await resumed.getAttribute('data-collapsed')==='true')await resumed.locator(':scope > button').click();
+    assert.equal(await page.getByTestId('youth-first-keepsake').count(),0);assert.match(await page.getByTestId('youth-capers-section').innerText(),/already went on an adventure/);
+    const persisted=await read(page);assert.equal(persisted.credits,played.credits);assert.equal(persisted.youthJourney.firstKeepsakeId,'droid_motivator');await fits(page);await page.close();
+  }
   // A valid legacy paid course in a demanding new study year must appear as
   // an optional My Life priority, and its actual study action is charged once.
   const ongoing=await open({...base(19,'growing-up-study-reminder'),livingGalaxy5:undefined,activeEducation:{programId:'edu_sector_diploma',programName:'Sector Secondary Academy Diploma',totalYears:2,yearsRemaining:1,paused:false}},390);

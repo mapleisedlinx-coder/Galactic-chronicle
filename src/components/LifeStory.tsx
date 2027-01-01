@@ -10,7 +10,7 @@ import { busy, freeTime, inStory } from '../engine/lifeFlow';
 import type { Response } from '../engine/lifeStories';
 import {
   canAdvanceQuietYear, featuredYearMoments, stepKey, yearAgenda, summarizeYearAgenda, yearSessionKey,
-  yearMomentCategories, yearMomentCategory, yearMomentDue, yearMomentReady,
+  yearMomentCategories, yearMomentCategory, yearMomentDue, yearMomentReady, yearMomentPayoff,
 } from '../engine/yearAgenda';
 import { playDatapadTone } from '../engine/sound';
 import type { CharacterState as Life, GameCatalog } from '../engine/types';
@@ -41,7 +41,8 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
   const quietAdvance = useMemo(() => canAdvanceQuietYear(s,c,agenda), [s,c,agenda]);
   const plan = useMemo(() => freeTime(s,c), [s,c]);
   const summary=useMemo(()=>summarizeYearAgenda(agenda),[agenda]);
-  const current = agenda.find(v => v.id === selected) ?? featured[0] ?? agenda[0];
+  const momentKey=(m:typeof agenda[number])=>m.story?stepKey(m.story):m.id;
+  const current = agenda.find(v => momentKey(v) === selected) ?? featured[0] ?? agenda[0];
   const index = agenda.indexOf(current);
   const story = current?.story;
   const { station } = useContext(HubLocation);
@@ -66,7 +67,8 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
     mark(ids => [...ids,stepKey(story)]);
   }
   function choose(id: string) {
-    select(id);
+    const moment=agenda.find(m=>m.id===id);
+    select(moment?momentKey(moment):'');
     report('');
   }
   function jump(id:string) {
@@ -120,13 +122,14 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
           {featured.map(moment => {
             const category = yearMomentCategory(moment);
             const due = yearMomentDue(moment);
+            const payoff = yearMomentPayoff(moment);
             const isCurrent = current?.id === moment.id;
             return <li key={moment.id}>
               <button type="button" className="year-featured-moment" data-testid={'featured-moment-'+moment.id}
-                data-category={category} data-due={due} aria-current={isCurrent?'true':undefined}
+                data-category={category} data-due={due} data-payoff={!!payoff} aria-current={isCurrent?'true':undefined}
                 onClick={() => jump(moment.id)}>
                 <span>
-                  <small>{due ? 'Time-sensitive · ' : ''}{yearMomentCategories[category]}</small>
+                  <small>{due ? 'Time-sensitive · ' : payoff ? 'Returning chapter · ' : ''}{yearMomentCategories[category]}</small>
                   <strong>{moment.title}</strong>
                 </span>
                 <ChevronRight size={18} aria-hidden/>
@@ -158,8 +161,9 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
       </nav>}
       {focus === 'personal' && <PersonalMail state={s} catalog={c} commit={commit} onReceipt={mailReceipt}/>}
       {focus === 'work' && <WorkMail state={s} catalog={c} commit={commit} onReceipt={mailReceipt}/>}
-      {!reading && story && <section data-testid={'story-'+story.id} key={story.id} className="story-choice">
+      {!reading && story && <section data-testid={'story-'+story.id} key={stepKey(story)} className="story-choice">
         {story.cause && <div className="turn-origin" data-testid="turn-origin">{story.cause}</div>}
+        {current && yearMomentPayoff(current) && !yearMomentDue(current) && <p data-testid="story-payoff-caption" className="turn-origin">Returning from a real earlier choice. This is optional; read or defer it at your own pace.</p>}
         <div className="sl-story-heading" data-illustrated={!!art}>
           {art && <img src={art} className="sl-banner" alt="" data-testid="moment-art"/>}
           <h3 tabIndex={-1} id="year-story-title">{story.title}</h3>
@@ -174,6 +178,7 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
           disabled={!!o.lock} data-testid={'answer-'+story.id+'-'+o.id} onClick={() => respond(o)}>
           <b>{o.label}</b><span>{o.detail}</span>{o.lock && <em>{o.lock}</em>}
         </button>)}
+        {current&&!yearMomentDue(current)&&agenda.length>1&&<button type="button" className="story-answer" data-testid="story-read-later" onClick={()=>move(1)}><b>Read another moment</b><span>Leave this open in your agenda. No action or resources spent.</span></button>}
       </section>}
       {!reading && agenda.length>1 && <details id="year-agenda-list" className="year-agenda-list" data-testid="year-agenda-list">
         <summary>All moments this year <span>{agenda.length}</span></summary>
@@ -183,7 +188,7 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
             const ready=yearMomentReady(m);
             return <button type="button" key={m.id} aria-current={isCurrent?'true':undefined}
               data-testid={m.story?'open-'+m.story.id:'open-'+m.id} onClick={()=>jump(m.id)}>
-              <span><strong>{m.title}</strong><small>{m.label}{!ready?' · Locked':yearMomentDue(m)?' · Time-sensitive':''}</small></span>
+              <span><strong>{m.title}</strong><small>{m.label}{!ready?' · Locked':yearMomentDue(m)?' · Time-sensitive':yearMomentPayoff(m)?' · Returning chapter':''}</small></span>
               <span aria-hidden="true">{isCurrent?'Viewing':'›'}</span>
             </button>;
           })}

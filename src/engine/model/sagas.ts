@@ -315,6 +315,11 @@ export interface LoanOfferDef {
   description: string;
 }
 
+export type CreditSource='ordinary-note'|'emergency-war-bond';
+export type CreditIssue = {owner:string;route:string;year:number;serial:number;source:CreditSource;cash:number;principal:number;openingCredits:number;closingCredits:number};
+export type CreditRestructure = {year:number;mode:'casual'|'standard'|'hard'|'survival';before:number;paid:number;forgiven:number;remaining:number;annualRate:number;graceUntil:number};
+export type CreditReceipt = {kind:'borrow'|'repay'|'war-bond'|'restructure'|'annual';owner:string;route:string;year:number;revision:number;openingCredits:number;closingCredits:number;openingPrincipal:number;closingPrincipal:number;issued:number;paid:number;forgiven:number;cashIn:number;cashOut:number;interestDebited?:number;loanIds:string[]};
+export type CreditBook = {version:1;owner:string;route:string;nextIssue:number;revision:number;lastBorrowYear?:number;lastWarBondYear?:number;lastRestructureYear?:number;lastAction?:CreditReceipt;lastAnnual?:CreditReceipt;reviewRequired?:true};
 export interface ActiveLoanRecord {
   loanId: string;
   offerId: LoanOfferId;
@@ -326,6 +331,11 @@ export interface ActiveLoanRecord {
   yearsElapsed: number;
   isSyndicate: boolean;
   totalPaid: number;
+  source?:CreditSource;
+  originalPrincipal?:number;
+  issuance?:CreditIssue;
+  forgivenPrincipal?:number;
+  restructure?:CreditRestructure;
 }
 
 export interface CreditSinkActionDef {
@@ -352,4 +362,6 @@ export interface DebtAndCreditSinkState {
   totalDebtInterestPaid: number;
   totalCreditsLostToSinks: number;
   lastSinkActionYear?: Record<string, number>;
+  creditBook?:CreditBook;
+  quarantinedLoans?:unknown[];
 }

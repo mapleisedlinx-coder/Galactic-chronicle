@@ -42,7 +42,8 @@
     "check-connected-galaxy",
     "check-mobility-arrival111",
     "check-allegiances-mobility",
-    "check-replay-journeys-sovereign"
+    "check-replay-journeys-sovereign",
+    "check-story-rhythm-credit113"
   ],
   "shards": {
     "reimagined": [
@@ -92,7 +93,8 @@
       "check-enterprise-community",
       "check-save-session109",
       "check-connected-galaxy",
-      "check-allegiances-mobility"
+      "check-allegiances-mobility",
+      "check-story-rhythm-credit113"
     ]
   }
 }

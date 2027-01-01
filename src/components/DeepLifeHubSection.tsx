@@ -1,4 +1,4 @@
-import { getBankruptcyQuote } from '../engine/personal/finances';
+import {CreditRestructuringPanel} from './CreditRestructuringPanel';
 import { divorceSettlementQuote } from '../engine/familyRealism';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import React, { useMemo, useState } from 'react';
@@ -11,7 +11,6 @@ import {
   HeartPulse,
   Languages,
   Moon,
-  Scale,
   ShieldCheck,
   Shirt,
   Sparkles,
@@ -32,7 +31,6 @@ import {
   ensureDeepLifeState,
   equipEpithet,
   evaluateUnlockedEpithets,
-  fileGalacticBankruptcy,
   getActiveLivingSpouse,
   getAnnualInsurancePremiumTotal,
   getBodyModOrTattoo,
@@ -154,12 +152,6 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
         (r) => r.alive !== false && /\b(sibling|brother|sister)\b/i.test(r.role)
       ),
     [state.relationships]
-  );
-
-  const bankruptcyQuote = useMemo(() => getBankruptcyQuote(state), [state]);
-  const totalDebt = useMemo(
-    () => (state.debtState?.activeLoans ?? []).reduce((sum, l) => sum + l.principalRemaining, 0),
-    [state.debtState]
   );
 
   const handleActionResult = (res: { state: CharacterState; ok: boolean; message: string }) => {
@@ -699,28 +691,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                 );
               })}
             </div>
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3">
-              <div className="space-y-0.5">
-                <div className="text-xs font-bold text-[#ECEFF4] inline-flex items-center gap-1.5">
-                  <Scale className="w-3.5 h-3.5 text-[#F4D18C]" aria-hidden="true" />
-                  <span>Galactic Bankruptcy Restructuring (18+)</span>
-                </div>
-                <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                  {isChild
-                    ? 'Available once you reach Age 18.'
-                    : `Active Loans: ${totalDebt.toLocaleString()} cr · Filings: ${dl.bankruptciesFiled}`}
-                  {!isChild && <div className="text-[11px] text-[#96A3B3]">{bankruptcyQuote.reason ?? `0 AP · Pay ${bankruptcyQuote.cashContribution.toLocaleString()} cr · Discharge ${bankruptcyQuote.forgiven.toLocaleString()} cr · Remaining cash ${bankruptcyQuote.closingCredits.toLocaleString()} cr · −4 Charisma · +5 Morale · 5-year cooldown`}</div>}
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={!bankruptcyQuote.allowed}
-                onClick={() => handleActionResult(fileGalacticBankruptcy(state))}
-                className="min-h-[44px] px-3.5 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-bold text-[#FCA5A5] disabled:opacity-40 whitespace-nowrap shrink-0"
-              >
-                {isChild ? 'Age 18+' : 'File Restructuring'}
-              </button>
-            </div>
+            <CreditRestructuringPanel state={state} catalog={gameCatalog} commit={(next,message)=>handleActionResult({state:next,ok:true,message})}/>
           </div>
         </div>
       </CollapsibleSection>

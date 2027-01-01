@@ -1,4 +1,7 @@
 import { Coins } from 'lucide-react';
+import {lazy,Suspense,useContext,useEffect,useState} from 'react';
+import {useGameState} from '../../context/GameStateContext';
+import {quoteTakeLoan,quoteRepayLoan,getCreditRecovery,type LoanActionQuote} from '../../engine/creditSinks';
 import {
   ADULT_AGE,
   ensureDebtState,
@@ -8,24 +11,65 @@ import {
   repayLoan,
   takeLoan,
 } from '../../engine/engine';
+import {DirectoryContext} from '../wayfinding';
+import {quoteHousingTierChange} from '../../engine/simulation/housingQuote';
+import {CreditRestructuringPanel} from '../CreditRestructuringPanel';
 import { CollapsibleSection } from '../CollapsibleSection';
 import type { useLifePanel } from './useLifePanel';
 
+const PreYearLedgerModal=lazy(()=>import('../PreYearLedgerModal').then(m=>({default:m.PreYearLedgerModal})));
+
 type Props = Pick<ReturnType<typeof useLifePanel>,
   | 'state'
+  | 'catalog'
   | 'onCommitExpansionState'
   | 'isSectionVisible'
   | 'runExpansion'
 >;
 
 export function CreditView({ panel }: { panel: Props }) {
-  const { state, onCommitExpansionState, isSectionVisible, runExpansion } = panel;
+  const { state, catalog, onCommitExpansionState, isSectionVisible, runExpansion } = panel;
+  const {latestStateRef}=useGameState();
+  const directory=useContext(DirectoryContext);
+  const [review,setReview]=useState<{quote:LoanActionQuote;title:string;apr:number;syndicate:boolean}|null>(null);
+  const [feedback,setFeedback]=useState('');
+  const [ledgerOpen,setLedgerOpen]=useState(false);
+  const route=state.timeline?.id??state.id;
+  useEffect(()=>{setReview(null);setFeedback('');setLedgerOpen(false);},[state.id,route,state.currentYear]);
+  const cr=(n:number)=>n.toLocaleString()+' cr';
+  const request=(quote:LoanActionQuote,title:string,apr:number,syndicate:boolean)=>{setFeedback('');setReview({quote,title,apr,syndicate});};
+  function confirm(){
+    if(!review)return;
+    const q=review.quote,latest=latestStateRef.current;
+    if(!latest){setReview(null);setFeedback('The life changed. Review the credit note again.');return;}
+    const next=q.kind==='borrow'?takeLoan(latest,q.offerId!,q):repayLoan(latest,q.loanId!,q.mode!,q);
+    setReview(null);setFeedback(next.message);
+    if(next.success)runExpansion(next,review.syndicate?'crime':'credits');
+  }
+  // The exact owner, route, year, note, credit balance and ledger serial are
+  // validated by the same quote at settlement. A stale review cannot spend.
+  const reviewCard=(q:LoanActionQuote)=>{
+    if(!review||review.quote.kind!==q.kind||review.quote.offerId!==q.offerId||review.quote.loanId!==q.loanId||review.quote.mode!==q.mode)return null;
+    const old=review.quote,stale=JSON.stringify(old)!==JSON.stringify(q);
+    return <div className="rounded-lg border border-[#D9B978]/50 bg-[#141B24] p-3 space-y-2" data-testid="credit-note-review" role="group" aria-label="Review credit note">
+      <strong className="text-xs text-white">{review.title} · {review.apr}% APR</strong>
+      <p className="text-xs text-[#CBD5E1] break-words"> {old.kind==='borrow'?'Borrow':'Repay'} {cr(old.amount)} · 0 AP. Household cash {cr(old.openingCredits)} → {cr(old.closingCredits)}. Documented principal {cr(old.openingPrincipal)} → {cr(old.closingPrincipal)}.</p>
+      {old.loanId&&<p className="text-[10px] text-[#94A3B8] break-all">Note reference: {old.loanId}</p>}
+      {review.syndicate&&<p className="text-xs text-[#FCA5A5]">Syndicate note: this is not ordinary bank credit and collection has distinct risks.</p>}
+      {stale&&<p role="status" className="text-xs text-[#FCA5A5]">The quote changed. Cancel and review the current terms before confirming.</p>}
+      <div className="flex flex-wrap gap-2"><button className="min-h-[44px] flex-1 rounded border border-[#334155] p-2 text-xs" type="button" data-testid="credit-note-cancel" onClick={()=>setReview(null)}>Cancel</button><button className="min-h-[44px] flex-1 rounded border border-[#D9B978] p-2 text-xs font-bold text-[#F4D18C] disabled:opacity-40" type="button" data-testid="credit-note-confirm" disabled={stale||!q.eligible} onClick={confirm}>Confirm {old.kind==='borrow'?'borrowing':'payment'}</button></div>
+    </div>;
+  };
 
   return (
     <>
       {isSectionVisible('exchange') && state.age >= ADULT_AGE && onCommitExpansionState && (() => {
         const debtState = ensureDebtState(state);
-        const activeLoans = debtState.activeLoans;
+        const recovery=getCreditRecovery(state);
+        const activeLoans = recovery.loans;
+        const hardship=recovery.overdraft>0||recovery.delinquent>0;
+        const housing=hardship?quoteHousingTierChange(state,'spacer_berth',catalog):undefined;
+        const home=directory.find(d=>d.id==='jump-residence'&&!d.locked),jobs=directory.find(d=>d.id==='jump-jobs'&&!d.locked);
         const loanOffers = getLoanOffersForCharacter(state);
         const adultSinks = getCreditSinkActionsForCharacter(state);
         return (
@@ -43,6 +87,15 @@ export function CreditView({ panel }: { panel: Props }) {
             bgClass="bg-[#0B111A]"
           >
             <div className="p-4 sm:p-5 space-y-4">
+              {review&&review.quote.kind==='repay'&&!activeLoans.some(l=>l.loanId===review.quote.loanId)&&<div role="status" className="rounded border border-[#DC4C4C] p-2 text-xs">The reviewed note is no longer active. No payment was made.<button className="min-h-[44px] ml-2 underline" type="button" onClick={()=>setReview(null)}>Dismiss stale quote</button></div>}
+              {feedback&&<p role="status"  data-testid="credit-note-feedback" className="text-xs text-[#CBD5E1]">{feedback}</p>}
+              <div className="rounded-lg border border-[#334155] p-3 text-xs text-[#CBD5E1]" data-testid="credit-current-balance"><b>Household cash: {cr(state.credits)}</b><p>Actual note principal: {cr(recovery.principal)} · Overdraft: {cr(recovery.overdraft)}. Borrowing increases principal; a signed deficit is not a separate loan. Annual interest debits signed cash, not note principal.</p>{state.credits<0&&<p className="mt-1 text-[#F4D18C]">Review earnings, affordable housing and zero-cost options first. Do not take on a new note simply to erase a displayed deficit.</p>}</div>
+              {hardship&&<div className="rounded-lg border border-[#49617B] p-2 space-y-2 text-xs text-[#CBD5E1]" data-testid="credit-viable-recovery"><b>Recovery options without taking another note</b>{home&&housing?.eligible&&housing.deposit===0&&housing.projectedAnnualHousing<housing.currentAnnualHousing&&<button type="button" data-testid="credit-review-free-home" onClick={home.action} className="min-h-[44px] w-full text-left rounded border border-[#49617B] p-2">Review no-deposit berth · estimated annual housing saving {cr(housing.currentAnnualHousing-housing.projectedAnnualHousing)}{housing.retainsProperty?' · existing deeds retained':''}</button>}{jobs&&!state.currentJobId&&<button type="button" data-testid="credit-review-work" onClick={jobs.action} className="min-h-[44px] w-full text-left rounded border border-[#49617B] p-2">Browse actual job requirements · no application made</button>}<p>Keep basic needs covered. Reviewing options costs nothing; an actual application or housing change uses its own eligibility and terms.</p></div>}
+              <button type="button" className="min-h-[44px] w-full text-xs rounded border border-[#49617B] p-2 text-[#CBD5E1]" data-testid="credit-open-ledger" onClick={()=>setLedgerOpen(true)}>Review next year’s budget and emergency borrowing</button>
+              {ledgerOpen&&<Suspense fallback={<p role="status">Loading forecast…</p>}><PreYearLedgerModal state={state} catalog={catalog} commit={onCommitExpansionState} onClose={()=>setLedgerOpen(false)}/></Suspense>}
+              {recovery.delinquent>0&&<p data-testid="credit-collection-notice" className="rounded border border-[#B47B2B] p-2 text-xs text-[#F4D18C]">{recovery.delinquent} note(s) due for collection. Collection leaves a protected cash reserve of {cr(recovery.protectedReserve)} under the current difficulty policy. Review individual note terms and repayment/restructuring.</p>}
+              {recovery.quarantined>0&&<p data-testid="credit-quarantine-notice" className="rounded border border-[#DC4C4C] p-2 text-xs text-[#FCA5A5]">{recovery.quarantined} disputed record(s) are preserved separately. They are not treated as confirmed principal or automatically discharged. Restore a valid backup to resolve them.</p>}
+              {[['Last credit action',recovery.lastAction],['Last annual credit settlement',recovery.lastAnnual]] .map(([label,r])=>typeof r==='object'&&r&&<details key={String(label)} className="rounded border border-[#334155] p-2 text-xs text-[#CBD5E1]" data-testid={r.kind==='annual'?'credit-last-annual':'credit-last-action'}><summary className="min-h-[44px] cursor-pointer font-semibold">{String(label)} · {r.kind}</summary><p>Opening cash {cr(r.openingCredits)} · +{cr(r.cashIn)} · −{cr(r.cashOut)} · Closing {cr(r.closingCredits)}</p><p>Opening principal {cr(r.openingPrincipal)} · Issued {cr(r.issued)} · Paid {cr(r.paid)} · Discharged {cr(r.forgiven)} · Remaining {cr(r.closingPrincipal)}</p>{r.interestDebited!==undefined&&<p>Interest debited {cr(r.interestDebited)} (included in cash outflow)</p>}<p className="break-all">Note(s): {r.loanIds.join(', ')||'None'}</p></details>)}
               {debtState.totalCreditsLostToSinks > 0 && (
                 <div className="font-mono-tabular text-[11px] text-[#F07171]">
                   Lifetime Tax &amp; Sinks: -{debtState.totalCreditsLostToSinks.toLocaleString()} cr
@@ -54,15 +107,12 @@ export function CreditView({ panel }: { panel: Props }) {
                     <div className="text-xs font-semibold text-[#FCA5A5]">Active Credit Notes</div>
                     <div className="grid grid-cols-1 gap-2.5">
                       {activeLoans.map((loan) => {
-                        const quarterAmt = Math.min(
-                          loan.principalRemaining,
-                          Math.max(250, Math.ceil(loan.principalRemaining * 0.25))
-                        );
-                        const disabled = !state.alive || Boolean(state.prison);
+                        const quarter=quoteRepayLoan(state,loan.loanId,'quarter');
+                        const full=quoteRepayLoan(state,loan.loanId,'full');
                         return (
                           <div
                             key={loan.loanId}
-                            data-testid={`active-loan-${loan.offerId}`}
+                            data-testid={`active-loan-${loan.offerId}`} data-note-id={loan.loanId} data-credit-source={loan.source??'ordinary-note'}
                             className={`rounded-xl border p-3 space-y-2 ${
                               loan.isSyndicate
                                 ? 'border-[#6E2D35] bg-[#1A1014]'
@@ -81,7 +131,7 @@ export function CreditView({ panel }: { panel: Props }) {
                                   {loan.principalRemaining.toLocaleString()} cr left
                                 </div>
                                 <div className="text-[10px] text-[#E0A43E]">
-                                  {loan.yearsElapsed}/3 yrs before collection
+                                  {loan.restructure ? (state.currentYear<=loan.restructure.graceUntil?'Restructured · grace period':'Restructured · collection eligible') : loan.yearsElapsed>=3?'Collection eligible':loan.yearsElapsed+'/3 yrs before collection'}
                                 </div>
                               </div>
                             </div>
@@ -89,22 +139,24 @@ export function CreditView({ panel }: { panel: Props }) {
                               <button
                                 type="button"
                                 data-testid={`repay-quarter-${loan.offerId}`}
-                                disabled={disabled || state.credits < quarterAmt}
-                                onClick={() => runExpansion(repayLoan(state, loan.loanId, 'quarter'), 'credits')}
+                                disabled={!quarter.eligible}
+                                onClick={() => request(quarter,loan.title,Math.round(loan.annualInterestRate*100),loan.isSyndicate)}
                                 className="min-h-[44px] rounded-lg border border-[#38BDF8]/40 bg-[#0F2233] px-2 text-[11px] font-semibold text-[#93D5FF] disabled:opacity-35"
                               >
-                                Pay {quarterAmt.toLocaleString()} cr
+                                Pay {quarter.amount.toLocaleString()} cr
                               </button>
                               <button
                                 type="button"
                                 data-testid={`repay-full-${loan.offerId}`}
-                                disabled={disabled || state.credits < loan.principalRemaining}
-                                onClick={() => runExpansion(repayLoan(state, loan.loanId, 'full'), 'credits')}
+                                disabled={!full.eligible}
+                                onClick={() => request(full,loan.title,Math.round(loan.annualInterestRate*100),loan.isSyndicate)}
                                 className="min-h-[44px] rounded-lg border border-[#4EBA87]/50 bg-[#122B22] px-2 text-[11px] font-semibold text-[#7BE3B5] disabled:opacity-35"
                               >
                                 Clear Full ({loan.principalRemaining.toLocaleString()} cr)
                               </button>
                             </div>
+                            {!quarter.eligible&&<p className="text-[11px] text-[#94A3B8]">{quarter.reason}</p>}
+                            {reviewCard(quarter)}{reviewCard(full)}
                           </div>
                         );
                       })}
@@ -112,10 +164,11 @@ export function CreditView({ panel }: { panel: Props }) {
                   </div>
                 )}
 
+                <CreditRestructuringPanel state={state} catalog={catalog} commit={(next,message)=>runExpansion({state:next,success:true,message},'credits')}/>
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-[#CBD5E1]">Borrow Galactic Capital</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                    {loanOffers.map(({ offer, eligible, reasons, alreadyActive }) => (
+                    {loanOffers.map(({ offer, alreadyActive }) => {const quote=quoteTakeLoan(state,offer.id),eligible=quote.eligible;return (
                       <div
                         key={offer.id}
                         className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-col justify-between gap-2.5"
@@ -136,7 +189,7 @@ export function CreditView({ panel }: { panel: Props }) {
                           type="button"
                           data-testid={`take-loan-${offer.id}`}
                           disabled={!eligible}
-                          onClick={() => runExpansion(takeLoan(state, offer.id), offer.isSyndicate ? 'crime' : 'credits')}
+                          onClick={() => request(quote,offer.title,Math.round(offer.annualInterestRate*100),offer.isSyndicate)}
                           className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-bold transition-colors ${
                             eligible
                               ? offer.isSyndicate
@@ -149,10 +202,11 @@ export function CreditView({ panel }: { panel: Props }) {
                             ? 'Note Active'
                             : eligible
                               ? `Borrow ${offer.principal.toLocaleString()} cr`
-                              : reasons[0] ?? 'Unavailable'}
+                              : quote.reason ?? 'Unavailable'}
                         </button>
+                        {reviewCard(quote)}
                       </div>
-                    ))}
+                    );})}
                   </div>
                 </div>
 

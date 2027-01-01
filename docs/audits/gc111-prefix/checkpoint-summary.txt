@@ -1,0 +1,93 @@
+valid extra terminal rows excluded because not in atomic checkpoint: 1
+checkpoint 687 46016 46016 0 14313
+columns: n minor under4 entered adults adultEntered age16plus entered16plus medFirstJob medCashAll medCashAdult p90CashAdult adultNeg adultMillion adultPension medianActualRank minorNoJob
+
+GROUP None
+all 687 18 4 667 669 663 676 667 16.0 435877.0 442977.0 2422201.600000001 1 198 0 7.0 14
+
+GROUP difficulty
+casual 180 0 0 176 180 176 180 176 16.0 1039894.5 1039894.5 3061568.8 0 92 0 8.0 0
+hard 159 3 0 159 156 156 159 159 16.0 386079.0 390806.0 486226.5 0 0 0 7.0 0
+standard 204 0 0 202 204 202 204 202 16.0 1039251.0 1039251.0 2516660.7 1 106 0 9.0 0
+survival 144 15 4 130 129 129 133 130 16.0 187373.5 196821.0 319947.6 0 0 0 4.0 14
+
+GROUP era
+age_of_rebellion 24 0 0 24 24 24 24 24 16.0 351194.0 351194.0 486153.2 0 0 0 6.0 0
+clone_wars 24 0 0 23 24 23 24 23 16.0 1554259.0 1554259.0 3277141.9 0 13 0 11.0 0
+dawn_of_jedi 84 0 0 84 84 84 84 84 16.0 939580.5 939580.5 2831028.1 0 38 0 7.0 0
+great_hyperspace_war 84 0 0 84 84 84 84 84 16.0 532632.0 532632.0 2290791.9 0 29 0 7.5 0
+high_republic 39 0 0 39 39 39 39 39 16.0 424926.0 424926.0 517527.20000000007 0 0 0 8.0 0
+jedi_civil_war 72 2 1 70 70 70 70 70 16.0 290773.0 297527.5 2343694.3000000007 0 16 0 6.0 2
+late_republic 48 5 2 43 43 43 45 43 16.0 157185.0 171416.0 312559.0000000002 0 0 0 3.0 5
+legacy_era 24 0 0 24 24 24 24 24 16.0 376962.0 376962.0 462979.2 0 0 0 7.0 0
+mandalorian_wars 72 9 1 67 63 63 67 67 16.0 282221.0 320478.0 466886.2 0 0 0 7.0 5
+new_jedi_order 24 0 0 24 24 24 24 24 16.0 415387.0 415387.0 2388367.8 0 8 0 2.0 0
+new_republic 24 2 0 22 22 22 23 22 16.0 197568.0 199873.0 308478.9 0 0 0 4.5 2
+new_sith_wars 48 0 0 48 48 48 48 48 16.0 1501865.0 1501865.0 2652380.1 0 30 0 11.0 0
+old_republic 72 0 0 72 72 72 72 72 16.0 1282791.0 1282791.0 2585344.6 0 42 0 9.0 0
+reign_of_empire 24 0 0 22 24 22 24 22 16.0 1302500.0 1302500.0 2449453.0999999996 1 14 0 11.0 0
+rise_of_first_order 24 0 0 21 24 21 24 21 16.0 462537.5 462537.5 3137974.9 0 8 0 4.0 0
+
+GROUP path
+business 114 3 1 111 111 111 111 111 16.0 307793.0 314404.0 491665.0 0 0 0 1.0 3
+civilian 115 2 1 113 113 113 113 113 16.0 451671.0 454515.0 1686275.5999999999 0 32 0 7.0 2
+criminal 114 3 1 112 111 111 112 112 16.0 501777.5 536753.0 2386420.0 0 40 0 6.0 2
+force 115 2 0 112 113 110 115 112 4.0 1384496.0 1687383.0 3059870.2 1 60 0 11.0 0
+military 115 4 0 112 111 111 113 112 16.0 662053.0 705910.0 1981472.0 0 46 0 8.0 3
+political 114 4 1 107 110 107 112 107 16.0 434783.5 441984.5 2340637.4000000004 0 20 0 7.0 4
+
+ERA DIFFICULTY CELLS (n minor adult entry)
+dawn_of_jedi casual 60 0 60 60
+dawn_of_jedi standard 24 0 24 24
+great_hyperspace_war standard 60 0 60 60
+great_hyperspace_war hard 24 0 24 24
+mandalorian_wars hard 48 3 45 45
+mandalorian_wars survival 24 6 18 18
+jedi_civil_war casual 24 0 24 24
+jedi_civil_war survival 48 2 46 46
+old_republic casual 48 0 48 48
+old_republic standard 24 0 24 24
+new_sith_wars standard 48 0 48 48
+high_republic hard 39 0 39 39
+late_republic survival 48 5 43 43
+clone_wars casual 24 0 24 23
+reign_of_empire standard 24 0 24 22
+age_of_rebellion hard 24 0 24 24
+new_republic survival 24 2 22 22
+rise_of_first_order casual 24 0 24 21
+new_jedi_order standard 24 0 24 24
+legacy_era hard 24 0 24 24
+
+Cases without job that reached adult age
+1245 rise_of_first_order casual political 79 first_order 394792 242412 1
+1155 rise_of_first_order casual political 75 resistance 369767 199555 1
+1335 rise_of_first_order casual political 74 new_republic 465316 208370 1
+1399 clone_wars casual force 22 jedi_order 21917 0 0
+4915 reign_of_empire standard force 19 independent_civilian 49689 0 0
+5185 reign_of_empire standard force 19 independent_civilian -6642 0 0
+
+Top 10 adult cash
+1311 clone_wars casual political 77 3620993 6262919 0 0 0 14 nr_pol_supreme_chancellor_t14
+1333 rise_of_first_order casual force 80 3455359 7604362 0 0 0 14 new_jedi_order_jedi_mythic_grand_battle_master_b14
+1101 jedi_civil_war casual political 78 3391128 6148411 0 0 0 14 jcw_spec_pol_minister_t14
+1801 dawn_of_jedi casual force 81 3339741 6195354 0 0 0 14 doj_jedaii_tho_yor_sage_t14
+1171 dawn_of_jedi casual force 76 3314829 6398083 0 0 0 14 doj_jedaii_tho_yor_sage_t14
+1105 old_republic casual force 78 3311608 6112720 0 0 0 14 old_republic_jedi_mythic_living_force_keeper_b14
+1312 clone_wars casual criminal 72 3300532 4932799 0 0 0 13 new_republic_bounty_hunters_guild_tier12_sovereign_t13
+1221 clone_wars casual political 78 3292849 5681979 0 0 0 14 elected_municipal_new_republic_new_republic
+1244 rise_of_first_order casual military 76 3285719 5065934 0 0 0 14 v314_new_jedi_order_mnd_sf_t5_army_t14
+1129 clone_wars casual force 81 3240492 6142556 0 0 0 14 new_republic_jedi_mythic_living_force_keeper_b14
+
+ bottom 10 adult cash
+5185 reign_of_empire standard force 19 -6642 0 0 0 gcw_reb_cell_courier
+12825 late_republic survival political 21 7673 14088 0 1 v314_late_republic_rep_sig_t1
+13004 late_republic survival military 21 11736 12746 0 1 lr_rep_naboo_trooper
+12489 new_republic survival political 18 15977 3142 0 1 None
+12623 jedi_civil_war survival business 25 16072 20392 0 1 jcw_civ_business_owner
+12522 mandalorian_wars survival civilian 28 17850 32298 0 1 jcw_spec_med_orderly
+13093 late_republic survival force 27 19209 51709 0 1 cw_jedi_youngling
+1399 clone_wars casual force 22 21917 0 0 0 gcw_reb_cell_courier
+12645 late_republic survival political 27 23399 38314 0 2 cw_rep_junior_representative
+12822 late_republic survival civilian 24 25466 26786 0 2 lr_csa_guild_broker_b2
+
+minor deaths by age {1: 2, 2: 1, 3: 1, 4: 1, 5: 1, 7: 1, 12: 1, 14: 1, 15: 2, 16: 3, 17: 4}

@@ -1,4 +1,4 @@
-import {withFixtureCareerProof,withPreviouslyHeldJob} from '../testing/careerProofFixture';
+import {withFixtureCareerProof,withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -208,11 +208,12 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   assert.equal(repeatDilemma.bandThresholdTier, undefined);
 
   // Work through each contiguous rank in this synthetic charter test.
-  let intermediateState=res6.state;
+  // A real career ceremony must be acknowledged before the next appointment.
+  let intermediateState=acknowledgeCareerCeremony(res6.state,catalog);
   for(const job of intermediate){
     const advanced=promoteCharacter(withFixtureCareerProof({...intermediateState,yearsInCurrentJob:10,promotionMerit:100},job.rankTier,catalog),catalog,job.id);
     assert.ok(advanced.success,advanced.message);
-    intermediateState=advanced.state;
+    intermediateState=acknowledgeCareerCeremony(advanced.state,catalog);
   }
   // Advance to Tier 14 (Threshold of Supremacy)
   const ready14: CharacterState = {
@@ -227,7 +228,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
 
   // Advance to Tier 15 (True Supremacy)
   const ready15: CharacterState = {
-    ...res14.state,
+    ...acknowledgeCareerCeremony(res14.state,catalog),
     yearsInCurrentJob: 10,
     promotionMerit: 100,
   };

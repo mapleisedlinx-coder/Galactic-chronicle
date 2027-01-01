@@ -1,12 +1,13 @@
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG, GAME_CATALOG } from './catalog';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
-import { hydrateCatalogForEra, createCharacter, ensureDailyLifeState } from './engine';
+import { hydrateCatalogForEra, createCharacter, ensureDailyLifeState, ageUpYear, takeLoan } from './engine';
 import { createEmptyAnnualApLedger } from './actionPoints';
 import { getHobbyQuote, getHobbyTracks, practiceHobby } from './daily/hobbies';
 import { buildCharacterDramaScene, getDramaBeat2, resolveCharacterDramaScene } from './characterDrama';
-import { getBankruptcyQuote, fileGalacticBankruptcy } from './personal/finances';
+import { getBankruptcyQuote, fileGalacticBankruptcy } from './creditRestructure';
 import type { CharacterState, RelationshipRecord } from './types';
 
 const start = () => createCharacter(GAME_CATALOG, {name:'Economy Audit',eraId:'reign_of_empire',
@@ -65,15 +66,15 @@ test('10.4 zero-cost drama preserves signed debt and never trusts forged, stale,
 test('10.4 bankruptcy cannot mint credits, erase an overdraft, or be repeated',()=>{
   const base={...start(),credits:-740};
   assert.equal(fileGalacticBankruptcy(base).ok,false);
-  const s:CharacterState={...base,debtState:{activeLoans:[{loanId:'loan',offerId:'igbc_citizen_loan',
-    lenderName:'Bank',title:'Recorded debt',principalRemaining:1000,annualInterestRate:0.12,takenYear:base.currentYear-1,
-    yearsElapsed:1,isSyndicate:false,totalPaid:100}],totalSectorTaxPaid:0,totalDebtInterestPaid:0,totalCreditsLostToSinks:0}};
-  const q=getBankruptcyQuote(s);
-  assert.equal(q.allowed,true);assert.equal(q.cashContribution,0);assert.equal(q.closingCredits,-740);assert.equal(q.forgiven,1000);
-  const r=fileGalacticBankruptcy(s);assert.equal(r.ok,true);assert.equal(r.state.credits,-740);
-  assert.equal(r.state.debtState?.activeLoans.length,0);
-  assert.equal(fileGalacticBankruptcy({...r.state,debtState:s.debtState}).ok,false);
-  const positive={...s,credits:200};const p=getBankruptcyQuote(positive);
-  assert.equal(p.cashContribution,120);assert.equal(p.forgiven,880);assert.equal(fileGalacticBankruptcy(positive).state.credits,80);
-  assert.equal(fileGalacticBankruptcy({...s,alive:false}).ok,false);
+  const c=buildCatalogForEra('old_republic'),fresh={...createCharacter(c,{name:'Economy Audit',eraId:'old_republic',startingYear:-3675,speciesId:'human',homeworld:'Coruscant',factionId:'independent_civilian',startingAge:28},makeSeededRng(113001)),credits:0};
+  const borrowed=takeLoan(fresh,'igbc_citizen_loan');assert.ok(borrowed.success);assert.equal(fileGalacticBankruptcy(borrowed.state,undefined,c).ok,false);
+  let aged=borrowed.state;for(let i=0;i<3;i++){aged=ageUpYear(aged,c,()=>.97);assert.equal(aged.pendingEventId,null);assert.equal(aged.pendingTransitionId,null);}
+  // Controlled cash boundaries applied to an actually seasoned lawful note.
+  const s={...aged,credits:-740};const q=getBankruptcyQuote(s,c);
+  assert.equal(q.allowed,true);assert.equal(q.cashContribution,0);assert.equal(q.closingCredits,-740);assert.equal(q.forgiven,2500);assert.equal(q.remainingPrincipal,2500);
+  const r=fileGalacticBankruptcy(s,q,c);assert.equal(r.ok,true);assert.equal(r.state.credits,-740);assert.equal(r.state.debtState?.activeLoans[0].principalRemaining,2500);
+  assert.equal(fileGalacticBankruptcy(r.state,q,c).ok,false);
+  const positive={...s,credits:700};const p=getBankruptcyQuote(positive,c);
+  assert.equal(p.cashContribution,200);assert.equal(p.forgiven,2400);assert.equal(fileGalacticBankruptcy(positive,p,c).state.credits,500);
+  assert.equal(fileGalacticBankruptcy({...s,alive:false},undefined,c).ok,false);
 });

@@ -1,3 +1,4 @@
+import {fileGalacticBankruptcy} from './creditRestructure';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -6,6 +7,7 @@ import { BASE_CATALOG } from './catalog';
 import {
   createCharacter,
   ageUpYear,
+  takeLoan,
   resolveHomeworldPlanet,
   canCourtRelationship,
   interactWithRelationship,
@@ -22,7 +24,6 @@ import {
   evaluateLifetimeAchievements,
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
-  fileGalacticBankruptcy,
   getActiveLivingSpouse,
   getBodyModOrTattoo,
   getDeepLifeCatalog,
@@ -204,34 +205,15 @@ test('Illnesses, vices, rehabilitation, mental stress, insurance, and bankruptcy
   assert.equal(well.ok, true);
   assert.ok(ensureDeepLifeState(well.state).stress < 65);
 
-  // Bankruptcy clears loans
-  const indebted: CharacterState = {
-    ...well.state,
-    credits: 200,
-    debtState: {
-      activeLoans: [
-        {
-          loanId: 'loan_1',
-          offerId: 'igbc_citizen_loan',
-          lenderName: 'InterGalactic Banking Clan',
-          title: 'Commercial Credit Line',
-          principalRemaining: 9000,
-          annualInterestRate: 0.12,
-          takenYear: -10,
-          yearsElapsed: 1,
-          isSyndicate: false,
-          totalPaid: 1000,
-        },
-      ],
-      totalSectorTaxPaid: 200,
-      totalDebtInterestPaid: 500,
-      totalCreditsLostToSinks: 0,
-    },
-  };
-  const bk = fileGalacticBankruptcy(indebted);
-  assert.equal(bk.ok, true);
-  assert.equal(bk.state.debtState?.activeLoans.length, 0);
-  assert.equal(ensureDeepLifeState(bk.state).bankruptciesFiled, 1);
+  // Formal restructuring is an actual mature regulated note, not a
+  // fabricated young balance or blanket discharge. Preserve other deep-life records.
+  const loan=takeLoan({...well.state,credits:0},'igbc_citizen_loan');assert.ok(loan.success);
+  let indebted=loan.state;
+  for(let i=0;i<3;i++){indebted=ageUpYear(indebted,catalog,()=>.97);assert.equal(indebted.pendingEventId,null);assert.equal(indebted.pendingTransitionId,null);}
+  indebted={...indebted,credits:200};
+  const bk=fileGalacticBankruptcy(indebted,undefined,catalog);assert.equal(bk.ok,true,bk.message);
+  assert.equal(bk.state.credits,200);assert.equal(bk.state.debtState?.activeLoans[0].principalRemaining,2500);
+  assert.equal(ensureDeepLifeState(bk.state).bankruptciesFiled,1);
 
   // Droids are immune to organic plague contraction in annual tick
   const droid = createCharacter(

@@ -1,4 +1,4 @@
-import {doCareerOperation,withFixtureTenure,withFixtureCareerProof,withPreviouslyHeldJob} from '../testing/careerProofFixture';
+import {doCareerOperation,withFixtureTenure,withFixtureCareerProof,withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -662,6 +662,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
   ];
   let armyChar = trooper;
   for (const nextId of imperialArmyLadder) {
+    armyChar=acknowledgeCareerCeremony(armyChar,empCatalog);
     armyChar.yearsInCurrentJob = 12;
     armyChar.promotionMerit = 95;
     const res = promoteCharacter(withFixtureCareerProof(armyChar,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier,empCatalog), empCatalog, nextId);
@@ -706,6 +707,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
     'imp_fleet_admiral',
   ];
   for (const nextId of imperialNavyLadder) {
+    naval=acknowledgeCareerCeremony(naval,empCatalog);
     naval.yearsInCurrentJob = 12;
     naval.promotionMerit = 95;
     const res = promoteCharacter(withFixtureCareerProof(naval,empCatalog.jobs.find(j=>j.id===nextId)!.rankTier,empCatalog), empCatalog, nextId);
@@ -748,6 +750,7 @@ test('full canonical Star Wars military rank ladders: 14-tier Imperial Army & Na
     'cw_rep_clone_commander',
   ];
   for (const nextId of garLadder) {
+    clone=acknowledgeCareerCeremony(clone,cwCatalog);
     clone.yearsInCurrentJob = 12;
     clone.promotionMerit = 95;
     const res = promoteCharacter(withFixtureCareerProof(clone,cwCatalog.jobs.find(j=>j.id===nextId)!.rankTier,cwCatalog), cwCatalog, nextId);

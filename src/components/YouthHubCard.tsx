@@ -24,6 +24,7 @@ import {
   ensureYouthJourneyState,
   getAvailableCapersForState,
   getYouthClubById,
+  getYouthCaregiver,
   getYouthPacingSummary,
   getYouthStageForAge,
   joinYouthClub,
@@ -37,7 +38,6 @@ import { CollapsibleSection } from './CollapsibleSection';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { YouthRotatingDrill } from './YouthRotatingDrill';
 import { lifeDecisionBusy } from '../engine/lifeAvailability';
-import { isParent } from '../engine/sharedLife';
 
 interface YouthHubCardProps {
   state: CharacterState;
@@ -100,14 +100,14 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
     };
 
     const busy = lifeDecisionBusy(state);
-    const caregiver = state.relationships.find(r => r.alive !== false && !r.detained && (r.age ?? 0) >= 18 && !!state.currentPlanetId && r.currentPlanetId === state.currentPlanetId && (isParent(r) || /guardian|mentor/i.test(r.role)));
+    const caregiver = getYouthCaregiver(state);
     const supervisionBlocked = state.age <= 5 && !caregiver;
     const actionBlocked = busy || supervisionBlocked;
     const yearsToAdult = Math.max(0, 18-state.age);
     const showRiteSection = state.age >= 15 && state.age <= 16;
     const remainingActions =
       (caperDoneThisYear ? 0 : 1) +
-      (drillPlayedThisYear ? 0 : 1) +
+      (drillPlayedThisYear || supervisionBlocked ? 0 : 1) +
       (!journey.firstKeepsakeId ? 1 : 0) +
       (showRiteSection && !journey.riteCompletedId ? 1 : 0);
 
@@ -121,7 +121,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             : `${yearsToAdult} yr${yearsToAdult === 1 ? '' : 's'} to Age 18`
         }`}
         meta={
-          actionBlocked ? 'Quiet year available' : remainingActions > 0 ? 'Optional activities' : 'Activities completed'
+          busy ? 'Resolve current decision' : remainingActions > 0 ? 'Optional activities' : 'Activities completed'
         }
         metaAccentClass={remainingActions > 0 ? 'text-[#E0A43E]' : 'text-[#4EBA87]'}
         icon={<Sparkles className="w-4 h-4 text-[#E0A43E]" aria-hidden="true" />}
@@ -129,7 +129,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
         onToggle={onToggle}
       >
         <div className="datapad-card-body space-y-3">
-          {state.age <= 5 && <p className="text-xs leading-relaxed text-[#CBD5E1]">{caregiver ? `Caregiver-guided play with ${caregiver.name}.` : 'No available local caregiver is recorded. Ordinary years remain valid.'} Activities are optional and confer no adult authority.</p>}
+          {state.age <= 5 && <p className="text-xs leading-relaxed text-[#CBD5E1]">{caregiver ? `Caregiver-guided play with ${caregiver.name}.` : 'No available local caregiver is recorded. Your first keepsake and quiet play are still available; supervised drills can wait.'} Activities are optional and confer no adult authority.</p>}
           {busy && <p className="text-xs text-[#F4D18C]">Resolve your current decision before optional activities.</p>}
           {/* 1. Four-Stage Childhood Roadmap & Chapter Pacing Strip */}
           <div className="space-y-2">
@@ -273,7 +273,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
               <div className="flex items-center justify-between gap-2">
                 <div className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-                  <span>{state.age <= 5 ? 'Caregiver chooses a first keepsake' : 'Choose a first childhood keepsake'}</span>
+                  <span>{state.age <= 5 ? (caregiver?'Caregiver chooses a first keepsake':'Choose a first keepsake from your belongings') : 'Choose a first childhood keepsake'}</span>
                 </div>
                 <span className="font-mono-tabular text-[10px] text-[#7DD3FC]">Permanent Bonus</span>
               </div>
@@ -282,7 +282,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                   <button
                     key={item.id}
                     type="button"
-                    disabled={actionBlocked}
+                    data-testid={`youth-keepsake-${item.id}`}
+                    disabled={busy || !onCommitExpansionState}
                     onClick={() => commitYouthResult(selectYouthFirstKeepsake(state, item.id))}
                     className="min-h-[48px] rounded-lg border border-[#243449] bg-[#101824] p-2.5 text-left hover:border-[#38BDF8] active:scale-[0.99] transition-all flex items-start gap-2.5"
                   >
@@ -310,7 +311,7 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-bold text-white flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
-                <span>Age {state.age} · {state.age <= 5 ? 'Caregiver-guided play' : 'Optional adventures'}</span>
+                <span>Age {state.age} · {state.age <= 5 ? (caregiver?'Caregiver-guided play':'Quiet play') : 'Optional adventures'}</span>
               </div>
               <span className="font-mono-tabular text-[10px] text-[#94A3B8]">
                 {caperDoneThisYear ? '1/1 Explored · Age up for more!' : 'At most one adventure this year'}
@@ -344,7 +345,8 @@ export const YouthHubCard: React.FC<YouthHubCardProps> = React.memo(
                         <button
                           key={ch.id}
                           type="button"
-                          disabled={actionBlocked || caperDoneThisYear}
+                          data-testid={`youth-caper-${caper.id}-${ch.id}`}
+                          disabled={busy || caperDoneThisYear || !onCommitExpansionState}
                           onClick={() =>
                             commitYouthResult(resolveYouthCaperChoice(state, caper.id, ch.id))
                           }

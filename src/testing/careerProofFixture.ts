@@ -4,6 +4,7 @@ import { getJobById,getMinigamesForJob,getJobArchetype } from '../engine/catalog
 import {getMeritSpecialty} from '../engine/simulation/jobMeritProfiles';
 import {ensureAnnualApLedger} from '../engine/actionPoints';
 import { getEarnedCareerPromotionGate } from '../engine/governance/apexProof';
+import { resolveCareerMilestone } from '../engine/simulation/careerChanges';
 import { executeJobOperation, getAvailableJobOperations } from '../engine/simulation/jobOperations';
 
 /** Test-only: align pre-existing accelerated-tenure fixtures with a coherent dated appointment.
@@ -59,4 +60,14 @@ export function withFixtureAuthorityAppointment<T extends CharacterState>(state:
     ...state.careerHistory.filter(h=>h.endYear!==null),
     {jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:started,endYear:null,yearsServed:Math.max(0,state.yearsInCurrentJob)}
   ]};
+}
+
+/** A controlled advancement chain must resolve the actual career ceremony before its next appointment. */
+export function acknowledgeCareerCeremony<T extends CharacterState>(s:T,catalog:GameCatalog):T {
+  if(!s.pendingCareerMilestoneId)return s;
+  const milestone=catalog.careerMilestones?.find(m=>m.id===s.pendingCareerMilestoneId);
+  assert.ok(milestone,`Missing actual milestone ${s.pendingCareerMilestoneId}`);
+  const result=resolveCareerMilestone(s,milestone.choices[0].id,catalog);
+  assert.ok(result.success,result.message);assert.equal(result.state.pendingCareerMilestoneId,null);
+  return result.state as T;
 }

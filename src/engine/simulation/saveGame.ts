@@ -1,3 +1,5 @@
+import { readPromotionGoal } from '../promotionGoal';
+import {readCreditDebt} from '../creditBook';
 import {readGuardianReceipts,restoreGuardianRescue} from '../childMortality';
 import {sovereignScenarioRecord} from '../sovereignScenario/model';
 import {readSovereignTreasury} from '../sovereignScenario/treasury';
@@ -244,7 +246,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     sovereignAgenda: readSovereignAgendaState(parsed.sovereignAgenda),
     swornBandCharters: readSwornBandCharters(parsed.swornBandCharters),
     careerArcs: parsed.id ? readCareerArcs(parsed.careerArcs,parsed.id,parsed.currentYear??0,parsed.age??0) : undefined,
-    storyDirector: parsed.id ? readDirector(parsed.storyDirector,parsed.id,parsed.currentYear??0) : undefined,
+    storyDirector: parsed.id ? readDirector(parsed.storyDirector,parsed.id,parsed.currentYear??0,readTimeline(parsed.timeline)?.id??parsed.id) : undefined,
     unwrittenPaths: parsed.id ? readUnwrittenBook(parsed.unwrittenPaths,parsed.id,parsed.currentYear??0) : undefined,
     storySaga: parsed.id ? readStorySaga(parsed.storySaga,parsed.id,parsed.currentYear??0) : undefined,
     familyFinance: readFamilyFinance(parsed.familyFinance,parsed.currentYear??0),
@@ -438,6 +440,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     milestoneArchive: readMilestoneArchive(parsed.milestoneArchive, parsed.id!, parsed.currentYear, parsed.age),
     chronicle: Array.isArray(parsed.chronicle) ? parsed.chronicle : [],
   };
+  restored.promotionGoal=readPromotionGoal(parsed.promotionGoal,restored);
+  restored.debtState=readCreditDebt(parsed.debtState,restored);
   restored.regionalCauses=readRegionalLedger(parsed.regionalCauses,restored);
   restored.winds=restoreFreightManifest(restored);
   restored.allegianceReview=readAllegianceReview(parsed.allegianceReview,restored);

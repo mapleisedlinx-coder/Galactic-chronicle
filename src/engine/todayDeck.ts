@@ -1,3 +1,9 @@
+import { startPromotionGoal,readPromotionGoal,goalAppointmentMatches,currentPromotionAppointment } from './promotionGoal';
+import { checkPromotionEligibility } from './simulation/promotions';
+import { actualCareerStation } from './careerNetwork';
+import { getJobById } from './catalogIndex';
+import { catalogForCharacter } from './governance/registry';
+import { hasPendingRoutineDecision } from './lifeAvailability';
 import { horizonPriority } from './horizonAtlas';
 import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
@@ -56,7 +62,7 @@ export const TODAY_GOAL_OPTIONS: readonly TodayGoalOption[] = [
   {
     id: 'earn_promotion',
     label: 'Earn Next Promotion',
-    shortDesc: 'Build merit & climb your faction rank ladder',
+    shortDesc: 'Earn the next appointment through actual duty and service',
     target: destination('role'),
   },
   {
@@ -109,6 +115,7 @@ export function setPinnedTodayGoal(
   return {
     ...state,
     pinnedTodayGoalId: goalId,
+    promotionGoal:goalId==='earn_promotion'?startPromotionGoal(state):undefined,
   };
 }
 
@@ -116,22 +123,22 @@ export function evaluatePinnedGoalProgress(
   state: CharacterState,
   goalId: TodayGoalId,
   catalog: GameCatalog
-): { progressText: string; detail: string; completed: boolean } {
-  const job = state.currentJobId
-    ? catalog.jobs?.find((j) => j.id === state.currentJobId)
-    : undefined;
-
+): { progressText: string; detail: string; completed: boolean; status?:'seek-post'|'working'|'ready'|'complete'|'reselect'|'unavailable'; gaps?:string[] } {
   switch (goalId) {
     case 'earn_promotion': {
-      const merit = state.promotionMerit ?? 0;
-      const tier = job?.rankTier ?? state.highestRankTier ?? 1;
-      return {
-        progressText: job ? `Tier ${tier} · ${merit}/100 merit` : 'Unemployed · Browse careers',
-        detail: job
-          ? `Current post: ${job.title}. Complete duty operations to qualify for promotion.`
-          : 'Take an entry-level post in Career to start climbing your career ladder.',
-        completed: merit >= 80 && Boolean(job),
-      };
+      const c=catalogForCharacter(catalog,state);
+      const job=getJobById(c,state.currentJobId);
+      const goal=readPromotionGoal(state.promotionGoal,state);
+      if(goal?.completed){const receipt=goal.completed;return {progressText:'Promotion earned',detail:`Promoted to ${state.careerHistory[receipt.to.index].title} in ${formatGalacticYear(receipt.year)}. Re-pin to work toward the next appointment.`,completed:true,status:'complete'};}
+      if(!job)return {progressText:'Unassigned · Browse careers',detail:'Take a lawful entry-level post in Career, then earn its next appointment.',completed:false,status:'seek-post'};
+      if(goal&&!goalAppointmentMatches(goal,state))return {progressText:'Appointment changed',detail:'The pinned appointment ended or changed. Re-pin to pursue advancement in your current career.',completed:false,status:'reselect'};
+      const appointment=currentPromotionAppointment(state);
+      if(!appointment||(state.age>=18&&!actualCareerStation(state,c)))return {progressText:`Tier ${job.rankTier} · Appointment unverified`,detail:'A documented current appointment is required to assess readiness.',completed:false,status:'unavailable'};
+      if(hasPendingRoutineDecision(state)||state.pendingProceduralEvent||state.prison||!state.alive||(state.fleetCommand?.activeBattle&&state.fleetCommand.activeBattle.phase<=3))return {progressText:`Tier ${job.rankTier} · Decision pending`,detail:'Resolve the current decision before advancing this appointment.',completed:false,status:'working',gaps:['Resolve the current decision']};
+      const eligibility=checkPromotionEligibility(state,c);
+      if(!eligibility.nextJob)return {progressText:`Tier ${job.rankTier} · No linked advancement`,detail:'This appointment has no lawful linked promotion in the current catalog. Choose another goal or explore a new career.',completed:false,status:'unavailable'};
+      const gaps=eligibility.reasons.slice(0,4);
+      return {progressText:eligibility.eligible?`Ready for ${eligibility.nextJob.title}`:`Tier ${job.rankTier} · ${state.promotionMerit??0}/100 merit`,detail:eligibility.eligible?'All current promotion requirements are met. Choose the actual promotion in Career to complete this goal.':`Next appointment: ${eligibility.nextJob.title}. ${gaps[0]??'Complete the required work and service.'}`,completed:false,status:eligibility.eligible?'ready':'working',gaps};
     }
     case 'build_reserve': {
       const target = 10_000;

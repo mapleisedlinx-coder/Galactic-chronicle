@@ -35,7 +35,6 @@ export {
 export {
   toggleInsurancePlan,
   getAnnualInsurancePremiumTotal,
-  fileGalacticBankruptcy,
   updateWillDirective,
 } from './personal/finances';
 export {

@@ -1,8 +1,9 @@
 import type {CharacterState,GameCatalog,RelationshipRecord} from './types';
 import type {DramaticTurningPointRecord,TurningPointChoice} from './dramaticPacing';
 import {lifeDecisionBusy} from './lifeAvailability';
-import {identityFor,socialHash} from './people/personality';
+import {identityFor,socialHash,bondFor} from './people/personality';
 import {makeChronicle,prependChronicle} from './chronicle/entries';
+import {anchorDecision} from './people/decisionAnchors';
 
 export type ChildMortality='difficulty-default'|'reduced'|'off';
 export const CHILD_MORTALITY_OPTIONS=[{id:'difficulty-default',label:'Difficulty default'},{id:'reduced',label:'Reduced'},{id:'off',label:'Off'}] as const;
@@ -14,7 +15,7 @@ export function setChildMortality(s:CharacterState,value:unknown){const lock=chi
 export type ChildHazardKind='annual-accident'|'annual-occupation'|'annual-lifespan'|'authored-event'|'legacy-event'|'era-transition'|'youth-risk';
 export type ChildHazard={kind:ChildHazardKind;sourceId:string;label:string;hazardAge:number};
 export type GuardianRescueRecord=ChildHazard&{version:1;id:string;owner:string;route:string;era:string;year:number;age:number;planetId:string;mode:ChildMortality;guardianId?:string;guardianKey?:string;evidenceId:string;clinicAvailable:boolean};
-export type GuardianRescueReceipt={id:string;owner:string;route:string;year:number;planetId:string;sourceId:string;kind:ChildHazardKind;choice:'stabilize'|'treat'|'wait';payer:'none'|'household'|'guardian';payerId?:string;amount:number;payerBefore?:number;payerAfter?:number;healthBefore:number;healthAfter:number;alive:boolean;mode:ChildMortality};
+export type GuardianRescueReceipt={id:string;owner:string;route:string;year:number;planetId:string;sourceId:string;kind:ChildHazardKind;choice:'stabilize'|'treat'|'wait';payer:'none'|'household'|'guardian';payerId?:string;guardianId?:string;guardianKey?:string;amount:number;payerBefore?:number;payerAfter?:number;healthBefore:number;healthAfter:number;alive:boolean;mode:ChildMortality};
 const kinds:ChildHazardKind[]=['annual-accident','annual-occupation','annual-lifespan','authored-event','legacy-event','era-transition','youth-risk'];
 const route=(s:CharacterState)=>s.timeline?.id??s.id;
 const text=(v:unknown):v is string=>typeof v==='string'&&v.length>0&&v.length<=240;
@@ -87,11 +88,23 @@ export function resolveGuardianRescue(s:CharacterState,id:string,c:GameCatalog):
  const died=o.risk>0&&(socialHash(outcomeKey+'/guardian-outcome')%100)<o.risk;
  const afterHealth=died?0:Math.max(s.stats.health,o.hp), beforeHealth=s.stats.health;
  const g=guardian(s,r);
- const relationships=s.relationships.map(p=>g&&p.id===g.id?{...p,affinity:Math.min(100,p.affinity+(o.kind==='wait'?0:2)),...(o.payer==='guardian'&&p.autonomousLife?{autonomousLife:{...p.autonomousLife,savings:p.autonomousLife.savings-o.cost}}:{})}:p);
+ const relationships=s.relationships.map(p=>{
+  if(!g||p.id!==g.id)return p;
+  const next={...p,affinity:Math.min(100,p.affinity+(o.kind==='wait'?0:2)),...(o.payer==='guardian'&&p.autonomousLife?{autonomousLife:{...p.autonomousLife,savings:p.autonomousLife.savings-o.cost}}:{})};
+  // A chosen successful intervention can be remembered later, without a new
+  // trust/stat reward or an invented caregiver. Infant care remains in its
+  // actual receipt; ordinary conversation anchors start at the existing age6 gate.
+  if(died||o.kind==='wait'||s.age<6)return next;
+  const b=bondFor(s,p),prior=b.anchors??[];
+  const detail=p.name+' helped you through the recorded childhood emergency: '+r.label+(o.kind==='treat'?'. Treatment was arranged.':'. You chose stabilization.');
+  const anchors=anchorDecision(s,p,'support',detail,prior);
+  if(anchors.length===prior.length&&anchors.every((a,i)=>a===prior[i]))return next;
+  return {...next,personalBond:{...b,contactId:p.id,identityKey:identityFor(p).key,anchors:anchors.map(a=>a.year===s.currentYear&&a.kind==='support'?{...a,sourceId:r.id}:a)}};
+ });
  const cause=died?'Perished after delayed emergency care: '+r.label:null;
  const summary=died?'The disclosed emergency risk occurred. '+cause:o.payer==='guardian'?(g!.name+' used '+o.cost+' cr of documented savings for treatment.'):'Emergency care completed'+(o.cost?' for '+o.cost+' cr from the household':' without a fee')+'.';
  const payerBefore=o.payer==='household'?s.credits:o.payer==='guardian'?g!.autonomousLife!.savings:undefined;
- const receipt:GuardianRescueReceipt={id:r.id,owner:s.id,route:route(s),year:s.currentYear,planetId:s.currentPlanetId,kind:r.kind,sourceId:r.sourceId,choice:o.kind,payer:o.payer,payerId:o.payerId,amount:o.cost,...(payerBefore!==undefined?{payerBefore,payerAfter:payerBefore-o.cost}:{}),healthBefore:beforeHealth,healthAfter:afterHealth,alive:!died,mode:r.mode};
+ const receipt:GuardianRescueReceipt={id:r.id,owner:s.id,route:route(s),year:s.currentYear,planetId:s.currentPlanetId,kind:r.kind,sourceId:r.sourceId,choice:o.kind,payer:o.payer,payerId:o.payerId,...(g&&o.kind!=='wait'&&!died?{guardianId:g.id,guardianKey:identityFor(g).key}:{}),amount:o.cost,...(payerBefore!==undefined?{payerBefore,payerAfter:payerBefore-o.cost}:{}),healthBefore:beforeHealth,healthAfter:afterHealth,alive:!died,mode:r.mode};
  const next={...s,guardianRescue:undefined,pendingTurningPoint:null,guardianRescueReceipts:[receipt,...readGuardianReceipts(s.guardianRescueReceipts,s)].slice(0,32),relationships,credits:s.credits-(o.payer==='household'?o.cost:0),alive:!died,causeOfDeath:cause,stats:{...s.stats,health:afterHealth,morale:Math.max(0,s.stats.morale+o.morale)}};
  return {state:{...next,chronicle:prependChronicle(makeChronicle(next,'guardian-rescue',died?'death':'warning',died?'Childhood danger · care failed':'Childhood danger · care settled',summary),next.chronicle)},summary};
 }
@@ -104,5 +117,5 @@ export function forkGuardianRescue(before:CharacterState,after:CharacterState,c?
 export function readGuardianReceipts(raw:unknown,s:CharacterState):GuardianRescueReceipt[]{
  if(!Array.isArray(raw))return [];
  const seen=new Set<string>();
- return raw.slice(0,64).filter((x):x is GuardianRescueReceipt=>!!x&&typeof x.id==='string'&&x.id.length<=1800&&x.owner===s.id&&text(x.route)&&Number.isSafeInteger(x.year)&&x.year<=s.currentYear&&text(x.planetId)&&text(x.sourceId)&&kinds.includes(x.kind)&&['stabilize','treat','wait'].includes(x.choice)&&['none','household','guardian'].includes(x.payer)&&x.amount===(x.choice==='treat'?250:0)&&(x.choice==='treat'?x.payer!=='none':x.payer==='none')&&Number.isFinite(x.healthBefore)&&x.healthBefore>=1&&x.healthBefore<=100&&Number.isFinite(x.healthAfter)&&x.healthAfter>=0&&x.healthAfter<=100&&typeof x.alive==='boolean'&&((x.healthAfter>0)===x.alive)&&validChildMortality(x.mode)&&(!x.payerId||text(x.payerId))&&(x.payer==='none'?x.payerBefore===undefined&&x.payerAfter===undefined:Number.isFinite(x.payerBefore)&&Number.isFinite(x.payerAfter)&&Math.round((Number(x.payerBefore)-Number(x.payerAfter))*100)===x.amount*100)&&!seen.has(x.id)&&!!seen.add(x.id)).slice(0,32).map(x=>({id:x.id,owner:x.owner,route:x.route,year:x.year,planetId:x.planetId,sourceId:x.sourceId,kind:x.kind,choice:x.choice,payer:x.payer,payerId:x.payerId,amount:x.amount,payerBefore:x.payerBefore,payerAfter:x.payerAfter,healthBefore:x.healthBefore,healthAfter:x.healthAfter,alive:x.alive,mode:x.mode}));
+ return raw.slice(0,64).filter((x):x is GuardianRescueReceipt=>!!x&&typeof x.id==='string'&&x.id.length<=1800&&x.owner===s.id&&text(x.route)&&Number.isSafeInteger(x.year)&&x.year<=s.currentYear&&text(x.planetId)&&text(x.sourceId)&&kinds.includes(x.kind)&&['stabilize','treat','wait'].includes(x.choice)&&['none','household','guardian'].includes(x.payer)&&x.amount===(x.choice==='treat'?250:0)&&(x.choice==='treat'?x.payer!=='none':x.payer==='none')&&Number.isFinite(x.healthBefore)&&x.healthBefore>=1&&x.healthBefore<=100&&Number.isFinite(x.healthAfter)&&x.healthAfter>=0&&x.healthAfter<=100&&typeof x.alive==='boolean'&&((x.healthAfter>0)===x.alive)&&validChildMortality(x.mode)&&(!x.payerId||text(x.payerId))&&((x.guardianId===undefined&&x.guardianKey===undefined)||(text(x.guardianId)&&text(x.guardianKey)&&x.alive&&x.choice!=='wait'))&&(x.payer==='none'?x.payerBefore===undefined&&x.payerAfter===undefined:Number.isFinite(x.payerBefore)&&Number.isFinite(x.payerAfter)&&Math.round((Number(x.payerBefore)-Number(x.payerAfter))*100)===x.amount*100)&&!seen.has(x.id)&&!!seen.add(x.id)).slice(0,32).map(x=>({id:x.id,owner:x.owner,route:x.route,year:x.year,planetId:x.planetId,sourceId:x.sourceId,kind:x.kind,choice:x.choice,payer:x.payer,payerId:x.payerId,...(x.guardianId?{guardianId:x.guardianId,guardianKey:x.guardianKey}:{}),amount:x.amount,payerBefore:x.payerBefore,payerAfter:x.payerAfter,healthBefore:x.healthBefore,healthAfter:x.healthAfter,alive:x.alive,mode:x.mode}));
 }

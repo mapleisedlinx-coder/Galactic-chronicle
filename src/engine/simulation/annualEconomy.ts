@@ -6,7 +6,7 @@ import {regionalBlockade} from '../regionalCauses';
 import { workSchedulePayFactor } from '../careerWork';
 import type {BusinessOperatingReceipt} from '../businessTreasury';
 import { hardAnnualContributionBreakdown } from '../difficulty';
-import { ensureDebtState } from '../creditSinks';
+import { quoteDebtCollections } from '../creditSinks';
 import { addAnnualLine, buildAnnualReceipt, receiptTotal } from '../annualReceipt';
 import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
 import { getSupremacyThronePerks } from '../governance/supremacy';
@@ -257,11 +257,9 @@ export function getAnnualEconomyBreakdown(state:CharacterState,catalog:GameCatal
   const lines=[...youth,...recurring.lines];
   const add=(source:string,reason:string,amount:number,causes?:EconomicExposure[])=>addAnnualLine(lines,year,source,reason,amount,causes);
   if(nextYear&&age>=ADULT_AGE&&!state.prison){
-    const loans=ensureDebtState(state).activeLoans;
-    const principal=loans.filter(loan=>!loan.isSyndicate&&loan.yearsElapsed+1>=3).reduce((sum,loan)=>sum+Math.min(loan.principalRemaining,Math.max(800,Math.round(loan.principalRemaining*.25))),0);
-    add('debt-principal','Delinquent loan principal garnishment',-principal);
-    const certainCartel=loans.filter(loan=>loan.isSyndicate&&loan.yearsElapsed+1>=4).reduce((sum,loan)=>sum+Math.max(1200,Math.round(loan.principalRemaining*.22)),0);
-    add('debt-collections','Debt collection penalties',-certainCartel);
+    const collection=quoteDebtCollections(state,year,age,!!state.prison,state.credits+receiptTotal(lines));
+    add('debt-principal','Delinquent loan principal garnishment',-collection.principal);
+    add('debt-collections','Debt collection penalties',-collection.certainCartel);
   }
   const available=state.credits+receiptTotal(lines);
   const district=nextYear?districtBill({...state,age,credits:available}):0;

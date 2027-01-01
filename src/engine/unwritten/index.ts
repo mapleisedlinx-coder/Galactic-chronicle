@@ -21,7 +21,8 @@ function capture(s:Life,b:UnwrittenBook):Pick<UnwrittenBook,"echoes"|"recordedId
  // have one unresolved story at a time, regardless of how often you interact.
  for(const p of s.relationships){
   if(people.has(p.id)||p.id===s.id||p.personalBond?.owner!==s.id)continue;
-  const a=[...(p.personalBond.anchors??[])].filter(a=>a.id===p.id+'/'+a.kind+'/'+a.year&&!ids.has(s.id+'/'+a.id))
+  const a=[...(p.personalBond.anchors??[])].filter(a=>!a.sourceId&&a.id===p.id+'/'+a.kind+'/'+a.year&&!ids.has(s.id+'/'+a.id)) // source-linked guardian care already has its own factual short callback
+
     .sort((x,y)=>Number(y.kind==='school'||y.kind==='conflict')-Number(x.kind==='school'||x.kind==='conflict')||x.year-y.year)[0];
   if(!a)continue;
   // Completed chapters remain forever in the ledger within its bounded size.
@@ -113,7 +114,7 @@ export function unwrittenStories(s:Life,c:GameCatalog):Story[]{
  const e=unwrittenBook(s).echoes.filter(x=>allowed(s,x)).sort((a,b)=>Number(!!b.inheritedFrom)-Number(!!a.inheritedFrom)||a.dueYear-b.dueYear||a.id.localeCompare(b.id))[0];
  if(!e)return [];
  const {p,opposing}=context(s,c,e);
- return [{id:'unwritten-'+e.id+'-'+e.chapter,title:(e.inheritedFrom?'The family record':'Years later')+' · '+(p?.name??e.personName)+(opposing?' · Divided loyalties':''),text:prose(s,c,e),priority:2,locationId:p?.currentPlanetId,choices:(['renew','boundary','archive'] as EchoChoice[]).map(id=>{const q=echoQuote(s,c,e,id);return {id,label:q.label,detail:q.detail,run:()=>answerLivingEcho(s,c,e.id,s.currentYear,e.chapter,id)};})}];
+ return [{id:'unwritten-'+e.id+'-'+e.chapter,title:(e.inheritedFrom?'The family record':'Years later')+' · '+(p?.name??e.personName)+(opposing?' · Divided loyalties':''),text:prose(s,c,e),priority:2,category:e.inheritedFrom?'home':e.kind==='school'?'education':'relationships',locationId:p?.currentPlanetId,choices:(['renew','boundary','archive'] as EchoChoice[]).map(id=>{const q=echoQuote(s,c,e,id);return {id,label:q.label,detail:q.detail,run:()=>answerLivingEcho(s,c,e.id,s.currentYear,e.chapter,id)};})}];
 }
 /** Carry up to two significant, real records into the next generation.
  * No parent marriage, ongoing offer, authority or job is inherited. */

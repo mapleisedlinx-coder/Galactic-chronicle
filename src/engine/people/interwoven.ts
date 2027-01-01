@@ -88,17 +88,17 @@ export function tickInterwoven(before:Life,s:Life,c:GameCatalog):Life{
   if(r.status!=='accepted')return r;
   const person=actualPerson(s,r);
   if(s.alive&&person&&person.alive!==false&&s.currentYear-r.year<2)return r;
-  if(!s.alive||s.prison||!person||person.alive===false||person.detained||historyFor(s,person).estranged||!canTalk(s,person)||!c.planets.some(p=>p.id===person.currentPlanetId)||!c.planets.some(p=>p.id===s.currentPlanetId)){
+  if(lifeDecisionBusy(s)||!person||person.alive===false||person.detained||historyFor(s,person).estranged||!canTalk(s,person)||!c.planets.some(p=>p.id===person.currentPlanetId)||!c.planets.some(p=>p.id===s.currentPlanetId)){
    if(s.alive&&person&&person.alive!==false&&s.currentYear-r.year<4)return r;
    changed=true;return {...r,status:'expired' as const,closureYear:s.currentYear,callback:'The connection is kept in the archive. No later conversation was assumed.'};
   }
   // Accepted choices return as an actual optional personal remembrance, not a promotion, forced trip or romance.
-  const mode=person.currentPlanetId===s.currentPlanetId?'In a later conversation, ':'In a later message across worlds, ';
-  const callback=mode+person.name+' revisited your '+formatGalacticYear(r.year)+' decision. '+(r.choice==='accept'?interwovenTemplates[r.theme].callback:'They remember that you listened without making a commitment.');
+  const mode=person.currentPlanetId===s.currentPlanetId?'The actual contact remains local. ':'The actual contact now lives on another world. ';
+  const callback=mode+'A remembered decision with '+person.name+' from '+formatGalacticYear(r.year)+'. '+(r.choice==='accept'?interwovenTemplates[r.theme].callback:'They remember that you listened without making a commitment.')+' This is a remembrance of the recorded choice, not a new visit, reply or obligation.';
   entries.push({...makeChronicle(s,'interwoven-'+r.contactId,'milestone',person.name+' · A shared chapter remembered',callback),id:'interwoven-return/'+r.id+'/'+s.currentYear});
   changed=true;return {...r,status:'completed' as const,closureYear:s.currentYear,callback};
  });
- const next=book.policy==='minimal'||book.policy==='gentle'&&socialRoll(s.replay?simulationIdentityKey(s):interwovenRoute(s),s.currentYear,'interwoven-gentle')>=.4?undefined:candidate(s,c,records);
+ const next=lifeDecisionBusy(s)||book.policy==='minimal'||book.policy==='gentle'&&socialRoll(s.replay?simulationIdentityKey(s):interwovenRoute(s),s.currentYear,'interwoven-gentle')>=.4?undefined:candidate(s,c,records);
  if(next){records.unshift(next);changed=true;}
  if(!changed&&!s.interwoven)return s;
  const updated=withRecords(s,records);
