@@ -1,0 +1,53 @@
+{
+  "sources": [
+    "clone_wars-hard-9768-2027-01-01T01-08-50-064Z-5",
+    "high_republic-casual-2196-2027-01-01T01-08-50-064Z-5",
+    "late_republic-standard-5982-2027-01-01T01-08-50-064Z-5",
+    "reign_of_empire-survival-13554-2027-01-01T01-08-50-064Z-5"
+  ],
+  "priorHost": "3795e73a1391",
+  "currentHost": "7af1947c22ae",
+  "observed": {
+    "inputFiles": 288,
+    "journalFiles": 287,
+    "completeBatches": 284,
+    "incompleteBatches": 4,
+    "claimedKeys": 6408,
+    "terminalRowsChecked": 6342,
+    "requiresRecovery": true,
+    "issues": [
+      {
+        "base": "clone_wars-hard-9768-2027-01-01T01-08-50-064Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 3
+        }
+      },
+      {
+        "base": "high_republic-casual-2196-2027-01-01T01-08-50-064Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 13
+        }
+      },
+      {
+        "base": "late_republic-standard-5982-2027-01-01T01-08-50-064Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 14
+        }
+      },
+      {
+        "base": "reign_of_empire-survival-13554-2027-01-01T01-08-50-064Z-5",
+        "reason": "missing-journal",
+        "detail": "Original batch context exists but no complete journal."
+      }
+    ],
+    "activeObservation": true
+  },
+  "completed": 6342,
+  "annualYears": 417737
+}
