@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, ageUpYear, applyForJob, getAnnualEconomyBreakdown, getJobsForEra } from './engine';
+import {identityFor} from './people/personality';
 import { tickContactLives, contactInvitations, replyToContact, readContactLife } from './contactLives';
 import { planetEconomy, opening } from './regions';
 import { getCompanyMarketAdjustment, getBusinessEmpireAnnualDividend, getBusinessTierFromJobId } from './businessEmpire';
@@ -102,12 +103,12 @@ test('a border change can alter allegiance and displacement without moving the p
   const s={...life(),relationships:Array.from({length:16},(_,i)=>person('mover-'+i,22))};
   let a=tickContactLives(s,next(s),c);
   const existing=a.relationships[0].autonomousLife!;
-  a={...a,relationships:a.relationships.map(r=>({...r,autonomousLife:{...r.autonomousLife!,loyalty:40,savings:4000}}))};
+  a={...a,relationships:a.relationships.map(r=>({...r,personality:{...identityFor(r),values:['duty','community'],goal:'service',traits:{...identityFor(r).traits,ambition:80,loyalty:35}},autonomousLife:{...r.autonomousLife!,factionId:'independent_civilian',loyalty:40,savings:4000}}))};
   // Every contact is still on their own original planet. Fund their own lawful passage; a new ruler causes independent choices without taking the player’s savings.
   const flip={...next(a),galacticState:{...a.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'},activeCrises:[crisis(a)]}};
   const b=tickContactLives(a,flip,c);
   assert.equal(b.currentPlanetId,s.currentPlanetId);
-  assert.ok(b.relationships.some(r=>r.autonomousLife!.factionId==='cis_separatists'));
+  assert.ok(b.relationships.some(r=>r.autonomousLife!.factionId==='cis_separatists'&&r.autonomousLife!.history.some(h=>h.kind==='allegiance'&&h.text.includes('voluntarily chose'))));
   assert.ok(b.relationships.some(r=>r.currentPlanetId!=='coruscant'));
   assert.ok(b.relationships.some(r=>r.autonomousLife!.history.some(h=>h.kind==='allegiance'||h.kind==='move')));
   assert.notEqual(planetEconomy(flip,c,'coruscant').controller,existing.controller);

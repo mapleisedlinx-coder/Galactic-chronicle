@@ -4,7 +4,7 @@ import {buildCatalogForEra} from './testCatalog';
 import {createCharacter,migrateCharacterState} from './engine';
 import {echoQuote} from './unwritten';
 import type {LivingEcho} from './unwritten/model';
-import {tickContactLives,contactInvitations,readContactLife,circlePressure} from './contactLives';
+import {tickContactLives,contactInvitations,readContactLife,circlePressure,documentedContactAffiliation} from './contactLives';
 import {chooseAutonomousPosting,verifiedAutonomousPosting} from './people/autonomousPosting';
 import {identityFor,socialRoll} from './people/personality';
 import {getRequiredPlanetsForJob} from './jobLocation';
@@ -99,4 +99,25 @@ test('a verified local Naboo service posting supplies career context, but stale/
    assert.equal(verifiedAutonomousPosting(s,localCatalog,r),undefined);
    assert.equal(echoQuote({...s,relationships:[r]},localCatalog,e,'renew').gain,0);
  }
+});
+
+test('ordinary residents stay neutral through birth and border changes; only a recorded voluntary NPC choice changes valid affiliation',()=>{
+ const initial=life(),year=initial.currentYear+2;
+ const volunteerId=Array.from({length:1000},(_,i)=>'volunteer-'+i).find(id=>socialRoll(id,year,'voluntary-allegiance')<.3)!;
+ assert.ok(volunteerId);
+ const ordinary=person('ordinary-resident'),volunteer=person(volunteerId),veteran=person('historically-affiliated');
+ const grounded=(p:Person)=>({...p,personality:{...identityFor(p),goal:'stability' as const,values:['security','family'] as ReturnType<typeof identityFor>['values']}});
+ const seed=tick({...initial,relationships:[grounded(ordinary),{...volunteer,personality:{...identityFor(volunteer),goal:'service',values:['duty','community'],traits:{...identityFor(volunteer).traits,ambition:80}}},grounded(veteran)]});
+ assert.ok(seed.relationships.every(p=>p.autonomousLife?.factionId==='independent_civilian'&&p.autonomousLife?.controller==='galactic_republic'));
+ const prior={...seed,relationships:seed.relationships.map(r=>({...r,autonomousLife:{...r.autonomousLife!,track:'technical' as const,savings:0,factionId:r.id===veteran.id?'galactic_republic':'independent_civilian',loyalty:80}}))};
+ const flip={...prior,galacticState:{...prior.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'}}};
+ const n=tick(flip),[quiet,active,old]=n.relationships;
+ assert.equal(quiet.autonomousLife?.controller,'cis_separatists');assert.equal(quiet.autonomousLife?.factionId,'independent_civilian');
+ assert.equal(active.autonomousLife?.factionId,'cis_separatists');assert.ok(active.autonomousLife?.history.some(h=>h.kind==='allegiance'&&h.text.includes('voluntarily chose')));
+ assert.equal(documentedContactAffiliation(n,c,active),'cis_separatists');assert.equal(documentedContactAffiliation(n,c,quiet),undefined);
+ const saved=migrateCharacterState(JSON.parse(JSON.stringify(n)));assert.ok(saved);const actual=saved.relationships.find(r=>r.id===active.id)!;assert.equal(documentedContactAffiliation(saved,c,actual),'cis_separatists');
+ assert.equal(old.autonomousLife?.factionId,'galactic_republic');assert.equal(old.autonomousLife?.controller,'cis_separatists');assert.equal(documentedContactAffiliation(n,c,old),undefined);
+ const falseClaim={...active,autonomousLife:{...active.autonomousLife!,affiliationEvidence:{...active.autonomousLife!.affiliationEvidence!,identityKey:'not-the-actor'}}};assert.equal(documentedContactAffiliation({...n,relationships:[quiet,falseClaim,old]},c,falseClaim),undefined);
+ assert.equal(quiet.affinity,ordinary.affinity);assert.equal(active.affinity,volunteer.affinity);assert.equal(old.affinity,veteran.affinity);
+ assert.equal(n.factionId,prior.factionId);
 });

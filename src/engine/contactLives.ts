@@ -10,11 +10,13 @@ import { identityFor, recordPersonInteraction } from './people/personality';
 import { clampRange as clamp } from './limits';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { activeServiceComrade } from './lifeSaga/service';
-import { chooseAutonomousPosting, type AutonomousPosting } from './people/autonomousPosting';
+import { chooseAutonomousPosting, verifiedAutonomousPosting, type AutonomousPosting } from './people/autonomousPosting';
 import { planetIdentity } from './planetIdentity';
+import {getJobArchetype} from './careerCategories';
 import { getEraAdjustedTravelCost } from './livingHistory';
 import { regionalPassengerRestriction } from './simulation/travel';
 import { assessWorldRegime } from './worldStoryEngine';
+import {sovereignScenarioRecord} from './sovereignScenario/model';
 import {activePredecessorDetention,readPredecessorDetention} from './dynasty/predecessorDetention';
 
 const tracks = {
@@ -37,6 +39,7 @@ export interface ContactLife {
   income:number; lastIncome:number; savings:number;
   householdSettlement?: SpouseIncomeSettlement & { retained:number; savingsBefore:number; savingsAfter:number };
   factionId:string; loyalty:number; controller:string;
+  affiliationEvidence?:{kind:'voluntary';identityKey:string;factionId:string;year:number;planetId:string};
   posting?: AutonomousPosting;
   lastYear:number; partner?:string; partnerContactId?:string; externalPartner?:{id:string;age:number;sinceYear:number;lastYear:number}; lastPartnerChangeYear?:number; children:number;
   pressure?:string; lastInvitationYear?:number; lastCrisisInvitationYear?:number; invitation?:ContactInvitation;
@@ -56,6 +59,25 @@ const factionLabel=(c:GameCatalog,id:string)=>c.factions.find(f=>f.id===id)?.nam
 export const contactAmbition=(r:Person)=>r.autonomousLife?tracks[r.autonomousLife.track]?.ambition??'Build a life of their own':'Still discovering their ambitions';
 const ageOf=(s:Life,r:Person)=>r.age??(isParent(r)?s.age+25:r.isChild?0:s.age);
 const eraFaction=(s:Life,c:GameCatalog,id:string)=>id==='independent_civilian'||c.factions.some(f=>f.id===id&&f.eras.includes(s.eraId));
+/** Raw legacy affiliation can reflect an old controller-derived default. Keep
+ * the historical report, but only an actual voluntary decision, verified job
+ * or authentic service/council source counts as political membership today. */
+export function documentedContactAffiliation(s:Life,c:GameCatalog,r:Person):string|undefined{
+  const matches=s.relationships.filter(p=>p.id===r.id),actual=matches.length===1?matches[0]:undefined;
+  if(!actual||identityFor(actual).key!==identityFor(r).key||s.relationships.filter(p=>identityFor(p).key===identityFor(actual).key).length!==1)return;
+  r=actual;
+  if(r.alive===false||r.detained||(r.age??0)<18)return;
+  const profile=r.autonomousLife?.contactId===r.id?r.autonomousLife:undefined;
+  const evidence=profile?.affiliationEvidence;
+  if(evidence?.kind==='voluntary'&&evidence.identityKey===identityFor(r).key&&evidence.factionId===profile?.factionId&&Number.isSafeInteger(evidence.year)&&evidence.year<=s.currentYear&&
+    evidence.factionId!=='independent_civilian'&&eraFaction(s,c,evidence.factionId)&&c.planets.some(p=>p.id===evidence.planetId))return evidence.factionId;
+  const posting=verifiedAutonomousPosting(s,c,r);
+  if(posting&&!posting.civilianInstitution&&['military_combat','pilot_navy'].includes(getJobArchetype(posting))&&posting.faction!=='independent_civilian'&&eraFaction(s,c,posting.faction))return posting.faction;
+  const service=r.serviceIdentity;
+  if(service&&['ready','wounded'].includes(service.status)&&service.tours>0&&service.factionId&&(!profile||profile.factionId===service.factionId)&&eraFaction(s,c,service.factionId)&&service.factionId!=='independent_civilian')return service.factionId;
+  const council=sovereignScenarioRecord(s);
+  if(council&&council.endedYear===undefined&&council.councilIds.some((id,i)=>id===r.id&&r.role===(i===0?'Council advisor':'Treasury comptroller'))&&r.currentPlanetId===council.siteId&&profile?.factionId===council.factionId&&eraFaction(s,c,council.factionId))return council.factionId;
+}
 const nonHuman=(r:Person)=>r.speciesId==='droid'||r.species?.toLowerCase()==='droid';
 function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):ContactLife {
   const previous=r.autonomousLife;
@@ -82,7 +104,7 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
   const controller=planetEconomy(s,c,planetId).controller;
   const income=age<18?0:spouse(r)&&s.spouseCareer&&(s.spouseCareer.spouseId===r.id||s.spouseCareer.spouseId===undefined&&s.spouseCareer.spouseName===r.name&&s.relationships.filter(p=>p.name===r.name).length===1)?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
   return {contactId:r.id,track,careerStep:step,yearsInRole:0,income,lastIncome:income,savings:readPredecessorDetention(r,s)?0:Math.max(0,Math.round(income*(age>30?1.5:.2))),
-    factionId:r.serviceIdentity?(r.serviceIdentity.factionId&&eraFaction(s,c,r.serviceIdentity.factionId)&&!['deserted','defected'].includes(r.serviceIdentity.status)?r.serviceIdentity.factionId:'independent_civilian'):(eraFaction(s,c,controller)?controller:'independent_civilian'),controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
+    factionId:r.serviceIdentity?(r.serviceIdentity.factionId&&eraFaction(s,c,r.serviceIdentity.factionId)&&!['deserted','defected'].includes(r.serviceIdentity.status)?r.serviceIdentity.factionId:'independent_civilian'):'independent_civilian',controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
     lastYear:s.currentYear-1,children:0,history:[]};
 }
 
@@ -111,7 +133,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
     const original=readOrCreate(s,r,c,planetId,age);
     if(original.lastYear>=s.currentYear)return r;
     const year=s.currentYear;
-    let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+(age>=18&&!r.detained?1:0),
+    let profile:ContactLife={...original,lastYear:year,controller:pressure.controller,yearsInRole:original.yearsInRole+(age>=18&&!r.detained?1:0),
       invitation:original.invitation?.owner===s.id&&(original.invitation.route===undefined||original.invitation.route===interwovenRoute(s))&&year-original.invitation.year<=2?original.invitation:undefined};
     let person={...r,personality:identity,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
     const ownYouth=readChildInterest(r.ownYouthInterest,r,s.currentYear);
@@ -138,7 +160,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
         }
         profile.posting=undefined;
       }else if(['deserted','defected'].includes(r.serviceIdentity.status)&&profile.factionId===originalServiceFaction){
-        profile.factionId='independent_civilian';profile.posting=undefined;
+        profile.factionId='independent_civilian';profile.posting=undefined;profile.affiliationEvidence=undefined;
       }
     }
     const lifespan=c.eras.find(e=>e.id===s.eraId)?.speciesPool.find(sp=>sp.id===(r.speciesId??s.speciesId))?.lifespanMax??88;
@@ -255,17 +277,28 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
         }
       }
       const nextController=quote(person.currentPlanetId).controller;
-      if(!activeService&&(nextController!==original.controller||!eraFaction(s,c,profile.factionId))){
-        profile.controller=nextController;
-        if(eraFaction(s,c,nextController)&&(profile.loyalty<65+(100-identity.traits.loyalty)*.2||identity.values.includes('community')||profile.track==='care'||!eraFaction(s,c,profile.factionId))){
-          if(profile.factionId!==nextController){
-            const formerFaction=profile.factionId;
-            profile.factionId=nextController;profile.loyalty=55;
-            if(formerFaction===s.factionId&&nextController!==s.factionId&&person.affinity<75)person.affinity=clamp(person.affinity-4,0,100);
-            else if(nextController===s.factionId&&formerFaction!==s.factionId)person.affinity=clamp(person.affinity+3,0,100);
-            add('allegiance',r.name+' pledged support to '+factionLabel(c,nextController)+' after authority changed on '+person.currentHomeworld+'.');
-          }
-        }else profile.loyalty=clamp(profile.loyalty+4,0,100);
+      // Authority over a location is not the resident's membership. A valid
+      // recorded allegiance remains their own; no affinity follows from borders.
+      profile.controller=nextController;
+      if(!activeService){
+        if(!eraFaction(s,c,profile.factionId)){
+          const formerFaction=profile.factionId;
+          profile.factionId='independent_civilian';profile.affiliationEvidence=undefined;
+          add('allegiance',r.name+' no longer has an active affiliation with '+factionLabel(c,formerFaction)+'. They have not pledged to the new authority.');
+        }
+        const willing=identity.values.includes('duty')||identity.goal==='service'||profile.track==='service';
+        const recorded=willing?documentedContactAffiliation(s,c,r):undefined;
+        const freeToChange=profile.factionId==='independent_civilian'||!recorded||nextController!==original.controller&&profile.loyalty<55&&identity.traits.loyalty<65;
+        const formerService=r.serviceIdentity;
+        // This is an independent annual choice, not a side effect of arrival;
+        // an unlocated or newly encountered civilian begins without affiliation.
+        if(r.autonomousLife?.contactId===r.id&&person.currentPlanetId===planetId&&willing&&freeToChange&&nextController!==recorded&&nextController!=='independent_civilian'&&eraFaction(s,c,nextController)&&
+          !(formerService&&['deserted','defected'].includes(formerService.status)&&formerService.factionId===nextController)&&
+          roll(r.id,year,'voluntary-allegiance')<.18+identity.traits.ambition*.002){
+          profile.factionId=nextController;profile.loyalty=55;
+          profile.affiliationEvidence={kind:'voluntary',identityKey:identity.key,factionId:nextController,year,planetId:person.currentPlanetId};
+          add('allegiance',r.name+' voluntarily chose to join '+factionLabel(c,nextController)+' while living on '+person.currentHomeworld+'. Their choice was not made for them.');
+        }
       }
       if(profile.track==='service'&&profile.careerStep>=0&&!activeService){
         const posting=chooseAutonomousPosting(s,c,{...person,autonomousLife:profile},profile.factionId,profile.posting);
@@ -374,10 +407,12 @@ export function readContactLife(raw:ContactLife|undefined,contactId:string,owner
     [h.gross,h.transferred,h.retained,h.savingsBefore,h.savingsAfter].every(v=>Number.isSafeInteger(v)&&v>=0)&&
     h.gross<=200000&&h.transferred+h.retained===h.gross&&h.savingsBefore<=1000000&&h.savingsAfter<=1000000&&
     h.savingsAfter<=h.savingsBefore+Math.round(h.retained*.18)?h:undefined;
+  const a=raw.affiliationEvidence;
+  const affiliationEvidence=a&&a.kind==='voluntary'&&typeof a.identityKey==='string'&&a.identityKey.length>0&&a.identityKey.length<=220&&typeof a.factionId==='string'&&a.factionId===raw.factionId&&a.factionId!=='independent_civilian'&&typeof a.planetId==='string'&&a.planetId.length>0&&a.planetId.length<=150&&Number.isSafeInteger(a.year)&&a.year<=year?{kind:a.kind,identityKey:a.identityKey,factionId:a.factionId,year:a.year,planetId:a.planetId}:undefined;
   const kinds=['career','family','move','crisis','allegiance','catchup','retirement'];
   const invitation=i&&i.owner===owner&&(i.route===undefined||typeof i.route==='string'&&i.route.length<=512)&&(i.contactId===undefined||i.contactId===contactId&&i.id===contactInvitationId(contactId,i.year,i.route))&&typeof i.id==='string'&&Number.isInteger(i.year)&&i.year<=year&&year-i.year<=2&&
     kinds.includes(i.kind)&&typeof i.title==='string'&&typeof i.text==='string'?{...i,title:i.title.slice(0,150),text:i.text.slice(0,360)}:undefined;
-  return {...raw,householdSettlement,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
+  return {...raw,householdSettlement,affiliationEvidence,posting:raw.posting&&typeof raw.posting.id==='string'&&typeof raw.posting.faction==='string'&&Number.isFinite(raw.posting.years)?{id:raw.posting.id.slice(0,180),faction:raw.posting.faction.slice(0,100),years:n(raw.posting.years,150),education:Array.isArray(raw.posting.education)?raw.posting.education.filter(x=>typeof x==='string').slice(0,12).map(x=>x.slice(0,150)):[],training:typeof raw.posting.training==='string'?raw.posting.training.slice(0,150):undefined}:undefined,yearsInRole:n(raw.yearsInRole,150),income:n(raw.income,100000),lastIncome:n(raw.lastIncome,100000),
     savings:n(raw.savings,1000000),loyalty:n(raw.loyalty,100),children:n(raw.children,12),
     partner:typeof raw.partner==='string'?raw.partner.slice(0,70):undefined,
     partnerContactId:typeof raw.partnerContactId==='string'?raw.partnerContactId.slice(0,220):undefined,
