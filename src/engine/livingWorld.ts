@@ -391,10 +391,13 @@ export function worldIncome(s: Player, w: World, regionalDemand = 0,c?:GameCatal
 /** Optional provenance for the business component of the mixed World Income
  * line. Weight describes the modeled firm-site count, not a cash allocation
  * across employment, land, public work or signed firm profits. */
-export function worldIncomeExposures(s:Player,c:GameCatalog) {
+export function worldIncomeSites(s:Player) {
   if(!s.world||s.prison||s.age<17||s.sandboxRules?.challenge!=null)return [];
-  const sites=s.world.firms.filter(f=>!f.crisis&&(f.board?.losses??0)<2)
+  return s.world.firms.filter(f=>!f.crisis&&(f.board?.losses??0)<2)
     .flatMap(f=>f.board?[f.board.hq,...f.board.branches]:[]);
+}
+export function worldIncomeExposures(s:Player,c:GameCatalog) {
+  const sites=worldIncomeSites(s);
   const counts=new Map<string,number>();
   for(const p of sites)counts.set(p.id,(counts.get(p.id)??0)+1);
   return [...counts].flatMap(([id,count])=>siteExposure(s,c,id,'business',planetEconomy(s,c,id).business,count/Math.max(1,sites.length)));

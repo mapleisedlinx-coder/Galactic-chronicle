@@ -26,6 +26,7 @@ import { ensureElectionState } from '../elections';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { applyRegimeStabilityBoost } from '../sovereignAgenda';
 import { applyScaledStatMods } from '../statGrowth';
+import { careerTrainingCeilingNote } from '../careerTrainingCeiling';
 import { getBusinessTierFromJobId, syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import { businessExitMessage, quoteBusinessExit, settleBusinessCareerExit } from '../businessExit';
 import type {
@@ -168,9 +169,13 @@ function inspectJobEligibility(
   const statLabels: Record<string,string> = {health:'Health',intellect:'Intellect',combat:'Combat',charisma:'Charisma'};
   for (const [key, reqVal] of Object.entries(job.requirements.minStats)) {
     if (typeof reqVal !== 'number') continue;
-    const current = key==='intellect'||key==='combat'||key==='charisma' ? readStat(key) : (state.stats[key as keyof typeof state.stats]??0);
+    const trainable = key==='intellect'||key==='combat'||key==='charisma' ? key : undefined;
+    const current = trainable ? readStat(trainable) : (state.stats[key as keyof typeof state.stats]??0);
+    const capNote = includeItems && current < reqVal && trainable
+      ? careerTrainingCeilingNote(state, trainable, reqVal, snapshot => evaluateStatCheck(snapshot,{stat:trainable,threshold:0},catalog).current)
+      : undefined;
     add(`stat_${key}`,statLabels[key]??key,String(current),String(reqVal),current>=reqVal,
-      `Requires ${statLabels[key]??key} ${reqVal}+`,`Need +${reqVal-current}`);
+      `Requires ${statLabels[key]??key} ${reqVal}+`,capNote??`Need +${reqVal-current}`);
   }
 
   if (job.requirements.force.requiredSensitive) {
@@ -178,7 +183,10 @@ function inspectJobEligibility(
     if (state.forceSensitive) {
       const minFL=job.requirements.force.minForceLevel??0;
       const effForce=readStat('forceLevel');
-      add('force_level','Force Level',String(effForce),String(minFL),effForce>=minFL,`Requires Force Attunement ${minFL}+`,`Need +${minFL-effForce} Force`);
+      const capNote = includeItems && effForce < minFL
+        ? careerTrainingCeilingNote(state,'forceLevel',minFL,snapshot=>evaluateStatCheck(snapshot,{stat:'forceLevel',threshold:0},catalog).current)
+        : undefined;
+      add('force_level','Force Level',String(effForce),String(minFL),effForce>=minFL,`Requires Force Attunement ${minFL}+`,capNote??`Need +${minFL-effForce} Force`);
       const allowed=job.requirements.force.allowedAlignment;
       if (allowed && allowed.length>0) {
         const tag=getForceAlignmentTag(state.forceAlignment);
@@ -295,7 +303,8 @@ export function applyForJob(
   const chosenStance = bandDilemma ? resolveDilemmaChoice(bandDilemma, dilemmaChoiceId) : null;
 
   const faction = getFactionById(catalog, job.faction);
-  const updatedHistory = closeCurrentCareerEntry(state.careerHistory, state.currentYear);
+  // Empty history may be returned by reference; never mutate the pre-hire state.
+  const updatedHistory = [...closeCurrentCareerEntry(state.careerHistory, state.currentYear)];
   updatedHistory.push({
     promoted: false,
     jobId: job.id,
@@ -488,6 +497,8 @@ export function applyForJob(
   }
 
   nextState=recordCareerHire(state,nextState,catalog,job);
+  const familyRecommended=state.careerNetwork?.familyReferralUsed!==true&&nextState.careerNetwork?.familyReferralUsed===true;
+  const withOtherReferences=useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job);
   return {
     success: true,
     message: sale && !nextState.businessEmpire ? `Assigned as ${job.title}. ${businessExitMessage(sale)}` : triggeredMilestone
@@ -497,7 +508,7 @@ export function applyForJob(
         : prevHeldOffice
           ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
           : `Assigned as ${job.title}.`,
-    state: useInheritedCareerReference(useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job), job),
+    state: familyRecommended?withOtherReferences:useInheritedCareerReference(withOtherReferences,job),
   };
 }
 

@@ -1,13 +1,13 @@
 {
-  "version": "10.14.0",
-  "codename": "Cohesion & Confidence",
-  "releasedLabel": "Version 10.14.0",
-  "summary": "Strengthen the galaxy you already play: hard-earned recovery, truthful career and household records, meaningful authority, age-appropriate stories, and reliable navigation.",
+  "version": "11.0.0",
+  "codename": "Living Galaxy",
+  "releasedLabel": "Version 11.0.0",
+  "summary": "A living galaxy connects regional supply disruptions to the actual places where you work, live, trade and operate. Understand why conditions changed, see truthful receipts and use rare earned family connections without bypassing career progression.",
   "roadmap": [
     {
-      "version": "11.0",
-      "title": "Living Galaxy",
-      "goal": "Build on the established 10.x systems with wider, causally consistent world histories and actual institutions."
+      "version": "11.1",
+      "title": "Identity & Belonging",
+      "goal": "Make affiliation, hometown, history and real relationships change coherently, with lawful choices to belong, remain neutral or reconcile."
     },
     {
       "version": "11.6",
@@ -16,6 +16,38 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v110_regional_routes",
+      "category": "events",
+      "title": "One disruption, different local consequences",
+      "metric": "Actual hub · delayed propagation · open nearby routes",
+      "summary": "A sustained blockade at the documented regional freight hub can change nearby wages, living costs, business activity and cargo quotes after one year. Local incidents and severe inventory strain take priority; secondary worlds do not inherit a physical route closure.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v110_causal_history",
+      "category": "upgrades",
+      "title": "See the reason and the real receipt",
+      "metric": "Source world · dates · signed full line",
+      "summary": "Local history preserves active upstream events even when another cause masks their price effect. The signed settled line, site rate and weight are recorded without applying a payment twice.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v110_remote_worlds",
+      "category": "upgrades",
+      "title": "Remember other connected worlds",
+      "metric": "Actual distant firm · residence · posting",
+      "summary": "The local History tab has a separate archive for other connected worlds, including actual remote legacy company sites. Earlier histories remain historical and cannot award new credits.",
+      "jumpTarget": "galaxy"
+    },
+    {
+      "id": "v110_family_referral",
+      "category": "careers",
+      "title": "Earn a rare family recommendation",
+      "metric": "Documented local civilian kin · one use",
+      "summary": "An adult close relative with a real relevant career record and strong established trust can prepare a modest, one-use recommendation for an eligible junior civilian job. It costs an action and relationship goodwill; normal age, location, qualifications, price and career advancement rules still apply. No automatic hiring, promotion or wealth.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v1014_credit",
       "category": "upgrades",

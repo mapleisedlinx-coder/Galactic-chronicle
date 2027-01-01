@@ -1,4 +1,4 @@
-import type {CharacterState as Life} from './types';
+import type {CharacterState as Life, GameCatalog, PlanetData} from './types';
 import {activeWorldCondition} from './livingGalaxy/world';
 import {localShift,shifts} from './pulseModel';
 import {localTimelineShock} from './divergence/context';
@@ -7,7 +7,7 @@ export type RegionalCauseKind='supply'|'civic'|'recovery';
 export type RegionalCauseSource='condition'|'pulse'|'crisis'|'siege'|'border'|'timeline'|'region';
 export type RegionalCause={
  id:string;kind:RegionalCauseKind;source:RegionalCauseSource;era:string;planet:string;startedYear?:number;endsYear?:number;
- label:string;severity:number;magnitude:number;region?:string;pay:number;cost:number;business:number;cargo:number;blockade:boolean;actorId?:string;
+ label:string;severity:number;magnitude:number;region?:string;originPlanet?:string;originCauseId?:string;pay:number;cost:number;business:number;cargo:number;blockade:boolean;actorId?:string;
 };
 type Changes=Pick<RegionalCause,'pay'|'cost'|'business'|'cargo'>;
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -97,4 +97,55 @@ export function regionalBaselineCause(s:Life,planet:string,regionName:string|und
  if(!regionName||!r||!year(s.winds?.year)||s.winds!.year>s.currentYear||s.sandboxRules?.challenge!=null)return;
  if(base.business>-12&&r.supply>30)return;
  return {...make(s,planet,'region','supply','region/'+s.eraId+'/'+regionName+'/'+s.winds!.year,'Regional supply and hiring strain',base,{startedYear:s.winds!.year}),region:regionName};
+}
+
+/** One annual step from the actual freight hub to another world in its region.
+ * Only direct source records can propagate. Never read another planet's quote,
+ * a headline, a stale survey, or the player's history as a market input.
+ * Sieges already feed tickRegions, so never use them as a second price shock.
+ */
+function regionalRoutePressures(
+  s: Life, c: GameCatalog, planet: PlanetData | undefined, port: string | undefined,
+  observations = false,
+): RegionalCause[] {
+  if (!planet?.region || !port || planet.id === port || s.winds?.year !== s.currentYear ||
+      s.sandboxRules?.challenge != null || s.sandboxRules?.instability === 0 ||
+      !regionalBlockade(s, port)) return [];
+  // opening() assigns the first catalog world in each region as its freight hub.
+  const hub = c.planets.find(p => p.region === planet.region);
+  if (hub?.id !== port || (!observations && siegesAt(s, port).length)) return [];
+  // A siege is already reflected in inventory. An independently documented
+  // non-siege episode can still be observed while that inventory effect masks it.
+  const sources = regionalCausesAt(s, port).filter(cause =>
+    cause.source !== 'siege' && cause.blockade && year(cause.startedYear) && cause.startedYear < s.currentYear);
+
+  // One quarter of the hub pressure, capped at five points per channel.
+  // Rates have no authority to close a route or transfer credits.
+  const share = (value: number) => Math.sign(value) * Math.min(5, Math.round(Math.abs(value) / 4));
+  return sources.flatMap(source => {
+    if (!year(source.startedYear)) return [];
+    const changes = {
+      pay: share(source.pay), business: share(source.business),
+      cost: share(source.cost), cargo: share(source.cargo),
+    };
+    const id = 'route/' + s.eraId + '/' + port + '/' + source.id;
+    const label = 'Supply delays from ' + hub.name + ' · ' + source.label;
+    return [{
+      ...make(s, planet.id, 'region', 'supply', id, label, changes, {
+        startedYear: source.startedYear + 1, endsYear: source.endsYear,
+      }),
+      region: planet.region, originPlanet: port, originCauseId: source.id,
+    }];
+  });
+}
+export function regionalRoutePressure(s: Life, c: GameCatalog, planet: PlanetData | undefined, port: string | undefined): RegionalCause | undefined {
+  return regionalRoutePressures(s, c, planet, port)[0];
+}
+/** Observations can retain several actual episodes, but market selection prices
+ * at most one. This does not give unselected observations economic authority. */
+export function regionalRoutePressureFactsAt(s: Life, c: GameCatalog, planetId: string): RegionalCause[] {
+  if (s.winds?.year !== s.currentYear) return [];
+  const planet = c.planets.find(p => p.id === planetId);
+  const port = s.winds.regions.find(r => r.name === planet?.region)?.port;
+  return regionalRoutePressures(s, c, planet, port, true);
 }

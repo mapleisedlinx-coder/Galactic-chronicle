@@ -1,4 +1,4 @@
-import { activeRegionalCause, regionalBaselineCause } from './regionalCauses';
+import { activeRegionalCause, regionalBaselineCause, regionalRoutePressure } from './regionalCauses';
 import { resolvePlanetFactionController } from './galacticCrises';
 import type { CharacterState as Life, GameCatalog, PlanetData } from './types';
 import { getWarAndDiplomacyEconomyModifiers } from './economyModifiers';
@@ -94,9 +94,12 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const region = regionAt(s, planet?.region);
   const base = adjustment(region);
   const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides, s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
-  const selected=activeRegionalCause(s,planetId);
-  const cause=selected??regionalBaselineCause(s,planetId,planet?.region,base);
-  const incident=selected; // regional baseline is already in base; never apply it twice.
+  const selected = activeRegionalCause(s, planetId);
+  const strain = selected ? undefined : regionalBaselineCause(s, planetId, planet?.region, base);
+  // Direct incidents and severe inventory strain take precedence. The regional
+  // baseline is already priced into base, so only a new incident is applied.
+  const incident = selected ?? (strain ? undefined : regionalRoutePressure(s, c, planet, region?.port));
+  const cause = incident ?? strain;
   const improvements=settlementEconomy(s,planetId);
   if(s.sandboxRules?.challenge!=null)return {
     controller,incident:selected?.id,label:selected?.label,severity:selected?.severity??0,cause:selected,regional:base,development:{pay:0,cost:0,business:0,cargo:0},

@@ -25,6 +25,7 @@ import { isEventPromotionFastTrackActive } from './eraCycle.js';
 import { ensureGalacticTimelineState } from '../governance/timeline';
 import { getTierAuthorityProfile, getTierImpactPercentage } from '../governance/authority';
 import { applyScaledStatMods } from '../statGrowth';
+import { careerTrainingCeilingNote } from '../careerTrainingCeiling';
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
 import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
 import { clamp, closeCurrentCareerEntry, makeLogId,getForceAlignmentTag } from '../enginePrimitives';
@@ -351,6 +352,9 @@ function evaluateSinglePromotionTarget(
     });
   } else if (reqForce > 0) {
     const forceMet = effForceForPromo >= reqForce;
+    const capNote = !forceMet
+      ? careerTrainingCeilingNote(state,'forceLevel',reqForce,snapshot=>evaluateStatCheck(snapshot,{stat:'forceLevel',threshold:reqForce},catalog).current)
+      : undefined;
     if (!forceMet) {
       reasons.push(`Requires Force Attunement ${reqForce}+`);
     }
@@ -360,8 +364,9 @@ function evaluateSinglePromotionTarget(
       currentText: `${effForceForPromo}`,
       requiredText: `${reqForce}+`,
       met: forceMet,
-      shortcut: forceMet ? 'none' : 'force_train',
-      shortcutLabel: forceMet ? '' : 'Train Force Power',
+      ...(capNote?{note:capNote}:{}),
+      shortcut: forceMet || capNote ? 'none' : 'force_train',
+      shortcutLabel: forceMet || capNote ? '' : 'Train Force Power',
     });
   }
 
@@ -403,13 +408,17 @@ function evaluateSinglePromotionTarget(
   const charismaBoost = Math.floor(promoBoost / 5);
   for (const [key, reqVal] of Object.entries(perfStats)) {
     if (typeof reqVal === 'number' && reqVal > 0) {
-      const effStat =
-        key === 'intellect' || key === 'combat' || key === 'charisma'
-          ? evaluateStatCheck(state, { stat: key, threshold: reqVal }, catalog).current
-          : (state.stats[key as keyof typeof state.stats] ?? 0);
-      const val = effStat + (key === 'charisma' ? charismaBoost : 0);
+      const trainable = key === 'intellect' || key === 'combat' || key === 'charisma' ? key : undefined;
+      const trackBonus = key === 'charisma' ? charismaBoost : 0;
+      const effStat = trainable
+        ? evaluateStatCheck(state, { stat: trainable, threshold: reqVal }, catalog).current
+        : (state.stats[key as keyof typeof state.stats] ?? 0);
+      const val = effStat + trackBonus;
       const statLabel = key[0].toUpperCase() + key.slice(1);
       const statMet = val >= reqVal;
+      const capNote = !statMet && trainable
+        ? careerTrainingCeilingNote(state,trainable,reqVal,snapshot=>evaluateStatCheck(snapshot,{stat:trainable,threshold:reqVal},catalog).current+trackBonus)
+        : undefined;
       if (!statMet) {
         reasons.push(`Requires ${statLabel} ${reqVal}+`);
       }
@@ -419,8 +428,9 @@ function evaluateSinglePromotionTarget(
         currentText: `${val}`,
         requiredText: `${reqVal}+`,
         met: statMet,
-        shortcut: statMet ? 'none' : 'train_stat',
-        shortcutLabel: statMet ? '' : `Boost ${statLabel}`,
+        ...(capNote?{note:capNote}:{}),
+        shortcut: statMet || capNote ? 'none' : 'train_stat',
+        shortcutLabel: statMet || capNote ? '' : `Boost ${statLabel}`,
       });
     }
   }

@@ -1006,10 +1006,13 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                 {checklist.map((item, idx) => (
                                   <div
                                     key={`${item.kind}-${item.label}-${idx}`}
+                                    data-checklist-kind={item.kind}
+                                    data-checklist-label={item.label}
+                                    data-checklist-met={String(item.met)}
                                     className="py-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs"
                                   >
-                                    <div className="min-w-0 space-y-0.5">
-                                      <div className="flex items-baseline gap-2">
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                      <div className="flex flex-wrap items-baseline gap-2">
                                         <span
                                           className={`font-mono-tabular text-[11px] font-semibold ${
                                             item.met ? 'text-[#4EBA87]' : 'text-[#FCA5A5]'
@@ -1020,7 +1023,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                         <span className="font-medium text-[#E2E8F0]">{item.label}</span>
                                       </div>
                                       {item.note && (
-                                        <div className="font-mono-tabular text-[10px] text-[#94A3B8] pl-11">
+                                        <div className="text-xs text-[#CBD5E1] leading-relaxed break-words">
                                           {item.note}
                                         </div>
                                       )}

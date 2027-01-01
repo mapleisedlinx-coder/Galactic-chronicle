@@ -1,0 +1,35 @@
+# 11.0 Living Galaxy — regional consequence contract
+
+**Draft implementation; not an announcement or audit sign-off.** This extends the shared source and lawful mobility contracts of 10.10/10.11. Natural birth, local activities, annual progression, difficulty, independent institutions, and optional journeys/ruler starts retain their existing owners.
+
+## One source, different actual exposures
+
+- Direct authoritative records are the typed condition, port bulletin, crisis, siege, administration change or timeline event at a real catalog planet, active in the actual era and year. News prose, character title, personal history and remote unrelated events are not market inputs.
+- A sustained actual freight-hub blockade can influence another planet only in its catalog region, with the current survey and at least one annual step elapsed. The hub itself is excluded; propagated rates are one quarter of the originating rate rounded and capped at five percentage points/channel. A local incident or already-priced severe regional strain takes precedence. An actual siege's inventory effect is never counted again. Challenge runs and zero instability do not propagate. No chain through secondary worlds, no remote closure, no autonomous off-screen world simulation.
+- Each planet's quote selects at most one economic cause, combines it with current inventory and local development once, and reuses that result in existing wages, living costs, company activity and legal cargo pricing. Physical passage restrictions come from the independent actual route/blockade checks. Monetary relief cannot itself reopen an actual closed route.
+- Active source observations are independent from economic selection: several upstream episodes may coexist, and an ongoing episode masked by direct activity or an inventory effect is still factual. A structured route source carries origin planet, origin cause ID, earliest eligible regional-effect year and source's known scheduled end. These are source dates, not invented player attendance, elapsed history or a guaranteed recovery date. The observation book records actual seen years and last-selected year separately, with "no longer observed" rather than inferring a missing event ended.
+
+## Existing owner boundaries
+
+- Annual household receipts and company treasury receipts retain signed opening/closing values. A regional effect refers to the actual selected source, site, owner, worldline, era/year, receipt source and rate/weight when available. A full line is the total settled across all its inputs, not the source-only cash delta. It can be visible under several sites without a second debit or payout. Actual delivery and employment records retain their recorded transfer/outcome, not a guessed one.
+- Reuse real registered residence, station, active appointment, active freight endpoints, institution records and business sites. The legacy Living Galaxy firm-site selection is shared with the World Income receipt; it does not create a separate company account or treat a distant business as the player's residence.
+- The annual observer processes at most 24 relevant actual sites, 500 records and 240 effects. Prioritise nonbusiness exposure sites and preserve receipt identities. No observation may change resources, appointment, authority, relationships or chronology. Repeated settlement/observation is not an extra action.
+- Your local world → History contains the bounded local and distinct other-connected-world archives. Current cards disclose actual source hub, applicable market factors and whether local passage is restricted. Urgent legal route restrictions remain visible even where economic relief is recorded. Owning-screen jumps use the existing directory availability checks.
+
+## Save, migration and expansion
+
+- Books are nonexecuting historical facts bound to current owner/route. Unknown malformed provenance is rejected; older route records without structured origin preserve their actual historical fields without retroactive invention or replayed awards. Optional origin fields are valid only for the exact route key and documented supply cause; forks/heirs preserve source ownership and separately rebind the container according to existing migration contracts.
+- New economic source adapters must use the same canonical quote and existing owner settlement modules. Add direct eligibility, known source/expiry semantics, local vs remote conditions, positive/negative balances, independent simultaneous effects, no double settlement, truthful UI and import/fork/heir tests. Do not expand by adding a second world economy or a set of mandatory prompts.
+
+## Acceptance evidence and pending work
+
+| Lane | Evidence | Status |
+|---|---|---|
+| All 15 eras, direct/hub/neighbor/remote, one-year delay, expiry, stale survey, challenge/zero instability, local physical restrictions | `regionalCauses110.test.ts`; exact 8d2bed8 targeted run 14/14 across this and connected contract suite | Passed targeted |
+| Masked and concurrent sources, structured source validation, save/reload, old receipt history, actual distant active firm and signed mixed World Income line | Same 14/14 run, exact source and owner assertions; expanded actual owning-screen priority on final candidate needs rerun | Prior source passed; final pending |
+| Actual matched neighbor and control: lawful hired worker, paid Corellia→Naboo shipment, annual signed household lines, independent owner delivery | Regional QA direct engine probe from browser fixtures: exposed/control wage 3007/3100 cr, living expenses −2366/−2254 cr, paid cargo 4243/4043 cr; one actual delivery each and reconciled receipts | Controlled engine probe passed; production browser pending |
+| Existing direct worker, founder, caregiver; neighbor local archive/reload and distant controlled alternate-location save | `scripts/check-connected-galaxy.mjs` covers actual entry points and 320/390/720/960/1280 layout; final extended browser gate not executed locally | Pending exact production CI |
+| Family referral: rare eligible junior civilian contact, earned career record, strong personal trust, one AP, once per lifetime, no qualification/rank bypass; valid historical use preserved, missing canonical AP proof rejected | Exact final isolated family follow-up d0068d8: 13/13 targeted tests passed, prior architecture passed; first-hire input immutability and ordinary legacy deep equality verified; browser registry acceptance remains pending | Targeted passed; exact integration/CI pending |
+| Performance, broad balance and release | Existing full smoke, all unique browser shards, Android build, plus official founder and era-job audits and material corrections | Pending. No published 11.0 or physical-device claim |
+
+The official 15,000-founder and 12,652-era-job audits are separately source-pinned; these directed tests are not additions to their denominator. The candidate may be published only after the requested audits, material fixes, and exact final release gates have completed.

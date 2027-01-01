@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {BASE_CATALOG} from './catalog';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,migrateCharacterState} from './engine';
-import {planetEconomy} from './regions';
-import {activeRegionalCause,regionalBlockade} from './regionalCauses';
+import {lifePriorities} from './lifePriorities';
+import {planetEconomy, opening} from './regions';
+import {activeRegionalCause,regionalBlockade,regionalRoutePressureFactsAt} from './regionalCauses';
 import {makeWorldCondition} from './livingGalaxy/world';
 import {getGalacticMarketQuotes} from './galacticMarket';
 import {computePlanetMarketDemand} from './localMarketDemand';
@@ -79,6 +80,7 @@ test('Authorized paid relief mitigates real local crisis while physical restrict
  const paid={...natural,world:{...natural.world!,pulse:{...p,relief:s.currentYear,ports:[{...p.ports[0],source:'player-relief'}]}}};
  assert.equal(activeRegionalCause(paid,'coruscant')?.kind,'recovery');assert.ok(regionalBlockade(paid,'coruscant'));
  assert.ok(planetEconomy(paid,c,'coruscant').cost<planetEconomy(natural,c,'coruscant').cost);
+ assert.ok(lifePriorities(paid,c,key=>key==='local-world').some(x=>x.urgent && x.title.includes('limits travel')));
  const forged={...paid,world:{...paid.world!,pulse:{...paid.world!.pulse!,relief:undefined}}};
  assert.equal(activeRegionalCause(forged,'coruscant')?.kind,'supply');
 });
@@ -115,4 +117,120 @@ test('Actual paid relief records its exact personal debit/AP and one subsequent 
  const paid=aided.world!.pulse!.interventionReceipts![0];assert.equal(paid.amount,aided.credits-local.credits);assert.equal(paid.amount,-320);assert.equal(paid.ap,local.actionsRemaining-aided.actionsRemaining);
  const n=recordRegionalCauses(aided,{...aided,age:aided.age+1,currentYear:aided.currentYear+1},c),effects=regionalLedger(n).effects.filter(e=>e.sourceId==='pulse-relief');
  assert.equal(effects.length,1);assert.equal(effects[0].amount,-320);assert.equal(effects[0].causeId,paid.causeId);assert.equal(n.credits,aided.credits);assert.equal(recordRegionalCauses(aided,n,c),n);
+});
+
+
+test('11.0 · One annual step from an actual hub across all 15 eras, without exporting a route closure', () => {
+  for (const era of BASE_CATALOG.eras) {
+    const c = buildCatalogForEra(era.id);
+    const start = fixture(c, era.id);
+    const blocked = withCondition({...start,winds:opening(start,c)}, 'blockade');
+    const nearby = (s:Life) => planetEconomy(s,c,'corellia');
+    assert.equal(nearby(blocked).cause,undefined,'no immediate propagation');
+    const next = {...blocked,currentYear:start.currentYear+1,winds:{...blocked.winds!,year:start.currentYear+1}};
+    const quote = nearby(next);
+    const source = activeRegionalCause(next,'coruscant')!;
+    assert.equal(quote.cause?.source,'region');
+    assert.ok(quote.cause?.id.endsWith(source.id));
+    assert.equal(quote.cause?.originPlanet,'coruscant');
+    assert.equal(quote.cause?.originCauseId,source.id);
+    assert.equal(quote.cause?.startedYear,start.currentYear+1);
+    assert.equal(quote.cause?.endsYear,start.currentYear+2);
+    assert.equal(regionalBlockade(next,'corellia'),false);
+    assert.equal(regionalBlockade(next,'coruscant'),true);
+    assert.ok(Math.abs(quote.cost - 5) < 1e-8, 'bounded cost pressure applied once');
+    assert.equal(quote.business,-5);
+    assert.ok(quote.cargo>0 && quote.cargo<=5 && quote.pay<0 && quote.pay>=-5);
+    assert.deepEqual(planetEconomy(next,c,'coruscant'),planetEconomy({...next,winds:undefined},c,'coruscant'));
+    assert.equal(planetEconomy(next,c,'naboo').cause,undefined);
+    const falseHub = {...next.winds,regions:next.winds.regions.map(r=>r.port==='coruscant'?{...r,port:'alderaan'}:r)};
+    assert.equal(nearby({...next,winds:falseHub}).cause,undefined);
+    const own = withCondition(next,'shortage','corellia');
+    const both = {...own,livingGalaxy5:{...own.livingGalaxy5!,worldConditions:{
+      ...next.livingGalaxy5!.worldConditions,...own.livingGalaxy5!.worldConditions,
+    }}};
+    assert.deepEqual(nearby(both),nearby(own),'local quote takes precedence');
+    const wrong = withCondition(start,'blockade','coruscant','wrong-era');
+    assert.equal(nearby({...next,livingGalaxy5:wrong.livingGalaxy5}).cause,undefined);
+    assert.equal(nearby({...next,winds:blocked.winds}).cause,undefined);
+    assert.equal(nearby({...next,currentYear:start.currentYear+2,winds:{...next.winds,year:start.currentYear+2}}).cause,undefined);
+    assert.equal(nearby({...next,sandboxRules:{...next.sandboxRules,instability:0}}).cause,undefined);
+    assert.equal(nearby({...next,sandboxRules:{...next.sandboxRules,challenge:110}}).cause,undefined);
+  }
+});
+
+test('11.0 · An ongoing upstream episode is factual even while local and inventory pressure mask the quote',()=>{
+  const c=buildCatalogForEra('clone_wars'),start=fixture(c);
+  const hub=makeWorldCondition('coruscant','Coruscant','blockade',start.currentYear,5,
+    'galactic_republic','Republic','Documented hub disruption',start.eraId);
+  const base:Life={...start,currentPlanetId:'corellia',winds:opening(start,c),
+    livingGalaxy5:{...start.livingGalaxy5!,worldConditions:{coruscant:hub}}};
+  const at=(s:Life,years:number,conditions:NonNullable<Life['livingGalaxy5']>['worldConditions']={coruscant:hub}):Life=>({
+    ...s,currentYear:start.currentYear+years,age:start.age+years,
+    winds:{...base.winds!,year:start.currentYear+years},
+    livingGalaxy5:{...base.livingGalaxy5!,worldConditions:conditions},
+  });
+  const openingYear=at(base,1);
+  const upstream=planetEconomy(openingYear,c,'corellia').cause!;
+  assert.ok(upstream.originCauseId);
+  const own=makeWorldCondition('corellia','Corellia','shortage',start.currentYear+2,1,
+    'galactic_republic','Republic','Documented local shortage',start.eraId);
+  const masked=at(openingYear,2,{coruscant:hub,corellia:own});
+  assert.equal(planetEconomy(masked,c,'corellia').cause?.source,'condition');
+  assert.equal(regionalRoutePressureFactsAt(masked,c,'corellia')[0]?.id,upstream.id);
+  const observed=recordRegionalCauses(openingYear,masked,c);
+  let row=regionalLedger(observed).records.find(r=>r.cause.id===upstream.id)!;
+  assert.equal(row.observedThrough,masked.currentYear);
+  assert.equal(row.lastSelectedYear,openingYear.currentYear);
+  assert.equal(row.endedYear,undefined);
+  assert.equal(row.cause.originPlanet,'coruscant');
+  assert.equal(row.cause.originCauseId,upstream.originCauseId);
+  const restored=migrateCharacterState(JSON.parse(JSON.stringify(observed)),false)!;
+  assert.equal(regionalLedger(restored).records.find(r=>r.cause.id===upstream.id)?.cause.originCauseId,upstream.originCauseId);
+  const forged=structuredClone(regionalLedger(observed));
+  forged.records.find(r=>r.cause.id===upstream.id)!.cause.originPlanet='naboo';
+  assert.ok(!readRegionalLedger(forged,observed)!.records.some(r=>r.cause.id===upstream.id));
+  const resumed=recordRegionalCauses(observed,at(observed,3),c);
+  row=regionalLedger(resumed).records.find(r=>r.cause.id===upstream.id)!;
+  assert.equal(row.lastSelectedYear,resumed.currentYear);
+  assert.equal(row.endedYear,undefined);
+  assert.equal(regionalLedger(resumed).records.filter(r=>r.cause.id===upstream.id).length,1);
+  const strongInventory=at(resumed,4);
+  strongInventory.winds={...strongInventory.winds!,regions:strongInventory.winds!.regions.map(r=>r.name==='Core Worlds'?{...r,supply:15,jobs:10}:r)};
+  assert.ok(planetEconomy(strongInventory,c,'corellia').cause?.id.startsWith('region/'));
+  const strained=recordRegionalCauses(resumed,strongInventory,c);
+  row=regionalLedger(strained).records.find(r=>r.cause.id===upstream.id)!;
+  assert.equal(row.lastSelectedYear,resumed.currentYear);
+  assert.equal(row.endedYear,undefined);
+  const expired=recordRegionalCauses(strained,at(strained,5),c);
+  row=regionalLedger(expired).records.find(r=>r.cause.id===upstream.id)!;
+  assert.equal(row.endedYear,expired.currentYear);
+  assert.deepEqual(regionalRoutePressureFactsAt(expired,c,'corellia'),[]);
+});
+
+test('11.0 · Concurrent hub episodes stay distinct but only one is economically selected',()=>{
+  const c=buildCatalogForEra('clone_wars'),s=activateWorld(fixture(c));
+  const hub=makeWorldCondition('coruscant','Coruscant','blockade',s.currentYear-1,6,
+    'galactic_republic','Republic','Documented hub blockade',s.eraId);
+  const pulse={year:s.currentYear,era:s.eraId,pacts:[],profiles:{},reports:[],outbox:[],
+    ports:[{id:'coruscant',kind:'Blockade' as const,startedYear:s.currentYear-1,until:s.currentYear+2}]};
+  const both:Life={...s,currentPlanetId:'corellia',winds:opening(s,c),
+    world:{...s.world!,pulse},livingGalaxy5:{...s.livingGalaxy5!,worldConditions:{coruscant:hub}}};
+  const upstream=regionalRoutePressureFactsAt(both,c,'corellia');
+  assert.equal(upstream.length,2);
+  assert.equal(new Set(upstream.map(x=>x.originCauseId)).size,2);
+  const selected=planetEconomy(both,c,'corellia').cause!;
+  assert.equal(upstream.filter(x=>x.id===selected.id).length,1);
+  const after:Life={...both,currentYear:both.currentYear+1,age:both.age+1,
+    winds:{...both.winds!,year:both.currentYear+1},
+    activeSieges:[{id:'hub-siege-observation',planetId:'coruscant',planetName:'Coruscant',eraId:both.eraId,
+      startedYear:both.currentYear+1,yearsActive:1,attackerFactionId:'cis',
+      defenderFactionId:'galactic_republic',warfrontProgress:40,intensity:3,blockadeActive:true}]};
+  assert.equal(planetEconomy(after,c,'corellia').cause,undefined,'Siege is already represented by inventory');
+  assert.equal(regionalRoutePressureFactsAt(after,c,'corellia').length,2);
+  const book=regionalLedger(recordRegionalCauses(both,after,c));
+  const rows=book.records.filter(r=>r.cause.planet==='corellia'&&r.cause.originPlanet==='coruscant');
+  assert.equal(rows.length,2);
+  assert.ok(rows.every(r=>r.endedYear===undefined&&r.observedThrough===after.currentYear));
+  assert.equal(rows.filter(r=>r.lastSelectedYear===both.currentYear).length,1);
 });

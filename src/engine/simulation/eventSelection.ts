@@ -15,7 +15,7 @@ import { checkJobEligibility } from './employment';
 import { quoteServiceExit } from '../serviceObligations';
 import { isGarCloneJob } from '../serviceJobCatalog';
 import { isBusinessOwnerJob } from '../venuePortfolio';
-import { isOrganicPromotionTarget } from './pulse/career';
+import { isOrganicPromotionTarget,organicOfferTarget,organicPromotionOfferMatches,organicReviewState,organicPromotionPrefix,promotionDeclineChoice } from './pulse/career';
 
 export const RANDOM_EVENT_CHANCE = 0.78;
 
@@ -137,10 +137,9 @@ export function checkEventChoiceAvailable(
   // Organic career offers encode the job in the event ID, not assign_job_id.
   // Check them here too, so the UI and direct resolution agree after an era or age change.
   const entryOffer = pending?.id.startsWith('living_career_entry__') && choice.id === 'lp_entry_accept';
-  const promotionOffer = pending?.id.startsWith('living_career_promo__') && ['lp_promo_accept','lp_promo_negotiate'].includes(choice.id);
+  const promotionOffer = pending?.id.startsWith(organicPromotionPrefix) && ['lp_promo_accept','lp_promo_negotiate','lp_promo_bonus_stay'].includes(choice.id);
   if (pending && (entryOffer || promotionOffer)) {
-    const prefix=entryOffer?'living_career_entry__':'living_career_promo__';
-    const job=catalog?.jobs.find(j=>pending.id.startsWith(prefix+encodeURIComponent(j.id)+'__'));
+    const job=catalog?organicOfferTarget(state,pending.id,catalog):undefined;
     if(!job) reasons.push('This career offer is no longer available. You can decline it.');
     else {
       ageFloor=Math.max(ageFloor,getJobMinimumAge(job));
@@ -153,7 +152,7 @@ export function checkEventChoiceAvailable(
       } else if (entryOffer && catalog) {
         const eligibility = checkJobEligibility(state,job,catalog);
         if(!eligibility.eligible) reasons.push(...eligibility.reasons);
-      } else if (promotionOffer && catalog && !isOrganicPromotionTarget(state,job.id,catalog)) {
+      } else if (promotionOffer && catalog && (!organicPromotionOfferMatches(state,pending,job)||!isOrganicPromotionTarget(organicReviewState(state,pending),job.id,catalog))) {
         reasons.push('This opening is not a declared promotion from your current role.');
       }
     }
@@ -250,6 +249,7 @@ export function checkEventChoiceAvailable(
 
 /** Hide age-ineligible branches, but retain ordinary skill and resource locks. */
 export function getVisibleEventChoices(state: CharacterState, event: EventData, catalog?: GameCatalog): EventChoice[] {
-  return event.choices.filter(choice => !checkEventChoiceAvailable(state, choice, catalog, event).reasons.some(reason =>
+  const choices=event.id.startsWith(organicPromotionPrefix)&&!event.choices.some(c=>c.id===promotionDeclineChoice.id)?[...event.choices,promotionDeclineChoice]:event.choices;
+  return choices.filter(choice => !checkEventChoiceAvailable(state, choice, catalog, event).reasons.some(reason =>
     /^Requires Age |^Event is only available at Ages |^Outside event age range/.test(reason)));
 }

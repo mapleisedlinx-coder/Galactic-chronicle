@@ -16,10 +16,10 @@ try {
   const base={...fixture,name:'Age Lock QA',age:2,eraId:'clone_wars',factionId:'galactic_republic',currentYear:-19,
     currentJobId:null,careerHistory:[],highestRankTier:1,pendingEventId:null,pendingProceduralEvent:null,
     pendingPromotionOffer:null,pendingCareerMilestoneId:null,alive:true,prison:null,credits:500,actionsRemaining:3};
-  const open=async state=>{
+  const open=async (state,controlled=false)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
-    await page.addInitScript(s=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},state);
+    await page.addInitScript(({s,controlled})=>{if(controlled)Math.random=()=>.99;const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},{s:state,controlled});
     await page.goto('http://127.0.0.1:4190/');
     await page.getByTestId('title-continue-btn').click();
     return page;
@@ -59,6 +59,29 @@ try {
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.pendingEventId===null);
     const result=await read(page);
     assert.equal(result.factionId,base.factionId);assert.equal(result.credits,base.credits);assert.equal(result.age,2);
+    await page.close();
+  }
+  // Controlled actual audited source appointment: choose Exegol in the real mobile alert.
+  {
+    const job='civilian_rise_of_first_order_bounty_hunters_guild_guild_public_clinics_t4';
+    const state={...base,age:26,currentYear:36,eraId:'rise_of_first_order',factionId:'bounty_hunters_guild',
+      homeworld:'Pasaana',currentPlanetId:'pasaana',birthPlanetId:'pasaana',currentJobId:job,
+      highestRankTier:4,yearsInCurrentJob:2,promotionMerit:100,careerNetwork:undefined,
+      careerHistory:[{jobId:job,title:'Clinic Coordinator',factionId:'bounty_hunters_guild',rankTier:4,startYear:34,endYear:null,yearsServed:2}],
+      pendingTransitionId:'trans_36_aby_exegol',pendingTurningPoint:null,activeSieges:[],worldStory:undefined,livingGalaxy5:undefined,
+      fleetCommand:null,activeInjury:null,prison:null,chronicle:[],credits:100000,annualApLedger:undefined,
+      stats:{health:99,intellect:95,charisma:95,combat:80,morale:90}};
+    const page=await open(state,true),alert=page.getByTestId('galactic-alert-modal');await alert.waitFor();
+    const choice=alert.getByRole('button',{name:/Join the Free Worlds Coalition/i});
+    await choice.getByText(/Regional Clinic Manager/).waitFor();
+    assert.doesNotMatch(await choice.innerText(),/Coruscant Cybernetic/);
+    assert.match(await choice.innerText(),/Tier 4/);
+    await choice.click();
+    await page.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;return s.pendingTransitionId===null&&s.eraId==='new_jedi_order';});
+    const result=await read(page);assert.equal(result.currentPlanetId,'pasaana');
+    assert.equal(result.currentJobId,'civilian_new_jedi_order_new_republic_new_republic_rehabilitation_clinics_t4');
+    assert.equal(result.careerNetwork?.active?.planetId,'pasaana');assert.equal(result.yearsInCurrentJob,2);
+    assert.equal(result.careerHistory.filter(h=>h.endYear==null).length,1);
     await page.close();
   }
   // Actual reported location archetype: a newborn must not even see the artisan prompt.
