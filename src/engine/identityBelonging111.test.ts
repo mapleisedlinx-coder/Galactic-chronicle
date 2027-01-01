@@ -6,6 +6,7 @@ import {ageUpYear,createCharacter,applyForJob,checkJobEligibility,quoteAllegianc
 import {readAllegianceReview} from './allegianceReview';
 import {quoteServiceExit} from './serviceObligations';
 import {identityFor,bondFor} from './people/personality';
+import {documentedContactAffiliation} from './contactLives';
 import {conversationOptions,talkToPerson,personalConversationText} from './people/stories';
 import {setAutonomyPolicy,activeInterwoven} from './people/interwoven';
 import {autonomyPolicy} from './people/interwovenModel';
@@ -29,7 +30,11 @@ function base(eraId:string,c:GameCatalog,mode:typeof modes[number],factionId='in
 }
 function actor(s:Life,id:string,faction:string,overrides:Partial<Person>={}):Person{
  const p:Person={id,name:'Contact '+id,role:'Friend',age:32,alive:true,species:'Human',speciesId:'human',affinity:80,currentPlanetId:s.currentPlanetId,currentHomeworld:s.homeworld,occupation:'Freight aide',...overrides};
- return {...p,personality:identityFor(p),autonomousLife:{contactId:id,track:'trade',careerStep:1,yearsInRole:3,income:2000,lastIncome:2000,savings:500,factionId:faction,controller:faction,loyalty:80,lastYear:s.currentYear,children:0,history:[]}};
+ const personality=identityFor(p);
+ // Controlled historical voluntary affiliation proof at a known world.
+ // A later remote or unavailable location may differ from the joining site.
+ const evidence=faction==='independent_civilian'?undefined:{kind:'voluntary' as const,identityKey:personality.key,factionId:faction,year:s.currentYear,planetId:s.currentPlanetId};
+ return {...p,personality,autonomousLife:{contactId:id,track:'trade',careerStep:1,yearsInRole:3,income:2000,lastIncome:2000,savings:500,factionId:faction,controller:faction,loyalty:80,lastYear:s.currentYear,children:0,history:[],affiliationEvidence:evidence}};
 }
 function annual(s:Life,c:GameCatalog){
  assert.ok(quiet(s),'actual yearly start must be unobstructed');
@@ -112,9 +117,12 @@ test('real retirement retained after personal affiliation change; heir gets no a
 test('defection must not apply duplicate-identity political penalties',()=>{
  const c=buildCatalogForEra('clone_wars'),start=base('clone_wars',c,'standard','galactic_republic');
  const old=c.factions.find(f=>f.id==='galactic_republic')!,neutral=c.factions.find(f=>f.id==='independent_civilian')!;
- const a=actor(start,'identity-a',old.id),b={...actor(start,'identity-b',old.id),personality:a.personality};
+ const a=actor(start,'identity-a',old.id),originalB=actor(start,'identity-b',old.id);
+ const b={...originalB,personality:a.personality,autonomousLife:{...originalB.autonomousLife!,affiliationEvidence:{...originalB.autonomousLife!.affiliationEvidence!,identityKey:identityFor(a).key}}};
+ assert.equal(documentedContactAffiliation({...start,relationships:[a]},c,a),old.id);
+ assert.equal(documentedContactAffiliation({...start,relationships:[b]},c,b),old.id);
  const dup={...start,relationships:[a,b]};
- const ripple=applyDefectionRelationshipRipples(dup,old,neutral);
+ const ripple=applyDefectionRelationshipRipples(dup,old,neutral,c);
  assert.equal(ripple.memorySubjects.length,0,'ambiguous identity should not receive a factual political consequence');
  assert.deepEqual(ripple.relationships,dup.relationships);
 });
@@ -124,9 +132,24 @@ for(const kind of ['remote','dead','minor','neutral','detained','unknown'] as co
  const old=c.factions.find(f=>f.id==='galactic_republic')!,neutral=c.factions.find(f=>f.id==='independent_civilian')!;
  const actors=[actor(start,'remote',old.id,{role:'Spouse',currentPlanetId:'naboo'}),actor(start,'dead',old.id,{role:'Spouse',alive:false}),actor(start,'minor',old.id,{role:'Child',age:12,isChild:true}),actor(start,'neutral',neutral.id,{role:'Spouse'}),actor(start,'detained',old.id,{role:'Spouse',detained:true}),actor(start,'unknown',old.id,{role:'Spouse',currentPlanetId:'no-such-world'})];
  const p=actors.find(r=>r.id===kind)!;
-  const before={...start,relationships:[p]},r=resolveAllegianceReview(before,c,quoteAllegianceChange(before,neutral.id,c).ticket,'change',()=>.99);assert.ok(r.success);
+  const before={...start,relationships:[p]};
+  assert.equal(documentedContactAffiliation(before,c,p),['remote','unknown'].includes(kind)?old.id:undefined,'known historic source separated from actual current availability');
+  const r=resolveAllegianceReview(before,c,quoteAllegianceChange(before,neutral.id,c).ticket,'change',()=>.99);assert.ok(r.success);
   const event=evaluateReactiveConsequenceEvent(r.state,c,()=>.99);
   assert.ok(!event?.id.startsWith('reactive_defection_'),p.id+' unavailable/irrelevant actor must not generate forced local confrontation: '+(event?.prompt??''));
+});
+
+test('a unique local documented political peer has a real consequence and matching actor-bound confrontation; legacy raw controller alone does not',()=>{
+ const c=buildCatalogForEra('clone_wars'),start=base('clone_wars',c,'standard','galactic_republic');
+ const old=c.factions.find(f=>f.id==='galactic_republic')!,neutral=c.factions.find(f=>f.id==='independent_civilian')!;
+ const p=actor(start,'documented-local',old.id,{role:'Spouse'});
+ const raw=actor(start,'controller-only',old.id,{role:'Spouse'}),legacy={...raw,autonomousLife:{...raw.autonomousLife!,affiliationEvidence:undefined}};
+ const before={...start,relationships:[p,legacy]};
+ assert.equal(documentedContactAffiliation(before,c,p),old.id);assert.equal(documentedContactAffiliation(before,c,legacy),undefined);
+ const ripple=applyDefectionRelationshipRipples(before,old,neutral,c);assert.deepEqual(ripple.memorySubjects.map(r=>r.id),[p.id]);
+ const q=quoteAllegianceChange(before,neutral.id,c),r=resolveAllegianceReview(before,c,q.ticket,'change',()=>.99);assert.ok(r.success,r.message);
+ assert.equal(r.state.relationships[0].affinity,p.affinity-4);assert.equal(r.state.relationships[1],legacy);
+ const event=evaluateReactiveConsequenceEvent(r.state,c,()=>.99);assert.ok(event?.id.startsWith('reactive_defection_'));assert.ok(event.prompt.includes(p.name));assert.ok(!event.prompt.includes(legacy.name));
 });
 
 test('elected local office has an actual annual mandate, personal exit closes it, and a successor never inherits office',()=>{
