@@ -149,7 +149,7 @@ test('a unique local documented political peer has a real consequence and matchi
  const ripple=applyDefectionRelationshipRipples(before,old,neutral,c);assert.deepEqual(ripple.memorySubjects.map(r=>r.id),[p.id]);
  const q=quoteAllegianceChange(before,neutral.id,c),r=resolveAllegianceReview(before,c,q.ticket,'change',()=>.99);assert.ok(r.success,r.message);
  assert.equal(r.state.relationships[0].affinity,p.affinity-4);assert.equal(r.state.relationships[1],legacy);
- const event=evaluateReactiveConsequenceEvent(r.state,c,()=>.99);assert.ok(event?.id.startsWith('reactive_defection_'));assert.ok(event.prompt.includes(p.name));assert.ok(!event.prompt.includes(legacy.name));
+ const event=evaluateReactiveConsequenceEvent(r.state,c,()=>.99);assert.ok(event);assert.ok(event.id.startsWith('reactive_defection_'));assert.ok(event.prompt.includes(p.name));assert.ok(!event.prompt.includes(legacy.name));
 });
 
 test('elected local office has an actual annual mandate, personal exit closes it, and a successor never inherits office',()=>{
