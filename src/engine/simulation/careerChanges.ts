@@ -240,7 +240,7 @@ export function defectToFaction(
     careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
   }
 
-  const ripples = applyDefectionRelationshipRipples(state, oldFaction, newFaction);
+  const ripples = applyDefectionRelationshipRipples(state, oldFaction, newFaction,catalog);
 
   const entry: ChronicleEntry = {
     id: makeLogId('defect', state.currentYear, state.age, state.chronicle.length + 1),
@@ -327,7 +327,7 @@ export function defectToFaction(
     source:'event',threadId:defectThread,pressureDelta:3,divergenceDelta:0,
     summary:`${state.name} left an active ${oldFaction.name} appointment.`,planetId:state.currentPlanetId,factionId:oldFaction.id,
   },catalog);
-  defectedState=applyDefectionSocialMemory(defectedState,ripples);
+  defectedState=applyDefectionSocialMemory(defectedState,ripples,catalog);
   if(closedJob)defectedState=clearCareerAppointment(defectedState);
   const businessSettled=settleBusinessCareerExit(state,defectedState,catalog);
   defectedState=settleServiceExit(state,businessSettled,catalog);
