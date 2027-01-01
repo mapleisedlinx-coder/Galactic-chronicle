@@ -17,6 +17,7 @@ try {
     ['check-qa-pass',5133,''],
     ['check-qa-pass-fast',5134,''],
     ['check-qa-conflict',5133,''],
+    ['check-qa-crash',5135,'if(process.env.GC_BROWSER_ARTIFACT_DIR.endsWith("attempt-1")) { console.error("Target page, context or browser has been closed"); process.exitCode=1; }'],
   ];
   const plan={all:definitions.slice(0,4).map(x=>x[0]),shards:{alpha:['check-qa-fail','check-qa-pass-fast'],beta:['check-qa-retry','check-qa-pass']}};
   const planPath=join(root,'scripts/browser-check-shards.json');
@@ -95,5 +96,10 @@ ${action}
   result=run(1,['--shard','alpha']);
   assert.notEqual(result.status,0);assert.match(result.stderr,/partition every listed test/);
   assert.equal(readFileSync(join(root,'events.tsv'),'utf8'),'','invalid partition rejected before any gate');
-  console.log('Browser runner synthetic QA PASS: bounded concurrency, all gates despite failure, assertion non-retry, screenshot retry, unique outputs, serial mode, port/duplicate validation, manifest list/partition, matrix single-worker enforcement, and standalone CI worker default.');
+  clearEvents();
+  result=run(1,['check-qa-crash']);
+  assert.equal(result.status,0,result.stdout+result.stderr);
+  rows=events();
+  assert.deepEqual(started(rows),['check-qa-crash','check-qa-crash'],'transient browser crash must retry exactly once');
+  console.log('Browser runner synthetic QA PASS: bounded concurrency, all gates despite failure, assertion non-retry, screenshot/browser-crash retry, unique outputs, serial mode, port/duplicate validation, manifest list/partition, matrix single-worker enforcement, and standalone CI worker default.');
 }finally{rmSync(root,{recursive:true,force:true});}

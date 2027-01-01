@@ -715,7 +715,7 @@ function AppInner({ resume }: { resume: boolean }) {
       } else if (directive.targetTab) {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
-          scrollTargetId: ({
+          scrollTargetId: directive.scrollTargetId ?? ({
             active_galactic_siege: 'factions-sieges',
             canon_flashpoint_ready: 'galaxy-canon-divergence',
             yearly_sovereign_agenda: 'yearly-sovereign-agenda-card',

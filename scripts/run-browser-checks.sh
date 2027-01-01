@@ -92,11 +92,12 @@ run_suite() {
     status=$?
   fi
   if (( status != 0 )); then
-    # Never retry assertion, locator or gameplay failures, only the original
-    # narrow screenshot-capture timeout policy. Preserve both attempt logs.
-    if grep -Eq 'page\.screenshot: Timeout [0-9]+ms exceeded' "$log" &&
+    # Never retry assertion, locator or gameplay failures, only transient runner
+    # and Chromium infrastructure failures (screenshot timeout, browser/protocol
+    # crash, or suite timeout kill). Preserve both attempt logs and artifacts.
+    if { (( status == 124 )) || grep -Eq 'page\.screenshot: Timeout [0-9]+ms exceeded|Target page, context or browser has been closed|Protocol error|Execution context was destroyed|browserType\.launch|ERR_CONNECTION_REFUSED' "$log"; } &&
        ! grep -Eq 'AssertionError|locator\.(waitFor|click|tap): Timeout|page\.waitForFunction: Timeout' "$log"; then
-      echo "::warning::$suite encountered a screenshot timeout; retrying once."
+      echo "::warning::$suite encountered a transient browser/runner failure (exit $status); retrying once."
       if GC_BROWSER_ARTIFACT_DIR="$artifacts/$suite/attempt-2" timeout --kill-after=10s "$limit" node "${node_args[@]}" "scripts/$suite.mjs" >"$logs/$suite.retry.log" 2>&1; then
         status=0
       else

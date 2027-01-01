@@ -5,6 +5,7 @@ import type { CharacterState } from '../../engine/types';
 import {
   getYearlyYouthDrill,
   getYouthDrillYearTier,
+  remainingYouthDrillCredits,
   getYouthStageForAge,
   YOUTH_DRILL_GAMES,
   type YouthActionResult,
@@ -47,7 +48,7 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
   const stage = useMemo(() => getYouthStageForAge(state.age), [state.age]);
   const activeDrill = useMemo(() => getYearlyYouthDrill(state.age), [state.age]);
   const drillYearTier = getYouthDrillYearTier(state);
-  const drillPlayedThisYear = (state.youthJourney?.drillPlayedAge ?? null) === state.age;
+  const drillPlayedThisYear = drillYearTier !== 'none';
   const goldAchievedThisYear = drillYearTier === 'gold';
 
   const [reduceMotion, setReduceMotion] = useState(() => isReduceMotionEnabled());
@@ -82,14 +83,16 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
   return (
     <div
       id="youth-reflex-drill"
+      role="group"
+      aria-label={titleText}
       data-testid="youth-reflex-drill"
       data-drill-game={activeDrill.id}
       className="rounded-xl border border-[#243449] bg-[#0B111B] p-3 space-y-2.5"
     >
       {/* Header + Clean Unboxed Rotation Metadata */}
       <div className="space-y-1">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#94A3B8]">
-          <div className="truncate">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#94A3B8]">
+          <div className="break-words">
             <span>Drill {activeDrill.rotationIndex + 1}/{YOUTH_DRILL_GAMES.length}</span>
             <span aria-hidden="true"> · </span>
             <span style={{ color: activeDrill.accentHex }}>{activeDrill.shortLabel}</span>
@@ -103,13 +106,13 @@ export const YouthRotatingDrill: React.FC<YouthRotatingDrillProps> = ({
             )}
           </div>
           <span className="font-semibold text-[#E0A43E] shrink-0">
-            Up to +{stage.drillCredits} cr
+            {goldAchievedThisYear ? 'Reward collected' : `Up to +${remainingYouthDrillCredits(state)} cr${drillPlayedThisYear ? ' more' : ''}`}
           </span>
         </div>
 
         <div className="text-xs font-bold text-white flex items-center gap-1.5">
           {renderDrillIcon(activeDrill.id)}
-          <span className="truncate">{titleText}</span>
+          <span className="break-words">{titleText}</span>
         </div>
         <p className="text-[11px] text-[#94A3B8] leading-snug">{subtitleText}</p>
       </div>

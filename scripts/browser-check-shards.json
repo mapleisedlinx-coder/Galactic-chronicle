@@ -49,7 +49,7 @@
     "reimagined": [
       "check-reimagined"
     ],
-    "catalog": [
+    "catalog-core": [
       "check-catalog-artwork",
       "check-equipment-artwork",
       "check-portraits",
@@ -60,7 +60,9 @@
       "check-foldable-navigation",
       "check-service-obligations",
       "check-career-arcs",
-      "check-catalog-recovery",
+      "check-catalog-recovery"
+    ],
+    "catalog-world": [
       "check-household-economy",
       "check-local-chapters",
       "check-small-joys-routines",
@@ -72,7 +74,7 @@
       "check-mobility-arrival111",
       "check-replay-journeys-sovereign"
     ],
-    "journeys": [
+    "journeys-core": [
       "check-chronicle-navigation",
       "check-people-galaxy",
       "check-free-quick-actions",
@@ -83,7 +85,9 @@
       "check-player-friction",
       "check-playthrough-polish",
       "check-quality-audit",
-      "check-living-timeline",
+      "check-living-timeline"
+    ],
+    "journeys-world": [
       "check-unwritten-paths",
       "check-family-realism",
       "check-career-network",

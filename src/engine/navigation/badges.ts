@@ -6,7 +6,7 @@ import { ensureSagaExpansionState } from '../saga/state';
 import { ensureLivingCompanionState,quoteLivingCompanionQuest } from '../livingCompanions';
 import {activeFreightManifest} from '../freightManifest';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { youthActivityReadiness } from '../youthEngine';
+import { youthNavigation } from './youth';
 import { getYearlySovereignAgenda } from '../sovereignAgenda';
 import type { PrimaryTabId } from './tabs';
 import type { TabBadgeItem, TabBadgeInfo } from './preferences';
@@ -56,47 +56,7 @@ export function computeTabBadges(
     };
   }
 
-  let youthReady = 0;
-  const youthItems: TabBadgeItem[] = [];
-  if (state.age <= 16) {
-    const ready = youthActivityReadiness(state);
-    if (ready.keepsake) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Choose first keepsake',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-first-keepsake',
-      });
-    }
-    if (ready.drill) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Yearly youth drill',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-reflex-drill',
-      });
-    }
-    if (ready.caper) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Yearly youth caper',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-capers-section',
-      });
-    }
-    if (ready.rite) {
-      youthReady += 1;
-      youthItems.push({
-        text: 'Rite of passage ready',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-        scrollTargetId: 'youth-rite-section',
-      });
-    }
-  }
+  const youthItems = state.age <= 16 ? youthNavigation(state).badges : [];
 
   const chronicleCount = unreadEventNotice ? 1 : 0;
   const chronicleAlert = unreadEventNotice === 'galactic';
@@ -184,7 +144,7 @@ export function computeTabBadges(
     activeRescue +
     (urgentFrontline ? 1 : 0) +
     (sovereignAgendaPending ? 1 : 0) +
-    (state.prison ? 0 : youthReady);
+    youthItems.length;
   const pathItems: TabBadgeItem[] = [];
   if (sovereignAgendaPending) {
     pathItems.push({
@@ -265,7 +225,7 @@ export function computeTabBadges(
       urgent: true,
     });
   }
-  if (!state.prison && youthItems.length > 0) pathItems.push(...youthItems);
+  pathItems.push(...youthItems);
 
   const canSeeWarAlerts = state.age >= ADULT_AGE;
   const activeSiegesCount = canSeeWarAlerts ? (state.activeSieges ?? []).length : 0;

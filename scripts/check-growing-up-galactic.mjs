@@ -122,6 +122,28 @@ try{
     }
     await page.close();
   }
+  // A collapsed Youth Hub must open and focus the suggested activity. No
+  // automatic choice or simulated reward is made when following a shortcut.
+  async function followYouthStep(page, target) {
+    const bar=page.getByTestId('next-step-bar');
+    const expand=bar.locator('.fd-advice[aria-expanded="false"]');
+    if(await expand.isVisible())await expand.click();
+    await bar.getByTestId('next-step-cta').click();
+    await page.waitForFunction(id=>document.activeElement?.getAttribute('data-testid')===id,target);
+    const box=await page.getByTestId(target).boundingBox();
+    assert.ok(box && box.y>=0 && box.y<page.viewportSize().height,'target in viewport');
+    await fits(page);
+  }
+  {
+    const page=await open({...base(6),youthJourney:undefined});
+    await followYouthStep(page,'youth-first-keepsake');
+    const crew=page.getByTestId('youth-crew-section');
+    await crew.getByRole('button',{name:'Hide',exact:true}).click();
+    assert.equal(await crew.locator('#youth-crew-options').count(),0);
+    await crew.getByRole('button',{name:'Pick Crew',exact:true}).click();
+    assert.ok(await crew.locator('#youth-crew-options').isVisible());
+    await page.close();
+  }
   // First keepsake must remain reachable for a real local caregiver and an
   // orphan/legacy save without an available one. Quiet play must not invent help.
   for(const withCaregiver of [true,false]){
@@ -140,6 +162,8 @@ try{
     await readWhen(page,({key})=>JSON.parse(localStorage.getItem(key)).slot_1.state.youthJourney?.firstKeepsakeId==='droid_motivator');
     const kept=await read(page);assert.equal(kept.credits,beforeKeep.credits+120);assert.equal(kept.actionsRemaining,beforeKeep.actionsRemaining);
     assert.equal(kept.youthJourney.treasures.filter(x=>x==='Tinkered Droid Motivator').length,1);
+    await hub.locator(':scope > button').click();
+    await followYouthStep(page,withCaregiver?'youth-reflex-drill':'youth-capers-section');
     const section=page.getByTestId('youth-capers-section');await section.waitFor();
     const play=withCaregiver?section.locator('[data-testid^="youth-caper-"]').first():page.getByTestId('youth-caper-cradle_quiet_play-watch_light');
     assert.match(await section.innerText(),withCaregiver?/Caregiver-guided play/:/Quiet play/);

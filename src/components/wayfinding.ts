@@ -349,6 +349,9 @@ export function revealSection(key: string, canLaunch: boolean, onMissing: () => 
       document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
     if (el) {
       revealLifeTools(el);
+      if (key === 'youth-crew-section') {
+        el.querySelector<HTMLButtonElement>('button[aria-controls="youth-crew-options"][aria-expanded="false"]')?.click();
+      }
       if(key.startsWith('circle-person-')) openContainers(key);
       if (['chronicle-log','story-saga-holocron'].includes(key)) {
         el.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
