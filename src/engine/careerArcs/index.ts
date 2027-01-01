@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import type { CharacterState,GameCatalog } from '../types';
 import type { Story } from '../lifeStories';
 import { makeChronicle,prependChronicle } from '../chronicle/entries';
@@ -27,7 +28,7 @@ const label=(arc:CareerArcRecord)=>arc.origin.jobTitle+' · '+arc.origin.employe
 const stage=(arc:CareerArcRecord)=>arc.receipts.length===0?'decision':arc.receipts.length===1?'return':'legacy';
 const ready=(s:CharacterState,b:CareerArcBook)=>arcPlayable(s)&&b.lastDecisionYear!==s.currentYear;
 function openingOffer(s:CharacterState,c:GameCatalog,b:CareerArcBook):CareerArcRecord|undefined {
-  if(!ready(s,b)||b.arcs.length>=MAX_CAREER_ARCS||b.arcs.filter(a=>!a.closedReason).length>=MAX_ACTIVE_CAREER_ARCS)return;
+  if(careerAttendance(s,c).dutyLock||!ready(s,b)||b.arcs.length>=MAX_CAREER_ARCS||b.arcs.filter(a=>!a.closedReason).length>=MAX_ACTIVE_CAREER_ARCS)return;
   if(b.offer?.origin.year===s.currentYear){
     const ctx=careerArcContext(s,c,b.offer.origin.personId);
     return sameArcAppointment(s,ctx,b.offer.origin)&&ctx?.job.id===b.offer.origin.jobId?b.offer:undefined;
@@ -60,7 +61,7 @@ function ticket(s:CharacterState,c:GameCatalog,id:string,beat:number,ctx?:Career
   return {owner:s.id,arcId:id,beat,year:s.currentYear,jobId:s.currentJobId??null,
     employerId:ctx?.origin.employerId,assignedYear:ctx?.origin.assignedYear,timeline:careerArcTimeline(s),
     appointment:JSON.stringify([currentJob?.id,currentJob?.title,currentJob?.faction,currentJob?.rankTier,ctx?.origin.historyIndex,
-      ctx?.origin.specialty,ctx?.origin.profession,ctx?.origin.planet,personId,ctx?.contact?.id])};
+      ctx?.origin.specialty,ctx?.origin.profession,ctx?.origin.planet,s.currentPlanetId,personId,ctx?.contact?.id])};
 }
 function equivalent(a:CareerArcTicket,b:CareerArcTicket):boolean {
   return !!a&&a.owner===b.owner&&a.arcId===b.arcId&&a.beat===b.beat&&a.year===b.year&&a.jobId===b.jobId&&
@@ -180,6 +181,8 @@ function arcCandidate(s:CharacterState,c:GameCatalog,arc:CareerArcRecord):Candid
         'You kept your professional recollection private. No professional benefit or pending responsibility was transferred.','recorded','No family bequest'),
     ];
   }
+  const attendance=careerAttendance(s,c);
+  if(same&&attendance.dutyLock)plans=plans.map(p=>p.ap>0?{...p,lock:p.lock??attendance.dutyLock}:p);
   const actualPerson=ctx?.contact?.id===arc.origin.personId?ctx?.contact:undefined;
   const personLabel=arc.origin.personName?(actualPerson?actualPerson.name+' · '+actualPerson.role:arc.origin.personName+' · Earlier record only'):undefined;
   const scope=same?band.name+' · '+band.scope:'Earlier appointment · Retrospective only; no current employer effects.';

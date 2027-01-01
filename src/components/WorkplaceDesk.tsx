@@ -9,7 +9,7 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { activeEmployer } from '../engine/careerNetwork';
+import { activeEmployer,careerAttendance } from '../engine/careerNetwork';
 import { CareerWorkCard } from './career/CareerWorkCard';
 import { getAnnualEconomyBreakdown } from '../engine/simulation/annualEconomy';
 import { hasActionPoints } from '../engine/actionPoints';
@@ -64,7 +64,8 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
       state.pendingCareerMilestoneId ||
       state.pendingPromotionOffer
   );
-  const canSpendAp = !locked && hasActionPoints(state);
+  const attendance=careerAttendance(state,catalog);
+  const canSpendAp = !locked && !attendance.dutyLock && hasActionPoints(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apCostLabel = unlimited ? '0 AP' : '1 AP';
 
@@ -171,6 +172,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             )}
           </div>
           <h3 className="text-base font-bold text-white truncate">{review.currentJob.title}</h3>
+          {attendance.dutyLock&&<p data-testid="workplace-away-lock" className="text-xs text-[#F4D18C]">{attendance.dutyLock}</p>}
           {activeEmployer(state,catalog)&&<p data-testid="workplace-employer" className="text-xs leading-snug text-[#CBD5E1]">{activeEmployer(state,catalog)?.name}</p>}
         </div>
 
@@ -199,7 +201,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             <button
               type="button"
               data-testid="workplace-meet-team"
-              disabled={locked}
+              disabled={locked||!!attendance.dutyLock}
               onClick={() => runCommit(meetWorkplaceTeam(state, catalog))}
               className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/45 bg-[#0F2133] text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] disabled:opacity-45"
             >
@@ -322,7 +324,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                       key={cid}
                       type="button"
                       data-testid={`workplace-choice-${cid}`}
-                      disabled={locked}
+                      disabled={locked||!!attendance.dutyLock&&!formerArc}
                       onClick={() => runCommit(resolveWorkplaceArcChoice(state, catalog, cid))}
                       className="min-h-[44px] rounded-lg border border-[#37516F] bg-[#132236] hover:border-[#9ADEEE] px-3 py-2 text-left transition-colors disabled:opacity-45"
                     >
@@ -361,7 +363,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             <button
               type="button"
               data-testid="workplace-start-arc"
-              disabled={locked}
+              disabled={locked||!!attendance.dutyLock}
               onClick={() => runCommit(startWorkplaceArc(state, catalog))}
               className="min-h-[44px] px-3.5 rounded-lg border border-[#3A6881] bg-[#19354B] hover:border-[#9ADEEE] text-xs font-bold text-[#EDF8FF] shrink-0 disabled:opacity-45"
             >

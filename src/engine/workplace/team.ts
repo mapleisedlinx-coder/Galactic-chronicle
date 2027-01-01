@@ -1,4 +1,4 @@
-import { activeEmployer, careerNetwork } from '../careerNetwork';
+import { careerAttendance, activeEmployer, careerNetwork } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -54,6 +54,7 @@ export function meetWorkplaceTeam(
   if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Take a job first to meet your workplace team.' };
   }
+  const lock=careerAttendance(state,catalog).dutyLock;if(lock)return {success:false,state,message:lock};
   const employer=activeEmployer(state,catalog);
   const roster = getWorkplaceRoster(state);
   if (roster.teamCount >= 3) {

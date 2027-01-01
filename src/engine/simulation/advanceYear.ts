@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import {childHazardAt,queueGuardianRescue,restoreGuardianRescue,type ChildHazard} from '../childMortality';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {settleSovereignAnnual} from '../sovereignScenario/treasury';
@@ -554,8 +555,12 @@ export function ageUpYear(
   let childDanger:ChildHazard|undefined;
   const childIncident=(kind:ChildHazard['kind'],sourceId:string,label:string)=>{childDanger={kind,sourceId,label,hazardAge:state.age};health=1;};
 
+  // Absence from a documented regular workplace is unpaid leave, not dismissal
+  // and not another year of occupational growth, tenure or physical hazards.
+  const absentFromPosting=!!activeJob&&nextJobId===state.currentJobId&&careerAttendance(state,catalog).unpaidAway;
+  if(absentFromPosting)pushLog('career','Unpaid leave · '+activeJob!.title,'Your actual appointment remains on record. You spent the annual settlement away from its work station, so no ordinary salary or service year was earned. Return lawfully to resume work.');
   // Job annual growth & occupational hazard checks (mitigated by Force combat survival & starship rating)
-  if (activeJob) {
+  if (activeJob&&!absentFromPosting) {
     nextYearsInJob += 1;
     if (careerHistory.length > 0) {
       const last = careerHistory[careerHistory.length - 1];

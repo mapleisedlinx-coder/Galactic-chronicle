@@ -1,3 +1,4 @@
+import {isScenarioCurrentJob} from './sovereignScenario/model';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {catalogForCharacter} from './governance/registry';
 import {difficultyPolicy} from './difficulty';
@@ -130,6 +131,23 @@ export function actualCareerStation(s:Life,raw:GameCatalog):{job:JobData;employe
  if(expected.id!==employer.id||expected.specialty!==employer.specialty||expected.factionId!==employer.factionId||expected.civilianLineId!==employer.civilianLineId)return;
  return {job,employer,historyIndex:row.i,startedYear:row.h.startYear};
 }
+/** Current physical station and documented employment are separate. A
+ * regular employee who spends the annual boundary away keeps the appointment,
+ * but receives no ordinary salary/service year until actually back on site.
+ * Existing owner compensation and special public/service arrangements retain
+ * their own accounting. No unverified legacy or projected travel creates work. */
+export function careerAttendance(s:Life,c:GameCatalog,destinationId=s.currentPlanetId){
+ const station=actualCareerStation(s,c);
+ const here=!!station&&station.employer.planetId===destinationId;
+ const job=station?.job;
+ const physical=!!job&&s.age>=18&&s.sandboxRules?.challenge==null&&!s.retirement&&!isScenarioCurrentJob(s)&&!s.electionState?.heldOffice&&
+   (!s.serviceObligation||s.serviceObligation.status==='released')&&!job.serviceGroup&&!getBusinessTierFromJobId(job.id)&&
+   !job.requirements.force.requiredSensitive&&!job.requirements.force_sensitivity&&
+   (job.faction==='independent_civilian'||!!job.civilianInstitution)&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
+ const unpaidAway=physical&&!here;
+ const name=station&&c.planets.find(p=>p.id===station.employer.planetId)?.name;
+ return {station,here,unpaidAway,dutyLock:unpaidAway?'Return to your documented workplace on '+(name??station!.employer.planetId)+' to perform duties. Ordinary wages and service years are paused while away.':undefined};
+}
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;
  const employer=employerFor(s,c,job,true),required=getRequiredPlanetsForJob(job,c);
@@ -243,9 +261,11 @@ type WorkChoice='review'|'severance'|'mentor'|'rival'|'pass';
 function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:string):Story[]|Life{
  const job=eligibleJob(s,c), n=careerNetwork(s), employer=activeEmployer(s,c);
  if(!job||!employer||!n.active||n.lastCareerStoryYear===s.currentYear||s.yearsInCurrentJob<2)return choice?s:[];
+ const attendance=careerAttendance(s,c);
  const downturn=layoffRisk(s,c,job,employer);
+ if(attendance.unpaidAway&&!downturn)return choice?s:[];
  if(!downturn&&(s.currentYear-(n.assignedYear??s.currentYear))%4!==2)return choice?s:[];
- const contacts=s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.workplaceEmployer===employer.id);
+ const contacts=s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.workplaceEmployer===employer.id&&r.currentPlanetId===employer.planetId);
  const mentor=contacts.find(r=>r.role==='Boss'||r.role==='Professional mentor');
  const rival=contacts.find(r=>r.role==='Rival');
  const assignment=getMeritAssignments(job,s.age,getJobArchetype(job))[1];
@@ -257,7 +277,7 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:
  const station=actualCareerStation(s,c);
  const notice=n.notice;
  const offeredSeverance=!!station&&!!downturn?.cause&&downturn.cause.severity>=35&&notice?.owner===s.id&&notice.route===route(s)&&notice.employerId===employer.id&&notice.historyIndex===station.historyIndex&&notice.startedYear===station.startedYear&&notice.causeId===downturn.cause.id&&notice.severe===true&&notice.difficulty===difficultyPolicy(s).mode;
- const decisionTicket=JSON.stringify([s.id,route(s),s.currentYear,job.id,employer.id,station?.historyIndex,station?.startedYear,downturn?.cause?.id,offeredSeverance,readiness,threshold,mentor?.id,rival?.id]);
+ const decisionTicket=JSON.stringify([s.id,route(s),s.currentYear,job.id,employer.id,s.currentPlanetId,attendance.unpaidAway,station?.historyIndex,station?.startedYear,downturn?.cause?.id,offeredSeverance,readiness,threshold,mentor?.id,rival?.id]);
  const qualificationNote=credential?' · +'+credential+' qualification readiness':'';
  const title=downturn?'Position review · '+employer.name:'An opportunity at '+employer.name;
  const update=(next:Life,summary:string)=>({...next,careerNetwork:{...n,active:next.currentJobId?n.active:undefined,assignedYear:next.currentJobId?n.assignedYear:undefined,notice:undefined,lastCareerStoryYear:s.currentYear,records:[...n.records,summary].slice(-50)}});
@@ -273,7 +293,7 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:
      if(choice==='pass')return {...s,careerNetwork:{...n,lastCareerStoryYear:s.currentYear}};
      if(choice!=='review')return s;
      if(readiness<threshold)return addNote({...s,careerNetwork:{...n,lastCareerStoryYear:s.currentYear}},title,'The review did not meet the documented readiness threshold. Your posting remains at risk; actual work and later recovery still matter.');
-     next=addNote({...s,promotionMerit:clamp((s.promotionMerit??0)+5,0,100)},title,'Your documented record secured continued employment.');
+     next=addNote({...s,promotionMerit:clamp((s.promotionMerit??0)+(attendance.unpaidAway?0:5),0,100)},title,'Your documented record secured continued employment.'+(attendance.unpaidAway?' This remote review does not count as work at your posting.':''));
    }else{
      if(choice==='mentor'||choice==='rival'){
        if(!hasActionPoints(s)||(choice==='mentor'&&!mentor)||(choice==='rival'&&!rival))return s;
@@ -293,9 +313,9 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:
    (downturn.label??'A local downturn')+' affected demand on '+(c.planets.find(p=>p.id===employer.planetId)?.name??'your employer’s world')+'. The employer is reviewing your actual performance, not your faction.':
    employer.name+' has a new assignment for you: '+assignment.title+'. '+assignment.subtitle+(s.currentPlanetId!==employer.planetId?' You will discuss the assignment by HoloNet with your old team.':''),
    priority:downturn?1:3,choices:downturn?[
-   {id:'review',label:'Defend your position with your record',detail:'Free · readiness '+readiness+'/'+threshold+qualificationNote+' · '+(readiness>=threshold?'retain job, +5 merit':'review unresolved; posting remains at risk'),run:respond('review')},
+   {id:'review',label:'Defend your position with your record',detail:'Free · readiness '+readiness+'/'+threshold+qualificationNote+' · '+(readiness>=threshold?(attendance.unpaidAway?'retain job, no work merit from correspondence':'retain job, +5 merit'):'review unresolved; posting remains at risk'),run:respond('review')},
    {id:'severance',label:'Accept the documented separation offer',detail:'Free · lose job · '+severance+' cr severance · −5 morale',lock:offeredSeverance?undefined:'No verified severe disruption and active separation notice.',run:respond('severance')},
-   {id:'pass',label:'Keep working this year',detail:'No cost; the actual local notice remains.',run:respond('pass')}]:
+   {id:'pass',label:attendance.unpaidAway?'Keep appointment while away':'Keep working this year',detail:'No cost; the actual local notice remains.',run:respond('pass')}]:
    [...(mentor?[{id:'mentor',label:'Ask '+mentor.name+' to guide the assignment',detail:'1 AP · '+(readiness>=threshold?8:3)+' merit · +6 bond'+qualificationNote,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:respond('mentor')}]:[]),
    ...(rival?[{id:'rival',label:'Invite '+rival.name+' to share the work',detail:'1 AP · '+(readiness>=threshold?8:3)+' merit · +4 bond'+qualificationNote,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:respond('rival')}]:[]),
    {id:'pass',label:'Keep your usual assignment',detail:'Free · no promotion reward',run:respond('pass')}]}];
