@@ -107,7 +107,9 @@ test('canonical fare/ticket, real transit, tampered and 10.10 unverifiable in-fl
   assert.equal(recovery.recovery,true,type);assert.deepEqual(recovery.choices.map(x=>x.id),['voyage_cancel']);
   assert.equal(resolveHyperspaceEncounter(state,option.ticket,c,noRoll).state,state);
   const cancel=resolveHyperspaceEncounter(state,recovery.choices[0].ticket,c,noRoll);
-  assert.ok(cancel.success);assert.deepEqual(cancel.state,{...state,frontier:{...state.frontier!,pendingTransit:null}});
+  assert.ok(cancel.success);const expected={...state,frontier:{...state.frontier!,pendingTransit:null}};
+  if(type==='detained'){assert.equal(cancel.state.frontier?.lastVoyageReceipt?.status,'cancelled');assert.equal(cancel.state.frontier?.lastVoyageReceipt?.creditsDelta,-q.fare);delete cancel.state.frontier!.lastVoyageReceipt;}
+  assert.deepEqual(cancel.state,expected);
  }
 });
 

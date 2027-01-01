@@ -1,4 +1,4 @@
-import {voyageAttemptLedger} from '../mobilityTickets';
+import {voyageAttemptLedger,readRecentVoyageReceipt} from '../mobilityTickets';
 import { clampInteger as clamp } from '../limits';
 import frontierContentJson from '../../data/frontier_content.json';
 import type {
@@ -121,6 +121,7 @@ export function ensureFrontierState(state: CharacterState): FrontierState {
     lastBanterLine: existing.lastBanterLine ?? null,
     pendingTransit: existing.pendingTransit ?? null,
     ...(voyageAttemptLedger(state)?{voyageAttempts:voyageAttemptLedger(state)}:{}),
+    ...(readRecentVoyageReceipt(state)?{lastVoyageReceipt:readRecentVoyageReceipt(state)}:{}),
     activeContracts: Array.isArray(existing.activeContracts) ? existing.activeContracts : [],
     completedContractsCount: existing.completedContractsCount ?? 0,
     ownedRelicIds: Array.isArray(existing.ownedRelicIds) ? existing.ownedRelicIds : [],

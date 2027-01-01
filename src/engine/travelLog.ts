@@ -95,6 +95,7 @@ export function logArrival(
   state: CharacterState,
   planetId: string,
   catalog: GameCatalog,
+  passage?: import('./mobilityTickets').PassageReceipt,
 ): GalacticExpansionState {
   const exp = ensureGalacticExpansionState(state);
   const leg: TravelLogRecord = {
@@ -105,6 +106,7 @@ export function logArrival(
     eraId: state.eraId,
     mode: getBestHyperdriveShip(state, catalog) ? 'ship' : 'commercial',
     controllerId: getEffectivePlanetController(state, planetId, catalog),
+    ...(passage?{passage}:{}),
   };
   return {
     ...exp,

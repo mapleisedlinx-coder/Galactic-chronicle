@@ -1,4 +1,4 @@
-import {lifeDecisionBusy} from './lifeAvailability';
+import {lifeDecisionBusy,hasPendingMobility} from './lifeAvailability';
 import {physicalMeetingLock} from './personal/relationships';
 import {simulationIdentityKey} from './replay/model';
 import { prependChronicle } from './chronicle/entries';
@@ -357,8 +357,14 @@ function remoteChoice(kind:Kind,scene:Scene):Choice {
  return {label:'Keep in touch over the HoloNet',text:'You send a friendly message and stay in touch from different worlds.',echo:'A later message recalls your correspondence.',bond:2,morale:3,standing:0,free:true,remote:true};
 }
 function remoteContactLock(s:Life,id:string):string{
- const contact=s.relationships.find(r=>r.id===id);
- return contact?physicalMeetingLock(s,contact):'';
+ const local=s.relationships.filter(r=>r.id===id);
+ if(local.length===1){
+  const contact=local[0];
+  return contact.currentPlanetId?physicalMeetingLock(s,contact):'Their current location is not recorded. Arrange a real meeting before visiting.';
+ }
+ const known=s.world?.people.filter(p=>p.id===id&&p.alive)??[];
+ if(!local.length&&known.length===1&&known[0].port===s.currentPlanetId)return '';
+ return 'Their current location is not recorded or is elsewhere. Arrange a real meeting before visiting.';
 }
 
 type Moment = { visit?: boolean; year: number; who: string; title: string; text: string };
@@ -424,7 +430,7 @@ export function workshopPay(s: Life) {
 
 export type Invitation = Scene & { key: string; kind: Kind; person?: Contact; skill?: Skill };
 export function invitations(s: Life): Invitation[] {
-  if (!s.alive || s.prison) return [];
+  if (!s.alive || s.prison || hasPendingMobility(s)) return [];
   const h = home(s);
   const list: Invitation[] = [];
   function add(kind: Kind, person?: Contact, r?: RelationshipRecord) {
@@ -434,7 +440,7 @@ export function invitations(s: Life): Invitation[] {
     const remote=person?remoteContactLock(s,person.id):'';
     list.push({
       ...scene,
-      ...(remote?{prompt:person!.name+' is on another world. You can meet after arranging real travel, or stay in touch remotely.',first:{...scene.first,meetingLock:remote},second:remoteChoice(kind,scene)}:{}),
+      ...(remote?{prompt:person!.name+' is not confirmed to be on your current world. You can arrange real travel or stay in touch remotely.',first:{...scene.first,meetingLock:remote},second:remoteChoice(kind,scene)}:{}),
       key: kind + '/' + (person?.id ?? ''),
       kind,
       person,
@@ -446,7 +452,7 @@ export function invitations(s: Life): Invitation[] {
     return list;
   }
   for (const p of contacts(s)) {
-    if (p.associate) continue;
+    if (p.associate||s.relationships.filter(r=>r.id===p.id).length>1) continue;
     if (p.officer != null) {
       const member = s.militaryCombat?.squadmates?.find(m=>m.id===['sol','orin','renn'][p.officer!]);
       if (member && member.status!=='kia' && member.readyYear<=s.currentYear) add('reunion',p);
@@ -609,7 +615,7 @@ export function visitHome(s: Life, key: string, decision: Decision): Life {
 
 export function advanceHome(s: Life): Life {
   const h = s.homecoming;
-  if (!h || !s.alive) return s;
+  if (!h || !s.alive || hasPendingMobility(s)) return s;
   const ready = h.threads.filter((t) => !t.settled && t.due <= s.currentYear);
   if (!ready.length) return s;
   let next: Life = {
@@ -621,7 +627,7 @@ export function advanceHome(s: Life): Life {
   };
   for (const t of ready) {
     const scene = scenes(t.name, '', 0)[t.kind],
-      c = t.remote?remoteChoice(t.kind,scene):scene[t.choice];
+      c = t.remote||t.id&&remoteContactLock(next,t.id)?remoteChoice(t.kind,scene):scene[t.choice];
     const person = t.id ? contacts(next).find((p) => p.id === t.id) : undefined;
     const apart =
       (t.id && !person) ||

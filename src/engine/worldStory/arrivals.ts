@@ -1,4 +1,5 @@
-import {arrivalEpisode,mintArrivalEpisode,mobilityKey,mobilityRoute,sameMobilityTicket,type MobilityChoiceTicket} from '../mobilityTickets';
+import {registeredResidenceId} from '../settlements/model';
+import {arrivalEpisode,mintArrivalEpisode,hasLandedThisYear,sameArrivalController,mobilityKey,mobilityRoute,sameMobilityTicket,type MobilityChoiceTicket} from '../mobilityTickets';
 import {replayActionRng} from '../replay/model';
 import { AGE_GATES } from '../ageAndRoleGates';
 import type { RngFn } from '../enginePrimitives';
@@ -199,6 +200,8 @@ export function recordWorldArrivalOnTravel(
   returnProse: string;
   landmark: string;
   sensoryFlavor: string;
+  visit: number;
+  landingMorale: number;
 } {
   const ws = ensureWorldStoryState(state, catalog);
   const planet = resolvePlanetFromCatalog(targetPlanetId, catalog);
@@ -211,9 +214,12 @@ export function recordWorldArrivalOnTravel(
   const isRegimeChange =
     !isFirstVisit &&
     Boolean(existing.lastSeenControllerId) &&
-    existing.lastSeenControllerId !== regime.controllerId;
+    !sameArrivalController(existing.lastSeenControllerId,regime.controllerId);
 
   const prevControllerId = existing?.lastSeenControllerId;
+  const alreadyLanded=hasLandedThisYear(state,targetPlanetId)||!!existing&&existing.visits>0&&existing.lastVisitYear===state.currentYear;
+  const offer=state.age>=AGE_GATES.SOLO_TRAVEL&&(isFirstVisit||isRegimeChange);
+
 
   const updatedRecord: PlanetWorldRecord = existing
     ? {
@@ -237,8 +243,12 @@ export function recordWorldArrivalOnTravel(
         }
       );
 
+  if(offer&&existing?.arrivalOfferYear!==state.currentYear){
+   updatedRecord.arrivalOfferYear=state.currentYear;
+   updatedRecord.arrivalOfferVisit=alreadyLanded?0:updatedRecord.visits;
+  }
   const pendingArrival =
-    state.age >= AGE_GATES.SOLO_TRAVEL && (isFirstVisit || isRegimeChange)
+    offer
       ? {...buildPendingWorldArrival(
           { ...state, worldStory: ws },
           targetPlanetId,
@@ -248,11 +258,15 @@ export function recordWorldArrivalOnTravel(
         ),episode:mintArrivalEpisode(state,targetPlanetId,updatedRecord.visits,regime.controllerId,isFirstVisit?'first_visit':'regime_change',prevControllerId)}
       : null;
 
-  const isReturningHome = targetPlanetId === ws.homeworldPlanetId;
+  const registered=registeredResidenceId(state);
+  const recorded=state.settlements?.owner===state.id&&state.settlements.year<=state.currentYear?state.settlements.residence.planet:undefined;
+  const knownBirth=state.birthPlanetId??catalog?.planets.find(p=>p.name.toLowerCase()===state.homeworld?.trim().toLowerCase())?.id;
+  const knownHome=registered??recorded??knownBirth;
+  const isReturningHome = targetPlanetId === knownHome;
   const tier = getStandingTierForScore(updatedRecord.standing);
   const returnProse = isReturningHome
-    ? `Coming home to ${updatedRecord.planetName}, ${profile.sensoryFlavor} greets you like an old friend around ${primaryLandmark}.`
-    : `Your ramp lowers once more onto ${updatedRecord.planetName} beside ${primaryLandmark}, where locals know you as a ${tier.label} amid ${profile.sensoryFlavor}.`;
+    ? `Coming home to ${updatedRecord.planetName}${registered?' (your registered residence)':''}, ${profile.sensoryFlavor} greets you like an old friend around ${primaryLandmark}.`
+    : `Your ramp lowers onto ${updatedRecord.planetName}${registered&&targetPlanetId===knownBirth?' (your birthplace; your registered home remains elsewhere)':''} beside ${primaryLandmark}, where locals know you as a ${tier.label} amid ${profile.sensoryFlavor}.`;
 
   return {
     worldStory: {
@@ -267,6 +281,8 @@ export function recordWorldArrivalOnTravel(
     returnProse,
     landmark: primaryLandmark,
     sensoryFlavor: profile.sensoryFlavor,
+    visit: updatedRecord.visits,
+    landingMorale: alreadyLanded?0:3,
   };
 }
 
@@ -277,12 +293,14 @@ export function getWorldArrivalView(state:CharacterState,catalog?:GameCatalog):W
  const actual=arrivalEpisode(state,p);
  const planet=resolvePlanetFromCatalog(state.currentPlanetId,catalog);
  const regime=assessWorldRegime(state,state.currentPlanetId,catalog);
- const valid=actual&&planet?.id===state.currentPlanetId&&actual.controller===regime.controllerId&&state.alive&&!state.prison;
+ const valid=actual&&planet?.id===state.currentPlanetId&&sameArrivalController(actual.controller,regime.controllerId)&&state.alive&&!state.prison&&!state.frontier?.pendingTransit;
  const base=buildPendingWorldArrival(state,state.currentPlanetId,actual?.reason??'first_visit',actual?.priorController,catalog);
  const neutral:PendingWorldArrivalChoice={id:'arrival_continue',label:valid?'Continue without a local commitment':'Finish the old arrival safely',hint:'No cost, reward or new travel record',standingDelta:0,creditsDelta:0,moraleDelta:0,repDelta:0,heatDelta:0,outcomeText:'You continue from your actual current location.'};
  const key=actual?mobilityKey(actual):JSON.stringify(['arrival-recovery',state.id,mobilityRoute(state),state.eraId,state.currentYear,state.currentPlanetId]);
- const choices=valid?[...base.choices,neutral]:[neutral];
- return {...base,recovery:!valid,...(!valid?{introProse:'This arrival no longer matches the current life, time, world or lawful entry conditions. Your existing journey remains recorded. Continue without any additional effects.',checkpointNote:'No new journey or reward will be recorded.'}:{}),
+ const record=state.worldStory?.worldRecords?.[state.currentPlanetId];
+ const repeat=!!valid&&record?.arrivalOfferYear===state.currentYear&&record.arrivalOfferVisit!==actual?.visit;
+ const choices=valid&&!repeat?[...base.choices,neutral]:[neutral];
+ return {...base,recovery:!valid,...(repeat?{introProse:base.introProse+' You have already received this year’s local arrival opportunity here.',checkpointNote:'This return records the changed circumstances only; another local arrival reward is unavailable this year.'}:{}),...(!valid?{introProse:'This arrival no longer matches the current life, time, world or lawful entry conditions. Your existing journey remains recorded. Continue without any additional effects.',checkpointNote:'No new journey or reward will be recorded.'}:{}),
   choices:choices.map(choice=>({...choice,ticket:{episode:key,choiceId:choice.id,terms:JSON.stringify([state.factionId,state.age,regime.controllerId,regime.frictionLevel,choice.costCredits??0,choice.statCheck??null,computeWorldChoiceChance(state,choice.statCheck),choice.standingDelta,choice.creditsDelta,choice.moraleDelta,choice.repDelta,choice.heatDelta])}}))};
 }
 /** Fixture/simulation helper intentionally selects the CURRENT view, never a previously displayed choice. */
@@ -344,6 +362,7 @@ export function resolveWorldArrivalChoice(
     lastSeenControllerId: pending.controllerId,
     storyChapter: existingRecord?.storyCompleted ? 3 : Math.max(1, existingRecord?.storyChapter ?? 1) as 0 | 1 | 2 | 3,
     lastVisitYear: state.currentYear,
+    arrivalOfferYear:state.currentYear,arrivalOfferVisit:existingRecord?.visits??1,
   };
 
   // Personal balances are signed. A local choice may reduce debt only by
