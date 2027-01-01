@@ -4,7 +4,7 @@ import {buildCatalogForEra} from '../../src/engine/testCatalog.ts';
 import {getJobById} from '../../src/engine/catalogIndex.ts';
 import {getRequiredPlanetsForJob} from '../../src/engine/jobLocation.ts';
 import {getBranchTargetIds} from '../../src/engine/simulation/promotions.ts';
-import {attemptSeedFor,servicePredecessorPath} from './job-career-worker.mjs';
+import {attemptSeedFor,servicePredecessorPath,olderNeutralPreludePlan} from './job-career-worker.mjs';
 import {serviceJobGroup} from '../../src/engine/serviceJobCatalog.ts';
 const catalog=new Map(),cat=e=>{if(!catalog.has(e))catalog.set(e,buildCatalogForEra(e));return catalog.get(e);};
 const integer=Number.isSafeInteger,finite=Number.isFinite,cents=n=>Math.round(n*100),nonempty=x=>typeof x==='string'&&x.length>0;
@@ -21,11 +21,25 @@ export function validateCareerResult(r,m,{pin,mode,hash,legacyQualificationSmoke
  need(finite(r.actualSalary)&&finite(r.actualPension),'signed payroll amount');
  need(Array.isArray(r.attempts)&&r.attempts.length>=1&&r.attempts.length<=3&&r.attemptCount===r.attempts.length,'bounded controlled attempts');
  if(Array.isArray(r.attempts))need(new Set(r.attempts.filter(a=>a.owner!=null).map(a=>a.owner)).size===r.attempts.filter(a=>a.owner!=null).length,'independent attempt owner uniqueness');
- const classes=['bounded-personal-cap-qualification','controlled-higher-rank-rehire','controlled-qualification-actual-hire-or-progression','intrinsic-catalog-incompatible','bounded-controlled-attempts-not-entered','unverified'];
+ const classes=['bounded-older-prelude-unattained','bounded-personal-cap-qualification','controlled-higher-rank-rehire','controlled-qualification-actual-hire-or-progression','intrinsic-catalog-incompatible','bounded-controlled-attempts-not-entered','unverified'];
  need(classes.includes(r.entryClassification),'honest entry classification');
  if(r.actualEntry)need(r.entryClassification===(r.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'),'controlled source classification');
- if(!r.actualEntry)need(r.entryClassification===(r.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':r.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':r.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'),'nonentry classification');
+ if(!r.actualEntry)need(r.entryClassification===(r.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':r.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':typeof r.reason==='string'&&r.reason.startsWith('controlled-older-prelude-')?'bounded-older-prelude-unattained':r.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'),'nonentry classification');
  if(Array.isArray(r.attempts))r.attempts.forEach((a,i)=>{need(a.attemptIndex===i&&a.attemptSeed===attemptSeedFor(m.seed,i),'attempt seed '+i);if(i<r.attempts.length-1)need(!a.actualEntry&&a.status==='entry-ineligible','only pre-entry qualification retry');else need(a.actualEntry===r.actualEntry&&a.status===r.status&&a.reason===r.reason&&a.owner===r.owner&&a.attemptSeed===r.attemptSeed,'selected attempt matches row');});
+ if(Array.isArray(r.attempts))for(const [i,a]of r.attempts.entries()){
+  const trace=a.setup?.olderPrelude;if(!trace)continue;
+  const c=cat(m.eraId),target=getJobById(c,m.jobId),plan=target&&olderNeutralPreludePlan(m,c,target),creation=a.setup.creation;
+  need(i>0&&r.attempts.slice(0,i).some(p=>['controlled-era-transition-before-minimum-age','controlled-age-era-window'].includes(p.reason))&&plan&&JSON.stringify(trace.plan)===JSON.stringify(plan),'actual bounded older retry plan '+i);
+  if(!plan)continue;
+  need(trace.owner===a.owner&&creation?.owner===a.owner&&creation.initialEra===plan.sourceEra&&creation.initialAge===plan.startAge&&creation.initialYear===plan.startYear&&creation.faction==='independent_civilian'&&!a.setup.qualification?.priorHistory,'actual older creation and no synthetic earlier employment '+i);
+  need(Array.isArray(trace.annuals)&&trace.annuals.length===a.preEntryYears&&trace.annuals.length<=plan.targetYear-plan.startYear,'actual older annual count '+i);
+  if(Array.isArray(trace.annuals))trace.annuals.forEach((v,j)=>need(v.owner===a.owner&&v.year===plan.startYear+j+1&&v.age===plan.startAge+j+1&&finite(v.opening)&&finite(v.closing)&&finite(v.net)&&cents(v.opening)+cents(v.net)===cents(v.closing)&&integer(v.lineCount)&&v.lineCount>=0,'actual older annual receipt '+i+'/'+j));
+  need(Array.isArray(trace.decisions)&&trace.decisions.every(d=>d.owner===a.owner&&integer(d.year)&&d.year>=plan.startYear&&d.year<=plan.targetYear&&d.age-plan.startAge===d.year-plan.startYear&&nonempty(d.action)&&typeof d.alive==='boolean'&&nonempty(d.fromEra)&&nonempty(d.toEra)),'actual older decisions '+i);
+  if(trace.arrival){const x=trace.arrival;need(x.owner===a.owner&&x.year===plan.targetYear&&x.age===plan.targetAge&&x.era===plan.targetEra&&x.choiceId===plan.choiceId&&typeof x.alive==='boolean'&&Array.isArray(x.history)&&x.history.every(h=>h.source!=='audit-controlled-prerequisite')&&trace.annuals?.length===plan.targetYear-plan.startYear&&trace.decisions?.some(d=>d.action==='era:'+plan.choiceId&&d.fromEra===plan.sourceEra&&d.toEra===plan.targetEra&&d.year===plan.targetYear&&d.age===plan.targetAge&&d.alive===x.alive),'actual authored older neutral transition '+i);}
+  if(a.actualEntry||a.reason==='controlled-older-prelude-entry-check')need(trace.arrival?.alive===true&&trace.arrival.faction==='independent_civilian'&&trace.arrival.jobId===null,'older neutral arrival before actual target qualification '+i);
+  if(a.reason==='controlled-older-prelude-entry-check')need(!a.actualEntry&&Array.isArray(a.entryReasons)&&a.entryReasons.length>0,'older prelude attained age but not legal hire '+i);
+  if(i===r.attempts.length-1)need(a.preEntryYears===r.preEntryYears&&JSON.stringify(trace)===JSON.stringify(r.controlledFixture?.olderPrelude),'selected older trace matches actual attempt '+i);
+ }
  // Old non-counting diagnostics are retained as historical artifacts only.
  // Never allow an official row to inherit an over-cap controlled qualification.
  if(Array.isArray(r.attempts))for(const [i,a]of r.attempts.entries()){
@@ -46,6 +60,7 @@ export function validateCareerResult(r,m,{pin,mode,hash,legacyQualificationSmoke
  if(!r.actualEntry){need(chain.length===0&&!r.entry&&!r.firstAppointmentEnd&&!r.careerEnd&&r.actualYears===0&&r.terminalReceipt===null&&r.status!=='career-ended','never count wrong/predecessor appointment');return errors;}
  const e=r.entry;
  need(e&&e.jobId===m.jobId&&e.era===m.eraId&&e.rank===m.tier&&e.faction===m.faction&&e.owner===r.owner&&e.age>=m.minimumAge&&e.openingCredits===r.entryCredits&&finite(r.entryCredits),'exact target entry');
+ if(e)need(integer(e.age)&&integer(e.year)&&r.finalAge-e.age===r.actualYears&&r.finalYear-e.year===r.actualYears,'actual career age/year duration');
  if(m.serviceGroup&&m.tier>1){
   // Explicit assigned-service rows cannot be accepted via same-title prior
   // history fixtures. Require the actual closed predecessor route, with an
@@ -81,12 +96,12 @@ export function validateCareerResult(r,m,{pin,mode,hash,legacyQualificationSmoke
   }catch{errors.push('unknown catalog era '+i);}
   const end=seg.end;
   if(end){
-   need(end.key===a.key&&end.owner===a.owner&&end.jobId===a.jobId&&end.historyIndex===a.historyIndex&&end.startYear===a.startYear&&integer(end.year)&&end.year>=a.startYear&&end.year<=r.finalYear&&integer(end.age)&&end.age>=a.age&&nonempty(end.reason)&&nonempty(end.action)&&finite(end.openingCredits)&&finite(end.closingCredits)&&finite(end.actualCashDelta)&&cents(end.openingCredits)+cents(end.actualCashDelta)===cents(end.closingCredits),'end evidence '+i);
+   need(end.key===a.key&&end.owner===a.owner&&end.jobId===a.jobId&&end.historyIndex===a.historyIndex&&end.startYear===a.startYear&&integer(end.year)&&end.year>=a.startYear&&end.year<=r.finalYear&&integer(end.age)&&end.age>=a.age&&end.age-a.age===end.year-a.year&&nonempty(end.reason)&&nonempty(end.action)&&finite(end.openingCredits)&&finite(end.closingCredits)&&finite(end.actualCashDelta)&&cents(end.openingCredits)+cents(end.actualCashDelta)===cents(end.closingCredits),'end evidence '+i);
    const h2=end.closedHistory;need(h2&&h2.jobId===a.jobId&&h2.startYear===a.startYear&&h2.factionId===a.faction&&h2.rankTier===a.rank&&(end.reason==='death'?nonempty(end.deathEvidence):integer(h2.endYear)&&h2.endYear===end.year),'closed exact row '+i);
   }
   const next=chain[i+1]?.appointment,cont=seg.continuation;
   if(next){
-   need(end&&cont&&cont.toKey===next.key&&cont.fromJob===a.jobId&&cont.toJob===next.jobId&&next.historyIndex>a.historyIndex&&next.startYear>=end.year,'chain boundary '+i);
+   need(end&&cont&&cont.toKey===next.key&&cont.fromJob===a.jobId&&cont.toJob===next.jobId&&next.historyIndex>a.historyIndex&&next.startYear>=end.year&&next.age-end.age===next.year-end.year,'chain boundary '+i);
    if(cont?.kind==='canonical-promotion'){
     try{const c=cat(a.era),j=getJobById(c,a.jobId);const legal=j&&getBranchTargetIds(j,c).includes(next.jobId);const authored=j&&(j.promotionPath.nextJobId===next.jobId||j.promotionPath.branchJobIds?.includes(next.jobId)||j.promotion_paths?.includes(next.jobId));need(legal&&authored&&next.history?.promoted===true&&a.era===next.era&&(!cont.organicEventId||(cont.organicEventId.startsWith('living_career_promo__')&&cont.organicTarget===next.jobId&&decodeURIComponent(cont.organicEventId.split('__')[1]??'')===next.jobId)),'actual authored promotion '+i);}catch{errors.push('promotion catalog '+i);}
    }else if(cont?.kind==='documented-era-mapping')need(cont.eligible===true&&cont.matchedFromCareer===true&&cont.expectedJobId===next.jobId&&cont.fromEra===a.era&&cont.toEra===next.era&&cont.actualNextEra===next.era&&nonempty(cont.transitionId)&&nonempty(cont.choiceId),'documented actual era mapping '+i);

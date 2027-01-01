@@ -37,6 +37,11 @@ test('actual schema-v2 smoke records validate and adversarial edits cannot becom
   x=>x.careerEnd.closedHistory.endYear=null,
   x=>x.terminalReceipt.receipt.closingCredits++,
   x=>x.careerEnd.actualCashDelta+=999,
+  x=>x.finalAge++,
+  x=>x.finalYear++,
+  x=>x.actualYears++,
+  x=>x.careerChain[0].end.age++,
+  x=>x.careerChain[1].appointment.age++,
   x=>x.actualEntry=false,
   x=>x.auditMode='official',
  ];

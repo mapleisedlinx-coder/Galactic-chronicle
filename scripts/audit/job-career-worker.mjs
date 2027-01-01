@@ -30,16 +30,17 @@ const catalogs=new Map(),getCatalog=era=>{if(!catalogs.has(era))catalogs.set(era
 const cents=n=>Math.round(n*100);
 const proofCount=s=>readApexProof(s)?.outcomes?.length??0;
 const safeSort=(a,b)=>Number(/avoid|decline|observe|continue|remain|neutral|defer|safe/i.test(b.id))-Number(/avoid|decline|observe|continue|remain|neutral|defer|safe/i.test(a.id));
-function settleOne(s,c,rng){
+function settleOne(s,c,rng,neutralPrelude=null){
  if(s.pendingTransitionId){
   const t=TRANSITIONS.find(t=>t.id===s.pendingTransitionId);if(!t)return {state:s,reason:'missing-transition'};
   const tc=buildCatalogForEra(t.from_era,jobsForEra(t.to_era)),choices=getTransitionOutcomeForCharacter(t,s,tc).choices;
-  for(const ch of [...choices].sort(safeSort)){
+  const offered=neutralPrelude?choices.filter(ch=>t.id===neutralPrelude.transitionId&&ch.id===neutralPrelude.choiceId&&ch.new_faction_id==='independent_civilian'&&ch.new_job_id==null):choices;
+  for(const ch of [...offered].sort(safeSort)){
    const mapping=resolveTransitionContinuationJob(s,ch.new_job_id,ch.new_faction_id,tc,undefined,t.to_era);
    const r=resolveEraTransition(s,ch.id,tc,rng);
    if(r.success&&r.state!==s&&!r.state.pendingTransitionId)return {state:r.state,action:'era:'+ch.id,mapping:{transitionId:t.id,choiceId:ch.id,fromEra:t.from_era,toEra:t.to_era,expectedJobId:mapping.job?.id??null,eligible:mapping.eligible,matchedFromCareer:mapping.matchedFromCareer,preservedTenureYears:mapping.preservedTenureYears,preservedPromotionMerit:mapping.preservedPromotionMerit,actualNextEra:r.state.eraId}};
   }
-  return {state:s,reason:'transition-unresolved'};
+  return {state:s,reason:neutralPrelude?'older-neutral-transition-unavailable':'transition-unresolved'};
  }
  if(s.electionState?.pendingResolution)return {state:dismissPendingElectionResolution(s),action:'election-receipt'};
  if(s.pendingTurningPoint){
@@ -119,18 +120,30 @@ export function servicePredecessorPath(c,target){
  const member=j=>serviceJobGroup(j)===group&&j.faction===target.faction;
  return c.jobs.filter(j=>member(j)&&j.rankTier===1).map(j=>pathTo(c,j,target,member)).find(Boolean)??null;
 }
-function makeLife(row,j,c,rng,attemptIndex){
- const era=BASE_CATALOG.eras.find(e=>e.id===row.eraId),required=isGarCloneJob(j)?['clone']:j.requirements.species??[];
- const pools=era.speciesPool.filter(s=>(!required.length||required.includes(s.id))&&s.lifespanMax>row.minimumAge&&(!j.requirements.force.requiredSensitive||s.id!=='droid'));
+/** Only the two authored neutral crossings which explicitly assign no new
+ * job are supported. The prior life must actually age and resolve that choice. */
+export function olderNeutralPreludePlan(row,c,target){
+ if(row.minimumAge<=30||target.requirements.originId||serviceJobGroup(target)||getBusinessTierFromJobId(target.id)>1)return null;
+ const choices={trans_3959_bby_star_forge:'jcw_def_neutral',trans_22_bby_geonosis:'geo_def_stay'};
+ const t=TRANSITIONS.find(t=>t.to_era===row.eraId&&choices[t.id]);if(!t)return null;
+ const era=BASE_CATALOG.eras.find(e=>e.id===t.from_era),startYear=t.trigger_year-(row.minimumAge-30);
+ if(!era||startYear<era.startYear||startYear>era.endYear||row.minimumAge-30>20)return null;
+ const neutral=t.faction_outcomes.independent_civilian?.choices??t.faction_outcomes.default?.choices??[];
+ if(!neutral.some(ch=>ch.id===choices[t.id]&&ch.new_faction_id==='independent_civilian'&&ch.new_job_id==null))return null;
+ return {sourceEra:t.from_era,targetEra:t.to_era,transitionId:t.id,choiceId:choices[t.id],startYear,startAge:30,targetYear:t.trigger_year,targetAge:row.minimumAge};
+}
+function makeLife(row,j,c,rng,attemptIndex,prelude=null){
+ const era=BASE_CATALOG.eras.find(e=>e.id===row.eraId),originEra=prelude?BASE_CATALOG.eras.find(e=>e.id===prelude.sourceEra):era,required=isGarCloneJob(j)?['clone']:j.requirements.species??[];
+ const pools=era.speciesPool.filter(s=>(!required.length||required.includes(s.id))&&s.lifespanMax>row.minimumAge&&originEra.speciesPool.some(x=>x.id===s.id&&x.lifespanMax>row.minimumAge)&&(!j.requirements.force.requiredSensitive||s.id!=='droid'));
  const ordered=[...pools].sort((a,b)=>Number(b.id==='human')-Number(a.id==='human')||a.id.localeCompare(b.id));
  const sites=getRequiredPlanetsForJob(j,c),legalSites=sites.length?sites:[null];
  const variants=ordered.flatMap(species=>legalSites.map(site=>({species,site})));
  if(!variants.length)return {reason:'no-valid-species-in-era'};
- const selected=variants[attemptIndex%variants.length],species=selected.species,home=selected.site?.name,age=Math.min(30,row.minimumAge);
+ const selected=variants[attemptIndex%variants.length],species=selected.species,home=selected.site?.name,age=prelude?prelude.startAge:Math.min(30,row.minimumAge);
  const origin=j.requirements.originId??(species.id==='clone'?'clone_barrack_ward':undefined);
- const s=createCharacter(c,{name:'Audit row '+row.index+' attempt '+attemptIndex,eraId:row.eraId,startingYear:era.startYear,startingAge:age,speciesId:species.id,factionId:j.faction,homeworld:home,originId:origin,forceSensitive:!!j.requirements.force.requiredSensitive,sandboxRules:{difficulty:'standard'}},rng);
+ const s=createCharacter(prelude?getCatalog(originEra.id):c,{name:'Audit row '+row.index+' attempt '+attemptIndex,eraId:originEra.id,startingYear:prelude?prelude.startYear:era.startYear,startingAge:age,speciesId:species.id,factionId:prelude?'independent_civilian':j.faction,homeworld:home,originId:origin,forceSensitive:!!j.requirements.force.requiredSensitive,sandboxRules:{difficulty:'standard'}},rng);
  if(s.speciesId!==species.id)return {reason:'creation-species-mismatch'};
- return {state:s,fixture:{candidateIndex:attemptIndex,variantCount:variants.length,requestedSpecies:species.id,requestedSite:selected.site?.id??null,species:s.speciesId,initialAge:s.age,requestedMinimumAge:row.minimumAge,world:s.currentPlanetId,faction:s.factionId,origin:s.originId,initialYear:s.currentYear,lifeSpan:[s.lifespanMin,s.lifespanMax]}};
+ return {state:s,fixture:{candidateIndex:attemptIndex,variantCount:variants.length,requestedSpecies:species.id,requestedSite:selected.site?.id??null,species:s.speciesId,initialAge:s.age,requestedMinimumAge:row.minimumAge,world:s.currentPlanetId,faction:s.factionId,origin:s.originId,initialYear:s.currentYear,lifeSpan:[s.lifespanMin,s.lifespanMax],...(prelude?{initialEra:s.eraId,owner:s.id}: {})}};
 }
 function receipt(before,after){
  assert.equal(after.currentYear,before.currentYear+1,'annual advances year once');assert.equal(after.age,before.age+1,'annual advances age once');assert.equal(after.id,before.id,'owner unchanged');
@@ -165,7 +178,7 @@ function legalLink(from,after,c){
  return authored?{kind:'canonical-promotion',fromJob:j.id,toJob:next.id,sourceLink:authored,fromEra:from.era,toEra:after.era,fromTier:j.rankTier,toTier:next.rankTier}:null;
 }
 export const attemptSeedFor=(seed,i)=>(seed+Math.imul(i,0x9e3779b9))>>>0;
-async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
+export async function runAttempt(row,{watchdog,onFailure,attemptIndex,useOlderPrelude=false}){
  let s,entry=null,active=null;
  const attemptSeed=attemptSeedFor(row.seed,attemptIndex),now0=Date.now,rng0=Math.random,started=performance.now(),rng=makeSeededRng(attemptSeed);
  let clock=1700000000000+row.index*10000000+attemptIndex*1000000;Date.now=()=>clock++;Math.random=makeSeededRng((attemptSeed^0xa54ff53a)>>>0);
@@ -260,9 +273,32 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
   const servicePath=serviceTarget?servicePredecessorPath(c,target):null;
   if(businessTarget&&!businessPath)return finish('entry-ineligible','controlled-business-target-path-unavailable');
   if(serviceTarget&&!servicePath)return finish('entry-ineligible','controlled-service-target-path-unavailable');
-  const predecessorPath=businessPath??servicePath,startJob=predecessorPath?.[0]??target,created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng,attemptIndex);
-  if(!created.state)return finish('entry-ineligible',created.reason);
-  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null,...(servicePath?{servicePredecessor:{group:serviceJobGroup(target),rootJobId:startJob.id,targetJobId:target.id,pathIds:servicePath.map(j=>j.id),rootAppointment:null,closed:[]}}:{})};let preYears=0,preInterrupt=0;
+  const predecessorPath=businessPath??servicePath,startJob=predecessorPath?.[0]??target,prelude=useOlderPrelude?olderNeutralPreludePlan(row,c,target):null;
+  if(useOlderPrelude&&!prelude)return finish('entry-ineligible','controlled-older-prelude-unavailable');
+  const created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng,attemptIndex,prelude);
+  if(!created.state)return finish('entry-ineligible',prelude?'controlled-older-prelude-creation:'+created.reason:created.reason);
+  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null,...(servicePath?{servicePredecessor:{group:serviceJobGroup(target),rootJobId:startJob.id,targetJobId:target.id,pathIds:servicePath.map(j=>j.id),rootAppointment:null,closed:[]}}:{}),...(prelude?{olderPrelude:{plan:prelude,owner:s.id,annuals:[],decisions:[],arrival:null}}:{})};let preYears=0,preInterrupt=0;
+  if(prelude){
+   const trace=out.controlledFixture.olderPrelude;
+   if(s.eraId!==prelude.sourceEra||s.age!==prelude.startAge||s.currentYear!==prelude.startYear||s.factionId!=='independent_civilian')return finish('entry-ineligible','controlled-older-prelude-creation-mismatch');
+   let guard=0;
+   while(s.alive&&s.eraId===prelude.sourceEra&&guard++<240){
+    const prior=s,pc=getCatalog(s.eraId),d=settleOne(s,pc,rng,prelude);
+    if(d.state!==s){s=d.state;assert.equal(s.id,prior.id);assert.equal(s.age,prior.age);assert.equal(s.currentYear,prior.currentYear);
+     trace.decisions.push({year:s.currentYear,age:s.age,owner:s.id,action:d.action,fromEra:prior.eraId,toEra:s.eraId,alive:s.alive});
+     if(d.mapping?.transitionId===prelude.transitionId){trace.arrival={owner:s.id,year:s.currentYear,age:s.age,era:s.eraId,faction:s.factionId,jobId:s.currentJobId,history:s.careerHistory.map(h=>({...h})),choiceId:d.mapping.choiceId,alive:s.alive};break;}
+     continue;
+    }
+    if(d.reason)return finish('entry-ineligible','controlled-older-prelude-unresolved:'+d.reason);
+    if(s.currentYear>=prelude.targetYear||trace.annuals.length>=20)return finish('entry-ineligible','controlled-older-prelude-calendar-window');
+    const next=ageUpYear(s,pc,rng);if(next===s)return finish('entry-ineligible','controlled-older-prelude-annual-blocked');
+    const rec=receipt(s,next);s=next;preEntryReceipt=rec;out.preEntryYears++;
+    trace.annuals.push({year:s.currentYear,age:s.age,owner:s.id,opening:rec.opening,closing:rec.closing,net:rec.net,lineCount:rec.receipt.lines.length});
+   }
+   if(!s.alive)return finish('entry-ineligible','controlled-older-prelude-death');
+   if(!trace.arrival||s.eraId!==prelude.targetEra||s.currentYear!==prelude.targetYear||s.age!==prelude.targetAge||s.factionId!=='independent_civilian'||s.currentJobId!==null)return finish('entry-ineligible','controlled-older-prelude-unattained');
+   c=getCatalog(s.eraId);
+  }
   while(s.alive&&s.age<getJobMinimumAge(startJob)&&s.eraId===row.eraId&&preYears<20){
    const d=settleOne(s,c,rng);if(d.state!==s){s=d.state;if(++preInterrupt>24)return finish('blocked','pre-entry-repeated-decision');continue;}if(d.reason)return finish('blocked',d.reason);
    const n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','pre-entry-year-blocked');preEntryReceipt=receipt(s,n);s=n;preYears++;out.preEntryYears++;preInterrupt=0;
@@ -274,10 +310,10 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
   if(!s.alive||s.eraId!==row.eraId)return finish('entry-ineligible','controlled-source-era-ended-before-hire');
   if(s.currentJobId&&s.currentJobId!==startJob.id)return finish('entry-ineligible','controlled-pre-entry-event-appointment-conflict');
   if(!s.currentJobId){
-   if(s.careerHistory.length&&startJob.rankTier>1&&!predecessorPath)return finish('entry-ineligible','controlled-preexisting-history-conflict');
-   const q=qualifyControlledEntry(s,startJob,startJob.rankTier>1&&!predecessorPath);s=q.state;out.controlledFixture.qualification=q.fixture;
+   if(s.careerHistory.length&&startJob.rankTier>1&&!predecessorPath&&!prelude)return finish('entry-ineligible','controlled-preexisting-history-conflict');
+   const q=qualifyControlledEntry(s,startJob,startJob.rankTier>1&&!predecessorPath&&!prelude);s=q.state;out.controlledFixture.qualification=q.fixture;
    const before=s,hired=applyExact(s,startJob,c);
-   if(!hired.success){out.entryReasons=hired.reasons;const capped=new Set(q.fixture.capLimited.map(k=>k==='forceLevel'?'force_level':'stat_'+k));out.controlledCapGaps=hired.reasons.filter(g=>capped.has(g.id));return finish('entry-ineligible',out.controlledCapGaps.length&&out.controlledCapGaps.length===hired.reasons.length?'controlled-personal-cap-qualification':'controlled-canonical-entry-check');}
+   if(!hired.success){out.entryReasons=hired.reasons;const capped=new Set(q.fixture.capLimited.map(k=>k==='forceLevel'?'force_level':'stat_'+k));out.controlledCapGaps=hired.reasons.filter(g=>capped.has(g.id));return finish('entry-ineligible',prelude?'controlled-older-prelude-entry-check':out.controlledCapGaps.length&&out.controlledCapGaps.length===hired.reasons.length?'controlled-personal-cap-qualification':'controlled-canonical-entry-check');}
    s=hired.state;out.entrySettlement={jobId:startJob.id,year:s.currentYear,owner:s.id,beforeCredits:before.credits,afterCredits:s.credits,actualDelta:s.credits-before.credits,controlledInduced:true,interpretation:'actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth'};
   }
   active=captureAppointment(s,c);if(!active.valid||active.jobId!==startJob.id)return finish('entry-ineligible','controlled-entry-provenance:'+active.reason);
@@ -352,11 +388,12 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
 export async function runCareer(row,{watchdog=280,onFailure=()=>{}}={}){
  const attempts=[];let result;
  for(let attemptIndex=0;attemptIndex<3;attemptIndex++){
-  result=await runAttempt(row,{watchdog,onFailure,attemptIndex});
+  const useOlderPrelude=attemptIndex>0&&attempts.some(a=>['controlled-era-transition-before-minimum-age','controlled-age-era-window'].includes(a.reason))&&!!olderNeutralPreludePlan(row,getCatalog(row.eraId),getJobById(getCatalog(row.eraId),row.jobId));
+  result=await runAttempt(row,{watchdog,onFailure,attemptIndex,useOlderPrelude});
   attempts.push({attemptIndex,attemptSeed:result.attemptSeed,owner:result.owner,actualEntry:result.actualEntry,status:result.status,reason:result.reason,setup:result.controlledFixture,entryReasons:result.entryReasons??[],controlledCapGaps:result.controlledCapGaps??[],preEntryYears:result.preEntryYears,entrySettlement:result.entrySettlement,unsupportedAuthoredLinks:result.unsupportedAuthoredLinks});
   // Only controlled qualification/setup failure can retry independently. No
   // re-rolling actual entry, end, engine error, invariant failure or watchdog.
   if(result.actualEntry||result.status!=='entry-ineligible'||result.reason==='no-valid-species-in-era')break;
  }
- return {...result,attempts,attemptCount:attempts.length,entryClassification:result.actualEntry?(result.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'):result.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':result.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':result.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'};
+ return {...result,attempts,attemptCount:attempts.length,entryClassification:result.actualEntry?(result.controlledFixture?.qualification?.priorHistory?'controlled-higher-rank-rehire':'controlled-qualification-actual-hire-or-progression'):result.reason==='no-valid-species-in-era'?'intrinsic-catalog-incompatible':result.reason==='controlled-personal-cap-qualification'?'bounded-personal-cap-qualification':result.reason.startsWith('controlled-older-prelude-')?'bounded-older-prelude-unattained':result.status==='entry-ineligible'?'bounded-controlled-attempts-not-entered':'unverified'};
 }
