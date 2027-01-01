@@ -20,7 +20,8 @@ const PHASE1_HASH='4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const arg=(k,d)=>process.argv.find(x=>x.startsWith('--'+k+'='))?.slice(k.length+3)??d;
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
-assert.equal(git('rev-parse',PIN+'^{tree}'),TREE);assert.equal(git('diff','--name-only',PIN,'--','src','public','package.json','package-lock.json'),'','frozen runtime/catalog must match');
+const RUNTIME_GIT='9850ac19ecae654730c1f0e57d80f39da73759b9'; // durable commit, exact original pin tree
+assert.equal(git('rev-parse',RUNTIME_GIT+'^{tree}'),TREE);assert.equal(git('diff','--name-only',RUNTIME_GIT,'--','src','public','package.json','package-lock.json','bun.lock'),'','frozen runtime/catalog and lock must match');
 const manifestRaw=gunzipSync(fs.readFileSync('docs/audit/job-career-phase2-manifest.jsonl.gz'));
 assert.equal(hash(manifestRaw),HASH);const manifest=manifestRaw.toString().trimEnd().split('\n').map(JSON.parse);
 assert.equal(manifest.length,12652);assert.equal(new Set(manifest.map(r=>r.seed)).size,12652);assert.equal(new Set(manifest.map(r=>r.eraId+'|'+r.jobId)).size,12652);
