@@ -42,6 +42,12 @@ const targeted=[
  'src/engine/severeEconomy110.test.ts',
  'src/engine/guardianContinuity11.test.ts',
  'src/engine/careerCeiling110.test.ts',
+ 'src/engine/identityBelonging111.test.ts',
+ 'src/engine/livedIdentity111.test.ts',
+ 'src/engine/npcAutonomy111.test.ts',
+ 'src/engine/relationshipBoundaries.test.ts',
+ 'src/engine/allegianceMobility.test.ts',
+ 'src/engine/civicJurisdiction111.test.ts',
 ];
 function run(argv,label){
  const started=performance.now();
