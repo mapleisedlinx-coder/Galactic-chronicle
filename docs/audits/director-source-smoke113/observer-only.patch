@@ -1,0 +1,28 @@
+diff --git a/src/engine/storyDirector/index.ts b/src/engine/storyDirector/index.ts
+index 1db139d..71d59e1 100644
+--- a/src/engine/storyDirector/index.ts
++++ b/src/engine/storyDirector/index.ts
+@@ -113,7 +113,7 @@ export function directorSemanticTheme(seedId:string):string{
+  const seed=seedById.get(seedId);
+  return seed?.kind==='profession'?'profession/'+seedId:semanticBySeed.get(seedId)??seedId;
+ }
+-function offer(s:Life,c:GameCatalog,b:DirectorBook):DirectorArc|undefined {
++function offer(s:Life,c:GameCatalog,b:DirectorBook,observe?:(rows:{seedId:string;sourceId?:string;weight:number}[])=>void):DirectorArc|undefined {
+  if(!enabled(s)||b.arcs.filter(a=>!a.closed).length>=3)return;
+  if(b.offerYear===s.currentYear&&b.offer&&contextValid(s,c,b.offer,seedById.get(b.offer.seedId)!))return b.offer;
+  if(b.lastDecisionYear===s.currentYear||b.arcs.some(a=>a.chapters.length&&s.currentYear-a.startedYear<2))return;
+@@ -142,6 +142,7 @@ function offer(s:Life,c:GameCatalog,b:DirectorBook):DirectorArc|undefined {
+    const random=hash(simulationIdentityKey(s)+'/'+s.currentYear+'/'+seed.id+'/'+(origin?.sourceId??''))%45;
+    return [{seed,origin,key,person,weight:weight+random}];
+  }).sort((a,b)=>b.weight-a.weight||a.seed.id.localeCompare(b.seed.id));
++ observe?.(candidates.map(a=>({seedId:a.seed.id,sourceId:a.origin?.sourceId,weight:a.weight})));
+  const selected=candidates[0];
+  if(!selected)return;
+  const {seed,key,person}=selected;
+@@ -409,3 +410,6 @@ export function readDirector(raw:DirectorBook|undefined,owner:string,year:number
+   legacyFollowups:readLegacyFollowups(raw.legacyFollowups,owner,year),
+   inheritance:ancestry&&text(ancestry.id,600)&&text(ancestry.parent,300)&&text(ancestry.title,500)&&text(ancestry.text)&&integer(ancestry.year)?ancestry:undefined};
+ }
++
++/** QA-only candidate observer in this isolated checkout; no rules altered. */
++export function auditDirectorCandidates(s:Life,c:GameCatalog){let candidates:{seedId:string;sourceId?:string;weight:number}[]=[]; const selected=offer(s,c,directorBook(s),rows=>{candidates=rows;});return {candidates,selected};}

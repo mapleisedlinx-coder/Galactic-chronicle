@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import {BASE_CATALOG} from './src/engine/catalog';
+import {buildCatalogForEra,makeSeededRng} from './src/engine/testCatalog';
+import {createCharacter,migrateCharacterState} from './src/engine/engine';
+import {executeForcePathAction} from './src/engine/institutions/forcePath';
+import {storySeeds} from './src/engine/storyDirector/content';
+import {auditDirectorCandidates,directorBook,directorStories,directorStoryId} from './src/engine/storyDirector';
+import {lifeDecisionBusy} from './src/engine/lifeAvailability';
+import type {CharacterState as Life,GameCatalog} from './src/engine/types';
+const bySeed=new Map(storySeeds.map(s=>[s.id,s]));
+const catalogs=new Map<string,GameCatalog>();
+function catalog(era:string){let c=catalogs.get(era);if(!c){c=buildCatalogForEra(era);catalogs.set(era,c);}return c;}
+const result:any[]=[];
+const realDate=Date.now;const realRandom=Math.random;
+let idx=0;
+function readContext(label:string,s:Life,c:GameCatalog,seedNum:number,source?:unknown){
+ const target=bySeed.get(label)!;
+ const before=JSON.stringify(s);
+ const audit=auditDirectorCandidates(s,c);
+ assert.equal(JSON.stringify(s),before,'observation cannot mutate actual life');
+ const candidate=audit.candidates.find(a=>a.seedId===label);
+ const selected=audit.selected?.seedId;
+ const actualStories=directorStories(s,c);
+ const actualTarget=audit.selected&&selected===label?actualStories.find(v=>v.id===directorStoryId(audit.selected!)):undefined;
+ let response:unknown;
+ if(actualTarget){
+  const q=actualTarget.choices.find(x=>x.id==='decline')!;
+  assert.ok(q&&!q.lock,'ordinary explicit no-cost exit');
+  const n=q.run(s);assert.notEqual(n,s);
+  assert.equal(n.credits,s.credits);assert.equal(n.actionsRemaining,s.actionsRemaining);
+  assert.equal(q.run(n),n,'duplicate actual source cannot execute');
+  const stored=directorBook(n).arcs.find(x=>x.id===audit.selected!.id)!;
+  assert.equal(stored.chapters.at(-1)?.choice,'decline');assert.equal(stored.disposition?.reason,'declined');
+  const loaded=migrateCharacterState(JSON.parse(JSON.stringify(n)),false)!;
+  assert.ok(loaded);assert.equal(directorBook(loaded).arcs.find(x=>x.id===stored.id)?.chapters.at(-1)?.choice,'decline');
+  response={choice:'decline',creditsDelta:n.credits-s.credits,apDelta:n.actionsRemaining-s.actionsRemaining,duplicateRejected:true,reloadPreserved:true};
+ }
+ const status=actualTarget?'selected-and-resolved':candidate?'eligible-not-selected':lifeDecisionBusy(s)?'legitimate-pending-context':'not-eligible-in-actual-context';
+ const row={target:label,kind:target.kind,match:target.match,seed:seedNum,age:s.age,year:s.currentYear,era:s.eraId,species:s.speciesId,faction:s.factionId,homeworld:s.homeworld,planet:s.currentPlanetId,birthPlanet:s.birthPlanetId,alive:s.alive,currentJob:s.currentJobId,pending:{event:s.pendingEventId,turning:s.pendingTurningPoint?.kind,promotion:!!s.pendingPromotionOffer,transition:s.pendingTransitionId},status,source,candidate,candidateCount:audit.candidates.length,selected,visible:actualStories.map(x=>x.id),response};
+ result.push(row);
+ console.log(JSON.stringify(row));
+}
+function seedContext(){const n=113_700+idx++;let t=1_800_000_000_000+n*1000;Date.now=()=>t++;Math.random=makeSeededRng(n+900000);return n;}
+try{
+ // One actual independent adult-start life per distinct authored nonhuman species.
+ for(const target of storySeeds.filter(v=>v.kind==='species'&&v.match!=='human')){
+  const era=BASE_CATALOG.eras.find(e=>e.speciesPool.some(sp=>sp.id===target.match));
+  if(!era){result.push({target:target.id,status:'catalog species unavailable',match:target.match});continue;}
+  const c=catalog(era.id),num=seedContext();
+  const s=createCharacter(c,{name:'Narrative QA '+target.id,eraId:era.id,startingAge:18,speciesId:target.match},makeSeededRng(num));
+  assert.equal(s.speciesId,target.match,'actual creation must preserve approved catalog species');
+  assert.equal(s.eraId,era.id);assert.equal(s.age,18);
+  readContext(target.id,s,c,num,{type:'actual-species-creation',availableInEra:true});
+ }
+ // Real starting homeworld selections create actual residence/current world, with
+ // no state field edits, instant travel, fare/refund manipulation or forced nomination.
+ for(const id of ['canopy','rain','heat','custom','homeworld']){
+  const target=bySeed.get(id)!;const era=BASE_CATALOG.eras.find(e=>e.id==='clone_wars')!;
+  const c=catalog(era.id),planet=c.planets.find(p=>p.id===target.match);
+  if(!planet){result.push({target:id,status:'catalog world unavailable',match:target.match});continue;}
+  const num=seedContext();
+  const s=createCharacter(c,{name:'Narrative QA '+id,eraId:era.id,startingAge:18,startingYear:-22,speciesId:'human',homeworld:planet.name},makeSeededRng(num));
+  assert.equal(s.currentPlanetId,target.match);assert.equal(s.birthPlanetId,target.match);assert.equal(s.eraId,era.id);
+  readContext(id,s,c,num,{type:'actual-homeworld-creation',controller:planet.controlling_faction_by_era[s.eraId]});
+ }
+ // Actual lawful faction start, era-available faction; no forced affiliation.
+ {
+  const num=seedContext(),c=catalog('clone_wars');
+  const s=createCharacter(c,{name:'Narrative QA separation',eraId:'clone_wars',startingAge:18,startingYear:-22,speciesId:'human',factionId:'cis_separatists'},makeSeededRng(num));
+  assert.equal(s.factionId,'cis_separatists');
+  assert.ok(c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(s.factionId));
+  readContext('separation',s,c,num,{type:'actual-legal-starting-affiliation'});
+ }
+ // Real accepted Force-path action supplies the actual personal secondary
+ // forbidden-record source. No direct recordDivergenceInput or injected ripple.
+ {
+  const num=seedContext(),c=catalog('reign_of_empire');
+  const s=createCharacter(c,{name:'Narrative QA archives',eraId:'reign_of_empire',startingAge:18,startingYear:-18,speciesId:'human',factionId:'galactic_empire',forceSensitive:true,homeworld:'Coruscant'},makeSeededRng(num));
+  assert.equal(s.factionId,'galactic_empire');assert.ok(s.forceSensitive);
+  const r=executeForcePathAction(s,'pledge_rule_of_two',c,makeSeededRng(num+1));
+  const deed=r.state.divergenceEngine?.inputLog.find(l=>l.threadId==='forbidden_sith_archives'&&l.actor==='player'&&l.actorId===s.id&&l.pressureDelta>0);
+  const source={type:'actual-force-path-action',action:'pledge_rule_of_two',success:r.success,message:r.message,actualDeed:deed};
+  readContext('closed-record',r.state,c,num,source);
+  if(r.success)assert.ok(deed,'successful dark path action should log actual source');
+ }
+}finally{Date.now=realDate;Math.random=realRandom;}
+assert.equal(result.length,22);
+console.log(JSON.stringify({summary:{contexts:result.length,selectedAndResolved:result.filter(x=>x.status==='selected-and-resolved').length,eligibleNotSelected:result.filter(x=>x.status==='eligible-not-selected').length,other:result.filter(x=>!['eligible-not-selected','selected-and-resolved'].includes(x.status)).map(x=>[x.target,x.status])}}));
