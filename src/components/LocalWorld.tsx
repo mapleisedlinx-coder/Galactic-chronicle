@@ -54,7 +54,7 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
   <LocalChapterCard state={s} catalog={c} commit={commit} scope={pid}/>
   <section data-testid={pid+'-belonging'} className="rounded-lg border border-[#36556A] bg-[#10202E] p-3 text-xs space-y-1 break-words">
    <h4 className="text-sm font-bold text-[#FDE68A]">Your connection to this world</h4>
-   <p><strong>Current station:</strong> {lived.currentPlace?.name??'Not recorded'} · {v.resident?'Resident':'Visiting'}</p>
+   <p><strong>Current station:</strong> {lived.currentPlace?.name??'Not recorded'} · {!lived.residence?'Residence not recorded':lived.awayFromResidence?'Visiting':'Resident'}</p>
    <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}</p>
    {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.unaligned?'Unaligned':belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
    {s.age<18&&<p><strong>Upbringing:</strong> {lived.upbringing.label}. {lived.upbringing.detail}{lived.upbringing.guardian?' · Caregiver: '+lived.upbringing.guardian.name:''}</p>}
