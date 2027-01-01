@@ -1,0 +1,445 @@
+{
+  "snapshot": "5c3268c8775d03fe1360645a3dfd959d9d24ecee",
+  "cases": [
+    {
+      "index": 138,
+      "job": "age_of_rebellion_uw_shadow_vigo_t18",
+      "era": "age_of_rebellion",
+      "tier": 18,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-era-transition-before-minimum-age",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b120-ce15cee71bd944a1.jsonl",
+      "batchSha": "92cec878c29b8acd4e34b16ba00519ef221cd8c7",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1067018197,
+          "owner": "char_1701380000000_7746",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 8,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 34,
+            "world": "dantooine",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3721453966,
+          "owner": "char_1701381000000_3165",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 8,
+            "requestedSpecies": "bothan",
+            "requestedSite": null,
+            "species": "bothan",
+            "initialAge": 30,
+            "requestedMinimumAge": 34,
+            "world": "commenor",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              68,
+              85
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2080922439,
+          "owner": "char_1701382000000_6071",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 8,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 34,
+            "world": "eriadu",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 34,
+        "year": 4,
+        "era": "new_republic",
+        "job": "nr_marshal_aide",
+        "alive": true,
+        "preEntryYears": 4,
+        "actualEntry": false,
+        "preEntryPromotions": [],
+        "careerTransitions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    },
+    {
+      "index": 139,
+      "job": "age_of_rebellion_uw_shadow_vigo_t19",
+      "era": "age_of_rebellion",
+      "tier": 19,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-era-transition-before-minimum-age",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b120-ce15cee71bd944a1.jsonl",
+      "batchSha": "92cec878c29b8acd4e34b16ba00519ef221cd8c7",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 2925196735,
+          "owner": "char_1701390000000_8311",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 8,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 35,
+            "world": "mandalore",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 1284665208,
+          "owner": "char_1701391000000_1217",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 8,
+            "requestedSpecies": "bothan",
+            "requestedSite": null,
+            "species": "bothan",
+            "initialAge": 30,
+            "requestedMinimumAge": 35,
+            "world": "corellia",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              68,
+              85
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 3939100977,
+          "owner": "char_1701392000000_4123",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 8,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 35,
+            "world": "corellia",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 34,
+        "year": 4,
+        "era": "new_republic",
+        "job": "nr_marshal_aide",
+        "alive": true,
+        "preEntryYears": 4,
+        "actualEntry": false,
+        "preEntryPromotions": [],
+        "careerTransitions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    },
+    {
+      "index": 141,
+      "job": "age_of_rebellion_uw_shadow_vigo_t20",
+      "era": "age_of_rebellion",
+      "tier": 20,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-era-transition-before-minimum-age",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b120-ce15cee71bd944a1.jsonl",
+      "batchSha": "92cec878c29b8acd4e34b16ba00519ef221cd8c7",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1188562165,
+          "owner": "char_1701410000000_8991",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 8,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 36,
+            "world": "aldhani",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3842997934,
+          "owner": "char_1701411000000_8802",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 8,
+            "requestedSpecies": "bothan",
+            "requestedSite": null,
+            "species": "bothan",
+            "initialAge": 30,
+            "requestedMinimumAge": 36,
+            "world": "chandrila",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              68,
+              85
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2202466407,
+          "owner": "char_1701412000000_4803",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 4,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 8,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 36,
+            "world": "corellia",
+            "faction": "black_sun",
+            "initialYear": 0,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 34,
+        "year": 4,
+        "era": "new_republic",
+        "job": "nr_marshal_aide",
+        "alive": true,
+        "preEntryYears": 4,
+        "actualEntry": false,
+        "preEntryPromotions": [],
+        "careerTransitions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    },
+    {
+      "index": 11943,
+      "job": "fo_allegiant_general_army_t14",
+      "era": "rise_of_first_order",
+      "tier": 14,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-era-transition-before-minimum-age",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b179-56e2efba269de087.jsonl",
+      "batchSha": "ce6b6630643b02f52a08eb4ac21953ecedb350e2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 809607549,
+          "owner": "char_1819430000000_2976",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "pasaana",
+            "faction": "first_order",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3464043318,
+          "owner": "char_1819431000000_7490",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "lothal",
+            "faction": "first_order",
+            "initialYear": 34,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1823511791,
+          "owner": "char_1819432000000_7444",
+          "status": "entry-ineligible",
+          "reason": "controlled-era-transition-before-minimum-age",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "bespin",
+            "faction": "first_order",
+            "initialYear": 34,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 32,
+        "year": 36,
+        "era": "new_jedi_order",
+        "job": "njo_civ_starport_tech",
+        "alive": true,
+        "preEntryYears": 2,
+        "actualEntry": false,
+        "preEntryPromotions": [],
+        "careerTransitions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    }
+  ]
+}

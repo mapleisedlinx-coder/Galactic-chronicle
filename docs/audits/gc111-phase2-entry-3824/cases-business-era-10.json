@@ -1,0 +1,5213 @@
+{
+  "snapshot": "5c3268c8775d03fe1360645a3dfd959d9d24ecee",
+  "cases": [
+    {
+      "index": 6953,
+      "job": "mw_civ_business_owner_t11",
+      "era": "mandalorian_wars",
+      "tier": 11,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 3221009050,
+          "owner": "char_1769530000000_506",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "dantooine",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 94,
+                "morale": 91,
+                "intellect": 27,
+                "combat": 22,
+                "charisma": 30
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1757
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 94,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 94,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 82,
+              "combat": 86,
+              "charisma": 91,
+              "forceLevel": 89
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769530000000_506",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 1580477523,
+          "owner": "char_1769531000000_3412",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "corellia",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 96,
+                "morale": 77,
+                "intellect": 48,
+                "combat": 36,
+                "charisma": 29
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1952
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 96,
+                "morale": 77,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 96,
+                "morale": 77,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 87,
+              "charisma": 96,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769531000000_3412",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 4234913292,
+          "owner": "char_1769532000000_9950",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "dantooine",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 86,
+                "morale": 88,
+                "intellect": 37,
+                "combat": 23,
+                "charisma": 25
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2146
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 86,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 86,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 90,
+              "combat": 73,
+              "charisma": 98,
+              "forceLevel": 96
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769532000000_9950",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3968,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3966,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3962,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769532000000_9950\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769532000000_9950\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769532000000_9950\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769532000000_9950\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769532000000_9950\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769532000000_9950\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769532000000_9950\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769532000000_9950\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769532000000_9950\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769532000000_9950\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769532000000_9950\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769532000000_9950\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769532000000_9950\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769532000000_9950\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769532000000_9950\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3968,
+            "fromKey": "[\"char_1769532000000_9950\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769532000000_9950\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769532000000_9950\",6,-3968,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3966,
+            "fromKey": "[\"char_1769532000000_9950\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769532000000_9950\",7,-3966,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769532000000_9950\",7,-3966,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3962,
+            "fromKey": "[\"char_1769532000000_9950\",7,-3966,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769532000000_9950\",8,-3962,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769532000000_9950\",8,-3962,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 2 more years in current role (2/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6954,
+      "job": "mw_civ_business_owner_t12",
+      "era": "mandalorian_wars",
+      "tier": 12,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 285028883,
+          "owner": "char_1769540000000_3277",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "carida",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 87,
+                "morale": 91,
+                "intellect": 28,
+                "combat": 25,
+                "charisma": 38
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1748
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 87,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 87,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 78,
+              "combat": 78,
+              "charisma": 82,
+              "forceLevel": 85
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769540000000_3277",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 2939464652,
+          "owner": "char_1769541000000_8385",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "nevarro",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 80,
+                "intellect": 41,
+                "combat": 40,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1942
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 81,
+              "combat": 99,
+              "charisma": 72,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769541000000_8385",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1298933125,
+          "owner": "char_1769542000000_5423",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "chandrila",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 90,
+                "morale": 87,
+                "intellect": 37,
+                "combat": 26,
+                "charisma": 36
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2137
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 90,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 90,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 87,
+              "charisma": 80,
+              "forceLevel": 92
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769542000000_5423",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3970,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3965,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3961,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769542000000_5423\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769542000000_5423\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769542000000_5423\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769542000000_5423\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769542000000_5423\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769542000000_5423\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769542000000_5423\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769542000000_5423\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769542000000_5423\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769542000000_5423\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769542000000_5423\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769542000000_5423\",4,-3971,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3970,
+            "fromKey": "[\"char_1769542000000_5423\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769542000000_5423\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769542000000_5423\",5,-3970,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769542000000_5423\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769542000000_5423\",6,-3967,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769542000000_5423\",6,-3967,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3965,
+            "fromKey": "[\"char_1769542000000_5423\",6,-3967,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769542000000_5423\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769542000000_5423\",7,-3965,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3961,
+            "fromKey": "[\"char_1769542000000_5423\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769542000000_5423\",8,-3961,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769542000000_5423\",8,-3961,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 2 more years in current role (1/3 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6955,
+      "job": "mw_civ_business_owner_t13",
+      "era": "mandalorian_wars",
+      "tier": 13,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1190466524,
+          "owner": "char_1769550000000_7112",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "brentaal_iv",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 89,
+                "morale": 87,
+                "intellect": 27,
+                "combat": 28,
+                "charisma": 36
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2300
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 89,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 89,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 90,
+              "combat": 78,
+              "charisma": 83,
+              "forceLevel": 77
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769550000000_7112",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3844902293,
+          "owner": "char_1769551000000_7850",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "fondor",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 78,
+                "intellect": 43,
+                "combat": 25,
+                "charisma": 35
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1694
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 78,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 78,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 98,
+              "combat": 76,
+              "charisma": 88,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769551000000_7850",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2204370766,
+          "owner": "char_1769552000000_5288",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "tython",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 92,
+                "morale": 88,
+                "intellect": 39,
+                "combat": 29,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1889
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 92,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 92,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 95,
+              "combat": 95,
+              "charisma": 75,
+              "forceLevel": 99
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769552000000_5288",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3969,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3963,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          },
+          {
+            "year": -3960,
+            "from": "mw_civ_business_owner_t9",
+            "to": "mw_civ_business_owner_t10",
+            "fromTier": 9,
+            "toTier": 10,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769552000000_5288\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769552000000_5288\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769552000000_5288\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769552000000_5288\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769552000000_5288\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769552000000_5288\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769552000000_5288\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769552000000_5288\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769552000000_5288\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769552000000_5288\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769552000000_5288\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769552000000_5288\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769552000000_5288\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769552000000_5288\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769552000000_5288\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3969,
+            "fromKey": "[\"char_1769552000000_5288\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769552000000_5288\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769552000000_5288\",6,-3969,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769552000000_5288\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769552000000_5288\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769552000000_5288\",7,-3967,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3963,
+            "fromKey": "[\"char_1769552000000_5288\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769552000000_5288\",8,-3963,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769552000000_5288\",8,-3963,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3960,
+            "fromKey": "[\"char_1769552000000_5288\",8,-3963,\"mw_civ_business_owner_t9\"]",
+            "toKey": "[\"char_1769552000000_5288\",9,-3960,\"mw_civ_business_owner_t10\"]",
+            "from": "mw_civ_business_owner_t9",
+            "to": "mw_civ_business_owner_t10",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t9",
+              "toJob": "mw_civ_business_owner_t10",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 9,
+              "toTier": 10,
+              "toKey": "[\"char_1769552000000_5288\",9,-3960,\"mw_civ_business_owner_t10\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 5 more years in current role (0/5 yrs — earn Duty Merit to fast-track)",
+          "Earn career advancement: 3/3 distinct successful outcomes, 1/2 service years, including one tactical operation or exemplary duty. Complete at least one year in this appointment."
+        ]
+      }
+    },
+    {
+      "index": 6956,
+      "job": "mw_civ_business_owner_t14",
+      "era": "mandalorian_wars",
+      "tier": 14,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 2133211511,
+          "owner": "char_1769560000000_9035",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "tatooine",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 88,
+                "morale": 80,
+                "intellect": 31,
+                "combat": 28,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1813
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 88,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 88,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 95,
+              "combat": 74,
+              "charisma": 77,
+              "forceLevel": 85
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769560000000_9035",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 492679984,
+          "owner": "char_1769561000000_9773",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "balmorra",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 35,
+                "combat": 35,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2007
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 88,
+              "charisma": 82,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769561000000_9773",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 3147115753,
+          "owner": "char_1769562000000_510",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "naboo",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 91,
+                "morale": 95,
+                "intellect": 41,
+                "combat": 22,
+                "charisma": 30
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2202
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 91,
+                "morale": 95,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 91,
+                "morale": 95,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 90,
+              "combat": 76,
+              "charisma": 100,
+              "forceLevel": 89
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769562000000_510",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3969,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3963,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769562000000_510\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769562000000_510\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769562000000_510\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769562000000_510\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769562000000_510\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769562000000_510\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769562000000_510\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769562000000_510\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769562000000_510\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769562000000_510\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769562000000_510\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769562000000_510\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769562000000_510\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769562000000_510\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769562000000_510\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3969,
+            "fromKey": "[\"char_1769562000000_510\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769562000000_510\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769562000000_510\",6,-3969,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769562000000_510\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769562000000_510\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769562000000_510\",7,-3967,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3963,
+            "fromKey": "[\"char_1769562000000_510\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769562000000_510\",8,-3963,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769562000000_510\",8,-3963,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 1 more year in current role (3/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6957,
+      "job": "mw_civ_business_owner_t15",
+      "era": "mandalorian_wars",
+      "tier": 15,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 321916819,
+          "owner": "char_1769570000000_2184",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "fondor",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 32,
+                "combat": 20,
+                "charisma": 35
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2116
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 81,
+              "charisma": 84,
+              "forceLevel": 83
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769570000000_2184",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 2976352588,
+          "owner": "char_1769571000000_7292",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "nevarro",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 31,
+                "combat": 36,
+                "charisma": 37
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2311
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 85,
+              "combat": 86,
+              "charisma": 67,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769571000000_7292",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1335821061,
+          "owner": "char_1769572000000_1912",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "chandrila",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 87,
+                "morale": 86,
+                "intellect": 41,
+                "combat": 35,
+                "charisma": 30
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1705
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 87,
+                "morale": 86,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 87,
+                "morale": 86,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 83,
+              "charisma": 84,
+              "forceLevel": 95
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769572000000_1912",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3969,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3964,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          },
+          {
+            "year": -3961,
+            "from": "mw_civ_business_owner_t9",
+            "to": "mw_civ_business_owner_t10",
+            "fromTier": 9,
+            "toTier": 10,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769572000000_1912\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769572000000_1912\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769572000000_1912\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769572000000_1912\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769572000000_1912\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769572000000_1912\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769572000000_1912\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769572000000_1912\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769572000000_1912\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769572000000_1912\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769572000000_1912\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769572000000_1912\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769572000000_1912\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769572000000_1912\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769572000000_1912\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3969,
+            "fromKey": "[\"char_1769572000000_1912\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769572000000_1912\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769572000000_1912\",6,-3969,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769572000000_1912\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769572000000_1912\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769572000000_1912\",7,-3967,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3964,
+            "fromKey": "[\"char_1769572000000_1912\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769572000000_1912\",8,-3964,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769572000000_1912\",8,-3964,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3961,
+            "fromKey": "[\"char_1769572000000_1912\",8,-3964,\"mw_civ_business_owner_t9\"]",
+            "toKey": "[\"char_1769572000000_1912\",9,-3961,\"mw_civ_business_owner_t10\"]",
+            "from": "mw_civ_business_owner_t9",
+            "to": "mw_civ_business_owner_t10",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t9",
+              "toJob": "mw_civ_business_owner_t10",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 9,
+              "toTier": 10,
+              "toKey": "[\"char_1769572000000_1912\",9,-3961,\"mw_civ_business_owner_t10\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 5 more years in current role (1/6 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6958,
+      "job": "mw_civ_business_owner_t16",
+      "era": "mandalorian_wars",
+      "tier": 16,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1483340921,
+          "owner": "char_1769580000000_5631",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "mandalore",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 96,
+                "morale": 81,
+                "intellect": 37,
+                "combat": 41,
+                "charisma": 37
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2230
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 96,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 96,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 92,
+              "combat": 74,
+              "charisma": 90,
+              "forceLevel": 89
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769580000000_5631",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 4137776690,
+          "owner": "char_1769581000000_6369",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "ord_mantell",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 97,
+                "morale": 84,
+                "intellect": 41,
+                "combat": 30,
+                "charisma": 26
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1625
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 97,
+                "morale": 84,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 97,
+                "morale": 84,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 88,
+              "combat": 90,
+              "charisma": 72,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769581000000_6369",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2497245163,
+          "owner": "char_1769582000000_7106",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "naboo",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 87,
+                "morale": 96,
+                "intellect": 33,
+                "combat": 34,
+                "charisma": 39
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1819
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 87,
+                "morale": 96,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 87,
+                "morale": 96,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 97,
+              "combat": 76,
+              "charisma": 77,
+              "forceLevel": 90
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769582000000_7106",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3969,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3966,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3962,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769582000000_7106\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769582000000_7106\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769582000000_7106\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769582000000_7106\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769582000000_7106\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769582000000_7106\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769582000000_7106\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769582000000_7106\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769582000000_7106\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769582000000_7106\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769582000000_7106\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769582000000_7106\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769582000000_7106\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769582000000_7106\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769582000000_7106\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3969,
+            "fromKey": "[\"char_1769582000000_7106\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769582000000_7106\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769582000000_7106\",6,-3969,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3966,
+            "fromKey": "[\"char_1769582000000_7106\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769582000000_7106\",7,-3966,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769582000000_7106\",7,-3966,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3962,
+            "fromKey": "[\"char_1769582000000_7106\",7,-3966,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769582000000_7106\",8,-3962,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769582000000_7106\",8,-3962,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 2 more years in current role (2/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6959,
+      "job": "mw_civ_business_owner_t17",
+      "era": "mandalorian_wars",
+      "tier": 17,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 225657544,
+          "owner": "char_1769590000000_1312",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "anaxes",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 87,
+                "morale": 90,
+                "intellect": 38,
+                "combat": 23,
+                "charisma": 36
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1936
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 87,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 87,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 90,
+              "combat": 85,
+              "charisma": 81,
+              "forceLevel": 90
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769590000000_1312",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 2880093313,
+          "owner": "char_1769591000000_8840",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "geonosis",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 45,
+                "combat": 37,
+                "charisma": 32
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2130
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 90,
+              "combat": 87,
+              "charisma": 87,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769591000000_8840",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1239561786,
+          "owner": "char_1769592000000_1746",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "tython",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 91,
+                "morale": 91,
+                "intellect": 36,
+                "combat": 24,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2325
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 91,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 91,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 96,
+              "combat": 73,
+              "charisma": 89,
+              "forceLevel": 100
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769592000000_1746",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3970,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3968,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3965,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3961,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769592000000_1746\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769592000000_1746\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769592000000_1746\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769592000000_1746\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769592000000_1746\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769592000000_1746\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769592000000_1746\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769592000000_1746\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769592000000_1746\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769592000000_1746\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769592000000_1746\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769592000000_1746\",4,-3971,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3970,
+            "fromKey": "[\"char_1769592000000_1746\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769592000000_1746\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769592000000_1746\",5,-3970,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3968,
+            "fromKey": "[\"char_1769592000000_1746\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769592000000_1746\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769592000000_1746\",6,-3968,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3965,
+            "fromKey": "[\"char_1769592000000_1746\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769592000000_1746\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769592000000_1746\",7,-3965,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3961,
+            "fromKey": "[\"char_1769592000000_1746\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769592000000_1746\",8,-3961,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769592000000_1746\",8,-3961,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 3 more years in current role (1/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6960,
+      "job": "mw_civ_business_owner_t18",
+      "era": "mandalorian_wars",
+      "tier": 18,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 3664391472,
+          "owner": "char_1769600000000_3486",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "taris",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 29,
+                "combat": 30,
+                "charisma": 35
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2032
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 95,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 86,
+              "combat": 91,
+              "charisma": 80,
+              "forceLevel": 83
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769600000000_3486",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 2023859945,
+          "owner": "char_1769601000000_9092",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "coruscant",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 47,
+                "combat": 26,
+                "charisma": 37
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2226
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 97,
+                "morale": 79,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 93,
+              "combat": 87,
+              "charisma": 88,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769601000000_9092",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 383328418,
+          "owner": "char_1769602000000_9830",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "alpheridies",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 87,
+                "morale": 88,
+                "intellect": 39,
+                "combat": 30,
+                "charisma": 27
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1621
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 87,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 87,
+                "morale": 88,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 89,
+              "combat": 81,
+              "charisma": 99,
+              "forceLevel": 100
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769602000000_9830",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3968,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3965,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3962,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769602000000_9830\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769602000000_9830\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769602000000_9830\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769602000000_9830\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769602000000_9830\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769602000000_9830\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769602000000_9830\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769602000000_9830\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769602000000_9830\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769602000000_9830\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769602000000_9830\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769602000000_9830\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769602000000_9830\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769602000000_9830\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769602000000_9830\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3968,
+            "fromKey": "[\"char_1769602000000_9830\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769602000000_9830\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769602000000_9830\",6,-3968,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3965,
+            "fromKey": "[\"char_1769602000000_9830\",6,-3968,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769602000000_9830\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769602000000_9830\",7,-3965,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3962,
+            "fromKey": "[\"char_1769602000000_9830\",7,-3965,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769602000000_9830\",8,-3962,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769602000000_9830\",8,-3962,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 2 more years in current role (2/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6961,
+      "job": "mw_civ_business_owner_t19",
+      "era": "mandalorian_wars",
+      "tier": 19,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 2874787276,
+          "owner": "char_1769610000000_951",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "coruscant",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 89,
+                "morale": 90,
+                "intellect": 33,
+                "combat": 21,
+                "charisma": 37
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1777
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 89,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 89,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 92,
+              "combat": 68,
+              "charisma": 95,
+              "forceLevel": 97
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769610000000_951",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 1234255749,
+          "owner": "char_1769611000000_7121",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "coruscant",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 35,
+                "combat": 31,
+                "charisma": 36
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1972
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 81,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 88,
+              "combat": 88,
+              "charisma": 68,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769611000000_7121",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 3888691518,
+          "owner": "char_1769612000000_27",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "alpheridies",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 92,
+                "morale": 90,
+                "intellect": 41,
+                "combat": 35,
+                "charisma": 27
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2166
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 92,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 92,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 93,
+              "combat": 95,
+              "charisma": 83,
+              "forceLevel": 100
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769612000000_27",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3972,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3969,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3963,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769612000000_27\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769612000000_27\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769612000000_27\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769612000000_27\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769612000000_27\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769612000000_27\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769612000000_27\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769612000000_27\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769612000000_27\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3972,
+            "fromKey": "[\"char_1769612000000_27\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769612000000_27\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769612000000_27\",4,-3972,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769612000000_27\",4,-3972,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769612000000_27\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769612000000_27\",5,-3971,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3969,
+            "fromKey": "[\"char_1769612000000_27\",5,-3971,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769612000000_27\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769612000000_27\",6,-3969,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769612000000_27\",6,-3969,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769612000000_27\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769612000000_27\",7,-3967,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3963,
+            "fromKey": "[\"char_1769612000000_27\",7,-3967,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769612000000_27\",8,-3963,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769612000000_27\",8,-3963,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 1 more year in current role (3/4 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 6963,
+      "job": "mw_civ_business_owner_t20",
+      "era": "mandalorian_wars",
+      "tier": 20,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "status": "entry-ineligible",
+      "reason": "controlled-predecessor-ended:era-closure",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b233-29bc190b0e7bf1d3.jsonl",
+      "batchSha": "d4858db28f4b598636f68f83930badf2209fc7a2",
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 4231699542,
+          "owner": "char_1769630000000_3178",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "concord_dawn",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 95,
+                "morale": 80,
+                "intellect": 30,
+                "combat": 23,
+                "charisma": 31
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 1936
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 95,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 95,
+                "morale": 80,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 76,
+              "combat": 94,
+              "charisma": 68,
+              "forceLevel": 82
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769630000000_3178",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 2591168015,
+          "owner": "char_1769631000000_4020",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "droid",
+            "requestedSite": null,
+            "species": "droid",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "bespin",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              120,
+              240
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 96,
+                "morale": 87,
+                "intellect": 34,
+                "combat": 32,
+                "charisma": 37
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2130
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 96,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 96,
+                "morale": 87,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 94,
+              "combat": 93,
+              "charisma": 77,
+              "forceLevel": 62
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769631000000_4020",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 950636488,
+          "owner": "char_1769632000000_3461",
+          "status": "entry-ineligible",
+          "reason": "controlled-predecessor-ended:era-closure",
+          "preEntryYears": 17,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "miraluka",
+            "requestedSite": null,
+            "species": "miraluka",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "jedha",
+            "faction": "independent_civilian",
+            "initialYear": -3976,
+            "lifeSpan": [
+              74,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 86,
+                "morale": 82,
+                "intellect": 42,
+                "combat": 22,
+                "charisma": 26
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 2325
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 86,
+                "morale": 82,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 86,
+                "morale": 82,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 83,
+              "combat": 86,
+              "charisma": 75,
+              "forceLevel": 97
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": {
+            "jobId": "mw_civ_business_owner",
+            "year": -3976,
+            "owner": "char_1769632000000_3461",
+            "beforeCredits": 3000,
+            "afterCredits": 3000,
+            "actualDelta": 0,
+            "controlledInduced": true,
+            "interpretation": "actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth"
+          }
+        }
+      ],
+      "final": {
+        "age": 33,
+        "year": -3959,
+        "era": "jedi_civil_war",
+        "job": null,
+        "alive": true,
+        "preEntryYears": 17,
+        "actualEntry": false,
+        "preEntryPromotions": [
+          {
+            "year": -3975,
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "gateMet": true
+          },
+          {
+            "year": -3974,
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "fromTier": 2,
+            "toTier": 3,
+            "gateMet": true
+          },
+          {
+            "year": -3973,
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "fromTier": 3,
+            "toTier": 4,
+            "gateMet": true
+          },
+          {
+            "year": -3971,
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "fromTier": 4,
+            "toTier": 5,
+            "gateMet": true
+          },
+          {
+            "year": -3970,
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "fromTier": 5,
+            "toTier": 6,
+            "gateMet": true
+          },
+          {
+            "year": -3967,
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "fromTier": 6,
+            "toTier": 7,
+            "gateMet": true
+          },
+          {
+            "year": -3964,
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "fromTier": 7,
+            "toTier": 8,
+            "gateMet": true
+          },
+          {
+            "year": -3960,
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "fromTier": 8,
+            "toTier": 9,
+            "gateMet": true
+          }
+        ],
+        "careerTransitions": [
+          {
+            "year": -3975,
+            "fromKey": "[\"char_1769632000000_3461\",0,-3976,\"mw_civ_business_owner\"]",
+            "toKey": "[\"char_1769632000000_3461\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "from": "mw_civ_business_owner",
+            "to": "mw_civ_business_owner_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner",
+              "toJob": "mw_civ_business_owner_t2",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1769632000000_3461\",1,-3975,\"mw_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3974,
+            "fromKey": "[\"char_1769632000000_3461\",1,-3975,\"mw_civ_business_owner_t2\"]",
+            "toKey": "[\"char_1769632000000_3461\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "from": "mw_civ_business_owner_t2",
+            "to": "mw_civ_business_owner_t3",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t2",
+              "toJob": "mw_civ_business_owner_t3",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 2,
+              "toTier": 3,
+              "toKey": "[\"char_1769632000000_3461\",2,-3974,\"mw_civ_business_owner_t3\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3973,
+            "fromKey": "[\"char_1769632000000_3461\",2,-3974,\"mw_civ_business_owner_t3\"]",
+            "toKey": "[\"char_1769632000000_3461\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "from": "mw_civ_business_owner_t3",
+            "to": "mw_civ_business_owner_t4",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t3",
+              "toJob": "mw_civ_business_owner_t4",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 3,
+              "toTier": 4,
+              "toKey": "[\"char_1769632000000_3461\",3,-3973,\"mw_civ_business_owner_t4\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3971,
+            "fromKey": "[\"char_1769632000000_3461\",3,-3973,\"mw_civ_business_owner_t4\"]",
+            "toKey": "[\"char_1769632000000_3461\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "from": "mw_civ_business_owner_t4",
+            "to": "mw_civ_business_owner_t5",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t4",
+              "toJob": "mw_civ_business_owner_t5",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 4,
+              "toTier": 5,
+              "toKey": "[\"char_1769632000000_3461\",4,-3971,\"mw_civ_business_owner_t5\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3970,
+            "fromKey": "[\"char_1769632000000_3461\",4,-3971,\"mw_civ_business_owner_t5\"]",
+            "toKey": "[\"char_1769632000000_3461\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "from": "mw_civ_business_owner_t5",
+            "to": "mw_civ_business_owner_t6",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t5",
+              "toJob": "mw_civ_business_owner_t6",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 5,
+              "toTier": 6,
+              "toKey": "[\"char_1769632000000_3461\",5,-3970,\"mw_civ_business_owner_t6\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3967,
+            "fromKey": "[\"char_1769632000000_3461\",5,-3970,\"mw_civ_business_owner_t6\"]",
+            "toKey": "[\"char_1769632000000_3461\",6,-3967,\"mw_civ_business_owner_t7\"]",
+            "from": "mw_civ_business_owner_t6",
+            "to": "mw_civ_business_owner_t7",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t6",
+              "toJob": "mw_civ_business_owner_t7",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 6,
+              "toTier": 7,
+              "toKey": "[\"char_1769632000000_3461\",6,-3967,\"mw_civ_business_owner_t7\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3964,
+            "fromKey": "[\"char_1769632000000_3461\",6,-3967,\"mw_civ_business_owner_t7\"]",
+            "toKey": "[\"char_1769632000000_3461\",7,-3964,\"mw_civ_business_owner_t8\"]",
+            "from": "mw_civ_business_owner_t7",
+            "to": "mw_civ_business_owner_t8",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t7",
+              "toJob": "mw_civ_business_owner_t8",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 7,
+              "toTier": 8,
+              "toKey": "[\"char_1769632000000_3461\",7,-3964,\"mw_civ_business_owner_t8\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": -3960,
+            "fromKey": "[\"char_1769632000000_3461\",7,-3964,\"mw_civ_business_owner_t8\"]",
+            "toKey": "[\"char_1769632000000_3461\",8,-3960,\"mw_civ_business_owner_t9\"]",
+            "from": "mw_civ_business_owner_t8",
+            "to": "mw_civ_business_owner_t9",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "mw_civ_business_owner_t8",
+              "toJob": "mw_civ_business_owner_t9",
+              "sourceLink": "next",
+              "fromEra": "mandalorian_wars",
+              "toEra": "mandalorian_wars",
+              "fromTier": 8,
+              "toTier": 9,
+              "toKey": "[\"char_1769632000000_3461\",8,-3960,\"mw_civ_business_owner_t9\"]"
+            },
+            "successorStationVerified": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 3 more years in current role (0/3 yrs — earn Duty Merit to fast-track)",
+          "Earn career advancement: 3/2 distinct successful outcomes, 1/1 service years, including one tactical operation or exemplary duty. Complete at least one year in this appointment."
+        ]
+      }
+    }
+  ]
+}
