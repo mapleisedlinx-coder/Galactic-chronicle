@@ -16,6 +16,7 @@ import { getEventEntranceClasses } from '../engine/eventAnimations';
 import { resolveEraTransitionScene } from '../engine/animatedEventScenes';
 import { AnimatedEventScene } from './AnimatedEventScene';
 import { SheetGrabHandle } from './UnifiedSheetModal';
+import { priorTransitionAppointment, transitionAuthorityReadiness, transitionCareerTerms } from '../engine/transitionTerms';
 
 interface TransitionAlertModalProps {
   transition: EraTransition;
@@ -37,6 +38,8 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   const factionOutcome = getTransitionOutcomeForCharacter(transition, state, catalog);
   const tierAuthority = getTierAuthorityProfile(state, catalog);
   const currentFaction = getFactionById(catalog, state.factionId);
+  const prior=priorTransitionAppointment(state,catalog);
+  const readiness=transitionAuthorityReadiness(state.age,tierAuthority.rankTier,factionOutcome.choices);
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
   const guardianLed = state.age < MIN_DEFECTION_AGE;
@@ -117,44 +120,6 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             {transition.global_announcement}
           </p>
 
-          {transitionLore && (
-            <div className="rounded-xl border border-[#4D262D] bg-[#160D11]">
-              <button
-                type="button"
-                data-testid="transition-lore-toggle"
-                aria-expanded={archiveOpen}
-                onClick={() => setArchiveOpen((v) => !v)}
-                className="w-full min-h-[40px] px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs font-medium text-[#F4D18C] hover:text-white transition-colors"
-              >
-                <span className="inline-flex items-center gap-2 min-w-0">
-                  <BookOpen className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                  <span className="truncate">
-                    Historical Archive: <span className="text-white font-semibold">{transitionLore.title}</span>
-                  </span>
-                </span>
-                {archiveOpen ? (
-                  <ChevronUp className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
-                )}
-              </button>
-              {archiveOpen && (
-                <div className="px-3.5 pb-3.5 pt-2 border-t border-[#3B1E24] space-y-1.5 text-xs">
-                  <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
-                    {transitionLore.subtitle}
-                  </div>
-                  <p className="text-[#E2E8F0] leading-relaxed">{transitionLore.body}</p>
-                  {transitionLore.keyFigures.length > 0 && (
-                    <div className="font-mono-tabular text-[11px] text-[#C7B8B8]">
-                      Key Figures:{' '}
-                      <span className="text-[#F8D07A]">{transitionLore.keyFigures.join(' · ')}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
           {/* Faction-Specific Situation Briefing */}
           <div className="rounded-xl border border-[#E0A43E]/45 bg-[#1B1315] p-4 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -163,7 +128,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 {currentFaction?.name ?? state.factionId} Directive
               </div>
               <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                {guardianLed ? 'Household safety · Guardian-led' : `Tier ${tierAuthority.rankTier} Authority · ${tierAuthority.impactPct}% Galactic Impact`}
+                {guardianLed ? 'Household safety · Guardian-led' : tierAuthority.effectiveAuthorityTier>0 ? `Current Tier ${tierAuthority.effectiveAuthorityTier} authority · ${tierAuthority.impactPct}% impact` : prior.title?'Current role · no political command':'No active appointment authority'}
               </span>
             </div>
             <p className="text-sm text-[#E2E8F0] leading-relaxed">
@@ -173,20 +138,12 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               data-testid="transition-tier-readiness"
               className="pt-2 border-t border-white/10 font-mono-tabular text-[11px] flex flex-wrap items-center gap-x-3 gap-y-1"
             >
-              <span className={tierAuthority.rankTier >= 6 ? 'text-[#4EBA87]' : 'text-[#CBD5E1]'}>
-                Faction Survival (Tier 6+):{' '}
-                <strong>{tierAuthority.rankTier >= 6 ? 'Ready' : `Locked (Tier ${tierAuthority.rankTier}/6)`}</strong>
+              <span className={readiness.preservation?'text-[#4EBA87]':'text-[#CBD5E1]'}>
+                Faction Survival (Tier 6+): <strong>{readiness.preservationText}</strong>
               </span>
               <span className="text-[#475569]" aria-hidden="true">·</span>
-              <span className={tierAuthority.rankTier >= 15 ? 'text-[#38BDF8]' : tierAuthority.rankTier >= 14 ? 'text-[#F4D18C]' : 'text-[#CBD5E1]'}>
-                True Supremacy (Tier 15+):{' '}
-                <strong>
-                  {tierAuthority.rankTier >= 15
-                    ? 'Ready'
-                    : tierAuthority.rankTier >= 14
-                      ? 'Threshold (14/15)'
-                      : `Locked (Tier ${tierAuthority.rankTier}/15)`}
-                </strong>
+              <span className={readiness.divergence?'text-[#38BDF8]':'text-[#CBD5E1]'}>
+                True Supremacy (Tier 15+): <strong>{readiness.divergenceText}</strong>
               </span>
             </div>}
           </div>
@@ -205,6 +162,11 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             </div>
           )}
 
+          {!guardianLed && <section data-testid="transition-prior-appointment" className="rounded-xl border border-white/10 bg-[#101B28] p-3 text-xs space-y-1 break-words">
+            <h3 className="text-sm font-bold text-white">Your life before this decision</h3>
+            <p>{prior.title?`${prior.title}${prior.rank===undefined?'':` (Tier ${prior.rank})`}${prior.station?` · verified employer on ${prior.station}`:''}`:'No recorded active posting'}</p>
+            <p>Current world: {catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??'Not verified'}. Historical highest rank does not grant current command.</p>
+          </section>}
           {/* Branching Survival / Allegiance / Timeline Divergence Choices */}
           <div className="space-y-3">
             <div className="font-mono-tabular text-xs uppercase tracking-wider text-[#F4B860]">
@@ -224,6 +186,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 transition.to_era
               );
 
+              const terms=transitionCareerTerms(state,catalog,continuation);
               const throneTier = Math.max(15, tierAuthority.rankTier);
               const throneRoman =
                 throneTier >= 20
@@ -238,15 +201,13 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                           ? 'XVI'
                           : 'XV';
 
-              let roleText = isMinor ? 'Youth Dependent' : 'Unassigned / Exile';
+              let roleText = isMinor ? 'Youth Dependent' : 'No new appointment';
               let roleTone = 'text-[#E2E8F0]';
               if (isDivergence) {
                 roleText = `Sovereign Apex Command (Tier ${throneRoman} Throne)`;
                 roleTone = 'text-[#7DD3FC]';
               } else if (isPreservation) {
-                roleText = continuation.job
-                  ? `${continuation.job.title} (Tier ${continuation.job.rankTier} — Rank & Ladder Retained)`
-                  : `Current Command Retained (Tier ${tierAuthority.rankTier})`;
+                roleText = prior.title?`${prior.title} (Tier ${prior.rank??tierAuthority.rankTier} — Current Command Retained)`:`Current Command Retained (Tier ${tierAuthority.rankTier})`;
                 roleTone = 'text-[#F8D07A]';
               } else if (choice.new_job_id) {
                 if (continuation.eligible && continuation.job) {
@@ -279,7 +240,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                       ? 'transition-divergence-choice'
                       : isPreservation
                         ? 'transition-preservation-choice'
-                        : guardianLed ? 'transition-guardian-choice' : undefined
+                        : guardianLed ? 'transition-guardian-choice' : 'transition-choice-'+choice.id
                   }
                   className={`w-full min-h-[56px] text-left rounded-xl p-4 transition-colors active:scale-[0.99] disabled:opacity-50 ${
                     isDivergence
@@ -308,7 +269,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         Faction Survival · Tier {choice.minRankTier ?? 6}+ Command Continuity
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#7DD3FC]">
-                        Prevents Collapse · Promote to Tier XV+ for Throne
+                        Preserves current role · no new rank
                       </span>
                     </div>
                   )}
@@ -337,13 +298,10 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                     <span>
                       Role → <strong className={roleTone}>{roleText}</strong>
                     </span>
-                    {retainedYears > 0 && (
+                    {(isDivergence||isPreservation)&&retainedYears > 0 && (
                       <span className="text-[#6EE7B7]">
                         Retains {retainedYears} yr{retainedYears === 1 ? '' : 's'} tenure
                       </span>
-                    )}
-                    {!isDivergence && !isPreservation && continuation.eligible && !continuation.matchedFromCareer && continuation.previousJobTitle && ((state.yearsInCurrentJob ?? 0) > 0 || (state.promotionMerit ?? 0) > 0) && (
-                      <span className="text-[#CBD5E1]">New appointment · prior tenure and merit do not transfer</span>
                     )}
                     {typeof choice.force_alignment_delta === 'number' &&
                       choice.force_alignment_delta !== 0 && (
@@ -377,10 +335,54 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         </span>
                       ))}
                   </div>
+                  {!isDivergence&&!isPreservation&&<div data-testid="transition-career-terms" className="mt-2 pt-2 border-t border-white/10 text-xs text-[#CBD5E1] space-y-1 break-words">
+                    <p className="text-[#93D5FF]">{terms.location}</p>
+                    {!guardianLed&&terms.kind==='unassigned'&&<p>{terms.posting}</p>}
+                    <p>{terms.terms}</p>{terms.authority&&<p>{terms.authority}</p>}
+                  </div>}
                 </button>
               );
             })}
           </div>
+
+          {transitionLore && (
+            <div className="rounded-xl border border-[#4D262D] bg-[#160D11]">
+              <button
+                type="button"
+                data-testid="transition-lore-toggle"
+                aria-expanded={archiveOpen}
+                onClick={() => setArchiveOpen((v) => !v)}
+                className="w-full min-h-[44px] px-3.5 py-2 text-left flex items-center justify-between gap-2 text-xs font-medium text-[#F4D18C] hover:text-white transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <BookOpen className="w-3.5 h-3.5 text-[#E0A43E] shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    Historical Archive: <span className="text-white font-semibold">{transitionLore.title}</span>
+                  </span>
+                </span>
+                {archiveOpen ? (
+                  <ChevronUp className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[#C7B8B8] shrink-0" aria-hidden="true" />
+                )}
+              </button>
+              {archiveOpen && (
+                <div className="px-3.5 pb-3.5 pt-2 border-t border-[#3B1E24] space-y-1.5 text-xs">
+                  <div className="font-mono-tabular text-[11px] text-[#E0A43E]">
+                    {transitionLore.subtitle}
+                  </div>
+                  <p className="text-[#E2E8F0] leading-relaxed">{transitionLore.body}</p>
+                  {transitionLore.keyFigures.length > 0 && (
+                    <div className="font-mono-tabular text-[11px] text-[#C7B8B8]">
+                      Key Figures:{' '}
+                      <span className="text-[#F8D07A]">{transitionLore.keyFigures.join(' · ')}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
         </div>
       </div>
     </div>

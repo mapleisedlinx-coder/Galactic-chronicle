@@ -78,12 +78,44 @@ try{
  await b.title();await b.openSaves();await b.id('save-select-slot_1').tap();
  const downloaded=b.p.waitForEvent('download');await b.id('export-active-slot-btn').tap();const dl=await downloaded;
  const payload=await readFile(await dl.path()),envelope=JSON.parse(payload.toString());assert.equal(envelope.state.id,before.id);assert.equal(envelope.state.credits,-321);assert.equal(envelope.state.sandboxRules.difficulty,'hard');
- async function put(content){await b.id('dynasty-backup-file-input').setInputFiles({name:'portable.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(content))});}
+ async function put(content,name='portable.json'){await b.id('dynasty-backup-file-input').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(content))});}
  await put(envelope);const restore=b.id('dynasty-restore-preview-card');await restore.waitFor();await b.id('restore-target-slot_3').tap();
  assert.match(await restore.innerText(),/Protected QA Citizen/);await sizes(b,restore,restore.locator('button:visible'));
- await b.id('cancel-dynasty-restore-btn').tap();assert.equal(await b.read('slot_3'),null);
- await put({...envelope,schemaVersion:999999});await b.id('dynasty-backup-feedback').waitFor();assert.match(await b.id('dynasty-backup-feedback').innerText(),/unsupported|incompatible|version/i);assert.equal(await restore.count(),0);assert.equal(await b.read('slot_3'),null);
- await put(envelope);await restore.waitFor();await b.id('restore-target-slot_3').tap();await b.id('confirm-dynasty-restore-btn').tap();
+ const feedback=b.id('dynasty-backup-feedback');
+ const unsupported=/Unsupported single-life save schema version\./i;
+ const invalid={...envelope,schemaVersion:999999};
+ const waitRejected=async()=>{await feedback.filter({hasText:unsupported}).waitFor();assert.match(await feedback.innerText(),/unsupported|incompatible|version/i);assert.equal(await restore.count(),0);assert.equal(await b.read('slot_3'),null);};
+ await b.id('cancel-dynasty-restore-btn').tap();await restore.waitFor({state:'hidden'});
+ await feedback.filter({hasText:/Restore preview canceled\. No backup was imported\./}).waitFor();assert.equal(await b.read('slot_3'),null);
+ await put(invalid);await waitRejected();
+ // Exercise the real file input and File.text promise, not a mocked parser.
+ // A controlled delay forces the older read to resolve after a newer file.
+ // The latest selection must own the message, preview and destination.
+ await b.p.evaluate(()=>{
+  const original=File.prototype.text;const gates={};window.__qaBackupReadGates=gates;window.__qaRestoreFileText=()=>{File.prototype.text=original;};
+  File.prototype.text=function(){
+   if(!this.name.startsWith('slow-qa-'))return original.call(this);
+   const file=this;
+   return new Promise((resolve,reject)=>{const gate={finished:false,release:()=>{original.call(file).then(raw=>{resolve(raw);setTimeout(()=>{gate.finished=true;},0);},err=>{reject(err);setTimeout(()=>{gate.finished=true;},0);});}};gates[file.name]=gate;});
+  };
+ });
+ async function waitReading(name){await b.p.waitForFunction(name=>Boolean(window.__qaBackupReadGates?.[name]),name);await feedback.filter({hasText:/Reading backup\. Nothing has been written\./}).waitFor();assert.equal(await restore.count(),0);assert.equal(await b.id('confirm-dynasty-restore-btn').count(),0);}
+ async function releaseRead(name){await b.p.evaluate(name=>window.__qaBackupReadGates[name].release(),name);await b.p.waitForFunction(name=>window.__qaBackupReadGates[name].finished,name);await b.p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));}
+ const protectedBeforeRace=await b.read('slot_1');
+ await put(envelope,'slow-qa-valid.json');await waitReading('slow-qa-valid.json');
+ await put(invalid,'newer-invalid.json');await waitRejected();
+ await releaseRead('slow-qa-valid.json');await waitRejected();
+ assert.deepEqual(await b.read('slot_1'),protectedBeforeRace);assert.equal(await b.read('slot_2'),null);assert.equal(await b.read('slot_3'),null);
+ // Conversely a delayed invalid file cannot clear a newer valid preview.
+ await put(invalid,'slow-qa-invalid.json');await waitReading('slow-qa-invalid.json');
+ await put(envelope,'newer-valid.json');await restore.waitFor();await b.id('restore-target-slot_3').tap();
+ await feedback.filter({hasText:/Validated Single Character Save/}).waitFor();
+ await releaseRead('slow-qa-invalid.json');assert.match(await feedback.innerText(),/Validated Single Character Save/);
+ assert.equal(await b.id('restore-target-slot_3').getAttribute('aria-pressed'),'true');assert.match(await restore.innerText(),/Protected QA Citizen/);
+ assert.deepEqual(await b.read('slot_1'),protectedBeforeRace);assert.equal(await b.read('slot_2'),null);assert.equal(await b.read('slot_3'),null);
+ await sizes(b,restore,restore.locator('button:visible'));
+ await b.p.evaluate(()=>{window.__qaRestoreFileText();delete window.__qaBackupReadGates;delete window.__qaRestoreFileText;});
+ await b.id('confirm-dynasty-restore-btn').tap();
  await b.p.waitForFunction(({key,owner})=>JSON.parse(localStorage.getItem(key)||'{}').slot_3?.state?.id===owner,{key,owner:before.id});const imported=await b.read('slot_3');
  assert.equal(imported.credits,-321);assert.equal(imported.sandboxRules.difficulty,'hard');assert.deepEqual(imported.timeline??null,envelope.state.timeline??null);assert.equal(imported.eraId,before.eraId);assert.equal(imported.currentYear,before.currentYear);assert.equal((await b.read('slot_1')).id,before.id);
  // A portable copy can share the exact character ID. A title card is

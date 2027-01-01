@@ -277,28 +277,41 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
   return {...s,relationships,stats:morale?{...s.stats,morale:clamp(s.stats.morale+morale,0,100)}:s.stats,chronicle:entries.length?prependChronicle(entries,s.chronicle):s.chronicle};
 }
 export function contactInvitations(s:Life) {
-  if(lifeDecisionBusy(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
-  const idCount=new Map<string,number>();for(const r of s.relationships)idCount.set(r.id,(idCount.get(r.id)??0)+1);
+  if(contactReplyLocked(s)||s.age<6||s.sandboxRules?.challenge!=null)return [];
+  const idCount=new Map<string,number>(),identityCount=new Map<string,number>(),invitationCount=new Map<string,number>();
+  for(const r of s.relationships){
+    idCount.set(r.id,(idCount.get(r.id)??0)+1);
+    const key=identityFor(r).key;identityCount.set(key,(identityCount.get(key)??0)+1);
+    const i=r.autonomousLife?.invitation;
+    if(i?.owner===s.id&&typeof i.id==='string')invitationCount.set(i.id,(invitationCount.get(i.id)??0)+1);
+  }
   return s.relationships.flatMap(person=>{
     const invitation=person.autonomousLife?.invitation;
-    return invitation&&person.autonomousLife?.contactId===person.id&&invitation.owner===s.id&&(invitation.route===undefined||invitation.route===interwovenRoute(s))&&(invitation.contactId===undefined||invitation.contactId===person.id&&invitation.id===contactInvitationId(person.id,invitation.year,invitation.route))&&idCount.get(person.id)===1&&invitation.year<=s.currentYear&&s.currentYear-invitation.year<=2&&reachable(s,person)?[{person,invitation}]:[];
+    return invitation&&typeof invitation.id==='string'&&!!invitation.id&&Number.isSafeInteger(invitation.year)&&person.autonomousLife?.contactId===person.id&&invitation.owner===s.id&&(invitation.route===undefined||invitation.route===interwovenRoute(s))&&(invitation.contactId===undefined||invitation.contactId===person.id&&invitation.id===contactInvitationId(person.id,invitation.year,invitation.route))&&idCount.get(person.id)===1&&identityCount.get(identityFor(person).key)===1&&invitationCount.get(invitation.id)===1&&invitation.year<=s.currentYear&&s.currentYear-invitation.year<=2&&reachable(s,person)?[{person,invitation}]:[];
   }).sort((a,b)=>Number(b.invitation.kind==='crisis')-Number(a.invitation.kind==='crisis')||a.invitation.year-b.invitation.year||b.person.affinity-a.person.affinity);
 }
 export type ContactReply='support'|'listen'|'pass';
 export function contactReplyLocked(s:Life):boolean {
-  return lifeDecisionBusy(s);
+  return lifeDecisionBusy(s)||!!s.pendingProceduralEvent;
+}
+/** One checked offer powers mail, agenda and settlement. A transfer can only
+ * charge the household if the actual recipient can receive the full amount. */
+export function contactReplyOffer(s:Life,id:string,reply:ContactReply){
+  if(!['support','listen','pass'].includes(reply))return;
+  const match=contactInvitations(s).find(x=>x.invitation.id===id);if(!match)return;
+  const cost=reply==='support'?150:0, savings=match.person.autonomousLife!.savings;
+  const lock=reply!=='support'?undefined:s.age<18||match.invitation.kind!=='crisis'?'Only adults can send help in response to a crisis.':
+    !Number.isFinite(s.credits)||s.credits<cost?'Need 150 cr':
+    !Number.isFinite(savings)||savings<0||savings>1_000_000-cost?'The recipient cannot receive the full transfer. You can still listen or acknowledge their news.':undefined;
+  return {...match,cost,lock};
 }
 export function replyToContact(s:Life,id:string,reply:ContactReply):Life {
-  if(!['support','listen','pass'].includes(reply)||contactReplyLocked(s))return s;
-  const matches=contactInvitations(s).filter(x=>x.invitation.id===id);
-  const match=matches.length===1?matches[0]:undefined;
-  if(!match)return s;
-  const {person,invitation}=match;
-  const cost=reply==='support'?150:0;
-  if(reply==='support'&&(s.age<18||s.credits<cost||invitation.kind!=='crisis'))return s;
+  const match=contactReplyOffer(s,id,reply);
+  if(!match||match.lock)return s;
+  const {person,invitation,cost}=match;
   const text=reply==='support'? 'You sent '+person.name+' 150 credits for essentials.':reply==='listen'?'You listened to '+person.name+' and stayed in touch.':'You acknowledged '+person.name+'’s news without making a commitment.';
   const updated=remember(s,recordPersonInteraction(s,{...person,affinity:clamp(person.affinity+(reply==='support'?8:reply==='listen'?4:0),0,100),
-    autonomousLife:{...person.autonomousLife!,invitation:undefined,savings:clamp(person.autonomousLife!.savings+cost,0,1_000_000)}},reply==='support'?'support':reply==='listen'?'listen':'pass',text),text);
+    autonomousLife:{...person.autonomousLife!,invitation:undefined,savings:cost?person.autonomousLife!.savings+cost:person.autonomousLife!.savings}},reply==='support'?'support':reply==='listen'?'listen':'pass',text),text);
   const entry:ChronicleEntry={id:makeUniqueChronicleId('contact-reply',s.currentYear,s.chronicle,s.age),year:s.currentYear,age:s.age,type:'life',title:invitation.title,body:text};
   return {...s,credits:s.credits-cost,relationships:s.relationships.map(r=>r.id===person.id?updated:r),chronicle:prependChronicle(entry,s.chronicle)};
 }

@@ -48,7 +48,7 @@ import { getRequiredPlanetsForJob, checkJobEligibility } from '../src/engine/sim
 import { getJobMinimumAge } from '../src/engine/ageAndRoleGates.ts';
 import { MIN_DEFECTION_AGE } from '../src/engine/enginePrimitives.ts';
 import { JEDI_YOUNGLING_CONFIG } from '../src/engine/jediYounglingRecruitment.ts';
-import { checkPromotionEligibility, promoteCharacter } from '../src/engine/simulation/promotions.ts';
+import { checkPromotionEligibility, getBranchTargetIds, promoteCharacter } from '../src/engine/simulation/promotions.ts';
 import { getActiveFactionsForEra, getJobById, checkCrimeEligibility } from '../src/engine/catalogIndex.ts';
 import { commitCrimeSidegig } from '../src/engine/prisonAndCrime.ts';
 import { trainOnce } from '../src/engine/training.ts';
@@ -66,6 +66,27 @@ function candidates(c,era,path) {
   .sort((a,b)=>Number(path==='force'&&b.faction==='jedi_order')-Number(path==='force'&&a.faction==='jedi_order')||getJobMinimumAge(a)-getJobMinimumAge(b)||a.riskLevel.annualFatalityChance-b.riskLevel.annualFatalityChance||a.id.localeCompare(b.id));
 }
 
+// Opt-in only; the original kernel/policy remains unchanged for existing checks.
+const releaseSentinel=process.argv.includes('--release-sentinel');
+const releaseAudit={policyVersion:1,annualReceipts:0,receiptLines:0,receiptRevised:0,openingNegativeYears:0,ceilingYears:0,ceilingRoutineAvailableYears:0,ceilingDutyAttempts:0,ceilingDutyAccepted:0,ceilingDutyPassed:0,ceilingNoRoutineYears:0,terminalIdentityChecks:0};
+const moneyCents=x=>{assert.ok(Number.isFinite(x),'finite receipt amount');return Math.round(x*100);};
+function inspectSentinelReceipt(before,after,label){
+  const receipt=after.lastBudget?.receipt;
+  assert.ok(receipt,label+' actual annual receipt');
+  assert.equal(receipt.ownerId,before.id,label+' actual receipt owner');
+  assert.equal(after.id,before.id,label+' annual owner continuity');
+  assert.equal(receipt.year,after.currentYear,label+' receipt year');
+  assert.equal(after.currentYear,before.currentYear+1,label+' calendar advancement');
+  assert.equal(moneyCents(receipt.openingCredits),moneyCents(before.credits),label+' signed receipt opening');
+  assert.equal(moneyCents(receipt.closingCredits),moneyCents(after.credits),label+' signed receipt closing');
+  assert.ok(Array.isArray(receipt.lines),label+' receipt lines');
+  assert.ok(typeof receipt.revised==='boolean',label+' receipt revision indicator');
+  let sum=0;
+  for(const line of receipt.lines){assert.equal(line.owner,'household',label+' receipt line owner');assert.equal(line.year,receipt.year,label+' line year');assert.ok(line.sourceId&&line.reason,label+' receipt line source and reason');sum+=moneyCents(line.amount);}
+  assert.equal(sum,moneyCents(receipt.closingCredits)-moneyCents(receipt.openingCredits),label+' annual cents reconciliation');
+  assert.equal(sum,moneyCents(after.lastBudget.actual),label+' actual budget net');
+  releaseAudit.annualReceipts++;releaseAudit.receiptLines+=receipt.lines.length;releaseAudit.receiptRevised+=Number(receipt.revised);releaseAudit.openingNegativeYears+=Number(before.credits<0);
+}
 const rhythmJournal=process.argv.find(a=>a.startsWith('--rhythm-journal='))?.split('=')[1];
 const seedAmbient=process.argv.includes('--seed-ambient');
 const nativeRandom=Math.random;
@@ -75,19 +96,24 @@ const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')
 assert.ok(['casual','standard','hard','survival'].includes(difficulty),'valid difficulty');
 const workPolicy=process.argv.find(a=>a.startsWith('--work-policy='))?.split('=')[1]??'adaptive';
 assert.ok(['adaptive','fixed','passive'].includes(workPolicy),'valid work policy');
+if(releaseSentinel)assert.ok(seedAmbient&&workPolicy==='adaptive'&&process.argv.includes('--definitive'),'release sentinel requires deterministic definitive adaptive policy');
 const generationLimit=Number(process.argv.find(a=>a.startsWith('--generations='))?.split('=')[1]??1);
 assert.ok(Number.isSafeInteger(generationLimit)&&generationLimit>=1&&generationLimit<=10,'generation count 1–10');
 const multi=generationLimit>1;
+if(releaseSentinel)assert.ok(generationLimit===1&&start===0&&(count===90||count===6),'release sentinel is one ordered 90-cell cohort or six-case smoke');
 const definitive=multi||process.argv.includes('--definitive');
 const ownStory=definitive||process.argv.includes('--own-story');
 const galaxyAlive=ownStory||process.argv.includes('--galaxy-alive');
 const catalogs = new Map(BASE_CATALOG.eras.map(e => [e.id, buildCatalogForEra(e.id)]));
 const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHeir:0, adoptedHeirs:0, generationLives:{}, dynastyNarratives:0, majorDecisions:0, authorityReviews:0, interviews:0, designatedHeirs:0, livingEchoes:0, inheritedEchoes:0, careerStories:0, serviceReunions:0, familyAgreements:0, dutyProofs:0, fieldProofs:0, professionalReviews:0, qualifications:0, dynastyHandoffs:0, inheritedDecisions:0, sagaChoices:{}, directorChoices:{},directorOutcomes:{},directorCompleted:0,directorHistory:0,directorMinor:0,directorInherited:0,autoForks:0,peopleReplies:0,peopleChoices:{},peopleEdges:{},peopleRomances:0,peopleMemories:0,peopleInherited:0,peopleMinorReplies:0, years: 0, replies: 0, conversations: 0, restores: 0, turningPoints: 0, endings: 0, contacts: 0, contactReplies: 0, contactTopics: {}, topics: {}, matrix:{}, trackYears:{}, acceptedRoles:{}, training:0,promotions:0,elections:0,businessYears:0,businessActions:0,crimeAttempts:0,crimeSuccesses:0,blockedAgeChecks:0,minorEventChoices:0,guardianTransitions:0,minorFactionChecks:0,jobAgeChecks:0,guardianObservedEvents:0,settlementActions:0,settlementCredits:0,settlementCompleted:0,settlementWorldYears:0,settlementYearChecks:0,settlementMigrationMoves:0,venuePurchases:0,venueDuplicateChecks:0,venueRevenueChecks:0,causalLedgerYears:0,causalNoNewSourceYears:0,causalRecordCapYears:0,causalEffectCapYears:0,causalRecordsObserved:0,causalEffectsObserved:0 };
+if(releaseSentinel)results.releaseSentinel=releaseAudit;
 const stride=Number(process.argv.find(a=>a.startsWith("--stride="))?.split("=")[1]??1);
 assert.ok(Number.isSafeInteger(stride)&&stride>0);
+if(releaseSentinel)assert.equal(stride,1,'release sentinel original order');
 for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   if(seedAmbient)Math.random=makeSeededRng(197000000+i);
   const rhythm=rhythmStats();
+  const releaseCeilingSeen=new Set();
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
@@ -321,6 +347,26 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
                   if(game){const duty=applyMinigameOutcome(s,{mode:'job',id:game.id,title:game.title,won:true,score:90+Math.floor(rng()*10)},c,rng);if(duty.success){s=duty.state;results.dutyProofs++;}}
                 }
               }
+            }
+          }
+          // A career which genuinely has no higher adjacent authored posting is
+          // still a career. Work a lawful routine operation when one is offered,
+          // even at a catalogue ceiling. Do not manufacture duties, AP or merit.
+          if(releaseSentinel&&s.alive&&s.currentJobId===current.id&&!lifeDecisionBusy(s)&&!target){
+            const higher=getBranchTargetIds(current,c).some(id=>{
+              const job=getJobById(c,id,s);return job&&job.rankTier>current.rankTier&&job.era.includes(s.eraId);
+            });
+            const ceilingKey=JSON.stringify([s.id,s.eraId,s.currentYear,current.id]);
+            if(!higher&&!releaseCeilingSeen.has(ceilingKey)){
+              releaseCeilingSeen.add(ceilingKey);
+              releaseAudit.ceilingYears++;
+              const op=getAvailableJobOperations(s,c).find(o=>o.riskTier==='routine');
+              if(op&&s.actionsRemaining>0){
+                releaseAudit.ceilingRoutineAvailableYears++;
+                releaseAudit.ceilingDutyAttempts++;
+                const worked=executeJobOperation(s,op.id,c,rng);
+                if(worked.success){s=worked.state;releaseAudit.ceilingDutyAccepted++;releaseAudit.ceilingDutyPassed+=Number(worked.passed);if(worked.passed)results.fieldProofs++;}
+              }else releaseAudit.ceilingNoRoutineYears++;
             }
           }
           promotion=checkPromotionEligibility(s,c);
@@ -561,6 +607,7 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
       results.causalRecordCapYears+=Number(ledger.records.length===REGIONAL_RECORD_LIMIT);
       results.causalEffectCapYears+=Number(ledger.effects.length===REGIONAL_EFFECT_LIMIT);
     }
+    if(releaseSentinel)inspectSentinelReceipt(s,next,label);
     s = next;
     results.years++;cell.years++;
   }
@@ -624,6 +671,13 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   else if(multi&&!nextHeir){results.endedWithoutHeir++;break;}
   if(!nextHeir||gen===generationLimit)break;
   s=nextHeir;
+  }
+  if(releaseSentinel){
+    assert.equal(s.alive,false,'release sentinel case '+i+' actual terminal life');
+    const restored=migrateCharacterState(JSON.parse(JSON.stringify(s)));
+    assert.ok(restored,'terminal save migration');
+    for(const field of ['id','currentYear','eraId','factionId','credits'])assert.equal(restored[field],s[field],'terminal save '+field+' case '+i);
+    releaseAudit.terminalIdentityChecks++;
   }
   if(rhythmJournal)fs.appendFileSync(rhythmJournal,JSON.stringify({case:i,seed:82000+i,ambientSeed:seedAmbient?197000000+i:null,era:era.id,path,entered,age:s.age,alive:s.alive,credits:s.credits,highestRank:s.highestRankTier,...finishRhythm(rhythm,s)})+'\n');
   results.dynasties++;

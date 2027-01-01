@@ -1,4 +1,4 @@
-import {childHazardAt,queueGuardianRescue} from '../childMortality';
+import {childHazardAt,queueGuardianRescue,readGuardianRescue} from '../childMortality';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {reconcileElectionEraTransition} from '../elections/transition';
@@ -12,6 +12,7 @@ import { AGE_GATES, getJobMinimumAge, isAgeInRange } from '../ageAndRoleGates';
 import { getRequiredPlanetsForJob } from '../jobLocation';
 import { getMeritSpecialty } from './jobMeritProfiles';
 import { recordCareerTransition } from '../careerNetwork';
+import { transitionCareerReceipt } from '../transitionTerms';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type {
@@ -393,6 +394,8 @@ export function resolveEraTransition(
   catalog: GameCatalog,
   rng: RngFn = replayActionRng(state,"era-transition:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string; nextEraId: string } {
+  if(readGuardianRescue(state.guardianRescue,state))return {state,success:false,message:'Resolve the childhood emergency before crossing eras.',nextEraId:state.eraId};
+  const priorState=state;
   catalog = catalogForCharacter(catalog,state);
   const transition = getTransitionById(catalog, state.pendingTransitionId);
   if (!transition) {
@@ -818,11 +821,13 @@ export function resolveEraTransition(
   const settled=reconcileElectionEraTransition(state,syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog),catalog);
   const destinationJob=settled.currentJobId===nextJobId?continuation.job:getJobById(catalog,settled.currentJobId);
   const appointed=recordCareerTransition(state,settled,catalog,destinationJob??undefined);
+  const detail=transitionCareerReceipt(priorState,appointed,catalog,continuation);
+  const recorded={...appointed,chronicle:appointed.chronicle.map(e=>e.id===entry.id?{...e,body:e.body+' '+detail}:e)};
   return {
     success: true,
-    message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
+    message: (survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative)+' '+detail,
     nextEraId: transition.to_era,
-    state: beginThread(appointed, 'era', transition.title + ' · ' + choice.label,
+    state: beginThread(recorded, 'era', transition.title + ' · ' + choice.label,
       { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

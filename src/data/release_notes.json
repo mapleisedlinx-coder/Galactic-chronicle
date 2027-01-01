@@ -1,8 +1,8 @@
 {
-  "version": "11.0.0",
-  "codename": "Living Galaxy",
-  "releasedLabel": "Version 11.0.0",
-  "summary": "A living galaxy connects regional supply disruptions to the actual places where you work, live, trade and operate. Understand why conditions changed, see truthful receipts and use rare earned family connections without bypassing career progression.",
+  "version": "11.0.1",
+  "codename": "Living Galaxy · Audit Follow-through",
+  "releasedLabel": "Version 11.0.1",
+  "summary": "The audit follow-through makes ordinary and advanced careers easier to understand without making promotions easier. It improves truthful historical transitions, preserves actual wealth, protects family and contact choices, and makes save previews respond only to the latest selection.",
   "roadmap": [
     {
       "version": "11.1",
@@ -16,6 +16,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1101_transition",
+      "category": "careers",
+      "title": "Understand what a historical transition really changes",
+      "metric": "Actual posting · continuity or fresh appointment",
+      "summary": "Historical choices show the lawful destination career and what happens to prior service; eligibility and the genuine sovereignty minimum age remain enforced.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1101_ceiling",
+      "category": "careers",
+      "title": "Keep meaningful work at the top of your career",
+      "metric": "Real career ceiling · real work",
+      "summary": "Your role can still have meaningful duties, pay and reviews even when its authored ladder ends. The interface distinguishes a true career ceiling from a qualification or appointment blocker; no rank or merit is granted for free.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1101_economy",
+      "category": "upgrades",
+      "title": "Record wealth as it happens",
+      "metric": "Real sale · historical peak · signed balance",
+      "summary": "Actual property proceeds update historical peak wealth immediately, even when you spend the money later in the same year. Hardship relief remains partial and subject to real qualifying conditions.",
+      "jumpTarget": "assets"
+    },
+    {
+      "id": "v1101_contact",
+      "category": "life",
+      "title": "Reliable contact choices and guardian decisions",
+      "metric": "Real contact · full transfer · current eligibility",
+      "summary": "Duplicate or stale contact messages cannot advertise an unavailable interaction; payment only occurs when the intended full transfer is possible. Childhood rescue and historical decisions remain factual and independent.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1101_backup",
+      "category": "upgrades",
+      "title": "Only the latest save preview can be confirmed",
+      "metric": "Exact file · current preview · protected saves",
+      "summary": "Selecting or canceling a backup clears obsolete confirmation and feedback, and slow older file reads cannot replace the latest review. Unsupported save versions are still rejected without changing slots.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v110_regional_routes",
       "category": "events",
