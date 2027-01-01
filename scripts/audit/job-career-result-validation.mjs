@@ -4,7 +4,8 @@ import {buildCatalogForEra} from '../../src/engine/testCatalog.ts';
 import {getJobById} from '../../src/engine/catalogIndex.ts';
 import {getRequiredPlanetsForJob} from '../../src/engine/jobLocation.ts';
 import {getBranchTargetIds} from '../../src/engine/simulation/promotions.ts';
-import {attemptSeedFor} from './job-career-worker.mjs';
+import {attemptSeedFor,servicePredecessorPath} from './job-career-worker.mjs';
+import {serviceJobGroup} from '../../src/engine/serviceJobCatalog.ts';
 const catalog=new Map(),cat=e=>{if(!catalog.has(e))catalog.set(e,buildCatalogForEra(e));return catalog.get(e);};
 const integer=Number.isSafeInteger,finite=Number.isFinite,cents=n=>Math.round(n*100),nonempty=x=>typeof x==='string'&&x.length>0;
 const endReasons=new Set(['death','retirement','performance-dismissal','era-closure','event-closure','appointment-closure','same-id-rehire','era-transition','event-reassignment','annual-reassignment','appointment-reassignment']);
@@ -31,6 +32,21 @@ export function validateCareerResult(r,m,{pin,mode,hash}){
  if(!r.actualEntry){need(chain.length===0&&!r.entry&&!r.firstAppointmentEnd&&!r.careerEnd&&r.actualYears===0&&r.terminalReceipt===null&&r.status!=='career-ended','never count wrong/predecessor appointment');return errors;}
  const e=r.entry;
  need(e&&e.jobId===m.jobId&&e.era===m.eraId&&e.rank===m.tier&&e.faction===m.faction&&e.owner===r.owner&&e.age>=m.minimumAge&&e.openingCredits===r.entryCredits&&finite(r.entryCredits),'exact target entry');
+ if(m.serviceGroup&&m.tier>1){
+  // Explicit assigned-service rows cannot be accepted via same-title prior
+  // history fixtures. Require the actual closed predecessor route, with an
+  // exact promoted target row and no synthetic prior appointment.
+  const svc=r.controlledFixture?.servicePredecessor,root=svc?.rootAppointment,closed=svc?.closed;
+  const c=cat(m.eraId),target=getJobById(c,m.jobId),path=target&&servicePredecessorPath(c,target);
+  need(svc&&root&&Array.isArray(closed)&&closed.length>0&&path&&svc.group===m.serviceGroup&&svc.rootJobId===path[0].id&&svc.targetJobId===m.jobId&&JSON.stringify(svc.pathIds)===JSON.stringify(path.map(j=>j.id))&&root.valid===true&&root.owner===r.owner&&root.jobId===svc.rootJobId&&root.rank===1&&root.era===m.eraId&&root.history?.source!=='audit-controlled-prerequisite'&&!r.controlledFixture?.qualification?.priorHistory&&e?.history?.promoted===true,'actual assigned-service predecessor route');
+  if(Array.isArray(closed))for(const [i,seg] of closed.entries()){
+   const a=seg.appointment,h=a?.history,z=seg.end,link=seg.continuation,next=closed[i+1]?.appointment??e;
+   const j=a&&getJobById(c,a.jobId),n=next&&getJobById(c,next.jobId);
+   need(a&&h&&z&&link&&next&&j&&n&&a.valid===true&&a.owner===r.owner&&a.era===m.eraId&&serviceJobGroup(j)===svc.group&&serviceJobGroup(n)===svc.group&&j.faction===m.faction&&n.faction===m.faction&&a.key===JSON.stringify([a.owner,a.historyIndex,a.startYear,a.jobId])&&h.jobId===a.jobId&&h.source!=='audit-controlled-prerequisite'&&h.endYear===null&&z.key===a.key&&z.owner===r.owner&&z.closedHistory?.jobId===a.jobId&&z.closedHistory?.startYear===a.startYear&&z.closedHistory?.endYear===z.year&&integer(z.year)&&z.year>=a.startYear&&next.historyIndex>a.historyIndex&&link.kind==='canonical-promotion'&&link.fromJob===j.id&&link.toJob===n.id&&link.toKey===next.key&&getBranchTargetIds(j,c).includes(n.id)&&next.history?.promoted===true,'actual closed service predecessor '+i);
+   if(i===0)need(root?.key===a?.key,'service route begins actual assigned root');
+   if(z?.action==='promotion')need(r.preEntryPromotions?.some(p=>p.year===z.year&&p.from===a?.jobId&&p.to===next?.jobId&&p.gateMet===true&&p.proof?.owner===r.owner&&p.proof.jobId===a?.jobId&&p.proof?.outcomes?.length>0&&p.proof.outcomes.every(o=>nonempty(o.id)&&integer(o.year)&&o.year>=a.startYear&&o.year<=z.year)),'actual service promotion work '+i);
+  }
+ }
  const {openingCredits,...entryWithoutCash}=e??{};
  need(chain.length>0&&JSON.stringify(chain[0]?.appointment)===JSON.stringify(entryWithoutCash),'chain begins exact target profile');
  const keys=new Set();

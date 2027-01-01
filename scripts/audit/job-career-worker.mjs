@@ -24,7 +24,7 @@ import {dismissPendingElectionResolution} from '../../src/engine/elections.ts';
 import {lifeDecisionBusy} from '../../src/engine/lifeAvailability.ts';
 import {travelToPlanet,getTravelCost} from '../../src/engine/simulation/travel.ts';
 import {actualCareerStation} from '../../src/engine/careerNetwork.ts';
-import {isGarCloneJob} from '../../src/engine/serviceJobCatalog.ts';
+import {isGarCloneJob,serviceJobGroup} from '../../src/engine/serviceJobCatalog.ts';
 const catalogs=new Map(),getCatalog=era=>{if(!catalogs.has(era))catalogs.set(era,buildCatalogForEra(era));return catalogs.get(era);};
 const cents=n=>Math.round(n*100);
 const proofCount=s=>readApexProof(s)?.outcomes?.length??0;
@@ -99,12 +99,19 @@ function qualified(s,j,prior){
  }
  return {state:n,fixture};
 }
-function pathTo(c,root,target){
+function pathTo(c,root,target,allowed=()=>true){
  const todo=[[root]],visited=new Set();
  while(todo.length){const p=todo.shift(),last=p.at(-1);if(last.id===target.id)return p;if(visited.has(last.id))continue;visited.add(last.id);
-  for(const id of getBranchTargetIds(last,c)){const j=getJobById(c,id);if(j&&j.rankTier>=last.rankTier)todo.push([...p,j]);}
+  for(const id of getBranchTargetIds(last,c)){const j=getJobById(c,id);if(j&&j.rankTier>=last.rankTier&&allowed(j))todo.push([...p,j]);}
  }
  return null;
+}
+/** Assigned-service higher ranks must follow their actual legal T1 ladder,
+ * never use the synthetic prior-history rehire fixture. */
+export function servicePredecessorPath(c,target){
+ const group=serviceJobGroup(target);if(!group||target.rankTier<=1)return null;
+ const member=j=>serviceJobGroup(j)===group&&j.faction===target.faction;
+ return c.jobs.filter(j=>member(j)&&j.rankTier===1).map(j=>pathTo(c,j,target,member)).find(Boolean)??null;
 }
 function makeLife(row,j,c,rng,attemptIndex){
  const era=BASE_CATALOG.eras.find(e=>e.id===row.eraId),required=isGarCloneJob(j)?['clone']:j.requirements.species??[];
@@ -178,6 +185,7 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
    const segment=out.careerChain.at(-1);assert.equal(segment.appointment.key,active.key);segment.end=closure;segment.continuation=continuation;
    if(active.key===entry.key)out.firstAppointmentEnd=closure;
   }
+  if(!entry&&out.controlledFixture?.servicePredecessor)out.controlledFixture.servicePredecessor.closed.push({appointment:active,end:closure,continuation});
   if(unverified){terminal={status:'blocked',reason:'unverified-successor-or-closure-scope:'+kind};return;}
   if(!continuation){
    if(entry){out.careerEnd=closure;terminal={status:'career-ended',reason};}
@@ -241,12 +249,14 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
  const stopped=()=>terminal?finish(terminal.status,terminal.reason):null;
  try{
   let c=getCatalog(row.eraId),target=getJobById(c,row.jobId);assert.ok(target&&target.rankTier===row.tier&&target.faction===row.faction);
-  const businessTarget=getBusinessTierFromJobId(target.id)>1;
+  const businessTarget=getBusinessTierFromJobId(target.id)>1,serviceTarget=!!serviceJobGroup(target)&&target.rankTier>1;
   const businessPath=businessTarget?c.jobs.filter(j=>getBusinessTierFromJobId(j.id)===1&&j.faction===target.faction).map(j=>pathTo(c,j,target)).find(Boolean):null;
+  const servicePath=serviceTarget?servicePredecessorPath(c,target):null;
   if(businessTarget&&!businessPath)return finish('entry-ineligible','controlled-business-target-path-unavailable');
-  const startJob=businessPath?.[0]??target,created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng,attemptIndex);
+  if(serviceTarget&&!servicePath)return finish('entry-ineligible','controlled-service-target-path-unavailable');
+  const predecessorPath=businessPath??servicePath,startJob=predecessorPath?.[0]??target,created=makeLife({...row,minimumAge:getJobMinimumAge(startJob)},startJob,c,rng,attemptIndex);
   if(!created.state)return finish('entry-ineligible',created.reason);
-  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null};let preYears=0,preInterrupt=0;
+  s=created.state;out.controlledFixture={creation:created.fixture,qualification:null,...(servicePath?{servicePredecessor:{group:serviceJobGroup(target),rootJobId:startJob.id,targetJobId:target.id,pathIds:servicePath.map(j=>j.id),rootAppointment:null,closed:[]}}:{})};let preYears=0,preInterrupt=0;
   while(s.alive&&s.age<getJobMinimumAge(startJob)&&s.eraId===row.eraId&&preYears<20){
    const d=settleOne(s,c,rng);if(d.state!==s){s=d.state;if(++preInterrupt>24)return finish('blocked','pre-entry-repeated-decision');continue;}if(d.reason)return finish('blocked',d.reason);
    const n=ageUpYear(s,c,rng);if(n===s)return finish('blocked','pre-entry-year-blocked');preEntryReceipt=receipt(s,n);s=n;preYears++;out.preEntryYears++;preInterrupt=0;
@@ -258,13 +268,19 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
   if(!s.alive||s.eraId!==row.eraId)return finish('entry-ineligible','controlled-source-era-ended-before-hire');
   if(s.currentJobId&&s.currentJobId!==startJob.id)return finish('entry-ineligible','controlled-pre-entry-event-appointment-conflict');
   if(!s.currentJobId){
-   if(s.careerHistory.length&&startJob.rankTier>1&&!businessTarget)return finish('entry-ineligible','controlled-preexisting-history-conflict');
-   const q=qualified(s,startJob,startJob.rankTier>1&&!businessTarget);s=q.state;out.controlledFixture.qualification=q.fixture;
+   if(s.careerHistory.length&&startJob.rankTier>1&&!predecessorPath)return finish('entry-ineligible','controlled-preexisting-history-conflict');
+   const q=qualified(s,startJob,startJob.rankTier>1&&!predecessorPath);s=q.state;out.controlledFixture.qualification=q.fixture;
    const before=s,hired=applyExact(s,startJob,c);
    if(!hired.success){out.entryReasons=hired.reasons;return finish('entry-ineligible','controlled-canonical-entry-check');}
    s=hired.state;out.entrySettlement={jobId:startJob.id,year:s.currentYear,owner:s.id,beforeCredits:before.credits,afterCredits:s.credits,actualDelta:s.credits-before.credits,controlledInduced:true,interpretation:'actual engine signing/charter settlement from controlled qualified entry; not organically earned wealth'};
   }
   active=captureAppointment(s,c);if(!active.valid||active.jobId!==startJob.id)return finish('entry-ineligible','controlled-entry-provenance:'+active.reason);
+  if(servicePath){
+   // The actual service root can be assigned at creation rather than hired;
+   // controlled starting qualification is still explicit, never work proof.
+   if(!out.controlledFixture.qualification){const q=qualified(s,startJob,false);s=q.state;out.controlledFixture.qualification=q.fixture;}
+   out.controlledFixture.servicePredecessor.rootAppointment=active;
+  }
   recordEntry(active);let interruptions=0,totalYears=0;
   while(totalYears<watchdog){
    c=getCatalog(s.eraId);
@@ -298,7 +314,7 @@ async function runAttempt(row,{watchdog,onFailure,attemptIndex}){
      const b=s,r=applyMinigameOutcome(s,{mode:'job',id:duty.id,title:duty.title,won,score},c,rng);if(!r.success)break;s=r.state;out.duties++;out.successfulDuties+=Number(won);observe(b,s,'duty:'+duty.id);if(terminal)return stopped();
     }
     let opts=checkPromotionEligibility(s,c).options.filter(o=>allowed.has(o.targetJob.id));
-    if(!entry&&businessPath){const idx=businessPath.findIndex(j=>j.id===job.id);if(idx<0||idx===businessPath.length-1)return finish('entry-ineligible','controlled-business-predecessor-left-target-path');opts=opts.filter(o=>o.targetJob.id===businessPath[idx+1].id);}
+    if(!entry&&predecessorPath){const idx=predecessorPath.findIndex(j=>j.id===job.id);if(idx<0||idx===predecessorPath.length-1)return finish('entry-ineligible',servicePath?'controlled-service-predecessor-left-target-path':'controlled-business-predecessor-left-target-path');opts=opts.filter(o=>o.targetJob.id===predecessorPath[idx+1].id);}
     const choice=opts.find(o=>o.eligible);
     if(choice){
      const gate=choice.targetJob.rankTier>=15?getApexPromotionGate(s,choice.targetJob.rankTier):getEarnedCareerPromotionGate(s,choice.targetJob.rankTier);
