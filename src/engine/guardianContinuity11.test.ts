@@ -79,3 +79,22 @@ test('actual guardian rescue hides unavailable or duplicate identities without i
   assert.equal(next.credits,bad.credits);assert.equal(next.actionsRemaining,bad.actionsRemaining);
  }
 });
+
+test('accepted short-lifespan legacy import can generate both actual pending sources; care settles before historical transition',()=>{
+ const old=buildCatalogForEra('mandalorian_wars'),newEra=buildCatalogForEra('jedi_civil_war');
+ const seed=createCharacter(old,{name:'Imported young ward',eraId:'mandalorian_wars',factionId:'galactic_republic',speciesId:'human',startingAge:16,startingYear:-3960,sandboxRules:{difficulty:'survival',childMortality:'off',instability:0}},makeSeededRng(112));
+ // Disclosed controlled legacy lifespan values accepted by current migration; not a current species lifespan.
+ const loaded=migrateCharacterState(JSON.parse(JSON.stringify({...seed,lifespanMin:16,lifespanMax:17,stats:{...seed.stats,health:12}})),false)!;
+ assert.ok(loaded);assert.equal(loaded.lifespanMin,16);assert.equal(loaded.lifespanMax,17);
+ const n=ageUpYear(loaded,old,()=>0);assert.equal(n.currentYear,-3959);assert.equal(n.age,17);assert.equal(n.pendingTransitionId,'trans_3959_bby_star_forge');
+ assert.equal(n.guardianRescue?.kind,'annual-lifespan');assert.ok(readGuardianRescue(n.guardianRescue,n));
+ const imported=migrateCharacterState(JSON.parse(JSON.stringify(n)),false)!;assert.ok(readGuardianRescue(imported.guardianRescue,imported));
+ const denied=resolveEraTransition(imported,'jcw_rep_hold',newEra,()=>{throw Error('earlier guard allowed transition RNG')});assert.equal(denied.state,imported);assert.equal(denied.success,false);
+ const safe=imported.pendingTurningPoint!.choices.find(v=>v.id.startsWith('stabilize/'))!;
+ const cared=resolveTurningPointChoice(imported,safe.id,old).state;assert.ok(cared.alive);assert.equal(cared.guardianRescue,undefined);assert.equal(cared.pendingTransitionId,n.pendingTransitionId);
+ assert.equal(cared.currentYear,n.currentYear);assert.equal(cared.credits,imported.credits);assert.equal(cared.guardianRescueReceipts?.[0].id,n.guardianRescue?.id);
+ const moved=resolveEraTransition(cared,'jcw_rep_hold',newEra,()=>0);assert.ok(moved.success,moved.message);assert.equal(moved.state.eraId,'jedi_civil_war');assert.equal(moved.state.currentYear,n.currentYear);
+ assert.equal(moved.state.guardianRescueReceipts?.filter(r=>r.id===n.guardianRescue!.id).length,1);
+ if(moved.state.guardianRescue){assert.ok(readGuardianRescue(moved.state.guardianRescue,moved.state));assert.notEqual(moved.state.guardianRescue.id,n.guardianRescue?.id);
+ const later=resolveTurningPointChoice(moved.state,riskChoice(moved.state).id,newEra).state;assert.ok(later.alive);assert.equal(later.guardianRescue,undefined);assert.equal(later.guardianRescueReceipts?.length,2);}
+});

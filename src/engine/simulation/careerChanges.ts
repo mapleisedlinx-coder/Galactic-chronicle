@@ -1,3 +1,4 @@
+import {readGuardianRescue} from '../childMortality';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import { quoteServiceExit, settleServiceExit } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
@@ -33,6 +34,7 @@ export function resolveCareerMilestone(
   choiceId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string; unlockedItem?: UnlockedMilestoneItem } {
+  if(readGuardianRescue(state.guardianRescue,state))return {state,success:false,message:'Resolve the childhood emergency before the ceremony.'};
   if(isScenarioCurrentJob(state))return {state,success:false,message:'Opening scenario appointment has no earned career ceremony.'};
   const milestone = getCareerMilestoneById(catalog, state.pendingCareerMilestoneId);
   if (!milestone) {

@@ -404,7 +404,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
   return (
     <>
       <Suspense fallback={null}>
-        {pendingTransition && phase === 'playing' && (
+        {!guardian && pendingTransition && phase === 'playing' && (
           <TransitionAlertModal
             transition={pendingTransition}
             state={state}
@@ -415,7 +415,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           />
         )}
 
-        {!pendingTransition && pendingCareerMilestone && phase === 'playing' && (
+        {!guardian && !pendingTransition && pendingCareerMilestone && phase === 'playing' && (
           <CareerMilestoneModal
             milestone={pendingCareerMilestone}
             state={state}
@@ -424,8 +424,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           />
         )}
 
-        {!pendingTransition &&
-          !pendingCareerMilestone &&
+        {(guardian || (!pendingTransition && !pendingCareerMilestone)) &&
           turningPoint &&
           phase === 'playing' && (
             <TurningPointSpotlight
@@ -442,7 +441,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !state.pendingTurningPoint &&
           pendingEvent &&
@@ -456,7 +455,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
           activeCinematicTransition &&
@@ -476,7 +475,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
           !activeCinematicTransition &&
@@ -489,7 +488,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
           !activeCinematicTransition &&
@@ -505,7 +504,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
           !activeCinematicTransition &&
@@ -519,7 +518,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
             />
           )}
 
-        {!pendingTransition &&
+        {!guardian && !pendingTransition &&
           !pendingCareerMilestone &&
           !pendingEvent &&
           !activeCinematicTransition &&

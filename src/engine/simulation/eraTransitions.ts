@@ -1,4 +1,4 @@
-import {childHazardAt,queueGuardianRescue} from '../childMortality';
+import {childHazardAt,queueGuardianRescue,readGuardianRescue} from '../childMortality';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {reconcileElectionEraTransition} from '../elections/transition';
@@ -393,6 +393,7 @@ export function resolveEraTransition(
   catalog: GameCatalog,
   rng: RngFn = replayActionRng(state,"era-transition:"+choiceId)
 ): { state: CharacterState; success: boolean; message: string; nextEraId: string } {
+  if(readGuardianRescue(state.guardianRescue,state))return {state,success:false,message:'Resolve the childhood emergency before crossing eras.',nextEraId:state.eraId};
   catalog = catalogForCharacter(catalog,state);
   const transition = getTransitionById(catalog, state.pendingTransitionId);
   if (!transition) {
