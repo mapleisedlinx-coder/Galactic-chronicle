@@ -20,6 +20,8 @@ const SPECIALIST_LADDERS: Record<string, CareerCategory> = {
 export function getSpecialistCareerCategory(job: JobData): CareerCategory | undefined {
   if(job.civilianInstitution) return job.civilianInstitution.category;
   if(job.serviceGroup) return job.faction==='independent_civilian'?'civilian_tech':'military_combat';
+  // These six authored NJO bridge roles belong to the independent technical/media ladder, not political office.
+  if(job.faction==='independent_civilian'&&job.era.includes('new_jedi_order')&&/^(?:njo_civ_starport_tech(?:_b[23])?|njo_civ_holonet_archivist(?:_b[56])?)$/.test(job.id))return 'civilian_tech';
   if(/^cw_rep_(?:medical_director|med_laureate)/.test(job.id)) return 'medical_science';
   if(/_pol_/.test(job.id)) return 'politics_intel';
   if(/(?:^|_)(?:supreme_chancellor|galactic_senator|sector_governor|planetary_governor|grand_chancellor|chief_of_state|first_chancellor)(?:_|$)/.test(job.id)) return 'politics_intel';

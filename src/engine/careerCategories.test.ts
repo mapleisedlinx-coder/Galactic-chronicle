@@ -1,3 +1,4 @@
+import {resolvePromotionTrack} from './engine';
 import { withCivilianInstitutionJobs } from './civilianCareerCatalog';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -80,4 +81,12 @@ test('Specialist military branches and non-combat professions stay in intended c
     assert.equal(getJobArchetype(job), category, id);
     assert.equal(classifyMilitaryCareer(job), service, id);
   }
+});
+
+
+test('actual authored NJO technical and media bridge jobs keep civilian promotion classification',()=>{
+ const ids=['njo_civ_starport_tech','njo_civ_starport_tech_b2','njo_civ_starport_tech_b3','njo_civ_holonet_archivist','njo_civ_holonet_archivist_b5','njo_civ_holonet_archivist_b6'];
+ for(const id of ids){const job=jobs.find(j=>j.id===id&&j.era.includes('new_jedi_order'));assert.ok(job,id);assert.equal(getJobArchetype(job),'civilian_tech',id);assert.equal(classifyCareerAuthorityTrack(job).trackCategory,'corporate_science',id);assert.equal(resolvePromotionTrack(job),'civilian',id);assert.equal(classifyMilitaryCareer(job),null,id);}
+ const political=jobs.find(j=>j.id==='njo_civ_sovereign_mayor');assert.ok(political);assert.equal(getJobArchetype(political),'politics_intel');
+ const realSenate=jobs.find(j=>j.id==='cw_rep_senate_aide');assert.ok(realSenate);assert.equal(getJobArchetype(realSenate),'politics_intel');
 });
