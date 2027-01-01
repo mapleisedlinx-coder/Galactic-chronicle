@@ -5,6 +5,8 @@ import {createCharacter,migrateCharacterState,continueAsChild,courtCompanion} fr
 import {identityFor,bondFor,personalBoundaryFor} from './people/personality';
 import {conversationOptions,talkToPerson,peopleStories} from './people/stories';
 import {activeInterwoven,tickInterwoven,interwovenStories,resolveInterwoven,setAutonomyPolicy,interwovenRecords} from './people/interwoven';
+import {contactInvitationId,contactInvitations,replyToContact,tickContactLives} from './contactLives';
+import {activeCircleNotices,resolveCircleNotice,tickSocialGalaxy} from './people/network';
 import {familyCheckInContacts,performFamilyCheckIn} from './daily/familyCheckIn';
 import {relationshipOffer,smallOption} from './yearChoices';
 import {forkLife,present} from './butterfly';
@@ -89,4 +91,21 @@ test('actual offered interwoven repair records refusal and later remembers that 
  const a=tickInterwoven(saved,later(saved),c),b=tickInterwoven(a,later(a),c),record=interwovenRecords(b).find(r=>r.id===invite.record.id)!;
  assert.equal(record.status,'completed');assert.match(record.callback!,/asked for space rather than accepting reconciliation/);
  assert.equal(b.relationships[0].role,'Friend');assert.equal(bondFor(b,b.relationships[0]).grievance,65);
+});
+
+test('existing optional invitation and circle reply respect active saved boundary while other NPC career and network histories continue',()=>{
+ const a=base(),p=person(a,'mail');
+ const invitation={id:contactInvitationId(p.id,a.currentYear,a.id),owner:a.id,contactId:p.id,route:a.id,year:a.currentYear,kind:'crisis' as const,title:'Actual crisis news',text:'A difficult year, requesting essentials.'};
+ const r:Person={...p,occupation:'Dock clerk',autonomousLife:{contactId:p.id,track:'trade',careerStep:1,yearsInRole:1,income:1200,lastIncome:1200,savings:300,factionId:'independent_civilian',controller:'galactic_republic',loyalty:60,lastYear:a.currentYear,children:0,history:[],invitation}};
+ const s={...a,relationships:[r]};assert.equal(contactInvitations(s).length,1);
+ const n=talkToPerson(s,p.id,s.currentYear,'boundary');const saved=migrateCharacterState(JSON.parse(JSON.stringify(n)))!;
+ assert.equal(contactInvitations(saved).length,0);for(const reply of ['support','listen','pass'] as const)assert.equal(replyToContact(saved,invitation.id,reply),saved);
+ const moved={...saved,relationships:[{...saved.relationships[0],currentPlanetId:'naboo'}]};assert.equal(contactInvitations(moved).length,0);assert.equal(replyToContact(moved,invitation.id,'support'),moved);
+ const ticked=tickContactLives(moved,later(moved),c);assert.equal(ticked.relationships[0].autonomousLife?.lastYear,ticked.currentYear);assert.equal(contactInvitations(ticked).length,0);assert.ok(personalBoundaryFor(ticked,ticked.relationships[0]));
+ let pair:Life|undefined;
+ for(let i=0;i<50;i++){const b=base(),start={...b,relationships:[person(b,'left-'+i),person(b,'right-'+i)]};const out=tickSocialGalaxy(start,later(start),c);if(activeCircleNotices(out).length){pair=out;break;}}
+ assert.ok(pair);const notice=activeCircleNotices(pair)[0],target=notice.a;
+ const paused=talkToPerson(pair,target.id,pair.currentYear,'boundary');assert.notEqual(paused,pair);
+ assert.equal(activeCircleNotices(paused).length,0);assert.equal(resolveCircleNotice(paused,notice.notice.id,'listen'),paused);
+ const advanced=tickSocialGalaxy(paused,later(paused),c);assert.equal(advanced.socialGalaxy?.lastYear,advanced.currentYear);assert.ok(advanced.socialGalaxy?.edges.length);assert.equal(activeCircleNotices(advanced).length,0);assert.ok(personalBoundaryFor(advanced,advanced.relationships.find(x=>x.id===target.id)!));
 });

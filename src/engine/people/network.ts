@@ -1,7 +1,7 @@
 import { autonomyPolicy,interwovenRoute } from './interwovenModel';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { CircleNotice, ConnectionKind, ConnectionMomentKind, NpcConnection, SocialGalaxy } from './model';
-import { compatibility, contactAvailableForRomance, identityFor, recordPersonInteraction, socialRoll } from './personality';
+import { compatibility, contactAvailableForRomance, identityFor, recordPersonInteraction, socialRoll, personalBoundaryFor } from './personality';
 import { isKinIneligibleForRomance, isLivingSpouseRelationship } from '../personal/relationships';
 import { planetEconomy } from '../regions';
 import { clampRange as clamp } from '../limits';
@@ -182,7 +182,7 @@ export function tickSocialGalaxy(before:Life,s:Life,c:GameCatalog):Life {
  const events:CircleNotice[]=[];
  const notice=(edge:NpcConnection,a:Person,b:Person)=>{
   const event=edge.history[0];if(!event||event.year!==year||policy==='minimal'||policy==='gentle'&&event.kind!=='conflict'&&socialRoll(edge.id,year,'gentle-notice')>=.35)return;
-  if(!available(a)||!available(b)||s.prison||s.age<8||a.affinity<38||b.affinity<38||
+  if(!available(a)||!available(b)||personalBoundaryFor(s,a)||personalBoundaryFor(s,b)||s.prison||s.age<8||a.affinity<38||b.affinity<38||
     a.sharedLife?.owner===s.id&&a.sharedLife.estranged||b.sharedLife?.owner===s.id&&b.sharedLife.estranged)return;
   if(s.age<18&&(event.kind==='romance'||event.kind==='family'||event.kind==='separation'||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))return;
   if(!['met','conflict','repair','growth','romance','family','separation','support'].includes(event.kind))return;
@@ -240,7 +240,7 @@ export function activeCircleNotices(s:Life) {
  const book=socialBook(s),people=mapPeople(s);
  return book.notices.flatMap(n=>{
   const edge=book.edges.find(e=>e.id===n.edgeId),a=edge&&people.get(edge.a),b=edge&&people.get(edge.b);
-  return edge&&a&&b&&available(a)&&available(b)&&noticeSourceMatches(s,n,edge,a,b)&&!(s.age<18&&(['romance','family','separation'].includes(n.kind)||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))&&(!edge.closed||n.kind==='separation')&&n.year<=s.currentYear&&s.currentYear-n.year<=2&&
+  return edge&&a&&b&&available(a)&&available(b)&&!personalBoundaryFor(s,a)&&!personalBoundaryFor(s,b)&&noticeSourceMatches(s,n,edge,a,b)&&!(s.age<18&&(['romance','family','separation'].includes(n.kind)||age(a)>=18&&age(b)>=18&&!closeFamily(a)&&!closeFamily(b)))&&(!edge.closed||n.kind==='separation')&&n.year<=s.currentYear&&s.currentYear-n.year<=2&&
    !(a.sharedLife?.owner===s.id&&a.sharedLife.estranged)&&!(b.sharedLife?.owner===s.id&&b.sharedLife.estranged)?[{notice:n,edge,a,b}]:[];
  });
 }

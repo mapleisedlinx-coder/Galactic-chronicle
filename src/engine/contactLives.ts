@@ -6,7 +6,7 @@ import { planetEconomy } from './regions';
 import { historyFor, isParent, isPartner, remember } from './sharedLife';
 import { prependChronicle } from './chronicle/entries';
 import { makeUniqueChronicleId } from './chronicleIds';
-import { identityFor, recordPersonInteraction } from './people/personality';
+import { identityFor, recordPersonInteraction, personalBoundaryFor } from './people/personality';
 import { clampRange as clamp } from './limits';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { activeServiceComrade } from './lifeSaga/service';
@@ -47,7 +47,7 @@ const roll=(id:string,year:number,salt:string)=>hash(id+'/'+year+'/'+salt)/42949
 const pick=<T>(list:readonly T[],id:string,year:number,salt:string):T|undefined=>list[Math.floor(roll(id,year,salt)*list.length)];
 const spouse=isPartner;
 const kin=(r:Person)=>!!r.isChild||isParent(r)||spouse(r)||/sibling|brother|sister|grandchild/i.test(r.role);
-const reachable=(s:Life,r:Person)=>r.alive!==false&&!r.detained&&!historyFor(s,r).estranged;
+const reachable=(s:Life,r:Person)=>r.alive!==false&&!r.detained&&!historyFor(s,r).estranged&&!personalBoundaryFor(s,r);
 const label=(c:GameCatalog,id:string)=>c.planets.find(p=>p.id===id)?.name??id;
 const factionLabel=(c:GameCatalog,id:string)=>c.factions.find(f=>f.id===id)?.name??'Independent';
 export const contactAmbition=(r:Person)=>r.autonomousLife?tracks[r.autonomousLife.track]?.ambition??'Build a life of their own':'Still discovering their ambitions';
