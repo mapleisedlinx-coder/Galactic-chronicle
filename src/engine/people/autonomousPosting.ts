@@ -22,6 +22,17 @@ function eligible(s:Life,c:GameCatalog,r:Person,j:JobData,faction:string):boolea
     (!req.species?.length||req.species.includes(sp))&&(!req.planetIds?.length||!!r.currentPlanetId&&req.planetIds.includes(r.currentPlanetId))&&
     ['military_combat','pilot_navy'].includes(getJobArchetype(j));
 }
+/** A published contact role is not proof of a live local appointment. Historical titles
+ * remain visible, but only this verified source may confer current role context. */
+export function verifiedAutonomousPosting(s:Life,c:GameCatalog,r:Person):JobData|undefined{
+  const profile=r.autonomousLife,posting=profile?.posting;
+  if(r.alive===false||r.detained||profile?.contactId!==r.id||profile.careerStep<=0||!posting||posting.training||posting.faction!==profile.factionId||!r.currentPlanetId||!c.planets.some(p=>p.id===r.currentPlanetId))return;
+  const job=getJobById(c,posting.id);
+  if(!job||job.faction!==posting.faction||!job.era.includes(s.eraId)||!isJobAgeEligible(r.age??0,job)||r.occupation!==job.title)return;
+  const worlds=postingWorlds(c,job),explicit=job.requirements.planetIds;
+  if(worlds.length&&!worlds.includes(r.currentPlanetId)||explicit?.length&&!explicit.includes(r.currentPlanetId))return;
+  return job;
+}
 export type AutonomousPosting={id:string;years:number;faction:string;education:string[];training?:string};
 type Posting=AutonomousPosting;
 const catalogEntries=new WeakMap<GameCatalog,Map<string,JobData[]>>();

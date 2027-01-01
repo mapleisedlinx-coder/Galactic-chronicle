@@ -102,8 +102,8 @@ test('a border change can alter allegiance and displacement without moving the p
   const s={...life(),relationships:Array.from({length:16},(_,i)=>person('mover-'+i,22))};
   let a=tickContactLives(s,next(s),c);
   const existing=a.relationships[0].autonomousLife!;
-  a={...a,relationships:a.relationships.map(r=>({...r,autonomousLife:{...r.autonomousLife!,loyalty:40}}))};
-  // Every contact is still on their own original planet. A new ruler causes independent choices.
+  a={...a,relationships:a.relationships.map(r=>({...r,autonomousLife:{...r.autonomousLife!,loyalty:40,savings:4000}}))};
+  // Every contact is still on their own original planet. Fund their own lawful passage; a new ruler causes independent choices without taking the player’s savings.
   const flip={...next(a),galacticState:{...a.galacticState!,planetControlOverrides:{coruscant:'cis_separatists'},activeCrises:[crisis(a)]}};
   const b=tickContactLives(a,flip,c);
   assert.equal(b.currentPlanetId,s.currentPlanetId);

@@ -1,12 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
-import {createCharacter} from './engine';
+import {createCharacter,migrateCharacterState} from './engine';
+import {echoQuote} from './unwritten';
+import type {LivingEcho} from './unwritten/model';
 import {tickContactLives,contactInvitations,readContactLife,circlePressure} from './contactLives';
-import {chooseAutonomousPosting} from './people/autonomousPosting';
+import {chooseAutonomousPosting,verifiedAutonomousPosting} from './people/autonomousPosting';
 import {identityFor,socialRoll} from './people/personality';
 import {getRequiredPlanetsForJob} from './jobLocation';
-import {getJobArchetype} from './careerCategories';
 import {forkLife,present} from './butterfly';
 import {planetEconomy} from './regions';
 import type {CharacterState as Life,RelationshipRecord as Person,GalacticCrisisRecord} from './types';
@@ -49,16 +50,19 @@ test('unknown, dead and detained contacts do not invent presence, wage settlemen
  assert.ok(fork);const later=advance(fork);assert.equal(tickContactLives(n,later,c),later);
  const progressed=tickContactLives(fork,later,c);assert.equal(progressed.relationships[4].autonomousLife?.lastYear,later.currentYear);
  const p=progressed.relationships[4];assert.deepEqual(readContactLife(JSON.parse(JSON.stringify(p.autonomousLife)),p.id,progressed.id,progressed.currentYear)?.history,p.autonomousLife?.history);
+ const loaded=migrateCharacterState(JSON.parse(JSON.stringify(progressed)));assert.ok(loaded);assert.deepEqual(loaded.relationships.find(v=>v.id===p.id)?.autonomousLife?.history,p.autonomousLife?.history);
 });
 test('service NPCs can decline a genuine advancement; stale offsite and unlocated postings are never active',()=>{
  const s=life(),r=person('probe');
- const invalid=c.jobs.find(j=>j.faction==='galactic_republic'&&j.era.includes(s.eraId)&&j.rankTier<=6&&!j.serviceGroup&&!j.requirements.originId&&!j.requirements.force.requiredSensitive&&['pilot_navy','military_combat'].includes(getJobArchetype(j))&&getRequiredPlanetsForJob(j,c).length&&getRequiredPlanetsForJob(j,c).every(p=>p.id!=='coruscant'));
- assert.ok(invalid);
- const posting={id:invalid.id,faction:invalid.faction,years:9,education:[]};
- assert.notEqual(chooseAutonomousPosting(s,c,r,invalid.faction,posting)?.job.id,invalid.id);
- assert.equal(chooseAutonomousPosting(s,c,{...r,currentPlanetId:undefined},invalid.faction,posting),undefined);
- assert.equal(chooseAutonomousPosting(s,c,{...r,alive:false},invalid.faction,posting),undefined);
- assert.equal(chooseAutonomousPosting(s,c,{...r,detained:true},invalid.faction,posting),undefined);
+ const localCatalog=buildCatalogForEra('late_republic'),local={...s,eraId:'late_republic'};
+ const job=localCatalog.jobs.find(j=>j.id==='lr_rep_naboo_trooper')!;
+ assert.ok(job);assert.deepEqual(getRequiredPlanetsForJob(job,localCatalog).map(v=>v.id),['naboo']);
+ const posting={id:job.id,faction:job.faction,years:1,education:[job.requirements.education!]};
+ assert.notEqual(chooseAutonomousPosting(local,localCatalog,r,job.faction,posting)?.job.id,job.id);
+ assert.equal(chooseAutonomousPosting(local,localCatalog,{...r,currentPlanetId:undefined},job.faction,posting),undefined);
+ assert.equal(chooseAutonomousPosting(local,localCatalog,{...r,alive:false},job.faction,posting),undefined);
+ assert.equal(chooseAutonomousPosting(local,localCatalog,{...r,detained:true},job.faction,posting),undefined);
+ assert.equal(chooseAutonomousPosting(local,localCatalog,{...r,currentPlanetId:'naboo'},job.faction,posting)?.job.id,job.id);
  let declined=0;
  for(let i=0;i<250;i++){
   const npc=person('independent-choice-'+i),identity=identityFor(npc);
@@ -81,4 +85,18 @@ test('a real autonomous civilian can pursue a different own ambition without a p
  assert.equal(actual.autonomousLife?.track,'creative');assert.equal(actual.occupation,'Holo editor');
  assert.ok(actual.autonomousLife?.history.some(m=>m.text.includes('pursuing their own ambition')));
  assert.equal(after.credits,start.credits);assert.equal(after.actionsRemaining,start.actionsRemaining);
+});
+
+test('a verified local Naboo service posting supplies career context, but stale/offsite/training claims cannot award echo merit',()=>{
+ const localCatalog=buildCatalogForEra('late_republic'),job=localCatalog.jobs.find(j=>j.id==='lr_rep_naboo_trooper')!;
+ const base=createCharacter(localCatalog,{name:'Naboo echo QA',eraId:'late_republic',speciesId:'human',factionId:'galactic_republic',startingAge:30,homeworld:'Naboo'},()=>.42);
+ const s={...base,currentPlanetId:'naboo',currentJobId:job.id,promotionMerit:0};
+ const contact:Person={...person('naboo-service'),currentPlanetId:'naboo',occupation:job.title,autonomousLife:{contactId:'naboo-service',track:'service',careerStep:1,yearsInRole:2,income:job.salary,lastIncome:job.salary,savings:1500,factionId:job.faction,controller:job.faction,loyalty:65,lastYear:s.currentYear,children:0,history:[],posting:{id:job.id,faction:job.faction,years:2,education:[job.requirements.education!]}}};
+ const e:LivingEcho={id:'echo/naboo',owner:s.id,personId:contact.id,personName:contact.name,kind:'school',source:'Remembered school training',originYear:s.currentYear-12,originAge:18,dueYear:s.currentYear,chapter:0};
+ assert.equal(verifiedAutonomousPosting(s,localCatalog,contact)?.id,job.id);
+ assert.ok(echoQuote({...s,relationships:[contact]},localCatalog,e,'renew').gain>0);
+ for(const r of [{...contact,currentPlanetId:'coruscant'},{...contact,currentPlanetId:undefined},{...contact,autonomousLife:{...contact.autonomousLife!,posting:{...contact.autonomousLife!.posting!,training:job.requirements.education}}},{...contact,alive:false},{...contact,detained:true}]){
+   assert.equal(verifiedAutonomousPosting(s,localCatalog,r),undefined);
+   assert.equal(echoQuote({...s,relationships:[r]},localCatalog,e,'renew').gain,0);
+ }
 });

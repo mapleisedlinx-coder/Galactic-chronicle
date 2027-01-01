@@ -111,7 +111,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
     const original=readOrCreate(s,r,c,planetId,age);
     if(original.lastYear>=s.currentYear)return r;
     const year=s.currentYear;
-    let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+1,
+    let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+(age>=18&&!r.detained?1:0),
       invitation:original.invitation?.owner===s.id&&(original.invitation.route===undefined||original.invitation.route===interwovenRoute(s))&&year-original.invitation.year<=2?original.invitation:undefined};
     let person={...r,personality:identity,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
     const ownYouth=readChildInterest(r.ownYouthInterest,r,s.currentYear);

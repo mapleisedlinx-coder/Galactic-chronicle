@@ -5,6 +5,7 @@ import { makeChronicle,prependChronicle } from '../chronicle/entries';
 import { recordPersonInteraction } from '../people/personality';
 import { clampInteger as clamp } from '../limits';
 import { getJobById } from '../catalogIndex';
+import {verifiedAutonomousPosting} from '../people/autonomousPosting';
 import { getJobArchetype } from '../careerCategories';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { isParent,isPartner } from '../sharedLife';
@@ -57,10 +58,10 @@ function context(s:Life,c:GameCatalog,e:LivingEcho){
  const faction=p?.autonomousLife?.factionId;
  const opposing=!!faction&&faction!==s.factionId&&c.factions.find(f=>f.id===s.factionId)?.rivals.includes(faction)===true;
  const job=getJobById(c,s.currentJobId);
- const posting=p?.autonomousLife?.posting&&!p.autonomousLife.posting.training?getJobById(c,p.autonomousLife.posting.id):undefined;
+ const posting=p?verifiedAutonomousPosting(s,c,p):undefined;
  const byTrack:Record<string,string[]>={trade:['artisan_merchant'],technical:['civilian_tech'],civic:['politics_intel'],care:['medical_science'],creative:['artisan_merchant']};
  const counterpart=!!p&&live(p)&&(p.age??0)>=18&&!!job&&isJobAgeEligible(s.age,job)&&
-  (posting?posting.era.includes(s.eraId)&&posting.faction===faction&&isJobAgeEligible(p.age??0,posting)&&getJobArchetype(job)===getJobArchetype(posting):!!p.autonomousLife&&p.autonomousLife.careerStep>=2&&!!byTrack[p.autonomousLife.track]?.includes(getJobArchetype(job)));
+  (p.autonomousLife?.posting?!!posting&&getJobArchetype(job)===getJobArchetype(posting):!!p.autonomousLife&&p.autonomousLife.contactId===p.id&&p.autonomousLife.careerStep>=2&&!!byTrack[p.autonomousLife.track]?.includes(getJobArchetype(job)));
  const steward=live(p)?institutionPosts(s).find(x=>x.person.id===p!.id):undefined;
  const place=c.planets.find(x=>x.id===p?.currentPlanetId)?.name;
  return {p,faction,opposing,counterpart,steward,place,job};
