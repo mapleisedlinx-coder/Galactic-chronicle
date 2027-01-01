@@ -296,6 +296,7 @@ export interface FrontierState {
   lastBanterLine: string | null;
   pendingTransit: PendingHyperspaceTransit | null;
   voyageAttempts?: import('../mobilityTickets').VoyageAttemptLedger;
+  lastVoyageReceipt?: import('../mobilityTickets').PassageReceipt;
   activeContracts: ActiveSmugglingContract[];
   completedContractsCount: number;
   ownedRelicIds: string[];

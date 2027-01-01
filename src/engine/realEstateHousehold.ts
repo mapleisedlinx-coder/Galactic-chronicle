@@ -53,7 +53,9 @@ function mapTierToLegacyHousingId(tier: 1 | 2 | 3 | 4): HousingTierId {
 
 export function ensureRealEstateState(state: CharacterState): RealEstateState {
   if (state.realEstate) {
-    return restoreRealEstateState(state.realEstate,state.currentYear,state.housingTierId)!;
+    const restored=restoreRealEstateState(state.realEstate,state.currentYear,state.housingTierId)!;
+    const primary=restored.properties.find(p=>p.id===restored.primaryPropertyId&&p.planetId===propertyResidencePlanet(state)&&p.mode==='residence');
+    return {...restored,primaryPropertyId:primary?.id??null};
   }
 
   // A legacy tier is an independent accommodation choice, not evidence of a
@@ -250,7 +252,7 @@ export function buyOrLeaseProperty(
     planetName,
     tier: listing.tier,
     ownership,
-    mode: re.primaryPropertyId||((re.accommodationTier??state.housingTierId??'spacer_berth')!=='spacer_berth') ? 'rental' : 'residence',
+    mode: state.currentPlanetId!==propertyResidencePlanet(state)||re.primaryPropertyId||((re.accommodationTier??state.housingTierId??'spacer_berth')!=='spacer_berth') ? 'rental' : 'residence',
     condition: 100,
     purchaseValue: listing.purchasePrice,
     annualUpkeep: ownership === 'owned' ? listing.annualUpkeep : listing.leaseCostAnnual,
@@ -265,7 +267,7 @@ export function buyOrLeaseProperty(
     newProp.mode = 'residence';
   }
 
-  const primaryPropertyId = re.primaryPropertyId ?? (newProp.mode==='residence'?newProp.id:null);
+  const primaryPropertyId = re.primaryPropertyId ?? (newProp.mode==='residence'&&newProp.planetId===propertyResidencePlanet(state)?newProp.id:null);
   const occupiesNewHome=primaryPropertyId===newProp.id&&newProp.planetId===propertyResidencePlanet(state);
   const nextRe: RealEstateState = {
     ...re,
@@ -370,8 +372,8 @@ export function togglePropertyRentalMode(
   const nextMode = target.mode === 'rental' ? 'residence' : 'rental';
   const nextPrimary =
     nextMode === 'rental' && re.primaryPropertyId === target.id
-      ? (re.properties.find((p) => p.id !== target.id && p.mode === 'residence')?.id ?? null)
-      : nextMode === 'residence' && !re.primaryPropertyId
+      ? (re.properties.find((p) => p.id !== target.id && p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state))?.id ?? null)
+      : nextMode === 'residence' && !re.primaryPropertyId&&target.planetId===propertyResidencePlanet(state)
         ? target.id
         : re.primaryPropertyId;
 
@@ -466,7 +468,7 @@ export function sellOrTerminateProperty(
 
   const remaining = re.properties.filter((p) => p.id !== propertyId);
   const nextPrimary =
-    re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence')?.id ?? null) : re.primaryPropertyId;
+    re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state))?.id ?? null) : re.primaryPropertyId;
   const primaryObj = remaining.find((p) => p.id === nextPrimary);
   const linkedLegacyLease=prop.ownership==='leased'&&prop.id===`prop_migrated_${prop.listingId}`&&re.accommodationTier===mapTierToLegacyHousingId(prop.tier);
   const accommodationTier=linkedLegacyLease?'spacer_berth':re.accommodationTier??'spacer_berth';

@@ -17,9 +17,9 @@ import type { CharacterState as Life, GameCatalog, JobData, MilitarySquadmateRec
 import type { Profession } from './lifeSaga/catalog';
 
 const c=buildCatalogForEra('clone_wars');
-function life(age:number,catalog=c,eraId='clone_wars'):Life{
+function life(age:number,catalog=c,eraId='clone_wars',homeworld?:string):Life{
   const era=catalog.eras.find(e=>e.id===eraId)!;
-  const s=createCharacter(catalog,{name:'Story test',eraId:era.id,speciesId:era.speciesPool[0].id,factionId:era.defaultFactionId,startingAge:age},()=>.42);
+  const s=createCharacter(catalog,{name:'Story test',eraId:era.id,speciesId:era.speciesPool[0].id,factionId:era.defaultFactionId,startingAge:age,homeworld},()=>.42);
   return {...s,credits:100000,actionsRemaining:4,relationships:[],pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null};
 }
 const person=(id:string,age:number,role='Friend'):RelationshipRecord=>({id,name:'Friend '+id,role,age,alive:true,species:'Human',speciesId:'human',affinity:65,currentPlanetId:'coruscant'});
@@ -139,13 +139,18 @@ test('family disagreements affect exact family ties, and memory passes on withou
   assert.equal(answerInheritedStory(answered,t.id,'reach'),answered);
 });
 test('a mentored heir can form their own classmates, keep inherited aptitude and later callback',()=>{
-  let parent:Life={...life(35),relationships:[child('heir',9)]};
+  // Controlled local child fixture: actual known shared world, not an
+  // unrelated remotely located dependent that could bypass mentorship access.
+  let parent:Life={...life(35,c,'clone_wars','Coruscant'),relationships:[{...child('heir',9),birthPlanetId:'coruscant',birthHomeworld:'Coruscant',currentPlanetId:'coruscant',currentHomeworld:'Coruscant'}]};
+  assert.equal(parent.currentPlanetId,'coruscant');const before=parent;
   parent=mentorChildPath(parent,c,'heir','science');
+  assert.notEqual(parent,before);assert.equal(parent.actionsRemaining,before.actionsRemaining-1);
+  assert.ok((parent.relationships[0].mentorStatBonuses?.intellect??0)>0);
   const heir=continueAsChild(parent,'heir',c,()=>.5);assert.ok(heir.success);
   let s=heir.state;assert.equal(s.lifePath?.inherited?.focus,'science');
   assert.ok(lifePathStories(s,c).some(t=>t.id==='school-focus'));
-  s=chooseSchoolFocus(s,'service');assert.equal(s.lifePath?.focus,'service');assert.equal(s.lifePath?.inherited?.focus,'science');
-  assert.ok(s.relationships.some(r=>r.role==='School friend'));assert.equal(chooseSchoolFocus(s,'craft'),s);
+  s=chooseSchoolFocus(s,'service',c);assert.equal(s.lifePath?.focus,'service');assert.equal(s.lifePath?.inherited?.focus,'science');
+  assert.ok(s.relationships.some(r=>r.role==='School friend'));assert.equal(chooseSchoolFocus(s,'craft',c),s);
   s=act(s,c,'saga-thread-school','reach');assert.equal(book(s).threads[0].contact?.name,'Tavi Ren');
 });
 test('inherited career reference pays only on matching legitimate entry-level roles, once',()=>{

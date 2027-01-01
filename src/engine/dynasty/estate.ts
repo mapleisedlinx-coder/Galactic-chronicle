@@ -1,10 +1,10 @@
+import {mentorDynastyChildLock} from './mentorship';
 import {estateBalanceDisclosure} from './estateBalance';
 import {usablePropertyRecords} from '../propertyIntegrity';
 import { treasuryNet, treasuryOf } from '../businessTreasury';
 import { getConsortiumValuation } from '../simulation/tycoon/valuation';
 import { VENUE_EMPIRE_CATALOG } from '../venuePortfolio';
 import { prependChronicle } from '../chronicle/entries';
-import { hasActionPoints } from '../actionPoints';
 import { getCurrentPlanet, getEraById, getPlanetById } from '../catalogIndex';
 import { ensureDeepLifeState, isLivingSpouseRelationship } from '../deepLifeEngine';
 import { ADULT_AGE, clamp, getPlayableChildren, makeLogId } from '../enginePrimitives';
@@ -430,15 +430,9 @@ export function getSuccessionReadinessPreview(
     const bonus = child.mentorStatBonuses ?? {};
     const charityStat = reconciledWill.grantsCharityBonus ? 5 : 0;
 
-    const currentPid =
-      child.currentPlanetId ??
-      child.birthPlanetId ??
-      parent.currentPlanetId ??
-      parent.birthPlanetId ??
-      'coruscant';
-    const currentPlanetObj = getPlanetById(catalog, currentPid);
-    const currentHomeworld =
-      child.currentHomeworld ?? currentPlanetObj?.name ?? child.birthHomeworld ?? parent.homeworld;
+    const currentPlanetObj=child.currentPlanetId?getPlanetById(catalog,child.currentPlanetId):undefined;
+    const currentPid=currentPlanetObj?.id??'unknown';
+    const currentHomeworld=currentPlanetObj?.name??'Current world not recorded';
 
     return {
       childId: child.id,
@@ -447,14 +441,14 @@ export function getSuccessionReadinessPreview(
       species: child.species,
       gender: child.gender,
       affinity: child.affinity,
-      birthHomeworld: child.birthHomeworld ?? parent.homeworld,
+      birthHomeworld: child.birthPlanetId?getPlanetById(catalog,child.birthPlanetId)?.name??child.birthHomeworld??'Not recorded':child.birthHomeworld??'Not recorded',
       currentPlanetId: currentPid,
       currentHomeworld,
-      isOnParentPlanet: currentPid === (parentCurrentPlanet?.id ?? parent.currentPlanetId),
+      isOnParentPlanet: !!currentPlanetObj&&currentPid === (parentCurrentPlanet?.id ?? parent.currentPlanetId),
       forceSensitive: Boolean(child.forceSensitive),
       mentorshipPoints: child.mentorshipPoints ?? 0,
       canMentorThisYear:
-        Boolean(parent.alive) && !parent.prison && hasActionPoints(parent) && child.lastMentoredYear !== parent.currentYear,
+        !mentorDynastyChildLock(parent,child.id,catalog),
       isDesignatedHeir: child.id === parent.designatedHeirId,
       isEffectiveBeneficiary: child.id === primaryHeir?.id,
       isBackupHeir: child.id === backupHeir?.id,

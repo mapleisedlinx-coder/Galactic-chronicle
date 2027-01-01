@@ -14,10 +14,10 @@ import type { CharacterState as Life, RelationshipRecord } from './types';
 
 const c=buildCatalogForEra('clone_wars');
 const spouse:RelationshipRecord={id:'partner',name:'Partner',role:'Spouse',married:true,alive:true,age:35,species:'Human',affinity:90,currentPlanetId:'naboo',currentHomeworld:'Naboo'};
-const kid=(id:string,age:number,coParentId=spouse.id):RelationshipRecord=>({id,name:id,role:'Child',species:'Human',speciesId:'human',alive:true,age,affinity:75,isChild:true,coParentId});
+const kid=(id:string,age:number,coParentId=spouse.id):RelationshipRecord=>({id,name:id,role:'Child',species:'Human',speciesId:'human',alive:true,age,affinity:75,isChild:true,coParentId,currentPlanetId:'coruscant',currentHomeworld:'Coruscant'});
 function life():Life{
  const era=c.eras.find(e=>e.id==='clone_wars')!;
- const s=createCharacter(c,{name:'Custody parent',eraId:era.id,speciesId:'human',factionId:era.defaultFactionId,startingAge:35},()=>.42);
+ const s=createCharacter(c,{name:'Custody parent',eraId:era.id,speciesId:'human',factionId:era.defaultFactionId,startingAge:35,homeworld:'Coruscant'},()=>.42);
  return {...s,credits:100000,actionsRemaining:4,relationships:[spouse,kid('young',7),kid('adult',20),kid('unrelated',9,'other-parent')],pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null};
 }
 test('joint finances change household income once per year and never grant access to underage characters',()=>{
@@ -36,7 +36,7 @@ test('divorce uses the actual co-parent, detaches joint household, offers custod
  const primaryBudget=setHouseholdPlan(primary,'enrichment'),q=familyBudgetQuote(primaryBudget);
  assert.equal(q.amount,600);assert.equal(q.custodyOverlap,300);assert.equal(q.support,180);
  assert.equal(getAnnualEconomyBreakdown(primaryBudget,c,true).assetUpkeep,getAnnualEconomyBreakdown(primary,c,true).assetUpkeep+300);
- const other=setCustodyPlan(r,'young','other');assert.equal(custodySupportQuote(other).amount,360);assert.equal(other.relationships.find(x=>x.id==='young')?.currentPlanetId,'naboo');assert.equal(setCustodyPlan(other,'young','primary'),other);
+ const other=setCustodyPlan(r,'young','other',c);assert.ok(other.credits<r.credits);assert.equal(custodySupportQuote(other).amount,360);assert.equal(other.relationships.find(x=>x.id==='young')?.currentPlanetId,'naboo');assert.equal(setCustodyPlan(other,'young','primary'),other);
  assert.equal(relocateChildToParentPlanet(other,'young',c).state,other);
  assert.equal(migrateCharacterState(JSON.parse(JSON.stringify(other)))?.relationships.find(x=>x.id==='young')?.custody?.plan,'other');
  assert.equal(getAnnualEconomyBreakdown(r,c,true).assetUpkeep+180,getAnnualEconomyBreakdown(other,c,true).assetUpkeep);
@@ -89,12 +89,12 @@ test('minor separated from an unmarried co-parent receives support; death return
  const next={...other,currentYear:other.currentYear+1,relationships:other.relationships.map(r=>r.id===spouse.id?{...r,alive:false}:r)};
  const settled=tickFamilyRealism(other,next,c);
  assert.equal(settled.relationships.find(r=>r.id==='young')?.custody,undefined);
- assert.equal(settled.relationships.find(r=>r.id==='young')?.currentPlanetId,other.currentPlanetId);
+ assert.equal(settled.relationships.find(r=>r.id==='young')?.currentPlanetId,'naboo');
  assert.equal(custodySupportQuote(settled).amount,0);
  const detained={...next,relationships:next.relationships.map(r=>r.id===spouse.id?{...r,alive:true,detained:true}:r)};
  const safe=tickFamilyRealism(other,detained,c);
  assert.equal(safe.relationships.find(r=>r.id==='young')?.custody?.plan,'primary');
- assert.equal(safe.relationships.find(r=>r.id==='young')?.currentPlanetId,other.currentPlanetId);
+ assert.equal(safe.relationships.find(r=>r.id==='young')?.currentPlanetId,'naboo');
  assert.equal(setCustodyPlan(safe,'young','shared',c),safe);
  assert.equal(custodySupportQuote(safe).amount,480);
 });

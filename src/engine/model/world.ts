@@ -78,6 +78,9 @@ export interface PlanetWorldRecord {
   notableMemories: string[];
   firstVisitYear: number;
   lastVisitYear: number;
+  /** At most one rewarded arrival offer per actual world/year. Zero ordinal marks an already visited legacy site. */
+  arrivalOfferYear?: number;
+  arrivalOfferVisit?: number;
 }
 
 export interface PendingWorldArrivalChoice {

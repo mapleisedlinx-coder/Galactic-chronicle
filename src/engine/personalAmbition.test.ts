@@ -205,7 +205,9 @@ test('close bonds, travel destinations and mentorship derive from actual unique 
   travel={...travel,expansionState:{...travel.expansionState!,visitedPlanetIds:[...travel.expansionState!.visitedPlanetIds,worlds[1].id]}};
   assert.equal(personalAmbitionSummary(travel,c)?.ready,true);
 
-  let parent:Life={...life(42),relationships:[child('heir')]};
+  const local=life(42),world=c.planets.find(p=>p.id===local.currentPlanetId)!;
+  assert.ok(world,'The controlled family is at an actual known world');
+  let parent:Life={...local,relationships:[{...child('heir'),currentPlanetId:world.id,currentHomeworld:world.name}]};
   parent=answer(parent,'choose-mentor');
   const mentored=mentorChildPath(parent,c,'heir','science');
   assert.notEqual(mentored,parent,'Existing real mentorship action resolves');

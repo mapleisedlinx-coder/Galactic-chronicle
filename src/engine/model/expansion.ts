@@ -127,6 +127,7 @@ export interface TravelLogRecord {
   eraId: string;
   mode: 'birth' | 'ship' | 'commercial' | 'convoy' | 'blockade' | 'stationed';
   controllerId: string;
+  passage?: import('../mobilityTickets').PassageReceipt;
 }
 
 export interface GalacticExpansionState {

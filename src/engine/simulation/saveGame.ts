@@ -17,7 +17,7 @@ import { readInterwovenBook } from '../people/interwovenModel';
 import { readActiveEducation, validCompletedEducationIds } from './education';
 import { BASE_CATALOG } from '../catalog';
 import { sanitizeAnnualReceipt } from '../annualReceipt';
-import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
+import { ordinaryHeirBirthplace,readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
 import {readPredecessorDetention} from '../dynasty/predecessorDetention';
 import { readCareerArcs } from '../careerArcs/state';
 import { sanitizeAuthorityDismissals } from '../reappointment';
@@ -221,6 +221,17 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
 
   const vault=readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!);
   const vaultBirth=vault?.birthplace&&vault.birthplace.planetId===parsed.birthPlanetId&&knownPropertyPlanet(vault.birthplace.planetId)?vault.birthplace.planetId:undefined;
+  const handoff=readHandoffReceipt(parsed.handoffReceipt,parsed.id!,parsed.currentYear!);
+  const ordinary=ordinaryHeirBirthplace(parsed);
+  const ownerSettlement=parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined;
+  // Pre-11.2 successors may carry predecessor personal records under the new
+  // owner. Dates strictly before that handoff are unambiguously not theirs.
+  // Same-year records are ambiguous and public institutional history survives.
+  const restoredSettlement=handoff&&ownerSettlement?{...ownerSettlement,reports:ownerSettlement.reports.filter(r=>r.year>=handoff.year||!['arrival','residence'].includes(r.kind)),worlds:Object.fromEntries(Object.entries(ownerSettlement.worlds).map(([id,r])=>[id,r.lastSeen<handoff.year?{...r,visits:0}:r]))}:ownerSettlement;
+  const unknownHeir=!vault&&ordinary.successor&&!ordinary.planetId;
+  const oldTravel=Array.isArray(parsed.expansionState?.travelHistory)?parsed.expansionState!.travelHistory!:undefined;
+  const discardedBirths=new Set(unknownHeir?(oldTravel??[]).filter(r=>r?.mode==='birth').map(r=>r.planetId):[]);
+  const retainedTravel=unknownHeir?oldTravel?.filter(r=>r?.mode!=='birth'):undefined;
   const inferredBirthPlanetId =
     parsed.birthPlanetId ??
     parsed.currentPlanetId ??
@@ -235,13 +246,15 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     activeEducation: readActiveEducation(parsed.activeEducation, {
       id: parsed.id!, currentYear: parsed.currentYear!, age: parsed.age ?? 0, completedEducationIds: parsed.completedEducationIds,
     }, BASE_CATALOG),
-    handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
+    handoffReceipt: handoff,
     vaultScenario: vault,
+    ...(!vault&&ordinary.successor?{homeworld:ordinary.planetId?(ordinary.homeworld??ordinary.planetId):'Unknown'}:{}),
+    ...(unknownHeir&&oldTravel?{expansionState:{...parsed.expansionState!,travelHistory:retainedTravel!,visitedPlanetIds:(Array.isArray(parsed.expansionState?.visitedPlanetIds)?parsed.expansionState!.visitedPlanetIds:[]).filter(id=>!discardedBirths.has(id)||id===parsed.currentPlanetId||retainedTravel!.some(r=>r?.planetId===id))}}:{}),
     ...(vault?{familyStructure:undefined,familyPrologue:undefined,originId:undefined,originName:undefined,...(!vaultBirth?{homeworld:'Unknown'}:{})}:{}),
     ...(vault&&Array.isArray(parsed.expansionState?.travelHistory)?{expansionState:{...parsed.expansionState,travelHistory:parsed.expansionState!.travelHistory!.map(r=>r?.mode==='birth'&&r.year===vault.targetYear?{...r,mode:'stationed' as const}:r)}}:{}),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
-    settlements: parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined,
+    settlements: restoredSettlement,
     localChapters: readLocalChapterBook(parsed.localChapters,parsed.id??"",parsed.currentYear??0),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),
@@ -284,7 +297,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
     activeTempEvent: parsed.activeTempEvent ?? null,
-    birthPlanetId: vault?vaultBirth:inferredBirthPlanetId || 'coruscant',
+    birthPlanetId: vault?vaultBirth:ordinary.successor?ordinary.planetId:inferredBirthPlanetId || 'coruscant',
     currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
     ownedAssetIds: Array.isArray(parsed.ownedAssetIds) ? parsed.ownedAssetIds : [],
     triggeredUniqueEvents: Array.isArray(parsed.triggeredUniqueEvents) ? parsed.triggeredUniqueEvents : [],

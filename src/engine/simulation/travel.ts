@@ -1,5 +1,7 @@
-import {regionalCausesAt} from '../regionalCauses';
-import {difficultyPolicy} from '../difficulty';
+import {regionalPassengerRestriction} from './passengerQuote';
+export {regionalPassengerRestriction} from './passengerQuote';
+import {nextVoyageAttempt,recordVoyageAttempt,passageReceipt} from '../mobilityTickets';
+import {ensureFrontierState} from '../frontier/state';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {replayActionRng} from '../replay/model';
 import { noteSettlementArrival } from '../settlements';
@@ -33,7 +35,6 @@ import { AGE_GATES, checkSoloTravelAccess } from '../ageAndRoleGates';
 import { UNKNOWN_REGIONS_MAX_HYPERDRIVE, clamp, makeLogId } from '../enginePrimitives';
 import {
   getBestHyperdriveShip,
-  getCurrentPlanet,
   getFactionById,
   getPlanetById,
   getStarshipById,
@@ -50,7 +51,7 @@ export function getQuickTravelSummary(
   state: CharacterState,
   catalog: GameCatalog
 ): QuickTravelSummary {
-  const homeBasePlanet = getCurrentPlanet(state, catalog) ?? null;
+  const homeBasePlanet = getPlanetById(catalog,state.currentPlanetId) ?? null;
   const ownedStarships = (state.ownedStarshipIds ?? [])
     .map((id) => getStarshipById(catalog, id))
     .filter((s): s is StarshipData => Boolean(s));
@@ -76,7 +77,7 @@ export function getQuickTravelSummary(
     const isHomeBase = homeBasePlanet?.id === planet.id;
     const controllerId = getEffectivePlanetController(state, planet.id, catalog);
     const controllerName = getFactionById(catalog, controllerId)?.shortName ?? controllerId;
-    const isUnknownRegion = planet.region.toLowerCase().includes('unknown');
+    const isUnknownRegion = planet.region.toLowerCase().includes('unknown')||!!homeBasePlanet?.region.toLowerCase().includes('unknown');
     const fare = isHomeBase ? 0 : quote(planet.id);
 
     let status: QuickTravelReachStatus;
@@ -87,6 +88,8 @@ export function getQuickTravelSummary(
     if (isHomeBase) {
       status = 'home_base';
       travelModeLabel = 'Current location';
+    } else if (!homeBasePlanet) {
+      status='locked_ship';reachableByFleet=false;lockedCount+=1;travelModeLabel='Departure world unknown';lockReason='Both actual passage worlds must be known.';
     } else if (!soloTravelGate.allowed) {
       status = 'locked_ship';
       reachableByFleet = false;
@@ -126,6 +129,7 @@ export function getQuickTravelSummary(
     if(!isHomeBase&&restriction)travelModeLabel+=' · '+restriction.label+' (+'+restriction.surchargePct+'% passage)';
     const canJumpNow =
       !isHomeBase &&
+      !!homeBasePlanet &&
       !travelBlocked &&
       soloTravelGate.allowed &&
       reachableByFleet &&
@@ -165,15 +169,6 @@ export function getQuickTravelSummary(
  */
 /** Passage surcharge is quoted once, for the actual origin/destination
  * closure. An existing martial siege fare is already priced by regime rules. */
-export function regionalPassengerRestriction(state:CharacterState,destinationId:string):{causeId:string;planetId:string;label:string;surchargePct:number}|undefined{
- if(destinationId===state.currentPlanetId||state.sandboxRules?.challenge!=null)return;
- const cause=regionalCausesAt(state,destinationId).find(v=>v.blockade)??regionalCausesAt(state,state.currentPlanetId).find(v=>v.blockade);
- if(!cause)return;
- // A local siege is already reflected in the destination's canonical regime fare.
- if((state.activeSieges??[]).some(v=>v.planetId===destinationId&&(!v.eraId||v.eraId===state.eraId)))return;
- const p=difficultyPolicy(state);
- return {causeId:cause.id,planetId:cause.planet,label:cause.label,surchargePct:p.mode==='casual'?10:p.severe?25:p.demanding?20:15};
-}
 export function getTravelCost(
   state: CharacterState,
   targetPlanetId: string,
@@ -217,7 +212,8 @@ export function travelToPlanet(
     return { state, success: false, message: 'Resolve active galactic alert first.' };
   }
   const planet = getPlanetById(catalog, targetPlanetId);
-  if (!planet) return { state, success: false, message: 'Destination planet not found.' };
+  const origin=getPlanetById(catalog,state.currentPlanetId);
+  if (!planet||!origin) return { state, success: false, message: 'Both actual passage worlds must be known.' };
   if (state.currentPlanetId === planet.id) {
     return { state, success: false, message: `Already stationed on ${planet.name}.` };
   }
@@ -225,7 +221,7 @@ export function travelToPlanet(
   const bestShip = getBestHyperdriveShip(state, catalog);
   const bestShipEff = bestShip ? getEffectiveShipStats(state, bestShip) : null;
   if (
-    planet.region.toLowerCase().includes('unknown') &&
+    [planet,origin].some(p=>p.region.toLowerCase().includes('unknown')) &&
     (!bestShip ||
       !bestShipEff ||
       bestShipEff.hyperdriveRating === null ||
@@ -239,6 +235,7 @@ export function travelToPlanet(
   }
 
   const cost = getTravelCost(state, planet.id, catalog);
+  const attempt=nextVoyageAttempt(state);if(attempt===null)return {state,success:false,message:'The current year has reached the voyage attempt limit.'};
   const restriction=regionalPassengerRestriction(state,planet.id);
   if (state.credits < cost) {
     return { state, success: false, message: `Need ${cost.toLocaleString()} credits for hyperspace passage.` };
@@ -250,6 +247,7 @@ export function travelToPlanet(
     ? `aboard your ${bestShip.name} (Class ${bestShipEff?.hyperdriveRating ?? bestShip.hyperdrive_rating})`
     : 'via commercial starliner';
   const worldArrival = recordWorldArrivalOnTravel(state, planet.id, catalog);
+  const receipt=passageReceipt(state,planet.id,worldArrival.visit,'ordinary',attempt,cost,0,'landed');
   const entry: ChronicleEntry = {
     id: makeLogId('travel', state.currentYear, state.age, state.chronicle.length + 1),
     year: state.currentYear,
@@ -265,11 +263,12 @@ export function travelToPlanet(
     ...state,
     currentPlanetId: planet.id,
     credits: state.credits - cost,
-    stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    stats: { ...state.stats, morale: clamp(state.stats.morale + worldArrival.landingMorale, 0, 100) },
     relationships: state.relationships,
     worldStory: worldArrival.worldStory,
     chronicle: prependChronicle(entry, state.chronicle),
-    expansionState: logArrival(state, planet.id, catalog),
+    expansionState: logArrival(state, planet.id, catalog,receipt),
+    frontier:{...ensureFrontierState(state),voyageAttempts:recordVoyageAttempt(state,attempt),lastVoyageReceipt:receipt},
   };
   const activeRouteId = state.frontier?.selectedRouteId ?? 'safe_core';
   const settled = settleArrivingSmugglingContracts(landedState, planet.id, activeRouteId, catalog);

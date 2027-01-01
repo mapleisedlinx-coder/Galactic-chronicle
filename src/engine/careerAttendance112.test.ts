@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCatalogForEra} from './testCatalog';
+import {createCharacter,applyForJob,checkJobEligibility,ageUpYear,resignFromJob,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
+import {getProfessionMastery,resolveProfessionMastery} from './professionMastery';
+import {careerSagaStories} from './lifeSaga/career';
+import {careerWorkView,resolveCareerWork,workSchedulePayFactor} from './careerWork';
+import {actualCareerStation,careerAttendance} from './careerNetwork';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {getBusinessTierFromJobId} from './businessEmpire';
+import {getJobArchetype} from './careerCategories';
+import {getAvailableJobOperations,executeJobOperation} from './simulation/jobOperations';
+import {checkJobMinigameEligibility,getMinigamesForJob} from './catalogIndex';
+import {applyMinigameOutcome} from './simulation/minigameRewards';
+import {quoteCurrentVoyage} from './simulation/voyageQuote';
+import {boardQuotedVoyage} from './frontier/hyperspace';
+import {resolveCurrentWorldArrivalChoice} from './worldStory/arrivals';
+import {performWorkplaceAction} from './workplace/actions';
+import {meetWorkplaceTeam} from './workplace/team';
+import {startWorkplaceArc} from './workplace/stories';
+import {registeredResidenceId} from './settlements/model';
+import {forkLife,present} from './butterfly';
+import type {CharacterState as Life} from './types';
+const c=buildCatalogForEra('old_republic');
+function worker(){
+ let base=createCharacter(c,{name:'Commute QA',eraId:'old_republic',startingAge:28,speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant',livingGalaxy:true},()=>.44);
+ base={...base,credits:50000,actionsRemaining:6,stats:{health:90,morale:90,intellect:90,combat:90,charisma:90},pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,activeSieges:[],livingGalaxy5:{...base.livingGalaxy5!,worldConditions:{}}};
+ const job=c.jobs.find(j=>j.rankTier===1&&j.faction==='independent_civilian'&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(j))&&!getBusinessTierFromJobId(j.id)&&!getRequiredPlanetsForJob(j,c).length&&checkJobEligibility(base,j,c).eligible)!;
+ assert.ok(job);const hired=applyForJob(base,job.id,c);assert.ok(hired.success,hired.message);
+ const s={...hired.state,pendingCareerMilestoneId:null,pendingEventId:null};
+ assert.equal(actualCareerStation(s,c)?.employer.planetId,'coruscant');
+ return {s,job};
+}
+function voyage(s:Life,id:string){
+ const q=quoteCurrentVoyage(s,id,c);assert.ok(q.allowed&&q.ticket,q.reason??'No quoted passage');
+ const travel=boardQuotedVoyage(s,q.ticket!,c,()=>.99);assert.ok(travel.success,travel.message);assert.equal(travel.triggeredEncounter,false);
+ assert.equal(travel.state.credits,s.credits-q.fare);assert.equal(travel.state.actionsRemaining,s.actionsRemaining-q.apCost);
+ const arrived=travel.state.worldStory?.pendingArrival?resolveCurrentWorldArrivalChoice(travel.state,'arrival_continue',c,()=>.99).state:travel.state;
+ assert.equal(arrived.currentPlanetId,id);assert.equal(boardQuotedVoyage(arrived,q.ticket!,c,()=>{throw Error('stale boarding drew RNG')}).state,arrived);
+ return {arrived,q};
+}
+test('documented regular worker away cannot repeat duty, collect wages or accumulate tenure, but retains real appointment and prior proof',()=>{
+ const {s,job}=worker(),op=getAvailableJobOperations(s,c).find(o=>o.riskTier==='routine')!;
+ assert.ok(op);const worked=executeJobOperation(s,op.id,c,()=>.99);assert.ok(worked.success&&worked.passed);
+ const ready=worked.state,oldStation=actualCareerStation(ready,c)!;
+ assert.ok(getAnnualEconomyBreakdown(ready,c,true).salary>0);
+ const projected=careerAttendance(ready,c,'naboo');assert.ok(projected.unpaidAway);assert.equal(ready.currentPlanetId,'coruscant');
+ const priorSaga=careerSagaStories(ready,c).find(v=>v.id.startsWith('saga-career-training-'));assert.ok(priorSaga);
+ const {arrived:away}=voyage(ready,'naboo');
+ assert.equal(actualCareerStation(away,c)?.employer.id,oldStation.employer.id);assert.ok(careerAttendance(away,c).unpaidAway);
+ assert.equal(registeredResidenceId(away),registeredResidenceId(ready));
+ assert.equal(getAvailableJobOperations(away,c).length,0);
+ assert.equal(executeJobOperation(away,op.id,c,()=>{throw Error('away duty drew RNG')}).state,away);
+ const mg=getMinigamesForJob(job,c)[0];assert.ok(mg);
+ assert.equal(checkJobMinigameEligibility(away,mg,c).eligible,false);
+ assert.equal(applyMinigameOutcome(away,{id:mg.id,title:mg.title,mode:'job',won:true,score:100},c,()=>.99).state,away);
+ assert.equal(performWorkplaceAction(away,c,'back_team').state,away);assert.equal(performWorkplaceAction(away,c,'negotiate_raise',()=>{throw Error('away raises drew RNG')}).state,away);
+ assert.ok(!careerSagaStories(away,c).some(v=>v.id.startsWith('saga-career-training-')));
+ assert.equal(priorSaga.choices.find(v=>v.id==='accept')!.run(away),away);
+ assert.equal(meetWorkplaceTeam(away,c).state,away);assert.equal(startWorkplaceArc(away,c).state,away);
+ const loaded=migrateCharacterState(JSON.parse(JSON.stringify(away)))!;assert.ok(careerAttendance(loaded,c).unpaidAway);
+ const fork=forkLife(loaded,'slot_1',present(loaded),'Away branch',{history:'adaptive'},'away-fork')!;assert.ok(fork&&careerAttendance(fork,c).unpaidAway);
+ const expected=getAnnualEconomyBreakdown(away,c,true);assert.equal(expected.salary,0);
+ const end=ageUpYear(away,c,()=>.99);
+ assert.equal(end.currentJobId,away.currentJobId);assert.equal(actualCareerStation(end,c)?.employer.id,oldStation.employer.id);
+ assert.equal(end.yearsInCurrentJob,away.yearsInCurrentJob);assert.equal(end.careerHistory.at(-1)?.yearsServed,away.careerHistory.at(-1)?.yearsServed);
+ assert.equal(end.lastBudget?.receipt?.lines.find(l=>l.sourceId==='salary')?.amount??0,0);
+ assert.ok(end.chronicle.some(e=>e.title.includes('Unpaid leave')));
+ const {arrived:returned,q}=voyage(away,'coruscant');assert.ok(q.fare>0);
+ assert.equal(careerAttendance(returned,c).unpaidAway,false);assert.equal(actualCareerStation(returned,c)?.employer.id,oldStation.employer.id);
+ assert.ok(getAnnualEconomyBreakdown(returned,c,true).salary>0);assert.ok(getAvailableJobOperations(returned,c).length>0);
+ const next=ageUpYear(returned,c,()=>.99);assert.equal(next.yearsInCurrentJob,returned.yearsInCurrentJob+1);
+ assert.equal(next.lastBudget?.receipt?.lines.find(l=>l.sourceId==='salary')?.amount,getAnnualEconomyBreakdown(returned,c,true).salary);
+});
+test('lawful local reappointment is explicit: closure and fresh service, no location, residence or cash teleport',()=>{
+ const {s,job}=worker(),{arrived:away}=voyage(s,'naboo');
+ const left=resignFromJob(away,c);assert.equal(left.currentJobId,null);assert.equal(left.careerHistory.at(-1)?.endYear,left.currentYear);
+ assert.equal(left.currentPlanetId,'naboo');assert.equal(left.credits,away.credits);assert.equal(registeredResidenceId(left),registeredResidenceId(away));
+ const hired=applyForJob(left,job.id,c);assert.ok(hired.success,hired.message);
+ assert.equal(actualCareerStation(hired.state,c)?.employer.planetId,'naboo');assert.equal(hired.state.currentPlanetId,'naboo');
+ assert.equal(hired.state.credits,left.credits);assert.equal(hired.state.yearsInCurrentJob,0);assert.equal(hired.state.promotionMerit,0);
+ assert.equal(hired.state.careerHistory.at(-2)?.endYear,left.currentYear);assert.ok(!careerAttendance(hired.state,c).unpaidAway);
+});
+
+test('a prior reduced-hours arrangement does not migrate to a visitor world; separate attendance and schedule factors settle exactly',()=>{
+ const {s,job}=worker(),view=careerWorkView(s,c)!;assert.ok(view);
+ const reduced=resolveCareerWork(s,c,view.ticket,'reduced');assert.equal(workSchedulePayFactor(reduced,job.id,c),.6);
+ const quote=getAnnualEconomyBreakdown(reduced,c,true).salary;
+ const {arrived:away}=voyage(reduced,'naboo');
+ assert.equal(workSchedulePayFactor(away,job.id,c),1,'No reduced-hours terms are issued by a visitor world');
+ assert.equal(getAnnualEconomyBreakdown(away,c,true).salary,0,'Independent attendance rule, not a fabricated schedule');
+ const {arrived:home}=voyage(away,'coruscant');assert.equal(workSchedulePayFactor(home,job.id,c),.6);
+ assert.equal(getAnnualEconomyBreakdown(home,c,true).salary,quote);
+});
+
+test('earned portfolio can be reviewed by correspondence, but on-site practical demonstration waits for actual return',()=>{
+ const {s,job}=worker(),op=getAvailableJobOperations(s,c).find(v=>v.riskTier==='routine')!;
+ const worked=executeJobOperation(s,op.id,c,()=>.99);assert.ok(worked.passed);
+ const mg=getMinigamesForJob(job,c)[0];
+ const evidence=applyMinigameOutcome(worked.state,{id:mg.id,title:mg.title,mode:'job',won:true,score:100},c,()=>.99);assert.ok(evidence.success);
+ const local=getProfessionMastery(evidence.state,c)!;assert.equal(local.missing.length,0,local.missing.join(';'));
+ const {arrived:away}=voyage(evidence.state,'naboo'),remote=getProfessionMastery(away,c)!;
+ assert.equal(remote.proofCount,local.proofCount);assert.equal(remote.cases.find(v=>v.id==='review')?.lock,undefined);
+ assert.ok(remote.cases.find(v=>v.id==='demonstration')?.lock);
+ assert.equal(resolveProfessionMastery(away,c,remote.jobId,remote.year,'demonstration').state,away);
+ assert.ok(resolveProfessionMastery(away,c,remote.jobId,remote.year,'review').passed,'actual earned portfolio may be reviewed remotely');
+ const {arrived:returned}=voyage(away,'coruscant'),ready=getProfessionMastery(returned,c)!;
+ assert.equal(ready.cases.find(v=>v.id==='demonstration')?.lock,undefined);
+ const pass=resolveProfessionMastery(returned,c,ready.jobId,ready.year,'demonstration');assert.ok(pass.success&&pass.passed,pass.message);
+ assert.equal(pass.state.actionsRemaining,returned.actionsRemaining-1);
+});

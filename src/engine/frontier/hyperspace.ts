@@ -1,6 +1,6 @@
 import {regionalPassengerRestriction,getTravelCost} from '../simulation/travel';
 import {getEffectivePlanetController} from '../governance/timeline';
-import {mintTransitEpisode,transitEpisode,nextVoyageAttempt,recordVoyageAttempt,mobilityKey,mobilityRoute,sameMobilityTicket,type MobilityChoiceTicket} from '../mobilityTickets';
+import {mintTransitEpisode,transitEpisode,passageReceipt,nextVoyageAttempt,recordVoyageAttempt,mobilityKey,mobilityRoute,sameMobilityTicket,type MobilityChoiceTicket} from '../mobilityTickets';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {replayActionRng} from '../replay/model';
 import { prependChronicle } from '../chronicle/entries';
@@ -110,13 +110,13 @@ export function createVoyageQuoter(state:CharacterState,routeId:HyperlaneRouteId
     if(!getHyperlaneRoutes(catalog).some(r=>r.id===routeId))return bad('Unknown hyperlane route.');
     if(!Number.isSafeInteger(baseFare)||baseFare<0)return bad('Invalid passage fare.');
     const dest=getPlanetById(catalog,destinationPlanetId);
-    if(!dest)return bad('Destination world not found.');
+    if(!dest||!getPlanetById(catalog,state.currentPlanetId))return bad('Both actual passage worlds must be known.');
     if(dest.id===state.currentPlanetId)return bad(`Already stationed on ${dest.name}.`);
     const fare=fareFor(baseFare);
     if(!state.alive||state.prison)return bad('Cannot enter hyperspace right now.',fare,travelCheck.costAp);
     if(!age.allowed)return bad(age.reason!,fare,travelCheck.costAp);
     if(pending)return bad('Finish the current decision or voyage first.',fare,travelCheck.costAp);
-    if(dest.region.toLowerCase().includes('unknown')&&(hyperdrive===null||hyperdrive>UNKNOWN_REGIONS_MAX_HYPERDRIVE))
+    if([dest,getPlanetById(catalog,state.currentPlanetId)!].some(p=>p.region.toLowerCase().includes('unknown'))&&(hyperdrive===null||hyperdrive>UNKNOWN_REGIONS_MAX_HYPERDRIVE))
       return bad(`Requires Class ${UNKNOWN_REGIONS_MAX_HYPERDRIVE} or faster hyperdrive for the Unknown Regions.`,fare,travelCheck.costAp);
     if(state.credits<fare)return bad(`Need ${fare.toLocaleString()} credits for ${dest.name} passage.`,fare,travelCheck.costAp);
     if(attempt===null)return bad('The current year has reached the voyage attempt limit.',fare,travelCheck.costAp);
@@ -220,10 +220,11 @@ export function initiateHyperspaceVoyage(
 
   // Smooth jump -> arrive immediately & settle any contracts
   const worldArrival = recordWorldArrivalOnTravel(state, dest.id, catalog);
+  const receipt=passageReceipt(state,dest.id,worldArrival.visit,routeId,attempt,fare,travelApCost,'landed');
   let nextState: CharacterState = {
     ...postApState,
     currentPlanetId: dest.id,
-    expansionState: logArrival(postApState, dest.id, catalog),
+    expansionState: logArrival(postApState, dest.id, catalog,receipt),
     credits: state.credits - fare,
     galactic_heat: clamp(
       state.galactic_heat +
@@ -233,12 +234,12 @@ export function initiateHyperspaceVoyage(
       0,
       100
     ),
-    stats: { ...state.stats, morale: clamp(state.stats.morale + 3, 0, 100) },
+    stats: { ...state.stats, morale: clamp(state.stats.morale + worldArrival.landingMorale, 0, 100) },
     worldStory: worldArrival.worldStory,
     frontier: {
       ...frontier,
       selectedRouteId: routeId,
-      voyageAttempts:recordVoyageAttempt(state,attempt),
+      voyageAttempts:recordVoyageAttempt(state,attempt),lastVoyageReceipt:receipt,
       pendingTransit: null,
     },
     chronicle: prependChronicle(makeChronicle(
@@ -279,7 +280,8 @@ export function getActiveHyperspaceEncounterView(
   const dest=catalog?.planets.find(p=>p.id===pending.destinationPlanetId);
   const ship=catalog?getBestHyperdriveShip(state,catalog):undefined;
   const hyperdrive=ship?getEffectiveShipStats(state,ship).hyperdriveRating:null;
-  const valid=!!episode&&!!dest&&!!route&&!!enc?.routes.includes(pending.routeId)&&state.alive&&!state.prison&&checkSoloTravelAccess(state.age).allowed&&!state.worldStory?.pendingArrival&&(!dest.region.toLowerCase().includes('unknown')||(hyperdrive!==null&&hyperdrive<=UNKNOWN_REGIONS_MAX_HYPERDRIVE));
+  const origin=catalog?.planets.find(p=>p.id===state.currentPlanetId);
+  const valid=!!episode&&!!dest&&!!origin&&!!route&&!!enc?.routes.includes(pending.routeId)&&state.alive&&!state.prison&&checkSoloTravelAccess(state.age).allowed&&!state.worldStory?.pendingArrival&&(![dest,origin].some(p=>p.region.toLowerCase().includes('unknown'))||(hyperdrive!==null&&hyperdrive<=UNKNOWN_REGIONS_MAX_HYPERDRIVE));
   const key=episode?mobilityKey(episode):JSON.stringify(['transit-recovery',state.id,mobilityRoute(state),state.eraId,state.currentYear,state.currentPlanetId]);
   const cancel={id:'voyage_cancel',label:'End the interrupted voyage',successText:'Stay at the actual departure location. The original fare is not refunded.',failText:'Stay at the departure location.',successEffects:{},failEffects:{},checkChancePct:null,canAfford:true,ticket:{episode:key,choiceId:'voyage_cancel',terms:JSON.stringify([state.currentPlanetId,state.alive,!!state.prison,state.age])}};
   if(!valid||!enc||!dest)return {encounterId:'transit-recovery',title:'Recover interrupted voyage',category:'story',destinationPlanetId:state.currentPlanetId,destinationPlanetName:catalog?.planets.find(p=>p.id===state.currentPlanetId)?.name??'Current location',routeName:'Interrupted passage',prompt:'The voyage no longer matches your current life or a lawful destination. Clear it without landing or receiving a refund or reward.',hasContraband:false,recovery:true,choices:[cancel]};
@@ -471,7 +473,10 @@ export function resolveHyperspaceEncounter(
   }
   const episode=transitEpisode(state,pending);
   const observed=episode?recordVoyageAttempt(state,episode.attempt):frontier.voyageAttempts;
-  if(choice.id==='voyage_cancel')return {state:{...state,frontier:{...frontier,...(observed?{voyageAttempts:observed}:{}),pendingTransit:null}},success:true,passed:false,neutral:true,message:'Interrupted voyage closed without landing, refund, or reward.'};
+  if(choice.id==='voyage_cancel'){
+   const receipt=episode?passageReceipt(state,episode.destination,episode.visit,episode.hyperlane,episode.attempt,episode.fare,episode.ap,'cancelled'):undefined;
+   return {state:{...state,frontier:{...frontier,...(observed?{voyageAttempts:observed}:{}),...(receipt?{lastVoyageReceipt:receipt}:{}),pendingTransit:null}},success:true,passed:false,neutral:true,message:'Interrupted voyage closed without landing, refund, or reward.'};
+  }
   if(view.recovery)return {state,success:false,passed:false,message:'Review the current recovery option.'};
   if (choice.costCredits && state.credits < choice.costCredits) {
     return {
@@ -497,14 +502,15 @@ export function resolveHyperspaceEncounter(
   const encounterSummary = `${narrative}${deltaStr}`;
 
   const worldArrival = recordWorldArrivalOnTravel(workingState, pending.destinationPlanetId, catalog);
+  const receipt=passageReceipt(state,pending.destinationPlanetId,worldArrival.visit,pending.routeId,episode!.attempt,episode!.fare,episode!.ap,'landed');
   workingState = {
     ...workingState,
     currentPlanetId: pending.destinationPlanetId,
-    expansionState: logArrival(workingState, pending.destinationPlanetId, catalog),
+    expansionState: logArrival(workingState, pending.destinationPlanetId, catalog,receipt),
     worldStory: worldArrival.worldStory,
     frontier: {
       ...ensureFrontierState(workingState),
-      ...(observed?{voyageAttempts:observed}:{}),
+      ...(observed?{voyageAttempts:observed}:{}),lastVoyageReceipt:receipt,
       pendingTransit: null,
     },
     chronicle: prependChronicle(makeChronicle(

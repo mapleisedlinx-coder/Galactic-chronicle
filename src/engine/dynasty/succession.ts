@@ -1,5 +1,5 @@
 import {estateBalanceDisclosure} from './estateBalance';
-import {usablePropertyRecords,restoreRealEstateState} from '../propertyIntegrity';
+import {knownPropertyPlanet,usablePropertyRecords,restoreRealEstateState} from '../propertyIntegrity';
 import { inheritRegionalLedger } from '../regionalLedger';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
@@ -12,7 +12,7 @@ import { inheritLifePath } from '../lifePath';
 import { inheritLine } from '../infiniteLives';
 import { inheritAncestralEchoesForHeir } from '../ancestralEchoes';
 import { inheritCanonDivergencesForHeir } from '../canonDivergence';
-import { getActiveFactionsForEra, getEraById, getPlanetById, resolveHomeworldPlanet } from '../catalogIndex';
+import { getActiveFactionsForEra, getEraById, getPlanetById,normalizeHomeworldSlug } from '../catalogIndex';
 import { buildInheritedChronicleSystemsForChild } from '../chronicleSystems';
 import { archiveCloseTiesForHeir } from '../closeTies';
 import { ensureDebtState } from '../creditSinks';
@@ -81,7 +81,7 @@ import type {
   RelationshipRecord,
 } from '../types';
 import { inheritUnderworldNetworkForHeir } from '../underworldSmuggling';
-import { inheritWorldStoryForHeir } from '../worldStoryEngine';
+import { ensureWorldStoryState,inheritWorldStoryForHeir } from '../worldStoryEngine';
 import {
   reconcileWillDirectives,
   getOrderedDistributionChildIds,
@@ -198,7 +198,7 @@ export function continueAsChild(
       ...(parentState.prison&&parentState.prison.yearsRemaining>0?{detained:true,detentionReason:parentState.prison.crimeReason,
         predecessorDetention:{parentId:parentState.id,handoffYear:parentState.currentYear,releaseYear:parentState.currentYear+parentState.prison.yearsRemaining}}:{}),
       currentPlanetId: parentState.currentPlanetId,
-      currentHomeworld: parentState.homeworld,
+      currentHomeworld: getPlanetById(catalog,parentState.currentPlanetId)?.name,
       occupation: parentState.retirement?.formerJobTitle ?? parentState.careerHistory.findLast(r=>r.endYear===null)?.title,
       forceSensitive: parentState.forceSensitive,
     });
@@ -350,20 +350,20 @@ export function continueAsChild(
       ? ` You inherited ${inheritanceNotes.join(' and ')} from the ${dynastyName} estate.${mottoClause}`
       : mottoClause;
 
-  const childBirthPlanet =
-    getPlanetById(catalog, child.birthPlanetId) ??
-    resolveHomeworldPlanet(catalog, child.birthHomeworld) ??
-    getPlanetById(catalog, parentState.currentPlanetId) ??
-    resolveHomeworldPlanet(catalog, parentState.homeworld) ??
-    catalog.planets[0];
-  const childBirthPlanetId =
-    child.birthPlanetId ?? childBirthPlanet?.id ?? parentState.currentPlanetId ?? 'coruscant';
-  const childHomeworld =
-    child.birthHomeworld ?? childBirthPlanet?.name ?? parentState.homeworld;
-  const childActivePlanet =
-    (child.currentPlanetId ? getPlanetById(catalog, child.currentPlanetId) : undefined) ??
-    childBirthPlanet;
-  const childActivePlanetId = childActivePlanet?.id ?? childBirthPlanetId;
+  // A known child birth record and the necessary opening placement are
+  // distinct. Missing/conflicting legacy birth fields never become the
+  // predecessor's birthplace, current station, or arbitrary first world.
+  const namedBirth=child.birthHomeworld?catalog.planets.find(p=>p.name.toLowerCase()===child.birthHomeworld!.trim().toLowerCase()):undefined;
+  const namedId=namedBirth?.id??(child.birthHomeworld?normalizeHomeworldSlug(child.birthHomeworld):undefined);
+  const actualId=child.birthPlanetId;
+  // Canonical static IDs also survive the catalog-less legacy utility path.
+  const knownId=(id:string|undefined)=>id&&(getPlanetById(catalog,id)||knownPropertyPlanet(id))?id:undefined;
+  const namedKnown=knownId(namedId);
+  const childBirthPlanetId=actualId!==undefined?(knownId(actualId)&&(!namedKnown||namedKnown===actualId)?actualId:undefined):namedKnown;
+  const childBirthPlanet=getPlanetById(catalog,childBirthPlanetId);
+  const childHomeworld=childBirthPlanet?.name??(childBirthPlanetId?child.birthHomeworld??childBirthPlanetId:'Unknown');
+  const childActivePlanetId=knownId(child.currentPlanetId)??childBirthPlanetId??knownId(parentState.currentPlanetId)??catalog.planets[0]?.id??parentState.currentPlanetId;
+  const childActivePlanet=getPlanetById(catalog,childActivePlanetId);
 
   const heirloom = parentState.heirloomId ? getHeirloomById(parentState.heirloomId) ?? null : null;
   const rawProfile = rollStatGrowthProfile({
@@ -758,9 +758,19 @@ export function continueAsChild(
     inheritSagaExpansionForHeir(parentState, childState, catalog, child.id),
     childId
   );
+  const inheritedWorldStory=inheritWorldStoryForHeir(parentState,hydratedChildState,catalog);
+  const openingWorldStory=ensureWorldStoryState(hydratedChildState,catalog);
+  // Family goodwill can carry; actual years living somewhere and personal
+  // visits cannot. Known birth and present opening are the only facts here.
+  const openedWorldRecords=Object.fromEntries(Object.entries(inheritedWorldStory.worldRecords).map(([id,r])=>{
+    if(id!==childActivePlanetId&&id!==childBirthPlanetId)return [id,r];
+    const initial=openingWorldStory.worldRecords[id];
+    const year=id===childBirthPlanetId?hydratedChildState.currentYear-childAge:hydratedChildState.currentYear;
+    return [id,{...r,yearsLived:0,visits:1,firstVisitYear:year,lastVisitYear:id===childActivePlanetId?hydratedChildState.currentYear:year,lastSeenControllerId:initial?.lastSeenControllerId??r.lastSeenControllerId}];
+  }));
   hydratedChildState = {
     ...hydratedChildState,
-    worldStory: inheritWorldStoryForHeir(parentState, hydratedChildState, catalog),
+    worldStory: {...inheritedWorldStory,worldRecords:openedWorldRecords},
     storyEngine: createInitialStoryEngineState(hydratedChildState),
     livingGalaxy5: inheritLivingGalaxy5ForHeir(parentState, hydratedChildState, catalog, rng),
     chronicleSystems: buildInheritedChronicleSystemsForChild(
@@ -773,10 +783,10 @@ export function continueAsChild(
   hydratedChildState = recordLivingMemory(hydratedChildState, {
     kind: 'bond',
     title: `Heir of ${parentState.name}`,
-    summary: `Carried forward the legacy of ${parentState.name} (${highestRank.title}) from ${parentState.homeworld}.`,
+    summary: `Carried forward the legacy of ${parentState.name} (${highestRank.title}).`,
     npcName: parentState.name,
     planetId: hydratedChildState.currentPlanetId,
-    planetName: hydratedChildState.homeworld,
+    planetName: childActivePlanet?.name??childActivePlanetId,
     emotionalWeight: 9,
   });
 
@@ -833,6 +843,7 @@ export function continueAsChild(
       parentId: parentState.id,
       heirId: hydratedChildState.id,
       childRelationshipId: child.id,
+      birthplace:childBirthPlanetId?{status:'recorded',childRelationshipId:child.id,planetId:childBirthPlanetId,planetName:childHomeworld}:{status:'unknown',childRelationshipId:child.id},
       year: parentState.currentYear,
       mode: isPosthumous ? 'posthumous' : 'early',
       willDirectiveId: reconciledWill.unifiedId,

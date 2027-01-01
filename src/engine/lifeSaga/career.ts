@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import type { CharacterState as Life, GameCatalog, JobData } from '../types';
 import type { Story } from '../lifeStories';
 import { getJobById } from '../catalogIndex';
@@ -14,7 +15,7 @@ const primary=(s:Life,j:Profession)=>s.stats[careerJourneys[j].stat];
 const merit=(s:Life,n:number)=>({...s,promotionMerit:clamp((s.promotionMerit??0)+n,0,100)});
 function activeRole(s:Life,c:GameCatalog):JobData|undefined {
   const job=getJobById(c,s.currentJobId);
-  if(!enabled(s)||!job||s.age<16||!isJobAgeEligible(s.age,job))return;
+  if(!enabled(s)||!job||s.age<16||!isJobAgeEligible(s.age,job)||careerAttendance(s,c).dutyLock)return;
   const p=professionFor(job) as Profession;
   // High-stakes career arcs are adult-only even where introductory jobs start earlier.
   if(s.age<18&&['underworld','military','flight','force','civic'].includes(p))return;
@@ -41,7 +42,7 @@ function training(s:Life,c:GameCatalog,jobId:string,choice:'accept'|'archive'):L
     next=stats(ap.state,{[def.stat]:4,morale:2});
   }
   const mentorId='profession-mentor/'+s.id+'/'+p;
-  const colleague=s.relationships.find(r=>r.role==='Coworker'&&r.occupation===job.title&&r.alive!==false);
+  const colleague=s.relationships.find(r=>r.role==='Coworker'&&r.occupation===job.title&&r.alive!==false&&!r.detained&&r.currentPlanetId===s.currentPlanetId);
   next=contact(next,{id:mentorId,name:def.mentor,role:'Professional mentor',species:s.speciesName,age:Math.max(s.age+8,30),affinity:choice==='accept'?65:45,alive:true,occupation:job.title+' mentor',currentPlanetId:s.currentPlanetId});
   if(colleague&&choice==='accept')next=bond(next,colleague.id,3);
   const year=s.currentYear, j:CareerJourney={profession:p,jobId:job.id,jobTitle:job.title,firstYear:year,mentorId,chapters:[],reviewDue:year+2};
@@ -50,7 +51,7 @@ function training(s:Life,c:GameCatalog,jobId:string,choice:'accept'|'archive'):L
     text:choice==='accept'?def.mentor+' guided you through '+def.training.toLowerCase()+'. Up to +4 merit and professional growth.':'You began your own learning path. '+def.mentor+' remains part of your professional network.'});
 }
 function readiness(s:Life,p:Profession,j:CareerJourney,choice:Approach) {
-  const mentor=s.relationships.find(r=>r.id===j.mentorId&&r.alive!==false);
+  const mentor=s.relationships.find(r=>r.id===j.mentorId&&r.alive!==false&&!r.detained&&r.currentPlanetId===s.currentPlanetId);
   const trained=j.chapters.some(c=>c.stage==='training'&&c.choice==='accept');
   const learned=s.lifePath?.focus&&(careerJourneys[p].school as readonly string[]).includes(s.lifePath.focus);
   const schoolBond=book(s).threads.find(t=>t.source==='school'&&t.chapters[0]?.choice==='reach');
@@ -109,20 +110,21 @@ function retirement(s:Life,c:GameCatalog,p:Profession,choice:'accept'|'archive')
 export function careerSagaStories(s:Life,c:GameCatalog):Story[] {
   if(!enabled(s))return [];
   const out:Story[]=[], cur=currentCareer(s,c);
+  const sameMoment=(latest:Life)=>latest.id===s.id&&(latest.timeline?.id??latest.id)===(s.timeline?.id??s.id)&&latest.currentYear===s.currentYear;
   if(cur){
     const {job,p,j,def}=cur, ap=hasActionPoints(s)?undefined:'Need 1 AP';
     if(!j)out.push({id:'saga-career-training-'+p,title:def.training,text:job.title+' · '+def.lesson+' '+(s.lifePath?.focus&&(def.school as readonly string[]).includes(s.lifePath.focus)?'Your school focus improves readiness.':'')+(book(s).aspiration===p?' Your childhood ambition matches this profession.':''),priority:2,choices:[
-      {id:'accept',label:'Study with '+def.mentor,detail:'1 AP · professional skill growth · up to +4 merit',lock:ap,run:()=>training(s,c,job.id,'accept')},
-      {id:'archive',label:'Learn independently',detail:'Free · review opens in two years',run:()=>training(s,c,job.id,'archive')}]});
+      {id:'accept',label:'Study with '+def.mentor,detail:'1 AP · professional skill growth · up to +4 merit',lock:ap,run:(latest=s)=>sameMoment(latest)?training(latest,c,job.id,'accept'):latest},
+      {id:'archive',label:'Learn independently',detail:'Free · review opens in two years',run:(latest=s)=>sameMoment(latest)?training(latest,c,job.id,'archive'):latest}]});
     else if(!stageDone(j,'review')&&s.currentYear>=j.reviewDue)out.push({id:'saga-career-review-'+p,title:'Professional crossroads · '+def.credential,text:job.title+' · '+def.risk+' Readiness is based on your actual skill, preparation and mentor bond.',priority:2,choices:(['bold','careful','shared'] as const).map(k=>{
-      const r=readiness(s,p,j,k);return {id:k,label:def[k],detail:'Readiness '+r.score+'/'+r.need+' · '+(r.success?'Expected success':'Risk of permanent failed review')+' · '+(k==='bold'?'14':k==='shared'?'10':'7')+' merit if successful',run:()=>review(s,c,job.id,k)};
+      const r=readiness(s,p,j,k);return {id:k,label:def[k],detail:'Readiness '+r.score+'/'+r.need+' · '+(r.success?'Expected success':'Risk of permanent failed review')+' · '+(k==='bold'?'14':k==='shared'?'10':'7')+' merit if successful',run:(latest=s)=>sameMoment(latest)?review(latest,c,job.id,k):latest};
     })});
     else if(j.scar&&!stageDone(j,'recovery')&&s.currentYear>=(j.recoveryDue??Infinity))out.push({id:'saga-career-recovery-'+p,title:'A second chance · '+def.credential,text:j.scar+' Your earlier failure is not erased, but you can rebuild standing.',priority:2,choices:[
-      {id:'repair',label:def.recover,detail:'1 AP · restore credential · up to +8 merit',lock:ap,run:()=>recover(s,c,job.id,'repair')},
-      {id:'archive',label:'Acknowledge the permanent record',detail:'Free · no credential restored',run:()=>recover(s,c,job.id,'archive')}]});
+      {id:'repair',label:def.recover,detail:'1 AP · restore credential · up to +8 merit',lock:ap,run:(latest=s)=>sameMoment(latest)?recover(latest,c,job.id,'repair'):latest},
+      {id:'archive',label:'Acknowledge the permanent record',detail:'Free · no credential restored',run:(latest=s)=>sameMoment(latest)?recover(latest,c,job.id,'archive'):latest}]});
     else if(stageDone(j,'review')&&!stageDone(j,'senior')&&!j.recoveryDue&&s.currentYear>=j.firstYear+7)out.push({id:'saga-career-senior-'+p,title:'Leave your mark · '+def.credential,text:'After years in '+def.training.toLowerCase()+', your knowledge can help the next generation.',priority:3,choices:[
-      {id:'accept',label:def.senior,detail:'1 AP · professional legacy · up to +6 merit',lock:ap,run:()=>senior(s,c,job.id,'accept')},
-      {id:'archive',label:'Record your personal lessons',detail:'Free · preserve career history',run:()=>senior(s,c,job.id,'archive')}]});
+      {id:'accept',label:def.senior,detail:'1 AP · professional legacy · up to +6 merit',lock:ap,run:(latest=s)=>sameMoment(latest)?senior(latest,c,job.id,'accept'):latest},
+      {id:'archive',label:'Record your personal lessons',detail:'Free · preserve career history',run:(latest=s)=>sameMoment(latest)?senior(latest,c,job.id,'archive'):latest}]});
   }
   if(s.retirement&&s.age>=18)for(const [p,j] of Object.entries(book(s).careers) as [Profession,CareerJourney][]){
     if(!retirementMatches(s,c,p,j)||stageDone(j,'retirement'))continue;

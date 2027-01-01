@@ -2,7 +2,7 @@ import {clampInteger as clamp} from './limits';
 import {creditDebt,creditMoney,creditTotal,creditRoute,creditRecoveryPolicy,recordCreditTransaction,MAX_CREDIT_CASH,overdraftReview,createOverdraftPlan,recordOverdraftFiling} from './creditBook';
 import {getLifeDifficulty} from './difficulty';
 import {lifeDecisionBusy} from './lifeAvailability';
-import {usablePropertyRecords,deedSaleProceeds} from './propertyIntegrity';
+import {usablePropertyRecords,deedSaleProceeds,propertyResidencePlanet} from './propertyIntegrity';
 import {quoteBusinessTransfer} from './businessEmpire';
 import {getMarketPrice} from './simulation/markets';
 import type {CharacterState,GameCatalog,ActiveLoanRecord,OverdraftPlan} from './types';
@@ -21,7 +21,7 @@ export interface BankruptcyQuote {
 /** Actual liquid assets count only for ability-to-pay review; this does not
  * sell, seize, pledge, or access public/company operating funds. */
 function liquidationReview(s:CharacterState,catalog?:GameCatalog){
- const deeds=usablePropertyRecords(s).filter(p=>p.ownership==='owned'&&p.id!==s.realEstate?.primaryPropertyId);
+ const deeds=usablePropertyRecords(s).filter(p=>p.ownership==='owned'&&!(p.id===s.realEstate?.primaryPropertyId&&p.planetId===propertyResidencePlanet(s)&&p.mode==='residence'));
  const property=deeds.reduce((sum,p)=>sum+deedSaleProceeds(p),0);
  const holdings=Object.entries(s.portfolio??{}).filter(([,h])=>h.shares>0);
  if(!catalog&&(holdings.length||s.businessEmpire))return {available:false,total:creditMoney(property),identity:[deeds,holdings]};

@@ -13,6 +13,7 @@ import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,person
 import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
 import { conversationOptions,talkToPerson,goalProgress,personalConversationText } from '../engine/people/stories';
 import { personalBoundaryFor } from '../engine/people/personality';
+import { hasPendingMobility } from '../engine/lifeAvailability';
 import { getLivedIdentity } from '../engine/livedIdentity';
 import { affiliationContext } from '../engine/allegianceReview';
 import { formatGalacticYear } from '../engine/enginePrimitives';
@@ -32,6 +33,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
   const report=useMemo(()=>circlePressure(s,c),[s,c]);
   const belonging=useMemo(()=>affiliationContext(s,c),[s,c]);
   const lived=useMemo(()=>getLivedIdentity(s,c),[s,c]);
+  const mobilityPending=hasPendingMobility(s);
   const contacts=useMemo(()=>[...s.relationships].sort((a,b)=>Number(!!b.autonomousLife?.invitation)-Number(!!a.autonomousLife?.invitation)||Number(b.alive!==false)-Number(a.alive!==false)||b.affinity-a.affinity),[s.relationships]);
   const invitations=contactInvitations(s);
   const social=useMemo(()=>circleSummary(s),[s]);
@@ -96,7 +98,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
     </div>
     <section data-testid="people-belonging-summary" className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2 text-xs">
       <h3 className="text-sm font-semibold">Your place in the galaxy</h3>
-      <p><strong>Current world:</strong> {lived.currentPlace?.name??'Not recorded'}</p>
+      <p><strong>Current world:</strong> {lived.currentPlace?.name??'Not recorded'}{mobilityPending?' · Passage or landfall unresolved':''}</p>
       <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}{lived.awayFromResidence?' · Away from home':''}</p>
       {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.unaligned?'Unaligned':belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
       <details className="border-t border-white/10">
@@ -154,7 +156,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
             const faction=c.factions.find(f=>f.id===affiliation)?.name??(affiliation==='independent_civilian'?'Unaligned':'Not recorded');
             const reported=n&&affiliation===undefined&&c.factions.find(f=>f.id===n.factionId)?.name;
             const boundary=personalBoundaryFor(s,r);
-            const availability=r.alive===false?'Remembered, not available':r.detained?'Detained':!knownWorld?'Current location unconfirmed':knownWorld.id===s.currentPlanetId?'Same world':'On another world';
+            const availability=r.alive===false?'Remembered, not available':r.detained?'Detained':!knownWorld?'Current location unconfirmed':mobilityPending?'Your passage or landfall is unresolved':knownWorld.id===s.currentPlanetId?'Same world':'On another world';
             const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Occupation not recorded');
             const match=!filter.trim()||[r.name,r.role,work,name,faction,reported,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
@@ -173,7 +175,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                   {boundary&&<p data-testid={'person-boundary-'+r.id} className="text-[#F4D18C]"><strong>{boundary.source==='player'?'You requested space':r.name+' requested space'}</strong> · until {formatGalacticYear(boundary.untilYear)}</p>}
                 </section>
                 {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
-                  <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> {!knownWorld?'Conversation options':knownWorld.id!==s.currentPlanetId?'Keep in touch by correspondence':'Spend time together'}</summary>
+                  <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> {mobilityPending||!knownWorld?'Conversation options':knownWorld.id!==s.currentPlanetId?'Keep in touch by correspondence':'Spend time together'}</summary>
                   {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r,c)}</p>}
                   <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const latest=latestStateRef.current;if(!latest||latest!==s){setReceipt('This conversation has changed. Choose again.');return;}const n=talkToPerson(latest,r.id,s.currentYear,o.id,o.anchorId,route,o.ticket,c);if(n!==latest){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}else setReceipt('This conversation is no longer available. Review the current choices.');}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
                 </details>}

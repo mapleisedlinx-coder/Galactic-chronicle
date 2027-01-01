@@ -48,6 +48,21 @@ const targeted=[
  'src/engine/relationshipBoundaries.test.ts',
  'src/engine/allegianceMobility.test.ts',
  'src/engine/civicJurisdiction111.test.ts',
+ 'src/engine/mobilityResettlement112.test.ts',
+ 'src/engine/careerAttendance112.test.ts',
+ 'src/engine/lineageMobility112.test.ts',
+ 'src/engine/travelReceipt112.test.ts',
+ 'src/engine/mobilityTickets111.test.ts',
+ 'src/engine/housingMobility111.test.ts',
+ 'src/engine/connectedCareerTransit.test.ts',
+ 'src/engine/homecoming.test.ts',
+ 'src/engine/worldStoryEngine.test.ts',
+ 'src/engine/ageAppropriateMoments.test.ts',
+ 'src/engine/settlements.test.ts',
+ 'src/engine/familyRealism.test.ts',
+ 'src/engine/worldIdentityAudit.test.ts',
+ 'src/engine/householdResettlement112.test.ts',
+ 'src/engine/improvementsPlan.test.ts',
 ];
 function run(argv,label){
  const started=performance.now();

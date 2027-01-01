@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [11.2 · Homes, Routes & Resettlement](docs/homes-routes-resettlement-11.2.md) connects actual movements, household consent, career station and signed travel costs, with truthful inherited provenance.
+
 - [11.1 · Identity & Belonging](docs/identity-belonging-11.1.md) connects factual upbringing, local residence, affiliation, personal boundaries and independent contacts without adding a new primary tab.
 
 - [10.5 · Living Places & Small Joys](docs/living-places.md) builds meaningful optional habits, local stories and connections to the places your character actually inhabits.
