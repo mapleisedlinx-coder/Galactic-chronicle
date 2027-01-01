@@ -1,3 +1,4 @@
+import {GEAR_STIPEND} from './gearStipendTerms';
 import type { RngFn } from './enginePrimitives';
 import type { CharacterState, CharacterStats, UnlockedMilestoneItem } from './types';
 
@@ -645,7 +646,7 @@ export function rollCombatLoot(params: {
               itemId: `trophy_kyber_${params.eraId}`,
               itemName: 'Duelist’s Attuned Kyber Reliquary',
               itemDescription: `Legendary crystal trophy won from ${params.enemyName}.`,
-              annualStipend: 350,
+              annualStipend: GEAR_STIPEND.trophy.kyber,
             }
           : undefined,
     });
@@ -670,7 +671,7 @@ export function rollCombatLoot(params: {
               itemId: `trophy_bounty_${params.eraId}`,
               itemName: 'Guild Master’s Beskar Tracking Vambrace',
               itemDescription: `Earned from a high-risk bounty takedown of ${params.enemyName}.`,
-              annualStipend: 450,
+              annualStipend: GEAR_STIPEND.trophy.bounty,
             }
           : undefined,
     });
@@ -695,7 +696,7 @@ export function rollCombatLoot(params: {
               itemId: `trophy_fleet_${params.eraId}`,
               itemName: 'Admiral’s Battle-Scarred Command Pennant',
               itemDescription: `Awarded after breaking ${params.enemyName} in orbital combat.`,
-              annualStipend: 600,
+              annualStipend: GEAR_STIPEND.trophy.fleet,
             }
           : undefined,
     });
@@ -720,7 +721,7 @@ export function rollCombatLoot(params: {
               itemId: `trophy_ground_${params.eraId}`,
               itemName: 'Vanguard Squad Tactical Visor',
               itemDescription: `Masterwork battlefield trophy won against ${params.enemyName}.`,
-              annualStipend: 400,
+              annualStipend: GEAR_STIPEND.trophy.ground,
             }
           : undefined,
     });
@@ -748,7 +749,7 @@ export function rollCombatLoot(params: {
               itemId: `trophy_arena_${params.mode}`,
               itemName: 'Champion’s Corellian Signet',
               itemDescription: `Rare arena trophy claimed from ${params.enemyName}.`,
-              annualStipend: 300,
+              annualStipend: GEAR_STIPEND.trophy.arena,
             }
           : undefined,
     });

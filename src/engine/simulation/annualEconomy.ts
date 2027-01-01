@@ -167,7 +167,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   const asset=(id:string,label:string,amount:number,causes?:EconomicExposure[])=>{if(!detained){if(amount>=0)assetIncome+=amount;else assetUpkeep-=amount;add(id,label,amount,causes);}};
   add('salary','Employment wages or lawful owner compensation',salary,wageSites);
   add('pension','Retirement pension',pension);
-  stipend('milestone-stipends','Career and milestone stipends',getMilestoneAnnualStipendTotal(state));
+  stipend('milestone-stipends','Career and milestone stipends',getMilestoneAnnualStipendTotal(state,catalog));
   stipend('decree-revenue','Authorized personal decree receipts',decreeRevenue);
   stipend('senate-stipend','Senate and active law stipends',(state.senateChamberState?.annualSenateStipendBonus??0)+senateLawFx.annualStipendDelta);
   stipend('treaty-dividend','Diplomatic treaty dividend',getAnnualTreatyDividendTotal(state));

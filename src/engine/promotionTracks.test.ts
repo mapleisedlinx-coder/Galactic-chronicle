@@ -8,6 +8,7 @@ import {
   getPromotionGapAnalysis,
   getPromotionOptions,
   getPromotionTrackProfile,
+  getMilestoneAnnualStipendTotal,
   promoteCharacter,
   resolvePromotionTrack,
 } from './engine';
@@ -347,6 +348,7 @@ test('promoteCharacter applies chosen dilemma deltas, signing bonus multiplier, 
 
   // Syndicate Tier 3 commendation regalia conferred
   assert.ok(res.state.ownedUniqueGear?.some((i) => i.itemName === 'Crew Boss Signet Ring'));
+  assert.equal(getMilestoneAnnualStipendTotal(res.state,catalog),getTrackCommendation('syndicate',3)?.stipend);
 
   // Chronicle is newest-first and records chosen stance
   const latestLog = res.state.chronicle[0];

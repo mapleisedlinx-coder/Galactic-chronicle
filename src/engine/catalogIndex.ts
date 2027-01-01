@@ -1,3 +1,4 @@
+import {canonicalGearStipendTotal} from './gearStipendTerms';
 import {getJobCatalogIndices} from './catalogJobLookup';
 import { isScenarioCurrentJob } from './sovereignScenario/model';
 import { lifeDecisionBusy } from './lifeAvailability';
@@ -518,8 +519,8 @@ export function getMilestonePassiveBonusTotal(
   return total;
 }
 
-export function getMilestoneAnnualStipendTotal(state: CharacterState): number {
-  return (state.ownedUniqueGear ?? []).reduce((sum, g) => sum + (g.annualStipend ?? 0), 0);
+export function getMilestoneAnnualStipendTotal(state: CharacterState,catalog: GameCatalog): number {
+  return canonicalGearStipendTotal(state,catalog);
 }
 
 
