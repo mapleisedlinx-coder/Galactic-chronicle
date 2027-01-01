@@ -3,6 +3,7 @@ import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
 import { clampRange as clamp } from '../limits';
 import { getPlayableChildren } from '../enginePrimitives';
+import {getPlanetById} from '../catalogIndex';
 import { inheritHorizons } from '../horizonAtlas';
 import { inheritSettlements } from '../settlements';
 import { inheritLine } from '../infiniteLives';
@@ -91,6 +92,11 @@ export function createHeirFromDynastyVault(
   const selected = childId ? getPlayableChildren(parentState).find(child=>child.id===childId) : undefined;
   if (childId && !selected) throw new Error('Selected child is no longer available.');
   const age = selected ? Math.max(0,selected.age ?? 0) : 18;
+  // The Vault opens a hypothetical life, not a copy of the predecessor's
+  // biography. A selected actual child can supply their recorded birthplace.
+  const selectedBirth = selected?.birthPlanetId?getPlanetById(catalog,selected.birthPlanetId):selected?.birthHomeworld?catalog.planets.find(p=>p.name.toLowerCase()===selected.birthHomeworld!.trim().toLowerCase()):undefined;
+  const openingPlanet = (selected?.currentPlanetId?getPlanetById(catalog,selected.currentPlanetId):undefined)??getPlanetById(catalog,parentState.currentPlanetId)??catalog.planets[0];
+  const openingPlanetId = openingPlanet?.id??parentState.currentPlanetId;
   const species = selected && catalog.eras.flatMap(e=>e.speciesPool).find(v=>v.id===selected.speciesId);
   const cleanFirst = heirFirstName.trim() || 'Kaelen';
   const fullName = cleanFirst.includes(' ')
@@ -163,6 +169,19 @@ export function createHeirFromDynastyVault(
     serviceRecord: undefined,
     id: isReplayLife(parentState)?uniqueReplayOwner():`char_gen${preview.nextGeneration}_${Date.now()}`,
     name: fullName,
+    homeworld: selectedBirth?.name??'',
+    birthPlanetId: selectedBirth?.id,
+    currentPlanetId: openingPlanetId,
+    familyStructure: undefined,
+    familyPrologue: undefined,
+    originId: undefined,
+    originName: undefined,
+    localChapters: undefined,
+    youthJourney: undefined,
+    lifePath: undefined,
+    formative: undefined,
+    interwoven: undefined,
+    worldStory: undefined,
     dynastyName: preview.dynastyName,
     generation: preview.nextGeneration,
     parentEntryId: parentState.id,
@@ -344,15 +363,15 @@ export function createHeirFromDynastyVault(
         vaultedFlagshipId: preview.inheritedFlagshipId,
         ancestors: [ancestorEntry, ...parentExp.dynastyVault.ancestors],
       },
-      visitedPlanetIds: [parentState.currentPlanetId || 'coruscant'],
+      visitedPlanetIds: [...new Set([openingPlanetId,...(selectedBirth?[selectedBirth.id]:[])])],
       travelHistory: [
         {
-          planetId: parentState.currentPlanetId || 'coruscant',
+          planetId: openingPlanetId,
           fromPlanetId: null,
           year: startYear,
           age,
           eraId: nextEra.id,
-          mode: 'birth',
+          mode: 'stationed',
           controllerId: heirFactionId,
         },
       ],
@@ -385,5 +404,6 @@ export function createHeirFromDynastyVault(
   return {...inherited,handoffReceipt:undefined,vaultScenario:{
     version:1,mode:'vault_scenario',parentId:parentState.id,heirId:inherited.id,
     sourceYear:parentState.currentYear,sourceEraId:parentState.eraId,targetYear:inherited.currentYear,targetEraId:inherited.eraId,
+    ...(selected&&selectedBirth?{birthplace:{childId:selected.id,planetId:selectedBirth.id}}:{}),
   }};
 }

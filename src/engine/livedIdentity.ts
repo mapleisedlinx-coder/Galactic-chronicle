@@ -1,5 +1,6 @@
 import type {CharacterState,GameCatalog,PlanetData} from './types';
 import {getFamilyStructureLabel} from './familyLore';
+import {readVaultScenario} from './dynasty/handoffReceipt';
 import {ALL_ORIGIN_IDS,getOriginTraitById} from './origins';
 import {planetIdentity} from './planetIdentity';
 import {getYouthCaregiver} from './youthEngine';
@@ -30,7 +31,8 @@ const validYear=(n:unknown,s:CharacterState)=>Number.isSafeInteger(n)&&Number(n)
 export function getLivedIdentity(s:CharacterState,c:GameCatalog):LivedIdentity{
  // An explicit unknown ID must not be replaced with current location or the
  // catalog's first world. Older saves without an ID can use an exact birth name.
- const birth=s.birthPlanetId!==undefined?exactPlanet(c,s.birthPlanetId):c.planets.find(p=>p.name.toLowerCase()===s.homeworld?.trim().toLowerCase());
+ const vault=readVaultScenario(s.vaultScenario,s.id,s.currentYear);
+ const birth=vault?(vault.birthplace?.planetId===s.birthPlanetId?exactPlanet(c,s.birthPlanetId):undefined):s.birthPlanetId!==undefined?exactPlanet(c,s.birthPlanetId):c.planets.find(p=>p.name.toLowerCase()===s.homeworld?.trim().toLowerCase());
  const current=exactPlanet(c,s.currentPlanetId);
  const saved=readSettlementBook(s.settlements);
  const book=saved?.owner===s.id&&saved.year<=s.currentYear&&validYear(saved.residence.since,s)?saved:undefined;
@@ -39,11 +41,11 @@ export function getLivedIdentity(s:CharacterState,c:GameCatalog):LivedIdentity{
  const residencePlace=place(residencePlanet);
  const residence:LivedIdentity['residence']=residencePlace?{...residencePlace,source:registered?'recorded':'starting-home',...(registered?{since:book!.residence.since,years:Math.min(book!.residence.years,s.currentYear-book!.residence.since)}:{})}:undefined;
  const youth=s.age>=0&&s.age<18;
- const family=s.familyStructure&&['two_parents','single_parent','adoptive_guardians','orphan'].includes(s.familyStructure)?s.familyStructure:undefined;
+ const family=!vault&&s.familyStructure&&['two_parents','single_parent','adoptive_guardians','orphan'].includes(s.familyStructure)?s.familyStructure:undefined;
  // The pregame seed describes an opening household, not a guarantee that its
  // caregivers remain alive, present or trusted, and not a completed childhood.
  const familyLabel=family?(family==='orphan'?'Orphaned household background':family==='adoptive_guardians'?'Adoptive guardian household':family==='single_parent'?'Single-parent household':getFamilyStructureLabel(family)):'Starting household not recorded';
- const origin=s.originId&&ALL_ORIGIN_IDS.includes(s.originId)?getOriginTraitById(s.originId).name:undefined;
+ const origin=!vault&&s.originId&&ALL_ORIGIN_IDS.includes(s.originId)?getOriginTraitById(s.originId).name:undefined;
  const caregiver=youth&&s.alive&&current?getYouthCaregiver(s):undefined;
  const guardian=caregiver?{id:caregiver.id,name:caregiver.name,role:caregiver.role}:undefined;
  const detail=youth?(guardian?'A recorded local adult is available for eligible caregiver activities.':'No currently available local caregiver is recorded; do not infer an orphaned upbringing from absence.'):(family?'This describes the opening household, not current family relationships.':'This life has no recorded opening household archetype.');

@@ -5,7 +5,7 @@ import {sovereignScenarioRecord} from '../sovereignScenario/model';
 import {readSovereignTreasury} from '../sovereignScenario/treasury';
 import {readApexProof} from '../governance/apexProof';
 import {readAllegianceReview} from '../allegianceReview';
-import {restoreRealEstateState} from '../propertyIntegrity';
+import {knownPropertyPlanet,restoreRealEstateState} from '../propertyIntegrity';
 import {sanitizePendingMobility} from '../mobilityTickets';
 import { readRegionalLedger } from '../regionalLedger';
 import { restoreFreightManifest } from '../freightManifest';
@@ -219,6 +219,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   const holdsAltSovereign =
     typeof parsed.currentJobId === 'string' && parsed.currentJobId.startsWith('alt_sovereign_');
 
+  const vault=readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!);
+  const vaultBirth=vault?.birthplace&&vault.birthplace.planetId===parsed.birthPlanetId&&knownPropertyPlanet(vault.birthplace.planetId)?vault.birthplace.planetId:undefined;
   const inferredBirthPlanetId =
     parsed.birthPlanetId ??
     parsed.currentPlanetId ??
@@ -234,7 +236,9 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
       id: parsed.id!, currentYear: parsed.currentYear!, age: parsed.age ?? 0, completedEducationIds: parsed.completedEducationIds,
     }, BASE_CATALOG),
     handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
-    vaultScenario: readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!),
+    vaultScenario: vault,
+    ...(vault?{familyStructure:undefined,familyPrologue:undefined,originId:undefined,originName:undefined,...(!vaultBirth?{homeworld:''}:{})}:{}),
+    ...(vault&&Array.isArray(parsed.expansionState?.travelHistory)?{expansionState:{...parsed.expansionState,travelHistory:parsed.expansionState!.travelHistory!.map(r=>r?.mode==='birth'&&r.year===vault.targetYear?{...r,mode:'stationed' as const}:r)}}:{}),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
     settlements: parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined,
@@ -280,7 +284,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     version: SAVE_SCHEMA_VERSION,
     gender: normalizeCharacterGender(parsed.gender ?? 'male'),
     activeTempEvent: parsed.activeTempEvent ?? null,
-    birthPlanetId: inferredBirthPlanetId || 'coruscant',
+    birthPlanetId: vault?vaultBirth:inferredBirthPlanetId || 'coruscant',
     currentPlanetId: parsed.currentPlanetId ?? inferredBirthPlanetId ?? 'coruscant',
     ownedAssetIds: Array.isArray(parsed.ownedAssetIds) ? parsed.ownedAssetIds : [],
     triggeredUniqueEvents: Array.isArray(parsed.triggeredUniqueEvents) ? parsed.triggeredUniqueEvents : [],

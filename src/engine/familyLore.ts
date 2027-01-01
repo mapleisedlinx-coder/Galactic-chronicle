@@ -77,46 +77,30 @@ export function rebuildFamilyPrologue(
     homeworld: string;
     eraName: string;
     factionName: string;
-    originName: string;
+    originName?: string;
+    startingAge?: number;
   }
 ): string {
   const charFirst = opts.characterName.trim().split(/\s+/)[0] || 'You';
-  const p1 = seed.parents[0];
-  const p2 = seed.parents[1];
+  const age = Math.max(0, opts.startingAge ?? 0);
+  const opening = age === 0
+    ? `${charFirst}'s life begins on ${opts.homeworld} during ${opts.eraName}.`
+    : `${charFirst}'s chronicle opens on ${opts.homeworld} at age ${age}, during ${opts.eraName}.`;
+  const describe = (p: PreGameParentDraft) => `${p.name} (${p.occupation})`;
+  const living = seed.parents.filter(p=>p.alive);
+  const memorial = seed.parents.filter(p=>!p.alive);
+  const household = living.length
+    ? ` The opening household records ${living.map(describe).join(' and ')} as ${living.length===1?'a living parent or guardian':'living parents or guardians'}.`
+    : ' No living parent or guardian is recorded at the opening.';
+  const remembered = memorial.length
+    ? ` The family record remembers ${memorial.map(describe).join(' and ')} as deceased.`
+    : '';
+  const origin = opts.originName ? ` Starting background: ${opts.originName}.` : '';
+  // A starting faction is setup context, not infant allegiance, inherited
+  // authority or evidence that anyone has completed a childhood.
+  return opening + household + remembered + origin +
+    (age>=18 ? ` Initial affiliation: ${opts.factionName}.` : '');
 
-  if (seed.structure === 'orphan') {
-    const names = [p1?.name, p2?.name].filter(Boolean).join(' and ');
-    const roles = [p1?.occupation, p2?.occupation].filter(Boolean).join(' and ');
-    return `${charFirst} grew up on ${opts.homeworld} after losing ${
-      names || 'both parents'
-    }${roles ? ` (${roles})` : ''} before the ${opts.eraName} chronicle began. Shaped by life as a ${opts.originName}, ${charFirst} now steps forward beneath the banner of ${opts.factionName}.`;
-  }
-
-  if (seed.structure === 'adoptive_guardians') {
-    const guardians = [p1, p2].filter((p): p is PreGameParentDraft => Boolean(p));
-    const guardianLine = guardians
-      .map((g) => `${g.name} (${g.occupation})`)
-      .join(' and ');
-    return `Taken in on ${opts.homeworld} by ${guardianLine || 'clan elders'}, ${charFirst} was raised under the ${opts.originName} tradition during ${opts.eraName}. Bound by loyalty to those who sheltered them, ${charFirst} enters galactic service aligned with ${opts.factionName}.`;
-  }
-
-  if (seed.structure === 'single_parent' && p1) {
-    const deceasedNote =
-      p2 && !p2.alive
-        ? ` after ${p2.name} (${p2.occupation}) ${p2.causeOfDeath?.toLowerCase() ?? 'passed away'}`
-        : '';
-    return `Raised on ${opts.homeworld} by ${p1.roleLabel.toLowerCase()} ${p1.name}, a ${p1.occupation}${deceasedNote}, ${charFirst} came of age shaped by the ${opts.originName} path. Now as ${opts.eraName} unfolds, ${charFirst} charts an independent course alongside ${opts.factionName}.`;
-  }
-
-  if (p1 && p2) {
-    return `Born on ${opts.homeworld} to ${p1.name} (${p1.occupation}) and ${p2.name} (${p2.occupation}), ${charFirst} grew up immersed in the ${opts.originName} way of life. With ${opts.eraName} reshaping the galaxy, ${charFirst} steps onto the stage aligned with ${opts.factionName}.`;
-  }
-
-  if (p1) {
-    return `Raised on ${opts.homeworld} by ${p1.name} (${p1.occupation}), ${charFirst} enters ${opts.eraName} as a ${opts.originName} aligned with ${opts.factionName}.`;
-  }
-
-  return `${charFirst} begins life on ${opts.homeworld} during ${opts.eraName} as a ${opts.originName} aligned with ${opts.factionName}.`;
 }
 
 export interface GenerateFamilySeedOptions {
@@ -323,7 +307,8 @@ export function generateFamilyBackgroundSeed(
       homeworld: options.homeworld,
       eraName: era?.name ?? 'Galactic Era',
       factionName: faction?.name ?? 'Galactic Citizens',
-      originName: originDef.name,
+      originName: options.originId ? originDef.name : undefined,
+      startingAge: charAge,
     }
   );
 

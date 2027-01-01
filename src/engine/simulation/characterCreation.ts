@@ -135,6 +135,10 @@ export function createCharacter(
   // Only a verified canonical replay definition can use its authored adult age.
   const startingAge = replay ? replay.template.startingAge : clamp(options.startingAge ?? 0, 0, 30);
   const isChild = startingAge < ADULT_AGE;
+  // Optional legacy scenarios may supply their final opening age after base
+  // construction. Keep prose and household dates truthful to that age.
+  const openingAge = launchScenario&&options.startingAge===undefined&&!replay?launchScenario.startingAge:startingAge;
+  const naturalBirth = openingAge===0;
 
   const rollStat = (base: number, mod = 0) =>
     clamp(base + Math.floor(rng() * 14) - 4 + mod, 6, 95);
@@ -224,7 +228,7 @@ export function createCharacter(
         homeworld,
         factionId: startingFaction.id,
         originId: origin?.id,
-        startingAge,
+        startingAge:openingAge,
         forceSensitive,
       },
       rng
@@ -249,7 +253,7 @@ export function createCharacter(
     careerTier: p.careerTier,
     loreBio: p.loreBio,
     alive: p.alive,
-    deceasedYear: p.alive ? undefined : startYear - 2,
+    deceasedYear: p.alive ? undefined : startYear - Math.min(2,openingAge),
     causeOfDeath: p.causeOfDeath,
     birthPlanetId,
     birthHomeworld: homeworld,
@@ -258,18 +262,18 @@ export function createCharacter(
 
   const initialChronicle: ChronicleEntry[] = [
     {
-      id: makeLogId('birth', startYear, startingAge, 1),
+      id: makeLogId('birth', startYear, openingAge, 1),
       year: startYear,
-      age: startingAge,
+      age: openingAge,
       type: 'milestone',
-      title: isChild ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
-      body: isChild
-        ? `${familySeed.familyPrologue} ${charName}, a newborn ${genderLabel.toLowerCase()} ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}) under the banner of ${startingFaction.name}.${originClause}${heirloomClause}${
+      title: naturalBirth ? `Born on ${homeworld}` : `Chronicle Opened — ${era.name}`,
+      body: naturalBirth
+        ? `${familySeed.familyPrologue} ${charName}, a newborn ${genderLabel.toLowerCase()} ${species.name}, enters the galaxy on ${homeworld} during ${era.name} (${formatGalacticYear(startYear)}).${originClause}${heirloomClause}${
             forceSensitive
               ? ' Even in infancy, a quiet resonance in the Force lingers around your crib.'
               : ''
           }`
-        : `${familySeed.familyPrologue} ${charName}, a ${genderLabel.toLowerCase()} ${species.name} from ${homeworld}, steps into galactic history in ${formatGalacticYear(startYear)} aligned with ${startingFaction.name}.${originClause}${heirloomClause}${
+        : `${familySeed.familyPrologue} ${charName}, a ${genderLabel.toLowerCase()} ${species.name} from ${homeworld}, opens the chronicle at age ${openingAge} in ${formatGalacticYear(startYear)}.${openingAge>=ADULT_AGE?` Initial affiliation: ${startingFaction.name}.`:''}${originClause}${heirloomClause}${
             forceSensitive
               ? ' An unmistakable resonance in the Force hums quietly beneath your instincts.'
               : ''
@@ -284,9 +288,9 @@ export function createCharacter(
     } else if (ms.year === startYear) {
       triggeredMilestones.push(`${era.id}:${ms.year}`);
       initialChronicle.unshift({
-        id: makeLogId('ms', startYear, startingAge, 2),
+        id: makeLogId('ms', startYear, openingAge, 2),
         year: startYear,
-        age: startingAge,
+        age: openingAge,
         type: 'milestone',
         title: ms.title,
         body: ms.description,
@@ -468,7 +472,7 @@ export function createCharacter(
   const birthWorldLine = formatWorldLandmarkProse(
     { ...baseCharacter, worldStory: hydratedWorldStory },
     catalog,
-    'birth'
+    naturalBirth?'birth':'living'
   );
   const enrichedChronicle = baseCharacter.chronicle.map((entry, idx) =>
     idx === targetChronicleIdx
