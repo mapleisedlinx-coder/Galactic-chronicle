@@ -16,7 +16,8 @@ for(const era of manifest.eras)for(const j of jobsForEra(era)){
   const t=classify(j),e=jobs.get(j.id)??new Set();e.add(t);jobs.set(j.id,e);
 }
 const track=id=>!id?'none':jobs.get(id)?.size===1?[...jobs.get(id)][0]:'unresolved';
-const records=fs.readdirSync(path.join(directory,'batches')).filter(f=>f.endsWith('.jsonl')).flatMap(f=>fs.readFileSync(path.join(directory,'batches',f),'utf8').trim().split('\n').filter(Boolean).map(JSON.parse));
+const readRows=dir=>fs.readdirSync(path.join(dir,'batches')).filter(f=>f.endsWith('.jsonl')).flatMap(f=>fs.readFileSync(path.join(dir,'batches',f),'utf8').trim().split('\n').filter(Boolean).map(JSON.parse));
+const records=readRows(directory);
 assert.equal(records.length,checkpoint.completed);
 assert.equal(new Set(records.map(r=>r.case)).size,records.length);
 assert.equal(new Set(records.map(r=>r.initialOwner)).size,records.length);
@@ -57,6 +58,17 @@ const output={
   highestTerminalCash:sorted(records,(x,y)=>y.finalCash-x.finalCash,12),
   highestDividends:sorted(records.filter(r=>r.annualCompanyDividends>0),(x,y)=>y.annualCompanyDividends-x.annualCompanyDividends,10),
 };
+if(process.argv[3]){
+ const priorDirectory=process.argv[3],priorCheckpoint=JSON.parse(fs.readFileSync(path.join(priorDirectory,'checkpoint.json'),'utf8')),prior=readRows(priorDirectory);
+ assert.equal(priorCheckpoint.pin,checkpoint.pin);assert.equal(priorCheckpoint.manifestHash,checkpoint.manifestHash);assert.equal(prior.length,priorCheckpoint.completed);assert.equal(new Set(prior.map(r=>r.case)).size,prior.length);
+ const current=new Map(records.map(r=>[r.case,r])),olderIds=new Set(prior.map(r=>r.case));
+ for(const row of prior)assert.deepEqual(current.get(row.case),row,'prior case '+row.case+' unchanged');
+ const delta=records.filter(r=>!olderIds.has(r.case));
+ const partialGap=r=>r.finalCash-r.annualSalary-r.annualPension-r.annualPropertyNet-r.annualCompanyDividends+r.annualLiving+r.annualPassiveContribution+r.annualWealthContribution;
+ output.delta={priorCount:prior.length,unchangedPrior:prior.length,summary:summarize(delta),negative:sorted(delta.filter(r=>r.negativeYears>0),(a,b)=>a.finalCash-b.finalCash,delta.length),
+  // Selected lines only. This residual is not a reconciled wealth gap.
+  omittedSourcesResidualExtremes:delta.slice().sort((a,b)=>partialGap(b)-partialGap(a)).slice(0,10).map(r=>({...detail(r),partialResidual:partialGap(r)}))};
+}
 assert.equal(output.aggregate.years,checkpoint.annualYears);
 assert.equal(output.aggregate.receipts,checkpoint.receipts);
 console.log(JSON.stringify(output,null,2));

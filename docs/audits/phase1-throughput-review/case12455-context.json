@@ -1,0 +1,558 @@
+{
+  "journal": "new_sith_wars-survival-12450-2026-12-31T23-21-34-446Z-23.jsonl",
+  "journalSha256": "9e5a7bc36a3b0d0a0507ec33d005b48ec06203b9cee6c4e81e8ad65e78dfc387",
+  "originalOrderedCases": [
+    12450,
+    12451,
+    12452,
+    12453,
+    12454,
+    12455,
+    12540,
+    12541,
+    12542,
+    12543,
+    12544,
+    12545,
+    12630,
+    12631,
+    12632,
+    12633,
+    12634,
+    12635,
+    12720,
+    12721,
+    12722,
+    12723,
+    12724,
+    12725
+  ],
+  "targetIndexZeroBased": 5,
+  "exactReproducedPrefix": [
+    12450,
+    12451,
+    12452,
+    12453,
+    12454,
+    12455
+  ],
+  "solo": {
+    "seed": 94455,
+    "ambientSeed": 197012455,
+    "initialOwner": "char_1712455000000_1558",
+    "finalAge": 33,
+    "finalCash": -1710,
+    "years": 33,
+    "stateBytes": 339018
+  },
+  "batch": {
+    "seed": 94455,
+    "ambientSeed": 197012455,
+    "initialOwner": "char_1712455000000_1558",
+    "finalAge": 69,
+    "finalCash": -1881705,
+    "years": 69,
+    "stateBytes": 524807
+  },
+  "firstRawChronicleDifference": {
+    "age": 1,
+    "year": -999,
+    "solo": [
+      [
+        "era_cycle_ev_-999_1_5",
+        "Faction Dispatch: Great Hyperspace Convoy Boom"
+      ],
+      [
+        "rib_0_-999_1_3_4",
+        "Life Ribbon Earned: Era Survivor"
+      ],
+      [
+        "rib_1_-999_1_4_5",
+        "Life Ribbon Earned: Ruusan Reformer"
+      ]
+    ],
+    "batch": [
+      [
+        "era_cycle_ev_-999_1_5",
+        "Faction Dispatch: Great Hyperspace Convoy Boom"
+      ],
+      [
+        "rib_0_-999_1_3_2217",
+        "Life Ribbon Earned: Era Survivor"
+      ],
+      [
+        "rib_1_-999_1_4_2218",
+        "Life Ribbon Earned: Ruusan Reformer"
+      ]
+    ]
+  },
+  "firstNonIdAnnualDifference": {
+    "age": 20,
+    "year": -980,
+    "fields": {
+      "opening": {
+        "solo": 5004,
+        "batch": 4404
+      },
+      "closing": {
+        "solo": 4352,
+        "batch": 3752
+      }
+    }
+  },
+  "age19Actions": {
+    "solo": [
+      {
+        "sourceLine": 589,
+        "age": 19,
+        "year": -981,
+        "era": "new_sith_wars",
+        "planet": "serenno",
+        "job": "nsw_civ_business_owner",
+        "opening": 5004,
+        "closing": 4352,
+        "delta": -652,
+        "nextAge": 20,
+        "nextYear": -980,
+        "chronicle": [
+          {
+            "id": "people-circle_-980_20_121_140",
+            "year": -980,
+            "age": 20,
+            "type": "life",
+            "title": "Merchant Sela Vonn & Sera Rell \u00b7 A disagreement",
+            "body": "Merchant Sela Vonn and Sera Rell disagreed about advice and personal independence."
+          },
+          {
+            "id": "era_cycle_ev_-980_20_121",
+            "year": -980,
+            "age": 20,
+            "type": "event",
+            "title": "Faction Dispatch: Great Hyperspace Convoy Boom",
+            "body": "Republic exploratory beacons open lucrative Perlemian trade corridors while Sith war-drums drive up hazard pay across every sector registry. [+900 cr \u00b7 +10 Promotion Merit \u00b7 Promotion Fast-Track \u00b7 +1 Risk \u00b7 +4 Intellect \u00b7 +5 Charisma \u00b7 +20% Job Salary (2 yrs)]"
+          },
+          {
+            "id": "ovh_-980_luovhqkk_sh38",
+            "year": -980,
+            "age": 20,
+            "type": "life",
+            "title": "Neri Varo's New Post",
+            "body": "Your coworker Neri Varo took a new position as a Archive Scholar."
+          },
+          {
+            "id": "ripple_-980_20_130_139",
+            "year": -980,
+            "age": 20,
+            "type": "event",
+            "title": "Decision Ripple: Post-Ruusan Civic Honors",
+            "body": "Rebuilt Mid Rim guilds invited you to advise on post-war commerce, sending a generous honorarium. (+1,200 cr \u00b7 +10 Morale)"
+          }
+        ],
+        "receipt": {
+          "year": -980,
+          "ownerId": "char_1712455000000_1558",
+          "openingCredits": 5004,
+          "closingCredits": 4352,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2215,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "business",
+                  "percent": -19,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "business-dividend",
+              "reason": "Business distribution to household",
+              "amount": 117,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "business",
+                  "percent": -19,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -4284,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "cost",
+                  "percent": 7.000000000000006,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "decision-ripples",
+              "reason": "Settled prior decision consequences",
+              "amount": 1200,
+              "owner": "household",
+              "year": -980
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -800,
+              "owner": "household",
+              "year": -980
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 900,
+              "owner": "household",
+              "year": -980
+            }
+          ],
+          "revised": true
+        }
+      }
+    ],
+    "batch": [
+      {
+        "sourceLine": 185,
+        "age": 19,
+        "year": -981,
+        "era": "new_sith_wars",
+        "planet": "serenno",
+        "job": "nsw_civ_business_owner",
+        "opening": 5004,
+        "closing": 4404,
+        "delta": -600,
+        "nextAge": 19,
+        "nextYear": -981,
+        "chronicle": [
+          {
+            "id": "ev_-981_19_121_2344",
+            "year": -981,
+            "age": 19,
+            "type": "event",
+            "title": "The Legend of 985 BBY Still Travels",
+            "body": "Your toast turned strangers into ardent supporters across Serenno."
+          }
+        ],
+        "receipt": null
+      },
+      {
+        "sourceLine": 589,
+        "age": 19,
+        "year": -981,
+        "era": "new_sith_wars",
+        "planet": "serenno",
+        "job": "nsw_civ_business_owner",
+        "opening": 4404,
+        "closing": 3752,
+        "delta": -652,
+        "nextAge": 20,
+        "nextYear": -980,
+        "chronicle": [
+          {
+            "id": "people-circle_-980_20_121_2353",
+            "year": -980,
+            "age": 20,
+            "type": "life",
+            "title": "Merchant Sela Vonn & Sera Rell \u00b7 A disagreement",
+            "body": "Merchant Sela Vonn and Sera Rell disagreed about advice and personal independence."
+          },
+          {
+            "id": "era_cycle_ev_-980_20_121",
+            "year": -980,
+            "age": 20,
+            "type": "event",
+            "title": "Faction Dispatch: Great Hyperspace Convoy Boom",
+            "body": "Republic exploratory beacons open lucrative Perlemian trade corridors while Sith war-drums drive up hazard pay across every sector registry. [+900 cr \u00b7 +10 Promotion Merit \u00b7 Promotion Fast-Track \u00b7 +1 Risk \u00b7 +4 Intellect \u00b7 +5 Charisma \u00b7 +20% Job Salary (2 yrs)]"
+          },
+          {
+            "id": "ovh_-980_luovhqkk_sh38",
+            "year": -980,
+            "age": 20,
+            "type": "life",
+            "title": "Neri Varo's New Post",
+            "body": "Your coworker Neri Varo took a new position as a Archive Scholar."
+          },
+          {
+            "id": "ripple_-980_20_130_2352",
+            "year": -980,
+            "age": 20,
+            "type": "event",
+            "title": "Decision Ripple: Post-Ruusan Civic Honors",
+            "body": "Rebuilt Mid Rim guilds invited you to advise on post-war commerce, sending a generous honorarium. (+1,200 cr \u00b7 +10 Morale)"
+          }
+        ],
+        "receipt": {
+          "year": -980,
+          "ownerId": "char_1712455000000_1558",
+          "openingCredits": 4404,
+          "closingCredits": 3752,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2215,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "business",
+                  "percent": -19,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "business-dividend",
+              "reason": "Business distribution to household",
+              "amount": 117,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "business",
+                  "percent": -19,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -4284,
+              "owner": "household",
+              "year": -980,
+              "causes": [
+                {
+                  "planetId": "serenno",
+                  "sourceId": "region/new_sith_wars/Outer Rim/-981",
+                  "label": "Regional supply and hiring strain",
+                  "eraId": "new_sith_wars",
+                  "openingYear": -981,
+                  "channel": "cost",
+                  "percent": 7.000000000000006,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "decision-ripples",
+              "reason": "Settled prior decision consequences",
+              "amount": 1200,
+              "owner": "household",
+              "year": -980
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -800,
+              "owner": "household",
+              "year": -980
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 900,
+              "owner": "household",
+              "year": -980
+            }
+          ],
+          "revised": true
+        }
+      }
+    ]
+  },
+  "firstReceiptLinesDifference": {
+    "age": 26,
+    "year": -974,
+    "solo": [
+      {
+        "sourceId": "salary",
+        "reason": "Employment wages or lawful owner compensation",
+        "amount": 1442,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "business",
+            "percent": -35,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "business-dividend",
+        "reason": "Business distribution to household",
+        "amount": 77,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "business",
+            "percent": -35,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "living-cost",
+        "reason": "Annual groceries, utilities and living costs",
+        "amount": -5331,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "cost",
+            "percent": 33.16000000000001,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "debt-interest",
+        "reason": "Loan and overdraft interest",
+        "amount": -194,
+        "owner": "household",
+        "year": -974
+      },
+      {
+        "sourceId": "decision-ripples",
+        "reason": "Settled prior decision consequences",
+        "amount": -120,
+        "owner": "household",
+        "year": -974
+      },
+      {
+        "sourceId": "era-dispatch",
+        "reason": "Era event dispatch",
+        "amount": 900,
+        "owner": "household",
+        "year": -974
+      }
+    ],
+    "batch": [
+      {
+        "sourceId": "salary",
+        "reason": "Employment wages or lawful owner compensation",
+        "amount": 1442,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "business",
+            "percent": -35,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "business-dividend",
+        "reason": "Business distribution to household",
+        "amount": 77,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "business",
+            "percent": -35,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "living-cost",
+        "reason": "Annual groceries, utilities and living costs",
+        "amount": -5331,
+        "owner": "household",
+        "year": -974,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-976",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -975,
+            "channel": "cost",
+            "percent": 33.16000000000001,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "decision-ripples",
+        "reason": "Settled prior decision consequences",
+        "amount": 530,
+        "owner": "household",
+        "year": -974
+      },
+      {
+        "sourceId": "era-dispatch",
+        "reason": "Era event dispatch",
+        "amount": 900,
+        "owner": "household",
+        "year": -974
+      }
+    ]
+  }
+}
