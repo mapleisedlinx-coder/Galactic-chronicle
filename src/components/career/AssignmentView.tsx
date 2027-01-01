@@ -1263,9 +1263,15 @@ export function AssignmentView({ panel }: { panel: Props }) {
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#94A3B8] border-t border-[#1E2937] pt-3">
-                You hold the highest rank in this career track.
-              </p>
+              <div data-testid="career-promotion-end-status" data-path-end={promoCheck.pathEnd} className="rounded-xl border border-[#2C3A4F] bg-[#131C28] p-3 space-y-1.5">
+                <p className="text-sm font-semibold text-[#CBD5E1]">{promoCheck.reasons[0] ?? 'No linked promotion is currently available.'}</p>
+                {promoCheck.pathEnd === 'ceiling' && (
+                  <>
+                    <p className="text-xs text-[#CBD5E1]">You can continue working as {currentJob.title}. Actual duties and operations, when available, retain their ordinary rewards and role-specific outcomes, including performance reviews where supported.</p>
+                    <p className="text-xs text-[#94A3B8]">Merit is capped at 100. Staying longer at this rank does not grant an extra promotion or signing bonus.</p>
+                  </>
+                )}
+              </div>
             )}
 
             {serviceExit && <p data-testid="service-obligation-summary" className="rounded-lg border border-[#B68C51]/45 bg-[#191710] p-3 text-xs text-[#F4D18C]">{state.age<18?'Assigned service: independent release unlocks at age 18.':serviceExitText(serviceExit)}</p>}
