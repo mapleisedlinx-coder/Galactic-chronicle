@@ -221,7 +221,13 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
 
   const vault=readVaultScenario(parsed.vaultScenario,parsed.id!,parsed.currentYear!);
   const vaultBirth=vault?.birthplace&&vault.birthplace.planetId===parsed.birthPlanetId&&knownPropertyPlanet(vault.birthplace.planetId)?vault.birthplace.planetId:undefined;
+  const handoff=readHandoffReceipt(parsed.handoffReceipt,parsed.id!,parsed.currentYear!);
   const ordinary=ordinaryHeirBirthplace(parsed);
+  const ownerSettlement=parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined;
+  // Pre-11.2 successors may carry predecessor personal records under the new
+  // owner. Dates strictly before that handoff are unambiguously not theirs.
+  // Same-year records are ambiguous and public institutional history survives.
+  const restoredSettlement=handoff&&ownerSettlement?{...ownerSettlement,reports:ownerSettlement.reports.filter(r=>r.year>=handoff.year||!['arrival','residence'].includes(r.kind)),worlds:Object.fromEntries(Object.entries(ownerSettlement.worlds).map(([id,r])=>[id,r.lastSeen<handoff.year?{...r,visits:0}:r]))}:ownerSettlement;
   const unknownHeir=!vault&&ordinary.successor&&!ordinary.planetId;
   const oldTravel=Array.isArray(parsed.expansionState?.travelHistory)?parsed.expansionState!.travelHistory!:undefined;
   const discardedBirths=new Set(unknownHeir?(oldTravel??[]).filter(r=>r?.mode==='birth').map(r=>r.planetId):[]);
@@ -240,15 +246,15 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     activeEducation: readActiveEducation(parsed.activeEducation, {
       id: parsed.id!, currentYear: parsed.currentYear!, age: parsed.age ?? 0, completedEducationIds: parsed.completedEducationIds,
     }, BASE_CATALOG),
-    handoffReceipt: readHandoffReceipt(parsed.handoffReceipt, parsed.id!, parsed.currentYear!),
+    handoffReceipt: handoff,
     vaultScenario: vault,
-    ...(!vault&&ordinary.successor?{homeworld:ordinary.planetId?(parsed.homeworld&&parsed.homeworld!=='Unknown'?parsed.homeworld:ordinary.planetId):'Unknown'}:{}),
+    ...(!vault&&ordinary.successor?{homeworld:ordinary.planetId?(ordinary.homeworld??ordinary.planetId):'Unknown'}:{}),
     ...(unknownHeir&&oldTravel?{expansionState:{...parsed.expansionState!,travelHistory:retainedTravel!,visitedPlanetIds:(Array.isArray(parsed.expansionState?.visitedPlanetIds)?parsed.expansionState!.visitedPlanetIds:[]).filter(id=>!discardedBirths.has(id)||id===parsed.currentPlanetId||retainedTravel!.some(r=>r?.planetId===id))}}:{}),
     ...(vault?{familyStructure:undefined,familyPrologue:undefined,originId:undefined,originName:undefined,...(!vaultBirth?{homeworld:'Unknown'}:{})}:{}),
     ...(vault&&Array.isArray(parsed.expansionState?.travelHistory)?{expansionState:{...parsed.expansionState,travelHistory:parsed.expansionState!.travelHistory!.map(r=>r?.mode==='birth'&&r.year===vault.targetYear?{...r,mode:'stationed' as const}:r)}}:{}),
     odyssey: restoreOdyssey(parsed.odyssey),
     horizons: readHorizons(parsed.horizons),
-    settlements: parsed.settlements&&parsed.settlements.owner===parsed.id&&parsed.settlements.year<=(parsed.currentYear??0)?readSettlementBook(parsed.settlements):undefined,
+    settlements: restoredSettlement,
     localChapters: readLocalChapterBook(parsed.localChapters,parsed.id??"",parsed.currentYear??0),
     dock: readDock(parsed.dock),
     unifiedHorizon: readUnifiedHorizon(parsed.unifiedHorizon),

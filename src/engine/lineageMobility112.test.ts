@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,travelToPlanet,resolveCurrentWorldArrivalChoice,adoptFoundling,continueAsChild,migrateCharacterState} from './engine';
+import {createCharacter,travelToPlanet,resolveCurrentWorldArrivalChoice,adoptFoundling,continueAsChild,migrateCharacterState,ageUpYear} from './engine';
 import {getLivedIdentity} from './livedIdentity';
 import {readHandoffReceipt} from './dynasty/handoffReceipt';
 import {actSettlement,settlementView} from './settlements';
@@ -95,6 +95,31 @@ test('stale or malformed handoff birthplace evidence cannot overwrite owner birt
  assert.equal(getLivedIdentity(foreign,c).birthplace,undefined);const restored=reload(foreign);assert.equal(restored.birthPlanetId,undefined);assert.equal(restored.handoffReceipt,undefined);
  const legacy={...heir,handoffReceipt:{...r,birthplace:undefined}};
  assert.equal(reload(legacy).birthPlanetId,'coruscant');
+ const contradictoryName={...heir,homeworld:'Naboo'};
+ const canonical=reload(contradictoryName);assert.equal(canonical.birthPlanetId,'coruscant');assert.equal(canonical.homeworld,'Coruscant');
+ const oldConflict={...legacy,homeworld:'Naboo'};assert.equal(reload(oldConflict).birthPlanetId,undefined);
+ const nameOnly={...legacy,birthPlanetId:undefined};assert.equal(reload(nameOnly).birthPlanetId,'coruscant');
+ const founder=createCharacter(c,{name:'Unrelated founder',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',homeworld:'Tatooine'},makeSeededRng(1123));
+ const attached={...founder,handoffReceipt:r};assert.equal(getLivedIdentity(attached,c).birthplace?.id,'tatooine');
+ const restoredFounder=reload(attached);assert.equal(restoredFounder.birthPlanetId,'tatooine');assert.equal(restoredFounder.handoffReceipt,undefined);
  const missing={...legacy,birthPlanetId:undefined,homeworld:'Unknown'};
  assert.equal(getLivedIdentity(reload(missing),c).birthplace,undefined);
+});
+
+test('legacy owner-stamped settlement reload discards provably pre-handoff personal history only',()=>{
+ const {parent,child}=family();
+ const advanced=ageUpYear(parent,c,()=>.97);assert.ok(advanced.alive);assert.equal(advanced.currentYear,parent.currentYear+1);
+ const actualChild=advanced.relationships.find(r=>r.id===child.id)!;assert.ok(actualChild);
+ const heir=handoff(advanced,actualChild),r=heir.handoffReceipt!,old=advanced.settlements!;
+ assert.ok(old.reports.some(x=>x.year<r.year&&(x.kind==='arrival'||x.kind==='residence')));
+ assert.ok(old.worlds.naboo.visits>0);assert.ok(old.worlds.naboo.lastSeen<r.year);
+ // Re-create the old owner-stamped inheritance defect from genuine parent's
+ // actual travel/registration book. Two explicit report sentinels distinguish
+ // pre-handoff public history and ambiguous same-year history from old personal.
+ const legacy={...heir,handoffReceipt:{...r,birthplace:undefined},settlements:{...old,owner:heir.id,residence:heir.settlements!.residence,reports:[{year:r.year,planet:'naboo',kind:'arrival' as const,text:'Same-year recorded arrival (ambiguous owner)'},{year:r.year-1,planet:'naboo',kind:'authority' as const,text:'Earlier public authority bulletin'},...old.reports]}};
+ const restored=reload(legacy),book=restored.settlements!;
+ assert.ok(book);assert.equal(book.reports.some(x=>x.year<r.year&&(x.kind==='arrival'||x.kind==='residence')),false);
+ assert.ok(book.reports.some(x=>x.text==='Same-year recorded arrival (ambiguous owner)'));assert.ok(book.reports.some(x=>x.text==='Earlier public authority bulletin'));
+ assert.equal(book.worlds.naboo.visits,0);assert.equal(book.worlds.corellia.visits,old.worlds.corellia.visits);
+ assert.deepEqual(book.projectReceipts,old.projectReceipts);assert.deepEqual(book.projectCompletions,old.projectCompletions);
 });

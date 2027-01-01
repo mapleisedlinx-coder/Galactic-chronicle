@@ -843,7 +843,7 @@ export function continueAsChild(
       parentId: parentState.id,
       heirId: hydratedChildState.id,
       childRelationshipId: child.id,
-      birthplace:childBirthPlanetId?{status:'recorded',childRelationshipId:child.id,planetId:childBirthPlanetId}:{status:'unknown',childRelationshipId:child.id},
+      birthplace:childBirthPlanetId?{status:'recorded',childRelationshipId:child.id,planetId:childBirthPlanetId,planetName:childHomeworld}:{status:'unknown',childRelationshipId:child.id},
       year: parentState.currentYear,
       mode: isPosthumous ? 'posthumous' : 'early',
       willDirectiveId: reconciledWill.unifiedId,
