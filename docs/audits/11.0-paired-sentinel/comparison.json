@@ -1,0 +1,837 @@
+{
+  "baseline": {
+    "actual_annual_years": 6357,
+    "age_p10_50_90": [
+      62.0,
+      73.0,
+      80.0
+    ],
+    "apex_terminal_rank": 23,
+    "causal_ledger": {
+      "causalEffectCapYears": 0,
+      "causalEffectsObserved": 6088,
+      "causalLedgerYears": 6357,
+      "causalNoNewSourceYears": 4464,
+      "causalRecordCapYears": 0,
+      "causalRecordsObserved": 1911
+    },
+    "commit": "b7f1d4458bb51b5c0ad59ac4e28e8ef18ae4cfdf",
+    "completed_lives": 90,
+    "credits_p10_50_90": [
+      414087.9,
+      2855599.5,
+      4714294.8
+    ],
+    "ended": "2027-01-01T20:56:40Z",
+    "intended_entries": 89,
+    "journal_sha256": "1111424733ef1ccf0d85ee3ba8146dc2aebf2d9f95f246002b0ec471d7112598",
+    "log_sha256": "61fa0e4af77eceadd00b98dba4df946e09a61eb3d970bf53a199916754cf8009",
+    "negative_terminal_credits": 0,
+    "other_actual_aggregate": {
+      "businessActions": 88,
+      "businessYears": 874,
+      "directorChoices": {
+        "apprentice": 21,
+        "archive-access": 44,
+        "artifact": 6,
+        "bacta": 6,
+        "beacon": 11,
+        "berth": 18,
+        "border-memory": 12,
+        "budget": 26,
+        "citation": 6,
+        "citizens": 26,
+        "clan-council": 36,
+        "clan-pledge": 7,
+        "committee": 13,
+        "constitutional": 246,
+        "corporate-contract": 33,
+        "debt": 31,
+        "divided-loyalties": 26,
+        "doctrine-school": 122,
+        "exit": 32,
+        "first-paths": 13,
+        "friendship": 91,
+        "fringe-connection": 18,
+        "frontier-charter": 13,
+        "frontier-council": 332,
+        "grant": 1,
+        "guild-reputation": 5,
+        "handover": 28,
+        "home": 21,
+        "independent": 70,
+        "invoice": 66,
+        "lake": 1,
+        "layers": 1,
+        "levels": 92,
+        "local-archive": 10,
+        "local-library": 90,
+        "logbook": 16,
+        "long-memory": 11,
+        "market-pressure": 77,
+        "memory-box": 188,
+        "mixed-community": 197,
+        "moisture": 2,
+        "navigation-access": 33,
+        "neighbor": 195,
+        "network": 3,
+        "neutral-trade": 7,
+        "new-seals": 24,
+        "obligation": 15,
+        "orders": 11,
+        "ownership-record": 22,
+        "paperwork": 2,
+        "partnership": 65,
+        "petition": 28,
+        "pilgrim": 11,
+        "port-uncertainty": 10,
+        "precursor-record": 64,
+        "price": 63,
+        "privacy": 10,
+        "promise": 27,
+        "public-record": 27,
+        "quiet-duty": 30,
+        "reconstruction": 30,
+        "regulation": 46,
+        "relic": 29,
+        "remnant-claims": 42,
+        "rent": 2,
+        "reopening": 44,
+        "return": 186,
+        "salvage": 17,
+        "sanctuary": 182,
+        "school-fair": 124,
+        "shipyards": 43,
+        "small-project": 117,
+        "split-news": 6,
+        "student": 36,
+        "support": 1,
+        "third-path": 32,
+        "tradition": 33,
+        "triage": 9,
+        "uneasy": 4,
+        "unit-citation": 14,
+        "war-post": 1,
+        "warranty": 15,
+        "wartime-home": 10,
+        "welfare": 14
+      },
+      "directorOutcomes": {
+        "declined": 1134,
+        "independent": 956,
+        "recovered": 24,
+        "reflected": 661,
+        "strained": 94,
+        "supported": 880
+      },
+      "dutyProofs": 0,
+      "dynastyHandoffs": 40,
+      "fieldProofs": 2107,
+      "guardianTransitions": 18,
+      "peopleChoices": {
+        "accept": 20,
+        "boundary": 1631,
+        "decline": 15,
+        "encourage": 1141,
+        "listen": 2983,
+        "mediate": 901,
+        "pass": 1429,
+        "repair": 789,
+        "support-a": 923,
+        "support-b": 925
+      },
+      "promotions": 1077,
+      "restores": 0,
+      "settlementActions": 1086,
+      "settlementCompleted": 1045,
+      "venuePurchases": 17,
+      "venueRevenueChecks": 17
+    },
+    "paths": {
+      "business": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          13.0,
+          14.0,
+          15.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          67.4,
+          74.0,
+          80.6
+        ],
+        "terminal_cash_p10_50_90": [
+          3659807.0,
+          4103782.0,
+          5019174.2
+        ]
+      },
+      "civilian": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          7.0,
+          13.0,
+          13.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          62.4,
+          72.0,
+          79.0
+        ],
+        "terminal_cash_p10_50_90": [
+          920453.0,
+          2578822.0,
+          2956784.2
+        ]
+      },
+      "criminal": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          2.8,
+          13.0,
+          16.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          60.2,
+          71.0,
+          76.6
+        ],
+        "terminal_cash_p10_50_90": [
+          401627.4,
+          2943660.0,
+          4559657.0
+        ]
+      },
+      "force": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          10.6,
+          17.0,
+          17.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          70.2,
+          76.0,
+          81.6
+        ],
+        "terminal_cash_p10_50_90": [
+          1989498.0,
+          4341334.0,
+          5029445.4
+        ]
+      },
+      "military": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          6.2,
+          11.0,
+          14.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          47.2,
+          73.0,
+          79.6
+        ],
+        "terminal_cash_p10_50_90": [
+          477670.6,
+          2270568.0,
+          3031951.6
+        ]
+      },
+      "political": {
+        "entered": 14,
+        "highest_rank_p10_50_90": [
+          1.4,
+          5.0,
+          14.4
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          67.2,
+          73.0,
+          79.0
+        ],
+        "terminal_cash_p10_50_90": [
+          338334.2,
+          663491.0,
+          3702030.2
+        ]
+      }
+    },
+    "rank20": 0,
+    "rank_p10_50_90": [
+      2.0,
+      13.0,
+      17.0
+    ],
+    "rhythm_rates": {
+      "callback_answered_pct": 76.01,
+      "director_choices_per_observed_year": 0.59,
+      "exact_context_pct": 1.27,
+      "mandatory_active_pct": 1.2,
+      "new_near_repeat_pct": 27.18,
+      "quiet_eligible_pct": 90.15,
+      "ready_per_observed_year": 23.214
+    },
+    "rhythm_totals": {
+      "answeredInWindow": 4475,
+      "censoredEligible": 139,
+      "directorActualChapter3": 792,
+      "directorActualChoices": 3749,
+      "directorActualDeclines": 1134,
+      "directorActualExplicitClosed": 1645,
+      "directorEligible": 4365,
+      "directorExactContextCount": 30,
+      "directorExpiries": 0,
+      "directorFeatured": 2846,
+      "directorNewEligible": 2366,
+      "directorNewNearRepeat": 643,
+      "dueMoments": 0,
+      "expiredEligible": 1273,
+      "explicitDeclinedOrBoundary": 1407,
+      "featuredMoments": 18268,
+      "mandatoryActiveYears": 76,
+      "observedYears": 6357,
+      "quietEligibleYears": 5731,
+      "readyMoments": 147569,
+      "uniqueEligibleCallbacks": 5887,
+      "uniqueFeaturedCallbacks": 4694
+    },
+    "started": "2027-01-01T20:52:29Z",
+    "timing": "real\t4m11.130s\nuser\t4m32.838s\nsys\t0m8.658s",
+    "under_18_terminal": 0,
+    "version": "10.14.0"
+  },
+  "candidate": {
+    "actual_annual_years": 6359,
+    "age_p10_50_90": [
+      62.0,
+      73.0,
+      80.0
+    ],
+    "apex_terminal_rank": 23,
+    "causal_ledger": {
+      "causalEffectCapYears": 0,
+      "causalEffectsObserved": 5980,
+      "causalLedgerYears": 6359,
+      "causalNoNewSourceYears": 4472,
+      "causalRecordCapYears": 0,
+      "causalRecordsObserved": 1905
+    },
+    "commit": "ff567fd0ac624777b9cc4c18df2c908ea9cffbc5",
+    "completed_lives": 90,
+    "credits_p10_50_90": [
+      414087.9,
+      2819683.5,
+      4746242.3
+    ],
+    "ended": "2027-01-01T21:00:25Z",
+    "intended_entries": 89,
+    "journal_sha256": "94f8dac9b765326f6848ec4add061e5ed071a9699da0ecc75f28e5b687222e83",
+    "log_sha256": "920becbee79f4c5fb7e32cafa4d1d1bd2ed5801305fb1157bbfaf22533676af8",
+    "negative_terminal_credits": 0,
+    "other_actual_aggregate": {
+      "businessActions": 89,
+      "businessYears": 875,
+      "directorChoices": {
+        "apprentice": 21,
+        "archive-access": 44,
+        "artifact": 6,
+        "bacta": 6,
+        "beacon": 13,
+        "berth": 18,
+        "border-memory": 12,
+        "budget": 26,
+        "citation": 6,
+        "citizens": 26,
+        "clan-council": 36,
+        "clan-pledge": 7,
+        "committee": 13,
+        "constitutional": 247,
+        "corporate-contract": 33,
+        "debt": 31,
+        "divided-loyalties": 26,
+        "doctrine-school": 114,
+        "exit": 32,
+        "first-paths": 13,
+        "friendship": 91,
+        "fringe-connection": 18,
+        "frontier-charter": 13,
+        "frontier-council": 331,
+        "grant": 1,
+        "guild-reputation": 5,
+        "handover": 28,
+        "home": 20,
+        "independent": 70,
+        "invoice": 66,
+        "lake": 1,
+        "layers": 1,
+        "levels": 92,
+        "local-archive": 10,
+        "local-library": 90,
+        "logbook": 18,
+        "long-memory": 11,
+        "market-pressure": 78,
+        "memory-box": 190,
+        "mixed-community": 197,
+        "moisture": 2,
+        "navigation-access": 33,
+        "neighbor": 196,
+        "network": 3,
+        "neutral-trade": 7,
+        "new-seals": 24,
+        "obligation": 15,
+        "orders": 13,
+        "ownership-record": 25,
+        "paperwork": 2,
+        "partnership": 65,
+        "petition": 28,
+        "pilgrim": 11,
+        "port-uncertainty": 10,
+        "precursor-record": 67,
+        "price": 63,
+        "privacy": 10,
+        "promise": 27,
+        "public-record": 27,
+        "quiet-duty": 30,
+        "reconstruction": 30,
+        "regulation": 46,
+        "relic": 29,
+        "remnant-claims": 42,
+        "rent": 2,
+        "reopening": 44,
+        "return": 187,
+        "salvage": 17,
+        "sanctuary": 178,
+        "school-fair": 124,
+        "shipyards": 43,
+        "small-project": 117,
+        "split-news": 6,
+        "student": 36,
+        "support": 1,
+        "third-path": 33,
+        "tradition": 33,
+        "triage": 9,
+        "uneasy": 4,
+        "unit-citation": 14,
+        "war-post": 1,
+        "warranty": 15,
+        "wartime-home": 10,
+        "welfare": 13
+      },
+      "directorOutcomes": {
+        "declined": 1138,
+        "independent": 958,
+        "recovered": 24,
+        "reflected": 653,
+        "strained": 94,
+        "supported": 886
+      },
+      "dutyProofs": 0,
+      "dynastyHandoffs": 41,
+      "fieldProofs": 2107,
+      "guardianTransitions": 18,
+      "peopleChoices": {
+        "accept": 21,
+        "boundary": 1640,
+        "decline": 13,
+        "encourage": 1149,
+        "listen": 2983,
+        "mediate": 900,
+        "pass": 1433,
+        "repair": 793,
+        "support-a": 919,
+        "support-b": 924
+      },
+      "promotions": 1078,
+      "restores": 0,
+      "settlementActions": 1084,
+      "settlementCompleted": 999,
+      "venuePurchases": 17,
+      "venueRevenueChecks": 17
+    },
+    "paths": {
+      "business": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          13.0,
+          14.0,
+          15.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          67.4,
+          76.0,
+          80.6
+        ],
+        "terminal_cash_p10_50_90": [
+          3659807.0,
+          4103782.0,
+          5019181.0
+        ]
+      },
+      "civilian": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          7.0,
+          13.0,
+          13.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          62.4,
+          72.0,
+          79.0
+        ],
+        "terminal_cash_p10_50_90": [
+          920453.0,
+          2578822.0,
+          2956784.2
+        ]
+      },
+      "criminal": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          2.8,
+          13.0,
+          16.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          60.2,
+          71.0,
+          77.6
+        ],
+        "terminal_cash_p10_50_90": [
+          401627.4,
+          2943660.0,
+          4844962.4
+        ]
+      },
+      "force": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          10.6,
+          17.0,
+          17.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          70.2,
+          76.0,
+          81.6
+        ],
+        "terminal_cash_p10_50_90": [
+          1989498.0,
+          4341334.0,
+          5029445.4
+        ]
+      },
+      "military": {
+        "entered": 15,
+        "highest_rank_p10_50_90": [
+          6.2,
+          11.0,
+          14.0
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          47.2,
+          72.0,
+          79.2
+        ],
+        "terminal_cash_p10_50_90": [
+          477670.6,
+          2270568.0,
+          2990463.2
+        ]
+      },
+      "political": {
+        "entered": 14,
+        "highest_rank_p10_50_90": [
+          1.4,
+          5.0,
+          14.4
+        ],
+        "n": 15,
+        "terminal_age_p10_50_90": [
+          67.2,
+          73.0,
+          79.0
+        ],
+        "terminal_cash_p10_50_90": [
+          338334.2,
+          663491.0,
+          3701314.4
+        ]
+      }
+    },
+    "rank20": 0,
+    "rank_p10_50_90": [
+      2.0,
+      13.0,
+      17.0
+    ],
+    "rhythm_rates": {
+      "callback_answered_pct": 76.51,
+      "director_choices_per_observed_year": 0.59,
+      "exact_context_pct": 1.23,
+      "mandatory_active_pct": 1.2,
+      "new_near_repeat_pct": 27.18,
+      "quiet_eligible_pct": 90.05,
+      "ready_per_observed_year": 23.235
+    },
+    "rhythm_totals": {
+      "answeredInWindow": 4483,
+      "censoredEligible": 130,
+      "directorActualChapter3": 793,
+      "directorActualChoices": 3753,
+      "directorActualDeclines": 1138,
+      "directorActualExplicitClosed": 1646,
+      "directorEligible": 4368,
+      "directorExactContextCount": 29,
+      "directorExpiries": 0,
+      "directorFeatured": 2860,
+      "directorNewEligible": 2366,
+      "directorNewNearRepeat": 643,
+      "dueMoments": 0,
+      "expiredEligible": 1246,
+      "explicitDeclinedOrBoundary": 1412,
+      "featuredMoments": 18274,
+      "mandatoryActiveYears": 76,
+      "observedYears": 6359,
+      "quietEligibleYears": 5726,
+      "readyMoments": 147749,
+      "uniqueEligibleCallbacks": 5859,
+      "uniqueFeaturedCallbacks": 4687
+    },
+    "started": "2027-01-01T20:56:40Z",
+    "timing": "real\t3m44.303s\nuser\t4m3.526s\nsys\t0m7.974s",
+    "under_18_terminal": 0,
+    "version": "11.0.0"
+  },
+  "command": "nice -n 10 node --import tsx scripts/check-lifetimes.mjs 90 0 --definitive --work-policy=adaptive --difficulty=standard --seed-ambient --rhythm-journal=/tmp/gc-[114|110]-90.jsonl",
+  "lock_sha256": "f807ec80157811258f444f142f6aec1913a9c9ba1b2860389b31a1c8a1eb9419",
+  "node_version": "v24.24.0",
+  "observer_sha256": "d7a02d86bd1734b37e9553a7e30dd1205180da42842aaefcd1ff9a0f3f76c890",
+  "pairs": {
+    "changed_terminal_outcome_rows": [
+      {
+        "baseline": {
+          "age": 79,
+          "credits": 3022435,
+          "entered": true,
+          "highestRank": 14
+        },
+        "candidate": {
+          "age": 71,
+          "credits": 2822417,
+          "entered": true,
+          "highestRank": 14
+        },
+        "case": 8,
+        "era": "great_hyperspace_war",
+        "path": "military"
+      },
+      {
+        "baseline": {
+          "age": 70,
+          "credits": 4273571,
+          "entered": true,
+          "highestRank": 14
+        },
+        "candidate": {
+          "age": 71,
+          "credits": 4178976,
+          "entered": true,
+          "highestRank": 14
+        },
+        "case": 11,
+        "era": "great_hyperspace_war",
+        "path": "business"
+      },
+      {
+        "baseline": {
+          "age": 70,
+          "credits": 2615271,
+          "entered": true,
+          "highestRank": 13
+        },
+        "candidate": {
+          "age": 72,
+          "credits": 2741100,
+          "entered": true,
+          "highestRank": 13
+        },
+        "case": 14,
+        "era": "mandalorian_wars",
+        "path": "military"
+      },
+      {
+        "baseline": {
+          "age": 74,
+          "credits": 3726554,
+          "entered": true,
+          "highestRank": 14
+        },
+        "candidate": {
+          "age": 72,
+          "credits": 4012027,
+          "entered": true,
+          "highestRank": 14
+        },
+        "case": 17,
+        "era": "mandalorian_wars",
+        "path": "business"
+      },
+      {
+        "baseline": {
+          "age": 79,
+          "credits": 4529571,
+          "entered": true,
+          "highestRank": 16
+        },
+        "candidate": {
+          "age": 79,
+          "credits": 4528378,
+          "entered": true,
+          "highestRank": 16
+        },
+        "case": 21,
+        "era": "jedi_civil_war",
+        "path": "political"
+      },
+      {
+        "baseline": {
+          "age": 73,
+          "credits": 4194719,
+          "entered": true,
+          "highestRank": 15
+        },
+        "candidate": {
+          "age": 78,
+          "credits": 4982818,
+          "entered": true,
+          "highestRank": 16
+        },
+        "case": 28,
+        "era": "old_republic",
+        "path": "criminal"
+      },
+      {
+        "baseline": {
+          "age": 81,
+          "credits": 4793285,
+          "entered": true,
+          "highestRank": 15
+        },
+        "candidate": {
+          "age": 81,
+          "credits": 4793302,
+          "entered": true,
+          "highestRank": 15
+        },
+        "case": 29,
+        "era": "old_republic",
+        "path": "business"
+      },
+      {
+        "baseline": {
+          "age": 76,
+          "credits": 3472823,
+          "entered": true,
+          "highestRank": 15
+        },
+        "candidate": {
+          "age": 76,
+          "credits": 3474805,
+          "entered": true,
+          "highestRank": 15
+        },
+        "case": 34,
+        "era": "new_sith_wars",
+        "path": "criminal"
+      },
+      {
+        "baseline": {
+          "age": 74,
+          "credits": 4022875,
+          "entered": true,
+          "highestRank": 14
+        },
+        "candidate": {
+          "age": 76,
+          "credits": 4008766,
+          "entered": true,
+          "highestRank": 14
+        },
+        "case": 41,
+        "era": "high_republic",
+        "path": "business"
+      },
+      {
+        "baseline": {
+          "age": 79,
+          "credits": 2831377,
+          "entered": true,
+          "highestRank": 13
+        },
+        "candidate": {
+          "age": 81,
+          "credits": 2789750,
+          "entered": true,
+          "highestRank": 13
+        },
+        "case": 43,
+        "era": "late_republic",
+        "path": "force"
+      }
+    ],
+    "changed_terminal_outcomes": 10,
+    "entry_changes": {
+      "gained": 0,
+      "lost": 0
+    },
+    "exact_equal_terminal_journal_rows": 75,
+    "matrix_year_changes": 7,
+    "paired_differences": {
+      "age": {
+        "delta_p10_50_90": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "higher": 5,
+        "lower": 2,
+        "same": 83
+      },
+      "credits": {
+        "delta_p10_50_90": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "higher": 5,
+        "lower": 5,
+        "same": 80
+      },
+      "highestRank": {
+        "delta_p10_50_90": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "higher": 1,
+        "lower": 0,
+        "same": 89
+      }
+    }
+  },
+  "protocol": "one original ordered process per exact version, 90 matched human founders, Standard, six adaptive career paths across 15 starting eras, full birth to terminal death with one generation; no regrouped partials",
+  "worker_sha256": "df918be54bc2106b823522429151de1f242aad03310f4562426e7c1d0d097c28"
+}
