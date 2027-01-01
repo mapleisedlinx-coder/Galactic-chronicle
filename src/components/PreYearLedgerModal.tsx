@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { formatGalacticYear } from '../engine/enginePrimitives';
@@ -8,7 +8,10 @@ import {
   redeemAssetBuyback,
   resolveCourtMartialAppeal,
   toggleFleetMothball,
+  type WarBondQuote,
 } from '../engine/preYearLedger';
+import {getCreditRecovery} from '../engine/creditSinks';
+import {useGameState} from '../context/GameStateContext';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
@@ -40,6 +43,13 @@ export const PreYearLedgerModal: React.FC<Props> = ({
   const shellRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const report = useMemo(() => buildPreYearLedger(state, catalog), [state, catalog]);
+  const {latestStateRef}=useGameState();
+  const [bondReview,setBondReview]=useState<WarBondQuote|null>(null);
+  const [bondFeedback,setBondFeedback]=useState('');
+  const route=state.timeline?.id??state.id;
+  useEffect(()=>{setBondReview(null);setBondFeedback('');},[state.id,route,state.currentYear]);
+  const debt=getCreditRecovery(state);
+  const staleBond=!!bondReview&&JSON.stringify(bondReview)!==JSON.stringify(report.warBond.quote);
 
   useSheetSwipeDismiss({
     cardRef: shellRef,
@@ -67,8 +77,12 @@ export const PreYearLedgerModal: React.FC<Props> = ({
   };
 
   const handleWarBond = () => {
-    const res = issueEmergencyWarBond(state, catalog);
-    commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+    if(!bondReview)return;
+    const current=latestStateRef.current;
+    if(!current){setBondReview(null);setBondFeedback('The life changed. Review the current quote.');return;}
+    const res = issueEmergencyWarBond(current, catalog,bondReview);
+    setBondReview(null);setBondFeedback(res.message);
+    if(res.success)commit(res.state, res.message, 'confirm');
   };
 
   const handleAppeal = (mode: 'personal_defense' | 'legal_counsel' | 'accept_sentence') => {
@@ -144,6 +158,8 @@ export const PreYearLedgerModal: React.FC<Props> = ({
               </strong>
             </div>
           </section>
+
+          {(debt.principal>0||debt.overdraft>0||debt.quarantined>0)&&<div data-testid="ledger-credit-recovery" className="uh-alert-strip"><span>Actual note principal {fmtCr(debt.principal)} · Overdraft {fmtCr(debt.overdraft)} · {debt.delinquent} note(s) due for collection. Protected cash reserve {fmtCr(debt.protectedReserve)}. {debt.quarantined?'Disputed records preserved; review via Credit & debt.':'Review existing note repayments and restructuring in Assets → Wealth → Credit & debt. No asset is automatically sold by restructuring.'}</span></div>}
 
           {report.spikeReason && (
             <div className="uh-alert-strip" role="status" data-testid="ledger-spike-warning">
@@ -251,7 +267,7 @@ export const PreYearLedgerModal: React.FC<Props> = ({
                   <div className="uh-row-title">Emergency Sector War Bond</div>
                   <p className="uh-row-desc">
                     {report.warBond.eligible
-                      ? `Draw +${report.warBond.payout.toLocaleString()} cr immediately to avoid overdraft penalties. Adds ${report.warBond.principalAdded.toLocaleString()} cr bond principal to active loans.`
+                      ? `Draw +${report.warBond.payout.toLocaleString()} cr from the treasury desk; incurs ${report.warBond.principalAdded.toLocaleString()} cr personal principal. The annual forecast is not a guarantee of avoiding overdraft penalties.`
                       : report.warBond.reason}
                   </p>
                 </div>
@@ -260,11 +276,14 @@ export const PreYearLedgerModal: React.FC<Props> = ({
                   className="uh-action-btn"
                   data-testid="ledger-issue-warbond"
                   disabled={!report.warBond.eligible}
-                  onClick={handleWarBond}
+                  onClick={()=>{setBondFeedback('');setBondReview(report.warBond.quote);}}
                 >
-                  Draw +{report.warBond.payout.toLocaleString()} cr
+                  Review +{report.warBond.payout.toLocaleString()} cr
                 </button>
               </div>
+
+              {bondReview&&<section data-testid="ledger-warbond-review" className="uh-row" aria-label="Review emergency note"><div className="uh-row-main"><strong>Emergency note · {bondReview.annualRatePct}% APR</strong><p className="uh-row-desc">Receive {fmtCr(bondReview.payout)} · Add {fmtCr(bondReview.principal)} principal · 0 AP. Household cash {fmtCr(bondReview.openingCredits)} → {fmtCr(bondReview.closingCredits)} · Note principal {fmtCr(bondReview.openingPrincipal)} → {fmtCr(bondReview.closingPrincipal)}.</p>{staleBond&&<p role="status">Terms changed. Cancel and review the current quote.</p>}<div className="flex flex-wrap gap-2"><button type="button" className="uh-action-btn min-h-[44px]" data-testid="ledger-warbond-cancel" onClick={()=>setBondReview(null)}>Cancel</button><button type="button" className="uh-action-btn min-h-[44px]" data-testid="ledger-warbond-confirm" disabled={staleBond||!report.warBond.eligible} onClick={handleWarBond}>Confirm emergency borrowing</button></div></div></section>}
+              {bondFeedback&&<p role="status" data-testid="ledger-warbond-feedback" className="uh-row-desc">{bondFeedback}</p>}
 
               {report.courtMartial.pending && (
                 <div className="uh-row" data-testid="ledger-courtmartial-lever">

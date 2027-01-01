@@ -159,6 +159,7 @@ export interface CharacterState {
   /** Personal intentions are owned by this life, separate from reward-bearing goals. */
   personalAmbition?: import('../personalAmbition').PersonalAmbitionBook;
   pinnedTodayGoalId?: TodayGoalId | null;
+  promotionGoal?: import('../promotionGoal').PromotionGoal;
   version: number;
   id: string;
   name: string;

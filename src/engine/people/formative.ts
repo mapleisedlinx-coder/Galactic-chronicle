@@ -87,12 +87,12 @@ export function activeFormative(s:Life,c:GameCatalog){
  if(!canUse(s))return;
  let r=choose(s,c),phase:'chapter'|'recall'='chapter',actor:Person|undefined;
  if(s.age>=18&&!formativeRecords(s).some(r=>r.recall?.year===s.currentYear)){
-  r=formativeRecords(s).filter(v=>v.status==='completed'&&!v.recall&&s.currentYear-v.year>=2&&actualActor(s,v)).sort((a,b)=>b.year-a.year)[0];phase='recall';
+  r=formativeRecords(s).filter(v=>{if(v.status!=='completed'||v.recall||s.currentYear-v.year<2)return false;const person=actualActor(s,v);return !!person&&c.planets.some(p=>p.id===person.currentPlanetId);}).sort((a,b)=>b.year-a.year)[0];phase='recall';
  }
  if(!r)return;
- actor=actualActor(s,r);if(!actor)return;
+ actor=actualActor(s,r);if(!actor||!c.planets.some(p=>p.id===s.currentPlanetId)||!c.planets.some(p=>p.id===actor!.currentPlanetId))return;
  const t=formativeTemplates[r.theme],sameWorld=actor.currentPlanetId===s.currentPlanetId;
- const id=phase==='chapter'?r.id:'school-formative-recall/'+r.id+'/'+s.currentYear+'/'+encodeURIComponent(actor.currentPlanetId??'');
+ const id=phase==='chapter'?r.id:'school-formative-recall/'+r.id+'/'+s.currentYear+'/'+encodeURIComponent(actor.currentPlanetId??'')+'/'+encodeURIComponent(s.currentPlanetId??'');
  const title=phase==='recall'?'A childhood moment remembered · '+actor.name:t.title;
  const text=phase==='recall'?(sameWorld?'In a conversation together, ':'By correspondence, ')+actor.name+' recalls the actual '+formatGalacticYear(r.year)+' moment (age '+r.age+'): '+r.outcome:
   (sameWorld?'On this world, ':'By correspondence, ')+actor.name+' · '+actor.role+'. '+t.prompt;
@@ -123,7 +123,7 @@ export function resolveFormative(s:Life,c:GameCatalog,id:string,choice:Formative
  return {...n,chronicle:prependChronicle(makeChronicle(n,'growing-up','milestone',invite.title,outcome+' Trust '+(trust>=0?'+':'')+trust+'. Source year '+formatGalacticYear(r.year)+' · '+r.actorName+' · '+r.planetId+'.'),n.chronicle)};
 }
 export function formativeStories(s:Life,c:GameCatalog):Story[]{
- const a=activeFormative(s,c);return a?[{id:a.id,title:a.title,text:a.text,priority:2,locationId:a.actor.currentPlanetId,choices:a.choices.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:()=>resolveFormative(s,c,a.id,o.id)}))}]:[];
+ const a=activeFormative(s,c);return a?[{id:a.id,title:a.title,text:a.text,priority:a.phase==='recall'?1:2,category:a.phase==='recall'?'relationships':'education',...(a.phase==='recall'?{payoff:{sourceId:a.record.id,dueYear:Math.max(a.record.year+2,s.currentYear-(s.age-18))}}:{}),locationId:a.actor.currentPlanetId,choices:a.choices.map(o=>({id:o.id,label:o.label,detail:o.detail,lock:o.lock,run:(latest=s)=>resolveFormative(latest,c,a.id,o.id)}))}]:[];
 }
 const childFocus=(r:Person,year:number):YouthInterest=>{
  const p=identityFor(r),preferred:Record<typeof p.goal,YouthInterest>={mastery:'science',stability:'craft',belonging:'service',service:'service',discovery:'discovery',independence:'discovery',creativity:'craft',reconciliation:'service'};
@@ -151,6 +151,7 @@ export function tickFormative(before:Life,s:Life,c:GameCatalog):Life{
  if(prior?.phase==='recall'&&records.some(r=>r.id===prior.record.id&&!r.recall)){
   records=records.map(r=>r.id===prior.record.id?{...r,recall:{year:before.currentYear,status:'archived',text:'The opportunity passed quietly. The original childhood record remains.'}}:r);changed=true;
  }
- if(s.age>=18){records=records.map(r=>r.status==='completed'&&!r.recall&&(!s.alive||!actualActor(s,r))?(changed=true,{...r,recall:{year:s.currentYear,status:'archived' as const,text:'The actual contact is unavailable; the childhood record remains without an invented response.'}}):r);}
+ const actorInKnownWorld=(r:FormativeRecord)=>{const person=actualActor(s,r);return !!person&&c.planets.some(p=>p.id===person.currentPlanetId);};
+ if(s.age>=18){records=records.map(r=>r.status==='completed'&&!r.recall&&(!s.alive||!actorInKnownWorld(r))?(changed=true,{...r,recall:{year:s.currentYear,status:'archived' as const,text:'The actual contact is unavailable; the childhood record remains without an invented response.'}}):r);}
  return changed?save(n,records):n;
 }

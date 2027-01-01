@@ -1,3 +1,6 @@
+import { settlePromotionGoal } from '../promotionGoal';
+import { hasPendingRoutineDecision } from '../lifeAvailability';
+import { actualCareerStation } from '../careerNetwork';
 import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { difficultyPolicy } from '../difficulty';
 import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
@@ -24,7 +27,7 @@ import { getTierAuthorityProfile, getTierImpactPercentage } from '../governance/
 import { applyScaledStatMods } from '../statGrowth';
 import { syncJediOrderTitleForJob } from '../institutions/forcePath';
 import { syncBusinessEmpireOnJobChange } from '../businessEmpire';
-import { clamp, closeCurrentCareerEntry, makeLogId } from '../enginePrimitives';
+import { clamp, closeCurrentCareerEntry, makeLogId,getForceAlignmentTag } from '../enginePrimitives';
 import {
   evaluateStatCheck,
   findTriggeredCareerMilestone,
@@ -84,6 +87,8 @@ function evaluateSinglePromotionTarget(
 
   if (!state.alive) reasons.push('Character is no longer living');
   if (state.prison) reasons.push('Unavailable while incarcerated');
+  // The promotion reminder itself is a valid route to accept an earned offer.
+  if(hasPendingRoutineDecision(state)||state.pendingProceduralEvent||(state.fleetCommand?.activeBattle&&state.fleetCommand.activeBattle.phase<=3)) reasons.push('Resolve the current decision before changing appointments');
   if (catalog) { const lock=authorityReappointmentLock(state,catalog,targetJob,true); if(lock)reasons.push(lock); }
   if (!targetJob.era.includes(state.eraId)) {
     reasons.push('Rank unavailable in current era');
@@ -358,6 +363,13 @@ function evaluateSinglePromotionTarget(
       shortcut: forceMet ? 'none' : 'force_train',
       shortcutLabel: forceMet ? '' : 'Train Force Power',
     });
+  }
+
+  const allowedAlignment=targetJob.requirements.force.allowedAlignment;
+  if(targetJob.requirements.force.requiredSensitive&&allowedAlignment?.length){
+    const alignment=getForceAlignmentTag(state.forceAlignment),met=allowedAlignment.includes(alignment);
+    if(!met)reasons.push(`Requires ${allowedAlignment.join(' or ')} Force alignment`);
+    checklist.push({kind:'force',label:'Force alignment',currentText:alignment,requiredText:allowedAlignment.join(' or '),met,shortcut:'none',shortcutLabel:''});
   }
 
   const perfStats: Record<string, number> = {
@@ -785,6 +797,7 @@ export function promoteCharacter(
     syncYearlyApCapacity(settleBusinessCareerExit(state,nextState,catalog), catalog, { refillOnIncrease: true }),
     catalog
   );
+  if(state.pinnedTodayGoalId==='earn_promotion'&&(state.age<18||actualCareerStation(state,catalog)))syncedPromoState.promotionGoal=settlePromotionGoal(state,syncedPromoState);
   const triggeredMilestone = findTriggeredCareerMilestone(syncedPromoState, nextJob, catalog);
   if (triggeredMilestone && !syncedPromoState.pendingCareerMilestoneId) {
     syncedPromoState.pendingCareerMilestoneId = triggeredMilestone.id;

@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import {rhythmStats,observeRhythm,noteDirectorOutcome,finishRhythm} from './audit-story-rhythm113.mjs';
 import { treasuryOf } from '../src/engine/businessTreasury.ts';
 import {REGIONAL_RECORD_LIMIT,REGIONAL_EFFECT_LIMIT} from '../src/engine/regionalLedger.ts';
 import { getApexPromotionGate, getEarnedCareerPromotionGate, readApexProof } from '../src/engine/governance/apexProof.ts';
@@ -7,7 +9,7 @@ import { MAX_WORLDS,institutionKinds,settlementEconomy } from '../src/engine/set
 import { peopleStories, talkToPerson } from '../src/engine/people/stories.ts';
 import { socialBook, resolveCircleNotice } from '../src/engine/people/network.ts';
 import { identityFor,bondFor } from '../src/engine/people/personality.ts';
-import { directorBook, directorStories, resolveDirectorChoice, directorStoryId } from '../src/engine/storyDirector/index.ts';
+import { directorBook, directorStories, directorStoryId } from '../src/engine/storyDirector/index.ts';
 import { ensureReactiveDivergenceState } from '../src/engine/divergenceEngine.ts';
 // Run with node --import tsx scripts/check-lifetimes.mjs [count] [start index].
 // Exercise real year transitions and reply to one personal message per year.
@@ -64,6 +66,9 @@ function candidates(c,era,path) {
   .sort((a,b)=>Number(path==='force'&&b.faction==='jedi_order')-Number(path==='force'&&a.faction==='jedi_order')||getJobMinimumAge(a)-getJobMinimumAge(b)||a.riskLevel.annualFatalityChance-b.riskLevel.annualFatalityChance||a.id.localeCompare(b.id));
 }
 
+const rhythmJournal=process.argv.find(a=>a.startsWith('--rhythm-journal='))?.split('=')[1];
+const seedAmbient=process.argv.includes('--seed-ambient');
+const nativeRandom=Math.random;
 const count = Number(process.argv[2] ?? 1000);
 const start = Number(process.argv[3] ?? 0);
 const difficulty=process.argv.find(a=>a.startsWith('--difficulty='))?.split('=')[1]??'standard';
@@ -81,6 +86,8 @@ const results = { lives: 0, dynasties:0, fullGenerationChains:0, endedWithoutHei
 const stride=Number(process.argv.find(a=>a.startsWith("--stride="))?.split("=")[1]??1);
 assert.ok(Number.isSafeInteger(stride)&&stride>0);
 for (let offset=0;offset<count;offset++){const i=start+offset*stride;
+  if(seedAmbient)Math.random=makeSeededRng(197000000+i);
+  const rhythm=rhythmStats();
   // Persisted identities are part of deterministic story seeds. Wall-clock
   // character IDs previously made identical founder indices diverge across
   // parallel shards. Use a per-founder monotonic clock only in this test.
@@ -380,6 +387,7 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
         const key=id.replace(/^(saga-career-(?:training|review|senior|retirement|recovery)).*$/,'$1').replace(/^saga-heir-.*/,'saga-heir');
         results.sagaChoices[key]=(results.sagaChoices[key]??0)+1;
       }
+      if(rhythmJournal)observeRhythm(s,c,rhythm,i);
       for(const id of directorStories(s,c).map(x=>x.id)){
         const scene=directorStories(s,c).find(x=>x.id===id);
         const choices=scene?.choices.filter(x=>!x.lock)??[];
@@ -395,7 +403,8 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
         const arc=b.arcs.find(a=>a.chapters.at(-1)?.year===s.currentYear&&id===directorStoryId({...a,chapters:a.chapters.slice(0,-1)}));
         if(arc){
           const chapter=arc.chapters.at(-1);
-          assert.equal(resolveDirectorChoice(s,c,arc.id,s.currentYear,arc.chapters.length-1,selected.id),s,label+' stale director ticket');
+          if(rhythmJournal)noteDirectorOutcome(rhythm,arc,chapter,selected.id);
+          assert.equal(selected.run(s),s,label+' stale director ticket');
           results.directorChoices[arc.seedId]=(results.directorChoices[arc.seedId]??0)+1;
           results.directorOutcomes[chapter.outcome]=(results.directorOutcomes[chapter.outcome]??0)+1;
           if(arc.closed)results.directorCompleted++;
@@ -616,7 +625,9 @@ for (let offset=0;offset<count;offset++){const i=start+offset*stride;
   if(!nextHeir||gen===generationLimit)break;
   s=nextHeir;
   }
+  if(rhythmJournal)fs.appendFileSync(rhythmJournal,JSON.stringify({case:i,seed:82000+i,ambientSeed:seedAmbient?197000000+i:null,era:era.id,path,entered,age:s.age,alive:s.alive,credits:s.credits,highestRank:s.highestRankTier,...finishRhythm(rhythm,s)})+'\n');
   results.dynasties++;
   if (results.dynasties % 25 === 0) console.log(JSON.stringify(results));
 }
+Math.random=nativeRandom;
 if (results.dynasties % 25) console.log(JSON.stringify(results));

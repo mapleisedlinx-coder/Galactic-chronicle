@@ -1,3 +1,4 @@
+export {getBankruptcyQuote,fileGalacticBankruptcy} from './creditRestructure';
 // Public game API. Engine modules import their dependencies directly.
 export {
   DEFAULT_DATA_BASE_PATH,
@@ -221,7 +222,6 @@ export {
   evaluateLifetimeAchievements,
   evaluateScenarioProgress,
   evaluateUnlockedEpithets,
-  fileGalacticBankruptcy,
   getActiveLivingSpouse,
   getAnnualInsurancePremiumTotal,
   getBodyModOrTattoo,

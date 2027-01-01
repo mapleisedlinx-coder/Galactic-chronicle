@@ -1,3 +1,6 @@
+import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH} from './creditBook';
+import {getLifeDifficulty} from './difficulty';
+import {lifeDecisionBusy} from './lifeAvailability';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -32,26 +35,7 @@ export const WEALTH_TITHE_RATE = 0.015;
 export const WEALTH_TITHE_CAP = 250000;
 
 export function ensureDebtState(state: Pick<CharacterState, 'debtState'>): DebtAndCreditSinkState {
-  const existing = state.debtState;
-  return {
-    activeLoans: Array.isArray(existing?.activeLoans)
-      ? existing.activeLoans
-          .filter((l) => l && l.principalRemaining > 0)
-          .map((l) => ({ ...l }))
-      : [],
-    totalSectorTaxPaid:
-      typeof existing?.totalSectorTaxPaid === 'number' ? existing.totalSectorTaxPaid : 0,
-    totalDebtInterestPaid:
-      typeof existing?.totalDebtInterestPaid === 'number' ? existing.totalDebtInterestPaid : 0,
-    totalCreditsLostToSinks:
-      typeof existing?.totalCreditsLostToSinks === 'number' ? existing.totalCreditsLostToSinks : 0,
-    lastSinkActionYear:
-      existing?.lastSinkActionYear &&
-      typeof existing.lastSinkActionYear === 'object' &&
-      !Array.isArray(existing.lastSinkActionYear)
-        ? { ...existing.lastSinkActionYear }
-        : {},
-  };
+ return debtShape(state.debtState);
 }
 
 export function getLoanCatalog(): LoanOfferDef[] {
@@ -150,6 +134,25 @@ export interface AnnualDebtTickResult {
   logs: ChronicleEntry[];
 }
 
+/** Guaranteed principal collections only from actual disposable cash after
+ * recurring household obligations; unpaid principal remains on the same note. */
+export function quoteDebtCollections(s:CharacterState,nextYear:number,nextAge:number,isPrison:boolean,availableCredits=s.credits) {
+ const loans=creditDebt(s).activeLoans,mode=getLifeDifficulty(s),reserve=creditRecoveryPolicy(mode).reserve;
+ let available=creditMoney(Math.max(0,availableCredits-reserve)),principal=0,certainCartel=0;
+ const payments:Record<string,number>={};
+ if(nextAge>=18&&!isPrison){
+   for(const l of loans){
+     if(l.yearsElapsed+1<3)continue;
+     if(l.isSyndicate){if(l.yearsElapsed+1>=4)certainCartel+=Math.max(1200,Math.round(l.principalRemaining*.22));continue;}
+     if(l.restructure&&nextYear<=l.restructure.graceUntil)continue;
+     const due=Math.min(l.principalRemaining,l.restructure?Math.max(250,Math.round(l.principalRemaining*.10)):Math.max(800,Math.round(l.principalRemaining*.25)));
+     const pay=creditMoney(Math.min(due,available));
+     payments[l.loanId]=pay;available=creditMoney(available-pay);principal=creditMoney(principal+pay);
+   }
+ }
+ return {principal,certainCartel,payments,reserve};
+}
+
 /**
  * Advances active loans by 1 year and triggers delinquent garnishment, Hutt Cartel enforcer shakedowns,
  * or severe overdraft collection penalties for adult non-incarcerated citizens.
@@ -162,7 +165,8 @@ export function processAnnualDebtAndCollectors(
   taxAndInterest: AnnualTaxAndInterestResult,
   rng: RngFn = Math.random
 ): AnnualDebtTickResult {
-  const prevDebt = ensureDebtState(state);
+  const prevDebt = creditDebt(state);
+  const collection=quoteDebtCollections(state,nextYear,nextAge,isPrison);
   const logs: ChronicleEntry[] = [];
   let creditsDelta = 0;
   let principalPaid = 0;
@@ -200,15 +204,13 @@ export function processAnnualDebtAndCollectors(
           });
         }
       } else {
-        const garnish = Math.min(
-          agedLoan.principalRemaining,
-          Math.max(800, Math.round(agedLoan.principalRemaining * 0.25))
-        );
-        creditsDelta -= garnish;
-        principalPaid += garnish;
-        moraleDelta -= 5;
-        agedLoan.principalRemaining = Math.max(0, agedLoan.principalRemaining - garnish);
-        agedLoan.totalPaid += garnish;
+        const garnish = collection.payments[loan.loanId]??0;
+        if(agedLoan.restructure&&nextYear<=agedLoan.restructure.graceUntil){nextLoans.push(agedLoan);continue;}
+        creditsDelta = creditMoney(creditsDelta-garnish);
+        principalPaid = creditMoney(principalPaid+garnish);
+        moraleDelta -= garnish>0?5:2;
+        agedLoan.principalRemaining = creditMoney(agedLoan.principalRemaining - garnish);
+        agedLoan.totalPaid = creditMoney(agedLoan.totalPaid+garnish);
         logs.push({
           id: makeUniqueChronicleId('chron_debt_igbc', nextYear, [
             ...state.chronicle,
@@ -218,7 +220,7 @@ export function processAnnualDebtAndCollectors(
           age: nextAge,
           type: 'warning',
           title: `Delinquent Debt Garnishment: ${agedLoan.lenderName}`,
-          body: `${agedLoan.lenderName} garnished ${garnish.toLocaleString()} credits toward your overdue ${agedLoan.title} (${agedLoan.principalRemaining.toLocaleString()} cr principal remaining).`,
+          body: garnish>0?`${agedLoan.lenderName} garnished ${garnish.toLocaleString()} credits toward your overdue ${agedLoan.title} (${agedLoan.principalRemaining.toLocaleString()} cr principal remaining).`:`No disposable cash available for ${agedLoan.title}; ${agedLoan.principalRemaining.toLocaleString()} cr remains due.`,
         });
       }
     }
@@ -242,9 +244,10 @@ export function processAnnualDebtAndCollectors(
     });
   }
 
+  const recorded=prevDebt.activeLoans.length||taxAndInterest.debtInterest!==0||creditsDelta!==0?recordCreditTransaction(state,prevDebt,nextLoans,{kind:'annual',year:nextYear,cashIn:0,cashOut:creditMoney(-creditsDelta),issued:0,paid:principalPaid,forgiven:0,interestDebited:taxAndInterest.debtInterest,loanIds:prevDebt.activeLoans.map(l=>l.loanId)}):prevDebt;
   return {
     debtState: {
-      ...prevDebt,
+      ...recorded,
       activeLoans: nextLoans,
       totalSectorTaxPaid: prevDebt.totalSectorTaxPaid + taxAndInterest.sectorTax,
       totalDebtInterestPaid: prevDebt.totalDebtInterestPaid + taxAndInterest.debtInterest,
@@ -271,12 +274,23 @@ export interface LoanOfferStatus {
 }
 
 export function getLoanOffersForCharacter(state: CharacterState): LoanOfferStatus[] {
-  const debt = ensureDebtState(state);
+  const debt = creditDebt(state);
   const currentRep = state.factionRep[state.factionId] ?? 0;
   return getLoanCatalog().map((offer) => {
     const reasons: string[] = [];
-    const alreadyActive = debt.activeLoans.some((l) => l.offerId === offer.id);
+    const alreadyActive = debt.activeLoans.some((l) => l.source!=='emergency-war-bond'&&l.offerId === offer.id);
     if (!state.alive) reasons.push('Character is deceased');
+    if(!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH||state.credits+offer.principal>MAX_CREDIT_CASH)reasons.push('Invalid household balance.');
+    if (lifeDecisionBusy(state)) reasons.push('Resolve the current mandatory decision before borrowing.');
+    if (debt.quarantinedLoans?.length) reasons.push('Unverified credit records require review.');
+    if (offer.id==='coronet_merchant_note') {
+      const r=state.lastBudget?.receipt,earned=r?.ownerId===state.id&&r.year===state.currentYear?r.lines.filter(l=>['salary','pension','business-dividend'].includes(l.sourceId)).reduce((n,l)=>n+Math.max(0,l.amount),0):0;
+      const actualService=state.careerHistory.some(h=>h.source!=='sovereign-scenario'&&h.jobId===state.currentJobId&&h.endYear===null&&h.yearsServed>=2);
+      if(earned<5000&&!actualService)reasons.push('Requires documented recent private earnings or two actual years in the current career.');
+      if(debt.activeLoans.some(l=>l.restructure||l.yearsElapsed>=3))reasons.push('Resolve outstanding recovery or delinquency first.');
+    }
+    const last=debt.creditBook?.lastRestructureYear??state.deepLife?.lastBankruptcyYear;
+    if(offer.id==='coronet_merchant_note'&&last!=null&&state.currentYear-last<5)reasons.push('Commercial credit is restricted during the five-year restructuring review.');
     if (state.prison) reasons.push('Unavailable while incarcerated');
     if (state.age < offer.minAge) reasons.push(`Requires Age ${offer.minAge}+`);
     if (currentRep < offer.minReputation) {
@@ -295,126 +309,54 @@ export function getLoanOffersForCharacter(state: CharacterState): LoanOfferStatu
   });
 }
 
-export function takeLoan(
-  state: CharacterState,
-  offerId: LoanOfferId
-): { state: CharacterState; success: boolean; message: string } {
-  const status = getLoanOffersForCharacter(state).find((s) => s.offer.id === offerId);
-  if (!status) {
-    return { state, success: false, message: 'Loan offer not found.' };
-  }
-  if (!status.eligible) {
-    return { state, success: false, message: status.reasons[0] ?? 'Loan unavailable.' };
-  }
-
-  const offer = status.offer;
-  const debt = ensureDebtState(state);
-  const newLoan: ActiveLoanRecord = {
-    loanId: `loan_${offer.id}_${state.currentYear}_${debt.activeLoans.length + 1}`,
-    offerId: offer.id,
-    lenderName: offer.lenderName,
-    title: offer.title,
-    principalRemaining: offer.principal,
-    annualInterestRate: offer.annualInterestRate,
-    takenYear: state.currentYear,
-    yearsElapsed: 0,
-    isSyndicate: offer.isSyndicate,
-    totalPaid: 0,
-  };
-
-  const nextCredits = state.credits + offer.principal;
-  const msg = `Borrowed ${offer.principal.toLocaleString()} credits via ${offer.title} (${Math.round(
-    offer.annualInterestRate * 100
-  )}% APR).`;
-  const entry: ChronicleEntry = {
-    id: makeUniqueChronicleId('chron_loan_take', state.currentYear, state.chronicle),
-    year: state.currentYear,
-    age: state.age,
-    type: offer.isSyndicate ? 'warning' : 'life',
-    title: `Credit Note Signed: ${offer.title}`,
-    body: `${msg} ${offer.isSyndicate ? 'Hutt enforcers will collect aggressively if left unpaid past 3 years.' : 'Interest compounds annually on Age Up.'}`,
-  };
-
-  return {
-    success: true,
-    message: msg,
-    state: {
-      ...state,
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
-      debtState: {
-        ...debt,
-        activeLoans: [...debt.activeLoans, newLoan],
-      },
-      chronicle: prependChronicle(entry, state.chronicle),
-    },
-  };
+export interface LoanActionQuote {
+ kind:'borrow'|'repay';owner:string;route:string;year:number;serial:number;
+ offerId?:LoanOfferId;loanId?:string;mode?:'quarter'|'full';amount:number;
+ openingCredits:number;closingCredits:number;openingPrincipal:number;closingPrincipal:number;
+ eligible:boolean;reason:string|null;signature:string;
 }
-
-export function repayLoan(
-  state: CharacterState,
-  loanId: string,
-  mode: 'quarter' | 'full'
-): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot service loans right now.' };
-  }
-  const debt = ensureDebtState(state);
-  const target = debt.activeLoans.find((l) => l.loanId === loanId);
-  if (!target) {
-    return { state, success: false, message: 'Active loan not found.' };
-  }
-
-  const payment =
-    mode === 'full'
-      ? target.principalRemaining
-      : Math.min(target.principalRemaining, Math.max(250, Math.ceil(target.principalRemaining * 0.25)));
-
-  if (state.credits < payment) {
-    return {
-      state,
-      success: false,
-      message: `Need ${payment.toLocaleString()} credits to make this payment.`,
-    };
-  }
-
-  const remaining = Math.max(0, target.principalRemaining - payment);
-  const nextLoans =
-    remaining > 0
-      ? debt.activeLoans.map((l) =>
-          l.loanId === loanId
-            ? { ...l, principalRemaining: remaining, totalPaid: l.totalPaid + payment }
-            : l
-        )
-      : debt.activeLoans.filter((l) => l.loanId !== loanId);
-
-  const msg =
-    remaining === 0
-      ? `Paid off ${target.title} in full (-${payment.toLocaleString()} cr)!`
-      : `Paid ${payment.toLocaleString()} cr toward ${target.title} (${remaining.toLocaleString()} cr remaining).`;
-
-  const entry: ChronicleEntry = {
-    id: makeUniqueChronicleId('chron_loan_pay', state.currentYear, state.chronicle),
-    year: state.currentYear,
-    age: state.age,
-    type: 'life',
-    title: remaining === 0 ? `Debt Cleared: ${target.title}` : `Loan Payment: ${target.title}`,
-    body: msg,
-  };
-
-  return {
-    success: true,
-    message: msg,
-    state: {
-      ...state,
-      credits: state.credits - payment,
-      debtState: {
-        ...debt,
-        activeLoans: nextLoans,
-      },
-      chronicle: prependChronicle(entry, state.chronicle),
-    },
-  };
+function quoteIdentity(s:CharacterState,debt:DebtAndCreditSinkState){
+ return {owner:s.id,route:creditRoute(s),year:s.currentYear,serial:debt.creditBook!.revision,openingCredits:creditMoney(s.credits),openingPrincipal:creditTotal(debt.activeLoans)};
+}
+function creditSignature(s:CharacterState,debt:DebtAndCreditSinkState){
+ return JSON.stringify([debt.creditBook!.nextIssue,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.totalPaid,l.annualInterestRate,l.yearsElapsed,l.restructure]),s.credits,s.factionId,s.factionRep[s.factionId],s.age,getLifeDifficulty(s),lifeDecisionBusy(s),debt.quarantinedLoans?.length??0]);
+}
+export function quoteTakeLoan(s:CharacterState,offerId:LoanOfferId):LoanActionQuote{
+ const d=creditDebt(s),i=quoteIdentity(s,d),offer=getLoanOffersForCharacter(s).find(o=>o.offer.id===offerId);
+ const amount=offer?.offer.principal??0,eligible=!!offer?.eligible;
+ return {...i,kind:'borrow',offerId,amount,closingCredits:creditMoney(i.openingCredits+amount),closingPrincipal:creditMoney(i.openingPrincipal+amount),eligible,reason:eligible?null:offer?.reasons[0]??'Loan unavailable.',signature:creditSignature(s,d)};
+}
+export function quoteRepayLoan(s:CharacterState,loanId:string,mode:'quarter'|'full'):LoanActionQuote{
+ const d=creditDebt(s),i=quoteIdentity(s,d),target=d.activeLoans.find(l=>l.loanId===loanId);
+ const validMode=mode==='quarter'||mode==='full';
+ const amount=!target||!validMode?0:mode==='full'?target.principalRemaining:Math.min(target.principalRemaining,Math.max(250,Math.ceil(target.principalRemaining*.25)));
+ const reason=!Number.isFinite(s.credits)||Math.abs(s.credits)>MAX_CREDIT_CASH?'Invalid household balance.':lifeDecisionBusy(s)?'Resolve the current mandatory decision before servicing loans.':!target?'Active loan not found.':!validMode?'Unknown repayment option.':s.credits<amount?`Need ${amount.toLocaleString()} credits to make this payment.`:null;
+ return {...i,kind:'repay',loanId,mode,amount,closingCredits:creditMoney(i.openingCredits-amount),closingPrincipal:creditMoney(i.openingPrincipal-amount),eligible:!reason,reason,signature:creditSignature(s,d)};
+}
+function sameQuote(a:LoanActionQuote,b:LoanActionQuote){return Object.keys(a).every(k=>a[k as keyof LoanActionQuote]===b[k as keyof LoanActionQuote]);}
+export function takeLoan(state:CharacterState,offerId:LoanOfferId,expected?:LoanActionQuote):{state:CharacterState;success:boolean;message:string}{
+ const q=quoteTakeLoan(state,offerId),debt=creditDebt(state),loan=newCreditLoan(state,'ordinary-note',offerId,debt);
+ if(!q.eligible||!loan||expected&&!sameQuote(q,expected))return {state,success:false,message:q.reason??'Loan terms changed. Review the current quote.'};
+ const nextCredits=q.closingCredits;
+ const msg=`Borrowed ${q.amount.toLocaleString()} credits via ${loan.title} (${Math.round(loan.annualInterestRate*100)}% APR).`;
+ const entry:ChronicleEntry={id:makeUniqueChronicleId('chron_loan_take',state.currentYear,state.chronicle),year:state.currentYear,age:state.age,type:loan.isSyndicate?'warning':'life',title:`Credit Note Signed: ${loan.title}`,body:msg+(loan.isSyndicate?' Hutt enforcers collect aggressively if left unpaid past 3 years.':' Annual interest debits the household account on outstanding principal.')};
+ return {state:{...state,credits:nextCredits,peakCredits:Math.max(state.peakCredits,nextCredits),debtState:recordCreditTransaction(state,debt,[...debt.activeLoans,loan],{kind:'borrow',year:state.currentYear,cashIn:q.amount,cashOut:0,issued:q.amount,paid:0,forgiven:0,loanIds:[loan.loanId]}),chronicle:prependChronicle(entry,state.chronicle)},success:true,message:msg};
+}
+export function repayLoan(state:CharacterState,loanId:string,mode:'quarter'|'full',expected?:LoanActionQuote):{state:CharacterState;success:boolean;message:string}{
+ const q=quoteRepayLoan(state,loanId,mode),debt=creditDebt(state),target=debt.activeLoans.find(l=>l.loanId===loanId);
+ if(!q.eligible||!target||expected&&!sameQuote(q,expected))return {state,success:false,message:q.reason??'Repayment quote changed; review the current terms.'};
+ const remaining=creditMoney(target.principalRemaining-q.amount);
+ const nextLoans=remaining>0?debt.activeLoans.map(l=>l.loanId===loanId?{...l,principalRemaining:remaining,totalPaid:creditMoney(l.totalPaid+q.amount)}:l):debt.activeLoans.filter(l=>l.loanId!==loanId);
+ const msg=remaining===0?`Paid off ${target.title} in full (-${q.amount.toLocaleString()} cr)!`:`Paid ${q.amount.toLocaleString()} cr toward ${target.title} (${remaining.toLocaleString()} cr remaining).`;
+ const entry:ChronicleEntry={id:makeUniqueChronicleId('chron_loan_pay',state.currentYear,state.chronicle),year:state.currentYear,age:state.age,type:'life',title:remaining===0?`Debt Cleared: ${target.title}`:`Loan Payment: ${target.title}`,body:msg};
+ return {state:{...state,credits:q.closingCredits,debtState:recordCreditTransaction(state,debt,nextLoans,{kind:'repay',year:state.currentYear,cashIn:0,cashOut:q.amount,issued:0,paid:q.amount,forgiven:0,loanIds:[loanId]}),chronicle:prependChronicle(entry,state.chronicle)},success:true,message:msg};
+}
+export function getCreditRecovery(s:CharacterState){
+ const d=creditDebt(s),policy=creditRecoveryPolicy(getLifeDifficulty(s));
+ return {principal:creditTotal(d.activeLoans),overdraft:Math.max(0,-s.credits),protectedReserve:policy.reserve,
+   delinquent:d.activeLoans.filter(l=>l.yearsElapsed>=3&&(!l.restructure||s.currentYear>l.restructure.graceUntil)).length,
+   restructured:d.activeLoans.filter(l=>!!l.restructure).length,quarantined:d.quarantinedLoans?.length??0,
+   lastAction:d.creditBook?.lastAction,lastAnnual:d.creditBook?.lastAnnual,loans:d.activeLoans};
 }
 
 export interface CreditSinkActionStatus {

@@ -14,7 +14,7 @@ import {adoptFoundling,ADOPTION_COST} from '../src/engine/dynasty/parenthood.ts'
 import {checkRetirementEligibility,retireFromCareer} from '../src/engine/simulation/retirement.ts';
 import {getAnnualEconomyBreakdown} from '../src/engine/simulation/annualEconomy.ts';
 import {getLoanOffersForCharacter,takeLoan,repayLoan,ensureDebtState} from '../src/engine/creditSinks.ts';
-import {fileGalacticBankruptcy} from '../src/engine/personal/finances.ts';
+import {fileGalacticBankruptcy} from '../src/engine/creditRestructure.ts';
 import {familyBudgetQuote,setHouseholdPlan} from '../src/engine/lifePath.ts';
 import {selectHousingTier,getHousingTierById} from '../src/engine/everydayLife.ts';
 import {checkJobEligibility} from '../src/engine/simulation/employment.ts';
@@ -152,7 +152,7 @@ for(let i=start;i<start+count;i++){
     }
     if(record.loanOpened&&beforeDebt>0&&debt(s)===0&&!record.bankruptcy)record.loanClearedWithoutBankruptcy=true;
     if(negativeRun>=4&&!record.bankruptcy&&s.credits<0){
-     const r=fileGalacticBankruptcy(s);if(r.ok){s=r.state;record.bankruptcy=true;}
+     const r=fileGalacticBankruptcy(s,undefined,c);if(r.ok){s=r.state;record.bankruptcy=true;}
     }
    }
   }

@@ -13,6 +13,7 @@ import {
 import { CollapsibleSection } from './CollapsibleSection';
 import { SubTabBar } from './SubTabBar';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
+import {PromotionMilestoneCard} from './PromotionMilestoneCard';
 import { PinnedCareerGoalCard } from './PinnedCareerGoalCard';
 import { UnifiedConsoleTabs, type UnifiedConsoleTabItem } from './UnifiedConsoleTabs';
 import {CareerMobilityCard} from './CareerMobilityCard';
@@ -162,6 +163,8 @@ export const CareerPanel: React.FC<CareerPanelProps> = React.memo((props) => {
         <p>{causeLabel(actualClosure.causeId,actualClosure.planetId)}. Your real posting ended; recorded severance {actualClosure.severance.toLocaleString()} cr. Qualifications and rank history remain. This is a settled receipt, not a repeatable payout.</p>
       </section>}
       {(activeSubTab==='duty'||activeSubTab==='jobs')&&<CareerMobilityCard state={state} catalog={catalog} commit={onCommitExpansionState} travel={onTravelPlanet}/>}
+
+      {(activeSubTab==='jobs'||activeSubTab==='duty')&&<PromotionMilestoneCard state={state} catalog={catalog} commit={onCommitExpansionState}/>}
 
       {activeSubTab === 'jobs' && !state.currentJobId && <CareerWorkCard state={state} catalog={catalog} commit={onCommitExpansionState} />}
 

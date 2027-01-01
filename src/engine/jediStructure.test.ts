@@ -167,8 +167,8 @@ test('Organic Age 4 to Age 12 Jedi playthrough in High Republic unlocks Turn Adv
   assert.equal(checkGearForgeAccess(state).allowed, false);
   assert.equal(checkForcePathActionAccess(state, 'attempt_jedi_trial').allowed, false);
 
-  // Train organically year-by-year from Age 4 to Age 12 (resolving any interactive events)
-  for (let yr = 0; yr < 8; yr += 1) {
+  // Train organically year-by-year from Age 4 to Age 12 (resolving any interactive events).
+  const acknowledgeYounglingEvent=()=>{
     if (state.pendingEventId) {
       const ev =
         getEventById(catalog, state.pendingEventId, state) ??
@@ -188,9 +188,14 @@ test('Organic Age 4 to Age 12 Jedi playthrough in High Republic unlocks Turn Adv
         assert.fail('Expected an available pending event definition');
       }
     }
+  };
+  for (let yr = 0; yr < 8; yr += 1) {
+    acknowledgeYounglingEvent();
     state=doCareerOperation(state,catalog);
     state = ageUpYear(state, catalog, () => 0.55);
   }
+  // The age-12 annual roll may present one last mandatory guardian event.
+  acknowledgeYounglingEvent();
   assert.equal(state.age, 12);
   assert.equal(state.currentJobId, 'hr_jedi_youngling');
 

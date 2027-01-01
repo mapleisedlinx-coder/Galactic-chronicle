@@ -1,0 +1,41 @@
+// Historical QA diagnostic; copy this text to callback-audit.mts before running.
+// node --import tsx callback-audit.mts <10.12-checkout> <candidate-checkout> <snapshot-dir-1> <snapshot-dir-2>
+// Read-only: no game steps, no writes to captures, no user save export.
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const [prior,candidate,...dirs]=process.argv.slice(2);
+if(!prior||!candidate||!dirs.length)throw Error('Need prior checkout, candidate checkout and existing authorized snapshot directory paths.');
+const moduleAt=(root:string,file:string)=>import(pathToFileURL(path.resolve(root,file)).href);
+const {readPersonalBond:oldRead,identityFor:oldIdentity}=await moduleAt(prior,'src/engine/people/personality.ts');
+const {readPersonalBond,identityFor,bondFor}=await moduleAt(candidate,'src/engine/people/personality.ts');
+const {migrateCharacterState}=await moduleAt(candidate,'src/engine/simulation/saveGame.ts');
+const {pendingRelationshipCallback}=await moduleAt(candidate,'src/engine/people/stories.ts');
+const counts={saves:0,migrated:0,relationships:0,rawBonds:0,oldAccepted:0,newAccepted:0,matchedBonds:0,matchedMigratedBonds:0,anchors:0,anchorOwners:0,receipts:0,memoryRows:0,closuresBefore:0,closuresAfter:0,linkedGuardianBefore:0,linkedGuardianAfter:0,actualDueAfter:0,dueWithoutOldSource:0,unboundLegacyBonds:0,oldRejected:0,unsupportedFullMigration:0};
+const differences:any[]=[];
+const canon=(b:any)=>({owner:b.owner,contactId:b.contactId,identityKey:b.identityKey,trust:b.trust,grievance:b.grievance,goalSupport:b.goalSupport,lastMeaningfulYear:b.lastMeaningfulYear,confidenceKnown:b.confidenceKnown,lastConversationYear:b.lastConversationYear,memory:b.memory,anchors:b.anchors,callbackReceipts:b.callbackReceipts});
+for(const dir of dirs)for(const file of fs.readdirSync(dir).filter(x=>x.endsWith('.json'))){
+ const raw=JSON.parse(fs.readFileSync(dir+'/'+file,'utf8')),s=raw.state??raw;if(!s.id||!Number.isSafeInteger(s.currentYear))continue;
+ counts.saves++;
+ let m;try{m=migrateCharacterState(s,false)}catch(e){differences.push({file,issue:'migration exception',message:String(e)});}
+ if(m)counts.migrated++;else{counts.unsupportedFullMigration++;differences.push({file,issue:'migration null'});}
+ const beforeById=new Map<string,any>();
+ for(const r of s.relationships??[]){counts.relationships++;if(!r.personalBond)continue;counts.rawBonds++;const b=r.personalBond;
+  if(b.contactId===undefined)counts.unboundLegacyBonds++;
+  counts.closuresBefore+=(b.callbackClosures?.length??0);counts.linkedGuardianBefore+=(b.anchors??[]).filter((a:any)=>a.sourceId).length;
+  const old=oldRead(b,s.id,s.currentYear,r.id,oldIdentity(r).key),now=readPersonalBond(b,s.id,s.currentYear,r.id,identityFor(r).key);
+  if(!old){counts.oldRejected++;if(now)differences.push({file,id:r.id,issue:'old rejected now accepts'});continue;}
+  counts.oldAccepted++;if(now)counts.newAccepted++;
+  if(!now||JSON.stringify(canon(old))!==JSON.stringify(canon(now)))differences.push({file,id:r.id,issue:'pure reader changed prior factual fields',oldAnchors:old.anchors?.length,nowAnchors:now?.anchors?.length,oldReceipts:old.callbackReceipts?.length,nowReceipts:now?.callbackReceipts?.length});else counts.matchedBonds++;
+  counts.anchors+=old.anchors?.length??0;counts.anchorOwners+=Number(!!old.anchors?.length);counts.receipts+=old.callbackReceipts?.length??0;counts.memoryRows+=old.memory.length;
+  beforeById.set(r.id,old);
+  if(m){const actual=m.relationships.find(p=>p.id===r.id);if(!actual?.personalBond){differences.push({file,id:r.id,issue:'full migration removed actual old bond'});continue;}
+   const migrated=bondFor(m,actual);if(JSON.stringify(canon(old))!==JSON.stringify(canon(migrated))){differences.push({file,id:r.id,issue:'full migration changed prior factual fields',oldAnchors:old.anchors?.length,newAnchors:migrated.anchors?.length,oldReceipts:old.callbackReceipts?.length,newReceipts:migrated.callbackReceipts?.length,fieldDifferences:Object.keys(canon(old)).filter(k=>JSON.stringify((canon(old) as any)[k])!==JSON.stringify((canon(migrated) as any)[k]))});}else counts.matchedMigratedBonds++;
+   counts.closuresAfter+=migrated.callbackClosures?.length??0;counts.linkedGuardianAfter+=(migrated.anchors??[]).filter(a=>a.sourceId).length;
+   const a=pendingRelationshipCallback(m,actual);if(a){counts.actualDueAfter++;if(!old.anchors?.some(v=>v.id===a.id))counts.dueWithoutOldSource++;}
+  }
+ }
+ if(m){for(const p of m.relationships){if(p.personalBond&&!beforeById.has(p.id))differences.push({file,id:p.id,issue:'new actual bond after migration'});}}
+}
+console.log(JSON.stringify({counts,differences},null,2));
+if(differences.length||counts.dueWithoutOldSource)process.exitCode=1;

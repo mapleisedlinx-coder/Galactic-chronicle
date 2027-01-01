@@ -1,6 +1,7 @@
 import {tickCareerWork} from '../careerWork';
 import { hardAnnualContributionBreakdown } from '../difficulty';
 import { tickFormative } from '../people/formative';
+import {tickRelationshipCallbacks} from '../people/stories';
 import { tickInterwoven } from '../people/interwoven';
 import { addAnnualLine } from '../annualReceipt';
 import { tickCareerArcs } from '../careerArcs';
@@ -103,6 +104,7 @@ export function finishYear(
   end = stage("local-chapters","Local chapter follow-up",tickLocalChapters(state,end,catalog));
   end = stage("interwoven","Interwoven relationship chapters",tickInterwoven(state,end,catalog));
   end = stage("growing-up","Formative childhood and child interests",tickFormative(state,end,catalog));
+  end = stage("relationship-callbacks","Factual relationship callback archive",tickRelationshipCallbacks(state,end,catalog));
   end = stage("story-director","Story director effects",tickStoryDirector(end,catalog));
   end = stage("career-arcs","Career arc effects",tickCareerArcs(end,catalog));
 

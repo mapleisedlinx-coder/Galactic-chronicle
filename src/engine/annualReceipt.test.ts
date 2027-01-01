@@ -39,13 +39,13 @@ test('negative opening balance stays negative and free housing recovery preserve
  assert.equal(migrateCharacterState(JSON.parse(JSON.stringify(badAmount)))?.lastBudget?.receipt,undefined);
 });
 test('documented lender principal and interest have distinct signed receipt sources and repayment cannot repeat',()=>{
- const c=buildCatalogForEra('clone_wars'),opening=life(c,'clone_wars',35,15000);
+ const c=buildCatalogForEra('old_republic'),opening=life(c,'old_republic',35,25000);
  const loan=takeLoan({...opening,factionRep:{...opening.factionRep,independent_civilian:55}},'igbc_citizen_loan');
  assert.ok(loan.success,loan.message);
- const debts=loan.state.debtState!;
- const active=debts.activeLoans[0];
- // Deterministic fixture just before third annual collection.
- const state={...loan.state,debtState:{...debts,activeLoans:[{...active,yearsElapsed:2}]}};
+ const active=loan.state.debtState!.activeLoans[0];
+ // Actual two annual years on the same note, not impossible elapsed counters.
+ let state=loan.state;
+ for(let i=0;i<2;i++){const n=ageUpYear(state,c,()=>.94);assert.equal(n.currentYear,state.currentYear+1);assert.equal(n.pendingEventId,null);assert.equal(n.pendingTransitionId,null);state=n;}
  const forecast=getAnnualEconomyBreakdown(state,c,true).receipt;
  assert.equal(forecast.lines.find(l=>l.sourceId==='debt-principal')?.amount,-1250);
  assert.equal(forecast.lines.find(l=>l.sourceId==='debt-interest')?.amount,-600);

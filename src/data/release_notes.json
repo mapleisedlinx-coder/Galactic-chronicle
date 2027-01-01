@@ -1,14 +1,9 @@
 {
-  "version": "10.12.0",
-  "codename": "Replay Journeys",
-  "releasedLabel": "Version 10.12.0",
-  "summary": "Experience different lives through optional seeded journeys, start directly in one of two scoped ruler offices, and choose childhood mortality independently. Prioritizes coherent decisions, legitimate authority and meaningful economic consequences over repeat rewards.",
+  "version": "10.13.0",
+  "codename": "Story Rhythm & Coverage",
+  "releasedLabel": "Version 10.13.0",
+  "summary": "Make the moments you already earn matter more. Returning stories and remembered care are easier to find, career readiness is factual, and credit recovery is transparent rather than an exploitable shortcut.",
   "roadmap": [
-    {
-      "version": "10.13",
-      "title": "Story Rhythm & Coverage",
-      "goal": "Better optional narrative pacing, genuine callbacks, and risk-stratified access to underserved careers. Calibrate rare career paths and fair narrative consequences across modes."
-    },
     {
       "version": "10.14",
       "title": "Cohesion & Confidence",
@@ -21,6 +16,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1013_due",
+      "category": "life",
+      "title": "Returning moments worth your time",
+      "metric": "Actual source · due-first · optional",
+      "summary": "Find relevant ongoing stories and real remembered decisions without adding compulsory quiet-year interruptions. Closed or unavailable opportunities are recorded honestly, not imagined as responses.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1013_people",
+      "category": "life",
+      "title": "People remember what actually happened",
+      "metric": "Contact, identity and route",
+      "summary": "A meaningful childhood or relationship choice can become a later conversation with that actual person. Duplicated, deceased or unrelated contacts cannot receive the same effect by mistake.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v1013_credit",
+      "category": "upgrades",
+      "title": "Recover from debt without a loophole",
+      "metric": "Exact note · quote · obligations",
+      "summary": "Each real loan and repayment has a distinct source. Review actual signed balances, borrowing costs, repayment and lawful partial restructuring. Fresh borrowing cannot become free profit through immediate bankruptcy.",
+      "jumpTarget": "assets"
+    },
+    {
+      "id": "v1013_work",
+      "category": "careers",
+      "title": "A real career milestone, not a score",
+      "metric": "Working · ready · earned",
+      "summary": "Actual appointment, earned work and legal eligibility determine progress. A compatible next step is distinct from a completed promotion; unresolved mandatory choices or incompatible alignment cannot be bypassed.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v1013_fork",
+      "category": "upgrades",
+      "title": "Your choice belongs to your life",
+      "metric": "Exact contact, appointment and worldline",
+      "summary": "Review the current source and terms, including optional decisions in a replay fork. Prior branches and stale confirmations cannot settle a new loan or a different personal decision.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v1012_journeys",
       "category": "life",

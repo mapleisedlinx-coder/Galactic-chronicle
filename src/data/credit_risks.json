@@ -9,7 +9,7 @@
       "minAge": 18,
       "minReputation": 0,
       "isSyndicate": false,
-      "description": "Civic banking advance with 12% annual interest. Safe unless left delinquent past 3 years."
+      "description": "Civic banking advance with 12% annual interest. Annual interest debited from household cash; principal collections after 3 years."
     },
     {
       "id": "coronet_merchant_note",

@@ -1,9 +1,12 @@
+import { forkPromotionGoal } from './promotionGoal';
+import {forkCreditDebt} from './creditBook';
 import {forkGuardianRescue} from './childMortality';
 import {forkSovereignScenario} from './sovereignScenario/model';
 import {forkSovereignTreasury} from './sovereignScenario/treasury';
 import {forkCareerProof} from './governance/apexProof';
 import {forkElectionJurisdiction} from './elections/jurisdiction';
 import {forkAllegianceReview} from './allegianceReview';
+import {forkDirector} from './storyDirector';
 import {forkMobility} from './mobilityTickets';
 import { forkRegionalLedger } from './regionalLedger';
 import { forkFreightManifest } from './freightManifest';
@@ -91,8 +94,10 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   let life = structuredClone(before);
   life.timeline = timeline;
+  life.debtState=forkCreditDebt(before,life);
   if(before.guardianRescue){const rescued=forkGuardianRescue(before,life);life.guardianRescue=rescued.guardianRescue;life.pendingTurningPoint=rescued.pendingTurningPoint;}
   life = forkMobility(before,life);
+  life.storyDirector=forkDirector(before,life);
   life.electionState=forkElectionJurisdiction(before,life);
   life.regionalCauses=forkRegionalLedger(before,life);
   life.winds=forkFreightManifest(before,life);
@@ -102,6 +107,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   life.sovereignScenario=forkSovereignScenario(before,life);
   life.sovereignTreasury=forkSovereignTreasury(before,life);
   life.apexPromotionProof=forkCareerProof(before,life);
+  life.promotionGoal = forkPromotionGoal(before,life);
   life.interwoven = forkInterwoven(before,life);
   life.formative = forkFormative(before,life);
   life.relationships=life.relationships.map(r=>{

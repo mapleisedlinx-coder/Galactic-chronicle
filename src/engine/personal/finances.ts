@@ -1,4 +1,3 @@
-import { clampInteger as clamp } from '../limits';
 import type { CharacterState, WillDirectiveId } from '../types';
 import { CATALOG, MIN_EPITHET_AGE, appendChronicle, ensureDeepLifeState } from './profile';
 import { syncDeepLifeMilestones } from './achievements';
@@ -57,60 +56,6 @@ export function getAnnualInsurancePremiumTotal(state: CharacterState): number {
     const plan = CATALOG.insurancePlans.find((p) => p.id === id);
     return sum + (plan?.annualPremium ?? 0);
   }, 0);
-}
-
-export function getBankruptcyQuote(state: CharacterState) {
-  const dl = ensureDeepLifeState(state);
-  const totalDebt = (state.debtState?.activeLoans ?? []).reduce((s,l) => s + Math.max(0,l.principalRemaining),0);
-  const reason = !state.alive || state.prison ? 'Restructuring is unavailable while dead or detained.'
-    : state.age < MIN_EPITHET_AGE ? 'Galactic Bankruptcy restructuring requires Age 18+.'
-    : totalDebt <= 0 ? 'No recorded loan principal to restructure. A cash shortfall is not a loan payoff.'
-    : dl.lastBankruptcyYear !== null && state.currentYear - dl.lastBankruptcyYear < 5 ? 'Must wait 5 years between Galactic Bankruptcy filings.'
-    : null;
-  // Court-approved recovery uses existing cash only. It cannot mint cash or erase an overdraft.
-  const cashContribution = Math.min(totalDebt, Math.max(0, Math.round(state.credits * 0.6)));
-  return { allowed: reason === null, reason, totalDebt, cashContribution, forgiven:totalDebt-cashContribution, closingCredits:state.credits-cashContribution };
-}
-
-export function fileGalacticBankruptcy(
-  state: CharacterState
-): { state: CharacterState; ok: boolean; message: string } {
-  const quote = getBankruptcyQuote(state);
-  if (!quote.allowed) return { state, ok: false, message: quote.reason ?? 'Restructuring unavailable.' };
-  const dl = ensureDeepLifeState(state);
-  const { totalDebt, cashContribution, forgiven, closingCredits: nextCredits } = quote;
-  let updated: CharacterState = {
-    ...state,
-    credits: nextCredits,
-    stats: {
-      ...state.stats,
-      charisma: clamp(state.stats.charisma - 4, 0, 100),
-      morale: clamp(state.stats.morale + 5, 0, 100),
-    },
-    debtState: state.debtState
-      ? {
-          ...state.debtState,
-          activeLoans: [],
-        }
-      : state.debtState,
-    deepLife: {
-      ...dl,
-      bankruptciesFiled: dl.bankruptciesFiled + 1,
-      lastBankruptcyYear: state.currentYear,
-      stress: clamp(dl.stress - 15, 0, 100),
-    },
-    chronicle: appendChronicle(
-      state,
-      'finance',
-      `Filed formal Galactic Bankruptcy restructuring, with ${cashContribution.toLocaleString()} cr paid from existing funds and ${forgiven.toLocaleString()} cr formally discharged; total recorded loans ${totalDebt.toLocaleString()} cr. Remaining cash: ${nextCredits.toLocaleString()} cr.`
-    ),
-  };
-  updated = syncDeepLifeMilestones(updated);
-  return {
-    state: updated,
-    ok: true,
-    message: `Restructuring finalized: paid ${cashContribution.toLocaleString()} cr, discharged ${forgiven.toLocaleString()} cr, cash ${nextCredits.toLocaleString()} cr.`,
-  };
 }
 
 export function updateWillDirective(

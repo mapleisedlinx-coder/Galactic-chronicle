@@ -15,6 +15,7 @@ import {
   TODAY_GOAL_OPTIONS,
   buildTodayPriorityDeck,
   getTodayGoalOption,
+  evaluatePinnedGoalProgress,
   setPinnedTodayGoal,
   type TodayCardTarget,
   type TodayCardTier,
@@ -85,6 +86,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
     [state.pinnedTodayGoalId]
   );
 
+  const promotion=state.pinnedTodayGoalId==='earn_promotion'?evaluatePinnedGoalProgress(state,'earn_promotion',catalog):undefined;
   const handleSelectGoal = (goalId: TodayGoalId | null) => {
     if (!onCommitState) return;
     const next = setPinnedTodayGoal(state, goalId);
@@ -176,7 +178,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
                     type="button"
                     data-testid="today-unpin-goal-btn"
                     onClick={() => handleSelectGoal(null)}
-                    className="min-h-[36px] px-2.5 rounded-md border border-[#334155] bg-[#101824] text-[11px] font-semibold text-[#FCA5A5] hover:border-[#EF4444] inline-flex items-center gap-1"
+                    className="min-h-[44px] px-2.5 rounded-md border border-[#334155] bg-[#101824] text-[11px] font-semibold text-[#FCA5A5] hover:border-[#EF4444] inline-flex items-center gap-1"
                   >
                     <PinOff className="w-3 h-3" aria-hidden="true" />
                     <span>Unpin</span>
@@ -200,7 +202,7 @@ export const TodayPriorityDeck: React.FC<TodayPriorityDeckProps> = ({
                       }`}
                     >
                       <div className="text-xs font-semibold text-white">{opt.label}</div>
-                      <div className="text-[11px] text-[#94A3B8]">{opt.shortDesc}</div>
+                      <div className="text-[11px] text-[#94A3B8]">{active&&opt.id==='earn_promotion'&&(promotion?.status==='complete'||promotion?.status==='reselect')?'Pin the next promotion from your current posting':opt.shortDesc}</div>
                     </button>
                   );
                 })}

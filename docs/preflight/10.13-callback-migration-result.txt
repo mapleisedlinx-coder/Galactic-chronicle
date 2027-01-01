@@ -1,0 +1,26 @@
+{
+  "counts": {
+    "saves": 80,
+    "migrated": 80,
+    "relationships": 1670,
+    "rawBonds": 1368,
+    "oldAccepted": 1368,
+    "newAccepted": 1368,
+    "matchedBonds": 1368,
+    "matchedMigratedBonds": 1368,
+    "anchors": 3197,
+    "anchorOwners": 1028,
+    "receipts": 1516,
+    "memoryRows": 8107,
+    "closuresBefore": 0,
+    "closuresAfter": 0,
+    "linkedGuardianBefore": 0,
+    "linkedGuardianAfter": 0,
+    "actualDueAfter": 62,
+    "dueWithoutOldSource": 0,
+    "unboundLegacyBonds": 0,
+    "oldRejected": 0,
+    "unsupportedFullMigration": 0
+  },
+  "differences": []
+}

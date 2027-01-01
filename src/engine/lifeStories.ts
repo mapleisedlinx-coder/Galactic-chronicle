@@ -43,8 +43,10 @@ export type Response = {
   id:string; label:string; detail:string; lock?:string; run:(latest?:Life)=>Life;
   decision?: Decision;
 };
+export type StoryCategory = 'relationships'|'career'|'home'|'galaxy'|'ambitions'|'education'|'adventure';
+export type StoryPayoff = {sourceId:string;dueYear:number;expiresYear?:number};
 export type Story = {
-  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string; locationId?:string;
+  id:string; title:string; text:string; choices: Response[]; priority:number; cause?:string; locationId?:string; category?:StoryCategory; payoff?:StoryPayoff; ticket?:string;
 };
 type Tell = (id:string,title:string,text:string,choices:Response[],priority?:number,locationId?:string)=>void;
 const keys = <T extends object>(v:T)=>Object.keys(v) as (keyof T)[];
@@ -322,6 +324,7 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
   const offset=hash(simulationIdentityKey(s))+s.age;
   function rank(v: Story) {
     if (v.priority === 0) return 0;
+    if (v.payoff) return 0.85; // an optional recorded payoff, never a mandatory deadline
     // A contextual source is not a deadline: preserve established commitments
     // (workshop, ongoing projects, and existing Butterfly callbacks) before the
     // director's optional new or returning chapters. All remain in the year list.

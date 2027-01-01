@@ -1,3 +1,4 @@
+import {getCreditRecovery} from './creditSinks';
 import {housingPressureQuote} from './realEstateHousehold';
 import { activeFreightManifest } from './freightManifest';
 import { horizonPriority } from './horizonAtlas';
@@ -68,6 +69,13 @@ export function lifePriorities(
     add('letters', promise.name + ' is waiting', 'Keep or cancel your promise this year', true);
   if (visit && ['contest', 'secret'].includes(visit.kind))
     add('visits', visit.title, visit.person?.name || 'A recording from ' + h.sealed, true);
+  if(s.age>=18&&s.sandboxRules?.challenge==null){
+    const debt=getCreditRecovery(s);
+    if(debt.quarantined)add('debt','Review disputed credit records',debt.quarantined+' records preserved · Exact balances unavailable until recovery',true);
+    else if(debt.delinquent||debt.overdraft>0)add('debt','Review household credit recovery',
+      (debt.overdraft>0?debt.overdraft.toLocaleString()+' cr overdrawn · ':'')+
+      (debt.delinquent?debt.delinquent+' note(s) due for collection · ':'')+'Actual note principal '+debt.principal.toLocaleString()+' cr · Review repayment and lawful recovery',true);
+  }
   // One canonical source, different real exposures: a station is not an
   // employer or household residence simply because the player is visiting it.
   const currentCause=planetEconomy(s,c,s.currentPlanetId).cause;
@@ -155,13 +163,6 @@ export function lifePriorities(
     );
   if (s.currentJobId && checkPromotionEligibility(s, c).eligible)
     add('role', 'Promotion available', 'Review your next rank');
-  if (s.credits < 0 && s.age >= 18)
-    add(
-      'debt',
-      'Overdrawn by ' + (-s.credits).toLocaleString() + ' cr',
-      'Review credit and repayments',
-      true,
-    );
   if (support)
     add('support', 'A day off with ' + support.p.name, 'Accept help from someone you trust');
   if (s.stats.morale < 40 || (s.deepLife?.stress ?? 0) >= 65)
