@@ -145,6 +145,8 @@ export interface HandoffReceipt {
   parentId: string;
   heirId: string;
   childRelationshipId: string;
+  /** Optional on older receipts. An explicit unknown never becomes the opening station. */
+  birthplace?: {status:'recorded';childRelationshipId:string;planetId:string}|{status:'unknown';childRelationshipId:string};
   year: number;
   mode: 'early' | 'posthumous';
   willDirectiveId: UnifiedWillDirectiveId;

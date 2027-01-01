@@ -21,7 +21,8 @@ export function ensureGalacticExpansionState(
       ? existing.travelHistory
       : (() => {
           const seed: TravelLogRecord[] = [];
-          const birthId = state.birthPlanetId || state.currentPlanetId;
+          // Opening a life at a station is not evidence it was born there.
+          const birthId = state.birthPlanetId;
           if (birthId) {
             seed.push({
               planetId: birthId,
