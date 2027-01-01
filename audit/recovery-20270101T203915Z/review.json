@@ -1,0 +1,59 @@
+{
+  "previousHost": "2a2cace31d08",
+  "newHost": "9a36b4f5f2df",
+  "originalTerminalRows": 8614,
+  "originalClosedRows": 8568,
+  "recovery": [
+    {
+      "base": "great_hyperspace_war-hard-11526-2027-01-01T20-29-39-997Z-5",
+      "originalRows": 14,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 10,
+      "adoptedAnnualReceipts": 708,
+      "originalSha256": "82832995e8e54bd8fa78562474f96e3e51e1cbc8ad7cbc3aa87fae449f4c299e",
+      "replaySha256": "d6e8cb8a19bf9e2b8c82aad58fc3af726017214c0ad75ff03b66ffe75f78e53a",
+      "indicesSha256": "d016a612bfa34f14113237ec58c576d4724f76148c25c35e29527e8df485207f",
+      "suffixSha256": "a3fbd14fd82d1b8ded49d167a09c9cd5b42adf299934cedba6a493cf20962a58"
+    },
+    {
+      "base": "jedi_civil_war-casual-3978-2027-01-01T20-29-39-997Z-5",
+      "originalRows": 7,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 17,
+      "adoptedAnnualReceipts": 1299,
+      "originalSha256": "a82c6245886519fffed4150c3e7a7613d515eca56c45e8a395988a30f0e00f12",
+      "replaySha256": "8cce7e0fed08d552001e49e9f722077c29a8a0dff701c8a8d6709ab29c0266ee",
+      "indicesSha256": "bf729395931dc8096511122e4678d393a92af5bd2ec2fccee5744ae1d46066ac",
+      "suffixSha256": "ab208d9c9c2419913c3474db964221b1c33da56813e153dc0045836941a9a319"
+    },
+    {
+      "base": "mandalorian_wars-survival-15312-2027-01-01T20-29-39-997Z-5",
+      "originalRows": 18,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 6,
+      "adoptedAnnualReceipts": 170,
+      "originalSha256": "d4b863ecf216dfbccbdc22c3b87dde41cc4e590684e1f0aa7d9f5ced7e915e15",
+      "replaySha256": "88a64be11a45678f42ab6ca5277028a43e5106410c1c646fc0112ba53e5fb607",
+      "indicesSha256": "58f2092a4eda2d2856fc7976723eb9ae2dd74c7011337916fa9c4bb4d1e09fd7",
+      "suffixSha256": "3e1700ee9223a593244e02791157c830985301720f337b5e1c5d32997eebe3cc"
+    },
+    {
+      "base": "old_republic-standard-7764-2027-01-01T20-29-39-997Z-5",
+      "originalRows": 7,
+      "replayRows": 24,
+      "exactPrefixFieldEquality": true,
+      "adoptedSuffixRows": 17,
+      "adoptedAnnualReceipts": 1151,
+      "originalSha256": "807e49073ec8ccbcc9dc03d98ba97fd59f5484d7a23cc4101928c3dcf50b86a3",
+      "replaySha256": "1ef9e007cc91b779cb3a1dd4511ea99237016d36dc98ce9e14dbe99490b1bb4d",
+      "indicesSha256": "455fe932774cd63928c77384763ab4ca36e3f4c02e169b0bb2afcd0a21aef603",
+      "suffixSha256": "d20aee60c9ff3c622a3f4b91b67c786ab4c1443825b857f326d14285cf1c8583"
+    }
+  ],
+  "finalRows": 8664,
+  "finalReceipts": 570133,
+  "completeOriginalContexts": 382
+}
