@@ -1,3 +1,4 @@
+import { documentedContactAffiliation } from '../contactLives';
 import { autonomyPolicy,interwovenRoute } from './interwovenModel';
 import type { CharacterState as Life, GameCatalog, RelationshipRecord as Person } from '../types';
 import type { CircleNotice, ConnectionKind, ConnectionMomentKind, NpcConnection, SocialGalaxy } from './model';
@@ -108,7 +109,8 @@ function updatePair(e:NpcConnection,a:Person,b:Person,s:Life,c:GameCatalog):{edg
  const comp=compatibility(a,b),key=e.id;
  const nearby=sameWorld(a,b);
  const aP=identityFor(a),bP=identityFor(b);
- const loyaltyConflict=a.autonomousLife?.factionId&&b.autonomousLife?.factionId&&a.autonomousLife.factionId!==b.autonomousLife.factionId&&aP.values.includes('duty')&&bP.values.includes('duty');
+ const aFaction=documentedContactAffiliation(s,c,a),bFaction=documentedContactAffiliation(s,c,b);
+ const loyaltyConflict=aFaction&&bFaction&&aFaction!==bFaction&&aP.values.includes('duty')&&bP.values.includes('duty');
  const economicPressure=nearby&&a.currentPlanetId?planetEconomy(s,c,a.currentPlanetId).severity:0;
  const pressure=(economicPressure>=24?2:0)+(loyaltyConflict?3:0);
  const noise=Math.floor(socialRoll(key,year,'interaction')*9)-4;

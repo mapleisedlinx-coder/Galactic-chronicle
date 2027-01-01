@@ -109,3 +109,14 @@ test('existing optional invitation and circle reply respect active saved boundar
  assert.equal(activeCircleNotices(paused).length,0);assert.equal(resolveCircleNotice(paused,notice.notice.id,'listen'),paused);
  const advanced=tickSocialGalaxy(paused,later(paused),c);assert.equal(advanced.socialGalaxy?.lastYear,advanced.currentYear);assert.ok(advanced.socialGalaxy?.edges.length);assert.equal(activeCircleNotices(advanced).length,0);assert.ok(personalBoundaryFor(advanced,advanced.relationships.find(x=>x.id===target.id)!));
 });
+
+test('NPC political tension requires both actual documented affiliations, not distinct raw legacy controllers',()=>{
+ const a=base(),factions=['galactic_republic','cis_separatists'] as const;
+ const actor=(id:string,faction:string):Person=>{const p=person(a,id);return {...p,personality:{...identityFor(p),values:['duty','community'],traits:{sociability:70,empathy:70,ambition:50,caution:50,principle:60,loyalty:65}},autonomousLife:{contactId:id,track:'trade',careerStep:1,yearsInRole:1,income:1000,lastIncome:1000,savings:500,factionId:faction,controller:faction,loyalty:80,lastYear:a.currentYear,children:0,history:[]}};};
+ const start={...a,relationships:[actor('party-a',factions[0]),actor('party-b',factions[1])]},first=tickSocialGalaxy(start,later(start),c);assert.equal(first.socialGalaxy?.edges.length,1);
+ const step=later(first);
+ const neutral={...step,relationships:step.relationships.map(p=>({...p,autonomousLife:{...p.autonomousLife!,factionId:'independent_civilian'}}))};
+ const explicit={...step,relationships:step.relationships.map(p=>({...p,autonomousLife:{...p.autonomousLife!,affiliationEvidence:{kind:'voluntary' as const,identityKey:identityFor(p).key,factionId:p.autonomousLife!.factionId,year:first.currentYear,planetId:'coruscant'}}}))};
+ const raw=tickSocialGalaxy(first,step,c).socialGalaxy!.edges[0],control=tickSocialGalaxy(first,neutral,c).socialGalaxy!.edges[0],proven=tickSocialGalaxy(first,explicit,c).socialGalaxy!.edges[0];
+ assert.deepEqual(raw,control,'unproven controller-derived affiliation cannot invent opposition');assert.ok(proven.affinity<raw.affinity,'actual differing affiliations under duty values change the relationship');
+});
