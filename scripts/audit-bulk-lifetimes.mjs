@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {BASE_CATALOG} from '../src/engine/catalog.ts';
 import {readHostCapacity,decideExtraCapacity} from './audit-bulk-capacity.mjs';
+import {inspectOriginalBatchContexts} from './audit-bulk-context.mjs';
 const opt=(name,def)=>process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3)??def;
 const dir=path.resolve(opt('directory','audit/bulk-111'));
 const workers=Number(opt('workers','2')),batchSize=Number(opt('batch-size','12')),maxBatches=Number(opt('limit-batches','Infinity'));
@@ -15,9 +16,15 @@ assert.ok([1,2,3,4].includes(workers)&&Number.isSafeInteger(batchSize)&&batchSiz
 const pin='fee8dcc98221849ce7cb6f085c46d373c5c57c96';
 const tree='488749ad8e4fa1549edbab8a07c9a216be18bce5';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
-assert.equal(git('rev-parse',pin+'^{tree}'),tree);
-const actualRuntimeDiff=git('diff','--name-only',pin,'--','src','package.json','package-lock.json');
-assert.equal(actualRuntimeDiff,'','runtime source must match pin');
+// The durable GitHub commit and original local pin are byte-identical trees.
+// Keep the original label in every manifest/journal after cloud restoration.
+const runtimeGit='9850ac19ecae654730c1f0e57d80f39da73759b9';
+assert.equal(git('rev-parse',runtimeGit+'^{tree}'),tree);
+const actualRuntimeDiff=git('diff','--name-only',runtimeGit,'--','src','public','package.json','package-lock.json','bun.lock');
+assert.equal(actualRuntimeDiff,'','runtime source and authored catalog must match pin');
+assert.equal(git('ls-files','--others','--exclude-standard','--','src','public'),'','no untracked runtime/catalog files');
+const workerHarnessHash=createHash('sha256').update(fs.readFileSync('scripts/check-lifetimes.mjs')).digest('hex');
+assert.equal(workerHarnessHash,'31fe3b5581b9a0efe913da1b4c5064d01ea98bb9d36fc3a97f65d9b13ceab1c3','exact original audit worker hash');
 const eras=BASE_CATALOG.eras.map(e=>e.id),modes=['casual','standard','hard','survival'],paths=['civilian','force','military','political','criminal','business'];
 assert.equal(eras.length,15);
 fs.mkdirSync(path.join(dir,'batches'),{recursive:true});
@@ -58,9 +65,11 @@ if(process.argv.includes('--status')){}else{
 }
 function scan(){
  const complete=new Map(),invalid=[];
- const names=fs.readdirSync(path.join(dir,'batches')).filter(n=>n.endsWith('.jsonl')).sort();
- for(const name of names){
-  const bname=path.join(dir,'batches',name),raw=fs.readFileSync(bname,'utf8');
+ const entries=fs.readdirSync(path.join(dir,'batches'),{withFileTypes:true}).filter(n=>n.name.endsWith('.jsonl')).sort((a,b)=>a.name.localeCompare(b.name));
+ for(const entry of entries){
+  const name=entry.name,bname=path.join(dir,'batches',name);
+  if(!entry.isFile()){invalid.push({name,reason:'non-regular journal'});continue;}
+  let raw;try{raw=fs.readFileSync(bname,'utf8')}catch(e){invalid.push({name,reason:'unreadable journal',detail:String(e.message)});continue;}
   // Only newline-terminated rows are committed. Interrupted tail is never counted.
   const lines=raw.split('\n');if(!raw.endsWith('\n'))lines.pop();
   for(const [j,line] of lines.entries()){
@@ -84,7 +93,7 @@ function knownBlocked(rows){
  }
  return [...set].sort((a,b)=>a-b);
 }
-function summary(rows,invalid){
+function summary(rows,invalid,contextRecovery){
  const byEra={},byMode={},byGroup={};
  for(const g of manifest.groups){
   const a=g.indices.flatMap(i=>rows.has(i)?[rows.get(i)]:[]);
@@ -92,14 +101,16 @@ function summary(rows,invalid){
   byGroup[g.era+'/'+g.difficulty]=cell;
   for(const [dict,key,exp] of [[byEra,g.era,1000],[byMode,g.difficulty,3750]]){const z=dict[key]??={expected:exp,complete:0,annualYears:0,receipts:0,anomalies:0};for(const k of ['complete','annualYears','receipts','anomalies'])z[k]+=cell[k];}
  }
- const result={manifestHash,pin,tree,goal:15000,completed:rows.size,remaining:15000-rows.size,blocked:knownBlocked(rows),annualYears:[...rows.values()].reduce((n,r)=>n+r.years,0),receipts:[...rows.values()].reduce((n,r)=>n+r.receipts,0),anomalies:[...rows.values()].flatMap(r=>r.anomalies.map(a=>({case:r.case,era:r.era,difficulty:r.difficulty,...a}))),invalid,byEra,byMode,byGroup};
+ const result={manifestHash,pin,tree,runtimeGit,workerHarnessHash,...(contextRecovery?{contextRecovery}:{}),goal:15000,completed:rows.size,remaining:15000-rows.size,blocked:knownBlocked(rows),annualYears:[...rows.values()].reduce((n,r)=>n+r.years,0),receipts:[...rows.values()].reduce((n,r)=>n+r.receipts,0),anomalies:[...rows.values()].flatMap(r=>r.anomalies.map(a=>({case:r.case,era:r.era,difficulty:r.difficulty,...a}))),invalid,byEra,byMode,byGroup};
  const tmp=path.join(dir,'checkpoint.json.tmp.'+process.pid);if(!process.argv.includes('--status')){fs.writeFileSync(tmp,JSON.stringify(result,null,2)+'\n');fs.renameSync(tmp,path.join(dir,'checkpoint.json'));}
  return result;
 }
-let {complete,invalid}=scan();const begin=summary(complete,invalid);
-console.log(JSON.stringify({stage:'resume',completed:begin.completed,remaining:begin.remaining,annualYears:begin.annualYears,manifestHash,invalid:invalid.length}));
+const readContext=()=>({...inspectOriginalBatchContexts(path.join(dir,'batches'),expected),activeObservation:process.argv.includes('--status')&&fs.existsSync(lockPath)});
+let {complete,invalid}=scan();const batchContext=readContext();const begin=summary(complete,invalid,batchContext);
+console.log(JSON.stringify({stage:'resume',completed:begin.completed,remaining:begin.remaining,annualYears:begin.annualYears,manifestHash,workerHarnessHash,contextRequiresRecovery:batchContext.requiresRecovery,invalid:invalid.length}));
 if(process.argv.includes('--status')){console.log(JSON.stringify(begin,null,2));process.exit(0);}
 assert.equal(invalid.length,0,'inspect invalid/duplicate checkpoint rows before continuing');
+assert.equal(batchContext.requiresRecovery,false,'incomplete original batch context: preserve original order and recover explicitly, never repartition');
 const planned=[],blocked=new Set(process.argv.includes('--retry-blocked')?[]:knownBlocked(complete));
 for(let round=0;;round++){
  let added=0;
@@ -134,7 +145,7 @@ async function run(job){
   summary(complete,invalid);
  }else done++;
  console.log(JSON.stringify({stage:'batch',era:job.era,difficulty:job.difficulty,exit:code,requested:job.indices.length,committed:job.indices.length-still.length,total:status.completed,annualYears:status.annualYears,failed,done,resource}));
- if(invalid.length)cursor=queue.length;
+ if(invalid.length||code!==0||still.length)cursor=queue.length;
 }
 await Promise.all(Array.from({length:workers},async(_,slot)=>{
  while(cursor<queue.length){
@@ -150,6 +161,6 @@ await Promise.all(Array.from({length:workers},async(_,slot)=>{
   const job=queue[cursor++];await run(job);
  }
 }));
-const end=scan(),report=summary(end.complete,end.invalid);
-console.log(JSON.stringify({stage:'end',completed:report.completed,remaining:report.remaining,annualYears:report.annualYears,receipts:report.receipts,failedBatches:failed,anomalies:report.anomalies.length,invalid:report.invalid.length}));
-if(failed||report.invalid.length)process.exitCode=1;
+const end=scan(),endContext=readContext(),report=summary(end.complete,end.invalid,endContext);
+console.log(JSON.stringify({stage:'end',completed:report.completed,remaining:report.remaining,annualYears:report.annualYears,receipts:report.receipts,failedBatches:failed,anomalies:report.anomalies.length,invalid:report.invalid.length,contextRequiresRecovery:endContext.requiresRecovery,workerHarnessHash}));
+if(failed||report.invalid.length||endContext.requiresRecovery)process.exitCode=1;
