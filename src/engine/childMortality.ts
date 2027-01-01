@@ -82,7 +82,8 @@ export function restoreGuardianRescue(s:CharacterState,c?:GameCatalog):Character
 export function resolveGuardianRescue(s:CharacterState,id:string,c:GameCatalog):{state:CharacterState;summary:string}{
  const r=readGuardianRescue(s.guardianRescue,s);
  if(!r||s.pendingTurningPoint?.kind!=='guardian_rescue'||s.pendingTurningPoint.id!==r.id)return {state:s,summary:'That childhood danger is no longer active.'};
- if(s.pendingTransitionId||s.pendingCareerMilestoneId)return {state:s,summary:'Resolve the earlier mandatory decision first.'};
+ // Emergency care is tied to this era and year; settle it before other mandatory decisions.
+ // A surviving child keeps every other pending event for the same year.
  const o=offers(s,r,c).find(v=>v.choice.id===id);if(!o)return {state:s,summary:'That care option is no longer available. Review the current guardian and funds.'};
  const outcomeKey=JSON.stringify([s.replay?.seed??s.id,r.era,r.year,r.hazardAge,r.kind,r.sourceId]);
  const died=o.risk>0&&(socialHash(outcomeKey+'/guardian-outcome')%100)<o.risk;
@@ -105,7 +106,7 @@ export function resolveGuardianRescue(s:CharacterState,id:string,c:GameCatalog):
  const summary=died?'The disclosed emergency risk occurred. '+cause:o.payer==='guardian'?(g!.name+' used '+o.cost+' cr of documented savings for treatment.'):'Emergency care completed'+(o.cost?' for '+o.cost+' cr from the household':' without a fee')+'.';
  const payerBefore=o.payer==='household'?s.credits:o.payer==='guardian'?g!.autonomousLife!.savings:undefined;
  const receipt:GuardianRescueReceipt={id:r.id,owner:s.id,route:route(s),year:s.currentYear,planetId:s.currentPlanetId,kind:r.kind,sourceId:r.sourceId,choice:o.kind,payer:o.payer,payerId:o.payerId,...(g&&o.kind!=='wait'&&!died?{guardianId:g.id,guardianKey:identityFor(g).key}:{}),amount:o.cost,...(payerBefore!==undefined?{payerBefore,payerAfter:payerBefore-o.cost}:{}),healthBefore:beforeHealth,healthAfter:afterHealth,alive:!died,mode:r.mode};
- const next={...s,guardianRescue:undefined,pendingTurningPoint:null,guardianRescueReceipts:[receipt,...readGuardianReceipts(s.guardianRescueReceipts,s)].slice(0,32),relationships,credits:s.credits-(o.payer==='household'?o.cost:0),alive:!died,causeOfDeath:cause,stats:{...s.stats,health:afterHealth,morale:Math.max(0,s.stats.morale+o.morale)}};
+ const next={...s,guardianRescue:undefined,pendingTurningPoint:null,guardianRescueReceipts:[receipt,...readGuardianReceipts(s.guardianRescueReceipts,s)].slice(0,32),relationships,credits:s.credits-(o.payer==='household'?o.cost:0),alive:!died,causeOfDeath:cause,...(died?{pendingTransitionId:null,pendingCareerMilestoneId:null,pendingEventId:null,pendingProceduralEvent:null,pendingPromotionOffer:null}:{}),stats:{...s.stats,health:afterHealth,morale:Math.max(0,s.stats.morale+o.morale)}};
  return {state:{...next,chronicle:prependChronicle(makeChronicle(next,'guardian-rescue',died?'death':'warning',died?'Childhood danger · care failed':'Childhood danger · care settled',summary),next.chronicle)},summary};
 }
 export function forkGuardianRescue(before:CharacterState,after:CharacterState,c?:GameCatalog):CharacterState{

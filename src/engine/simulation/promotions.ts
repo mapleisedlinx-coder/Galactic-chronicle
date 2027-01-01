@@ -7,7 +7,7 @@ import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governanc
 import { catalogForCharacter } from '../governance/registry';
 import { authorityReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
-import { getJobMinimumAge } from '../ageAndRoleGates';
+import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { syncYearlyApCapacity } from '../actionPoints';
 import type {
@@ -525,18 +525,41 @@ export function getPromotionOptions(
   return options;
 }
 
+export type PromotionPathEnd = 'ceiling' | 'unlinked' | 'scenario' | 'unassigned' | 'unverified';
+
+// An absent promotion option does not by itself establish an earned career ceiling.
+function noPromotionPath(state:CharacterState,raw:GameCatalog):{kind:PromotionPathEnd;reason:string}{
+  const catalog=catalogForCharacter(raw,state);
+  const job=getJobById(catalog,state.currentJobId);
+  if(!job||!state.alive||state.retirement)return {kind:'unassigned',reason:'No active appointment with a promotion path.'};
+  if(isScenarioCurrentJob(state))return {kind:'scenario',reason:'This scenario appointment has no ordinary promotion path.'};
+  const open=state.careerHistory.filter(h=>h.endYear===null);
+  const youth=state.age<18&&isJobAgeEligible(state.age,job)&&job.era.includes(state.eraId)&&open.length===1&&
+    open[0].jobId===job.id&&open[0].rankTier===job.rankTier&&open[0].title===job.title&&open[0].factionId===job.faction&&
+    Number.isSafeInteger(open[0].startYear)&&open[0].startYear<=state.currentYear&&
+    (!job.requirements.species?.length||job.requirements.species.includes(state.speciesId))&&
+    (!job.requirements.originId||job.requirements.originId===state.originId)&&
+    (!(job.requirements.force.requiredSensitive||job.requirements.force_sensitivity)||state.forceSensitive);
+  if(!youth&&!actualCareerStation(state,catalog))return {kind:'unverified',reason:'No verified appointment with a linked promotion path.'};
+  const declared=[job.promotionPath.nextJobId,...(job.promotionPath.branchJobIds??[]),...(job.promotion_paths??[])].filter(Boolean);
+  if(declared.length)return {kind:'unlinked',reason:'No currently valid promotion link from this appointment.'};
+  return {kind:'ceiling',reason:'Career ceiling · Tier '+job.rankTier+' has no further linked rank.'};
+}
+
 export function checkPromotionEligibility(
   state: CharacterState,
   catalog: GameCatalog,
   targetJobId?: string
-): EligibilityResult & { nextJob: JobData | null; options: PromotionBranchOption[] } {
+): EligibilityResult & { nextJob: JobData | null; options: PromotionBranchOption[]; pathEnd?:PromotionPathEnd } {
   const options = getPromotionOptions(state, catalog);
   if (options.length === 0) {
+    const end=noPromotionPath(state,catalog);
     return {
       eligible: false,
-      reasons: ['At highest rank in this career track'],
+      reasons: [end.reason],
       nextJob: null,
       options: [],
+      pathEnd:end.kind,
     };
   }
 

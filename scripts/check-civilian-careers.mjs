@@ -25,6 +25,33 @@ try {
  await p.waitForFunction(id=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentJobId===id,jobId);
  const hired=await p.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
  assert.equal(hired.factionId,'independent_civilian');assert.equal(hired.forceSensitive,false);assert.ok(hired.careerNetwork.active.name.includes('Jedi Temple Archives'));
+ await id('path-subtab-duty').click();
+ const current=id('career-assignment-section');await current.waitFor();if(await current.getAttribute('data-collapsed')==='true')await current.locator('button').first().click();
+ await id('promotion-branches-section').waitFor();assert.equal(await id('career-promotion-end-status').count(),0,'a genuine T1 route is not a career ceiling');
  for(const [width,height] of [[320,640],[690,844],[844,690],[1440,900]]){await p.setViewportSize({width,height});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
- assert.deepEqual(errors,[]);console.log('Neutral, non-Force-sensitive Jedi Temple Archive Assistant hired from simplified board; cinematic job art decoded, faction and employer retained on four screen sizes.');
+ // Separate disposable controlled prior-role fixture; actual rehire via the registry.
+ const terminalJob='civilian_clone_wars_jedi_order_jedi_temple_archives_t5';
+ const terminalTitle='Chief Temple Archivist';
+ const q=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+ try{
+  q.setDefaultTimeout(20000);q.on('pageerror',e=>errors.push(e.message));
+  await q.route('**/*',r=>/^(data|blob):/.test(r.request().url())||r.request().url().startsWith('http://127.0.0.1:4259/')?r.continue():r.abort());
+  const qualified={...s,highestRankTier:5,yearsInCurrentJob:0,promotionMerit:0,careerNetwork:undefined,apexPromotionProof:undefined,
+   factionRep:{...s.factionRep,jedi_order:100},careerHistory:[{jobId:terminalJob,title:terminalTitle,factionId:'jedi_order',rankTier:5,startYear:-23,endYear:-22,yearsServed:1}]};
+  await q.addInitScript(state=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));},qualified);
+  const qid=n=>q.getByTestId(n);
+  await q.goto('http://127.0.0.1:4259/');await qid('title-continue-btn').click();await qid('mobile-tab-path').click();await qid('path-subtab-jobs').click();
+  const board=qid('career-registry-section');await board.waitFor();if(await board.getAttribute('data-collapsed')==='true')await board.locator('button').first().click();
+  await qid('job-faction-select').selectOption('jedi_order');await q.getByRole('searchbox',{name:'Search career registry'}).fill(terminalTitle);
+  const card=qid('job-card-'+terminalJob);await card.waitFor();await card.locator(':scope > summary').click();await card.getByRole('button',{name:/Apply for/}).click();
+  await q.waitForFunction(id=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentJobId===id,terminalJob);
+  await qid('path-subtab-duty').click();
+  const assignment=qid('career-assignment-section');await assignment.waitFor();if(await assignment.getAttribute('data-collapsed')==='true')await assignment.locator('button').first().click();
+  const status=qid('career-promotion-end-status');await status.waitFor();
+  assert.equal(await status.getAttribute('data-path-end'),'ceiling');assert.match(await status.innerText(),/Career ceiling.*Tier 5/);
+  assert.match(await status.innerText(),/Merit is capped at 100/);assert.match(await status.innerText(),/does not grant an extra promotion or signing bonus/);
+  await qid('career-operations-section').waitFor();assert.match(await qid('career-operations-section').innerText(),/Chief Temple Archivist/);
+  await q.setViewportSize({width:320,height:640});assert.ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }finally{await q.close();}
+ assert.deepEqual(errors,[]);console.log('Neutral, non-Force-sensitive Jedi Temple Archive Assistant hired from simplified board; cinematic job art decoded, T1 route retained, genuine T5 ceiling truthful with live duties; faction and employer retained on narrow/fold layouts.');
 } finally {await browser?.close();await new Promise(r=>server.httpServer.close(r));}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { transitionAuthorityReadiness } from './transitionTerms';
 import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates';
 import { getTierAuthorityProfile } from './governance/authority';
 import { getGalacticDirectivesForCharacter } from './governance/directives';
@@ -42,6 +43,8 @@ test('Exegol high-tier officers under 22 retain preservation but cannot open an 
   assert.ok(offered.some(c=>c.isFactionPreservation));
   assert.ok(offered.some(c=>!c.isFactionPreservation&&!c.isTimelineDivergence));
   assert.ok(!offered.some(c=>c.isTimelineDivergence));
+  const display=transitionAuthorityReadiness(age,getTierAuthorityProfile(state,catalog).rankTier,offered);
+  assert.equal(display.preservation,true);assert.equal(display.divergence,false);assert.match(display.divergenceText,/Requires Age 22/);
   const denied=resolveEraTransition(state,stale.id,catalog,()=>.99);
   assert.equal(denied.success,false);assert.equal(denied.state,state);
   assert.equal(state.pendingTransitionId,transition.id);assert.equal(state.currentJobId,job.id);
@@ -65,6 +68,7 @@ test('Age18 lawful preservation and ordinary Exegol decisions remain usable',()=
 test('Age22 lawful Exegol divergence creates an eligible scoped sovereign and rejects replay',()=>{
  const state=appointed(22),choice=choices(state).find(c=>c.isTimelineDivergence)!;
  assert.ok(choice);
+ assert.equal(transitionAuthorityReadiness(state.age,getTierAuthorityProfile(state,catalog).rankTier,choices(state)).divergenceText,'Offered now');
  const result=resolveEraTransition(state,choice.id,catalog,()=>.99);
  assert.equal(result.success,true);
  const next=result.state,sovereign=getJobById(catalog,next.currentJobId,next)!;

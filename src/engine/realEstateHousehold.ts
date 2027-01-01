@@ -480,6 +480,8 @@ export function sellOrTerminateProperty(
     state: {
       ...state,
       credits: state.credits + saleProceeds,
+      // Observe the actual transaction high-water mark before a later same-year expense.
+      peakCredits: Math.max(state.peakCredits, state.credits + saleProceeds),
       housingTierId: primaryObj&&primaryObj.planetId===(propertyResidencePlanet(state)) ? mapTierToLegacyHousingId(primaryObj.tier) : accommodationTier,
       realEstate: {
         ...re,
