@@ -8,6 +8,7 @@ import {evaluateTransitionJobEligibility,resolveTransitionContinuationJob} from 
 import {getJobById,getJobArchetype} from './catalogIndex';
 import {getEarnedCareerPromotionGate} from './governance/apexProof';
 import {getMeritSpecialty} from './simulation/jobMeritProfiles';
+import {transitionCareerTerms} from './transitionTerms';
 import type {CharacterState as Life} from './types';
 const era='rise_of_first_order',dest='new_jedi_order';
 const catalog=buildCatalogForEra(era,jobsForEra(dest));
@@ -26,7 +27,9 @@ for(const [caseId,jobId,planet] of [
 ] as const)test(`Actual Exegol choice ${caseId}: lawful local successor or honest unassigned, no remote wages`,()=>{
  const before=posting(jobId,planet);assert.equal(actualCareerStation(before,catalog)?.employer.planetId,planet);
  const preview=resolveTransitionContinuationJob(before,'njo_nr_coalition_ranger','new_republic',catalog,target.jobs,dest);
+ const terms=transitionCareerTerms(before,catalog,preview);assert.equal(terms.kind,'continuity');assert.match(terms.location,new RegExp(planet,'i'));assert.match(terms.terms,/retains 2 yrs tenure and 100 promotion merit/);assert.match(terms.authority,/Historical rank is not current authority/);
  const result=resolveEraTransition(before,'exg_def_nr',catalog,()=>.99);assert.equal(result.success,true);
+ assert.match(result.message,/Before: /);assert.match(result.message,new RegExp('Location unchanged: '+planet,'i'));assert.match(result.message,/verified employer/);assert.match(result.message,/Promotions still need earned work/);assert.ok(result.state.chronicle.some(e=>e.title.includes('Exegol')&&e.body.includes('Before: ')));
  const next=result.state;assert.equal(next.eraId,dest);assert.equal(next.currentPlanetId,planet);assert.equal(next.currentJobId,preview.eligible?preview.job?.id:null);
  assert.equal(next.highestRankTier,4);assert.equal(next.careerHistory[0].endYear,36);
  const job=getJobById(target,next.currentJobId);
@@ -48,6 +51,7 @@ test('Actual Exegol choice 11972: business tenure cannot become clinical qualifi
  const preview=resolveTransitionContinuationJob(before,'njo_nr_coalition_ranger','new_republic',catalog,target.jobs,dest);
  const result=resolveEraTransition(before,'exg_def_nr',catalog,()=>.99);assert.equal(result.success,true);
  const next=result.state;assert.equal(next.currentJobId,preview.eligible?preview.job?.id:null);assert.equal(next.currentPlanetId,'pasaana');
+ const terms=transitionCareerTerms(before,catalog,preview);assert.equal(terms.kind,'fresh');assert.match(terms.terms,/prior tenure and promotion merit do not transfer/);assert.match(result.message,/Before: /);assert.match(result.message,/Fresh appointment/);
  const job=getJobById(target,next.currentJobId);
  if(job&&getMeritSpecialty(job,getJobArchetype(job))===getMeritSpecialty(prev,getJobArchetype(prev))&&getJobArchetype(job)===getJobArchetype(prev)){
    assert.ok(job.rankTier<=prev.rankTier);assert.equal(next.yearsInCurrentJob,1);assert.equal(next.promotionMerit,40);
@@ -71,5 +75,15 @@ test('Missing and offsite destination rows fail closed; no local successor means
  assert.equal(next.yearsInCurrentJob,0);assert.equal(next.promotionMerit,0);assert.equal(next.careerNetwork?.active,undefined);
  assert.equal(next.careerHistory.filter(h=>h.endYear==null).length,0);
  assert.equal(getAnnualEconomyBreakdown(next,target,true).receipt.lines.find(l=>l.sourceId==='salary')?.amount??0,0);
- assert.match(result.message,/unassigned/i);
+ const terms=transitionCareerTerms(before,controlled,preview);assert.equal(terms.kind,'unassigned');assert.match(terms.terms,/No employment wages/);assert.match(result.message,/unassigned/i);assert.match(result.message,/No employment wages until a lawful new appointment/);assert.match(result.message,/no new appointment authority/);
+});
+
+test('Choosing independent peace ends the actual posting and discloses unchanged location and no new wages/authority',()=>{
+ const before=posting('civilian_rise_of_first_order_bounty_hunters_guild_guild_public_clinics_t4','pasaana');
+ const plan=resolveTransitionContinuationJob(before,null,'independent_civilian',catalog,target.jobs,dest);
+ const preview=transitionCareerTerms(before,catalog,plan);assert.equal(preview.kind,'unassigned');assert.match(preview.previous??'',/Clinic Coordinator/);
+ const result=resolveEraTransition(before,'exg_def_civ',catalog,()=>.99);assert.ok(result.success);
+ assert.equal(result.state.currentJobId,null);assert.equal(result.state.currentPlanetId,'pasaana');assert.equal(result.state.careerHistory.filter(h=>h.endYear==null).length,0);
+ assert.match(result.message,/Before: Clinic Coordinator/);assert.match(result.message,/Location unchanged: Pasaana/);assert.match(result.message,/No employment wages until a lawful new appointment/);
+ assert.match(result.message,/no new appointment authority/);
 });

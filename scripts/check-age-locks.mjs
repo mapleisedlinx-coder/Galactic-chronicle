@@ -74,6 +74,12 @@ try {
     const page=await open(state,true),alert=page.getByTestId('galactic-alert-modal');await alert.waitFor();
     const choice=alert.getByRole('button',{name:/Join the Free Worlds Coalition/i});
     await choice.getByText(/Regional Clinic Manager/).waitFor();
+    const terms=choice.getByTestId('transition-career-terms');await terms.waitFor();
+    assert.match(await terms.innerText(),/Location unchanged: Pasaana/);
+    assert.match(await terms.innerText(),/retains 2 yrs tenure and 100 promotion merit/);
+    assert.match(await alert.getByTestId('transition-prior-appointment').innerText(),/Clinic Coordinator/);
+    assert.match(await terms.innerText(),/Promotions still need earned work/);
+    const lore=alert.getByTestId('transition-lore-toggle');if(await lore.count())assert.ok(await page.evaluate(()=>Boolean(document.querySelector('[data-testid="transition-choice-exg_def_nr"]').compareDocumentPosition(document.querySelector('[data-testid="transition-lore-toggle"]')) & Node.DOCUMENT_POSITION_FOLLOWING)));
     assert.doesNotMatch(await choice.innerText(),/Coruscant Cybernetic/);
     assert.match(await choice.innerText(),/Tier 4/);
     await choice.click();
@@ -82,6 +88,30 @@ try {
     assert.equal(result.currentJobId,'civilian_new_jedi_order_new_republic_new_republic_rehabilitation_clinics_t4');
     assert.equal(result.careerNetwork?.active?.planetId,'pasaana');assert.equal(result.yearsInCurrentJob,2);
     assert.equal(result.careerHistory.filter(h=>h.endYear==null).length,1);
+    assert.ok(result.chronicle.some(e=>e.title.includes('Exegol')&&e.body.includes('Location unchanged: Pasaana')&&e.body.includes('verified employer')));
+    await page.close();
+    const independent=await open(state,true),independentAlert=independent.getByTestId('galactic-alert-modal');await independentAlert.waitFor();
+    const leave=independentAlert.getByTestId('transition-choice-exg_def_civ');await leave.waitFor();
+    const leaveTerms=leave.getByTestId('transition-career-terms');assert.match(await leaveTerms.innerText(),/No employment wages/);
+    assert.match(await leaveTerms.innerText(),/no new appointment authority/);await leave.click();
+    await independent.waitForFunction(()=>{const s=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state;return s.pendingTransitionId===null&&s.eraId==='new_jedi_order';});
+    const free=await read(independent);assert.equal(free.currentJobId,null);assert.equal(free.currentPlanetId,'pasaana');
+    assert.ok(free.chronicle.some(e=>e.title.includes('Exegol')&&e.body.includes('No employment wages until a lawful new appointment')));
+    await independent.close();
+  }
+  // Controlled saved actual rank/Tier fixtures: readiness must mirror the offered
+  // sovereign choices, not infer authority from a rank threshold alone.
+  for(const age of [18,22]){
+    const job='fo_fleet_admiral_t15';const state={...base,age,currentYear:36,eraId:'rise_of_first_order',factionId:'first_order',
+      currentJobId:job,highestRankTier:15,yearsInCurrentJob:0,promotionMerit:0,careerNetwork:undefined,
+      careerHistory:[{jobId:job,title:'Supreme Armada Executor of the Galaxy',factionId:'first_order',rankTier:15,startYear:36,endYear:null,yearsServed:0}],
+      pendingTransitionId:'trans_36_aby_exegol',pendingTurningPoint:null,retirement:null,sandboxRules:{...base.sandboxRules,history:'adaptive',challenge:undefined},
+      homeworld:'Coruscant',birthPlanetId:'coruscant',currentPlanetId:'coruscant',activeSieges:[],fleetCommand:null,activeInjury:null,prison:null};
+    const page=await open(state,true),alert=page.getByTestId('galactic-alert-modal');await alert.waitFor();
+    const ready=alert.getByTestId('transition-tier-readiness');await ready.waitFor();
+    if(age===18){assert.match(await ready.innerText(),/True Supremacy[\s\S]*Requires Age 22/);assert.equal(await alert.getByTestId('transition-divergence-choice').count(),0);}
+    else {assert.match(await ready.innerText(),/True Supremacy[\s\S]*Offered now/);assert.equal(await alert.getByTestId('transition-divergence-choice').count(),1);}
+    assert.equal(await alert.getByTestId('transition-preservation-choice').count(),1);
     await page.close();
   }
   // Actual reported location archetype: a newborn must not even see the artisan prompt.
