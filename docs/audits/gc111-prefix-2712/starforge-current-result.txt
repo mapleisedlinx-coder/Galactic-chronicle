@@ -1,0 +1,44 @@
+[
+  {
+    "mode": "difficulty-default",
+    "age": 17,
+    "year": -3959,
+    "era": "jedi_civil_war",
+    "choice": "jcw_jedi_loyal",
+    "hazard": "era-transition",
+    "initialHealth": 100,
+    "disclosedWaitFatalRisk": 15,
+    "criticalHealth": 1,
+    "recoveredHealth": 22,
+    "creditDelta": 0,
+    "apDelta": 0
+  },
+  {
+    "mode": "reduced",
+    "age": 17,
+    "year": -3959,
+    "era": "jedi_civil_war",
+    "choice": "jcw_jedi_loyal",
+    "hazard": "era-transition",
+    "initialHealth": 100,
+    "disclosedWaitFatalRisk": 5,
+    "criticalHealth": 1,
+    "recoveredHealth": 22,
+    "creditDelta": 0,
+    "apDelta": 0
+  },
+  {
+    "mode": "off",
+    "age": 17,
+    "year": -3959,
+    "era": "jedi_civil_war",
+    "choice": "jcw_jedi_loyal",
+    "hazard": "era-transition",
+    "initialHealth": 100,
+    "disclosedWaitFatalRisk": 0,
+    "criticalHealth": 1,
+    "recoveredHealth": 22,
+    "creditDelta": 0,
+    "apDelta": 0
+  }
+]

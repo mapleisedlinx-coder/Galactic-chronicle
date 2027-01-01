@@ -1,0 +1,21 @@
+diff --git a/scripts/check-lifetimes.mjs b/scripts/check-lifetimes.mjs
+index 36c059a..2a9dffa 100644
+--- a/scripts/check-lifetimes.mjs
++++ b/scripts/check-lifetimes.mjs
+@@ -132,6 +132,7 @@ for (const i of founderIndices){
+       const route=routes[0];
+       const previous=s;
+       s = resolveEraTransition(s,route.id,c,rng).state;
++      (audit.diagnosticTransitions??=[]).push({transition:tr.id,choice:route.id,age:previous.age,year:previous.currentYear,oldEra:previous.eraId,newEra:s.eraId,oldHealth:previous.stats.health,newHealth:s.stats.health,alive:s.alive,cause:s.causeOfDeath});
+       if(previous.age<MIN_DEFECTION_AGE){
+         assert.equal(s.alive,previous.alive,label+' no adult political mortality roll for child');
+         assert.equal(s.eraId,tr.to_era,label+' guardian transition actually completed');
+@@ -651,7 +652,7 @@ for (const i of founderIndices){
+   s=nextHeir;
+   }
+   if(auditJournal){
+-    audit.finalOwner=s.id;audit.terminal=s.alive===false;
++    audit.diagnosticCauseOfDeath=s.causeOfDeath;audit.finalOwner=s.id;audit.terminal=s.alive===false;
+     audit.finalAge=s.age;audit.finalYear=s.currentYear;audit.finalEra=s.eraId;audit.finalFaction=s.factionId;audit.finalPlanet=s.currentPlanetId;audit.finalCash=s.credits;audit.peakCredits=s.peakCredits;audit.highestHistoryTier=s.highestRankTier;audit.finalJob=s.currentJobId;audit.entered=entered;audit.alive=s.alive;audit.totalCareerHistory=s.careerHistory.length;audit.totalLoans=s.debtState?.activeLoans?.reduce((v,l)=>v+l.principalRemaining,0)??null;audit.stateBytes=Buffer.byteLength(JSON.stringify(s));
+     const m=migrateCharacterState(JSON.parse(JSON.stringify(s)),false);
+     if(!m||m.id!==s.id||m.credits!==s.credits||m.currentYear!==s.currentYear||m.eraId!==s.eraId||m.factionId!==s.factionId) audit.anomalies.push({kind:'terminal-save-migration',id:s.id,credits:s.credits,restoredCredits:m?.credits,year:s.currentYear,restoredYear:m?.currentYear});

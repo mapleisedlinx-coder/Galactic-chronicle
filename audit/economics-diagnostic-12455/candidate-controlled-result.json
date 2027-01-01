@@ -1,0 +1,184 @@
+{
+  "controlledOpening": -1638449,
+  "age": 28,
+  "job": "nsw_civ_business_owner",
+  "year": -980,
+  "quote": {
+    "allowed": false,
+    "reason": "No recorded loan principal to restructure. A cash shortfall is not a loan payoff."
+  },
+  "forecast": [
+    {
+      "sourceId": "salary",
+      "reason": "Employment wages or lawful owner compensation",
+      "amount": 2111,
+      "owner": "household",
+      "year": -979,
+      "causes": [
+        {
+          "planetId": "serenno",
+          "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+          "label": "Orbital Blockade",
+          "eraId": "new_sith_wars",
+          "openingYear": -980,
+          "channel": "business",
+          "percent": -21,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "sourceId": "business-dividend",
+      "reason": "Business distribution to household",
+      "amount": 112,
+      "owner": "household",
+      "year": -979,
+      "causes": [
+        {
+          "planetId": "serenno",
+          "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+          "label": "Orbital Blockade",
+          "eraId": "new_sith_wars",
+          "openingYear": -980,
+          "channel": "business",
+          "percent": -21,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "sourceId": "living-cost",
+      "reason": "Annual groceries, utilities and living costs",
+      "amount": -5113,
+      "owner": "household",
+      "year": -979,
+      "causes": [
+        {
+          "planetId": "serenno",
+          "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+          "label": "Orbital Blockade",
+          "eraId": "new_sith_wars",
+          "openingYear": -980,
+          "channel": "cost",
+          "percent": 27.720000000000013,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "sourceId": "debt-interest",
+      "reason": "Loan and overdraft interest",
+      "amount": -245767,
+      "owner": "household",
+      "year": -979
+    }
+  ],
+  "settled": {
+    "year": -979,
+    "ownerId": "char_1798762631067_8141",
+    "openingCredits": -1638449,
+    "closingCredits": -1886356,
+    "lines": [
+      {
+        "sourceId": "salary",
+        "reason": "Employment wages or lawful owner compensation",
+        "amount": 2111,
+        "owner": "household",
+        "year": -979,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -980,
+            "channel": "business",
+            "percent": -21,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "business-dividend",
+        "reason": "Business distribution to household",
+        "amount": 112,
+        "owner": "household",
+        "year": -979,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -980,
+            "channel": "business",
+            "percent": -21,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "living-cost",
+        "reason": "Annual groceries, utilities and living costs",
+        "amount": -5113,
+        "owner": "household",
+        "year": -979,
+        "causes": [
+          {
+            "planetId": "serenno",
+            "sourceId": "condition/new_sith_wars/serenno/blockade/-980",
+            "label": "Orbital Blockade",
+            "eraId": "new_sith_wars",
+            "openingYear": -980,
+            "channel": "cost",
+            "percent": 27.720000000000013,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "debt-interest",
+        "reason": "Loan and overdraft interest",
+        "amount": -245767,
+        "owner": "household",
+        "year": -979
+      },
+      {
+        "sourceId": "era-dispatch",
+        "reason": "Era event dispatch",
+        "amount": 750,
+        "owner": "household",
+        "year": -979
+      }
+    ],
+    "revised": true
+  },
+  "closing": -1886356,
+  "creditRecovery": {
+    "principal": 0,
+    "overdraft": 1886356,
+    "protectedReserve": 200,
+    "delinquent": 0,
+    "restructured": 0,
+    "quarantined": 0,
+    "lastAnnual": {
+      "kind": "annual",
+      "owner": "char_1798762631067_8141",
+      "route": "char_1798762631067_8141",
+      "year": -979,
+      "revision": 1,
+      "openingCredits": -1887106,
+      "closingCredits": -1887106,
+      "openingPrincipal": 0,
+      "closingPrincipal": 0,
+      "issued": 0,
+      "paid": 0,
+      "forgiven": 0,
+      "cashIn": 0,
+      "cashOut": 0,
+      "loanIds": [],
+      "interestDebited": 245767
+    },
+    "loans": []
+  }
+}

@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Read-only diagnostic for the closed, pinned official 10.11 checkpoint; no new rows."""
+import sys,json,pathlib,hashlib,collections,math,statistics
+base=pathlib.Path(sys.argv[1]); manifest_bytes=(base/'manifest.json').read_bytes(); checkpoint_bytes=(base/'checkpoint.json').read_bytes(); manifest=json.loads(manifest_bytes); cp=json.loads(checkpoint_bytes)
+assert hashlib.sha256(manifest_bytes).hexdigest()==cp['manifestHash'];assert manifest['pin']==cp['pin'] and manifest['tree']==cp['tree']
+expected={i:(g['era'],g['difficulty'],manifest['paths'][i%6]) for g in manifest['groups'] for i in g['indices']};assert len(expected)==manifest['goal']==15000
+rows={}; origins={}; allkeys=collections.Counter(); invalid=[]; digest=hashlib.sha256()
+for f in sorted((base/'batches').glob('*.jsonl')):
+ data=f.read_bytes(); digest.update((f.name+' '+hashlib.sha256(data).hexdigest()+'\n').encode()); assert not data or data.endswith(b'\n'),f
+ for j,line in enumerate(data.splitlines(),1):
+  if not line.strip():continue
+  r=json.loads(line); i=r['case']; v=expected.get(i)
+  valid=v==(r['era'],r['difficulty'],r['path']) and r['pin']==cp['pin'] and r['seed']==82000+i and r['ambientSeed']==197000000+i and r['initialAge']==0 and r['terminal'] is True and r['alive'] is False and r['initialOwner']==r['finalOwner'] and type(r['years']) is int and r['years']>=0 and r['finalAge']>=0 and math.isfinite(r['finalCash']) and type(r['receipts']) is int and 0<=r['receipts']<=r['years'] and r['receipts']+r.get('missingReceipts',0)==r['years'] and isinstance(r['anomalies'],list) and i not in rows and r['workPolicy']=='adaptive'
+  assert valid,(f.name,j,i);rows[i]=r;origins[i]=(f.name,j);allkeys.update(r.keys())
+assert cp['invalid']==[] and cp['anomalies']==[] and cp['blocked']==[]
+assert len(rows)==cp['completed'] and sum(r['years'] for r in rows.values())==cp['annualYears'] and sum(r['receipts'] for r in rows.values())==cp['receipts'];assert not any(r['anomalies'] for r in rows.values())
+for g,d in cp['byGroup'].items():
+ a=[r for r in rows.values() if r['era']+'/'+r['difficulty']==g]
+ assert len(a)==d['complete'] and sum(r['years'] for r in a)==d['annualYears'] and sum(r['receipts'] for r in a)==d['receipts'] and sum(len(r['anomalies']) for r in a)==d['anomalies'] and sum(r['entered'] for r in a)==d['entered'] and sum(r['finalAge']<18 for r in a)==d['minorDeaths'] and (statistics.median([r['finalCash'] for r in a]) if a else None)==d['medianFinalCash'] and max([r.get('highestActualRank',0) for r in a],default=0)==d['maxRank'] and sum(r['finalCash']<0 for r in a)==d['negativeEnds'],g
+rs=list(rows.values()); bands=[(0,3),(4,5),(6,11),(12,15),(16,17)]
+def pct(n,d):return round(n*100/d,3) if d else None
+def quantile(values,p):
+ a=sorted(values);i=(len(a)-1)*p;lo=int(i);return a[lo]+(a[min(lo+1,len(a)-1)]-a[lo])*(i-lo) if a else None
+
+def stats(a):
+ m=[r for r in a if r['finalAge']<18]; adults=[r for r in a if r['finalAge']>=18]
+ return {'n':len(a),'childDeaths':len(m),'childPct':pct(len(m),len(a)),'childAgeBands':{f'{lo}-{hi}':sum(lo<=r['finalAge']<=hi for r in m) for lo,hi in bands},'adultDeaths':len(adults),'medianTerminalAge':quantile([r['finalAge'] for r in a],.5),'p10TerminalAge':quantile([r['finalAge'] for r in a],.1),'p90TerminalAge':quantile([r['finalAge'] for r in a],.9),'childIntendedEntered':sum(r['entered'] for r in m),'childObservedJob':sum(r['firstJobId'] is not None for r in m),'adultIntendedEntered':sum(r['entered'] for r in adults),'adultObservedJob':sum(r['firstJobId'] is not None for r in adults),'childNoIntendedEntry':sum(not r['entered'] for r in m)}
+def case(r):return {k:r[k] for k in ['case','seed','ambientSeed','era','difficulty','path','initialPlanet','initialFaction','finalAge','finalYear','finalEra','finalPlanet','finalFaction','firstJobAge','firstJobId','finalJob','entered','highestActualRank','finalCash']}|{'journal':origins[r['case']][0],'line':origins[r['case']][1]}
+minor=[r for r in rs if r['finalAge']<18]; cells={era+'/'+mode:stats([r for r in rs if r['era']==era and r['difficulty']==mode]) for era in manifest['eras'] for mode in manifest['modes']}; early=sorted([r for r in minor if r['finalAge']<=3],key=lambda r:(r['finalAge'],r['difficulty'],r['case']))
+print(json.dumps({'pin':cp['pin'],'tree':cp['tree'],'manifestHash':cp['manifestHash'],'checkpointSha256':hashlib.sha256(checkpoint_bytes).hexdigest(),'journalSetSha256':digest.hexdigest(),'rows':len(rs),'remaining':cp['remaining'],'annualYears':cp['annualYears'],'receipts':cp['receipts'],'missingReceipts':sum(r['missingReceipts'] for r in rs),'yearsEqualTerminalAge':sum(r['years']==r['finalAge'] for r in rs),'unknownFields':{k:allkeys[k] for k in ['speciesId','initialSpecies','causeOfDeath','terminalCause','familyStructure','children','descendants','heir','dynastyHandoffs','guardianRescues']},'all':stats(rs),'byDifficulty':{m:stats([r for r in rs if r['difficulty']==m]) for m in manifest['modes']},'byEra':{e:stats([r for r in rs if r['era']==e]) for e in manifest['eras']},'byEraDifficulty':cells,'populatedCells':sum(v['n']>0 for v in cells.values()),'byPath':{p:stats([r for r in rs if r['path']==p]) for p in manifest['paths']},'minorAges':dict(sorted(collections.Counter(r['finalAge'] for r in minor).items())),'earlyChildCases':[case(r) for r in early],'minorNonSurvivalCases':[case(r) for r in sorted([r for r in minor if r['difficulty']!='survival'],key=lambda r:(r['difficulty'],r['finalAge'],r['case']))],'mandalorianAge17TransitionCluster':[case(r) for r in sorted(minor,key=lambda r:r['case']) if r['era']=='mandalorian_wars' and r['finalAge']==17 and r['finalYear']==-3959 and r['finalEra']=='jedi_civil_war'],'minorObservedFirstJobAges':dict(sorted(collections.Counter(r['firstJobAge'] for r in minor if r['firstJobId'] is not None).items())),'minorWithObservedJobByMode':{m:sum(r['difficulty']==m and r['firstJobId'] is not None for r in minor) for m in manifest['modes']},'minorWithObservedJobAndNoIntent':[case(r) for r in minor if r['firstJobId'] is not None and not r['entered']],'nonMatchingAgeCases':[case(r) for r in rs if r['years']!=r['finalAge']]},indent=2))

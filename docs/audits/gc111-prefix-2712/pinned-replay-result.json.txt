@@ -1,0 +1,73 @@
+{
+  "nonCountingReplay": true,
+  "originalOrder": [
+    8832,
+    8833
+  ],
+  "enginePin": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+  "engineTree": "488749ad8e4fa1549edbab8a07c9a216be18bce5",
+  "rows": [
+    {
+      "case": 8832,
+      "seed": 90832,
+      "ambientSeed": 197008832,
+      "difficulty": "hard",
+      "initialFaction": "galactic_republic",
+      "initialPlanet": "brentaal_iv",
+      "finalFaction": "galactic_republic",
+      "finalEra": "jedi_civil_war",
+      "finalAge": 70,
+      "finalYear": -3906,
+      "finalCash": 410223,
+      "firstJobId": "mw_civ_refugee_medic",
+      "finalJob": "jcw_spec_med_surgeon_b6",
+      "diagnosticCauseOfDeath": "Killed in a high-speed swoop canyon collision on Brentaal IV (3906 BBY).",
+      "diagnosticTransitions": [
+        {
+          "transition": "trans_3959_bby_star_forge",
+          "choice": "jcw_rep_hold",
+          "age": 17,
+          "year": -3959,
+          "oldEra": "mandalorian_wars",
+          "newEra": "jedi_civil_war",
+          "oldHealth": 100,
+          "newHealth": 100,
+          "alive": true,
+          "cause": null
+        }
+      ],
+      "everyOriginalJournalFieldMatched": true
+    },
+    {
+      "case": 8833,
+      "seed": 90833,
+      "ambientSeed": 197008833,
+      "difficulty": "hard",
+      "initialFaction": "jedi_order",
+      "initialPlanet": "dantooine",
+      "finalFaction": "jedi_order",
+      "finalEra": "jedi_civil_war",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalCash": 70053,
+      "firstJobId": "mw_jedi_youngling",
+      "finalJob": "jcw_jedi_youngling",
+      "diagnosticCauseOfDeath": "Perished during Return of the Revanchists \u2014 The Star Forge Armada (3959 BBY).",
+      "diagnosticTransitions": [
+        {
+          "transition": "trans_3959_bby_star_forge",
+          "choice": "jcw_jedi_loyal",
+          "age": 17,
+          "year": -3959,
+          "oldEra": "mandalorian_wars",
+          "newEra": "jedi_civil_war",
+          "oldHealth": 100,
+          "newHealth": 0,
+          "alive": false,
+          "cause": "Perished during Return of the Revanchists \u2014 The Star Forge Armada (3959 BBY)."
+        }
+      ],
+      "everyOriginalJournalFieldMatched": true
+    }
+  ]
+}

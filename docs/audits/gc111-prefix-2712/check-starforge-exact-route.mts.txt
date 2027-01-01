@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';import path from 'node:path';import {pathToFileURL} from 'node:url';
+const root=process.argv[2],load=(file:string)=>import(pathToFileURL(path.resolve(root,file)).href);
+const {buildCatalogForEra,makeSeededRng}=await load('src/engine/testCatalog.ts');
+const {createCharacter,resolveEraTransition,getTransitionById,getTransitionOutcomeForCharacter}=await load('src/engine/engine.ts');
+const {resolveTurningPointChoice}=await load('src/engine/dramaticPacing.ts');
+const old=buildCatalogForEra('mandalorian_wars'),c=buildCatalogForEra('jedi_civil_war');
+const results=[];for(const mode of ['difficulty-default','reduced','off']){
+ const s=createCharacter(old,{name:'Historical hazard QA',eraId:'mandalorian_wars',factionId:'jedi_order',speciesId:'human',forceSensitive:true,homeworld:'Dantooine',startingAge:17,startingYear:-3959,sandboxRules:{difficulty:'hard',childMortality:mode}},makeSeededRng(90833));
+ const pending={...s,currentYear:-3959,pendingTransitionId:'trans_3959_bby_star_forge',stats:{...s.stats,health:100}};
+ const tr=getTransitionById(c,pending.pendingTransitionId);assert.ok(tr);assert.ok(getTransitionOutcomeForCharacter(tr,pending,c).choices.some((v:any)=>v.id==='jcw_jedi_loyal'));
+ const moved=resolveEraTransition(pending,'jcw_jedi_loyal',c,()=>0);assert.ok(moved.success,moved.message);assert.equal(moved.state.alive,true);assert.equal(moved.state.eraId,'jedi_civil_war');assert.equal(moved.state.age,17);assert.equal(moved.state.currentYear,-3959);assert.equal(moved.state.guardianRescue?.kind,'era-transition');assert.equal(moved.state.guardianRescue?.sourceId,tr.id);
+ const wait=moved.state.pendingTurningPoint.choices.find((o:any)=>o.id.startsWith('wait/'));assert.ok(wait);const expectedRisk=mode==='off'?0:mode==='reduced'?5:15;assert.match(wait.consequenceHint,expectedRisk?new RegExp('Disclosed '+expectedRisk+'% fatal risk'):/Survive under Child Mortality Off/);
+ if(mode==='off'){const waited=resolveTurningPointChoice(moved.state,wait.id,c).state;assert.equal(waited.alive,true);assert.equal(waited.stats.health,10);assert.equal(waited.age,17);assert.equal(waited.credits,moved.state.credits);}
+ const option=moved.state.pendingTurningPoint.choices.find((o:any)=>o.id.startsWith('stabilize/'));assert.ok(option);const safe=resolveTurningPointChoice(moved.state,option.id,c).state;assert.equal(safe.alive,true);assert.equal(safe.age,17);assert.equal(safe.currentYear,-3959);assert.equal(safe.credits,moved.state.credits);assert.equal(safe.actionsRemaining,moved.state.actionsRemaining);assert.equal(safe.guardianRescue,undefined);
+ results.push({mode,age:safe.age,year:safe.currentYear,era:safe.eraId,choice:'jcw_jedi_loyal',hazard:moved.state.guardianRescue.kind,initialHealth:100,disclosedWaitFatalRisk:expectedRisk,criticalHealth:moved.state.stats.health,recoveredHealth:safe.stats.health,creditDelta:safe.credits-moved.state.credits,apDelta:safe.actionsRemaining-moved.state.actionsRemaining});
+}
+console.log(JSON.stringify(results,null,2));

@@ -1,0 +1,154 @@
+{
+  "above1MiB": 0,
+  "agesAtMaximum": 2,
+  "annualReceipts": 178938,
+  "annualYears": 178938,
+  "batchSetSha256": "6458f7bdac99b04e5e3d4552f62d1f19259aca45be0b34de1b599801ea08a3e4",
+  "batches": 134,
+  "careerHistoryAbove30": 96,
+  "careerHistoryAtLeast50": 30,
+  "careerHistoryRows": {
+    "max": 66,
+    "min": 0,
+    "p10": 1,
+    "p50": 8,
+    "p90": 18,
+    "p95": 26,
+    "p99": 52
+  },
+  "checkpointSha256": "874940a6cbd23c870f96e85b88288ed6699efb0f14d1efc0af313307f6b61c6b",
+  "firstJobAgeCounts": {
+    "14": 3,
+    "16": 2136,
+    "17": 55,
+    "18": 21,
+    "19": 37,
+    "22": 26,
+    "4": 372,
+    "None": 62
+  },
+  "founders": 2712,
+  "largestFiveRawBytes": 3525419,
+  "largestState": {
+    "age": 87,
+    "bytes": 718857,
+    "case": 1573,
+    "difficulty": "casual",
+    "era": "late_republic",
+    "path": "force"
+  },
+  "manifestCells": {
+    "max": 14,
+    "min": 4,
+    "n": 360
+  },
+  "manifestSha256": "4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c774",
+  "missingMeasurement": [
+    "quiet/required/optional decision counts",
+    "intermediate peak save bytes",
+    "GUI softlocks, clicks, latency, accessibility",
+    "cause of death",
+    "human enjoyment/retention"
+  ],
+  "missingReceipts": 0,
+  "pathEntry": {
+    "actualFirstJob": 2650,
+    "adultEntered": 2598,
+    "adultNoFirstJob": 7,
+    "adultTerminal": 2632,
+    "byPath": {
+      "business": {
+        "adultTerminalNotEntered": 0,
+        "entered": 438,
+        "firstActualJob": 438,
+        "n": 452
+      },
+      "civilian": {
+        "adultTerminalNotEntered": 0,
+        "entered": 441,
+        "firstActualJob": 441,
+        "n": 452
+      },
+      "criminal": {
+        "adultTerminalNotEntered": 0,
+        "entered": 446,
+        "firstActualJob": 446,
+        "n": 452
+      },
+      "force": {
+        "adultTerminalNotEntered": 6,
+        "entered": 443,
+        "firstActualJob": 443,
+        "n": 452
+      },
+      "military": {
+        "adultTerminalNotEntered": 0,
+        "entered": 443,
+        "firstActualJob": 443,
+        "n": 452
+      },
+      "political": {
+        "adultTerminalNotEntered": 28,
+        "entered": 412,
+        "firstActualJob": 439,
+        "n": 452
+      }
+    },
+    "entered": 2623
+  },
+  "perEra": {
+    "age_of_rebellion": 168,
+    "clone_wars": 168,
+    "dawn_of_jedi": 228,
+    "great_hyperspace_war": 228,
+    "high_republic": 168,
+    "jedi_civil_war": 192,
+    "late_republic": 168,
+    "legacy_era": 168,
+    "mandalorian_wars": 192,
+    "new_jedi_order": 168,
+    "new_republic": 168,
+    "new_sith_wars": 168,
+    "old_republic": 192,
+    "reign_of_empire": 168,
+    "rise_of_first_order": 168
+  },
+  "pin": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+  "terminalAges": {
+    "max": 92,
+    "min": 1,
+    "p10": 37,
+    "p50": 71,
+    "p90": 80,
+    "p95": 82,
+    "p99": 87
+  },
+  "terminalStateUtf8Bytes": {
+    "max": 718857,
+    "min": 24508,
+    "p10": 362863,
+    "p50": 543279,
+    "p90": 621786,
+    "p95": 640171,
+    "p99": 674420
+  },
+  "tree": "488749ad8e4fa1549edbab8a07c9a216be18bce5",
+  "under18TerminalByDifficulty": {
+    "casual": {
+      "n": 660,
+      "under18": 0
+    },
+    "hard": {
+      "n": 696,
+      "under18": 6
+    },
+    "standard": {
+      "n": 708,
+      "under18": 3
+    },
+    "survival": {
+      "n": 648,
+      "under18": 71
+    }
+  }
+}
