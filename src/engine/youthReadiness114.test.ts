@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter} from './engine';
 import {generateFamilyBackgroundSeed} from './familyLore';
-import {selectYouthFirstKeepsake,youthActivityReadiness,youthDrillAvailable,youthDrillReady,getYearlyYouthDrill,resolveYouthDrillOutcome,getAvailableCapersForState,resolveYouthCaperChoice} from './youthEngine';
+import {remainingYouthDrillCredits,selectYouthFirstKeepsake,youthActivityReadiness,youthDrillAvailable,youthDrillReady,getYearlyYouthDrill,resolveYouthDrillOutcome,getAvailableCapersForState,resolveYouthCaperChoice} from './youthEngine';
 import {computeTabBadges} from './navigation/badges';
 import {computeNextTurnDirective} from './navigation/priorities';
 import type {CharacterState,FamilyStructureType} from './types';
@@ -35,4 +35,30 @@ test('orphan keepsake and quiet play remain ready without false drill or activit
  const played=resolveYouthCaperChoice(s,choice.id,choice.choices[0].id,()=>.5);assert.ok(played.success);
  assert.equal(youthActivityReadiness(played.state).caper,false);assert.equal(notify(played.state),0);
  assert.doesNotMatch(computeNextTurnDirective(played.state,c).detail,/timing drill/);
+});
+
+test('Youth Hub recommendations land on the first ready notification, including quiet play and rites',()=>{
+ for (const age of [0,5,6,12,15,16]) {
+   const base=child(age,'orphan');
+   for (const s of [base,selectYouthFirstKeepsake(base,'mini_starfighter').state]) {
+     const step=computeNextTurnDirective(s,c);
+     const first=computeTabBadges(s,c).path.items.find(x=>x.scrollTargetId?.startsWith('youth-'));
+     assert.equal(step.id,'youth_milestone');
+     assert.equal(step.scrollTargetId, first?.scrollTargetId);
+     assert.equal(step.scrollTargetId,s===base?'youth-first-keepsake':age<6?'youth-capers-section':age>=15?'youth-rite-section':'youth-reflex-drill');
+   }
+ }
+});
+
+test('drill retry preview is the difference still payable, including rounded rewards',()=>{
+ for(const age of [0,6,12,16]){
+   let s=child(age,'two_parents');
+   const max=remainingYouthDrillCredits(s),opening=s.credits;
+   for(const tier of ['standard','silver','silver','gold'] as const){
+     s=resolveYouthDrillOutcome(s,getYearlyYouthDrill(age).id,tier).state;
+     assert.equal(remainingYouthDrillCredits(s),max-(s.credits-opening));
+     assert.equal(notify(s),0);
+   }
+   assert.equal(remainingYouthDrillCredits(s),0);
+ }
 });

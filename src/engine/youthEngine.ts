@@ -835,6 +835,13 @@ function getDrillTierReward(
   return { stat: 0, morale: 0, credits: 0, force: 0 };
 }
 
+/** Maximum extra credits still payable this year, using the settlement rounding. */
+export function remainingYouthDrillCredits(state: CharacterState): number {
+  const { drillCredits } = getYouthStageForAge(state.age);
+  const paid = getDrillTierReward(getYouthDrillYearTier(state), drillCredits, state.forceSensitive);
+  return drillCredits - paid.credits;
+}
+
 export function resolveYouthDrillOutcome(
   state: CharacterState,
   drillGameId: YouthDrillGameId,

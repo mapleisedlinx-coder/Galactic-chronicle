@@ -7,7 +7,8 @@ import { MEDBAY_PATCH_COST } from '../simulation/medicalCare';
 import { ensureSagaExpansionState } from '../saga/state';
 import { ensureLivingCompanionState, getLivingCompanionDef, quoteLivingCompanionQuest } from '../livingCompanions';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { youthActivityReadiness, getYouthStageForAge, getYearlyYouthDrill, getYouthCaregiver } from '../youthEngine';
+import { getYouthStageForAge } from '../youthEngine';
+import { youthNavigation, youthActivityLabel } from './youth';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { evaluateCareerGoalProgress } from '../careerGoalPlanner';
 import { isActiveJediYoungling } from '../jediYounglingRecruitment';
@@ -24,6 +25,7 @@ export interface TurnDirective {
   actionKind: 'switch_tab' | 'age_up' | 'open_command' | 'medbay' | 'promote';
   targetTab?: PrimaryTabId;
   targetSubTab?: string;
+  scrollTargetId?: string;
 }
 
 export function computeNextTurnDirective(
@@ -110,48 +112,32 @@ export function computeNextTurnDirective(
 
   // Childhood & Youth loop priority (Ages 0–16)
   if (state.age <= 16) {
-    const ready=youthActivityReadiness(state);
-    const stage = getYouthStageForAge(state.age);
-    if(lifeDecisionBusy(state))return {id:'youth_decision_waiting',kicker:'DECISION WAITING',title:'Resolve your current decision',detail:'Optional childhood activities are not available until the current decision is resolved.',ctaLabel:'Review your year',tone:'amber',actionKind:'switch_tab',targetTab:'self',targetSubTab:'overview'};
-    const needsKeepsake=ready.keepsake,needsDrill=ready.drill,needsCaper=ready.caper,needsRite=ready.rite;
-    const youthPending =
-      (needsKeepsake ? 1 : 0) +
-      (needsDrill ? 1 : 0) +
-      (needsCaper ? 1 : 0) +
-      (needsRite ? 1 : 0);
-
-    if (youthPending > 0) {
-      const nextTask = needsKeepsake
-        ? 'Choose your first childhood keepsake'
-        : needsRite
-          ? 'Complete your Coming-of-Age Rite of Passage'
-          : needsDrill
-            ? `Run the ${getYearlyYouthDrill(state.age).id==='reflex_pulse'?stage.drillTitle:getYearlyYouthDrill(state.age).name} drill`
-            : state.age<=5&&!getYouthCaregiver(state)?'Choose quiet play':`Play an Age ${state.age} childhood adventure`;
+    if (lifeDecisionBusy(state)) {
       return {
+        id: 'youth_decision_waiting', kicker: 'DECISION WAITING', title: 'Resolve your current decision',
+        detail: 'Resolve the current decision to unlock optional childhood activities.',
+        ctaLabel: 'Review your year', tone: 'amber', actionKind: 'switch_tab', targetTab: 'self', targetSubTab: 'overview',
+      };
+    }
+    const { next, badges } = youthNavigation(state);
+    if (next) {
+      const { key, ...destination } = next;
+      if (key === 'club') {
+        return {
+          ...destination, id: 'youth_club', kicker: 'YOUTH PROGRESSION', title: 'Join a Youth Crew',
+          detail: 'Pick an after-hours crew for annual stat bonuses and pocket credits.',
+          ctaLabel: 'Pick Crew', tone: 'ice', actionKind: 'switch_tab',
+        };
+      }
+      return {
+        ...destination,
         id: 'youth_milestone',
-        kicker: `${stage.title.toUpperCase()} · AGE ${state.age}`,
-        title: `${youthPending} Childhood ${youthPending === 1 ? 'Activity' : 'Activities'} Ready`,
-        detail: nextTask,
+        kicker: `${getYouthStageForAge(state.age).title.toUpperCase()} · AGE ${state.age}`,
+        title: `${badges.length} Childhood ${badges.length === 1 ? 'Activity' : 'Activities'} Ready`,
+        detail: youthActivityLabel(state, key),
         ctaLabel: 'Open Youth Hub',
         tone: 'amber',
         actionKind: 'switch_tab',
-        targetTab: 'path',
-        targetSubTab: 'planet',
-      };
-    }
-
-    if (ready.club) {
-      return {
-        id: 'youth_club',
-        kicker: 'YOUTH PROGRESSION',
-        title: 'Join a Youth Crew',
-        detail: 'Pick an after-hours crew for annual stat bonuses and pocket credits.',
-        ctaLabel: 'Pick Crew',
-        tone: 'ice',
-        actionKind: 'switch_tab',
-        targetTab: 'path',
-        targetSubTab: 'planet',
       };
     }
 
