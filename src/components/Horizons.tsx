@@ -4,11 +4,13 @@ import { actionCostLabel } from '../engine/actionCostLabel';
 import { conditions, skies } from '../engine/immersion';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Compass, Footprints, Landmark, MapPin, Notebook, Search, X } from 'lucide-react';
-import { formatGalacticYear as date, getQuickTravelSummary } from '../engine/engine';
+import { formatGalacticYear as date, getQuickTravelSummary, getAnnualEconomyBreakdown } from '../engine/engine';
 import type {VoyageTicket} from '../engine/frontier/hyperspace';
-import { quoteCurrentVoyage } from '../engine/simulation/voyageQuote';
+import { quoteCurrentVoyage, getRecentVoyageReceipt } from '../engine/simulation/voyageQuote';
 import { regionalPassengerRestriction } from '../engine/simulation/travel';
-import { mailLocked } from '../engine/letters';
+import { getLivedIdentity } from '../engine/livedIdentity';
+import { getHyperlaneRoutes } from '../engine/frontier/state';
+import { EmploymentLocation, ResidenceForecast } from './HomeMobilityContext';
 import { album, fieldRank, horizonPriority, landmark, underBlockade } from '../engine/horizonAtlas';
 import { explore, fieldGuide, type FieldAction } from '../engine/horizons';
 import { landscape } from '../engine/reimagined';
@@ -49,6 +51,7 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
   const [picked,pick]=useState<FieldAction>();
   const root=useRef<HTMLDivElement>(null);
   const g=useMemo(()=>fieldGuide(s,c)!,[s,c]);
+  const lastVoyage=useMemo(()=>getRecentVoyageReceipt(s,c),[s,c]);
   const {site,town,page,options,blockade}=g;
   const last=s.horizons?.log[0];
   const rank=fieldRank(s.horizons);
@@ -112,6 +115,12 @@ function FieldBook({state:s,catalog:c,here,travel,commit,close}:Props & {here:Pl
         })}
       </>}
       {tab==='Local world' && <LocalWorld state={s} catalog={c} commit={commit} travel={(id,ticket)=>{close();travel(id,ticket);}} embedded/>}
+      {(tab==='Atlas'||tab==='Journal')&&lastVoyage&&<details data-testid="hz-recent-voyage" data-status={lastVoyage.status} data-origin={lastVoyage.origin} data-destination={lastVoyage.destination} data-fare={lastVoyage.fare} data-ap={lastVoyage.ap} className="rounded-lg border border-white/15 p-2 text-xs space-y-1 break-words">
+        <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Last recorded passage · {lastVoyage.status}{lastVoyage.route!==(s.timeline?.id??s.id)?' · Earlier route':''}</summary>
+        <p>{lastVoyage.originName} → {lastVoyage.destinationName} · {date(lastVoyage.year)}</p>
+        <p>{getHyperlaneRoutes(c).find(r=>r.id===lastVoyage.hyperlane)?.name??lastVoyage.hyperlane} · {lastVoyage.fare.toLocaleString()} cr fare · {lastVoyage.ap} AP</p>
+        <p>Initial passage fare · signed cash change: {signed(lastVoyage.creditsDelta)} cr. {lastVoyage.status==='landed'?'Actual arrival recorded.':'Passage cancelled; no refund is inferred.'}</p>
+      </details>}
       {tab==='Atlas' && <Atlas s={s} c={c} go={(id,ticket)=>{if(id===here.id) view('Explore');else {close();travel(id,ticket);}}}/>}
       {tab==='Journal' && <>
         <small>Family collection · {count} of {c.planets.length} finds</small>
@@ -134,12 +143,14 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string,ticket?:Vo
   const [target,select]=useState('');
   const collection=album(s.horizons);
   const settlements=settlementBook(s,c);
+  const lived=useMemo(()=>getLivedIdentity(s,c),[s,c]);
+  const annual=useMemo(()=>target&&s.age>=18&&s.alive&&!s.prison?getAnnualEconomyBreakdown(s,c,true).receipt:undefined,[s,c,target]);
   const h=s.horizons?.pages;
   const entries=useMemo(()=>getQuickTravelSummary(s,c).entries,[s,c]);
   const ready=(id:string)=>{const p=h?.[id];return p?.found!=null && !p.choice && p.found<s.currentYear;};
   const matches=entries.filter(({planet:p})=>{
     const site=landmark(p.id);
-    return site && (filter==='All'||(filter==='Return'?ready(p.id):filter==='Collected'?collection.has(p.id):filter==='Residence'?settlements.residence.planet===p.id:filter==='Projects'?!!settlements.worlds[p.id]?.project:!collection.has(p.id))) &&
+    return site && (filter==='All'||(filter==='Return'?ready(p.id):filter==='Collected'?collection.has(p.id):filter==='Residence'?lived.residence?.id===p.id:filter==='Projects'?!!settlements.worlds[p.id]?.project:!collection.has(p.id))) &&
       [p.name,p.region,site.zone,site.place,collection.has(p.id)?site.find:''].join(' ').toLowerCase().includes(query.trim().toLowerCase());
   }).sort((a,b)=>Number(ready(b.planet.id))-Number(ready(a.planet.id))||a.planet.name.localeCompare(b.planet.name));
   function reset(){more(12);select('');}
@@ -156,21 +167,32 @@ function Atlas({s,c,go}:{s:CharacterState;c:GameCatalog;go:(id:string,ticket?:Vo
       const outlook=conditions(p.id,s.currentYear);
       const voyage=e.isHomeBase?null:quoteCurrentVoyage(s,p.id,c,e.fare);
       const fare=voyage?.fare??0, restriction=e.isHomeBase?undefined:regionalPassengerRestriction(s,p.id);
-      const lock=e.isHomeBase?'':mailLocked(s)?'Finish pending decisions or travel first.':voyage?.reason??'';
+      const lock=e.isHomeBase?'':voyage?.allowed&&voyage.ticket?'':voyage?.reason??'Passage terms unavailable.';
       const alternatives: {id:string;name:string;fare:number;ap:number}[]=[];
-      if(target===p.id&&lock&&!mailLocked(s)){
+      if(target===p.id&&lock){
         for(const entry of entries){if(entry.isHomeBase||entry.planet.id===p.id||!landmark(entry.planet.id))continue;const alternative=quoteCurrentVoyage(s,entry.planet.id,c,entry.fare);if(alternative.allowed){alternatives.push({id:entry.planet.id,name:entry.planet.name,fare:alternative.fare,ap:alternative.apCost});if(alternatives.length>=3)break;}}
       }
       return <div key={p.id}>
         <button data-testid={'hz-dest-'+p.id} className="hz-choice" aria-expanded={target===p.id} onClick={()=>select(target===p.id?'':p.id)}>
           <img src={landscape(p)} alt="" loading="lazy"/><span><b>{p.name}{e.isHomeBase?' · Here':''}</b>
-            <small>{a.place}{settlements.residence.planet===p.id?' · Residence':''}{settlements.worlds[p.id]?.project?' · Local project':''}</small><small className="hz-good">{ready(p.id)?'Return decision':page?.choice==='public'?'Community exhibit':page?.choice==='sold'?'Sold':page?.found!=null?'Found this year':collection.has(p.id)?'Family discovery':''}</small>
+            <small>{a.place}{lived.residence?.id===p.id?(lived.residence.source==='recorded'?' · Residence':' · Starting home'):''}{settlements.worlds[p.id]?.project?' · Local project':''}</small><small className="hz-good">{ready(p.id)?'Return decision':page?.choice==='public'?'Community exhibit':page?.choice==='sold'?'Sold':page?.found!=null?'Found this year':collection.has(p.id)?'Family discovery':''}</small>
           </span><ChevronRight size={16}/>
         </button>
         {target===p.id && <div className="hz-confirm"><small>{p.region} · {a.zone} · {e.controllerName}</small>
           <p data-testid="im-destination">{outlook.light} · {skies[outlook.sky][0]} · {skies[outlook.sky][1]}</p>
           <p>{a.job} · Risk of {a.hazard}</p>
-          {local&&<div data-testid="hz-destination-settlement"><small>{local.resident?'Your registered residence':local.book.worlds[p.id]?'Tracked settlement':'Estimated local profile (not yet visited)'}</small><p>{local.institutions.map(i=>i.label+' '+i.score+'/100').join(' · ')}</p>{local.record.project&&<p>Community project · {local.record.project.progress}/100</p>}<p>Travel only changes your current station; establish residence from Local world after arrival.</p></div>}
+          <section data-testid="hz-destination-mobility" className="rounded-lg border border-[#36556A] p-3 text-xs space-y-2 break-words">
+            <h4 className="font-bold">Visit or relocate?</h4>
+            <p><strong>Passenger passage:</strong> {e.isHomeBase?'Already here':(voyage?.journey.originName??lived.currentPlace?.name??'Current station')+' → '+(voyage?.journey.destinationName??p.name)}</p>
+            {!e.isHomeBase&&<p><strong>Current route quote:</strong> {voyage&&(voyage.allowed||fare>0)?actionCostLabel(s,voyage.apCost,fare):'Passage not currently quotable'} · {getHyperlaneRoutes(c).find(r=>r.id===voyage?.journey.routeId)?.name??'Route unavailable'}</p>}
+            <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {voyage?.journey.residenceName??lived.residence?.name??'Not recorded'} · remains unchanged by passenger travel.</p>
+            {!e.isHomeBase&&<p>Travel is for this passenger only. Any household member's move requires separate consent, transport and registration after actual arrival.</p>}
+            {local?.choices.find(o=>o.ticket.action==='settle')&&(()=>{const quote=local.choices.find(o=>o.ticket.action==='settle')!;return <div data-testid="hz-registration-estimate" className="space-y-1"><strong>Separate address registration</strong><p>{e.isHomeBase?'Review the current terms in Local world.':'Current estimate only; not a bookable move. Requote after actual arrival.'} {actionCostLabel(s,quote.ap,quote.credits)} for your own address. {quote.lock&&quote.lock}</p></div>})()}
+            {!local?.choices.some(o=>o.ticket.action==='settle')&&<p>No change of address is currently quoted for this destination. Review Local world after arrival.</p>}
+            <EmploymentLocation state={s} catalog={c} destinationId={p.id} scope="hz-destination"/>
+            {annual&&<ResidenceForecast receipt={annual} scope="hz-destination"/>}
+          </section>
+          {local&&<details data-testid="hz-destination-settlement" className="rounded border border-white/15 p-2 text-xs space-y-1"><summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">{lived.residence?.id===p.id?(lived.residence.source==='recorded'?'Your registered residence':'Your starting home'):local.book.worlds[p.id]?'Tracked settlement':'Estimated local profile (not yet visited)'}</summary><p>{local.institutions.map(i=>i.label+' '+i.score+'/100').join(' · ')}</p>{local.record.project&&<p>Community project · {local.record.project.progress}/100</p>}<p>Travel only changes your current station; establish residence from Local world after arrival.</p></details>}
           {collection.has(p.id) && <p>{a.find}{page?.choice==='public'?' · '+a.ending:''}</p>}
           {underBlockade(s,p.id) && <p className="hz-warning">Blockade in effect</p>}
           {restriction&&<p data-testid="hz-regional-passage" data-source-id={restriction.causeId} className="hz-warning">{restriction.label} · +{restriction.surchargePct}% regional passenger surcharge included in the displayed fare, not a second charge.</p>}
