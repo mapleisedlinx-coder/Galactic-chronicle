@@ -87,7 +87,9 @@ test('local residence replaces duplicate tier rent; quoted property cash settles
   assert.equal(tickAnnualRealEstate(s,()=>.82).credits,s.credits+q.net);
 });
 test('age-gated child mentorship carries named focus and inherited aptitude into the heir, not the parent budget',()=>{
-  const base={...life(35),relationships:[child('baby',3),child('heir',10)]};
+  const local=life(35),world=c.planets.find(p=>p.id===local.currentPlanetId)!;
+  assert.ok(world,'The controlled family is at an actual known world');
+  const base={...local,relationships:[child('baby',3),child('heir',10)].map(r=>({...r,currentPlanetId:world.id,currentHomeworld:world.name}))};
   assert.equal(mentorChildPath(base,c,'baby','science'),base);
   const s=mentorChildPath(base,c,'heir','science');
   assert.notEqual(s,base);assert.equal(s.relationships[1].lifePathFocus,'science');
