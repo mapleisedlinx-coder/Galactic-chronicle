@@ -92,3 +92,20 @@ All 320 explicit promotions observed met the actual source proof gate. All 25 re
 The large 90-case apparent promotion/wealth drift was predominantly an invalid reminder-handling comparator. The corrected adaptive policy still shows modestly higher earned progression and salary/dividend totals, and high active-life wealth merits calibrated difficulty design rather than restoring invalid blocking. These are only 15 matched seeds per policy/version with life-path branching; no universal or human-experience claim. No arbitrary nerf was made.
 
 Run the diagnostic with `scripts/check-lifetimes.mjs 15 0 --definitive --seed-ambient --work-policy=adaptive --defer-promotion-reminders --balance-indices=0,7,14,21,28,35,36,43,50,57,64,71,72,79,86 --balance-journal=<empty-file>`, then with `--work-policy=passive`. Same diagnostic trace-only instrumentation on baseline; raw gzipped JSONL includes actual year, busy flags, appointment IDs, gate evidence and signed annual source totals. The original default harness is not changed unless explicitly passing these diagnostic flags.
+
+### Literal Next Year vs earned work, same real adult appointment (all difficulties)
+
+An independent controlled-entry test used actual legal Tier1 appointments at age18 from four eras (Dawn of Jedi, Old Republic, Reign of Empire, New Republic) × four difficulty modes. All 16 qualified and were actually hired through the normal entry point; no edited cash, skills, rank, proof or tenure. The three branch policies started from the exact same actual hired life and initial RNG/clock: (A) only Next Year with neutral mandatory scene resolution and actual reminder deferral, (B) same with explicit promotion only if actual eligibility existed, no duties, (C) proactive actual career field work before lawful advancement. No optional story, training, money or relationship activities were used. Each branch ran at most 45 actual annuals; early death legitimately ended a window. These are controlled career windows, not full-lifetime estimates.
+
+All **48 branches** completed with 1,964 exact actual signed annual household receipt reconciliations. A and B produced **identical** rank, cash and annual counts in every paired case: all remained Tier1, zero explicit or organic promotions, zero work proof. C produced 303 actual successful field duties and 120 actual explicit promotions, **all** satisfying actual earned proof gate. Zero organic promotions and no apex in the 45-year windows; maximum peak Tier13. Median peak 8.5 and median closing personal balance 533,986 with proactive work, versus Tier1 and 282,707.50 with no voluntary work (n16 each).
+
+| Mode, 4 actual matched entries each | No-duty peak tiers | No-duty median credits | Proactive actual peak tiers | Proactive median credits | Actual proactive promotions | Actual successful duties |
+|---|---|---:|---|---:|---:|---:|
+| Casual | 1,1,1,1 | 368,467.50 | 13,13,12,13 | 3,467,862 | 47 | 104 |
+| Standard | 1,1,1,1 | 394,556.50 | 13,4,5,13 | 1,702,425.50 | 31 | 65 |
+| Hard | 1,1,1,1 | 189,010 | 9,2,8,9 | 533,986 | 24 | 65 |
+| Survival | 1,1,1,1 | 174,724 | 6,2,7,7 | 336,568 | 18 | 69 |
+
+The 45-year paid-job branches reveal meaningful difficulty differences without passive promotion bypass. Idle long-lived Tier1 characters can still build sizeable balances (median 174,724 in these four Survival starts), so challenge improvements can target actual surplus accumulation and recoverable debt, not remove legitimate earned or legal low-income progression. Do not generalize four seeds per mode as market-wide balance or claim every authored job is tested. Official sequential bulk audits remain separate.
+
+Reproduce on candidate exact runtime pin via `node --import tsx scripts/check-next-year-vs-career113.mjs <empty-file>`. Raw complete 48 matched rows retained as `docs/audit-evidence/gc113-next-year-vs-career48.jsonl.gz`. Summary medians above are conventional averages of the two central observations.
