@@ -12,6 +12,9 @@ import { lifeDecisionBusy } from './lifeAvailability';
 import { activeServiceComrade } from './lifeSaga/service';
 import { chooseAutonomousPosting, type AutonomousPosting } from './people/autonomousPosting';
 import { planetIdentity } from './planetIdentity';
+import { getEraAdjustedTravelCost } from './livingHistory';
+import { regionalPassengerRestriction } from './simulation/travel';
+import { assessWorldRegime } from './worldStoryEngine';
 import {activePredecessorDetention,readPredecessorDetention} from './dynasty/predecessorDetention';
 
 const tracks = {
@@ -86,7 +89,7 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
 /** The actual relationship is the source of identity; the separate scripted blockade
  * cast continues to run its own authored story. No player RNG draws are consumed here. */
 export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayment?:SpouseIncomeSettlement):Life {
-  if(!s.alive||s.id!==before.id||s.age<=before.age||s.sandboxRules?.challenge!=null)return s;
+  if(!s.alive||s.id!==before.id||interwovenRoute(s)!==interwovenRoute(before)||s.currentYear!==before.currentYear+1||s.age!==before.age+1||s.sandboxRules?.challenge!=null)return s;
   const quotes=new Map<string,ReturnType<typeof planetEconomy>>();
   const quote=(id:string)=>{let q=quotes.get(id);if(!q){q=planetEconomy(s,c,id);quotes.set(id,q);}return q;};
   const entries:ChronicleEntry[]=[];
@@ -95,17 +98,21 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
   let morale=0;
   let crisisInvitations=0;
   const policy=autonomyPolicy(s);
+  const ids=new Map<string,number>(),keys=new Map<string,number>();
+  for(const r of s.relationships){const k=identityFor(r).key;ids.set(r.id,(ids.get(r.id)??0)+1);keys.set(k,(keys.get(k)??0)+1);}
   const relationships=s.relationships.map(r=>{
     const age=ageOf(s,r);
-    if(r.alive===false||age<0||activePredecessorDetention(r,s))return r;
+    if(r.alive===false||age<0||activePredecessorDetention(r,s)||ids.get(r.id)!==1||keys.get(identityFor(r).key)!==1)return r;
     const identity=identityFor(r);const droid=nonHuman(r);
-    const planetId=r.currentPlanetId&&planetIds.has(r.currentPlanetId)?r.currentPlanetId:r.birthPlanetId&&planetIds.has(r.birthPlanetId)?r.birthPlanetId:c.planets.find(p=>p.name===r.currentHomeworld)?.id??before.currentPlanetId??s.currentPlanetId;
+    // An absent/invalid current location is not evidence they followed the player.
+    const planetId=r.currentPlanetId?planetIds.has(r.currentPlanetId)?r.currentPlanetId:undefined:c.planets.find(p=>p.name===r.currentHomeworld)?.id;
+    if(!planetId)return r;
     const pressure=quote(planetId);
     const original=readOrCreate(s,r,c,planetId,age);
     if(original.lastYear>=s.currentYear)return r;
     const year=s.currentYear;
     let profile:ContactLife={...original,lastYear:year,yearsInRole:original.yearsInRole+1,
-      invitation:original.invitation?.owner===s.id&&year-original.invitation.year<=2?original.invitation:undefined};
+      invitation:original.invitation?.owner===s.id&&(original.invitation.route===undefined||original.invitation.route===interwovenRoute(s))&&year-original.invitation.year<=2?original.invitation:undefined};
     let person={...r,personality:identity,age, currentPlanetId:planetId,currentHomeworld:label(c,planetId)};
     const ownYouth=readChildInterest(r.ownYouthInterest,r,s.currentYear);
     if(r.isChild&&age<18&&profile.careerStep<=0&&ownYouth){
@@ -115,6 +122,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
     const news:ContactMoment[]=[];
     const add=(kind:ContactMomentKind,text:string)=>news.push({year,kind,text});
     const eligible=age>=18&&!r.detained;
+    const independent=!spouse(r)&&!(isParent(r)&&s.age<18);
     const activeService=activeServiceComrade(s,c,r);
     const originalServiceFaction=r.serviceIdentity?.factionId;
     // Roster membership is authoritative; never invent a government affiliation
@@ -161,8 +169,8 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
         add('retirement',r.name+' retired after years of work. '+contactAmbition({...r,autonomousLife:profile})+' still matters to them.');
       }else if(profile.careerStep>=0){
         const oldPerson=previousPeople.get(r.id);
-        if(profile.track==='service'&&profile.posting){
-          // A real active-era posting is advanced after territorial changes below.
+        if(profile.track==='service'&&(profile.posting||profile.factionId!=='independent_civilian')){
+          // A real active-era posting is advanced after territorial changes below; no generic rank is issued while awaiting a lawful assignment.
         }else if(!person.occupation||profile.careerStep===0){
           profile={...profile,careerStep:1,yearsInRole:0,income:tracks[profile.track].salary};
           person.occupation=tracks[profile.track].careers[1];
@@ -171,10 +179,23 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
           // Existing relationship story/job changes are authoritative.
           profile.yearsInRole=0;
           add('career',r.name+' is now working as '+person.occupation+'.');
+        }else if(independent&&!r.serviceIdentity&&profile.track!=='service'&&profile.careerStep>0&&profile.yearsInRole>=4&&person.occupation===tracks[profile.track].careers[profile.careerStep]&&roll(r.id,year,'career-redirection')<.055){
+          const goals:Partial<Record<typeof identity.goal,ContactTrack>>={mastery:'technical',stability:'trade',service:'care',discovery:'creative',creativity:'creative',independence:'trade',belonging:'civic'};
+          const nextTrack=goals[identity.goal];
+          if(nextTrack&&nextTrack!==profile.track){
+            const previous=person.occupation;
+            profile={...profile,track:nextTrack,careerStep:1,yearsInRole:0,income:tracks[nextTrack].salary};
+            person.occupation=tracks[nextTrack].careers[1];
+            add('career',r.name+' left '+previous+' to begin again as '+person.occupation+', pursuing their own ambition.');
+          }
         }else if(profile.careerStep<4&&profile.yearsInRole>=3&&pressure.pay>=-15&&roll(r.id,year,'promotion')<.15+identity.traits.ambition*.0018){
+          if((identity.values.includes('family')||identity.values.includes('security')||identity.traits.ambition<45)&&roll(r.id,year,'career-decline')<.24){
+            add('career',r.name+' chose to remain in their current work rather than pursue advancement this year.');
+          }else{
           profile={...profile,careerStep:profile.careerStep+1,yearsInRole:0,income:Math.round(tracks[profile.track].salary*(1+profile.careerStep*.55))};
           person.occupation=tracks[profile.track].careers[profile.careerStep];
           add('career',r.name+' earned a new position as '+person.occupation+'.');
+          }
         }
       }
       // A partner beyond the player’s circle is still a persistent person in
@@ -212,13 +233,26 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
         if(children>profile.children){profile.children=children;add('family',r.name+' welcomed another child into your wider family.');}
       }
       // A company or regime may be changed by the galaxy, not by player proximity.
-      const independent=!activeService&&!spouse(r)&&!(isParent(r)&&s.age<18);
-      if(independent&&pressure.business<=-18&&roll(r.id,year,'relocation')<(.18+identity.traits.caution*.002)*(policy==='minimal'?.5:policy==='gentle'?.75:1)){
+      if(independent&&!activeService&&pressure.business<=-18&&roll(r.id,year,'relocation')<(.18+identity.traits.caution*.002)*(policy==='minimal'?.5:policy==='gentle'?.75:1)){
         const here=c.planets.find(p=>p.id===planetId);
-        const candidates=c.planets.filter(p=>p.id!==planetId&&p.region===here?.region&&quote(p.id).business>=-3);
+        // Commercial passage is paid from the NPC's actual savings, not the
+        // player’s ships, permits, credits or AP. No unverified deep-space flight.
+        const candidates=c.planets.filter(p=>p.id!==planetId&&p.region===here?.region&&!p.region.toLowerCase().includes('unknown')&&quote(p.id).business>=-3);
         const target=pick(candidates,r.id,year,'destination');
-        if(target){person={...person,currentPlanetId:target.id,currentHomeworld:target.name};
-          add('move',r.name+' relocated from '+label(c,planetId)+' to '+target.name+' in search of stability and work.');}
+        if(target){
+          // Quote the NPC's own known affiliation, without borrowing player-specific standing.
+          const traveller={...s,currentPlanetId:planetId,factionId:profile.factionId,factionRep:{},galactic_heat:0,worldStory:undefined};
+          const regime=assessWorldRegime(traveller,target.id,c);
+          const restriction=regionalPassengerRestriction(traveller,target.id);
+          const fare=Math.max(25,Math.round(getEraAdjustedTravelCost(650,s.eraId)*(1+regime.travelFareModifierPct/100)*(1+(restriction?.surchargePct??0)/100)));
+          if(profile.savings>=fare){
+            profile.savings-=fare;
+            person={...person,currentPlanetId:target.id,currentHomeworld:target.name};
+            add('move',r.name+' relocated from '+label(c,planetId)+' to '+target.name+' in search of stability and work, paying '+fare+' cr from their own savings.');
+          }else if(!profile.history.some(h=>h.kind==='catchup'&&h.year>=year-2&&h.text.includes('could not afford passage'))){
+            add('catchup',r.name+' considered relocating but could not afford passage; they remain on '+label(c,planetId)+'.');
+          }
+        }
       }
       const nextController=quote(person.currentPlanetId).controller;
       if(!activeService&&(nextController!==original.controller||!eraFaction(s,c,profile.factionId))){
@@ -236,8 +270,12 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
       if(profile.track==='service'&&profile.careerStep>=0&&!activeService){
         const posting=chooseAutonomousPosting(s,c,{...person,autonomousLife:profile},profile.factionId,profile.posting);
         if(posting){profile.posting=posting.posting;profile.careerStep=posting.posting.training?0:Math.min(4,posting.job.rankTier);profile.income=posting.posting.training?600:clamp(posting.job.salary,0,100000);person.occupation=posting.posting.training?'Training · '+posting.posting.training:posting.job.title;
-          if(posting.changed)add('career',posting.posting.training?r.name+' began '+posting.posting.training+' in pursuit of '+posting.job.title+'.':r.name+' earned '+posting.job.title+' in '+factionLabel(c,profile.factionId)+'. Their service record and allegiance now reflect their own career.');
-        }else if(profile.posting){profile.posting=undefined;profile.careerStep=1;profile.income=tracks.service.salary;person.occupation=tracks.service.careers[1];add('career',r.name+' left their former posting when it was no longer available.');}
+          if(posting.declined)add('career',r.name+' declined advancement toward '+posting.declined+' and remains in '+posting.job.title+'.');
+          else if(posting.changed)add('career',posting.posting.training?r.name+' began '+posting.posting.training+' in preparation for their own career.':r.name+' earned '+posting.job.title+' in '+factionLabel(c,profile.factionId)+' while based on '+person.currentHomeworld+'. Their service record and allegiance now reflect their own career.');
+        }else if(profile.posting||profile.factionId!=='independent_civilian'){
+          if(profile.posting)add('career',r.name+' left their former posting when it was no longer available.');
+          profile.posting=undefined;profile.careerStep=0;profile.income=0;person.occupation='Seeking available work';
+        }
       }
       const incomeMarket=quote(person.currentPlanetId);
       const openingPayment=householdPayment?.owner===s.id&&householdPayment.contactId===r.id&&householdPayment.year===year?householdPayment:undefined;
@@ -247,13 +285,14 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
       // Savings cannot be created from wages already transferred into the household.
       profile.savings=clamp(profile.savings+Math.round(retained*.18-Math.max(0,incomeMarket.cost)*12),0,1_000_000);
       if(openingPayment)profile.householdSettlement={...openingPayment,retained,savingsBefore,savingsAfter:profile.savings};
-    }else profile.lastIncome=0;
-    const adverse=pressure.business<=-10||pressure.pay<=-8||pressure.cost>=10;
-    const incident=adverse?(pressure.incident??'downturn/'+planetId):undefined;
+    }else {profile.lastIncome=0;profile.invitation=undefined;}
+    const localPressure=quote(person.currentPlanetId);
+    const adverse=localPressure.business<=-10||localPressure.pay<=-8||localPressure.cost>=10;
+    const incident=adverse?(localPressure.incident??'downturn/'+person.currentPlanetId):undefined;
     if(incident&&incident!==original.pressure){
-      add('crisis',r.name+' is feeling '+(pressure.label??'the economic downturn')+' on '+label(c,planetId)+'. Work and household costs have changed.');
-      if(!original.pressure&&!spouse(r)&&r.affinity>=20&&pressure.business<0&&!historyFor(s,r).estranged)person.affinity=clamp(person.affinity-2,0,100);
-    }else if(!incident&&original.pressure&&r.affinity>=50) add('catchup',r.name+' reports calmer days on '+label(c,planetId)+'.');
+      add('crisis',r.name+' is feeling '+(localPressure.label??'the economic downturn')+' on '+label(c,person.currentPlanetId)+'. Work and household costs have changed.');
+      if(!original.pressure&&!spouse(r)&&r.affinity>=20&&localPressure.business<0&&!historyFor(s,r).estranged)person.affinity=clamp(person.affinity-2,0,100);
+    }else if(!incident&&original.pressure&&r.affinity>=50) add('catchup',r.name+' reports calmer days on '+label(c,person.currentPlanetId)+'.');
     profile.pressure=incident;
     if(!news.length&&r.affinity>=65&&age>=6&&(profile.lastInvitationYear==null||year-profile.lastInvitationYear>=5)&&roll(r.id,year,'catch-up')<.08){
       add('catchup',r.name+' asked how you are doing and shared what matters to them: '+tracks[profile.track].ambition.toLowerCase()+'.');
@@ -318,8 +357,8 @@ export function replyToContact(s:Life,id:string,reply:ContactReply):Life {
 /** Current year's pressure report: the same quotes power annual settlement and branch revenue. */
 export function circlePressure(s:Life,c:GameCatalog){
   const location=planetEconomy(s,c,s.currentPlanetId);
-  const contacts=s.relationships.filter(r=>r.alive!==false&&r.currentPlanetId===s.currentPlanetId);
-  const affected=s.relationships.filter(r=>r.alive!==false&&r.autonomousLife?.pressure&&((r.currentPlanetId??s.currentPlanetId)===s.currentPlanetId));
+  const contacts=s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===s.currentPlanetId);
+  const affected=s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.autonomousLife?.pressure&&r.currentPlanetId===s.currentPlanetId);
   const branches=s.businessEmpire?.branches.filter(b=>b.planetId===s.currentPlanetId).length??0;
   return {location,contacts,affected,branches,planet:label(c,s.currentPlanetId),controller:factionLabel(c,location.controller)};
 }

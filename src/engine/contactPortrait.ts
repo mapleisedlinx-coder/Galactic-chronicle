@@ -1,5 +1,6 @@
 import type { CharacterState, GameCatalog, RelationshipRecord } from './types';
 import { getJobById } from './catalogIndex';
+import {getRequiredPlanetsForJob} from './jobLocation';
 import { isJobAgeEligible } from './ageAndRoleGates';
 
 /** Use the contact's own real posting, never the player's job or allegiance. */
@@ -8,8 +9,10 @@ export function contactPortrait(state:CharacterState,catalog:GameCatalog,contact
   const life=contact.autonomousLife;
   const posting=life?.posting;
   const posted=posting&&getJobById(catalog,posting.id);
-  const current=posted&&posted.era.includes(state.eraId)&&posted.faction===posting?.faction&&
-    isJobAgeEligible(age,posted)&&(!contact.occupation||contact.occupation===posted.title)?posted:undefined;
+  const worlds=posted?getRequiredPlanetsForJob(posted,catalog):[];
+  const current=contact.alive!==false&&!contact.detained&&life?.contactId===contact.id&&posted&&!posting?.training&&posted.era.includes(state.eraId)&&posted.faction===posting?.faction&&posted.faction===life.factionId&&
+    !!contact.currentPlanetId&&catalog.planets.some(p=>p.id===contact.currentPlanetId)&&(!worlds.length||worlds.some(p=>p.id===contact.currentPlanetId))&&
+    isJobAgeEligible(age,posted)&&contact.occupation===posted.title?posted:undefined;
   const factionId=life?.factionId??contact.serviceIdentity?.factionId??'independent_civilian';
   return {
     id:contact.id,name:contact.name,speciesId:contact.speciesId??contact.species,gender:contact.gender,
