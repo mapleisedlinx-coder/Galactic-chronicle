@@ -15,13 +15,12 @@ import type {
 } from '../types';
 import { recordDivergenceInput } from '../divergenceEngine';
 import { applyDefectionRelationshipRipples,applyDefectionSocialMemory } from '../reactiveConsequences';
-import {lifeDecisionBusy} from '../lifeAvailability';
 import {actualCareerStation,clearCareerAppointment} from '../careerNetwork';
 import {catalogForCharacter} from '../governance/registry';
-import {readAllegianceReview,type AllegianceReviewChoice} from '../allegianceReview';
+import {readLastAllegianceChange,recordAllegianceReview,personalAllegianceReviewLock,type AllegianceReviewChoice} from '../allegianceReview';
 import {replayActionRng} from '../replay/model';
 import { applyScaledStatMods } from '../statGrowth';
-import { MIN_DEFECTION_AGE, clamp, closeCurrentCareerEntry, makeLogId } from '../enginePrimitives';
+import { clamp, closeCurrentCareerEntry, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
 import { getCareerMilestoneById, getFactionById, getJobById, getStarshipById } from '../catalogIndex';
 
@@ -145,16 +144,9 @@ export function canDefectToFaction(
   catalog=catalogForCharacter(catalog,state);
   const reasons: string[] = [];
   if(isScenarioCurrentJob(state))reasons.push('Leave the scenario office before changing allegiance.');
-  if (state.alive&&!state.prison&&(lifeDecisionBusy(state)||state.pendingProceduralEvent)) reasons.push('Resolve the current decision first');
-  if(readAllegianceReview(state.allegianceReview,state)?.year===state.currentYear) reasons.push('You already reviewed your allegiance this year');
-  if (!state.alive) reasons.push('Character is no longer living');
-  if (state.prison) reasons.push('Cannot defect while incarcerated');
+  const reviewLock=personalAllegianceReviewLock(state);
+  if(reviewLock)reasons.push(reviewLock);
   if (state.factionId === targetFactionId) reasons.push('Already aligned with this faction');
-
-  if (state.age<18&&quoteServiceExit(state,catalog)) reasons.push('Assigned service can only be left at age 18+');
-  if (state.age < MIN_DEFECTION_AGE) {
-    reasons.push(`Requires Age ${MIN_DEFECTION_AGE}+ to pledge or defect independently`);
-  }
 
   const currentFaction = getFactionById(catalog, state.factionId);
   const targetFaction = getFactionById(catalog, targetFactionId);
@@ -190,11 +182,11 @@ export function quoteAllegianceChange(state:CharacterState,targetFactionId:strin
  const linkedOfficeJob=officeExit&&!!state.currentJobId&&(state.currentJobId===office?.linkedJobId||isElectedOfficeJobId(state.currentJobId));
  const closesJob=linkedOfficeJob||!!job&&!!next&&targetFactionId!==state.factionId&&(job.civilianInstitution?next.rivals.includes(job.faction):job.faction===state.factionId);
  const serviceExit=targetFactionId===state.factionId?null:quoteServiceExit(state,catalog);
- const previous=readAllegianceReview(state.allegianceReview,state);
- const canReconcile=check.eligible&&!!previous&&(previous.choice==='change'||previous.choice==='reconcile'||previous.choice==='commission')&&previous.fromFactionId===targetFactionId&&targetFactionId!=='independent_civilian';
- const reviewEligible=state.alive&&!state.prison&&state.age>=MIN_DEFECTION_AGE&&!lifeDecisionBusy(state)&&!state.pendingProceduralEvent&&!!old&&!!next&&next.eras.includes(state.eraId)&&readAllegianceReview(state.allegianceReview,state)?.year!==state.currentYear;
- const ticket:AllegianceTicket={owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,fromFactionId:state.factionId,targetFactionId,signature:JSON.stringify([state.age,state.eraId,state.currentPlanetId,state.currentJobId,state.careerNetwork?.active?.id,state.careerHistory.at(-1),state.credits,state.factionRep[state.factionId],state.factionRep[targetFactionId],state.galactic_heat,state.stats.health,state.serviceObligation,office?.linkedJobId,office?.factionId,state.electionState?.activeCampaign?.id,serviceExit,closesJob,officeExit,reviewEligible,canReconcile,old?.defectionRules.repPenaltyToOld,old?.defectionRules.desertionRisk,check.reasons])};
- return {...check,ticket,reviewEligible,canReconcile,serviceExit,closesJob,officeExit,oldFactionPenalty:old&&old.id!=='independent_civilian'&&targetFactionId!==state.factionId?old.defectionRules.repPenaltyToOld:0,jobTitle:job?.title??(linkedOfficeJob?office?.officeTitle:undefined),officeTitle:office?.officeTitle};
+ const previous=readLastAllegianceChange(state);
+ const canReconcile=check.eligible&&!!previous&&(previous.choice==='change'||previous.choice==='reconcile'||previous.choice==='commission')&&previous.targetFactionId===state.factionId&&previous.fromFactionId===targetFactionId&&targetFactionId!=='independent_civilian';
+ const reviewEligible=!personalAllegianceReviewLock(state)&&!!old&&!!next&&next.eras.includes(state.eraId);
+ const ticket:AllegianceTicket={owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,fromFactionId:state.factionId,targetFactionId,signature:JSON.stringify([state.age,state.eraId,state.currentPlanetId,state.currentJobId,state.careerNetwork?.active?.id,state.careerHistory.at(-1),state.credits,state.factionRep[state.factionId],state.factionRep[targetFactionId],state.galactic_heat,state.stats.health,state.serviceObligation,office?.linkedJobId,office?.factionId,state.electionState?.activeCampaign?.id,serviceExit,closesJob,officeExit,reviewEligible,previous,canReconcile,old?.defectionRules.repPenaltyToOld,old?.defectionRules.desertionRisk,check.reasons])};
+ return {...check,ticket,reviewEligible,reviewLock:personalAllegianceReviewLock(state),canReconcile,serviceExit,closesJob,officeExit,oldFactionPenalty:old&&old.id!=='independent_civilian'&&targetFactionId!==state.factionId?old.defectionRules.repPenaltyToOld:0,jobTitle:job?.title??(linkedOfficeJob?office?.officeTitle:undefined),officeTitle:office?.officeTitle};
 }
 export function resolveAllegianceReview(state:CharacterState,catalog:GameCatalog,ticket:AllegianceTicket,choice:AllegianceReviewChoice,rng:RngFn=replayActionRng(state,'allegiance:'+ticket?.targetFactionId)):{state:CharacterState;success:boolean;message:string}{
  const q=quoteAllegianceChange(state,ticket?.targetFactionId,catalog);
@@ -203,10 +195,10 @@ export function resolveAllegianceReview(state:CharacterState,catalog:GameCatalog
  if(choice==='reconcile'){
   if(!q.canReconcile)return {state,success:false,message:'No documented former affiliation is available for this reconciliation.'};
   const r=defectToFaction(state,ticket.targetFactionId,catalog,rng);
-  return r.success&&r.state.allegianceReview?{...r,state:{...r.state,allegianceReview:{...r.state.allegianceReview,choice:'reconcile'}}}:r;
+  return r.success&&r.state.allegianceReview?{...r,state:recordAllegianceReview(state,r.state,{...r.state.allegianceReview,choice:'reconcile'})}:r;
  }
- const message=choice==='remain'?'You chose to keep your present affiliation. No rank or standing changed.':'You took time to reconsider your affiliation. No membership or standing changed.';
- return {success:true,message,state:{...state,allegianceReview:{version:1,owner:state.id,route:ticket.route,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:ticket.targetFactionId,choice,jobId:state.currentJobId,closedJob:false,closedOffice:false,releaseCredits:0},chronicle:prependChronicle({id:makeLogId('allegiance_review',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction',title:'Personal allegiance review',body:message},state.chronicle)}};
+ const message=choice==='remain'?(state.factionId==='independent_civilian'?'You chose to remain unaligned. No rank or standing changed.':'You chose to keep your present affiliation. No rank or standing changed.'):'You took time to reconsider your affiliation. No membership or standing changed.';
+ return {success:true,message,state:recordAllegianceReview(state,{...state,chronicle:prependChronicle({id:makeLogId('allegiance_review',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction',title:'Personal allegiance review',body:message},state.chronicle)},{version:1,owner:state.id,route:ticket.route,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:ticket.targetFactionId,choice,jobId:state.currentJobId,closedJob:false,closedOffice:false,releaseCredits:0})};
 }
 
 export function defectToFaction(
@@ -339,7 +331,7 @@ export function defectToFaction(
   if(closedJob)defectedState=clearCareerAppointment(defectedState);
   const businessSettled=settleBusinessCareerExit(state,defectedState,catalog);
   defectedState=settleServiceExit(state,businessSettled,catalog);
-  defectedState={...defectedState,allegianceReview:{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:oldFaction.id,targetFactionId:newFaction.id,choice:'change',jobId:state.currentJobId,closedJob,closedOffice:losingElectedOffice,releaseCredits:businessSettled.credits-defectedState.credits}};
+  defectedState=recordAllegianceReview(state,defectedState,{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:oldFaction.id,targetFactionId:newFaction.id,choice:'change',jobId:state.currentJobId,closedJob,closedOffice:losingElectedOffice,releaseCredits:businessSettled.credits-defectedState.credits});
 
   return {
     success: true,

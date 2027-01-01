@@ -4,7 +4,7 @@ import {readGuardianReceipts,restoreGuardianRescue} from '../childMortality';
 import {sovereignScenarioRecord} from '../sovereignScenario/model';
 import {readSovereignTreasury} from '../sovereignScenario/treasury';
 import {readApexProof} from '../governance/apexProof';
-import {readAllegianceReview} from '../allegianceReview';
+import {readAllegianceReview,readLastAllegianceChange} from '../allegianceReview';
 import {restoreRealEstateState} from '../propertyIntegrity';
 import {sanitizePendingMobility} from '../mobilityTickets';
 import { readRegionalLedger } from '../regionalLedger';
@@ -451,6 +451,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.regionalCauses=readRegionalLedger(parsed.regionalCauses,restored);
   restored.winds=restoreFreightManifest(restored);
   restored.allegianceReview=readAllegianceReview(parsed.allegianceReview,restored);
+  restored.lastAllegianceChange=readLastAllegianceChange(restored,parsed.lastAllegianceChange);
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.careerWork = readCareerWork(parsed.careerWork,restored);

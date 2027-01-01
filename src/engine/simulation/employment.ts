@@ -1,5 +1,5 @@
 import { isScenarioCurrentJob } from '../sovereignScenario/model';
-import {readAllegianceReview} from '../allegianceReview';
+import {readAllegianceReview,recordAllegianceReview} from '../allegianceReview';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {careerWorkDismissalLock} from '../careerWork/model';
 import { getJobArchetype } from '../careerCategories';
@@ -490,7 +490,7 @@ export function applyForJob(
 
   const beforeService=nextState;
   nextState=settleServiceExit(state,nextState,catalog,job);
-  if(allegiance?.annualReview)nextState={...nextState,allegianceReview:{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:nextFactionId,choice:'commission',jobId:state.currentJobId,commissionJobId:job.id,closedJob:!!state.currentJobId,closedOffice:!!prevHeldOffice,releaseCredits:beforeService.credits-nextState.credits}};
+  if(allegiance?.annualReview)nextState=recordAllegianceReview(state,nextState,{version:1,owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,fromFactionId:state.factionId,targetFactionId:nextFactionId,choice:'commission',jobId:state.currentJobId,commissionJobId:job.id,closedJob:!!state.currentJobId,closedOffice:!!prevHeldOffice,releaseCredits:beforeService.credits-nextState.credits});
   const triggeredMilestone = findTriggeredCareerMilestone(nextState, job, catalog, false);
   if (triggeredMilestone && !nextState.pendingCareerMilestoneId) {
     nextState.pendingCareerMilestoneId = triggeredMilestone.id;

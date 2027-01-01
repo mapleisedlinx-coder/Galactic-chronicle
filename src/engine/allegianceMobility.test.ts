@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
-import {createCharacter,applyForJob,checkJobEligibility,defectToFaction,quoteAllegianceChange,resolveAllegianceReview,travelToPlanet,migrateCharacterState} from './engine';
+import {createCharacter,applyForJob,checkJobEligibility,defectToFaction,quoteAllegianceChange,resolveAllegianceReview,travelToPlanet,migrateCharacterState,retireFromCareer} from './engine';
 import {resolveCurrentWorldArrivalChoice} from './worldStory/arrivals';
 import {actualCareerStation} from './careerNetwork';
 import {mobilityCareerView,resolveCareerMobility} from './borderShiftImpact';
-import {forkAllegianceReview} from './allegianceReview';
+import {affiliationContext,forkAllegianceReview,readLastAllegianceChange} from './allegianceReview';
+import {createHeirFromDynastyVault} from './expansion/dynastyVault';
+import {forkLife,present} from './butterfly';
 import {declareCandidacy,runCampaignAction,resolveElectionDay,dismissPendingElectionResolution} from './elections';
 import type {CharacterState,GameCatalog} from './types';
 const c=buildCatalogForEra('clone_wars');
@@ -61,4 +63,73 @@ test('a new posting is only a real eligible application at the actual visited lo
  const o=v.candidateJobs[0];assert.ok(checkJobEligibility(arrived,o.job,c).eligible);const stale={...arrived,currentPlanetId:'tatooine'};assert.equal(resolveCareerMobility(stale,c,o.ticket).state,stale);
  const res=resolveCareerMobility(arrived,c,o.ticket);assert.ok(res.success,res.message);assert.equal(res.state.currentJobId,o.job.id);assert.equal(res.state.factionId,arrived.factionId);assert.equal(res.state.currentPlanetId,'naboo');assert.equal(res.state.credits,arrived.credits);assert.equal(actualCareerStation(res.state,c)?.employer.planetId,'naboo');assert.equal(res.state.careerHistory.at(-2)?.endYear,res.state.currentYear);
  assert.equal(resolveCareerMobility(res.state,c,o.ticket).state,res.state);
+});
+
+
+test('11.1 deliberate neutrality retains an actual former affiliation after quiet review, save and same-owner fork',()=>{
+ const initial=hire(start(),j=>j.faction==='galactic_republic'&&!!j.civilianInstitution);
+ const left=resolveAllegianceReview(initial,c,quoteAllegianceChange(initial,'independent_civilian',c).ticket,'change',()=>.99);
+ assert.ok(left.success,left.message);const n=left.state;
+ const a=affiliationContext(n,c);
+ assert.equal(a.unaligned,true);assert.equal(a.localWorldName,'Coruscant');assert.equal(a.appointmentTitle,c.jobs.find(j=>j.id===initial.currentJobId)?.title);
+ assert.equal(a.forceSensitive,initial.forceSensitive);assert.equal(n.currentPlanetId,initial.currentPlanetId);assert.deepEqual(n.settlements,initial.settlements);assert.equal(a.lastChange?.fromFactionId,'galactic_republic');
+ const year={...n,currentYear:n.currentYear+1,age:n.age+1};
+ const quiet=resolveAllegianceReview(year,c,quoteAllegianceChange(year,'independent_civilian',c).ticket,'remain');
+ assert.ok(quiet.success,quiet.message);assert.match(quiet.message,/remain unaligned/);assert.deepEqual(quiet.state.factionRep,year.factionRep);
+ const loaded=migrateCharacterState(JSON.parse(JSON.stringify(quiet.state)))!;
+ assert.equal(readLastAllegianceChange(loaded)?.year,n.currentYear);
+ const later={...loaded,currentYear:loaded.currentYear+1,age:loaded.age+1};
+ const fork=forkLife(later,'slot_1',present(later),'Identity alternate',{history:'adaptive'},'identity-fork');assert.ok(fork);
+ assert.equal(fork.lastAllegianceChange?.route,'identity-fork');
+ const q=quoteAllegianceChange(fork,'galactic_republic',c);assert.ok(q.canReconcile);
+ const forged={...fork,id:'different-life'};assert.equal(readLastAllegianceChange(forged),undefined);
+ assert.equal(quoteAllegianceChange(forged,'galactic_republic',c).canReconcile,false);
+ assert.equal(resolveAllegianceReview(fork,c,quoteAllegianceChange(later,'galactic_republic',c).ticket,'reconcile').state,fork);
+ const returned=resolveAllegianceReview(fork,c,q.ticket,'reconcile',()=>.99);assert.ok(returned.success,returned.message);
+ assert.equal(returned.state.lastAllegianceChange?.choice,'reconcile');
+ assert.deepEqual(returned.state.factionRep,fork.factionRep);
+ assert.equal(returned.state.currentJobId,fork.currentJobId);assert.equal(returned.state.currentPlanetId,fork.currentPlanetId);
+ assert.equal(returned.state.credits,fork.credits);
+});
+
+test('11.1 voluntary review is adult-only, independent of historical youth choices and assigned service',()=>{
+ const teen=start('galactic_republic',17);const q=quoteAllegianceChange(teen,'independent_civilian',c);
+ assert.equal(q.reviewEligible,false);assert.match(q.reviewLock!,/18\+/);assert.equal(resolveAllegianceReview(teen,c,q.ticket,'remain').state,teen);
+ assert.equal(defectToFaction(teen,'independent_civilian',c).state,teen);
+ const grown={...teen,age:18,currentYear:teen.currentYear+1};assert.ok(quoteAllegianceChange(grown,'independent_civilian',c).eligible);
+ const busy={...grown,pendingTransitionId:'historical'};assert.equal(quoteAllegianceChange(busy,'independent_civilian',c).reviewEligible,false);
+ const assigned={...start('galactic_republic',25,'clone'),credits:125.25};
+ const service=affiliationContext(assigned,c);assert.equal(service.serviceStatus,'active');assert.match(service.serviceName!,/Republic/);
+ const serviceQuote=quoteAllegianceChange(assigned,'independent_civilian',c);assert.equal(serviceQuote.serviceExit?.credits,125.25);
+ const release=resolveAllegianceReview(assigned,c,serviceQuote.ticket,'change',()=>.99);assert.ok(release.success,release.message);
+ assert.equal(release.state.credits,0);assert.equal(release.state.lastAllegianceChange?.releaseCredits,125.25);
+ assert.equal(affiliationContext(release.state,c).serviceStatus,'released');
+ const loaded=migrateCharacterState(JSON.parse(JSON.stringify(release.state)))!;
+ assert.equal(loaded.allegianceReview?.releaseCredits,125.25);assert.equal(quoteAllegianceChange(loaded,'galactic_republic',c).reviewEligible,false);
+});
+
+test('11.1 history is not proof of current membership, and a vault heir cannot claim an adult predecessor review',()=>{
+ const parent=defectToFaction(start(),'independent_civilian',c,()=>.99).state;
+ const later={...parent,currentYear:parent.currentYear+1,age:parent.age+1,factionId:'cis_separatists'};
+ assert.equal(quoteAllegianceChange(later,'galactic_republic',c).canReconcile,false);
+ const heir=createHeirFromDynastyVault({...parent,alive:false},c,'Identity heir');
+ assert.notEqual(heir.id,parent.id);assert.equal(readLastAllegianceChange(heir),undefined);assert.equal(affiliationContext(heir,c).recentReview,undefined);
+ const assigned=start('galactic_republic',25,'clone');assert.equal(assigned.serviceObligation?.status,'active');
+ const successor=createHeirFromDynastyVault({...assigned,alive:false},c,'Service heir');
+ assert.equal(successor.serviceObligation,undefined,'inherited assets cannot inherit assigned posting');
+ assert.equal(successor.currentJobId,null);
+ assert.equal(heir.allegianceReview,undefined);assert.equal(heir.lastAllegianceChange,undefined);
+
+});
+
+test('11.1 retired ordinary adult can remain neutral without altering earned pension, former occupation or Force ability',()=>{
+ const worker=hire(start('galactic_republic',62),j=>j.faction==='galactic_republic'&&!!j.civilianInstitution);
+ const retired=retireFromCareer(worker,c);assert.ok(retired.success,retired.message);
+ const s=retired.state,q=quoteAllegianceChange(s,'independent_civilian',c);
+ assert.ok(q.eligible);assert.equal(q.serviceExit,null);
+ const n=resolveAllegianceReview(s,c,q.ticket,'change',()=>.99);assert.ok(n.success,n.message);
+ assert.equal(affiliationContext(n.state,c).retired,true);assert.equal(n.state.currentJobId,null);
+ assert.deepEqual(n.state.retirement,s.retirement);assert.deepEqual(n.state.careerHistory,s.careerHistory);
+ assert.equal(n.state.forceSensitive,s.forceSensitive);assert.equal(n.state.forceLevel,s.forceLevel);assert.equal(n.state.forceAlignment,s.forceAlignment);
+ assert.equal(n.state.credits,s.credits);assert.equal(n.state.currentPlanetId,s.currentPlanetId);
 });
