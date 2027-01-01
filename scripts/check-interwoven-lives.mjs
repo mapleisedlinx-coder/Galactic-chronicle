@@ -63,5 +63,17 @@ try{
  await a.page.reload();await a.resume();await a.circle();assert.equal(await a.id('interwoven-invitation').count(),0);const again=a.page.locator('#circle-person-circle-a');if(!await again.evaluate(e=>e.open))await again.locator(':scope > summary').click();
  const history=a.id('interwoven-history-circle-a');await history.locator('summary').click();await history.locator('[data-record-id="'+after.interwoven.records[0].id+'"]').waitFor();
  assert.deepEqual(errors,[]);await a.context.close();
+ // The same canonical reply quote powers My Life, the Circle inbox and the actual transfer.
+ const mailState=(duplicate=false)=>{const s=fixture(duplicate?'contact-ambiguous':'contact-aid');return {...s,interwoven:undefined,
+  relationships:s.relationships.map((r,i)=>({...r,autonomousLife:{...r.autonomousLife,savings:i===0?999900:4000,invitation:{id:duplicate?'legacy-ambiguous':i===0?'legacy-cap':'legacy-valid',owner:s.id,year:s.currentYear,kind:'crisis',title:'An actual contact needs help',text:'A difficult year.'}}}))};};
+ const mail=await open(mailState());
+ const mailPicker=mail.id('year-picker');await mailPicker.locator('option[value="story/legacy-cap"]').waitFor({state:'attached'});await mailPicker.selectOption('story/legacy-cap');
+ const capChoice=mail.id('answer-legacy-cap-support');await capChoice.waitFor();assert.equal(await capChoice.isDisabled(),true);assert.match(await capChoice.innerText(),/cannot receive the full transfer/i);
+ await mail.circle();const cap=mail.id('circle-support-circle-a'),valid=mail.id('circle-support-circle-b');await cap.waitFor();await valid.waitFor();assert.equal(await cap.isDisabled(),true);assert.match(await cap.innerText(),/cannot receive the full transfer/i);assert.equal(await valid.isEnabled(),true);
+ const mailBefore=await mail.saved();await valid.click();await mail.page.waitForFunction(key=>!JSON.parse(localStorage.getItem(key)).slot_1.state.relationships.find(r=>r.id==='circle-b').autonomousLife.invitation,key);
+ const settled=await mail.saved();assert.equal(settled.credits,mailBefore.credits-150);assert.equal(settled.relationships.find(r=>r.id==='circle-b').autonomousLife.savings,4150);assert.equal(settled.relationships.find(r=>r.id==='circle-a').autonomousLife.savings,999900);
+ assert.equal(await mail.id('circle-support-circle-b').count(),0);await mail.context.close();
+ const ambiguous=await open(mailState(true));assert.equal(await ambiguous.id('year-picker').locator('option[value="story/legacy-ambiguous"]').count(),0);await ambiguous.circle();assert.equal(await ambiguous.id('circle-inbox').count(),0);await ambiguous.context.close();
+ assert.deepEqual(errors,[]);
  console.log('10.6: mobile remote decline, save-owned policy, My Life invitation, real Butterfly fork and exact 1 AP acceptance, equal-name dossier, reload, four viewports, no page errors.');
 }finally{await browser?.close();await new Promise(resolve=>server.httpServer.close(resolve));}
