@@ -41,7 +41,7 @@ const route=(s:Life)=>s.timeline?.id??s.id;
 const initial=(s:Life):CareerNetwork=>({owner:s.id,records:[],serviceReceipts:{}});
 export function careerNetwork(s:Life):CareerNetwork {
  const n=s.careerNetwork;
- if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return {...initial(s),familyReferralUsed:familyReferralRedeemed(s)||undefined,familyReferralReceipt:n?.owner===s.id?readFamilyReferralReceipt(s,n.familyReferralReceipt):undefined};
+ if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return familyReferralRedeemed(s)?{...initial(s),familyReferralUsed:true,familyReferralReceipt:readFamilyReferralReceipt(s,n?.familyReferralReceipt)}:initial(s);
  return n;
 }
 const specialtyFor=(job:JobData)=>getMeritSpecialty(job,getJobArchetype(job));

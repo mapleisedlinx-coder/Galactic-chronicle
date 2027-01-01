@@ -29,7 +29,7 @@ export function readFamilyReferralReceipt(s:Life,raw:unknown):FamilyReferralRece
  const r=raw as FamilyReferralReceipt;
  if(r.owner!==s.id||!Number.isSafeInteger(r.year)||r.year>s.currentYear||r.year<s.currentYear-s.age||
     !validText(r.jobId)||!validText(r.contactId)||![6,7,8].includes(r.merit)||
-    !s.careerHistory.some(h=>h.jobId===r.jobId&&h.startYear===r.year&&h.rankTier>=1&&h.rankTier<=2&&h.source!=='sovereign-scenario'&&h.promoted!==true))return;
+    !s.careerHistory.some(h=>h&&h.jobId===r.jobId&&h.startYear===r.year&&h.rankTier>=1&&h.rankTier<=2&&h.source!=='sovereign-scenario'&&h.promoted!==true))return;
  return {owner:r.owner,year:r.year,jobId:r.jobId,contactId:r.contactId,merit:r.merit};
 }
 export const familyReferralRedeemed=(s:Life)=>s.careerNetwork?.owner===s.id&&
@@ -94,6 +94,7 @@ export function restoreFamilyReferral(s:Life,rawApMarker:unknown):CareerNetwork|
  const receipt=readFamilyReferralReceipt(s,n.familyReferralReceipt);
  const used=n.familyReferralUsed===true||!!receipt;
  const i=n.interview;
+ if(i?.approach!=='family'&&!Object.hasOwn(n,'familyReferralUsed')&&!Object.hasOwn(n,'familyReferralReceipt'))return n;
  if(i?.approach!=='family')return {...n,familyReferralUsed:used||undefined,familyReferralReceipt:receipt};
  if(!Number.isSafeInteger(i.year)||i.year>s.currentYear||!validText(i.jobId))return {...n,interview:undefined,familyReferralUsed:used||undefined,familyReferralReceipt:receipt};
  const t=!used&&(i.used===undefined||i.used===false)&&rawApMarker===1&&paidFamilyReferral(s)?readFamilyReferralTicket(s,i.familyReferral):undefined;

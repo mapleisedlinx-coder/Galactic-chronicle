@@ -104,3 +104,15 @@ test('actual fork invalidates pending family ticket, preserves redeemed lifetime
  assert.deepEqual(redeemed.careerNetwork?.familyReferralReceipt,hired.state.careerNetwork?.familyReferralReceipt);
  assert.equal(migrateCharacterState(redeemed)?.careerNetwork?.familyReferralUsed,true);
 });
+
+test('legacy ordinary interview migration does not add referral state or alter the normal first-hire path',()=>{
+ const s=adult(),j=technicalJob(s);
+ assert.deepEqual(careerNetwork(s),{owner:s.id,records:[],serviceReceipts:{}});
+ const normal=prepareCareerInterview(s,j.id,c,'practical');
+ assert.equal(Object.hasOwn(normal.careerNetwork!,'familyReferralUsed'),false);
+ const restored=migrateCharacterState(normal)!;
+ assert.deepEqual(restored.careerNetwork,normal.careerNetwork);
+ assert.equal(Object.hasOwn(restored.careerNetwork!,'familyReferralUsed'),false);
+ const hired=applyForJob(restored,j.id,c);assert.ok(hired.success);assert.equal(hired.state.promotionMerit,normal.careerNetwork?.interview?.merit);
+ assert.equal(restored.careerHistory.length,0);
+});
