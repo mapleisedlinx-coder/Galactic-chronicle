@@ -1,0 +1,47 @@
+{
+  "sources": [
+    "age_of_rebellion-casual-2220-2027-01-01T01-20-48-048Z-5",
+    "new_republic-standard-6006-2027-01-01T01-20-48-048Z-5",
+    "reign_of_empire-survival-13914-2027-01-01T01-20-48-048Z-5"
+  ],
+  "priorHost": "7af1947c22ae",
+  "currentHost": "e2d23c506599",
+  "observed": {
+    "inputFiles": 330,
+    "journalFiles": 330,
+    "completeBatches": 327,
+    "incompleteBatches": 3,
+    "claimedKeys": 7416,
+    "terminalRowsChecked": 7377,
+    "requiresRecovery": true,
+    "issues": [
+      {
+        "base": "age_of_rebellion-casual-2220-2027-01-01T01-20-48-048Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 11
+        }
+      },
+      {
+        "base": "new_republic-standard-6006-2027-01-01T01-20-48-048Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 2
+        }
+      },
+      {
+        "base": "reign_of_empire-survival-13914-2027-01-01T01-20-48-048Z-5",
+        "reason": "incomplete-original-batch",
+        "detail": {
+          "expected": 24,
+          "actual": 20
+        }
+      }
+    ],
+    "activeObservation": true
+  },
+  "completed": 7377,
+  "annualYears": 485498
+}

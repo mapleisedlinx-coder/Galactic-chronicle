@@ -1,0 +1,41 @@
+{
+  "priorHost": "7af1947c22ae",
+  "recoveryHost": "e2d23c506599",
+  "originalPrefixRows": 33,
+  "newSuffixRows": 39,
+  "newAnnualReceipts": 2619,
+  "completed": 7416,
+  "annualReceipts": 488117,
+  "batches": [
+    {
+      "base": "age_of_rebellion-casual-2220-2027-01-01T01-20-48-048Z-5",
+      "originalPrefix": 11,
+      "newSuffix": 13,
+      "replaySha256": "cd699fa7afe5818eb9fa6d09921fba6694a72a3b0e97e4826e21c60368e1218f",
+      "prefixSha256": "25a2daf37339d55cebcd14641591381b19487048ba26091f95d388f8d22fd526",
+      "suffixSha256": "878983ca89ebf2080fde063515a0dc47ceb0fe75c1cbc8ba729721418ddf66fb",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "a1424cd44b51556efc0850dda9b7ea2a72c8742092189b5132ccda4ec7316a5e"
+    },
+    {
+      "base": "new_republic-standard-6006-2027-01-01T01-20-48-048Z-5",
+      "originalPrefix": 2,
+      "newSuffix": 22,
+      "replaySha256": "afc2c004e93fb07cbca96b36a168e0d406b67a4afdd37d91b5426176b3ae8bd9",
+      "prefixSha256": "1fab56aee8a9d07d6cfd2b17e62d51de246798159f8c5b59f5093f11f118ac99",
+      "suffixSha256": "0e98947fe10fd9fef74e8349911a7d7b0150b60ec8d39bbc98b640296b8a6d73",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "f86a7fed3bc0c785a129d257774ccedb19a74941df262fcd4d46f88e70fa02c1"
+    },
+    {
+      "base": "reign_of_empire-survival-13914-2027-01-01T01-20-48-048Z-5",
+      "originalPrefix": 20,
+      "newSuffix": 4,
+      "replaySha256": "4116270928b8e29c2cb2f31691c5c53ae4ac24b88c6dd922c03f995d203ec04a",
+      "prefixSha256": "a92f8fd4f43e70f396d09dd7425710773c500ba87772792fe49a10283bc28396",
+      "suffixSha256": "6228ccdc3282ea6f3f39730b51b494e60d429c9a61633a34d216b63bd1430be0",
+      "prefixFieldEqual": true,
+      "orderedIndicesSha256": "436c8a6330c8d024db87f92bd05fb5f87d0e0fb6d31e876bc43403ba93b638bb"
+    }
+  ]
+}
