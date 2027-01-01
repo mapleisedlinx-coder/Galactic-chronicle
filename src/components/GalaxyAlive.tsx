@@ -12,6 +12,9 @@ import { contactPortrait } from '../engine/contactPortrait';
 import { bondFor,identityFor,personTraits,valueNames,styleNames,goalNames,personBondLabel,confidenceText } from '../engine/people/personality';
 import { circleSummary,connectionsFor,connectionNames,activeCircleNotices,circleResponseInfo,resolveCircleNotice,type CircleResponse } from '../engine/people/network';
 import { conversationOptions,talkToPerson,goalProgress,personalConversationText } from '../engine/people/stories';
+import { personalBoundaryFor } from '../engine/people/personality';
+import { getLivedIdentity } from '../engine/livedIdentity';
+import { affiliationContext } from '../engine/allegianceReview';
 import { formatGalacticYear } from '../engine/enginePrimitives';
 import {useGameState} from '../context/GameStateContext';
 import { DirectoryContext } from './wayfinding';
@@ -27,15 +30,17 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
   const route=interwovenRoute(s);
   useEffect(()=>setReceipt(''),[s.id,route,s.currentYear]);
   const report=useMemo(()=>circlePressure(s,c),[s,c]);
-  const contacts=useMemo(()=>s.relationships.filter(r=>r.alive!==false||r.autonomousLife).sort((a,b)=>Number(!!b.autonomousLife?.invitation)-Number(!!a.autonomousLife?.invitation)||Number(b.alive!==false)-Number(a.alive!==false)||b.affinity-a.affinity),[s.relationships]);
+  const belonging=useMemo(()=>affiliationContext(s,c),[s,c]);
+  const lived=useMemo(()=>getLivedIdentity(s,c),[s,c]);
+  const contacts=useMemo(()=>[...s.relationships].sort((a,b)=>Number(!!b.autonomousLife?.invitation)-Number(!!a.autonomousLife?.invitation)||Number(b.alive!==false)-Number(a.alive!==false)||b.affinity-a.affinity),[s.relationships]);
   const invitations=contactInvitations(s);
   const social=useMemo(()=>circleSummary(s),[s]);
   const peopleNews=activeCircleNotices(s);
   const interwoven=activeInterwoven(s,c),policy=autonomyPolicy(s);
-  const affected=s.relationships.filter(r=>r.alive!==false&&r.autonomousLife?.pressure);
+  const affected=report.affected.filter(r=>r.currentPlanetId===s.currentPlanetId);
   const link=(key:string)=>links.find(d=>d.id==='jump-'+key&&!d.locked);
   const respondToContact=(id:string,reply:ContactReply)=>{
-    const latest=latestStateRef.current??s;
+    const latest=latestStateRef.current;
     if(latest!==s){setReceipt('That message changed. Review the current options.');return;}
     const next=replyToContact(latest,id,reply);
     if(next!==latest){const summary=next.chronicle[0]?.body??'Message answered.';setReceipt(summary);commit(next,summary,'confirm');}
@@ -48,6 +53,63 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       <span className="lc-kicker"><Globe2 size={16}/> A Galaxy Alive · {report.planet}</span>
       <span className="text-xs text-[#94A3B8]">Authority: {report.controller}</span>
     </div>
+    {invitations.length>0&&<div className="space-y-2 border-t border-[#344359] pt-2" data-testid="circle-inbox">
+      <span className="lc-kicker"><Heart size={15}/> Messages from your circle · {invitations.length}</span>
+      {invitations.slice(0,3).map(({person,invitation})=>{const support=invitation.kind==='crisis'&&s.age>=18?contactReplyOffer(s,invitation.id,'support'):undefined;return <article key={invitation.id} data-testid={'circle-message-'+person.id} className="rounded-lg border border-[#34546A] bg-[#101D2A] p-3 space-y-2">
+        <h4 className="text-sm font-semibold">{invitation.title}</h4><p className="text-xs text-[#CBD5E1]">{invitation.text}</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="lc-choice" data-testid={'circle-listen-'+person.id} onClick={()=>respondToContact(invitation.id,'listen')}>Listen · +4 bond</button>
+          {support&&<button type="button" className="lc-choice" disabled={!!support.lock} onClick={()=>respondToContact(invitation.id,'support')} data-testid={'circle-support-'+person.id}>Send 150 cr · +8 bond{support.lock&&<small className="block text-[#F4D18C]">{support.lock}</small>}</button>}
+          <button type="button" className="lc-choice" onClick={()=>respondToContact(invitation.id,'pass')}>Acknowledge</button>
+        </div>
+      </article>;})}
+      {invitations.length>3&&<p className="text-xs">More messages are listed in Your year above.</p>}
+    </div>}
+    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="interwoven-life">
+      <h3 className="text-sm font-semibold">Interwoven Lives</h3>
+      {interwoven?<article className="rounded-lg border border-[#34546A] p-3 space-y-2" data-testid="interwoven-invitation" data-actor={interwoven.record.contactId} data-mode={interwoven.record.mode}>
+        <h4 className="text-sm font-semibold">{interwoven.title}</h4><p className="text-xs text-[#CBD5E1] break-words">{interwoven.text}</p>
+        <div className="grid gap-2">{interwoven.choices.map(o=><button type="button" key={o.id} data-testid={'interwoven-choice-'+o.id} data-ap={o.ap} className="lc-choice min-h-[44px] text-left whitespace-normal" disabled={!!o.lock} onClick={()=>{const latest=latestStateRef.current;if(latest!==s){setReceipt('This invitation has changed. Review the current choices.');return;}const next=resolveInterwoven(latest,c,interwoven.record.id,o.id);if(next!==s){setReceipt(next.chronicle[0]?.body??o.label);commit(next,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+      </article>:<p className="text-xs text-[#9FB0C3]" data-testid="interwoven-quiet">No optional relationship invitation right now.</p>}
+      <p className="text-xs text-[#CBD5E1]">Your circle has lives of its own. Choose your pace for future optional invitations and new social ties. Existing lives, families and memories are not rewritten.</p>
+      <div role="group" aria-label="Social autonomy" className="grid grid-cols-3 gap-1">
+        {autonomyPolicies.map(mode=><button type="button" className="lc-choice min-h-[44px] capitalize" key={mode} aria-pressed={policy===mode} data-testid={'interwoven-policy-'+mode} onClick={()=>{const latest=latestStateRef.current;if(latest!==s)return;const next=setAutonomyPolicy(latest,mode);if(next!==s){setReceipt('Future social pace: '+mode+'.');commit(next,'Social autonomy: '+mode,'confirm');}}}>{mode}</button>)}
+      </div>
+      <small className="text-[#9FB0C3]">{policy==='standard'?'Ordinary social activity and optional invitations.':policy==='gentle'?'Fewer optional messages, moves and new connections.':'No new relationship invitations; fewer optional social changes. Existing commitments remain.'}</small>
+    </div>
+    {receipt&&<p role="status" data-testid="circle-receipt" className="text-xs text-[#91E3C4]">{receipt}</p>}
+    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="people-network" aria-label="People of the Galaxy">
+      <div className="flex items-center gap-2"><Network size={16}/><h3 className="text-sm font-semibold">People of the Galaxy</h3></div>
+      <p className="text-xs text-[#CBD5E1]">People form bonds with one another, have ambitions, disagree and make their own choices. You can influence a conversation; you cannot decide someone else's life.</p>
+      {peopleNews.map(({notice,edge,a,b})=><article className="rounded-lg border border-[#34546A] p-2 space-y-2" key={notice.id} data-testid="circle-network-notice">
+        <strong className="text-sm block">{notice.title}</strong><p className="text-xs text-[#CBD5E1]">{notice.text}</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {(['listen','mediate','support-a','support-b','pass'] as CircleResponse[]).map(id=>({id,...circleResponseInfo(s,notice,edge,a,b,id)})).filter(o=>o.valid).map(o=><button key={o.id} type="button" disabled={!!o.lock} className="lc-choice text-left whitespace-normal min-h-[44px]" onClick={()=>{const latest=latestStateRef.current;if(latest!==s){setReceipt('This decision has changed. Review the current choices.');return;}const next=resolveCircleNotice(latest,notice.id,o.id);if(next!==s){setReceipt(o.label);commit(next,o.label,'confirm');}}}>
+            <b className="block">{o.label}</b><small>{o.lock??o.detail}</small>
+          </button>)}
+        </div>
+      </article>)}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1" data-testid="circle-network-summary">
+        {([['Friendships',social.friendships],['Rivalries',social.rivals],['Mentorships',social.mentors],['Partners',social.partners]] as const).map(([name,count])=><div key={name} className="rounded-md border border-[#344359] p-2 text-xs"><b className="block">{count}</b><span className="text-[#9FB0C3]">{name}</span></div>)}
+      </div>
+      {social.history.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="text-xs min-h-[44px] cursor-pointer flex items-center gap-2">Recent life events · {social.history.length}</summary><ul className="space-y-1 text-xs text-[#CBD5E1] list-disc pl-4">{social.history.map(h=><li key={h.id}>{formatGalacticYear(h.year)} · {h.text}</li>)}</ul></details>}
+    </div>
+    <section data-testid="people-belonging-summary" className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2 text-xs">
+      <h3 className="text-sm font-semibold">Your place in the galaxy</h3>
+      <p><strong>Current world:</strong> {lived.currentPlace?.name??'Not recorded'}</p>
+      <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}{lived.awayFromResidence?' · Away from home':''}</p>
+      {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
+      <details className="border-t border-white/10">
+        <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Identity and local context</summary>
+        <p><strong>Birthplace:</strong> {lived.birthplace?.name??'Not recorded'}</p>
+        <p><strong>Upbringing:</strong> {lived.upbringing.label}. {lived.upbringing.detail}</p>
+        {lived.upbringing.guardian&&<p><strong>Current caregiver:</strong> {lived.upbringing.guardian.name} · {lived.upbringing.guardian.role}</p>}
+        {lived.localCulture&&<p><strong>Local culture:</strong> {lived.localCulture.culture}. {lived.localCulture.custom}</p>}
+        {s.age>=18&&<><p><strong>Appointment:</strong> {belonging.appointmentTitle??(belonging.retired?'Retired':'None recorded')}</p><p><strong>Service:</strong> {belonging.serviceName??'No recorded obligation'}{belonging.serviceStatus?' · '+belonging.serviceStatus:''}</p><p>Personal affiliation is separate from residence, local authority, employment and Force potential.</p></>}
+      </details>
+    </section>
+    <details data-testid="people-market-details" className="rounded-lg border border-[#344359] p-2 space-y-2">
+      <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold text-sm">Local market and institutions</summary>
     <h3>{report.location.label??(report.location.business<=-12?'Economic slowdown':report.location.business>=12?'Local industry expanding':'Life on '+report.planet)}</h3>
     <p className="text-xs text-[#CBD5E1]">The same local conditions shape work, household expenses, your companies and the lives of people you know. These are current-market changes to the next annual budget.</p>
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-testid="galaxy-alive-market">
@@ -69,47 +131,7 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
       {publicRecords.length>0&&<p className="text-xs mt-2 text-[#9FB0C3]">{publicRecords[0].text}</p>}
     </details>}
     {affected.length>0&&<p className="text-xs text-[#F4D18C]">{affected.slice(0,4).map(r=>r.name).join(', ')}{affected.length>4?' and '+(affected.length-4)+' others':''} affected by local disruption.</p>}
-    {invitations.length>0&&<div className="space-y-2 border-t border-[#344359] pt-2" data-testid="circle-inbox">
-      <span className="lc-kicker"><Heart size={15}/> Messages from your circle · {invitations.length}</span>
-      {invitations.slice(0,3).map(({person,invitation})=>{const support=invitation.kind==='crisis'&&s.age>=18?contactReplyOffer(s,invitation.id,'support'):undefined;return <article key={invitation.id} data-testid={'circle-message-'+person.id} className="rounded-lg border border-[#34546A] bg-[#101D2A] p-3 space-y-2">
-        <h4 className="text-sm font-semibold">{invitation.title}</h4><p className="text-xs text-[#CBD5E1]">{invitation.text}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="lc-choice" data-testid={'circle-listen-'+person.id} onClick={()=>respondToContact(invitation.id,'listen')}>Listen · +4 bond</button>
-          {support&&<button type="button" className="lc-choice" disabled={!!support.lock} onClick={()=>respondToContact(invitation.id,'support')} data-testid={'circle-support-'+person.id}>Send 150 cr · +8 bond{support.lock&&<small className="block text-[#F4D18C]">{support.lock}</small>}</button>}
-          <button type="button" className="lc-choice" onClick={()=>respondToContact(invitation.id,'pass')}>Acknowledge</button>
-        </div>
-      </article>;})}
-      {invitations.length>3&&<p className="text-xs">More messages are listed in Your year above.</p>}
-    </div>}
-    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="interwoven-life">
-      <h3 className="text-sm font-semibold">Interwoven Lives</h3>
-      <p className="text-xs text-[#CBD5E1]">Your circle has lives of its own. Choose your pace for future optional invitations and new social ties. Existing lives, families and memories are not rewritten.</p>
-      <div role="group" aria-label="Social autonomy" className="grid grid-cols-3 gap-1">
-        {autonomyPolicies.map(mode=><button type="button" className="lc-choice min-h-[44px] capitalize" key={mode} aria-pressed={policy===mode} data-testid={'interwoven-policy-'+mode} onClick={()=>{const next=setAutonomyPolicy(s,mode);if(next!==s){setReceipt('Future social pace: '+mode+'.');commit(next,'Social autonomy: '+mode,'confirm');}}}>{mode}</button>)}
-      </div>
-      <small className="text-[#9FB0C3]">{policy==='standard'?'Ordinary social activity and optional invitations.':policy==='gentle'?'Fewer optional messages, moves and new connections.':'No new relationship invitations; fewer optional social changes. Existing commitments remain.'}</small>
-      {interwoven?<article className="rounded-lg border border-[#34546A] p-3 space-y-2" data-testid="interwoven-invitation" data-actor={interwoven.record.contactId} data-mode={interwoven.record.mode}>
-        <h4 className="text-sm font-semibold">{interwoven.title}</h4><p className="text-xs text-[#CBD5E1] break-words">{interwoven.text}</p>
-        <div className="grid gap-2">{interwoven.choices.map(o=><button type="button" key={o.id} data-testid={'interwoven-choice-'+o.id} data-ap={o.ap} className="lc-choice min-h-[44px] text-left whitespace-normal" disabled={!!o.lock} onClick={()=>{const next=resolveInterwoven(s,c,interwoven.record.id,o.id);if(next!==s){setReceipt(next.chronicle[0]?.body??o.label);commit(next,o.label,'confirm');}}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
-      </article>:<p className="text-xs text-[#9FB0C3]" data-testid="interwoven-quiet">No optional relationship invitation right now.</p>}
-    </div>
-    {receipt&&<p role="status" data-testid="circle-receipt" className="text-xs text-[#91E3C4]">{receipt}</p>}
-    <div className="rounded-lg border border-[#344359] bg-[#101D2A] p-3 space-y-2" data-testid="people-network" aria-label="People of the Galaxy">
-      <div className="flex items-center gap-2"><Network size={16}/><h3 className="text-sm font-semibold">People of the Galaxy</h3></div>
-      <p className="text-xs text-[#CBD5E1]">People form bonds with one another, have ambitions, disagree and make their own choices. You can influence a conversation; you cannot decide someone else's life.</p>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1" data-testid="circle-network-summary">
-        {([['Friendships',social.friendships],['Rivalries',social.rivals],['Mentorships',social.mentors],['Partners',social.partners]] as const).map(([name,count])=><div key={name} className="rounded-md border border-[#344359] p-2 text-xs"><b className="block">{count}</b><span className="text-[#9FB0C3]">{name}</span></div>)}
-      </div>
-      {peopleNews.map(({notice,edge,a,b})=><article className="rounded-lg border border-[#34546A] p-2 space-y-2" key={notice.id} data-testid="circle-network-notice">
-        <strong className="text-sm block">{notice.title}</strong><p className="text-xs text-[#CBD5E1]">{notice.text}</p>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {(['listen','mediate','support-a','support-b','pass'] as CircleResponse[]).map(id=>({id,...circleResponseInfo(s,notice,edge,a,b,id)})).filter(o=>o.valid).map(o=><button key={o.id} type="button" disabled={!!o.lock} className="lc-choice text-left whitespace-normal min-h-[44px]" onClick={()=>{const next=resolveCircleNotice(s,notice.id,o.id);if(next!==s){setReceipt(o.label);commit(next,o.label,'confirm');}}}>
-            <b className="block">{o.label}</b><small>{o.lock??o.detail}</small>
-          </button>)}
-        </div>
-      </article>)}
-      {social.history.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="text-xs min-h-[44px] cursor-pointer flex items-center gap-2">Recent life events · {social.history.length}</summary><ul className="space-y-1 text-xs text-[#CBD5E1] list-disc pl-4">{social.history.map(h=><li key={h.id}>{formatGalacticYear(h.year)} · {h.text}</li>)}</ul></details>}
-    </div>
+    </details>
     <details id="galaxy-alive-people" data-testid="galaxy-alive-people" data-wf-section="Your circle" className="rounded-lg border border-[#344359] p-2">
       <summary className="min-h-[44px] flex items-center gap-2 text-sm font-semibold cursor-pointer"><Users size={17}/> Your circle · {contacts.length} people</summary>
       {contacts.length===0?<p className="text-xs text-[#94A3B8]">Meet people as you grow up; their own stories will appear here.</p>:
@@ -120,14 +142,17 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
           {contacts.map(r=>{
             const n=r.autonomousLife;const personality=identityFor(r),bond=bondFor(s,r);
             const traits=personTraits(r).slice(0,3);
-            const related=connectionsFor(s,r);
+            const related=connectionsFor(s,r).filter(({other})=>other&&contacts.some(x=>x.id===other.id));
             const known=confidenceText(s,r);
             const conversation=conversationOptions(s,r,c);
             const chapters=interwovenRecords(s,r);
             const jumpTo=(id:string)=>{setFilter('');requestAnimationFrame(()=>{const node=document.getElementById('circle-person-'+id) as HTMLDetailsElement|null;if(node){node.open=true;node.scrollIntoView({block:'nearest',behavior:'smooth'});node.querySelector('summary')?.focus();}});};
-            const name=c.planets.find(p=>p.id===r.currentPlanetId)?.name??r.currentHomeworld??report.planet;
-            const faction=c.factions.find(f=>f.id===n?.factionId)?.name??'Independent';
-            const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Finding their way');
+            const knownWorld=c.planets.find(p=>p.id===r.currentPlanetId);
+            const name=knownWorld?.name??'Location not recorded';
+            const faction=c.factions.find(f=>f.id===n?.factionId)?.name??(n?.factionId==='independent'?'Independent':'Not recorded');
+            const boundary=personalBoundaryFor(s,r);
+            const availability=r.alive===false?'Remembered, not available':r.detained?'Detained':!knownWorld?'Current location unconfirmed':knownWorld.id===s.currentPlanetId?'Same world':'On another world';
+            const work=r.occupation??(r.age!==undefined&&r.age<16?'Growing up':'Occupation not recorded');
             const match=!filter.trim()||[r.name,r.role,work,name,faction,contactAmbition(r),...traits,...personality.values.map(v=>valueNames[v]),goalNames[personality.goal]].join(' ').toLowerCase().includes(filter.toLowerCase());
             return <details key={r.id} id={'circle-person-'+r.id} hidden={!match} className="rounded border border-[#344359] bg-[#111C29] p-2">
               <summary className="min-h-[44px] flex flex-wrap items-center justify-between gap-2 text-sm cursor-pointer">
@@ -139,6 +164,16 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                   <CharacterAvatar size="lg" {...contactPortrait(s,c,r)}/>
                   <div className="min-w-0"><strong className="block text-sm">{r.name}</strong><p className="text-[#9FB0C3]">{r.species} · {r.age!=null?'Age '+r.age:'Age unknown'} · {r.role}</p><p className="text-[#CBD5E1]">{work}</p></div>
                 </div>
+                <section data-testid={'person-belonging-'+r.id} className="rounded border border-[#344359] p-2 space-y-1 break-words">
+                  <p><strong>Current world:</strong> {name} · {availability}</p>
+                  {n&&(r.age??0)>=18&&<p><strong>Recorded affiliation:</strong> {faction}</p>}
+                  {boundary&&<p data-testid={'person-boundary-'+r.id} className="text-[#F4D18C]"><strong>{boundary.source==='player'?'You requested space':r.name+' requested space'}</strong> · until {formatGalacticYear(boundary.untilYear)}</p>}
+                </section>
+                {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
+                  <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> {knownWorld&&knownWorld.id!==s.currentPlanetId?'Keep in touch by correspondence':'Spend time together'}</summary>
+                  {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r,c)}</p>}
+                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const latest=latestStateRef.current;if(!latest||latest!==s){setReceipt('This conversation has changed. Choose again.');return;}const n=talkToPerson(latest,r.id,s.currentYear,o.id,o.anchorId,route,o.ticket,c);if(n!==latest){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}else setReceipt('This conversation is no longer available. Review the current choices.');}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
+                </details>}
                 <div className="flex flex-wrap gap-1">
                   {traits.map(t=><span key={t} className="border border-[#39536A] rounded px-2 py-1">{t}</span>)}
                   {personality.values.map(v=><span key={v} className="border border-[#6B5940] text-[#F4D18C] rounded px-2 py-1">{valueNames[v]}</span>)}
@@ -156,11 +191,6 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                     <span className="min-w-0"><b className="block break-words">{other.name}</b><small>{connectionNames[edge.kind]}{edge.closed?' · remembered':edge.commitment?' · '+edge.commitment:''}{edge.children?' · '+edge.children+' children':''}</small></span><span>{edge.affinity} bond ›</span>
                   </button>)}
                 </div>}
-                {r.alive!==false&&!r.detained&&<details className="rounded border border-[#344359] p-2">
-                  <summary className="min-h-[44px] flex items-center gap-2 cursor-pointer"><MessageCircle size={15}/> Spend time together</summary>
-                  {conversation.some(o=>o.anchorId)&&<p className="text-[#D9E2ED] break-words" data-testid={'person-callback-'+r.id}>{personalConversationText(s,r)}</p>}
-                  <div className="grid gap-1 mt-1">{conversation.map(o=><button key={o.id} type="button" disabled={!!o.lock} data-testid={'person-talk-'+r.id+'-'+o.id} className="lc-choice text-left min-h-[44px] whitespace-normal" onClick={()=>{const latest=latestStateRef.current;if(!latest||latest!==s){setReceipt('This conversation has changed. Choose again.');return;}const n=talkToPerson(latest,r.id,s.currentYear,o.id,o.anchorId,route,o.ticket,c);if(n!==latest){setReceipt(n.chronicle[0]?.body??o.label);commit(n,o.label,'confirm');}else setReceipt('This conversation is no longer available. Review the current choices.');}}><b className="block">{o.label}</b><small>{o.lock??o.detail}</small></button>)}</div>
-                </details>}
                 {!!bond.callbackClosures?.length&&<details className="rounded border border-[#344359] p-2" data-testid={'person-callback-archive-'+r.id}><summary className="min-h-[44px] cursor-pointer">Earlier opportunities · {bond.callbackClosures.length} archived</summary>{bond.callbackClosures.map(cl=>{const anchor=bond.anchors?.find(a=>a.id===cl.anchorId);return anchor?<div className="border-t border-[#344359] p-2 break-words" key={cl.anchorId}><b>{formatGalacticYear(anchor.year)} · {anchor.text}</b><p>{formatGalacticYear(cl.year)} · {cl.reason==='window-passed'?'Opportunity passed without a conversation.':cl.reason==='contact-unavailable'?'Contact became unavailable.':'Life ended before a response.'}</p></div>:null;})}</details>}
                 {chapters.length>0&&<details className="rounded border border-[#344359] p-2" data-testid={'interwoven-history-'+r.id}>
                   <summary className="min-h-[44px] flex items-center cursor-pointer">Interwoven history · {chapters.length}</summary>
@@ -175,11 +205,11 @@ export function GalaxyAlive({state:s,catalog:c,commit}:{state:CharacterState;cat
                 {bond.memory.length>0&&<details className="rounded border border-[#344359] p-2"><summary className="min-h-[44px] flex items-center cursor-pointer">Your shared memories · {bond.memory.length}</summary><ul className="space-y-1 list-disc pl-4">{bond.memory.slice(0,6).map((m,i)=><li key={m.year+'-'+i}>{formatGalacticYear(m.year)} · {m.text}</li>)}</ul></details>}
               </div>
               {n&&<div className="text-xs space-y-2 pt-2">
-                <p><b>Career direction:</b> {contactAmbition(r)} · <b>Allegiance:</b> {faction} ({n.loyalty}/100)</p>
+                <details className="rounded border border-[#344359] p-2 space-y-2"><summary className="min-h-[44px] flex items-center cursor-pointer font-semibold">Their life and work</summary><p><b>Career direction:</b> {contactAmbition(r)}{(r.age??0)>=18&&faction!=='Not recorded'?' · loyalty '+n.loyalty+'/100':''}</p>
                 <p><b>Annual income:</b> {money(n.lastIncome)} · <b>Savings:</b> {money(n.savings)}</p>
                 {n.partner&&<p><b>Family:</b> {n.partner}{n.externalPartner?' · age '+n.externalPartner.age:''} · {n.children} {n.children===1?'child':'children'}</p>}
-                {r.alive!==false&&r.currentPlanetId&&<p><b>At their home:</b> {pct(planetEconomy(s,c,r.currentPlanetId).pay)} wages · {pct(planetEconomy(s,c,r.currentPlanetId).cost)} costs</p>}
-                {n.history.length>0&&<ul className="space-y-1 list-disc pl-4">{n.history.slice(0,5).map((m,i)=><li key={m.year+'-'+i}>{m.year<0?Math.abs(m.year)+' BBY':m.year+' ABY'} · {m.text}</li>)}</ul>}
+                {r.alive!==false&&knownWorld&&<p><b>At their current station:</b> {pct(planetEconomy(s,c,knownWorld.id).pay)} wages · {pct(planetEconomy(s,c,knownWorld.id).cost)} costs</p>}
+                {n.history.length>0&&<ul className="space-y-1 list-disc pl-4">{n.history.slice(0,5).map((m,i)=><li key={m.year+'-'+i}>{m.year<0?Math.abs(m.year)+' BBY':m.year+' ABY'} · {m.text}</li>)}</ul>}</details>
               </div>}
             </details>;
           })}

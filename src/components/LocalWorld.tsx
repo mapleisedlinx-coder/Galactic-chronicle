@@ -1,5 +1,7 @@
 import { useMemo,useState } from 'react';
 import { Building2,ChevronDown,Crown,Globe2,HeartPulse,Home,Landmark,School,Store,MapPin } from 'lucide-react';
+import { getLivedIdentity } from '../engine/livedIdentity';
+import { affiliationContext } from '../engine/allegianceReview';
 import { employerWagePlanetId,localIndustryPremium, localSchoolFocus,residenceRegistrationPolicy } from '../engine/planetIdentity';
 import { getJobById } from '../engine/catalogIndex';
 import { schoolFocuses } from '../engine/lifePath';
@@ -30,6 +32,7 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
  const homeTrip=useMemo(()=>{if(tab!=='residence'||!v||v.resident||!travel)return;const planet=c.planets.find(p=>p.id===v.residence.planet);if(!planet)return;const quote=quoteCurrentVoyage(s,planet.id,c);return {entry:{planet},fare:quote.fare,ap:quote.apCost,ticket:quote.ticket,lock:lifeDecisionBusy(s)?'Finish the current decision first.':quote.reason??''};},[s,c,tab,v,travel]);
  if(!v||!s.alive||s.prison||s.sandboxRules?.challenge!=null)return null;
  const {record:r,planet:p,residence,impact,quote,identity,projectBudget,projectAppointment}=v;
+ const belonging=affiliationContext(s,c),lived=getLivedIdentity(s,c);
  const registration=residenceRegistrationPolicy(s,p,quote.controller);
  const job=getJobById(c,s.currentJobId),wagePremium=localIndustryPremium(s,c,job),workPlanet=employerWagePlanetId(s,c,job),workName=c.planets.find(x=>x.id===workPlanet)?.name??workPlanet,schoolFocus=localSchoolFocus(p),almanac=getPlanetaryLivingAlmanac(s,c),festival=almanac.activeFestival;
  const dynastyName=s.dynastyName||s.name.split(' ').at(-1)||s.name;
@@ -49,6 +52,14 @@ export function LocalWorld({state:s,catalog:c,commit,embedded=false,travel}:Prop
  const content=<div data-testid={pid+'-body'} className="space-y-3 pt-2">
   <div className="relative rounded-xl overflow-hidden min-h-[105px] bg-[#152238]" style={{isolation:'isolate'}}><img src={landscape(p)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover -z-10"/><div className="min-h-[105px] flex flex-col justify-end bg-gradient-to-t from-black/95 via-black/50 to-black/10 p-3"><small>{p.region} · {c.factions.find(f=>f.id===quote.controller)?.name??'Independent'}</small><h3 className="text-lg font-bold">{p.name}</h3><p className="text-xs">{v.site?.place??'Local district'} · {quote.label??'Ordinary local conditions'}</p></div></div>
   <LocalChapterCard state={s} catalog={c} commit={commit} scope={pid}/>
+  <section data-testid={pid+'-belonging'} className="rounded-lg border border-[#36556A] bg-[#10202E] p-3 text-xs space-y-1 break-words">
+   <h4 className="text-sm font-bold text-[#FDE68A]">Your connection to this world</h4>
+   <p><strong>Current station:</strong> {lived.currentPlace?.name??'Not recorded'} · {v.resident?'Resident':'Visiting'}</p>
+   <p><strong>{lived.residence?.source==='recorded'?'Registered residence':'Starting home'}:</strong> {lived.residence?.name??'Not recorded'}</p>
+   {s.age>=18&&<p><strong>Personal affiliation:</strong> {belonging.membershipName??'Not recorded'}{!belonging.unaligned&&!belonging.membershipActive?' · Not an active membership':''}</p>}
+   {s.age<18&&<p><strong>Upbringing:</strong> {lived.upbringing.label}. {lived.upbringing.detail}{lived.upbringing.guardian?' · Caregiver: '+lived.upbringing.guardian.name:''}</p>}
+   <p><strong>Birthplace:</strong> {lived.birthplace?.name??'Not recorded'}. {s.age>=18?'Affiliation does not automatically grant local office, citizenship or an appointment.':'A child’s location and family context do not establish adult membership.'}</p>
+  </section>
   {ancestorLegacy?.inheritedMark && (
    <div data-testid={pid+'-ancestor-footprint'} className="rounded-xl border border-[#E0A43E]/40 bg-[#17130B] p-3 space-y-2 text-xs">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
