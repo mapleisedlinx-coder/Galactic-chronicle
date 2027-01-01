@@ -1,0 +1,2995 @@
+{
+  "command": "nice -n 10 node --import tsx scripts/check-lifetimes.mjs 90 0 --definitive --work-policy=adaptive --difficulty=standard --seed-ambient --rhythm-journal=/tmp/gc-110-final-90.jsonl",
+  "comparisons": {
+    "110": {
+      "changed_terminal_outcomes": 56,
+      "changed_terminal_rows": [
+        {
+          "case": 0,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 71,
+            "credits": 951666,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 75,
+            "credits": 914249,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 1,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 68,
+            "credits": 3480196,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "force",
+          "prior": {
+            "age": 74,
+            "credits": 4107498,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 4,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 64,
+            "credits": 3437360,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 63,
+            "credits": 3119065,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 6,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 72,
+            "credits": 2473397,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 71,
+            "credits": 2737390,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 8,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 70,
+            "credits": 3297995,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 71,
+            "credits": 2822417,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 10,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 78,
+            "credits": 4378562,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 74,
+            "credits": 4777745,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 12,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 75,
+            "credits": 2386417,
+            "entered": true,
+            "highestRank": 12
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 2520827,
+            "entered": true,
+            "highestRank": 12
+          }
+        },
+        {
+          "case": 14,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 71,
+            "credits": 2723339,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 72,
+            "credits": 2741100,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 15,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 80,
+            "credits": 363502,
+            "entered": true,
+            "highestRank": 2
+          },
+          "path": "political",
+          "prior": {
+            "age": 79,
+            "credits": 325193,
+            "entered": true,
+            "highestRank": 2
+          }
+        },
+        {
+          "case": 18,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 68,
+            "credits": 2671956,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 72,
+            "credits": 3063267,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 19,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 76,
+            "credits": 4525848,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 76,
+            "credits": 4575699,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 20,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 75,
+            "credits": 2990873,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 72,
+            "credits": 2879822,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 21,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 69,
+            "credits": 3004779,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "political",
+          "prior": {
+            "age": 79,
+            "credits": 4528378,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 22,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 80,
+            "credits": 4031449,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 69,
+            "credits": 3314743,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 24,
+          "era": "old_republic",
+          "final": {
+            "age": 63,
+            "credits": 2805947,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 63,
+            "credits": 2978583,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 26,
+          "era": "old_republic",
+          "final": {
+            "age": 79,
+            "credits": 1902728,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 73,
+            "credits": 1928828,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 27,
+          "era": "old_republic",
+          "final": {
+            "age": 72,
+            "credits": 2450366,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "political",
+          "prior": {
+            "age": 74,
+            "credits": 2345973,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 28,
+          "era": "old_republic",
+          "final": {
+            "age": 79,
+            "credits": 5010332,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 78,
+            "credits": 4982818,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 30,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 71,
+            "credits": 2775737,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 2924086,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 31,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 77,
+            "credits": 4683060,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 77,
+            "credits": 4711134,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 32,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 69,
+            "credits": 2684551,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 82,
+            "credits": 3038296,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 34,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 73,
+            "credits": 2481477,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 76,
+            "credits": 3474805,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 36,
+          "era": "high_republic",
+          "final": {
+            "age": 67,
+            "credits": 2483656,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 66,
+            "credits": 2578822,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 38,
+          "era": "high_republic",
+          "final": {
+            "age": 66,
+            "credits": 1466204,
+            "entered": true,
+            "highestRank": 10
+          },
+          "path": "military",
+          "prior": {
+            "age": 66,
+            "credits": 1487529,
+            "entered": true,
+            "highestRank": 10
+          }
+        },
+        {
+          "case": 39,
+          "era": "high_republic",
+          "final": {
+            "age": 79,
+            "credits": 2505864,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "political",
+          "prior": {
+            "age": 74,
+            "credits": 2460719,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 40,
+          "era": "high_republic",
+          "final": {
+            "age": 73,
+            "credits": 1753456,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 80,
+            "credits": 2900791,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 42,
+          "era": "late_republic",
+          "final": {
+            "age": 62,
+            "credits": 1420539,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 62,
+            "credits": 1412397,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 43,
+          "era": "late_republic",
+          "final": {
+            "age": 79,
+            "credits": 3449458,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "force",
+          "prior": {
+            "age": 81,
+            "credits": 2789750,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 44,
+          "era": "late_republic",
+          "final": {
+            "age": 30,
+            "credits": 205883,
+            "entered": true,
+            "highestRank": 5
+          },
+          "path": "military",
+          "prior": {
+            "age": 64,
+            "credits": 2902935,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 45,
+          "era": "late_republic",
+          "final": {
+            "age": 79,
+            "credits": 412999,
+            "entered": true,
+            "highestRank": 2
+          },
+          "path": "political",
+          "prior": {
+            "age": 71,
+            "credits": 457110,
+            "entered": true,
+            "highestRank": 2
+          }
+        },
+        {
+          "case": 46,
+          "era": "late_republic",
+          "final": {
+            "age": 70,
+            "credits": 1482620,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 71,
+            "credits": 1639456,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 48,
+          "era": "clone_wars",
+          "final": {
+            "age": 75,
+            "credits": 2140645,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 71,
+            "credits": 515634,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 49,
+          "era": "clone_wars",
+          "final": {
+            "age": 84,
+            "credits": 4263879,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 82,
+            "credits": 4366789,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 50,
+          "era": "clone_wars",
+          "final": {
+            "age": 66,
+            "credits": 2168798,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 36,
+            "credits": 538510,
+            "entered": true,
+            "highestRank": 8
+          }
+        },
+        {
+          "case": 51,
+          "era": "clone_wars",
+          "final": {
+            "age": 69,
+            "credits": 635137,
+            "entered": true,
+            "highestRank": 4
+          },
+          "path": "political",
+          "prior": {
+            "age": 77,
+            "credits": 663491,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 52,
+          "era": "clone_wars",
+          "final": {
+            "age": 77,
+            "credits": 1936334,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 59,
+            "credits": 2943660,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 54,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 68,
+            "credits": 1903240,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 73,
+            "credits": 1711966,
+            "entered": true,
+            "highestRank": 10
+          }
+        },
+        {
+          "case": 56,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 71,
+            "credits": 3185247,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "military",
+          "prior": {
+            "age": 23,
+            "credits": 134261,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 58,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 30,
+            "credits": 291254,
+            "entered": true,
+            "highestRank": 6
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 62,
+            "credits": 2331830,
+            "entered": true,
+            "highestRank": 12
+          }
+        },
+        {
+          "case": 60,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 63,
+            "credits": 2474923,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 57,
+            "credits": 2591368,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 61,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 72,
+            "credits": 4424308,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 82,
+            "credits": 5241653,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 63,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 81,
+            "credits": 858336,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "political",
+          "prior": {
+            "age": 66,
+            "credits": 802683,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 64,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 76,
+            "credits": 3137932,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 77,
+            "credits": 4889774,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 66,
+          "era": "new_republic",
+          "final": {
+            "age": 65,
+            "credits": 2784754,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 65,
+            "credits": 2785751,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 67,
+          "era": "new_republic",
+          "final": {
+            "age": 77,
+            "credits": 4997245,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 81,
+            "credits": 6139302,
+            "entered": true,
+            "highestRank": 18
+          }
+        },
+        {
+          "case": 68,
+          "era": "new_republic",
+          "final": {
+            "age": 65,
+            "credits": 2204359,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 80,
+            "credits": 2033304,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 69,
+          "era": "new_republic",
+          "final": {
+            "age": 60,
+            "credits": 798272,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "political",
+          "prior": {
+            "age": 72,
+            "credits": 983739,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 72,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 70,
+            "credits": 924698,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 74,
+            "credits": 929759,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 74,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 79,
+            "credits": 3071134,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 67,
+            "credits": 3111876,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 76,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 78,
+            "credits": 4267339,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 73,
+            "credits": 4232525,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 78,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 81,
+            "credits": 926107,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 1097365,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 79,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 70,
+            "credits": 4401553,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 72,
+            "credits": 4624505,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 82,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 70,
+            "credits": 675961,
+            "entered": true,
+            "highestRank": 4
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 62,
+            "credits": 686565,
+            "entered": true,
+            "highestRank": 4
+          }
+        },
+        {
+          "case": 84,
+          "era": "legacy_era",
+          "final": {
+            "age": 73,
+            "credits": 2870491,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 74,
+            "credits": 2788094,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 86,
+          "era": "legacy_era",
+          "final": {
+            "age": 79,
+            "credits": 2366971,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 78,
+            "credits": 2918714,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 87,
+          "era": "legacy_era",
+          "final": {
+            "age": 84,
+            "credits": 5916146,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "political",
+          "prior": {
+            "age": 73,
+            "credits": 5042955,
+            "entered": true,
+            "highestRank": 17
+          }
+        }
+      ],
+      "entry_changes": {
+        "gained": 0,
+        "lost": 0
+      },
+      "exact_equal_full_journal_rows": 34,
+      "matrix_year_changes": 50,
+      "paired_differences": {
+        "age": {
+          "delta_p10_50_90": [
+            -7.1,
+            0.0,
+            6.2
+          ],
+          "higher": 24,
+          "lower": 26,
+          "same": 40
+        },
+        "credits": {
+          "delta_p10_50_90": [
+            -646306.3,
+            0.0,
+            173076.9
+          ],
+          "higher": 20,
+          "lower": 36,
+          "same": 34
+        },
+        "highestRank": {
+          "delta_p10_50_90": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "higher": 8,
+          "lower": 10,
+          "same": 72
+        }
+      }
+    },
+    "114": {
+      "changed_terminal_outcomes": 60,
+      "changed_terminal_rows": [
+        {
+          "case": 0,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 71,
+            "credits": 951666,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 75,
+            "credits": 914249,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 1,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 68,
+            "credits": 3480196,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "force",
+          "prior": {
+            "age": 74,
+            "credits": 4107498,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 4,
+          "era": "dawn_of_jedi",
+          "final": {
+            "age": 64,
+            "credits": 3437360,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 63,
+            "credits": 3119065,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 6,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 72,
+            "credits": 2473397,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 71,
+            "credits": 2737390,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 8,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 70,
+            "credits": 3297995,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 79,
+            "credits": 3022435,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 10,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 78,
+            "credits": 4378562,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 74,
+            "credits": 4777745,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 11,
+          "era": "great_hyperspace_war",
+          "final": {
+            "age": 71,
+            "credits": 4178976,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "business",
+          "prior": {
+            "age": 70,
+            "credits": 4273571,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 12,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 75,
+            "credits": 2386417,
+            "entered": true,
+            "highestRank": 12
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 2520827,
+            "entered": true,
+            "highestRank": 12
+          }
+        },
+        {
+          "case": 14,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 71,
+            "credits": 2723339,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 70,
+            "credits": 2615271,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 15,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 80,
+            "credits": 363502,
+            "entered": true,
+            "highestRank": 2
+          },
+          "path": "political",
+          "prior": {
+            "age": 79,
+            "credits": 325193,
+            "entered": true,
+            "highestRank": 2
+          }
+        },
+        {
+          "case": 17,
+          "era": "mandalorian_wars",
+          "final": {
+            "age": 72,
+            "credits": 4012027,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "business",
+          "prior": {
+            "age": 74,
+            "credits": 3726554,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 18,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 68,
+            "credits": 2671956,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 72,
+            "credits": 3063267,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 19,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 76,
+            "credits": 4525848,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 76,
+            "credits": 4575699,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 20,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 75,
+            "credits": 2990873,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 72,
+            "credits": 2879822,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 21,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 69,
+            "credits": 3004779,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "political",
+          "prior": {
+            "age": 79,
+            "credits": 4529571,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 22,
+          "era": "jedi_civil_war",
+          "final": {
+            "age": 80,
+            "credits": 4031449,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 69,
+            "credits": 3314743,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 24,
+          "era": "old_republic",
+          "final": {
+            "age": 63,
+            "credits": 2805947,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 63,
+            "credits": 2978583,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 26,
+          "era": "old_republic",
+          "final": {
+            "age": 79,
+            "credits": 1902728,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 73,
+            "credits": 1928828,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 27,
+          "era": "old_republic",
+          "final": {
+            "age": 72,
+            "credits": 2450366,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "political",
+          "prior": {
+            "age": 74,
+            "credits": 2345973,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 28,
+          "era": "old_republic",
+          "final": {
+            "age": 79,
+            "credits": 5010332,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 73,
+            "credits": 4194719,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 29,
+          "era": "old_republic",
+          "final": {
+            "age": 81,
+            "credits": 4793302,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "business",
+          "prior": {
+            "age": 81,
+            "credits": 4793285,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 30,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 71,
+            "credits": 2775737,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 2924086,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 31,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 77,
+            "credits": 4683060,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 77,
+            "credits": 4711134,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 32,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 69,
+            "credits": 2684551,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 82,
+            "credits": 3038296,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 34,
+          "era": "new_sith_wars",
+          "final": {
+            "age": 73,
+            "credits": 2481477,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 76,
+            "credits": 3472823,
+            "entered": true,
+            "highestRank": 15
+          }
+        },
+        {
+          "case": 36,
+          "era": "high_republic",
+          "final": {
+            "age": 67,
+            "credits": 2483656,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 66,
+            "credits": 2578822,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 38,
+          "era": "high_republic",
+          "final": {
+            "age": 66,
+            "credits": 1466204,
+            "entered": true,
+            "highestRank": 10
+          },
+          "path": "military",
+          "prior": {
+            "age": 66,
+            "credits": 1487529,
+            "entered": true,
+            "highestRank": 10
+          }
+        },
+        {
+          "case": 39,
+          "era": "high_republic",
+          "final": {
+            "age": 79,
+            "credits": 2505864,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "political",
+          "prior": {
+            "age": 74,
+            "credits": 2460719,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 40,
+          "era": "high_republic",
+          "final": {
+            "age": 73,
+            "credits": 1753456,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 80,
+            "credits": 2900791,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 41,
+          "era": "high_republic",
+          "final": {
+            "age": 76,
+            "credits": 4008766,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "business",
+          "prior": {
+            "age": 74,
+            "credits": 4022875,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 42,
+          "era": "late_republic",
+          "final": {
+            "age": 62,
+            "credits": 1420539,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 62,
+            "credits": 1412397,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 43,
+          "era": "late_republic",
+          "final": {
+            "age": 79,
+            "credits": 3449458,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "force",
+          "prior": {
+            "age": 79,
+            "credits": 2831377,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 44,
+          "era": "late_republic",
+          "final": {
+            "age": 30,
+            "credits": 205883,
+            "entered": true,
+            "highestRank": 5
+          },
+          "path": "military",
+          "prior": {
+            "age": 64,
+            "credits": 2902935,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 45,
+          "era": "late_republic",
+          "final": {
+            "age": 79,
+            "credits": 412999,
+            "entered": true,
+            "highestRank": 2
+          },
+          "path": "political",
+          "prior": {
+            "age": 71,
+            "credits": 457110,
+            "entered": true,
+            "highestRank": 2
+          }
+        },
+        {
+          "case": 46,
+          "era": "late_republic",
+          "final": {
+            "age": 70,
+            "credits": 1482620,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 71,
+            "credits": 1639456,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 48,
+          "era": "clone_wars",
+          "final": {
+            "age": 75,
+            "credits": 2140645,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 71,
+            "credits": 515634,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 49,
+          "era": "clone_wars",
+          "final": {
+            "age": 84,
+            "credits": 4263879,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 82,
+            "credits": 4366789,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 50,
+          "era": "clone_wars",
+          "final": {
+            "age": 66,
+            "credits": 2168798,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 36,
+            "credits": 538510,
+            "entered": true,
+            "highestRank": 8
+          }
+        },
+        {
+          "case": 51,
+          "era": "clone_wars",
+          "final": {
+            "age": 69,
+            "credits": 635137,
+            "entered": true,
+            "highestRank": 4
+          },
+          "path": "political",
+          "prior": {
+            "age": 77,
+            "credits": 663491,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 52,
+          "era": "clone_wars",
+          "final": {
+            "age": 77,
+            "credits": 1936334,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 59,
+            "credits": 2943660,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 54,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 68,
+            "credits": 1903240,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 73,
+            "credits": 1711966,
+            "entered": true,
+            "highestRank": 10
+          }
+        },
+        {
+          "case": 56,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 71,
+            "credits": 3185247,
+            "entered": true,
+            "highestRank": 15
+          },
+          "path": "military",
+          "prior": {
+            "age": 23,
+            "credits": 134261,
+            "entered": true,
+            "highestRank": 5
+          }
+        },
+        {
+          "case": 58,
+          "era": "reign_of_empire",
+          "final": {
+            "age": 30,
+            "credits": 291254,
+            "entered": true,
+            "highestRank": 6
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 62,
+            "credits": 2331830,
+            "entered": true,
+            "highestRank": 12
+          }
+        },
+        {
+          "case": 60,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 63,
+            "credits": 2474923,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 57,
+            "credits": 2591368,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 61,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 72,
+            "credits": 4424308,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 82,
+            "credits": 5241653,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 63,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 81,
+            "credits": 858336,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "political",
+          "prior": {
+            "age": 66,
+            "credits": 802683,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 64,
+          "era": "age_of_rebellion",
+          "final": {
+            "age": 76,
+            "credits": 3137932,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 77,
+            "credits": 4889774,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 66,
+          "era": "new_republic",
+          "final": {
+            "age": 65,
+            "credits": 2784754,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 65,
+            "credits": 2785751,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 67,
+          "era": "new_republic",
+          "final": {
+            "age": 77,
+            "credits": 4997245,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 81,
+            "credits": 6139302,
+            "entered": true,
+            "highestRank": 18
+          }
+        },
+        {
+          "case": 68,
+          "era": "new_republic",
+          "final": {
+            "age": 65,
+            "credits": 2204359,
+            "entered": true,
+            "highestRank": 11
+          },
+          "path": "military",
+          "prior": {
+            "age": 80,
+            "credits": 2033304,
+            "entered": true,
+            "highestRank": 11
+          }
+        },
+        {
+          "case": 69,
+          "era": "new_republic",
+          "final": {
+            "age": 60,
+            "credits": 798272,
+            "entered": true,
+            "highestRank": 9
+          },
+          "path": "political",
+          "prior": {
+            "age": 72,
+            "credits": 983739,
+            "entered": true,
+            "highestRank": 9
+          }
+        },
+        {
+          "case": 72,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 70,
+            "credits": 924698,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 74,
+            "credits": 929759,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 74,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 79,
+            "credits": 3071134,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 67,
+            "credits": 3111876,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 76,
+          "era": "rise_of_first_order",
+          "final": {
+            "age": 78,
+            "credits": 4267339,
+            "entered": true,
+            "highestRank": 16
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 73,
+            "credits": 4232525,
+            "entered": true,
+            "highestRank": 16
+          }
+        },
+        {
+          "case": 78,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 81,
+            "credits": 926107,
+            "entered": true,
+            "highestRank": 7
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 79,
+            "credits": 1097365,
+            "entered": true,
+            "highestRank": 7
+          }
+        },
+        {
+          "case": 79,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 70,
+            "credits": 4401553,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "force",
+          "prior": {
+            "age": 72,
+            "credits": 4624505,
+            "entered": true,
+            "highestRank": 17
+          }
+        },
+        {
+          "case": 82,
+          "era": "new_jedi_order",
+          "final": {
+            "age": 70,
+            "credits": 675961,
+            "entered": true,
+            "highestRank": 4
+          },
+          "path": "criminal",
+          "prior": {
+            "age": 62,
+            "credits": 686565,
+            "entered": true,
+            "highestRank": 4
+          }
+        },
+        {
+          "case": 84,
+          "era": "legacy_era",
+          "final": {
+            "age": 73,
+            "credits": 2870491,
+            "entered": true,
+            "highestRank": 13
+          },
+          "path": "civilian",
+          "prior": {
+            "age": 74,
+            "credits": 2788094,
+            "entered": true,
+            "highestRank": 13
+          }
+        },
+        {
+          "case": 86,
+          "era": "legacy_era",
+          "final": {
+            "age": 79,
+            "credits": 2366971,
+            "entered": true,
+            "highestRank": 14
+          },
+          "path": "military",
+          "prior": {
+            "age": 78,
+            "credits": 2918714,
+            "entered": true,
+            "highestRank": 14
+          }
+        },
+        {
+          "case": 87,
+          "era": "legacy_era",
+          "final": {
+            "age": 84,
+            "credits": 5916146,
+            "entered": true,
+            "highestRank": 17
+          },
+          "path": "political",
+          "prior": {
+            "age": 73,
+            "credits": 5042955,
+            "entered": true,
+            "highestRank": 17
+          }
+        }
+      ],
+      "entry_changes": {
+        "gained": 0,
+        "lost": 0
+      },
+      "exact_equal_full_journal_rows": 28,
+      "matrix_year_changes": 52,
+      "paired_differences": {
+        "age": {
+          "delta_p10_50_90": [
+            -8.0,
+            0.0,
+            6.2
+          ],
+          "higher": 27,
+          "lower": 25,
+          "same": 38
+        },
+        "credits": {
+          "delta_p10_50_90": [
+            -646306.3,
+            0.0,
+            276551.3
+          ],
+          "higher": 23,
+          "lower": 37,
+          "same": 30
+        },
+        "highestRank": {
+          "delta_p10_50_90": [
+            -1.0,
+            0.0,
+            0.1
+          ],
+          "higher": 9,
+          "lower": 10,
+          "same": 71
+        }
+      }
+    }
+  },
+  "lock_sha256": "f807ec80157811258f444f142f6aec1913a9c9ba1b2860389b31a1c8a1eb9419",
+  "node_version": "v24.24.0",
+  "observer_sha256": "d7a02d86bd1734b37e9553a7e30dd1205180da42842aaefcd1ff9a0f3f76c890",
+  "protocol": "one original ordered process per exact version, 90 matched human founders, Standard, six adaptive tracks across 15 eras. Reuse exact prior two completed journals; no regrouped partials and no duplicate baseline.",
+  "versions": {
+    "110": {
+      "actual_annual_years": 6359,
+      "age_p10_50_90": [
+        62.0,
+        73.0,
+        80.0
+      ],
+      "apex_terminal_rank": 23,
+      "causal_ledger": {
+        "causalEffectCapYears": 0,
+        "causalEffectsObserved": 5980,
+        "causalLedgerYears": 6359,
+        "causalNoNewSourceYears": 4472,
+        "causalRecordCapYears": 0,
+        "causalRecordsObserved": 1905
+      },
+      "commit": "ff567fd0ac624777b9cc4c18df2c908ea9cffbc5",
+      "completed_lives": 90,
+      "credits_p10_50_90": [
+        414087.9,
+        2819683.5,
+        4746242.3
+      ],
+      "ended": "2027-01-01T21:00:25Z",
+      "intended_entries": 89,
+      "journal_sha256": "94f8dac9b765326f6848ec4add061e5ed071a9699da0ecc75f28e5b687222e83",
+      "log_sha256": "920becbee79f4c5fb7e32cafa4d1d1bd2ed5801305fb1157bbfaf22533676af8",
+      "negative_terminal_credits": 0,
+      "other_actual_aggregate": {
+        "businessActions": 89,
+        "businessYears": 875,
+        "directorChoices": {
+          "apprentice": 21,
+          "archive-access": 44,
+          "artifact": 6,
+          "bacta": 6,
+          "beacon": 13,
+          "berth": 18,
+          "border-memory": 12,
+          "budget": 26,
+          "citation": 6,
+          "citizens": 26,
+          "clan-council": 36,
+          "clan-pledge": 7,
+          "committee": 13,
+          "constitutional": 247,
+          "corporate-contract": 33,
+          "debt": 31,
+          "divided-loyalties": 26,
+          "doctrine-school": 114,
+          "exit": 32,
+          "first-paths": 13,
+          "friendship": 91,
+          "fringe-connection": 18,
+          "frontier-charter": 13,
+          "frontier-council": 331,
+          "grant": 1,
+          "guild-reputation": 5,
+          "handover": 28,
+          "home": 20,
+          "independent": 70,
+          "invoice": 66,
+          "lake": 1,
+          "layers": 1,
+          "levels": 92,
+          "local-archive": 10,
+          "local-library": 90,
+          "logbook": 18,
+          "long-memory": 11,
+          "market-pressure": 78,
+          "memory-box": 190,
+          "mixed-community": 197,
+          "moisture": 2,
+          "navigation-access": 33,
+          "neighbor": 196,
+          "network": 3,
+          "neutral-trade": 7,
+          "new-seals": 24,
+          "obligation": 15,
+          "orders": 13,
+          "ownership-record": 25,
+          "paperwork": 2,
+          "partnership": 65,
+          "petition": 28,
+          "pilgrim": 11,
+          "port-uncertainty": 10,
+          "precursor-record": 67,
+          "price": 63,
+          "privacy": 10,
+          "promise": 27,
+          "public-record": 27,
+          "quiet-duty": 30,
+          "reconstruction": 30,
+          "regulation": 46,
+          "relic": 29,
+          "remnant-claims": 42,
+          "rent": 2,
+          "reopening": 44,
+          "return": 187,
+          "salvage": 17,
+          "sanctuary": 178,
+          "school-fair": 124,
+          "shipyards": 43,
+          "small-project": 117,
+          "split-news": 6,
+          "student": 36,
+          "support": 1,
+          "third-path": 33,
+          "tradition": 33,
+          "triage": 9,
+          "uneasy": 4,
+          "unit-citation": 14,
+          "war-post": 1,
+          "warranty": 15,
+          "wartime-home": 10,
+          "welfare": 13
+        },
+        "directorOutcomes": {
+          "declined": 1138,
+          "independent": 958,
+          "recovered": 24,
+          "reflected": 653,
+          "strained": 94,
+          "supported": 886
+        },
+        "dutyProofs": 0,
+        "dynastyHandoffs": 41,
+        "fieldProofs": 2107,
+        "guardianTransitions": 18,
+        "peopleChoices": {
+          "accept": 21,
+          "boundary": 1640,
+          "decline": 13,
+          "encourage": 1149,
+          "listen": 2983,
+          "mediate": 900,
+          "pass": 1433,
+          "repair": 793,
+          "support-a": 919,
+          "support-b": 924
+        },
+        "promotions": 1078,
+        "restores": 0,
+        "settlementActions": 1084,
+        "settlementCompleted": 999,
+        "venuePurchases": 17,
+        "venueRevenueChecks": 17
+      },
+      "paths": {
+        "business": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            13.0,
+            14.0,
+            15.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            67.4,
+            76.0,
+            80.6
+          ],
+          "terminal_cash_p10_50_90": [
+            3659807.0,
+            4103782.0,
+            5019181.0
+          ]
+        },
+        "civilian": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            7.0,
+            13.0,
+            13.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            62.4,
+            72.0,
+            79.0
+          ],
+          "terminal_cash_p10_50_90": [
+            920453.0,
+            2578822.0,
+            2956784.2
+          ]
+        },
+        "criminal": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            2.8,
+            13.0,
+            16.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            60.2,
+            71.0,
+            77.6
+          ],
+          "terminal_cash_p10_50_90": [
+            401627.4,
+            2943660.0,
+            4844962.4
+          ]
+        },
+        "force": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            10.6,
+            17.0,
+            17.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            70.2,
+            76.0,
+            81.6
+          ],
+          "terminal_cash_p10_50_90": [
+            1989498.0,
+            4341334.0,
+            5029445.4
+          ]
+        },
+        "military": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            6.2,
+            11.0,
+            14.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            47.2,
+            72.0,
+            79.2
+          ],
+          "terminal_cash_p10_50_90": [
+            477670.6,
+            2270568.0,
+            2990463.2
+          ]
+        },
+        "political": {
+          "entered": 14,
+          "highest_rank_p10_50_90": [
+            1.4,
+            5.0,
+            14.4
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            67.2,
+            73.0,
+            79.0
+          ],
+          "terminal_cash_p10_50_90": [
+            338334.2,
+            663491.0,
+            3701314.4
+          ]
+        }
+      },
+      "rank20": 0,
+      "rank_p10_50_90": [
+        2.0,
+        13.0,
+        17.0
+      ],
+      "rhythm_rates": {
+        "callback_answered_pct": 76.51,
+        "director_choices_per_observed_year": 0.59,
+        "exact_context_pct": 1.23,
+        "mandatory_active_pct": 1.2,
+        "new_near_repeat_pct": 27.18,
+        "quiet_eligible_pct": 90.05,
+        "ready_per_observed_year": 23.235
+      },
+      "rhythm_totals": {
+        "answeredInWindow": 4483,
+        "censoredEligible": 130,
+        "directorActualChapter3": 793,
+        "directorActualChoices": 3753,
+        "directorActualDeclines": 1138,
+        "directorActualExplicitClosed": 1646,
+        "directorEligible": 4368,
+        "directorExactContextCount": 29,
+        "directorExpiries": 0,
+        "directorFeatured": 2860,
+        "directorNewEligible": 2366,
+        "directorNewNearRepeat": 643,
+        "dueMoments": 0,
+        "expiredEligible": 1246,
+        "explicitDeclinedOrBoundary": 1412,
+        "featuredMoments": 18274,
+        "mandatoryActiveYears": 76,
+        "observedYears": 6359,
+        "quietEligibleYears": 5726,
+        "readyMoments": 147749,
+        "uniqueEligibleCallbacks": 5859,
+        "uniqueFeaturedCallbacks": 4687
+      },
+      "started": "2027-01-01T20:56:40Z",
+      "timing": "real\t3m44.303s\nuser\t4m3.526s\nsys\t0m7.974s",
+      "under_18_terminal": 0,
+      "version": "11.0.0-initial"
+    },
+    "110-final": {
+      "actual_annual_years": 6369,
+      "age_p10_50_90": [
+        63.9,
+        73.0,
+        80.0
+      ],
+      "apex_terminal_rank": 24,
+      "causal_ledger": {
+        "causalEffectCapYears": 0,
+        "causalEffectsObserved": 6051,
+        "causalLedgerYears": 6369,
+        "causalNoNewSourceYears": 4470,
+        "causalRecordCapYears": 0,
+        "causalRecordsObserved": 1918
+      },
+      "commit": "55fe8346016beac33c0e08c6e38c57693f23f41e",
+      "completed_lives": 90,
+      "credits_p10_50_90": [
+        403969.8,
+        2703945.0,
+        4526347.3
+      ],
+      "ended": "2027-01-01T21:46:56Z",
+      "intended_entries": 89,
+      "journal_sha256": "3042011473f371a92451b0eb804d21c325c87aa678c45144cbd93f86bfb96e89",
+      "log_sha256": "66d6282f9020d10b527e86cd7b4994d50764cc2347ff7e8114c037793c8ca598",
+      "negative_terminal_credits": 0,
+      "other_actual_aggregate": {
+        "businessActions": 89,
+        "businessYears": 875,
+        "directorChoices": {
+          "apprentice": 18,
+          "archive-access": 38,
+          "artifact": 11,
+          "bacta": 3,
+          "beacon": 13,
+          "berth": 21,
+          "border-memory": 12,
+          "budget": 26,
+          "citation": 6,
+          "citizens": 22,
+          "clan-council": 29,
+          "clan-pledge": 7,
+          "committee": 12,
+          "constitutional": 258,
+          "corporate-contract": 31,
+          "debt": 31,
+          "divided-loyalties": 25,
+          "doctrine-school": 119,
+          "exit": 31,
+          "first-paths": 13,
+          "friendship": 91,
+          "fringe-connection": 15,
+          "frontier-charter": 13,
+          "frontier-council": 329,
+          "grant": 1,
+          "guild-reputation": 5,
+          "handover": 22,
+          "home": 20,
+          "independent": 73,
+          "institution": 3,
+          "invoice": 73,
+          "lake": 1,
+          "layers": 1,
+          "levels": 92,
+          "local-archive": 10,
+          "local-library": 90,
+          "logbook": 23,
+          "long-memory": 12,
+          "market-pressure": 77,
+          "memory-box": 184,
+          "mixed-community": 199,
+          "moisture": 2,
+          "navigation-access": 24,
+          "neighbor": 188,
+          "network": 3,
+          "neutral-trade": 10,
+          "new-seals": 22,
+          "obligation": 16,
+          "orders": 11,
+          "ownership-record": 24,
+          "paperwork": 3,
+          "partnership": 66,
+          "petition": 30,
+          "pilgrim": 11,
+          "port-uncertainty": 19,
+          "precursor-record": 76,
+          "price": 62,
+          "privacy": 8,
+          "promise": 30,
+          "public-record": 28,
+          "quiet-duty": 33,
+          "reconstruction": 31,
+          "regulation": 48,
+          "relic": 31,
+          "remnant-claims": 46,
+          "rent": 2,
+          "reopening": 46,
+          "return": 199,
+          "salvage": 14,
+          "sanctuary": 180,
+          "school-fair": 124,
+          "shipyards": 45,
+          "small-project": 117,
+          "split-news": 3,
+          "student": 36,
+          "support": 1,
+          "third-path": 28,
+          "tradition": 31,
+          "triage": 4,
+          "uneasy": 3,
+          "unit-citation": 12,
+          "war-post": 1,
+          "warranty": 18,
+          "wartime-home": 10,
+          "welfare": 11
+        },
+        "directorOutcomes": {
+          "declined": 1129,
+          "independent": 969,
+          "recovered": 24,
+          "reflected": 651,
+          "strained": 94,
+          "supported": 900
+        },
+        "dutyProofs": 0,
+        "dynastyHandoffs": 41,
+        "fieldProofs": 2130,
+        "guardianTransitions": 18,
+        "peopleChoices": {
+          "accept": 16,
+          "boundary": 1626,
+          "decline": 14,
+          "encourage": 1202,
+          "listen": 3010,
+          "mediate": 910,
+          "pass": 1406,
+          "repair": 774,
+          "support-a": 911,
+          "support-b": 925
+        },
+        "promotions": 1046,
+        "restores": 0,
+        "settlementActions": 1060,
+        "settlementCompleted": 978,
+        "venuePurchases": 17,
+        "venueRevenueChecks": 17
+      },
+      "paths": {
+        "business": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            13.0,
+            14.0,
+            15.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            67.4,
+            76.0,
+            80.6
+          ],
+          "terminal_cash_p10_50_90": [
+            3659807.0,
+            4103782.0,
+            5019181.0
+          ]
+        },
+        "civilian": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            7.0,
+            13.0,
+            13.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            63.0,
+            70.0,
+            75.0
+          ],
+          "terminal_cash_p10_50_90": [
+            936330.6,
+            2473397.0,
+            2797469.8
+          ]
+        },
+        "criminal": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            2.8,
+            13.0,
+            16.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            49.6,
+            73.0,
+            78.6
+          ],
+          "terminal_cash_p10_50_90": [
+            243503.0,
+            2481477.0,
+            4334072.8
+          ]
+        },
+        "force": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            10.6,
+            17.0,
+            17.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            68.4,
+            75.0,
+            78.6
+          ],
+          "terminal_cash_p10_50_90": [
+            1989498.0,
+            4263879.0,
+            4622172.4
+          ]
+        },
+        "military": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            7.0,
+            11.0,
+            14.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            65.4,
+            71.0,
+            79.0
+          ],
+          "terminal_cash_p10_50_90": [
+            848748.2,
+            2270568.0,
+            3139601.8
+          ]
+        },
+        "political": {
+          "entered": 14,
+          "highest_rank_p10_50_90": [
+            1.4,
+            4.0,
+            13.8
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            63.6,
+            73.0,
+            81.0
+          ],
+          "terminal_cash_p10_50_90": [
+            360228.4,
+            635137.0,
+            2805213.0
+          ]
+        }
+      },
+      "rank20": 0,
+      "rank_p10_50_90": [
+        2.0,
+        13.0,
+        17.0
+      ],
+      "rhythm_rates": {
+        "callback_answered_pct": 77.1,
+        "director_choices_per_observed_year": 0.591,
+        "exact_context_pct": 0.93,
+        "mandatory_active_pct": 1.35,
+        "new_near_repeat_pct": 27.08,
+        "quiet_eligible_pct": 89.67,
+        "ready_per_observed_year": 23.238
+      },
+      "rhythm_totals": {
+        "answeredInWindow": 4515,
+        "censoredEligible": 109,
+        "directorActualChapter3": 798,
+        "directorActualChoices": 3767,
+        "directorActualDeclines": 1129,
+        "directorActualExplicitClosed": 1648,
+        "directorEligible": 4385,
+        "directorExactContextCount": 22,
+        "directorExpiries": 0,
+        "directorFeatured": 2854,
+        "directorNewEligible": 2371,
+        "directorNewNearRepeat": 642,
+        "dueMoments": 0,
+        "expiredEligible": 1232,
+        "explicitDeclinedOrBoundary": 1402,
+        "featuredMoments": 18274,
+        "mandatoryActiveYears": 86,
+        "observedYears": 6369,
+        "quietEligibleYears": 5711,
+        "readyMoments": 148006,
+        "uniqueEligibleCallbacks": 5856,
+        "uniqueFeaturedCallbacks": 4704
+      },
+      "started": "2027-01-01T21:42:39Z",
+      "timing": "real\t4m16.561s\nuser\t4m31.460s\nsys\t0m7.763s",
+      "under_18_terminal": 0,
+      "version": "11.0.0-career-corrections"
+    },
+    "114": {
+      "actual_annual_years": 6357,
+      "age_p10_50_90": [
+        62.0,
+        73.0,
+        80.0
+      ],
+      "apex_terminal_rank": 23,
+      "causal_ledger": {
+        "causalEffectCapYears": 0,
+        "causalEffectsObserved": 6088,
+        "causalLedgerYears": 6357,
+        "causalNoNewSourceYears": 4464,
+        "causalRecordCapYears": 0,
+        "causalRecordsObserved": 1911
+      },
+      "commit": "b7f1d4458bb51b5c0ad59ac4e28e8ef18ae4cfdf",
+      "completed_lives": 90,
+      "credits_p10_50_90": [
+        414087.9,
+        2855599.5,
+        4714294.8
+      ],
+      "ended": "2027-01-01T20:56:40Z",
+      "intended_entries": 89,
+      "journal_sha256": "1111424733ef1ccf0d85ee3ba8146dc2aebf2d9f95f246002b0ec471d7112598",
+      "log_sha256": "61fa0e4af77eceadd00b98dba4df946e09a61eb3d970bf53a199916754cf8009",
+      "negative_terminal_credits": 0,
+      "other_actual_aggregate": {
+        "businessActions": 88,
+        "businessYears": 874,
+        "directorChoices": {
+          "apprentice": 21,
+          "archive-access": 44,
+          "artifact": 6,
+          "bacta": 6,
+          "beacon": 11,
+          "berth": 18,
+          "border-memory": 12,
+          "budget": 26,
+          "citation": 6,
+          "citizens": 26,
+          "clan-council": 36,
+          "clan-pledge": 7,
+          "committee": 13,
+          "constitutional": 246,
+          "corporate-contract": 33,
+          "debt": 31,
+          "divided-loyalties": 26,
+          "doctrine-school": 122,
+          "exit": 32,
+          "first-paths": 13,
+          "friendship": 91,
+          "fringe-connection": 18,
+          "frontier-charter": 13,
+          "frontier-council": 332,
+          "grant": 1,
+          "guild-reputation": 5,
+          "handover": 28,
+          "home": 21,
+          "independent": 70,
+          "invoice": 66,
+          "lake": 1,
+          "layers": 1,
+          "levels": 92,
+          "local-archive": 10,
+          "local-library": 90,
+          "logbook": 16,
+          "long-memory": 11,
+          "market-pressure": 77,
+          "memory-box": 188,
+          "mixed-community": 197,
+          "moisture": 2,
+          "navigation-access": 33,
+          "neighbor": 195,
+          "network": 3,
+          "neutral-trade": 7,
+          "new-seals": 24,
+          "obligation": 15,
+          "orders": 11,
+          "ownership-record": 22,
+          "paperwork": 2,
+          "partnership": 65,
+          "petition": 28,
+          "pilgrim": 11,
+          "port-uncertainty": 10,
+          "precursor-record": 64,
+          "price": 63,
+          "privacy": 10,
+          "promise": 27,
+          "public-record": 27,
+          "quiet-duty": 30,
+          "reconstruction": 30,
+          "regulation": 46,
+          "relic": 29,
+          "remnant-claims": 42,
+          "rent": 2,
+          "reopening": 44,
+          "return": 186,
+          "salvage": 17,
+          "sanctuary": 182,
+          "school-fair": 124,
+          "shipyards": 43,
+          "small-project": 117,
+          "split-news": 6,
+          "student": 36,
+          "support": 1,
+          "third-path": 32,
+          "tradition": 33,
+          "triage": 9,
+          "uneasy": 4,
+          "unit-citation": 14,
+          "war-post": 1,
+          "warranty": 15,
+          "wartime-home": 10,
+          "welfare": 14
+        },
+        "directorOutcomes": {
+          "declined": 1134,
+          "independent": 956,
+          "recovered": 24,
+          "reflected": 661,
+          "strained": 94,
+          "supported": 880
+        },
+        "dutyProofs": 0,
+        "dynastyHandoffs": 40,
+        "fieldProofs": 2107,
+        "guardianTransitions": 18,
+        "peopleChoices": {
+          "accept": 20,
+          "boundary": 1631,
+          "decline": 15,
+          "encourage": 1141,
+          "listen": 2983,
+          "mediate": 901,
+          "pass": 1429,
+          "repair": 789,
+          "support-a": 923,
+          "support-b": 925
+        },
+        "promotions": 1077,
+        "restores": 0,
+        "settlementActions": 1086,
+        "settlementCompleted": 1045,
+        "venuePurchases": 17,
+        "venueRevenueChecks": 17
+      },
+      "paths": {
+        "business": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            13.0,
+            14.0,
+            15.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            67.4,
+            74.0,
+            80.6
+          ],
+          "terminal_cash_p10_50_90": [
+            3659807.0,
+            4103782.0,
+            5019174.2
+          ]
+        },
+        "civilian": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            7.0,
+            13.0,
+            13.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            62.4,
+            72.0,
+            79.0
+          ],
+          "terminal_cash_p10_50_90": [
+            920453.0,
+            2578822.0,
+            2956784.2
+          ]
+        },
+        "criminal": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            2.8,
+            13.0,
+            16.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            60.2,
+            71.0,
+            76.6
+          ],
+          "terminal_cash_p10_50_90": [
+            401627.4,
+            2943660.0,
+            4559657.0
+          ]
+        },
+        "force": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            10.6,
+            17.0,
+            17.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            70.2,
+            76.0,
+            81.6
+          ],
+          "terminal_cash_p10_50_90": [
+            1989498.0,
+            4341334.0,
+            5029445.4
+          ]
+        },
+        "military": {
+          "entered": 15,
+          "highest_rank_p10_50_90": [
+            6.2,
+            11.0,
+            14.0
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            47.2,
+            73.0,
+            79.6
+          ],
+          "terminal_cash_p10_50_90": [
+            477670.6,
+            2270568.0,
+            3031951.6
+          ]
+        },
+        "political": {
+          "entered": 14,
+          "highest_rank_p10_50_90": [
+            1.4,
+            5.0,
+            14.4
+          ],
+          "n": 15,
+          "terminal_age_p10_50_90": [
+            67.2,
+            73.0,
+            79.0
+          ],
+          "terminal_cash_p10_50_90": [
+            338334.2,
+            663491.0,
+            3702030.2
+          ]
+        }
+      },
+      "rank20": 0,
+      "rank_p10_50_90": [
+        2.0,
+        13.0,
+        17.0
+      ],
+      "rhythm_rates": {
+        "callback_answered_pct": 76.01,
+        "director_choices_per_observed_year": 0.59,
+        "exact_context_pct": 1.27,
+        "mandatory_active_pct": 1.2,
+        "new_near_repeat_pct": 27.18,
+        "quiet_eligible_pct": 90.15,
+        "ready_per_observed_year": 23.214
+      },
+      "rhythm_totals": {
+        "answeredInWindow": 4475,
+        "censoredEligible": 139,
+        "directorActualChapter3": 792,
+        "directorActualChoices": 3749,
+        "directorActualDeclines": 1134,
+        "directorActualExplicitClosed": 1645,
+        "directorEligible": 4365,
+        "directorExactContextCount": 30,
+        "directorExpiries": 0,
+        "directorFeatured": 2846,
+        "directorNewEligible": 2366,
+        "directorNewNearRepeat": 643,
+        "dueMoments": 0,
+        "expiredEligible": 1273,
+        "explicitDeclinedOrBoundary": 1407,
+        "featuredMoments": 18268,
+        "mandatoryActiveYears": 76,
+        "observedYears": 6357,
+        "quietEligibleYears": 5731,
+        "readyMoments": 147569,
+        "uniqueEligibleCallbacks": 5887,
+        "uniqueFeaturedCallbacks": 4694
+      },
+      "started": "2027-01-01T20:52:29Z",
+      "timing": "real\t4m11.130s\nuser\t4m32.838s\nsys\t0m8.658s",
+      "under_18_terminal": 0,
+      "version": "10.14.0"
+    }
+  },
+  "worker_sha256": "df918be54bc2106b823522429151de1f242aad03310f4562426e7c1d0d097c28"
+}
