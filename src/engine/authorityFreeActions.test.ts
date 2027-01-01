@@ -10,6 +10,8 @@ import { answerErrand } from './dockside';
 import { liveLegend, pitch } from './legends';
 import { act, options } from './galaxyPulse';
 import { executeRegimeDecree } from './household/property';
+import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {getJobMinimumAge} from './ageAndRoleGates';
 import { contacts } from './letters';
 import { dispatch, loads, quote } from './freight';
 import type { CharacterState } from './types';
@@ -112,7 +114,7 @@ test('guild-funded relief spends exactly one AP and no credits',()=>{
   assert.equal(dispatch(sent,catalog,'tatooine',loads[0],'relief'),sent);
 });
 
-test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and credit-free decrees charge no AP',()=>{
+test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and authorized executive decrees charge their actual fee but no AP',()=>{
   const s={...make(),credits:1000,sandboxRules:{...make().sandboxRules,unlimitedActions:true}};
   const move=options(s,catalog).find(m=>m.id==='seat');
   assert.ok(move);
@@ -121,11 +123,16 @@ test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and
   assert.notEqual(next,s);
   assert.equal(next.actionsRemaining,0);
   assert.equal(next.credits,760);
-  const sovereign={...make(),highestRankTier:20};
-  const decree=executeRegimeDecree(sovereign,'siphon_sector_treasury',catalog,()=>.999);
+  const job=catalog.jobs.find(j=>j.id==='cw_rep_supreme_chancellor')!;
+  assert.ok(job);
+  const sovereign=withFixtureAuthorityAppointment({...make(),age:Math.max(44,getJobMinimumAge(job)),credits:6000,currentJobId:job.id,highestRankTier:job.rankTier},catalog);
+  const decree=executeRegimeDecree(sovereign,'declare_emergency_powers',catalog,()=>.999);
   assert.equal(decree.ok,true,decree.message);
   assert.equal(decree.state.actionsRemaining,0);
-  assert.ok(decree.state.credits>=0);
-  const repeat=executeRegimeDecree(decree.state,'siphon_sector_treasury',catalog,()=>.999);
+  assert.equal(decree.state.credits,0,'the authorized decree pays its exact private fee, no payout');
+  const repeat=executeRegimeDecree(decree.state,'declare_emergency_powers',catalog,()=>.999);
   assert.equal(repeat.state,decree.state);
+  const historic={...sovereign,currentJobId:null,careerHistory:sovereign.careerHistory.map(h=>({...h,endYear:sovereign.currentYear}))};
+  assert.equal(executeRegimeDecree(historic,'siphon_sector_treasury',catalog,()=>.999).state,historic,'historical rank never authorizes a private levy');
+  assert.equal(executeRegimeDecree(sovereign,'siphon_sector_treasury',catalog,()=>.999).state,sovereign,'even a current office cannot draw from an unowned public treasury');
 });
