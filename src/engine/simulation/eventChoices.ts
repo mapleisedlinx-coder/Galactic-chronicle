@@ -64,6 +64,7 @@ import {
 import { getLegacyScore } from '../legacyAndCharity';
 import { incarcerateCharacter } from '../prisonAndCrime';
 import { checkEventChoiceAvailable } from './eventSelection';
+import {organicPromotionPrefix,promotionDeclineChoice} from './pulse/career';
 
 /**
  * Resolves a branching random event choice, supporting Step 4B `stat_check`,
@@ -90,6 +91,10 @@ export function resolveEventChoice(
   if (choiceId === 'age_safe_observe' && state.age < 18 && !event.choices.some(c => checkEventChoiceAvailable(state,c,catalog,event).eligible)) {
     return {state:{...state,pendingEventId:null,pendingProceduralEvent:null},success:true,message:'You let your guardians handle this situation. No personal commitment was made.'};
   }
+  // Existing saves may contain a pre-binding review with only paid options.
+  // The explicit neutral closure remains available without granting pay or stats.
+  if(event.id.startsWith(organicPromotionPrefix)&&choiceId===promotionDeclineChoice.id)return {
+    state:{...state,pendingEventId:null,pendingProceduralEvent:null,triggeredUniqueEvents:[...new Set([...state.triggeredUniqueEvents,'seen:'+event.id])]},success:true,message:'You declined this review and kept your existing appointment.'};
   const choice = event.choices.find((c) => c.id === choiceId);
   if (!choice) return { state, success: false, message: 'Invalid choice.' };
 

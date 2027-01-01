@@ -8,7 +8,10 @@ import { catalogForCharacter } from '../governance/registry';
 import { servicePostingId } from '../serviceJobCatalog';
 import { syncServicePosting } from '../serviceObligations';
 import { settleBusinessCareerExit } from '../businessExit';
-import { getJobMinimumAge } from '../ageAndRoleGates';
+import { AGE_GATES, getJobMinimumAge, isAgeInRange } from '../ageAndRoleGates';
+import { getRequiredPlanetsForJob } from '../jobLocation';
+import { getMeritSpecialty } from './jobMeritProfiles';
+import { recordCareerTransition } from '../careerNetwork';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
 import type {
@@ -52,7 +55,7 @@ import { cachedEraJobs, findCachedJob } from './catalogLoader';
 
 /**
  * Evaluates whether a character is eligible to immediately assume a Galactic Era Transition's
- * assigned `new_job_id` (checking minimum age, Force sensitivity, and species restrictions).
+ * assigned `new_job_id` (checking age, Force, species, origin and actual local posting).
  * Children below the job's minimum age are safely deferred to Youth Dependent status instead
  * of starting an age-inappropriate adult career during special galactic events.
  */
@@ -112,6 +115,19 @@ export function evaluateTransitionJobEligibility(
     };
   }
 
+  if (!targetJob) return { eligible: false, job: null, minAge, reason: 'Posting unavailable in the destination era' };
+  if (targetJob.requirements.originId && targetJob.requirements.originId !== state.originId) {
+    return { eligible: false, job: targetJob, minAge, reason: 'Requires the designated service upbringing' };
+  }
+  const required = getRequiredPlanetsForJob(targetJob, catalog);
+  const declared = targetJob.requirements.planetIds;
+  if (!catalog.planets.some(p => p.id === state.currentPlanetId) ||
+      (declared?.length && !declared.includes(state.currentPlanetId)) ||
+      (required.length && !required.some(p => p.id === state.currentPlanetId))) {
+    return { eligible: false, job: targetJob, minAge, reason: required.length
+      ? 'Requires a local posting on ' + required.map(p => p.name).join(' or ')
+      : 'No verified local posting is available' };
+  }
   return {
     eligible: true,
     job: targetJob,
@@ -137,13 +153,14 @@ export function resolveTransitionContinuationJob(
 ): TransitionContinuationResolution {
   const destJobs: JobData[] = (() => {
     if (targetEraJobs && targetEraJobs.length > 0) {
-      return targetEraJobs;
+      return targetEraId ? targetEraJobs.filter(j => j.era.includes(targetEraId)) : targetEraJobs;
     }
     if (targetEraId) {
       const fromCatalog = (catalog.jobs ?? []).filter((j) => j.era.includes(targetEraId));
       if (fromCatalog.length > 0) return fromCatalog;
       const fromCache = cachedEraJobs(targetEraId);
-      if (fromCache && fromCache.length > 0) return fromCache;
+      if (fromCache && fromCache.length > 0) return fromCache.filter(j => j.era.includes(targetEraId));
+      return [];
     }
     return catalog.jobs ?? [];
   })();
@@ -160,10 +177,7 @@ export function resolveTransitionContinuationJob(
     const fromOtherEra = findCachedJob(state.currentJobId);
     if (fromOtherEra) return fromOtherEra;
 
-    const activeHistory =
-      state.careerHistory.find((e) => e.endYear === null && e.jobId === state.currentJobId) ??
-      [...state.careerHistory].reverse().find((e) => e.jobId === state.currentJobId) ??
-      [...state.careerHistory].reverse()[0];
+    const activeHistory = state.careerHistory.find((e) => e.endYear === null && e.jobId === state.currentJobId);
 
     if (activeHistory) {
       return {
@@ -203,6 +217,9 @@ export function resolveTransitionContinuationJob(
   const previousJobTitle = prevJob?.title ?? null;
   const previousTrack = prevJob ? classifyCareerAuthorityTrack(prevJob).trackCategory : null;
   const previousArchetype = prevJob ? getJobArchetype(prevJob) : null;
+  const previousSpecialty = prevJob && previousArchetype ? getMeritSpecialty(prevJob, previousArchetype) : null;
+  const transferable = (job: JobData) => !!previousSpecialty && !!previousArchetype &&
+    getJobArchetype(job) === previousArchetype && getMeritSpecialty(job,getJobArchetype(job)) === previousSpecialty;
   const preservedTenureYears = hadActiveJob ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
   const preservedPromotionMerit = hadActiveJob ? Math.max(0, state.promotionMerit ?? 0) : (state.promotionMerit ?? 0);
 
@@ -221,8 +238,13 @@ export function resolveTransitionContinuationJob(
     };
   }
 
-  let seedCheck = evaluateTransitionJobEligibility(state, choiceJobId, catalog, destJobs);
-  const continuityCap=previousRankTier??1;
+  const checkDestination=(jobId:string) => {
+    const result=evaluateTransitionJobEligibility(state,jobId,catalog,destJobs);
+    return result.job && (!destJobs.some(j=>j.id===result.job!.id) || result.job.faction!==targetFactionId)
+      ? {...result,eligible:false,reason:'Posting unavailable in the destination faction or era'} : result;
+  };
+  let seedCheck = checkDestination(choiceJobId);
+  const continuityCap=seedCheck.job&&transferable(seedCheck.job)?previousRankTier??1:1;
   if(seedCheck.eligible&&seedCheck.job&&seedCheck.job.rankTier>continuityCap){
     const desired=seedCheck.job;
     // Prefer the actual entry/predecessor of the advertised career ladder over
@@ -233,15 +255,15 @@ export function resolveTransitionContinuationJob(
         [j.promotionPath.nextJobId,...(j.promotionPath.branchJobIds??[])].some(id=>id&&frontier.includes(id)));
       frontier=predecessors.map(j=>j.id);for(const id of frontier)ancestors.add(id);
     }
-    const entry=destJobs.filter(j=>j.faction===targetFactionId&&j.rankTier<=continuityCap&&evaluateTransitionJobEligibility(state,j.id,catalog,destJobs).eligible)
+    const entry=destJobs.filter(j=>j.faction===targetFactionId&&j.rankTier<=(transferable(j)?previousRankTier??1:1)&&checkDestination(j.id).eligible)
       .sort((a,b)=>Number(ancestors.has(b.id))-Number(ancestors.has(a.id))||
         Number(classifyCareerAuthorityTrack(b).trackCategory===classifyCareerAuthorityTrack(desired).trackCategory)-Number(classifyCareerAuthorityTrack(a).trackCategory===classifyCareerAuthorityTrack(desired).trackCategory)||
         Number(getJobArchetype(b)===getJobArchetype(desired))-Number(getJobArchetype(a)===getJobArchetype(desired))||b.rankTier-a.rankTier||a.id.localeCompare(b.id))[0];
-    seedCheck=entry?evaluateTransitionJobEligibility(state,entry.id,catalog,destJobs):{...seedCheck,eligible:false,reason:'Cannot gain an unearned rank through an era transition.'};
+    seedCheck=entry?checkDestination(entry.id):{...seedCheck,eligible:false,reason:'Cannot gain an unearned rank through an era transition.'};
   }
   if(state.speciesId==='clone'&&state.serviceObligation?.group==='clone'&&state.serviceObligation.status==='active'&&targetEraId&&targetFactionId!=='independent_civilian'&&state.age>=10){
     const root=servicePostingId(targetEraId,'clone',targetFactionId);
-    const available=destJobs.filter(j=>j.id===root||j.id.startsWith(root+'_t')).filter(j=>evaluateTransitionJobEligibility(state,j.id,catalog,destJobs).eligible).sort((a,b)=>b.rankTier-a.rankTier);
+    const available=destJobs.filter(j=>j.id===root||j.id.startsWith(root+'_t')).filter(j=>checkDestination(j.id).eligible).sort((a,b)=>b.rankTier-a.rankTier);
     const candidate=available.find(j=>j.rankTier<=(previousRankTier??1));
     if(candidate)return {eligible:true,job:candidate,minAge:getJobMinimumAge(candidate),reason:null,matchedFromCareer:true,previousJobTitle,previousRankTier,previousTrack,preservedTenureYears,preservedPromotionMerit};
   }
@@ -256,7 +278,7 @@ export function resolveTransitionContinuationJob(
       previousRankTier: null,
       previousTrack: null,
       preservedTenureYears: 0,
-      preservedPromotionMerit,
+      preservedPromotionMerit: 0,
     };
   }
 
@@ -278,7 +300,7 @@ export function resolveTransitionContinuationJob(
     seedCheck.job &&
     seedCheck.job.faction === targetFactionId &&
     seedCheck.job.rankTier === previousRankTier &&
-    classifyCareerAuthorityTrack(seedCheck.job).trackCategory === previousTrack
+    transferable(seedCheck.job)
   ) {
     return {
       ...seedCheck,
@@ -293,8 +315,8 @@ export function resolveTransitionContinuationJob(
 
   // Gather all eligible destination jobs in targetFactionId
   const eligibleFactionJobs = destJobs.filter((candidate) => {
-    if (candidate.faction !== targetFactionId||candidate.rankTier>previousRankTier) return false;
-    return evaluateTransitionJobEligibility(state, candidate.id, catalog, destJobs).eligible;
+    if (candidate.faction !== targetFactionId || candidate.rankTier>previousRankTier || !transferable(candidate)) return false;
+    return checkDestination(candidate.id).eligible;
   });
 
   if (eligibleFactionJobs.length === 0) {
@@ -304,12 +326,12 @@ export function resolveTransitionContinuationJob(
       previousJobTitle,
       previousRankTier,
       previousTrack,
-      preservedTenureYears: seedCheck.eligible ? preservedTenureYears : 0,
-      preservedPromotionMerit,
+      preservedTenureYears: 0,
+      preservedPromotionMerit: 0,
     };
   }
 
-  // Prefer candidates in the same specialty track; fall back to all eligible jobs in targetFactionId
+  // Only actual transferable work keeps prior rank and tenure; prefer the same authority track within that specialty.
   const sameTrackCandidates = previousTrack
     ? eligibleFactionJobs.filter(
         (candidate) => classifyCareerAuthorityTrack(candidate).trackCategory === previousTrack
@@ -344,12 +366,7 @@ export function resolveTransitionContinuationJob(
   });
 
   const matchedJob = sortedCandidates[0]!;
-  const matchedEligibility = evaluateTransitionJobEligibility(
-    state,
-    matchedJob.id,
-    catalog,
-    destJobs
-  );
+  const matchedEligibility = checkDestination(matchedJob.id);
 
   return {
     ...matchedEligibility,
@@ -501,6 +518,14 @@ export function resolveEraTransition(
 
   // Handle Tier 15+ True Supremacy Timeline Divergence Choice inside Era Transition
   if (choice.isTimelineDivergence) {
+    if (!isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
+      return {
+        state,
+        success: false,
+        message: `The sovereign appointment requires Age ${AGE_GATES.SOVEREIGN_DIVERGENCE}+; you may preserve your current posting.`,
+        nextEraId: state.eraId,
+      };
+    }
     const profile = getTierAuthorityProfile(state, catalog);
     if (profile.rankTier < 15) {
       return {
@@ -636,7 +661,7 @@ export function resolveEraTransition(
   const retainedTenureYears = nextJobId ? continuation.preservedTenureYears : 0;
   const retainedPromotionMerit = nextJobId
     ? continuation.preservedPromotionMerit
-    : state.promotionMerit;
+    : 0;
 
   if (nextJobId) {
     const targetJob = continuation.job ?? getJobById(catalog, nextJobId);
@@ -661,9 +686,9 @@ export function resolveEraTransition(
         retainedTenureYears > 0
           ? `, retaining ${retainedTenureYears} yr${retainedTenureYears === 1 ? '' : 's'} of service tenure`
           : '';
-      resolvedNarrative = `${choice.outcome_text} Continuing at your rank tier as ${targetJob.title} (Tier ${targetJob.rankTier}${tenureClause}).`;
-    } else if(targetJob&&targetJob.id!==choice.new_job_id){
-      resolvedNarrative=`The transition opens a new path under ${getFactionById(catalog,choice.new_faction_id)?.name??choice.new_faction_id}. Your actual posting is ${targetJob.title} (Tier ${targetJob.rankTier}); higher ranks must be earned through your career.`;
+      resolvedNarrative = `${choice.outcome_text} Continuing in your profession as ${targetJob.title} (Tier ${targetJob.rankTier}${tenureClause}).`;
+    } else if(targetJob&&(targetJob.id!==choice.new_job_id||continuation.previousJobTitle)){
+      resolvedNarrative=`The transition opens a new path under ${getFactionById(catalog,choice.new_faction_id)?.name??choice.new_faction_id}. Your actual posting is ${targetJob.title} (Tier ${targetJob.rankTier}); prior tenure and promotion merit do not transfer to this new appointment. Higher ranks must be earned through your career.`;
     }
   } else if (choice.new_job_id && continuation.reason) {
     const targetFactionName =
@@ -790,11 +815,14 @@ export function resolveEraTransition(
     }
   }
 
+  const settled=reconcileElectionEraTransition(state,syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog),catalog);
+  const destinationJob=settled.currentJobId===nextJobId?continuation.job:getJobById(catalog,settled.currentJobId);
+  const appointed=recordCareerTransition(state,settled,catalog,destinationJob??undefined);
   return {
     success: true,
     message: survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative,
     nextEraId: transition.to_era,
-    state: beginThread(reconcileElectionEraTransition(state,syncServicePosting(settleBusinessCareerExit(state,guardedTransitionState,catalog,'forced exit'),catalog),catalog), 'era', transition.title + ' · ' + choice.label,
+    state: beginThread(appointed, 'era', transition.title + ' · ' + choice.label,
       { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
   };
 }

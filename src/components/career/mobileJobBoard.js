@@ -330,6 +330,7 @@ export function MobileJobBoardView({
                       {
                         key: req.id,
                         'data-requirement-met': String(req.met),
+                        'data-requirement-id': req.id,
                         className: `flex items-start gap-2 ${
                           req.met ? 'text-[#A7F3D0]' : 'text-[#CBD5E1]'
                         }`,
@@ -343,7 +344,7 @@ export function MobileJobBoardView({
                             className: 'w-3.5 h-3.5 text-[#E0A43E] shrink-0 mt-0.5',
                             'aria-hidden': 'true',
                           }),
-                      h('span', null, req.label)
+                      h('span', { className:'min-w-0 break-words leading-relaxed' }, req.label)
                     )
                   )
                 ),

@@ -342,6 +342,9 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         Retains {retainedYears} yr{retainedYears === 1 ? '' : 's'} tenure
                       </span>
                     )}
+                    {!isDivergence && !isPreservation && continuation.eligible && !continuation.matchedFromCareer && continuation.previousJobTitle && ((state.yearsInCurrentJob ?? 0) > 0 || (state.promotionMerit ?? 0) > 0) && (
+                      <span className="text-[#CBD5E1]">New appointment · prior tenure and merit do not transfer</span>
+                    )}
                     {typeof choice.force_alignment_delta === 'number' &&
                       choice.force_alignment_delta !== 0 && (
                         <span

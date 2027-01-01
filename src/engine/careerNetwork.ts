@@ -204,6 +204,22 @@ export function recordCareerPromotion(before:Life,after:Life,c:GameCatalog,job:J
  return {...after,relationships:scopeRelations(after,employer.id),workplace:after.workplace&&!same?{...after.workplace,salaryBonusPct:0}:after.workplace,
   careerNetwork:{...n,active:employer,assignedYear:after.currentYear,notice:undefined,records:[...n.records,employer.name+' confirmed the promotion to '+job.title+'.'].slice(-50)}};
 }
+/** A historical transition settles a new local appointment, never a promotion or a remote reassignment. */
+export function recordCareerTransition(before:Life,after:Life,c:GameCatalog,job?:JobData):Life {
+ if(before.id!==after.id||before.currentYear!==after.currentYear||before.eraId===after.eraId)return after;
+ if(after.sandboxRules?.challenge!=null)return after;
+ if(!after.alive||after.age<18||!job||after.currentJobId!==job.id||job.id.startsWith('elected_')||
+   !job.era.includes(after.eraId)||!c.planets.some(p=>p.id===after.currentPlanetId))return clearCareerAppointment(after);
+ const rows=after.careerHistory.filter(r=>r.endYear==null);
+ if(rows.length!==1||rows[0].jobId!==job.id||rows[0].title!==job.title||rows[0].factionId!==job.faction||
+   rows[0].rankTier!==job.rankTier||rows[0].startYear!==after.currentYear)return clearCareerAppointment(after);
+ const required=getRequiredPlanetsForJob(job,c);
+ if((job.requirements.planetIds?.length&&!job.requirements.planetIds.includes(after.currentPlanetId))||
+   (required.length&&!required.some(p=>p.id===after.currentPlanetId)))return clearCareerAppointment(after);
+ const n=careerNetwork(after),employer=employerFor(after,c,job),same=n.active?.id===employer.id;
+ return {...after,relationships:scopeRelations(after,employer.id),workplace:after.workplace&&!same?{...after.workplace,salaryBonusPct:0}:after.workplace,
+   careerNetwork:{...n,active:employer,assignedYear:after.currentYear,notice:undefined,records:[...n.records,employer.name+' confirmed the new-era appointment as '+job.title+'.'].slice(-50)}};
+}
 function addNote(s:Life,title:string,body:string):Life{
  return {...s,chronicle:prependChronicle(makeChronicle(s,'careerNetwork','career',title,body),s.chronicle)};
 }

@@ -1,5 +1,5 @@
 import type { CharacterState, EraTransition, GameCatalog, TransitionChoice } from '../types';
-import { AGE_GATES } from '../ageAndRoleGates';
+import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { getTierAuthorityProfile } from './authority';
 import { findJobInStateOrCatalog } from './registry';
 
@@ -105,8 +105,9 @@ export function getHighTierTransitionChoices(
     };
   }
 
-  // Sub-Tier-15 officers (Tier 6-14) can preserve their faction; True Supremacy begins at Tier 15+
-  if (profile.rankTier < 15) {
+  // The new sovereign appointment itself requires age 22; an eligible young officer
+  // can preserve the current role, but cannot claim an ineligible generated office.
+  if (profile.rankTier < 15 || !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
     return [preservationChoice];
   }
 

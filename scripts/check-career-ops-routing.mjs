@@ -207,6 +207,65 @@ try {
   assert.deepEqual(errors,[]);
   console.log('Ordinary and mid-career promotions require real work, reject repeat proof, survive reload, and reset proof on actual promotion.');
 
+  // Personal ceiling clarity is shared by the actual registry and promotion
+  // readiness. The positive case buys/equips real gear in the game; no fake
+  // advancement proof, eligibility, currency or stat mutation is injected.
+  const capTarget=apexJobs.find(j=>j.id==='gcw_reb_high_general');assert.ok(capTarget);
+  const capLife={...life,currentJobId:baseJob.id,highestRankTier:baseJob.rankTier,yearsInCurrentJob:8,promotionMerit:100,
+    credits:100000,actionsRemaining:6,maxActionsPerYear:6,annualApLedger:undefined,careerHistory:heldHistory(life,baseJob,8),
+    stats:{...life.stats,intellect:55,combat:95,charisma:95,health:95,morale:95},
+    statProfile:{...life.statProfile,caps:{intellect:55,combat:100,charisma:100,forceLevel:100}},
+    shipCrew:[],loadout:{ownedItemIds:[],equippedBySlot:{}},unlockedMilestoneIds:[],mentorship:undefined,stronghold:undefined,loreMastery:undefined,
+    apexPromotionProof:undefined,activeInjury:null,careerNetwork:undefined,factionRep:{...life.factionRep,rebel_alliance:100}};
+  const capContext=await browser.newContext({viewport:{width:320,height:844},hasTouch:true,serviceWorkers:'block',reducedMotion:'reduce'});
+  await capContext.route('**/*',r=>r.request().url().startsWith(base)||/^(data|blob):/.test(r.request().url())?r.continue():r.abort());
+  await capContext.addInitScript(state=>{
+    if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
+    localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
+  },capLife);
+  const capPage=await capContext.newPage();capPage.setDefaultTimeout(25000);capPage.on('pageerror',e=>errors.push(e.message));
+  const capId=n=>capPage.getByTestId(n),readCap=()=>capPage.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+  const capMessage=/Personal ceiling 55; required 60\+.*Ordinary training alone cannot reach it/;
+  async function openCapPromotion(){
+    await capId('mobile-tab-path').click();await capId('path-subtab-duty').click();
+    const check=capId('promotion-checklist-'+capTarget.id);await check.waitFor();
+    return check.locator('[data-checklist-kind="stat"][data-checklist-label="Intellect"]');
+  }
+  async function openCapRegistry(){
+    await capId('mobile-tab-path').click();await capId('path-subtab-jobs').click();
+    const registry=capId('career-registry-section');await registry.waitFor();
+    if(await registry.getAttribute('data-collapsed')==='true')await registry.locator(':scope > button').first().click();
+    await capId('job-scope-all').click();await registry.getByRole('searchbox',{name:'Search career registry'}).fill(capTarget.title);
+    const card=capId('job-card-'+capTarget.id);await card.waitFor();if(!await card.evaluate(el=>el.open))await card.locator(':scope > summary').click();
+    return {card,row:card.locator('[data-requirement-id="stat_intellect"]')};
+  }
+  async function noCapOverflow(row){
+    for(const width of [320,390]){await capPage.setViewportSize({width,height:844});assert.ok(await capPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));}
+    await capPage.setViewportSize({width:320,height:844});
+  }
+  await capPage.goto(base);await capId('title-continue-btn').click();await capId('life-story').waitFor();
+  let capPromotion=await openCapPromotion();await capPromotion.waitFor();assert.equal(await capPromotion.getAttribute('data-checklist-met'),'false');
+  assert.match(await capPromotion.innerText(),capMessage);assert.equal(await capPromotion.getByRole('button',{name:'Boost Intellect'}).count(),0);
+  assert.equal(await capId('promote-branch-btn-'+capTarget.id).isEnabled(),false);await noCapOverflow(capPromotion);
+  let capRegistry=await openCapRegistry();await capRegistry.row.waitFor();assert.equal(await capRegistry.row.getAttribute('data-requirement-met'),'false');assert.match(await capRegistry.row.innerText(),capMessage);await noCapOverflow(capRegistry.row);
+  assert.equal(await capRegistry.card.getByRole('button',{name:'Apply for '+capTarget.title}).isEnabled(),false);
+  // Actual equipment drawer; a documented loadout action raises personal cap
+  // and the effective check. The result is saved before re-reading both views.
+  await capId('mobile-tab-assets').click();const gearSub=capId('life-subtab-gear');await capId('life-subtab-grid').waitFor();
+  if(!await gearSub.isVisible()&&await capId('life-subtab-collapse-toggle').isVisible())await capId('life-subtab-collapse-toggle').click();await gearSub.click();
+  for(const section of ['gear-advanced-drawer']){const el=capId(section);await el.waitFor();if(await el.getAttribute('data-collapsed')==='true')await el.locator(':scope > button').click();}
+  await capId('gear-advanced-consoles-tab-stronghold').click();const loadout=capId('life-loadout-section');await loadout.waitFor();if(await loadout.getAttribute('data-collapsed')==='true')await loadout.locator(':scope > button').click();
+  const implant=capId('loadout-item-cyber_aj6_cognitive');await implant.waitFor();const preGear=await readCap();
+  await implant.getByRole('button',{name:/Buy & Equip/}).click();
+  await capPage.waitForFunction(()=>{const slot=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')||'{}').slot_1;return typeof slot?.revision==='string'&&slot.state.loadout?.equippedBySlot?.cyber_implant==='cyber_aj6_cognitive';});
+  const equipped=await readCap();assert.equal(equipped.credits,preGear.credits-6000);assert.equal(equipped.currentJobId,baseJob.id);
+  await capPage.reload();await capId('title-continue-btn').click();await capId('life-story').waitFor();
+  capPromotion=await openCapPromotion();await capPromotion.waitFor();assert.equal(await capPromotion.getAttribute('data-checklist-met'),'true');assert.doesNotMatch(await capPromotion.innerText(),/Ordinary training alone/);
+  assert.equal(await capId('promote-branch-btn-'+capTarget.id).isEnabled(),false,'equipment cannot replace actual work proof');
+  capRegistry=await openCapRegistry();await capRegistry.row.waitFor();assert.equal(await capRegistry.row.getAttribute('data-requirement-met'),'true');assert.doesNotMatch(await capRegistry.row.innerText(),/Ordinary training alone/);
+  assert.equal(await capRegistry.card.getByRole('button',{name:'Apply for '+capTarget.title}).isEnabled(),false,'equipment cannot grant an unearned appointment');await noCapOverflow(capRegistry.row);
+  await capContext.close();assert.deepEqual(errors,[]);console.log('Actual mobile registry/promotion explain current personal ceiling; paid cap-changing gear removes only the stat block, persists after reload, and grants no rank.');
+
 
 } finally {
   await browser?.close();
