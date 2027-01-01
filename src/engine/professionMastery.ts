@@ -1,4 +1,5 @@
-import {careerAttendance} from './careerNetwork';
+import {careerAttendanceForJob} from './careerStationCore';
+import {catalogForCharacter} from './governance/registry';
 import type { CharacterState, GameCatalog, JobData, JobOperationDef, JobMinigameDef } from './types';
 import { getMasteryCase, masterySpecialties } from './professionMasteryCases';
 import { lifeDecisionBusy } from './lifeAvailability';
@@ -130,7 +131,8 @@ export function getProfessionMastery(state:CharacterState,catalog:GameCatalog) {
   const active=state.careerNetwork?.owner===state.id?state.careerNetwork.active:undefined;
   const employer=!youth&&active?.specialty===specialty&&active.factionId===job.faction?active:undefined;
   const mentor=employer&&state.relationships.find(p=>p.alive!==false&&!p.detained&&p.workplaceEmployer===employer.id&&(p.role==='Boss'||p.role==='Professional mentor')&&p.affinity>=65);
-  const practicalLock=state.careerNetwork?.active?careerAttendance(state,catalog).dutyLock:undefined;
+  const attendanceCatalog=state.careerNetwork?.active?catalogForCharacter(catalog,state):catalog;
+  const practicalLock=state.careerNetwork?.active?careerAttendanceForJob(state,attendanceCatalog,getJobById(attendanceCatalog,state.currentJobId)).dutyLock:undefined;
   const cases=([
     {id:'review',label:youth?'Submit instructor-reviewed practice portfolio':situation.review,task:band===0?foundation.title:specialist.title,stat:safeStat(specialist.stat),threshold:spec.threshold,grade:'certified' as const,meritBonus:10,failMorale:3,failRep:0},
     {id:'demonstration',label:youth?'Complete instructor-supervised practical demonstration':situation.demonstration,task:masterwork.title,stat:safeStat(masterwork.stat),threshold:spec.threshold+9,grade:'distinguished' as const,meritBonus:20,failMorale:youth?3:6,failRep:youth?0:3},

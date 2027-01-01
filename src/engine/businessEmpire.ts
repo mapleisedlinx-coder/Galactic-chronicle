@@ -1,3 +1,5 @@
+import {getBusinessTierFromJobId} from './businessCareer';
+export {getBusinessTierFromJobId} from './businessCareer';
 import {siteExposure} from './economicExposure';
 import { difficultyPolicy } from './difficulty';
 import { lifeDecisionBusy } from './lifeAvailability';
@@ -95,15 +97,6 @@ const STAGE_TABLE: readonly Omit<BusinessStageMeta, 'tier'>[] = [
   { stageLabel: 'Galactic Megacorporation', maxStaff: 210000, maxBranches: 27, hireBatchSize: 20000, hireBatchCost: 1450000, branchOpenCost: 2200000, expansionDriveCost: 450000 },
   { stageLabel: 'Galactic Megacorporation', maxStaff: 250000, maxBranches: 30, hireBatchSize: 25000, hireBatchCost: 1750000, branchOpenCost: 2750000, expansionDriveCost: 550000 },
 ];
-
-export function getBusinessTierFromJobId(jobId: string | null | undefined): number {
-  if (!jobId) return 0;
-  if (/_civ_business_owner$/i.test(jobId)) return 1;
-  const match = jobId.match(/_civ_business_owner_t(\d+)$/i);
-  if (!match) return 0;
-  const parsed = Number.parseInt(match[1], 10);
-  return Number.isFinite(parsed) ? clamp(parsed, 1, 20) : 0;
-}
 
 /** A company is acquired through the career ladder or succession, not a settings action. */
 export function checkBusinessEmpireAccess(state: CharacterState, catalog: GameCatalog, advanced = false): string | null {

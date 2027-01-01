@@ -1,4 +1,4 @@
-import {careerAttendance} from './careerNetwork';
+import {careerAttendanceForJob} from './careerStationCore';
 import {canonicalGearStipendTotal} from './gearStipendTerms';
 import {getJobCatalogIndices} from './catalogJobLookup';
 import { isScenarioCurrentJob } from './sovereignScenario/model';
@@ -770,6 +770,7 @@ export function checkFunMinigameEligibility(
 }
 
 export function checkJobMinigameEligibility(state: CharacterState, mg: JobMinigameDef, catalog: GameCatalog): EligibilityResult {
+  catalog=catalogForCharacter(catalog,state);
   const reasons: string[] = [];
   const job = getJobById(catalog, state.currentJobId);
   if (!state.alive) reasons.push('Character is deceased');
@@ -777,7 +778,7 @@ export function checkJobMinigameEligibility(state: CharacterState, mg: JobMiniga
   if (state.prison) reasons.push('Unavailable while incarcerated');
   if (lifeDecisionBusy(state) || state.pendingProceduralEvent) reasons.push('Resolve active alert first');
   if(state.retirement || (job && !job.era.includes(state.eraId))) reasons.push('No active assignment in this era');
-  const attendance=careerAttendance(state,catalog);if(attendance.dutyLock)reasons.push(attendance.dutyLock);
+  const attendance=careerAttendanceForJob(state,catalog,job);if(attendance.dutyLock)reasons.push(attendance.dutyLock);
   const canonical = job && mg.jobId === job.id ? getMinigamesForJob(job, catalog).find(v => v.id === mg.id && v.type === mg.type) : undefined;
   if (!job || !canonical) {
     reasons.push('Duty minigame is not part of your active assignment');

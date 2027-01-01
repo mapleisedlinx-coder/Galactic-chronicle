@@ -1,4 +1,4 @@
-import {isScenarioCurrentJob} from './sovereignScenario/model';
+import {canonicalCareerEmployerKey,verifiedCareerStation,careerAttendanceForJob,type CareerStation} from './careerStationCore';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {catalogForCharacter} from './governance/registry';
 import {difficultyPolicy} from './difficulty';
@@ -56,7 +56,7 @@ export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):E
  }
  const planet=c.planets.find(p=>p.id===s.currentPlanetId)?.name??'Local';
  const faction=c.factions.find(f=>f.id===job.faction)?.shortName??'Independent';
- return {id:[job.faction,s.currentPlanetId,...(job.civilianInstitution?[job.civilianInstitution.lineId]:[]),specialty].join('/'),planetId:s.currentPlanetId,factionId:job.faction,specialty,civilianLineId:job.civilianInstitution?.lineId,
+ return {...canonicalCareerEmployerKey(job,s.currentPlanetId),
  name:job.civilianInstitution ? job.civilianInstitution.employerName+' · '+planet : (getBusinessTierFromJobId(job.id)&&s.businessEmpire?.companyName)||((job.faction==='independent_civilian'?planet:faction+' · '+planet)+' '+institutions[specialty])};
 }
 /** Adopt the real appointment into the network, including automatic postings,
@@ -118,35 +118,18 @@ function scopeRelations(s:Life,employerId:string|undefined){
 }
 /** Only a documented active history row and canonical employer identify a station.
  * A visit abroad never creates a new employment station. */
-export function actualCareerStation(s:Life,raw:GameCatalog):{job:JobData;employer:Employer;historyIndex:number;startedYear:number}|undefined {
- const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId),n=careerNetwork(s),employer=n.active;
- if(!job||!employer||!s.alive||!isJobAgeEligible(s.age,job)||!job.era.includes(s.eraId)||!c.planets.some(p=>p.id===employer.planetId)||
-  (job.requirements.species?.length&&!job.requirements.species.includes(s.speciesId))||(job.requirements.originId&&job.requirements.originId!==s.originId)||((job.requirements.force.requiredSensitive||job.requirements.force_sensitivity)&&!s.forceSensitive))return;
- const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===employer.planetId))return;
- const rows=s.careerHistory.map((h,i)=>({h,i})).filter(x=>x.h.endYear==null);
- const row=rows[0];
- if(rows.length!==1||!row||row.h.jobId!==job.id||row.h.title!==job.title||row.h.factionId!==job.faction||row.h.rankTier!==job.rankTier||
-  !Number.isSafeInteger(row.h.startYear)||row.h.startYear>s.currentYear||!Number.isSafeInteger(n.assignedYear)||n.assignedYear!>s.currentYear||n.assignedYear!<s.currentYear-s.age)return;
- const expected=employerFor({...s,currentPlanetId:employer.planetId},c,job);
- if(expected.id!==employer.id||expected.specialty!==employer.specialty||expected.factionId!==employer.factionId||expected.civilianLineId!==employer.civilianLineId)return;
- return {job,employer,historyIndex:row.i,startedYear:row.h.startYear};
+export function actualCareerStation(s:Life,raw:GameCatalog):CareerStation|undefined {
+ const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId);
+ return verifiedCareerStation(s,c,job);
 }
 /** Current physical station and documented employment are separate. A
  * regular employee who spends the annual boundary away keeps the appointment,
  * but receives no ordinary salary/service year until actually back on site.
  * Existing owner compensation and special public/service arrangements retain
  * their own accounting. No unverified legacy or projected travel creates work. */
-export function careerAttendance(s:Life,c:GameCatalog,destinationId=s.currentPlanetId){
- const station=actualCareerStation(s,c);
- const here=!!station&&station.employer.planetId===destinationId;
- const job=station?.job;
- const physical=!!job&&s.age>=18&&s.sandboxRules?.challenge==null&&!s.retirement&&!isScenarioCurrentJob(s)&&!s.electionState?.heldOffice&&
-   (!s.serviceObligation||s.serviceObligation.status==='released')&&!job.serviceGroup&&!getBusinessTierFromJobId(job.id)&&
-   !job.requirements.force.requiredSensitive&&!job.requirements.force_sensitivity&&
-   (job.faction==='independent_civilian'||!!job.civilianInstitution)&&['civilian_tech','medical_science','artisan_merchant'].includes(getJobArchetype(job));
- const unpaidAway=physical&&!here;
- const name=station&&c.planets.find(p=>p.id===station.employer.planetId)?.name;
- return {station,here,unpaidAway,dutyLock:unpaidAway?'Return to your documented workplace on '+(name??station!.employer.planetId)+' to perform duties. Ordinary wages and service years are paused while away.':undefined};
+export function careerAttendance(s:Life,raw:GameCatalog,destinationId=s.currentPlanetId){
+ const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId);
+ return careerAttendanceForJob(s,c,job,destinationId);
 }
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;
