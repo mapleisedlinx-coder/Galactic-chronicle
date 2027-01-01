@@ -1,0 +1,2020 @@
+{
+  "snapshot": "bdba13c538a9100f8cc6666e96aa4576613ee13a",
+  "cases": [
+    {
+      "index": 12159,
+      "era": "rise_of_first_order",
+      "jobId": "posting_rise_of_first_order_conscript_first_order_t3",
+      "tier": 3,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-service-predecessor-left-target-path",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b389-08c3f5bf5ceefd5b.jsonl",
+      "batchSha": "809a6ab775efb5ae01f3af56e36d669019855761",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 1,
+          "requestedSpecies": "human",
+          "requestedSite": null,
+          "species": "human",
+          "initialAge": 16,
+          "requestedMinimumAge": 16,
+          "world": "batuu",
+          "faction": "first_order",
+          "origin": "clone_barrack_ward",
+          "initialYear": 34,
+          "lifeSpan": [
+            72,
+            92
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 98,
+              "morale": 90,
+              "intellect": 33,
+              "combat": 34,
+              "charisma": 26
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 25,
+            "credits": 1966
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 98,
+              "morale": 90,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 98,
+              "morale": 90,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 74,
+            "combat": 82,
+            "charisma": 74,
+            "forceLevel": 84
+          },
+          "capLimited": [],
+          "forceSensitive": false,
+          "priorHistory": null
+        },
+        "servicePredecessor": {
+          "group": "conscript",
+          "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+          "targetJobId": "posting_rise_of_first_order_conscript_first_order_t3",
+          "pathIds": [
+            "posting_rise_of_first_order_conscript_first_order",
+            "posting_rise_of_first_order_conscript_first_order_t2",
+            "posting_rise_of_first_order_conscript_first_order_t3"
+          ],
+          "rootAppointment": {
+            "valid": true,
+            "structural": true,
+            "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+            "owner": "char_1821592000000_7221",
+            "historyIndex": 0,
+            "startYear": 34,
+            "jobId": "posting_rise_of_first_order_conscript_first_order",
+            "rank": 1,
+            "faction": "first_order",
+            "era": "rise_of_first_order",
+            "year": 34,
+            "age": 16,
+            "stationKind": "lawful-youth",
+            "employerId": null,
+            "siteId": null,
+            "history": {
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "title": "First Order Conscript Trooper",
+              "factionId": "first_order",
+              "rankTier": 1,
+              "startYear": 34,
+              "endYear": null,
+              "yearsServed": 0
+            }
+          },
+          "closed": [
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                "owner": "char_1821592000000_7221",
+                "historyIndex": 0,
+                "startYear": 34,
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "rank": 1,
+                "faction": "first_order",
+                "era": "rise_of_first_order",
+                "year": 36,
+                "age": 18,
+                "stationKind": "verified-adult",
+                "employerId": "first_order/batuu/infantry",
+                "siteId": "batuu",
+                "history": {
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "title": "First Order Conscript Trooper",
+                  "factionId": "first_order",
+                  "rankTier": 1,
+                  "startYear": 34,
+                  "endYear": null,
+                  "yearsServed": 2
+                }
+              },
+              "end": {
+                "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "owner": "char_1821592000000_7221",
+                "historyIndex": 0,
+                "startYear": 34,
+                "year": 36,
+                "age": 18,
+                "reason": "documented-era-mapping",
+                "action": "era:exg_fo_amnesty",
+                "closedHistory": {
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "title": "First Order Conscript Trooper",
+                  "factionId": "first_order",
+                  "rankTier": 1,
+                  "startYear": 34,
+                  "endYear": 36,
+                  "yearsServed": 2
+                },
+                "deathEvidence": null,
+                "openingCredits": 11230,
+                "closingCredits": 11230,
+                "actualCashDelta": 0
+              },
+              "continuation": {
+                "kind": "documented-era-mapping",
+                "transitionId": "trans_36_aby_exegol",
+                "choiceId": "exg_fo_amnesty",
+                "fromEra": "rise_of_first_order",
+                "toEra": "new_jedi_order",
+                "expectedJobId": "njo_civ_starport_tech",
+                "eligible": true,
+                "matchedFromCareer": true,
+                "preservedTenureYears": 2,
+                "preservedPromotionMerit": 100,
+                "actualNextEra": "new_jedi_order",
+                "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                "toJob": "njo_civ_starport_tech",
+                "toKey": "[\"char_1821592000000_7221\",1,36,\"njo_civ_starport_tech\"]"
+              }
+            }
+          ]
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 3432106621,
+          "owner": "char_1821590000000_902",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "nevarro",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 94,
+                "morale": 92,
+                "intellect": 27,
+                "combat": 37,
+                "charisma": 32
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 2377
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 94,
+                "morale": 92,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 94,
+                "morale": 92,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 94,
+              "combat": 93,
+              "charisma": 91,
+              "forceLevel": 92
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t3",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821590000000_902\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821590000000_902",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821590000000_902\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821590000000_902",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 35,
+                  "age": 17,
+                  "stationKind": "lawful-youth",
+                  "employerId": null,
+                  "siteId": null,
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821590000000_902\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821590000000_902",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 35,
+                  "age": 17,
+                  "reason": "canonical-promotion",
+                  "action": "promotion",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 35,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 9788,
+                  "closingCredits": 12138,
+                  "actualCashDelta": 2350
+                },
+                "continuation": {
+                  "kind": "canonical-promotion",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "sourceLink": "next",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "rise_of_first_order",
+                  "fromTier": 1,
+                  "toTier": 2,
+                  "toKey": "[\"char_1821590000000_902\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+                }
+              },
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821590000000_902\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "owner": "char_1821590000000_902",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "rank": 2,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/nevarro/infantry",
+                  "siteId": "nevarro",
+                  "history": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821590000000_902\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "owner": "char_1821590000000_902",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": 36,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 17905,
+                  "closingCredits": 17905,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_business_owner_t2",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 1,
+                  "preservedPromotionMerit": 44,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "toJob": "njo_civ_business_owner_t2",
+                  "toKey": "[\"char_1821590000000_902\",2,36,\"njo_civ_business_owner_t2\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 1791575094,
+          "owner": "char_1821591000000_4459",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "nevarro",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 37,
+                "combat": 44,
+                "charisma": 39
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 2572
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 83,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 89,
+              "combat": 94,
+              "charisma": 85,
+              "forceLevel": 85
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t3",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821591000000_4459\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821591000000_4459",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821591000000_4459\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821591000000_4459",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 35,
+                  "age": 17,
+                  "stationKind": "lawful-youth",
+                  "employerId": null,
+                  "siteId": null,
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821591000000_4459\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821591000000_4459",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 35,
+                  "age": 17,
+                  "reason": "canonical-promotion",
+                  "action": "promotion",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 35,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 8990,
+                  "closingCredits": 11340,
+                  "actualCashDelta": 2350
+                },
+                "continuation": {
+                  "kind": "canonical-promotion",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "sourceLink": "next",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "rise_of_first_order",
+                  "fromTier": 1,
+                  "toTier": 2,
+                  "toKey": "[\"char_1821591000000_4459\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+                }
+              },
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821591000000_4459\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "owner": "char_1821591000000_4459",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "rank": 2,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/nevarro/infantry",
+                  "siteId": "nevarro",
+                  "history": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821591000000_4459\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "owner": "char_1821591000000_4459",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": 36,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 17015,
+                  "closingCredits": 17015,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_business_owner_t2",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 1,
+                  "preservedPromotionMerit": 44,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "toJob": "njo_civ_business_owner_t2",
+                  "toKey": "[\"char_1821591000000_4459\",2,36,\"njo_civ_business_owner_t2\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 151043567,
+          "owner": "char_1821592000000_7221",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "batuu",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 98,
+                "morale": 90,
+                "intellect": 33,
+                "combat": 34,
+                "charisma": 26
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 1966
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 98,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 98,
+                "morale": 90,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 74,
+              "combat": 82,
+              "charisma": 74,
+              "forceLevel": 84
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t3",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821592000000_7221",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821592000000_7221",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/batuu/infantry",
+                  "siteId": "batuu",
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 2
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821592000000_7221",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 36,
+                    "yearsServed": 2
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 11230,
+                  "closingCredits": 11230,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_starport_tech",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 2,
+                  "preservedPromotionMerit": 100,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "njo_civ_starport_tech",
+                  "toKey": "[\"char_1821592000000_7221\",1,36,\"njo_civ_starport_tech\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 19,
+        "era": "new_jedi_order",
+        "year": 37,
+        "job": "njo_civ_starport_tech",
+        "alive": true,
+        "actualEntry": false,
+        "preEntryYears": 3,
+        "careerTransitions": [
+          {
+            "year": 36,
+            "fromKey": "[\"char_1821592000000_7221\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+            "toKey": "[\"char_1821592000000_7221\",1,36,\"njo_civ_starport_tech\"]",
+            "from": "posting_rise_of_first_order_conscript_first_order",
+            "to": "njo_civ_starport_tech",
+            "reason": "documented-era-mapping",
+            "continuation": {
+              "kind": "documented-era-mapping",
+              "transitionId": "trans_36_aby_exegol",
+              "choiceId": "exg_fo_amnesty",
+              "fromEra": "rise_of_first_order",
+              "toEra": "new_jedi_order",
+              "expectedJobId": "njo_civ_starport_tech",
+              "eligible": true,
+              "matchedFromCareer": true,
+              "preservedTenureYears": 2,
+              "preservedPromotionMerit": 100,
+              "actualNextEra": "new_jedi_order",
+              "fromJob": "posting_rise_of_first_order_conscript_first_order",
+              "toJob": "njo_civ_starport_tech",
+              "toKey": "[\"char_1821592000000_7221\",1,36,\"njo_civ_starport_tech\"]"
+            },
+            "successorStationVerified": false
+          }
+        ],
+        "preEntryPromotions": [],
+        "lastBlockedPromotionReasons": [
+          "Need 1 more year in current role (1/2 yrs — earn Duty Merit to fast-track)"
+        ]
+      }
+    },
+    {
+      "index": 12160,
+      "era": "rise_of_first_order",
+      "jobId": "posting_rise_of_first_order_conscript_first_order_t4",
+      "tier": 4,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-service-predecessor-left-target-path",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b389-08c3f5bf5ceefd5b.jsonl",
+      "batchSha": "809a6ab775efb5ae01f3af56e36d669019855761",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 1,
+          "requestedSpecies": "human",
+          "requestedSite": null,
+          "species": "human",
+          "initialAge": 16,
+          "requestedMinimumAge": 16,
+          "world": "coruscant",
+          "faction": "first_order",
+          "origin": "clone_barrack_ward",
+          "initialYear": 34,
+          "lifeSpan": [
+            72,
+            92
+          ]
+        },
+        "qualification": {
+          "controlled": true,
+          "qualificationBefore": {
+            "stats": {
+              "health": 98,
+              "morale": 91,
+              "intellect": 30,
+              "combat": 41,
+              "charisma": 41
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 25,
+            "credits": 1890
+          },
+          "qualificationRequested": {
+            "stats": {
+              "health": 98,
+              "morale": 91,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "qualificationAfter": {
+            "stats": {
+              "health": 98,
+              "morale": 91,
+              "intellect": 57,
+              "combat": 57,
+              "charisma": 57
+            },
+            "forceLevel": 0,
+            "forceAlignment": 0,
+            "factionRep": 75,
+            "credits": 3000
+          },
+          "effectiveCaps": {
+            "intellect": 95,
+            "combat": 100,
+            "charisma": 77,
+            "forceLevel": 93
+          },
+          "capLimited": [],
+          "forceSensitive": false,
+          "priorHistory": null
+        },
+        "servicePredecessor": {
+          "group": "conscript",
+          "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+          "targetJobId": "posting_rise_of_first_order_conscript_first_order_t4",
+          "pathIds": [
+            "posting_rise_of_first_order_conscript_first_order",
+            "posting_rise_of_first_order_conscript_first_order_t2",
+            "posting_rise_of_first_order_conscript_first_order_t3",
+            "posting_rise_of_first_order_conscript_first_order_t4"
+          ],
+          "rootAppointment": {
+            "valid": true,
+            "structural": true,
+            "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+            "owner": "char_1821602000000_631",
+            "historyIndex": 0,
+            "startYear": 34,
+            "jobId": "posting_rise_of_first_order_conscript_first_order",
+            "rank": 1,
+            "faction": "first_order",
+            "era": "rise_of_first_order",
+            "year": 34,
+            "age": 16,
+            "stationKind": "lawful-youth",
+            "employerId": null,
+            "siteId": null,
+            "history": {
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "title": "First Order Conscript Trooper",
+              "factionId": "first_order",
+              "rankTier": 1,
+              "startYear": 34,
+              "endYear": null,
+              "yearsServed": 0
+            }
+          },
+          "closed": [
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                "owner": "char_1821602000000_631",
+                "historyIndex": 0,
+                "startYear": 34,
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "rank": 1,
+                "faction": "first_order",
+                "era": "rise_of_first_order",
+                "year": 35,
+                "age": 17,
+                "stationKind": "lawful-youth",
+                "employerId": null,
+                "siteId": null,
+                "history": {
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "title": "First Order Conscript Trooper",
+                  "factionId": "first_order",
+                  "rankTier": 1,
+                  "startYear": 34,
+                  "endYear": null,
+                  "yearsServed": 1
+                }
+              },
+              "end": {
+                "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "owner": "char_1821602000000_631",
+                "historyIndex": 0,
+                "startYear": 34,
+                "year": 35,
+                "age": 17,
+                "reason": "canonical-promotion",
+                "action": "promotion",
+                "closedHistory": {
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "title": "First Order Conscript Trooper",
+                  "factionId": "first_order",
+                  "rankTier": 1,
+                  "startYear": 34,
+                  "endYear": 35,
+                  "yearsServed": 1
+                },
+                "deathEvidence": null,
+                "openingCredits": 11419,
+                "closingCredits": 13769,
+                "actualCashDelta": 2350
+              },
+              "continuation": {
+                "kind": "canonical-promotion",
+                "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                "sourceLink": "next",
+                "fromEra": "rise_of_first_order",
+                "toEra": "rise_of_first_order",
+                "fromTier": 1,
+                "toTier": 2,
+                "toKey": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+              }
+            },
+            {
+              "appointment": {
+                "valid": true,
+                "structural": true,
+                "key": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                "owner": "char_1821602000000_631",
+                "historyIndex": 1,
+                "startYear": 35,
+                "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                "rank": 2,
+                "faction": "first_order",
+                "era": "rise_of_first_order",
+                "year": 36,
+                "age": 18,
+                "stationKind": "verified-adult",
+                "employerId": "first_order/coruscant/infantry",
+                "siteId": "coruscant",
+                "history": {
+                  "promoted": true,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "title": "Conscript Trooper Sergeant",
+                  "factionId": "first_order",
+                  "rankTier": 2,
+                  "startYear": 35,
+                  "endYear": null,
+                  "yearsServed": 1
+                }
+              },
+              "end": {
+                "key": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                "owner": "char_1821602000000_631",
+                "historyIndex": 1,
+                "startYear": 35,
+                "year": 36,
+                "age": 18,
+                "reason": "documented-era-mapping",
+                "action": "era:exg_fo_amnesty",
+                "closedHistory": {
+                  "promoted": true,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "title": "Conscript Trooper Sergeant",
+                  "factionId": "first_order",
+                  "rankTier": 2,
+                  "startYear": 35,
+                  "endYear": 36,
+                  "yearsServed": 1
+                },
+                "deathEvidence": null,
+                "openingCredits": 18271,
+                "closingCredits": 18271,
+                "actualCashDelta": 0
+              },
+              "continuation": {
+                "kind": "documented-era-mapping",
+                "transitionId": "trans_36_aby_exegol",
+                "choiceId": "exg_fo_amnesty",
+                "fromEra": "rise_of_first_order",
+                "toEra": "new_jedi_order",
+                "expectedJobId": "njo_civ_business_owner_t2",
+                "eligible": true,
+                "matchedFromCareer": true,
+                "preservedTenureYears": 1,
+                "preservedPromotionMerit": 44,
+                "actualNextEra": "new_jedi_order",
+                "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                "toJob": "njo_civ_business_owner_t2",
+                "toKey": "[\"char_1821602000000_631\",2,36,\"njo_civ_business_owner_t2\"]"
+              }
+            }
+          ]
+        }
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 1295135486,
+          "owner": "char_1821600000000_9354",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "takodana",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 95,
+                "morale": 94,
+                "intellect": 37,
+                "combat": 28,
+                "charisma": 40
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 2301
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 95,
+                "morale": 94,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 95,
+                "morale": 94,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 89,
+              "combat": 93,
+              "charisma": 94,
+              "forceLevel": 94
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t4",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3",
+              "posting_rise_of_first_order_conscript_first_order_t4"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821600000000_9354\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821600000000_9354",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821600000000_9354\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821600000000_9354",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 35,
+                  "age": 17,
+                  "stationKind": "lawful-youth",
+                  "employerId": null,
+                  "siteId": null,
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821600000000_9354\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821600000000_9354",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 35,
+                  "age": 17,
+                  "reason": "canonical-promotion",
+                  "action": "promotion",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 35,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 10103,
+                  "closingCredits": 12453,
+                  "actualCashDelta": 2350
+                },
+                "continuation": {
+                  "kind": "canonical-promotion",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "sourceLink": "next",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "rise_of_first_order",
+                  "fromTier": 1,
+                  "toTier": 2,
+                  "toKey": "[\"char_1821600000000_9354\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+                }
+              },
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821600000000_9354\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "owner": "char_1821600000000_9354",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "rank": 2,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/takodana/infantry",
+                  "siteId": "takodana",
+                  "history": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821600000000_9354\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "owner": "char_1821600000000_9354",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": 36,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 18544,
+                  "closingCredits": 18544,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_business_owner_t2",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 1,
+                  "preservedPromotionMerit": 44,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "toJob": "njo_civ_business_owner_t2",
+                  "toKey": "[\"char_1821600000000_9354\",2,36,\"njo_civ_business_owner_t2\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3949571255,
+          "owner": "char_1821601000000_1014",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "d_qar",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 85,
+                "intellect": 33,
+                "combat": 36,
+                "charisma": 30
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 2496
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 85,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 85,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 96,
+              "combat": 81,
+              "charisma": 86,
+              "forceLevel": 91
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t4",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3",
+              "posting_rise_of_first_order_conscript_first_order_t4"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821601000000_1014\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821601000000_1014",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821601000000_1014\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821601000000_1014",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 35,
+                  "age": 17,
+                  "stationKind": "lawful-youth",
+                  "employerId": null,
+                  "siteId": null,
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821601000000_1014\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821601000000_1014",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 35,
+                  "age": 17,
+                  "reason": "canonical-promotion",
+                  "action": "promotion",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 35,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 10374,
+                  "closingCredits": 12724,
+                  "actualCashDelta": 2350
+                },
+                "continuation": {
+                  "kind": "canonical-promotion",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "sourceLink": "next",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "rise_of_first_order",
+                  "fromTier": 1,
+                  "toTier": 2,
+                  "toKey": "[\"char_1821601000000_1014\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+                }
+              },
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821601000000_1014\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "owner": "char_1821601000000_1014",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "rank": 2,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/d_qar/infantry",
+                  "siteId": "d_qar",
+                  "history": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821601000000_1014\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "owner": "char_1821601000000_1014",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": 36,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 18694,
+                  "closingCredits": 18694,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_business_owner_t2",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 1,
+                  "preservedPromotionMerit": 44,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "toJob": "njo_civ_business_owner_t2",
+                  "toKey": "[\"char_1821601000000_1014\",2,36,\"njo_civ_business_owner_t2\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 2309039728,
+          "owner": "char_1821602000000_631",
+          "reason": "controlled-service-predecessor-left-target-path",
+          "preEntryYears": 3,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 1,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 16,
+            "requestedMinimumAge": 16,
+            "world": "coruscant",
+            "faction": "first_order",
+            "origin": "clone_barrack_ward",
+            "initialYear": 34,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 98,
+                "morale": 91,
+                "intellect": 30,
+                "combat": 41,
+                "charisma": 41
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 1890
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 98,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 98,
+                "morale": 91,
+                "intellect": 57,
+                "combat": 57,
+                "charisma": 57
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 75,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 95,
+              "combat": 100,
+              "charisma": 77,
+              "forceLevel": 93
+            },
+            "capLimited": [],
+            "forceSensitive": false,
+            "priorHistory": null
+          },
+          "servicePredecessor": {
+            "group": "conscript",
+            "rootJobId": "posting_rise_of_first_order_conscript_first_order",
+            "targetJobId": "posting_rise_of_first_order_conscript_first_order_t4",
+            "pathIds": [
+              "posting_rise_of_first_order_conscript_first_order",
+              "posting_rise_of_first_order_conscript_first_order_t2",
+              "posting_rise_of_first_order_conscript_first_order_t3",
+              "posting_rise_of_first_order_conscript_first_order_t4"
+            ],
+            "rootAppointment": {
+              "valid": true,
+              "structural": true,
+              "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+              "owner": "char_1821602000000_631",
+              "historyIndex": 0,
+              "startYear": 34,
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "rank": 1,
+              "faction": "first_order",
+              "era": "rise_of_first_order",
+              "year": 34,
+              "age": 16,
+              "stationKind": "lawful-youth",
+              "employerId": null,
+              "siteId": null,
+              "history": {
+                "jobId": "posting_rise_of_first_order_conscript_first_order",
+                "title": "First Order Conscript Trooper",
+                "factionId": "first_order",
+                "rankTier": 1,
+                "startYear": 34,
+                "endYear": null,
+                "yearsServed": 0
+              }
+            },
+            "closed": [
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "owner": "char_1821602000000_631",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "rank": 1,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 35,
+                  "age": 17,
+                  "stationKind": "lawful-youth",
+                  "employerId": null,
+                  "siteId": null,
+                  "history": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order",
+                  "owner": "char_1821602000000_631",
+                  "historyIndex": 0,
+                  "startYear": 34,
+                  "year": 35,
+                  "age": 17,
+                  "reason": "canonical-promotion",
+                  "action": "promotion",
+                  "closedHistory": {
+                    "jobId": "posting_rise_of_first_order_conscript_first_order",
+                    "title": "First Order Conscript Trooper",
+                    "factionId": "first_order",
+                    "rankTier": 1,
+                    "startYear": 34,
+                    "endYear": 35,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 11419,
+                  "closingCredits": 13769,
+                  "actualCashDelta": 2350
+                },
+                "continuation": {
+                  "kind": "canonical-promotion",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order",
+                  "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "sourceLink": "next",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "rise_of_first_order",
+                  "fromTier": 1,
+                  "toTier": 2,
+                  "toKey": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+                }
+              },
+              {
+                "appointment": {
+                  "valid": true,
+                  "structural": true,
+                  "key": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "owner": "char_1821602000000_631",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "rank": 2,
+                  "faction": "first_order",
+                  "era": "rise_of_first_order",
+                  "year": 36,
+                  "age": 18,
+                  "stationKind": "verified-adult",
+                  "employerId": "first_order/coruscant/infantry",
+                  "siteId": "coruscant",
+                  "history": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": null,
+                    "yearsServed": 1
+                  }
+                },
+                "end": {
+                  "key": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+                  "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "owner": "char_1821602000000_631",
+                  "historyIndex": 1,
+                  "startYear": 35,
+                  "year": 36,
+                  "age": 18,
+                  "reason": "documented-era-mapping",
+                  "action": "era:exg_fo_amnesty",
+                  "closedHistory": {
+                    "promoted": true,
+                    "jobId": "posting_rise_of_first_order_conscript_first_order_t2",
+                    "title": "Conscript Trooper Sergeant",
+                    "factionId": "first_order",
+                    "rankTier": 2,
+                    "startYear": 35,
+                    "endYear": 36,
+                    "yearsServed": 1
+                  },
+                  "deathEvidence": null,
+                  "openingCredits": 18271,
+                  "closingCredits": 18271,
+                  "actualCashDelta": 0
+                },
+                "continuation": {
+                  "kind": "documented-era-mapping",
+                  "transitionId": "trans_36_aby_exegol",
+                  "choiceId": "exg_fo_amnesty",
+                  "fromEra": "rise_of_first_order",
+                  "toEra": "new_jedi_order",
+                  "expectedJobId": "njo_civ_business_owner_t2",
+                  "eligible": true,
+                  "matchedFromCareer": true,
+                  "preservedTenureYears": 1,
+                  "preservedPromotionMerit": 44,
+                  "actualNextEra": "new_jedi_order",
+                  "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+                  "toJob": "njo_civ_business_owner_t2",
+                  "toKey": "[\"char_1821602000000_631\",2,36,\"njo_civ_business_owner_t2\"]"
+                }
+              }
+            ]
+          },
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 19,
+        "era": "new_jedi_order",
+        "year": 37,
+        "job": "njo_civ_business_owner_t2",
+        "alive": true,
+        "actualEntry": false,
+        "preEntryYears": 3,
+        "careerTransitions": [
+          {
+            "year": 35,
+            "fromKey": "[\"char_1821602000000_631\",0,34,\"posting_rise_of_first_order_conscript_first_order\"]",
+            "toKey": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+            "from": "posting_rise_of_first_order_conscript_first_order",
+            "to": "posting_rise_of_first_order_conscript_first_order_t2",
+            "reason": "canonical-promotion",
+            "continuation": {
+              "kind": "canonical-promotion",
+              "fromJob": "posting_rise_of_first_order_conscript_first_order",
+              "toJob": "posting_rise_of_first_order_conscript_first_order_t2",
+              "sourceLink": "next",
+              "fromEra": "rise_of_first_order",
+              "toEra": "rise_of_first_order",
+              "fromTier": 1,
+              "toTier": 2,
+              "toKey": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]"
+            },
+            "successorStationVerified": true
+          },
+          {
+            "year": 36,
+            "fromKey": "[\"char_1821602000000_631\",1,35,\"posting_rise_of_first_order_conscript_first_order_t2\"]",
+            "toKey": "[\"char_1821602000000_631\",2,36,\"njo_civ_business_owner_t2\"]",
+            "from": "posting_rise_of_first_order_conscript_first_order_t2",
+            "to": "njo_civ_business_owner_t2",
+            "reason": "documented-era-mapping",
+            "continuation": {
+              "kind": "documented-era-mapping",
+              "transitionId": "trans_36_aby_exegol",
+              "choiceId": "exg_fo_amnesty",
+              "fromEra": "rise_of_first_order",
+              "toEra": "new_jedi_order",
+              "expectedJobId": "njo_civ_business_owner_t2",
+              "eligible": true,
+              "matchedFromCareer": true,
+              "preservedTenureYears": 1,
+              "preservedPromotionMerit": 44,
+              "actualNextEra": "new_jedi_order",
+              "fromJob": "posting_rise_of_first_order_conscript_first_order_t2",
+              "toJob": "njo_civ_business_owner_t2",
+              "toKey": "[\"char_1821602000000_631\",2,36,\"njo_civ_business_owner_t2\"]"
+            },
+            "successorStationVerified": false
+          }
+        ],
+        "preEntryPromotions": [
+          {
+            "year": 35,
+            "from": "posting_rise_of_first_order_conscript_first_order",
+            "to": "posting_rise_of_first_order_conscript_first_order_t2",
+            "fromTier": 1,
+            "toTier": 2,
+            "cashDelta": 2350,
+            "proof": {
+              "owner": "char_1821602000000_631",
+              "jobId": "posting_rise_of_first_order_conscript_first_order",
+              "outcomes": [
+                {
+                  "id": "posting_rise_of_first_order_conscript_first_order__op_infantry_tactical",
+                  "kind": "field",
+                  "year": 34
+                },
+                {
+                  "id": "posting_rise_of_first_order_conscript_first_order__op_infantry_high_stakes",
+                  "kind": "field",
+                  "year": 34
+                },
+                {
+                  "id": "posting_rise_of_first_order_conscript_first_order__op_infantry_routine",
+                  "kind": "field",
+                  "year": 34
+                },
+                {
+                  "id": "posting_rise_of_first_order_conscript_first_order__op_infantry_routine",
+                  "kind": "field",
+                  "year": 35
+                }
+              ]
+            },
+            "gateMet": true,
+            "authoredNonAdjacent": false,
+            "controlledCareer": true
+          }
+        ],
+        "lastBlockedPromotionReasons": [
+          "Need 1 more year in current role (0/1 yrs — earn Duty Merit to fast-track)",
+          "Earn career advancement: 1/1 distinct successful outcomes, 1/1 service years. Complete at least one year in this appointment."
+        ]
+      }
+    }
+  ]
+}

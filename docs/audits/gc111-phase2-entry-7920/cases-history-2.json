@@ -1,0 +1,560 @@
+{
+  "snapshot": "bdba13c538a9100f8cc6666e96aa4576613ee13a",
+  "cases": [
+    {
+      "index": 1363,
+      "era": "clone_wars",
+      "jobId": "clone_wars_mando_mythic_mandalor_eternal_t16",
+      "tier": 16,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-preexisting-history-conflict",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b331-8dde0a4484651388.jsonl",
+      "batchSha": "0b4716005fb15ef1b34768bd11fc64a6626c2871",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 9,
+          "requestedSpecies": "clone",
+          "requestedSite": null,
+          "species": "clone",
+          "initialAge": 30,
+          "requestedMinimumAge": 32,
+          "world": "mandalore",
+          "faction": "galactic_republic",
+          "origin": "clone_barrack_ward",
+          "initialYear": -22,
+          "lifeSpan": [
+            36,
+            52
+          ]
+        },
+        "qualification": null
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 2952739376,
+          "owner": "char_1713630000000_5697",
+          "reason": "controlled-personal-cap-qualification",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 9,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "anaxes",
+            "faction": "mandalorians",
+            "initialYear": -22,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 96,
+                "morale": 73,
+                "intellect": 37,
+                "combat": 33,
+                "charisma": 39
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": -2409
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 96,
+                "morale": 73,
+                "intellect": 87,
+                "combat": 87,
+                "charisma": 87
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 88,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 96,
+                "morale": 73,
+                "intellect": 79,
+                "combat": 82,
+                "charisma": 70
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 88,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 79,
+              "combat": 82,
+              "charisma": 70,
+              "forceLevel": 81
+            },
+            "capLimited": [
+              "intellect",
+              "combat",
+              "charisma"
+            ],
+            "forceSensitive": false,
+            "priorHistory": {
+              "jobId": "clone_wars_mando_mythic_mandalor_eternal_t16",
+              "title": "Vassal-Conqueror of the Outer Rim",
+              "factionId": "mandalorians",
+              "rankTier": 16,
+              "startYear": -20,
+              "endYear": -20,
+              "yearsServed": 0,
+              "source": "audit-controlled-prerequisite"
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +6"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +6"
+            }
+          ],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 1312207849,
+          "owner": "char_1713631000000_1336",
+          "reason": "controlled-personal-cap-qualification",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 9,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "nar_shaddaa",
+            "faction": "mandalorians",
+            "initialYear": -22,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 82,
+                "intellect": 44,
+                "combat": 43,
+                "charisma": 25
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 25,
+              "credits": 1420
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 82,
+                "intellect": 87,
+                "combat": 87,
+                "charisma": 87
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 88,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 82,
+                "intellect": 87,
+                "combat": 87,
+                "charisma": 64
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 88,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 97,
+              "combat": 100,
+              "charisma": 64,
+              "forceLevel": 81
+            },
+            "capLimited": [
+              "charisma"
+            ],
+            "forceSensitive": false,
+            "priorHistory": {
+              "jobId": "clone_wars_mando_mythic_mandalor_eternal_t16",
+              "title": "Vassal-Conqueror of the Outer Rim",
+              "factionId": "mandalorians",
+              "rankTier": 16,
+              "startYear": -20,
+              "endYear": -20,
+              "yearsServed": 0,
+              "source": "audit-controlled-prerequisite"
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +12"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +12"
+            }
+          ],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 3966643618,
+          "owner": "char_1713632000000_8355",
+          "reason": "controlled-preexisting-history-conflict",
+          "preEntryYears": 2,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 9,
+            "requestedSpecies": "clone",
+            "requestedSite": null,
+            "species": "clone",
+            "initialAge": 30,
+            "requestedMinimumAge": 32,
+            "world": "mandalore",
+            "faction": "galactic_republic",
+            "origin": "clone_barrack_ward",
+            "initialYear": -22,
+            "lifeSpan": [
+              36,
+              52
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 32,
+        "era": "clone_wars",
+        "year": -20,
+        "job": null,
+        "alive": true,
+        "actualEntry": false,
+        "preEntryYears": 2,
+        "careerTransitions": [],
+        "preEntryPromotions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    },
+    {
+      "index": 11167,
+      "era": "reign_of_empire",
+      "jobId": "re_imp_pol_grand_vizier_t20",
+      "tier": 20,
+      "source": "fee8dcc98221849ce7cb6f085c46d373c5c57c96",
+      "reason": "controlled-preexisting-history-conflict",
+      "entryClassification": "bounded-controlled-attempts-not-entered",
+      "batchPath": "audit/job-career-phase2/batches/official-b403-c5bbe70dd156de69.jsonl",
+      "batchSha": "18216295a0a40f03545cf9d2f1391ac30e419e94",
+      "controlledFixture": {
+        "creation": {
+          "candidateIndex": 2,
+          "variantCount": 7,
+          "requestedSpecies": "clone",
+          "requestedSite": null,
+          "species": "clone",
+          "initialAge": 30,
+          "requestedMinimumAge": 42,
+          "world": "lothal",
+          "faction": "galactic_empire",
+          "origin": "clone_barrack_ward",
+          "initialYear": -19,
+          "lifeSpan": [
+            36,
+            52
+          ]
+        },
+        "qualification": null
+      },
+      "attempts": [
+        {
+          "attemptIndex": 0,
+          "attemptSeed": 467290023,
+          "owner": "char_1811670000000_4766",
+          "reason": "controlled-personal-cap-qualification",
+          "preEntryYears": 12,
+          "creation": {
+            "candidateIndex": 0,
+            "variantCount": 7,
+            "requestedSpecies": "human",
+            "requestedSite": null,
+            "species": "human",
+            "initialAge": 30,
+            "requestedMinimumAge": 42,
+            "world": "carida",
+            "faction": "galactic_empire",
+            "initialYear": -19,
+            "lifeSpan": [
+              72,
+              92
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 100,
+                "morale": 100,
+                "intellect": 47,
+                "combat": 29,
+                "charisma": 42
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 30,
+              "credits": 18531
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 100,
+                "morale": 100,
+                "intellect": 92,
+                "combat": 92,
+                "charisma": 92
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 96,
+              "credits": 18531
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 100,
+                "morale": 100,
+                "intellect": 92,
+                "combat": 75,
+                "charisma": 84
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 96,
+              "credits": 18531
+            },
+            "effectiveCaps": {
+              "intellect": 93,
+              "combat": 75,
+              "charisma": 84,
+              "forceLevel": 87
+            },
+            "capLimited": [
+              "combat",
+              "charisma"
+            ],
+            "forceSensitive": false,
+            "priorHistory": {
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "title": "Eternal Cosmic Emperor of the Galaxy",
+              "factionId": "galactic_empire",
+              "rankTier": 20,
+              "startYear": -7,
+              "endYear": -7,
+              "yearsServed": 0,
+              "source": "audit-controlled-prerequisite"
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +6"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +6"
+            }
+          ],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 1,
+          "attemptSeed": 3121725792,
+          "owner": "char_1811671000000_744",
+          "reason": "controlled-canonical-entry-check",
+          "preEntryYears": 12,
+          "creation": {
+            "candidateIndex": 1,
+            "variantCount": 7,
+            "requestedSpecies": "chiss",
+            "requestedSite": null,
+            "species": "chiss",
+            "initialAge": 30,
+            "requestedMinimumAge": 42,
+            "world": "corellia",
+            "faction": "galactic_empire",
+            "initialYear": -19,
+            "lifeSpan": [
+              76,
+              94
+            ]
+          },
+          "qualification": {
+            "controlled": true,
+            "qualificationBefore": {
+              "stats": {
+                "health": 22,
+                "morale": 38,
+                "intellect": 63,
+                "combat": 44,
+                "charisma": 28
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": -33,
+              "credits": -20704
+            },
+            "qualificationRequested": {
+              "stats": {
+                "health": 85,
+                "morale": 38,
+                "intellect": 92,
+                "combat": 92,
+                "charisma": 92
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 96,
+              "credits": 3000
+            },
+            "qualificationAfter": {
+              "stats": {
+                "health": 85,
+                "morale": 38,
+                "intellect": 92,
+                "combat": 84,
+                "charisma": 86
+              },
+              "forceLevel": 0,
+              "forceAlignment": 0,
+              "factionRep": 96,
+              "credits": 3000
+            },
+            "effectiveCaps": {
+              "intellect": 100,
+              "combat": 84,
+              "charisma": 86,
+              "forceLevel": 93
+            },
+            "capLimited": [
+              "combat",
+              "charisma"
+            ],
+            "forceSensitive": false,
+            "priorHistory": {
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "title": "Eternal Cosmic Emperor of the Galaxy",
+              "factionId": "galactic_empire",
+              "rankTier": 20,
+              "startYear": -7,
+              "endYear": -7,
+              "yearsServed": 0,
+              "source": "audit-controlled-prerequisite"
+            }
+          },
+          "entryReasons": [
+            {
+              "id": "prison",
+              "label": "Legal status",
+              "gap": "Cannot apply while incarcerated"
+            },
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +4"
+            }
+          ],
+          "controlledCapGaps": [
+            {
+              "id": "stat_charisma",
+              "label": "Charisma",
+              "gap": "Need +4"
+            }
+          ],
+          "entrySettlement": null
+        },
+        {
+          "attemptIndex": 2,
+          "attemptSeed": 1481194265,
+          "owner": "char_1811672000000_3162",
+          "reason": "controlled-preexisting-history-conflict",
+          "preEntryYears": 12,
+          "creation": {
+            "candidateIndex": 2,
+            "variantCount": 7,
+            "requestedSpecies": "clone",
+            "requestedSite": null,
+            "species": "clone",
+            "initialAge": 30,
+            "requestedMinimumAge": 42,
+            "world": "lothal",
+            "faction": "galactic_empire",
+            "origin": "clone_barrack_ward",
+            "initialYear": -19,
+            "lifeSpan": [
+              36,
+              52
+            ]
+          },
+          "qualification": null,
+          "entryReasons": [],
+          "controlledCapGaps": [],
+          "entrySettlement": null
+        }
+      ],
+      "final": {
+        "age": 42,
+        "era": "reign_of_empire",
+        "year": -7,
+        "job": null,
+        "alive": true,
+        "actualEntry": false,
+        "preEntryYears": 12,
+        "careerTransitions": [],
+        "preEntryPromotions": [],
+        "lastBlockedPromotionReasons": []
+      }
+    }
+  ]
+}
