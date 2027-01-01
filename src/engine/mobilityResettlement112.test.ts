@@ -111,7 +111,19 @@ test('legacy paid transit recovers neutrally without landfall/refund; fork and s
  const c=buildCatalogForEra('clone_wars'),raw=start(c,'clone_wars','hard'),child=person(raw,'young-child','Child',8),s={...raw,relationships:[child]};
  const flight=board(s,c,'naboo','shadow_run',()=>.01).state;assert.ok(flight.frontier?.pendingTransit);
  const legacy=structuredClone(flight);delete legacy.frontier!.pendingTransit!.episode;const imported=reload(legacy);const recovery=getActiveHyperspaceEncounterView(imported,c)!;assert.equal(recovery.recovery,true);assert.deepEqual(recovery.choices.map(v=>v.id),['voyage_cancel']);
- const cancel=resolveHyperspaceEncounter(imported,recovery.choices[0].ticket,c,noRoll);assert.ok(cancel.success);assert.equal(cancel.state.currentPlanetId,s.currentPlanetId);assert.equal(cancel.state.credits,flight.credits);assert.equal(cancel.state.actionsRemaining,flight.actionsRemaining);assert.equal(cancel.state.frontier?.pendingTransit,null);assert.ok(cancel.state.expansionState?.travelHistory);assert.ok(flight.expansionState?.travelHistory);assert.equal(cancel.state.expansionState.travelHistory.length,flight.expansionState.travelHistory.length);
+ const cancel=resolveHyperspaceEncounter(imported,recovery.choices[0].ticket,c,noRoll);assert.ok(cancel.success);assert.equal(cancel.state.currentPlanetId,s.currentPlanetId);assert.equal(cancel.state.credits,flight.credits);assert.equal(cancel.state.actionsRemaining,flight.actionsRemaining);assert.equal(cancel.state.frontier?.pendingTransit,null);
+ // An interrupted first voyage can legitimately have no travel-history
+ // collection at all. Compare normalized exact records rather than require
+ // an invented initial landing, then independently rule out any destination
+ // stamp, visit, receipt, log, or refund.
+ assert.deepEqual(cancel.state.expansionState?.travelHistory??[],flight.expansionState?.travelHistory??[]);
+ assert.deepEqual(cancel.state.expansionState?.visitedPlanetIds??[],flight.expansionState?.visitedPlanetIds??[]);
+ assert.equal(cancel.state.worldStory?.worldRecords.naboo?.visits??0,flight.worldStory?.worldRecords.naboo?.visits??0);
+ assert.equal(cancel.state.settlements?.worlds.naboo?.visits??0,flight.settlements?.worlds.naboo?.visits??0);
+ assert.equal(cancel.state.worldStory?.pendingArrival??null,null);
+ assert.deepEqual(cancel.state.frontier?.lastVoyageReceipt,flight.frontier?.lastVoyageReceipt);
+ assert.ok(!(cancel.state.expansionState?.travelHistory??[]).some(leg=>leg.planetId==='naboo'));
+ assert.deepEqual(cancel.state.chronicle,imported.chronicle);
  const fresh=board(s,c,'naboo','shadow_run',()=>.01).state;const branch=forkLife(fresh,'slot_1',present(fresh),'Interrupted branch',{history:'adaptive'},'mobility112-bound')!;assert.ok(branch);
  const ticket=getActiveHyperspaceEncounterView(fresh,c)!.choices[0].ticket;assert.equal(resolveHyperspaceEncounter(branch,ticket,c,noRoll).state,branch);
  const childAdult={...child,age:18};const heir=continueAsChild({...fresh,relationships:[childAdult]},child.id,c,()=>.99);if(heir.success){assert.equal(heir.state.frontier?.pendingTransit??null,null);assert.equal(heir.state.worldStory?.pendingArrival??null,null);}else assert.equal(heir.state.frontier?.pendingTransit?.episode?.owner,fresh.id);
