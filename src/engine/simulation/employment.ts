@@ -488,6 +488,8 @@ export function applyForJob(
   }
 
   nextState=recordCareerHire(state,nextState,catalog,job);
+  const familyRecommended=state.careerNetwork?.familyReferralUsed!==true&&nextState.careerNetwork?.familyReferralUsed===true;
+  const withOtherReferences=useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job);
   return {
     success: true,
     message: sale && !nextState.businessEmpire ? `Assigned as ${job.title}. ${businessExitMessage(sale)}` : triggeredMilestone
@@ -497,7 +499,7 @@ export function applyForJob(
         : prevHeldOffice
           ? `Assigned as ${job.title} (vacated ${prevHeldOffice.officeTitle}).`
           : `Assigned as ${job.title}.`,
-    state: useInheritedCareerReference(useSchoolReference(useClubReference(redeemReference(nextState, job), job.title), job), job),
+    state: familyRecommended?withOtherReferences:useInheritedCareerReference(withOtherReferences,job),
   };
 }
 
