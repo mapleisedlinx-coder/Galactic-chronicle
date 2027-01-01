@@ -1,3 +1,4 @@
+import {quoteChildRelocation,mentorDynastyChildLock} from '../engine/dynasty/mentorship';
 import { companySuccession, consortiumSuccession, successionChildLock } from '../engine/dynasty/estate';
 import { previewStoryBequests } from '../engine/lifeSaga/inherit';
 import React, { useMemo, useState } from 'react';
@@ -135,7 +136,8 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
   };
 
   const handleRelocateChild = (childId: string) => {
-    const res = relocateChildToParentPlanet(state, childId, catalog);
+    const offer=quoteChildRelocation(state,childId,catalog);
+    const res = relocateChildToParentPlanet(state,childId,catalog,offer.signature);
     if (!res.success) {
       playDatapadTone('alert');
       triggerDatapadHaptic('alert');
@@ -506,7 +508,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <button
                         type="button"
-                        disabled={!heir.canMentorThisYear}
+                        disabled={!!mentorDynastyChildLock(state,heir.childId,catalog)} title={mentorDynastyChildLock(state,heir.childId,catalog)||undefined}
                         onClick={() => handleMentorChild(heir.childId, 'combat')}
                         className="min-h-[40px] px-2.5 rounded-lg border border-[#2C3E55] bg-[#101824] text-[11px] font-semibold text-[#CBD5E1] hover:text-white disabled:opacity-40 inline-flex items-center gap-1"
                       >
@@ -515,7 +517,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                       </button>
                       <button
                         type="button"
-                        disabled={!heir.canMentorThisYear}
+                        disabled={!!mentorDynastyChildLock(state,heir.childId,catalog)} title={mentorDynastyChildLock(state,heir.childId,catalog)||undefined}
                         onClick={() => handleMentorChild(heir.childId, 'diplomacy')}
                         className="min-h-[40px] px-2.5 rounded-lg border border-[#2C3E55] bg-[#101824] text-[11px] font-semibold text-[#CBD5E1] hover:text-white disabled:opacity-40 inline-flex items-center gap-1"
                       >
@@ -525,7 +527,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                       {(state.forceSensitive || heir.forceSensitive) && (
                         <button
                           type="button"
-                          disabled={!heir.canMentorThisYear}
+                          disabled={!!mentorDynastyChildLock(state,heir.childId,catalog)} title={mentorDynastyChildLock(state,heir.childId,catalog)||undefined}
                           onClick={() => handleMentorChild(heir.childId, 'force')}
                           className="min-h-[40px] px-2.5 rounded-lg border border-[#2C3E55] bg-[#101824] text-[11px] font-semibold text-[#7DD3FC] hover:text-white disabled:opacity-40 inline-flex items-center gap-1"
                         >
@@ -533,13 +535,13 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
                           <span>Attune Force (+5)</span>
                         </button>
                       )}
-                      {!heir.isOnParentPlanet && (
+                      {quoteChildRelocation(state,heir.childId,catalog).eligible && (
                         <button
                           type="button"
                           onClick={() => handleRelocateChild(heir.childId)}
                           className="min-h-[40px] px-2.5 rounded-lg border border-[#284863] bg-[#0F1D2C] text-[11px] font-semibold text-[#9ED8FF] hover:border-[#4EA8DE]"
                         >
-                          Bring to Parent World
+                          Bring to Parent World · {quoteChildRelocation(state,heir.childId,catalog).cost} cr
                         </button>
                       )}
 

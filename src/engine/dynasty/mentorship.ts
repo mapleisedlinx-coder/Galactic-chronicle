@@ -1,16 +1,39 @@
 import { prependChronicle } from '../chronicle/entries';
-import { spendActionPoint } from '../actionPoints';
-import { getBestHyperdriveShip, getCurrentPlanet } from '../catalogIndex';
+import { hasActionPoints,spendActionPoint } from '../actionPoints';
+import { getCurrentPlanet } from '../catalogIndex';
 import { clamp, isChildRelationship, makeLogId } from '../enginePrimitives';
+import { identityFor,personalBoundaryFor,bondFor } from '../people/personality';
+import { historyFor } from '../sharedLife';
+import { lifeDecisionBusy } from '../lifeAvailability';
+import { documentedHouseholdHome } from '../propertyIntegrity';
+import { quoteHouseholdPassage } from '../simulation/passengerQuote';
+import { readChildCustody } from '../familyRealism';
 import { applyScaledStatMods } from '../statGrowth';
 import type {
   CharacterState,
   ChronicleEntry,
   GameCatalog,
   HeirMentorshipFocus,
-  StatModifiers,
+  StatModifiers,RelationshipRecord,
 } from '../types';
 
+function actualChild(s:CharacterState,id:string):RelationshipRecord|undefined{
+ const matches=s.relationships.filter(r=>r.id===id),r=matches.length===1?matches[0]:undefined;
+ return r&&isChildRelationship(r)&&r.alive!==false&&!r.detained&&Number.isSafeInteger(r.age)&&(r.age??-1)>=0&&s.relationships.filter(p=>identityFor(p).key===identityFor(r).key).length===1?r:undefined;
+}
+export function mentorDynastyChildLock(s:CharacterState,id:string,c:GameCatalog,focus?:HeirMentorshipFocus):string{
+ if(s.age<18)return 'Adult guardians may teach heir mentorship.';
+ if(lifeDecisionBusy(s)||s.pendingProceduralEvent)return 'Finish current decisions or travel first.';
+ const child=actualChild(s,id);
+ if(!child)return 'Actual available child not confirmed.';
+ if((child.age??0)<6)return 'Heir mentorship starts at age 6.';
+ if(!child.currentPlanetId||child.currentPlanetId!==s.currentPlanetId||!c.planets.some(p=>p.id===child.currentPlanetId))return 'Meet the child on the same known world first.';
+ if(historyFor(s,child).estranged||personalBoundaryFor(s,child)||(child.age??0)>=18&&child.affinity<45)return 'Respect their current personal space.';
+ if(child.lastMentoredYear===s.currentYear)return child.name+' already completed a mentorship session this year.';
+ if(focus==='force'&&!child.forceSensitive&&!s.forceSensitive)return 'Force Attunement requires either parent or child to be Force-sensitive.';
+ if(!hasActionPoints(s))return 'Need 1 AP.';
+ return '';
+}
 /**
  * Focused dynasty heir mentorship (Combat Drills, Diplomatic Tutoring, or Force Attunement)
  * that strengthens the child's affinity, starting inherited stats, and aptitude caps upon Continue as Child.
@@ -21,29 +44,12 @@ export function mentorDynastyChild(
   focus: HeirMentorshipFocus,
   _catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  const apSpend = spendActionPoint(state, `dynasty:mentor:${focus}`);
-  if (!apSpend.allowed) return { state, success: false, message: apSpend.message };
-
-  const child = state.relationships.find((r) => r.id === childId);
-  if (!child || !isChildRelationship(child)) {
-    return { state, success: false, message: 'Selected child not found in household.' };
-  }
-  if (child.lastMentoredYear === state.currentYear) {
-    return {
-      state,
-      success: false,
-      message: `${child.name} has already completed an annual mentorship session this year.`,
-    };
-  }
-  if (focus === 'force' && !child.forceSensitive && !state.forceSensitive) {
-    return {
-      state,
-      success: false,
-      message: 'Force Attunement requires either parent or child to be Force-sensitive.',
-    };
-  }
+  if(!['combat','diplomacy','force'].includes(focus))return {state,success:false,message:'Unknown mentorship focus.'};
+  const lock=mentorDynastyChildLock(state,childId,_catalog,focus);
+  if(lock)return {state,success:false,message:lock};
+  const child=actualChild(state,childId)!;
+  const apSpend=spendActionPoint(state,'dynasty:mentor:'+focus);
+  if(!apSpend.allowed)return {state,success:false,message:apSpend.message};
 
   const prevBonuses = child.mentorStatBonuses ?? {};
   const nextBonuses = { ...prevBonuses };
@@ -108,76 +114,32 @@ export function mentorDynastyChild(
   };
 }
 
-/**
- * Explicitly relocates a child from their birth/current world to the parent's current planet,
- * while preserving the child's locked birthPlanetId & birthHomeworld.
- */
-export function relocateChildToParentPlanet(
-  state: CharacterState,
-  childId: string,
-  catalog: GameCatalog
-): { state: CharacterState; success: boolean; message: string } {
-  if(state.age<18)return {state,success:false,message:'Relocating a child requires adulthood.'};
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-
-  const child = state.relationships.find((r) => r.id === childId);
-  if (!child || child.alive===false || !isChildRelationship(child)) {
-    return { state, success: false, message: 'Child record not found.' };
-  }
-
-  if(child.custody?.plan==="other"&&(child.age??18)<18)return {state,success:false,message:"Review the custody agreement before moving this child."};
-  const targetPlanet = getCurrentPlanet(state, catalog);
-  if (!targetPlanet) {
-    return { state, success: false, message: 'Current parent planet unavailable.' };
-  }
-
-  const childCurrentId = child.currentPlanetId ?? child.birthPlanetId ?? state.birthPlanetId;
-  if (childCurrentId === targetPlanet.id) {
-    return {
-      state,
-      success: false,
-      message: `${child.name} is already residing on ${targetPlanet.name}.`,
-    };
-  }
-
-  const hasShip = Boolean(getBestHyperdriveShip(state, catalog));
-  const escortCost = hasShip ? 0 : 150;
-  if (state.credits < escortCost) {
-    return {
-      state,
-      success: false,
-      message: `Requires ${escortCost} credits for commercial shuttle escort.`,
-    };
-  }
-
-  const nextRelationships = state.relationships.map((r) =>
-    r.id === childId
-      ? {
-          ...r,
-          currentPlanetId: targetPlanet.id,
-          currentHomeworld: targetPlanet.name,
-        }
-      : r
-  );
-
-  const entry: ChronicleEntry = {
-    id: makeLogId('relocate', state.currentYear, state.age, state.chronicle.length + 1),
-    year: state.currentYear,
-    age: state.age,
-    type: 'life',
-    title: `Brought ${child.name} to ${targetPlanet.name}`,
-    body: `Arranged ${hasShip ? 'family starship transport' : 'escorted commercial passage (150 cr)'} to relocate ${child.name} to ${targetPlanet.name}. Their birthplace remains ${child.birthHomeworld ?? 'recorded in family archives'}.`,
-  };
-
-  return {
-    success: true,
-    message: `Relocated ${child.name} to ${targetPlanet.name}${escortCost > 0 ? ` (-${escortCost} cr)` : ''}.`,
-    state: {
-      ...state,
-      credits: state.credits - escortCost,
-      relationships: nextRelationships,
-      chronicle: prependChronicle(entry, state.chronicle),
-    },
-  };
+export function quoteChildRelocation(s:CharacterState,childId:string,c:GameCatalog){
+ const child=actualChild(s,childId),targetPlanet=getCurrentPlanet(s,c);
+ const fail=(reason:string)=>({eligible:false,reason,cost:0,signature:'',origin:child?.currentPlanetId,destination:targetPlanet?.id});
+ if(s.age<18||lifeDecisionBusy(s)||s.pendingProceduralEvent)return fail('Finish current choices; an adult parent is required.');
+ if(!child||(child.age??18)>=18)return fail('Only an actual available minor may be reunited with their parent.');
+ const custody=child.custody&&readChildCustody(child.custody,s.currentYear);
+ if(child.custody&&(!custody||custody.plan!=='primary'||child.coParentId&&child.coParentId!==custody.coParentId))return fail('Review the custody agreement before moving this child.');
+ if(!targetPlanet||targetPlanet.id!==documentedHouseholdHome(s))return fail('Return to your registered home before arranging reunification.');
+ if(!child.currentPlanetId||!c.planets.some(p=>p.id===child.currentPlanetId))return fail('Their actual current world is not confirmed.');
+ if(child.currentPlanetId===targetPlanet.id)return fail('They are already on your homeworld.');
+ const coId=custody?.coParentId??child.coParentId,co=coId?s.relationships.find(r=>r.id===coId):undefined;
+ if(coId&&(!co||s.relationships.filter(r=>r.id===coId).length!==1||s.relationships.filter(r=>identityFor(r).key===identityFor(co).key).length!==1))return fail('The recorded co-parent is not confirmed; review care first.');
+ if(co?.alive!==false&&co&&!co.detained&&!custody&&(historyFor(s,co).estranged||personalBoundaryFor(s,co)||co.affinity<45||bondFor(s,co).trust<55))return fail('The co-parent has not agreed to change the household.');
+ const passage=quoteHouseholdPassage(s,c,child.currentPlanetId,targetPlanet.id);
+ if(passage.lock)return fail(passage.lock);
+ if(!Number.isFinite(s.credits)||s.credits<passage.fare)return fail('Need '+passage.fare+' cr for escorted commercial passage.');
+ const signature=JSON.stringify([s.id,s.timeline?.id??s.id,s.currentYear,s.eraId,s.credits,targetPlanet.id,child.id,identityFor(child).key,child.age,child.currentPlanetId,child.custody??null,child.coParentId??null,co?[co.id,identityFor(co).key,co.alive,co.detained,co.affinity,bondFor(s,co).trust,personalBoundaryFor(s,co)?.untilYear]:null,passage]);
+ return {eligible:true,reason:'',cost:passage.fare,signature,origin:child.currentPlanetId,destination:targetPlanet.id};
+}
+/** A child rejoins actual registered home through quoted escorted commercial passage.
+ * Birthplace, custody and unrelated persons do not transfer. */
+export function relocateChildToParentPlanet(state:CharacterState,childId:string,catalog:GameCatalog,expectedSignature?:string):{state:CharacterState;success:boolean;message:string}{
+ const quote=quoteChildRelocation(state,childId,catalog);
+ if(!quote.eligible||expectedSignature!==undefined&&expectedSignature!==quote.signature)return {state,success:false,message:quote.reason||'The passage terms changed; review the current quote.'};
+ const child=actualChild(state,childId)!,planet=getCurrentPlanet(state,catalog)!;
+ const message='Arranged escorted commercial passage ('+quote.cost+' cr) for '+child.name+' to '+planet.name+'. Their birthplace and custody record are unchanged.';
+ const entry:ChronicleEntry={id:makeLogId('relocate',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'life',title:'Brought '+child.name+' to '+planet.name,body:message};
+ return {success:true,message,state:{...state,credits:state.credits-quote.cost,relationships:state.relationships.map(r=>r===child?{...r,currentPlanetId:planet.id,currentHomeworld:planet.name}:r),chronicle:prependChronicle(entry,state.chronicle)}};
 }

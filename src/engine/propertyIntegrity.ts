@@ -62,6 +62,12 @@ export function deedSaleProceeds(p:OwnedPropertyRecord):number{
  return Math.round(p.purchaseValue*(.72+p.condition/100*.28)*(p.condition<45?.7:p.condition<65?.88:1));
 }
 
+/** Physical family transfers need an actual residence source, not an inferred visitor station. */
+export function documentedHouseholdHome(s:CharacterState):string|undefined{
+ const b=s.settlements;
+ if(b?.owner===s.id&&b.year<=s.currentYear&&b.residence&&Object.hasOwn(namedWorldIdentity,b.residence.planet))return b.residence.planet;
+ return s.birthPlanetId&&Object.hasOwn(namedWorldIdentity,s.birthPlanetId)?s.birthPlanetId:undefined;
+}
 export function propertyResidencePlanet(s:CharacterState):string{
  const b=s.settlements;
  return b?.owner===s.id&&b.year<=s.currentYear&&b.residence&&Object.hasOwn(namedWorldIdentity,b.residence.planet)?b.residence.planet:s.currentPlanetId;

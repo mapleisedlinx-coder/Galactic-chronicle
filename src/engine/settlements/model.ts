@@ -12,7 +12,8 @@ export type LocalProject={kind:InstitutionKind;started:number;progress:number;la
 export type SettlementReport={year:number;planet:string;kind:'authority'|'strain'|'started'|'completed'|'arrival'|'residence';text:string};
 export type Settlement={planet:string;lastYear:number;lastSeen:number;visits:number;metrics:Metrics;improvements:Metrics;controller:string;project?:LocalProject;lastNoticeYear?:number;lastReadYear?:number;migration?:{year:number;arrivals:number;departures:number};history: {year:number;metrics:Metrics}[]};
 export type Residence={planet:string;since:number;years:number;former:string[];lastMoveYear?:number};
-export type SettlementBook={owner:string;year:number;identityExperienceYear?:number;residence:Residence;moves?:{year:number;keys:string[]};worlds:Record<string,Settlement>;reports:SettlementReport[];projectReceipts?:ProjectReceipt[];projectCompletions?:ProjectCompletion[]};
+export type HouseholdMoveReceipt={owner:string;route:string;era:string;year:number;origin:string;destination:string;registration:number;members:{id:string;identityKey:string;name:string;fare:number}[];fare:number;creditsBefore:number;creditsAfter:number;ap:number};
+export type SettlementBook={owner:string;year:number;identityExperienceYear?:number;residence:Residence;moves?:{year:number;keys:string[]};worlds:Record<string,Settlement>;reports:SettlementReport[];projectReceipts?:ProjectReceipt[];projectCompletions?:ProjectCompletion[];householdMoves?:HouseholdMoveReceipt[]};
 export const limit=(v:number,min=0,max=100)=>Math.max(min,Math.min(max,Math.round(v)));
 export const MAX_WORLDS=48;
 const idOk=(v:unknown):v is string=>typeof v==='string'&&/^[a-z0-9_\-]+$/i.test(v)&&v.length<=100&&!['__proto__','constructor','prototype'].includes(v);
@@ -51,6 +52,17 @@ function readProjectCompletions(raw:unknown,year:number):ProjectCompletion[]{
   return [{era:r.era,planet:r.planet,kind:r.kind,started:r.started,year:r.year,budget:b,returned:r.returned,labor:r.labor,funds:r.funds}];
  });
 }
+export function readHouseholdMoves(raw:unknown,owner:string,year:number):HouseholdMoveReceipt[]{
+ if(!Array.isArray(raw))return [];
+ const seen=new Set<number>();
+ return raw.flatMap((r:HouseholdMoveReceipt)=>{
+  if(!r||r.owner!==owner||typeof r.route!=='string'||!r.route||r.route.length>512||!idOk(r.era)||!yearOk(r.year)||r.year>year||seen.has(r.year)||!idOk(r.origin)||!idOk(r.destination)||r.origin===r.destination||!amount(r.registration)||!amount(r.fare)||!amount(r.ap,1)||!Number.isFinite(r.creditsBefore)||!Number.isFinite(r.creditsAfter)||Math.round((r.creditsBefore-r.creditsAfter)*100)!==(r.registration+r.fare)*100||!Array.isArray(r.members)||r.members.length>96)return [];
+  const ids=new Set<string>(),keys=new Set<string>();
+  if(r.members.some(m=>!m||typeof m.id!=='string'||!m.id||m.id.length>400||ids.has(m.id)||typeof m.identityKey!=='string'||!m.identityKey||m.identityKey.length>400||keys.has(m.identityKey)||typeof m.name!=='string'||!m.name||m.name.length>200||!amount(m.fare)||!ids.add(m.id)||!keys.add(m.identityKey))||r.members.reduce((n,m)=>n+m.fare,0)!==r.fare)return [];
+  seen.add(r.year);
+  return [{owner:r.owner,route:r.route,era:r.era,year:r.year,origin:r.origin,destination:r.destination,registration:r.registration,members:r.members.map(m=>({id:m.id,identityKey:m.identityKey,name:m.name,fare:m.fare})),fare:r.fare,creditsBefore:r.creditsBefore,creditsAfter:r.creditsAfter,ap:r.ap}];
+ }).slice(0,24);
+}
 export const blankMetrics=(n=0):Metrics=>({clinic:n,school:n,market:n,housing:n});
 function readMetrics(raw:unknown,defaultValue=0,max=100):Metrics {const x=raw&&typeof raw==='object'?raw as Partial<Metrics>:{};return Object.fromEntries(institutionKinds.map(k=>[k,num(x[k],defaultValue,0,max)])) as Metrics;}
 export function readSettlementBook(raw?:SettlementBook):SettlementBook|undefined {
@@ -64,7 +76,7 @@ export function readSettlementBook(raw?:SettlementBook):SettlementBook|undefined
  }
  const rr=raw.residence;
  const reports=Array.isArray(raw.reports)?raw.reports.filter(r=>r&&idOk(r.planet)&&yearOk(r.year)&&r.year<=raw.year&&['authority','strain','started','completed','arrival','residence'].includes(r.kind)&&typeof r.text==='string'&&r.text.length<=350).slice(0,24):[];
- return {owner:raw.owner,year:raw.year,identityExperienceYear:yearOk(raw.identityExperienceYear)&&raw.identityExperienceYear<=raw.year?raw.identityExperienceYear:undefined,moves:raw.moves&&yearOk(raw.moves.year)&&raw.moves.year<=raw.year&&Array.isArray(raw.moves.keys)?{year:raw.moves.year,keys:raw.moves.keys.filter(k=>typeof k==='string'&&k.length<=350).slice(0,96)}:undefined,residence:{planet:rr.planet,since:rr.since,years:num(rr.years,0,0,10000),former:Array.isArray(rr.former)?[...new Set(rr.former.filter(idOk))].slice(0,12):[],lastMoveYear:yearOk(rr.lastMoveYear)&&rr.lastMoveYear<=raw.year?rr.lastMoveYear:undefined},worlds,reports,projectReceipts:readProjectReceipts(raw.projectReceipts,raw.year),projectCompletions:readProjectCompletions(raw.projectCompletions,raw.year)};
+ return {owner:raw.owner,year:raw.year,identityExperienceYear:yearOk(raw.identityExperienceYear)&&raw.identityExperienceYear<=raw.year?raw.identityExperienceYear:undefined,moves:raw.moves&&yearOk(raw.moves.year)&&raw.moves.year<=raw.year&&Array.isArray(raw.moves.keys)?{year:raw.moves.year,keys:raw.moves.keys.filter(k=>typeof k==='string'&&k.length<=350).slice(0,96)}:undefined,residence:{planet:rr.planet,since:rr.since,years:num(rr.years,0,0,10000),former:Array.isArray(rr.former)?[...new Set(rr.former.filter(idOk))].slice(0,12):[],lastMoveYear:yearOk(rr.lastMoveYear)&&rr.lastMoveYear<=raw.year?rr.lastMoveYear:undefined},worlds,reports,projectReceipts:readProjectReceipts(raw.projectReceipts,raw.year),projectCompletions:readProjectCompletions(raw.projectCompletions,raw.year),...((raw.householdMoves!==undefined)?{householdMoves:readHouseholdMoves(raw.householdMoves,raw.owner,raw.year)}:{})};
 }
 /** Only completed durable local infrastructure affects the common market quote.
  * Active crises already enter planetEconomy, so raw shortage/metrics do not add another shock. */
