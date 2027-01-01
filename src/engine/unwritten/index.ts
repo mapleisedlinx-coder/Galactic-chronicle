@@ -6,6 +6,7 @@ import { recordPersonInteraction } from '../people/personality';
 import { clampInteger as clamp } from '../limits';
 import { getJobById } from '../catalogIndex';
 import {verifiedAutonomousPosting} from '../people/autonomousPosting';
+import {documentedContactAffiliation} from '../contactLives';
 import { getJobArchetype } from '../careerCategories';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { isParent,isPartner } from '../sharedLife';
@@ -55,7 +56,7 @@ export function tickUnwrittenPaths(before:Life,s:Life,c:GameCatalog):Life{
 }
 function context(s:Life,c:GameCatalog,e:LivingEcho){
  const p=s.relationships.find(x=>x.id===e.personId);
- const faction=p?.autonomousLife?.factionId;
+ const faction=p?documentedContactAffiliation(s,c,p):undefined;
  const opposing=!!faction&&faction!==s.factionId&&c.factions.find(f=>f.id===s.factionId)?.rivals.includes(faction)===true;
  const job=getJobById(c,s.currentJobId);
  const posting=p?verifiedAutonomousPosting(s,c,p):undefined;

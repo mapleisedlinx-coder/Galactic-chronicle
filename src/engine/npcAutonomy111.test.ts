@@ -121,3 +121,13 @@ test('ordinary residents stay neutral through birth and border changes; only a r
  assert.equal(quiet.affinity,ordinary.affinity);assert.equal(active.affinity,volunteer.affinity);assert.equal(old.affinity,veteran.affinity);
  assert.equal(n.factionId,prior.factionId);
 });
+
+test('Unwritten correspondence treats old controller-derived affiliation as unverified, not political opposition',()=>{
+ const base=life(),p=person('old-reported-rival');
+ assert.ok(c.factions.find(f=>f.id===base.factionId)?.rivals.includes('cis_separatists'));
+ const actual:Person={...p,autonomousLife:{contactId:p.id,track:'trade',careerStep:2,yearsInRole:3,income:3000,lastIncome:3000,savings:1500,factionId:'cis_separatists',controller:'cis_separatists',loyalty:60,lastYear:base.currentYear,children:0,history:[]}};
+ const e:LivingEcho={id:'echo/old-claim',owner:base.id,personId:p.id,personName:p.name,kind:'school',source:'Remembered school',originYear:base.currentYear-12,originAge:18,dueYear:base.currentYear,chapter:0};
+ assert.equal(echoQuote({...base,relationships:[actual]},c,e,'renew').change,8);
+ const chosen={...actual,autonomousLife:{...actual.autonomousLife!,affiliationEvidence:{kind:'voluntary' as const,identityKey:identityFor(actual).key,factionId:'cis_separatists',year:base.currentYear,planetId:'coruscant'}}};
+ assert.equal(echoQuote({...base,relationships:[chosen]},c,e,'renew').change,5);
+});
