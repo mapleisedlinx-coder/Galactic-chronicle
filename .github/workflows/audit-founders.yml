@@ -1,0 +1,129 @@
+name: Galactic founder audit only
+on:
+  push:
+    branches: [audit/bulk-111]
+    paths: ['.github/workflows/audit-founders.yml', 'audit/bulk-111-trigger.txt']
+permissions: {}
+concurrency:
+  group: gc-founder-audit-exclusive
+  cancel-in-progress: false
+jobs:
+  founders:
+    if: github.repository == 'mapleisedlinx-coder/Galactic-chronicle' && github.ref == 'refs/heads/audit/bulk-111'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+          check-latest: false
+          package-manager-cache: false
+      - name: Exact dependencies and non-counting original-batch parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node -v)" = v24.24.0
+          test "$(npx --yes bun@1.5.0 --version)" = 1.5.0
+          npx --yes bun@1.5.0 install --frozen-lockfile
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/audit/bulk-111 | cut -f1)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          test ! -e audit/bulk-111/coordinator.lock
+          test "$(git rev-parse '9850ac19ecae654730c1f0e57d80f39da73759b9^{tree}')" = 488749ad8e4fa1549edbab8a07c9a216be18bce5
+          test "$(sha256sum scripts/check-lifetimes.mjs | cut -d' ' -f1)" = 31fe3b5581b9a0efe913da1b4c5064d01ea98bb9d36fc3a97f65d9b13ceab1c3
+          test "$(sha256sum audit/bulk-111/manifest.json | cut -d' ' -f1)" = 4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c774
+          node --import tsx scripts/audit-bulk-lifetimes.mjs --status > "$RUNNER_TEMP/initial.log"
+          tail -n +2 "$RUNNER_TEMP/initial.log" > "$RUNNER_TEMP/initial.json"
+          node --input-type=module - "$RUNNER_TEMP/initial.json" <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const a=JSON.parse(fs.readFileSync(process.argv[2])), b=JSON.parse(fs.readFileSync('audit/bulk-111/checkpoint.json'));
+          assert.equal(a.completed,b.completed); assert.equal(a.annualYears,b.annualYears); assert.equal(a.receipts,b.receipts);
+          assert.equal(a.contextRecovery.requiresRecovery,false); assert.equal(a.contextRecovery.activeObservation,false);
+          assert.equal(a.contextRecovery.claimedKeys,a.completed); assert.equal(a.contextRecovery.terminalRowsChecked,a.completed);
+          assert.equal(a.invalid.length,0); assert.equal(a.blocked.length,0); assert.equal(a.anomalies.length,0);
+          JS
+          p="$GITHUB_WORKSPACE/audit/bulk-111/batches/dawn_of_jedi-casual-1620-2026-12-31T23-21-34-446Z-23"
+          scratch="$(mktemp -d "$RUNNER_TEMP/founder-parity.XXXXXX")"
+          node --import tsx scripts/check-lifetimes.mjs 0 0 --definitive --work-policy=adaptive --difficulty=casual --seed-ambient --indices-file="$p.indices.json" --audit-journal="$scratch/replay.jsonl" --audit-pin=fee8dcc98221849ce7cb6f085c46d373c5c57c96 --audit-resource
+          mkdir -p audit/bulk-111/provenance
+          node --input-type=module - "$p" "$scratch/replay.jsonl" <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict'; import {createHash} from 'node:crypto';
+          const [base,replay]=process.argv.slice(2), raw=fs.readFileSync(base+'.jsonl'), actual=fs.readFileSync(replay);
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          const parse=x=>{assert.equal(x.at(-1),10);return new TextDecoder('utf-8',{fatal:true}).decode(x).slice(0,-1).split('\n').map(JSON.parse);};
+          const ids=JSON.parse(fs.readFileSync(base+'.indices.json')), want=parse(raw), got=parse(actual);
+          assert.equal(ids.length,24); assert.deepEqual(want.map(x=>x.case),ids); assert.deepEqual(got,want);
+          const annuals=got.reduce((n,r)=>n+r.years,0); assert.equal(annuals,1742);
+          const proof={run:process.env.GITHUB_RUN_ID,source:process.env.GITHUB_SHA,node:process.version,v8:process.versions.v8,bun:'1.5.0',batch:base.split('/').at(-1),verifiedRows:24,verifiedAnnualYears:annuals,originalSha256:hash(raw),scratchSha256:hash(actual),allFieldsIdentical:true,nonCounting:true};
+          fs.writeFileSync('audit/bulk-111/provenance/hosted-parity-'+process.env.GITHUB_RUN_ID+'.json',JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
+          console.log(JSON.stringify(proof));
+          JS
+      - name: Bounded append-only official founder epochs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=refs/heads/audit/bulk-111
+          expected="$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit_push() {
+            test "$(git rev-parse HEAD)" = "$expected"
+            test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+            git commit -m "$1"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:"$branch"
+            expected="$(git rev-parse HEAD)"
+            test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+          }
+          validate() {
+            test ! -e audit/bulk-111/coordinator.lock
+            env -u GH_TOKEN node --import tsx scripts/audit-bulk-lifetimes.mjs --status > "$RUNNER_TEMP/status.log"
+            tail -n +2 "$RUNNER_TEMP/status.log" > "$RUNNER_TEMP/status.json"
+            env -u GH_TOKEN node --input-type=module - "$RUNNER_TEMP/status.json" <<'JS'
+          import fs from 'node:fs'; import assert from 'node:assert/strict';
+          const q=JSON.parse(fs.readFileSync(process.argv[2])), c=q.contextRecovery;
+          assert.equal(q.manifestHash,'4481b35cfb5c69c6898edca0817b3b6bea41df00e7ae178b6f1e95a15b98c774');
+          assert.equal(q.workerHarnessHash,'31fe3b5581b9a0efe913da1b4c5064d01ea98bb9d36fc3a97f65d9b13ceab1c3');
+          assert.equal(q.goal,15000); assert.equal(q.remaining,15000-q.completed);
+          assert.equal(c.requiresRecovery,false); assert.equal(c.activeObservation,false); assert.equal(c.incompleteBatches,0);
+          assert.equal(c.completeBatches,c.inputFiles); assert.equal(c.completeBatches,c.journalFiles);
+          assert.equal(c.claimedKeys,q.completed); assert.equal(c.terminalRowsChecked,q.completed);
+          assert.equal(q.invalid.length,0); assert.equal(q.blocked.length,0); assert.equal(q.anomalies.length,0);
+          const owners=new Set(); for(const f of fs.readdirSync('audit/bulk-111/batches').filter(x=>x.endsWith('.jsonl'))){
+            const raw=fs.readFileSync('audit/bulk-111/batches/'+f,'utf8'); assert.ok(raw.endsWith('\n'));
+            for(const line of raw.slice(0,-1).split('\n')){ const r=JSON.parse(line); assert.ok(typeof r.initialOwner==='string'&&r.initialOwner.length>0); assert.equal(r.initialOwner,r.finalOwner); assert.ok(!owners.has(r.initialOwner)); owners.add(r.initialOwner); }
+          }
+          assert.equal(owners.size,q.completed);
+          JS
+          }
+          validate
+          proof="audit/bulk-111/provenance/hosted-parity-$GITHUB_RUN_ID.json"
+          git add -- "$proof"
+          test "$(git diff --cached --name-only)" = "$proof"
+          commit_push 'Audit: verified hosted runtime parity (non-counting)'
+          deadline=$(( $(date +%s) + 16200 ))
+          while (( $(date +%s) < deadline )); do
+            validate
+            before="$(node -p "require('$RUNNER_TEMP/status.json').completed")"
+            if (( before == 15000 )); then break; fi
+            test "$(git ls-remote origin "$branch" | cut -f1)" = "$expected"
+            env -u GH_TOKEN node --import tsx scripts/audit-bulk-lifetimes.mjs --workers=2 --batch-size=24 --limit-batches=16
+            validate
+            after="$(node -p "require('$RUNNER_TEMP/status.json').completed")"
+            test "$after" -gt "$before"
+            cp "$RUNNER_TEMP/status.json" audit/bulk-111/checkpoint.json
+            git add -A -- audit/bulk-111/checkpoint.json audit/bulk-111/batches
+            git diff --cached --name-status | awk '$1=="M" && $2=="audit/bulk-111/checkpoint.json" {m++;next} $1=="A" && $2 ~ /^audit\/bulk-111\/batches\/.*\.(indices\.json|jsonl)$/ {a++;next} {bad=1} END {exit !(m==1 && a>0 && !bad)}'
+            commit_push "Audit: exact closed founder checkpoint $after/15000"
+          done
+          validate
+          cat "$RUNNER_TEMP/status.json"
