@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,migrateCharacterState,travelToPlanet,adoptFoundling,continueAsChild,ageUpYear,resolveEraTransition} from './engine';
+import {createCharacter,migrateCharacterState,travelToPlanet,adoptFoundling,continueAsChild,ageUpYear,resolveEraTransition,resolveCurrentWorldArrivalChoice} from './engine';
 import {generateFamilyBackgroundSeed} from './familyLore';
 import {getLivedIdentity} from './livedIdentity';
 import {getYouthCaregiver} from './youthEngine';
@@ -19,6 +19,10 @@ function start(age:number,world:string,structure:FamilyStructureType='single_par
 function adult(world='Coruscant'){
  const s=start(30,world);
  return {...s,credits:500000,peakCredits:500000,actionsRemaining:8,activeSieges:[]};
+}
+function finishArrival(s:Life){
+ if(!s.worldStory?.pendingArrival)return s;
+ const r=resolveCurrentWorldArrivalChoice(s,'arrival_continue',c,()=>.97);assert.ok(r.success,r.message);assert.ok(!r.state.worldStory?.pendingArrival);return r.state;
 }
 test('birthplace and contextual culture are factual; infant advice never implies independent participation or a completed upbringing',()=>{
  const a=start(0,'Coruscant'),b=start(0,'Tatooine','orphan');
@@ -46,7 +50,9 @@ test('current caregiver matches the canonical gate and never makes a new identit
 test('actual travel changes present culture without rewriting birthplace; actual registration changes only residence, survives reload and fork',()=>{
  const s=adult(),initial=getLivedIdentity(s,c);
  const traveled=travelToPlanet(s,'naboo',c,()=>.97);assert.ok(traveled.success,traveled.message);
- const arrived=traveled.state,p=getLivedIdentity(arrived,c);
+ const landed=traveled.state,p=getLivedIdentity(landed,c);
+ if(landed.worldStory?.pendingArrival)assert.equal(getLivedIdentity(landed,c).localExperience?.available,false);
+ const arrived=finishArrival(landed);
  assert.equal(p.birthplace?.id,'coruscant');assert.equal(p.currentPlace?.id,'naboo');assert.equal(p.residence?.id,'coruscant');assert.equal(p.awayFromResidence,true);
  assert.notEqual(p.localCulture?.culture,initial.localCulture?.culture);
  const settle=settlementView(arrived,c)!.choices.find(o=>o.ticket.action==='settle')!;assert.equal(settle.lock,'');
@@ -64,8 +70,9 @@ test('a genuine adopted heir keeps their own birth world and actual relocated ho
  const adopted=adoptFoundling(parent,c,undefined,()=>.42);assert.ok(adopted.success,adopted.message);assert.ok(adopted.child);parent=adopted.state;
  const born=adopted.child!.birthPlanetId;assert.equal(born,'coruscant');
  const travel=travelToPlanet(parent,'naboo',c,()=>.97);assert.ok(travel.success,travel.message);
- const q=settlementView(travel.state,c)!.choices.find(o=>o.ticket.action==='household')!;assert.ok(q);assert.equal(q.lock,'');
- const moved=actSettlement(travel.state,c,q.ticket);assert.notEqual(moved,travel.state);
+ const arrived=finishArrival(travel.state);
+ const q=settlementView(arrived,c)!.choices.find(o=>o.ticket.action==='household')!;assert.ok(q);assert.equal(q.lock,'');
+ const moved=actSettlement(arrived,c,q.ticket);assert.notEqual(moved,arrived);
  const heir=continueAsChild({...moved,alive:false},adopted.child!.id,c,()=>.42);assert.ok(heir.success,heir.message);
  const p=getLivedIdentity(heir.state,c);
  assert.equal(p.birthplace?.id,born);assert.equal(p.currentPlace?.id,'naboo');assert.equal(p.residence?.id,'naboo');
