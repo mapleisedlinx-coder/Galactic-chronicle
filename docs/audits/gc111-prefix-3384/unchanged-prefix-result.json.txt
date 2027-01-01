@@ -1,0 +1,204 @@
+{
+  "unchangedOldRows": 2712,
+  "newRows": 672,
+  "newAnnualYears": 43883,
+  "newAnnualReceipts": 43883,
+  "newByDifficulty": {
+    "casual": 192,
+    "standard": 168,
+    "hard": 144,
+    "survival": 168
+  },
+  "newMinorDeathsByDifficulty": {
+    "survival": 11,
+    "casual": 2,
+    "standard": 3
+  },
+  "newMinorCases": [
+    {
+      "case": 1635,
+      "era": "mandalorian_wars",
+      "difficulty": "casual",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 1724,
+      "era": "mandalorian_wars",
+      "difficulty": "casual",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 5232,
+      "era": "mandalorian_wars",
+      "difficulty": "standard",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 5324,
+      "era": "mandalorian_wars",
+      "difficulty": "standard",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 5412,
+      "era": "mandalorian_wars",
+      "difficulty": "standard",
+      "finalAge": 17,
+      "finalYear": -3959,
+      "finalEra": "jedi_civil_war"
+    },
+    {
+      "case": 12783,
+      "era": "dawn_of_jedi",
+      "difficulty": "survival",
+      "finalAge": 6,
+      "finalYear": -24994,
+      "finalEra": "dawn_of_jedi"
+    },
+    {
+      "case": 12834,
+      "era": "reign_of_empire",
+      "difficulty": "survival",
+      "finalAge": 7,
+      "finalYear": -12,
+      "finalEra": "reign_of_empire"
+    },
+    {
+      "case": 12835,
+      "era": "reign_of_empire",
+      "difficulty": "survival",
+      "finalAge": 2,
+      "finalYear": -17,
+      "finalEra": "reign_of_empire"
+    },
+    {
+      "case": 12852,
+      "era": "rise_of_first_order",
+      "difficulty": "survival",
+      "finalAge": 7,
+      "finalYear": 41,
+      "finalEra": "new_jedi_order"
+    },
+    {
+      "case": 12856,
+      "era": "rise_of_first_order",
+      "difficulty": "survival",
+      "finalAge": 4,
+      "finalYear": 38,
+      "finalEra": "new_jedi_order"
+    },
+    {
+      "case": 12872,
+      "era": "dawn_of_jedi",
+      "difficulty": "survival",
+      "finalAge": 1,
+      "finalYear": -24999,
+      "finalEra": "dawn_of_jedi"
+    },
+    {
+      "case": 13011,
+      "era": "clone_wars",
+      "difficulty": "survival",
+      "finalAge": 4,
+      "finalYear": -18,
+      "finalEra": "reign_of_empire"
+    },
+    {
+      "case": 13052,
+      "era": "dawn_of_jedi",
+      "difficulty": "survival",
+      "finalAge": 13,
+      "finalYear": -24987,
+      "finalEra": "dawn_of_jedi"
+    },
+    {
+      "case": 13083,
+      "era": "new_sith_wars",
+      "difficulty": "survival",
+      "finalAge": 10,
+      "finalYear": -990,
+      "finalEra": "new_sith_wars"
+    },
+    {
+      "case": 13100,
+      "era": "clone_wars",
+      "difficulty": "survival",
+      "finalAge": 4,
+      "finalYear": -18,
+      "finalEra": "reign_of_empire"
+    },
+    {
+      "case": 13105,
+      "era": "reign_of_empire",
+      "difficulty": "survival",
+      "finalAge": 13,
+      "finalYear": -6,
+      "finalEra": "reign_of_empire"
+    }
+  ],
+  "journalFields": [
+    "actualAppointmentChanges",
+    "actualDismissals",
+    "alive",
+    "allegianceTransitions",
+    "ambientSeed",
+    "annualCompanyDividends",
+    "annualLiving",
+    "annualPassiveContribution",
+    "annualPension",
+    "annualPropertyNet",
+    "annualRecords",
+    "annualSalary",
+    "annualWealthContribution",
+    "anomalies",
+    "apexYears",
+    "careerDisruptionClosures",
+    "careerReviewWarnings",
+    "case",
+    "companyArrearsYears",
+    "difficulty",
+    "entered",
+    "era",
+    "finalAge",
+    "finalCash",
+    "finalEra",
+    "finalFaction",
+    "finalJob",
+    "finalOwner",
+    "finalPlanet",
+    "finalYear",
+    "firstJobAge",
+    "firstJobId",
+    "highestActualRank",
+    "highestHistoryTier",
+    "initialAge",
+    "initialCredits",
+    "initialFaction",
+    "initialOwner",
+    "initialPlanet",
+    "maxCash",
+    "minCash",
+    "missingReceipts",
+    "negativeYears",
+    "path",
+    "peakCredits",
+    "pin",
+    "receipts",
+    "receiptsRevised",
+    "seed",
+    "stateBytes",
+    "terminal",
+    "totalCareerHistory",
+    "totalLoans",
+    "workPolicy",
+    "years"
+  ]
+}
