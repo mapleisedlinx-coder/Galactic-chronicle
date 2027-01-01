@@ -16,37 +16,48 @@
     "workerMarkersObserved": 0,
     "ordinaryResumeReady": true
   },
-  "officialProcessed": 752,
-  "officialCareerEnds": 719,
+  "officialProcessed": 1008,
+  "officialCareerEnds": 967,
   "total": {
-    "rows": 752,
-    "actualEntry": 742,
-    "careerEnded": 719,
-    "firstAppointmentEnded": 742,
-    "entryIneligible": 10,
-    "blocked": 23,
+    "rows": 1008,
+    "actualEntry": 995,
+    "careerEnded": 967,
+    "firstAppointmentEnded": 995,
+    "entryIneligible": 13,
+    "blocked": 28,
     "censored": 0,
     "error": 0,
-    "annualReceipts": 17507
+    "annualReceipts": 24143
   },
-  "remainingManifestRows": 11900,
+  "remainingManifestRows": 11644,
   "orderedBatches": 797,
-  "completedOrderedBatches": 47,
+  "completedOrderedBatches": 63,
   "partialOrderedContexts": [],
   "invalid": [],
   "byEra": {
     "age_of_rebellion": {
-      "rows": 64,
-      "actualEntry": 54,
-      "careerEnded": 52,
-      "firstAppointmentEnded": 54,
-      "entryIneligible": 10,
+      "rows": 80,
+      "actualEntry": 67,
+      "careerEnded": 65,
+      "firstAppointmentEnded": 67,
+      "entryIneligible": 13,
       "blocked": 2,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1737
+      "annualReceipts": 2176
     },
     "clone_wars": {
+      "rows": 80,
+      "actualEntry": 80,
+      "careerEnded": 79,
+      "firstAppointmentEnded": 80,
+      "entryIneligible": 0,
+      "blocked": 1,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 811
+    },
+    "new_republic": {
       "rows": 64,
       "actualEntry": 64,
       "careerEnded": 64,
@@ -55,240 +66,229 @@
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 333
-    },
-    "new_republic": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
-      "entryIneligible": 0,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "new_sith_wars": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "old_republic": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "reign_of_empire": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 47,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 63,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 1,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1832
+      "annualReceipts": 2424
     },
     "rise_of_first_order": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 28,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 40,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
-      "blocked": 20,
+      "blocked": 24,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 789
+      "annualReceipts": 1137
     },
     "dawn_of_jedi": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 80,
+      "actualEntry": 80,
+      "careerEnded": 80,
+      "firstAppointmentEnded": 80,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 2000
     },
     "great_hyperspace_war": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "high_republic": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "jedi_civil_war": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1193
+      "annualReceipts": 1593
     },
     "late_republic": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "legacy_era": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     },
     "mandalorian_wars": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 823
+      "annualReceipts": 1202
     },
     "new_jedi_order": {
-      "rows": 48,
-      "actualEntry": 48,
-      "careerEnded": 48,
-      "firstAppointmentEnded": 48,
+      "rows": 64,
+      "actualEntry": 64,
+      "careerEnded": 64,
+      "firstAppointmentEnded": 64,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 1200
+      "annualReceipts": 1600
     }
   },
   "byTier": {
     "1": {
-      "rows": 146,
-      "actualEntry": 146,
-      "careerEnded": 139,
-      "firstAppointmentEnded": 146,
+      "rows": 191,
+      "actualEntry": 191,
+      "careerEnded": 183,
+      "firstAppointmentEnded": 191,
+      "entryIneligible": 0,
+      "blocked": 8,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 4592
+    },
+    "2": {
+      "rows": 191,
+      "actualEntry": 191,
+      "careerEnded": 184,
+      "firstAppointmentEnded": 191,
       "entryIneligible": 0,
       "blocked": 7,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 3407
+      "annualReceipts": 4550
     },
-    "2": {
-      "rows": 146,
-      "actualEntry": 146,
-      "careerEnded": 140,
-      "firstAppointmentEnded": 146,
+    "3": {
+      "rows": 191,
+      "actualEntry": 191,
+      "careerEnded": 184,
+      "firstAppointmentEnded": 191,
+      "entryIneligible": 0,
+      "blocked": 7,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 4564
+    },
+    "4": {
+      "rows": 191,
+      "actualEntry": 191,
+      "careerEnded": 185,
+      "firstAppointmentEnded": 191,
       "entryIneligible": 0,
       "blocked": 6,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 3364
-    },
-    "3": {
-      "rows": 145,
-      "actualEntry": 145,
-      "careerEnded": 140,
-      "firstAppointmentEnded": 145,
-      "entryIneligible": 0,
-      "blocked": 5,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 3339
-    },
-    "4": {
-      "rows": 132,
-      "actualEntry": 132,
-      "careerEnded": 127,
-      "firstAppointmentEnded": 132,
-      "entryIneligible": 0,
-      "blocked": 5,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 2989
+      "annualReceipts": 4503
     },
     "5": {
-      "rows": 132,
-      "actualEntry": 132,
-      "careerEnded": 132,
-      "firstAppointmentEnded": 132,
+      "rows": 179,
+      "actualEntry": 179,
+      "careerEnded": 179,
+      "firstAppointmentEnded": 179,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 3125
+      "annualReceipts": 4293
     },
     "6": {
-      "rows": 2,
-      "actualEntry": 2,
-      "careerEnded": 2,
-      "firstAppointmentEnded": 2,
+      "rows": 3,
+      "actualEntry": 3,
+      "careerEnded": 3,
+      "firstAppointmentEnded": 3,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 76
+      "annualReceipts": 115
     },
     "7": {
-      "rows": 2,
-      "actualEntry": 2,
-      "careerEnded": 2,
-      "firstAppointmentEnded": 2,
+      "rows": 3,
+      "actualEntry": 3,
+      "careerEnded": 3,
+      "firstAppointmentEnded": 3,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 74
+      "annualReceipts": 111
     },
     "8": {
-      "rows": 2,
-      "actualEntry": 2,
-      "careerEnded": 2,
-      "firstAppointmentEnded": 2,
+      "rows": 3,
+      "actualEntry": 3,
+      "careerEnded": 3,
+      "firstAppointmentEnded": 3,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 72
+      "annualReceipts": 108
     },
     "9": {
       "rows": 3,
@@ -324,162 +324,28 @@
       "annualReceipts": 96
     },
     "12": {
-      "rows": 4,
-      "actualEntry": 4,
-      "careerEnded": 4,
-      "firstAppointmentEnded": 4,
+      "rows": 6,
+      "actualEntry": 6,
+      "careerEnded": 6,
+      "firstAppointmentEnded": 6,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 116
+      "annualReceipts": 179
     },
     "13": {
-      "rows": 4,
-      "actualEntry": 4,
-      "careerEnded": 4,
-      "firstAppointmentEnded": 4,
+      "rows": 6,
+      "actualEntry": 6,
+      "careerEnded": 6,
+      "firstAppointmentEnded": 6,
       "entryIneligible": 0,
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 122
+      "annualReceipts": 181
     },
     "14": {
-      "rows": 4,
-      "actualEntry": 4,
-      "careerEnded": 4,
-      "firstAppointmentEnded": 4,
-      "entryIneligible": 0,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 122
-    },
-    "15": {
-      "rows": 4,
-      "actualEntry": 4,
-      "careerEnded": 4,
-      "firstAppointmentEnded": 4,
-      "entryIneligible": 0,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 123
-    },
-    "16": {
-      "rows": 4,
-      "actualEntry": 3,
-      "careerEnded": 3,
-      "firstAppointmentEnded": 3,
-      "entryIneligible": 1,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 82
-    },
-    "17": {
-      "rows": 4,
-      "actualEntry": 3,
-      "careerEnded": 3,
-      "firstAppointmentEnded": 3,
-      "entryIneligible": 1,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 90
-    },
-    "18": {
-      "rows": 4,
-      "actualEntry": 1,
-      "careerEnded": 1,
-      "firstAppointmentEnded": 1,
-      "entryIneligible": 3,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 27
-    },
-    "19": {
-      "rows": 4,
-      "actualEntry": 3,
-      "careerEnded": 3,
-      "firstAppointmentEnded": 3,
-      "entryIneligible": 1,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 81
-    },
-    "20": {
-      "rows": 4,
-      "actualEntry": 0,
-      "careerEnded": 0,
-      "firstAppointmentEnded": 0,
-      "entryIneligible": 4,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 0
-    }
-  },
-  "byFamily": {
-    "underworld_bounty": {
-      "rows": 38,
-      "actualEntry": 31,
-      "careerEnded": 29,
-      "firstAppointmentEnded": 31,
-      "entryIneligible": 7,
-      "blocked": 2,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 930
-    },
-    "artisan_merchant": {
-      "rows": 119,
-      "actualEntry": 119,
-      "careerEnded": 111,
-      "firstAppointmentEnded": 119,
-      "entryIneligible": 0,
-      "blocked": 8,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 2690
-    },
-    "civilian_tech": {
-      "rows": 392,
-      "actualEntry": 389,
-      "careerEnded": 388,
-      "firstAppointmentEnded": 389,
-      "entryIneligible": 3,
-      "blocked": 1,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 9139
-    },
-    "medical_science": {
-      "rows": 188,
-      "actualEntry": 188,
-      "careerEnded": 176,
-      "firstAppointmentEnded": 188,
-      "entryIneligible": 0,
-      "blocked": 12,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 4206
-    },
-    "politics_intel": {
-      "rows": 3,
-      "actualEntry": 3,
-      "careerEnded": 3,
-      "firstAppointmentEnded": 3,
-      "entryIneligible": 0,
-      "blocked": 0,
-      "censored": 0,
-      "error": 0,
-      "annualReceipts": 96
-    },
-    "pilot_navy": {
       "rows": 5,
       "actualEntry": 5,
       "careerEnded": 5,
@@ -488,9 +354,132 @@
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 178
+      "annualReceipts": 153
     },
-    "military_combat": {
+    "15": {
+      "rows": 5,
+      "actualEntry": 5,
+      "careerEnded": 5,
+      "firstAppointmentEnded": 5,
+      "entryIneligible": 0,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 154
+    },
+    "16": {
+      "rows": 5,
+      "actualEntry": 4,
+      "careerEnded": 4,
+      "firstAppointmentEnded": 4,
+      "entryIneligible": 1,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 113
+    },
+    "17": {
+      "rows": 5,
+      "actualEntry": 4,
+      "careerEnded": 4,
+      "firstAppointmentEnded": 4,
+      "entryIneligible": 1,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 121
+    },
+    "18": {
+      "rows": 5,
+      "actualEntry": 1,
+      "careerEnded": 1,
+      "firstAppointmentEnded": 1,
+      "entryIneligible": 4,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 27
+    },
+    "19": {
+      "rows": 5,
+      "actualEntry": 3,
+      "careerEnded": 3,
+      "firstAppointmentEnded": 3,
+      "entryIneligible": 2,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 81
+    },
+    "20": {
+      "rows": 5,
+      "actualEntry": 0,
+      "careerEnded": 0,
+      "firstAppointmentEnded": 0,
+      "entryIneligible": 5,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 0
+    }
+  },
+  "byFamily": {
+    "underworld_bounty": {
+      "rows": 40,
+      "actualEntry": 33,
+      "careerEnded": 31,
+      "firstAppointmentEnded": 33,
+      "entryIneligible": 7,
+      "blocked": 2,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 990
+    },
+    "artisan_merchant": {
+      "rows": 192,
+      "actualEntry": 192,
+      "careerEnded": 184,
+      "firstAppointmentEnded": 192,
+      "entryIneligible": 0,
+      "blocked": 8,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 4641
+    },
+    "civilian_tech": {
+      "rows": 511,
+      "actualEntry": 506,
+      "careerEnded": 504,
+      "firstAppointmentEnded": 506,
+      "entryIneligible": 5,
+      "blocked": 2,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 12111
+    },
+    "medical_science": {
+      "rows": 245,
+      "actualEntry": 245,
+      "careerEnded": 229,
+      "firstAppointmentEnded": 245,
+      "entryIneligible": 0,
+      "blocked": 16,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 5710
+    },
+    "politics_intel": {
+      "rows": 5,
+      "actualEntry": 4,
+      "careerEnded": 4,
+      "firstAppointmentEnded": 4,
+      "entryIneligible": 1,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 127
+    },
+    "pilot_navy": {
       "rows": 7,
       "actualEntry": 7,
       "careerEnded": 7,
@@ -499,16 +488,27 @@
       "blocked": 0,
       "censored": 0,
       "error": 0,
-      "annualReceipts": 268
+      "annualReceipts": 255
+    },
+    "military_combat": {
+      "rows": 8,
+      "actualEntry": 8,
+      "careerEnded": 8,
+      "firstAppointmentEnded": 8,
+      "entryIneligible": 0,
+      "blocked": 0,
+      "censored": 0,
+      "error": 0,
+      "annualReceipts": 309
     }
   },
   "reasonCounts": {
-    "retirement": 603,
-    "controlled-personal-cap-qualification": 10,
-    "era-closure": 97,
-    "death": 14,
+    "retirement": 840,
+    "controlled-personal-cap-qualification": 13,
+    "era-closure": 101,
+    "death": 21,
     "appointment-closure": 5,
-    "mapped-adult-station-unverified-after-real-annual": 22,
-    "mapped-successor-ended-before-verified-station:death": 1
+    "mapped-adult-station-unverified-after-real-annual": 26,
+    "mapped-successor-ended-before-verified-station:death": 2
   }
 }
