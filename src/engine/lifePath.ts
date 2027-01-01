@@ -13,7 +13,7 @@ import { localSchoolFocus, planetIdentity } from './planetIdentity';
 import { schoolOptions, study } from './fieldNotes';
 import { applyScaledStatMods } from './statGrowth';
 import { hasActionPoints } from './actionPoints';
-import { mentorDynastyChild } from './dynasty/mentorship';
+import { mentorDynastyChild,mentorDynastyChildLock } from './dynasty/mentorship';
 
 export const schoolFocuses = {
   science: { label:'Science & droids', stat:'intellect', friend:'Mira Pell', teacher:'Tutor Sen Varo', careers:['technical','medical','research'] },
@@ -233,8 +233,8 @@ export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(job){const def=professions[professionFor(job)];out.push({id:'profession-case',title:def.title,text:job.title+' · '+def.situation,priority:2,choices:[{id:'quality',label:def.quality,detail:'Free · up to +8 merit · −2 morale',run:()=>decideProfession(s,c,job.id,'quality')},{id:'team',label:def.team,detail:'Free · up to +5 merit · coworker bond',run:()=>decideProfession(s,c,job.id,'team')},{id:'balance',label:'Set a sustainable workload',detail:'Free · up to +2 merit · +3 morale',run:()=>decideProfession(s,c,job.id,'balance')}]});}
   const kids=dependentChildren(s);
   if(s.age>=18&&kids.length&&p.budgetYear!==s.currentYear)out.push({id:'household-budget',title:'Plan the household year',text:kids.map(r=>r.name).join(', ')+' depend on you. Pick a recurring budget, or leave your current plan unchanged.',priority:3,choices:[...Object.entries(householdPlans).map(([id,d])=>({id,label:d.label,detail:(()=>{const q=familyBudgetQuote({...s,lifePath:{...p,budget:id as Budget}});return (q.amount+q.support).toLocaleString()+' cr/year total with custody · '+d.summary;})(),run:()=>setHouseholdPlan(s,id as Budget)})),...(p.budget?[{id:'pause',label:'Pause the extra allocation',detail:'0 optional allocation · '+custodySupportQuote(s).amount.toLocaleString()+' cr/year custody obligation remains',run:()=>pauseHouseholdPlan(s)}]:[])]});
-  const child=kids.find(r=>(r.age??0)>=6&&r.lastMentoredYear!==s.currentYear);
-  if(s.age>=18&&child)out.push({id:'household-mentor-'+child.id,title:'Teach '+child.name+' a life lesson',text:'Share an interest and develop their potential. It carries into succession if you play as this child.',priority:3,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'1 AP · +12 affinity · inherited aptitude',lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>mentorChildPath(s,c,child.id,id as SchoolFocus)}))});
+  const child=kids.find(r=>!mentorDynastyChildLock(s,r.id,c,'diplomacy'));
+  if(s.age>=18&&child)out.push({id:'household-mentor-'+child.id,title:'Teach '+child.name+' a life lesson',text:'Share an interest and develop their potential. It carries into succession if you play as this child.',priority:3,choices:Object.entries(schoolFocuses).map(([id,d])=>({id,label:d.label,detail:'1 AP · +12 affinity · inherited aptitude',lock:hasActionPoints(s)?undefined:'Need 1 AP',run:(latest=s)=>latest.id===s.id&&latest.currentYear===s.currentYear&&latest.timeline?.id===s.timeline?.id?mentorChildPath(latest,c,child.id,id as SchoolFocus):latest}))});
   return [...out,...familyRealismStories(s,c)].filter(story=>story.choices.some(choice=>!choice.lock));
 }
 

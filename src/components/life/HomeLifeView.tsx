@@ -20,6 +20,7 @@ import { getPropertyAnnualYieldAndBonuses,housingPressureQuote } from '../../eng
 import { LifeHealthSection } from '../LifeHealthSection';
 import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
 import { LocalChapterCard } from '../LocalChapterCard';
+import { HomeMobilityContext } from '../HomeMobilityContext';
 import type { useLifePanel } from './useLifePanel';
 
 type Props = Pick<ReturnType<typeof useLifePanel>,
@@ -83,6 +84,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
               meta={housingTier.name} defaultOpen={false}>
               <div data-testid="everyday-life-household-block" className="p-3 space-y-3">
               {housingPressure&&<aside data-testid="housing-pressure-recovery" className="rounded-lg border border-[#D79A58]/55 p-3 space-y-1 text-xs text-[#CBD5E1]"><h4 className="font-bold text-[#F4D18C]">Housing obligations and recovery</h4><p>{housingPressure.message}</p><p>Last settled deficit: {housingPressure.closingDebt.toLocaleString()} cr · Housing rent {housingPressure.rentalPaid.toLocaleString()} cr · Net property costs {housingPressure.estateNet.toLocaleString()} cr.</p><p>Existing recorded deeds and leases remain. Review exact prices at Real Estate &amp; Homes; an affordable housing tier does not sell assets automatically.</p></aside>}
+              <HomeMobilityContext state={state} catalog={catalog} receipt={budget?.receipt} scope="residence-home"/>
               {budget?.receipt&&<>
                 <AnnualReceiptCard receipt={budget.receipt} ownerId={state.id} kind="forecast" compact/>
                 {budget.freightStatus&&<p data-testid="household-freight-status" className="text-xs rounded border border-white/15 p-2 text-[#CBD5E1]">{budget.freightStatus.message}</p>}
@@ -134,7 +136,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                     <HousingIllustration listingId={primaryHome?.listingId} tierId={housingTier.id} label={primaryHome?.name ?? housingTier.name} compact />
                     <span className="text-xs text-[#CBD5E1]">{primaryHome?.name ?? housingTier.name}</span>
                   </div>
-                  {primaryHome&&<p className="text-xs text-[#A9B9CB]">This local occupied listing is a recorded deed or lease. Remote holdings do not replace the current household rent or provide local home bonuses. Review its actual terms in Real Estate &amp; Homes; changing your housing tier alone does not automatically sell or terminate it.</p>}
+                  {primaryHome&&<p className="text-xs text-[#A9B9CB]">This listing at your household address is a recorded deed or lease. A visit does not transfer the household address; other property locations do not replace the household rent. Review its actual terms in Real Estate &amp; Homes; changing your housing tier alone does not automatically sell or terminate it.</p>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {HOUSING_TIERS.map((tier) => {
                       const active = (state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth')===tier.id;

@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -35,6 +36,7 @@ export function performWorkplaceAction(
   if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
+  const dutyLock=careerAttendance(state,catalog).dutyLock;if(dutyLock)return {success:false,state,message:dutyLock};
   const job = getJobById(catalog, state.currentJobId);
   if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Hold a job first to take workplace actions.' };

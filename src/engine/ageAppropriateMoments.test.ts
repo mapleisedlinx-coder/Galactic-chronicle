@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra, makeSeededRng } from './testCatalog';
 import { createCharacter, getAnnualSliceOfLifeScene, getPlanetaryLivingAlmanac, enjoyLocalPlanetaryMeal, resolveSliceOfLifeScene, advanceWorldStoryChapter, getActiveWorldStoryChapter, resolveCurrentWorldArrivalChoice, recordWorldArrivalOnTravel, resolveEventChoice, checkEventChoiceAvailable } from './engine';
+import {logArrival} from './travelLog';
 import { getVisibleEventChoices } from './simulation/eventSelection';
 import { buildPendingWorldArrival, ageAppropriateWorldArrival } from './worldStoryEngine';
 import { getUniversalCreditRiskEvents } from './creditSinks';
@@ -53,7 +54,7 @@ test('Infants never receive independent arrival scenes; teens get lawful options
   // Genuine legacy display before the current ticket scheme; the owning landing record still matches.
   const arrival=buildPendingWorldArrival(adult,destination,'first_visit',undefined,c);
   for(const age of [0,2,15,16,17]){
-    const s={...at(age,destination),worldStory:{...actualArrival,pendingArrival:arrival}};
+    const s={...at(age,destination),worldStory:{...actualArrival,pendingArrival:arrival},expansionState:logArrival(at(age),destination,c)};
     const visible=ageAppropriateWorldArrival(s,arrival);
     assert.ok(visible.choices.every(x=>/^arrival_(guardian|youth_)/.test(x.id)&&!x.costCredits&&!x.creditsDelta));
     for(const choice of arrival.choices)assert.equal(resolveCurrentWorldArrivalChoice(s,choice.id,c,noRoll).state,s);
@@ -61,7 +62,7 @@ test('Infants never receive independent arrival scenes; teens get lawful options
     assert.equal(result.success,true);assert.equal(result.state.credits,s.credits);
     assert.equal(result.state.worldStory?.pendingArrival,null);
   }
-  const pending={...landed,worldStory:{...actualArrival,pendingArrival:arrival}};
+  const pending={...landed,worldStory:{...actualArrival,pendingArrival:arrival},expansionState:logArrival(adult,destination,c)};
   assert.equal(resolveCurrentWorldArrivalChoice(pending,'typo',c,noRoll).state,pending);
   assert.equal(resolveCurrentWorldArrivalChoice(pending,arrival.choices[0].id,c,()=>0).success,true);
   assert.equal(advanceWorldStoryChapter(pending,'sponsor_pavilion',c,noRoll).state,pending);

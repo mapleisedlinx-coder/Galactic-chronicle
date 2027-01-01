@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { CharacterState, GameCatalog, PlanetData } from './types';
+import {logArrival} from './travelLog';
 import {
   WORLD_STANDING_TIERS,
   advanceWorldStoryChapter,
@@ -197,7 +198,7 @@ test('travel triggers arrival vignette on first visit, skips on routine repeat, 
   assert.equal(firstTrip.worldStory.pendingArrival?.planetId, 'tatooine');
 
   // Resolve arrival vignette
-  state = { ...state, currentPlanetId: 'tatooine', worldStory: firstTrip.worldStory };
+  state = { ...state, currentPlanetId: 'tatooine', worldStory: firstTrip.worldStory, expansionState:logArrival(state,'tatooine',mockCatalog) };
   const resolved = resolveCurrentWorldArrivalChoice(
     state,
     firstTrip.worldStory.pendingArrival!.choices[0].id,
@@ -250,7 +251,7 @@ test('local chapter and arrival outcomes preserve signed household balances', ()
   assert.equal(free.creditsDelta, 120);
   // Stress the arrival settlement after the actual vignette is generated.
   // An indebted life may have a legitimate outstanding arrival on reload.
-  const arrival = {...indebted, currentPlanetId:'tatooine', worldStory:trip.worldStory};
+  const arrival = {...indebted, currentPlanetId:'tatooine', worldStory:trip.worldStory, expansionState:logArrival(indebted,'tatooine',mockCatalog)};
   const result = resolveCurrentWorldArrivalChoice(arrival, free.id, mockCatalog, () => 0);
   assert.equal(result.success, true);
   assert.equal(result.state.credits, -621);

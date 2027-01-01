@@ -1,3 +1,4 @@
+import {mentorDynastyChildLock,quoteChildRelocation} from '../../engine/dynasty/mentorship';
 import { actionCostLabel } from '../../engine/actionCostLabel';
 import { isRemoteContact, physicalMeetingLock } from '../../engine/personal/relationships';
 import { divorceSettlementQuote, custodyPlans } from '../../engine/familyRealism';
@@ -350,18 +351,12 @@ export function FamilyView({ panel }: { panel: Props }) {
                           : []),
                       ];
 
-                  const childLocationId = rel.currentPlanetId ?? rel.birthPlanetId ?? state.birthPlanetId;
-                  const childLocationName =
-                    rel.currentHomeworld ?? rel.birthHomeworld ?? currentPlanet?.name ?? state.homeworld;
-                  const isRelocated = Boolean(
-                    rel.currentPlanetId && rel.birthPlanetId && rel.currentPlanetId !== rel.birthPlanetId
-                  );
-                  const mentoredThisYear = rel.lastMentoredYear === state.currentYear;
-                  const canRelocateHere =
-                    Boolean(currentPlanet) &&
-                    !Boolean(state.prison) &&
-                    state.alive && state.age>=18 && rel.custody?.plan!=='other' &&
-                    childLocationId !== currentPlanet?.id;
+                  const childLocationName=catalog.planets.find(p=>p.id===rel.currentPlanetId)?.name??'Current world not recorded';
+                  const isRelocated = Boolean(rel.currentPlanetId && rel.birthPlanetId && rel.currentPlanetId !== rel.birthPlanetId);
+                  const mentoredThisYear=rel.lastMentoredYear===state.currentYear;
+                  const mentorLock=isChild?mentorDynastyChildLock(state,rel.id,catalog):'';
+                  const relocation=isChild?quoteChildRelocation(state,rel.id,catalog):undefined;
+                  const canRelocateHere=!!relocation?.eligible;
 
                   return (
                     <div key={rel.id} className="py-3.5 space-y-2.5">
@@ -380,7 +375,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                             {rel.occupation ? ` · ${rel.occupation}` : ''}
                             {isChild && rel.birthHomeworld ? ` · Born on ${rel.birthHomeworld}` : ''}
                             {isChild && childLocationName
-                              ? ` · Residing: ${childLocationName}${isRelocated ? ' (Relocated)' : ' (Birthplace Lock)'}`
+                              ? ` · Residing: ${childLocationName}${isRelocated?' (Relocated)':rel.birthPlanetId&&rel.currentPlanetId===rel.birthPlanetId?' (Birthplace)':''}`
                               : ''}
                             {!isDeceased ? ` · Affinity ${rel.affinity}/100` : ''}
                             {isChild && (rel.mentorshipPoints ?? 0) > 0
@@ -541,7 +536,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                             <button
                               type="button"
                               data-testid={`mentor-heir-combat-${rel.id}`}
-                              disabled={actionsLocked || mentoredThisYear}
+                              disabled={actionsLocked || !!mentorLock} title={mentorLock||undefined}
                               onClick={() =>
                                 runExpansion(
                                   mentorDynastyChild(state, rel.id, 'combat', catalog),
@@ -555,7 +550,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                             <button
                               type="button"
                               data-testid={`mentor-heir-diplomacy-${rel.id}`}
-                              disabled={actionsLocked || mentoredThisYear}
+                              disabled={actionsLocked || !!mentorLock} title={mentorLock||undefined}
                               onClick={() =>
                                 runExpansion(
                                   mentorDynastyChild(state, rel.id, 'diplomacy', catalog),
@@ -570,7 +565,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                               <button
                                 type="button"
                                 data-testid={`mentor-heir-force-${rel.id}`}
-                                disabled={actionsLocked || mentoredThisYear}
+                                disabled={actionsLocked || !!mentorLock} title={mentorLock||undefined}
                                 onClick={() =>
                                   runExpansion(
                                     mentorDynastyChild(state, rel.id, 'force', catalog),
@@ -584,19 +579,21 @@ export function FamilyView({ panel }: { panel: Props }) {
                             )}
                           </div>
 
+                          {mentorLock&&<small className="text-xs text-[#94A3B8]">{mentorLock}</small>}
+                          {relocation&&!relocation.eligible&&rel.currentPlanetId!==state.currentPlanetId&&<small className="text-xs text-[#94A3B8]">{relocation.reason}</small>}
                           {canRelocateHere && currentPlanet && (
                             <button
                               type="button"
                               data-testid={`relocate-child-${rel.id}`}
                               onClick={() =>
                                 runExpansion(
-                                  relocateChildToParentPlanet(state, rel.id, catalog),
+                                  relocateChildToParentPlanet(state,rel.id,catalog,relocation?.signature),
                                   'confirm'
                                 )
                               }
                               className="min-h-[40px] px-3 rounded-md border border-[#4EBA87]/50 bg-[#10241C] text-[11px] font-semibold text-[#86EFAC] hover:border-[#4EBA87] whitespace-nowrap"
                             >
-                              Bring to {currentPlanet.name}
+                              Bring to {currentPlanet.name} · {relocation?.cost} cr
                             </button>
                           )}
                         </div>

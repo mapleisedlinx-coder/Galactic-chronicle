@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {actSettlement,settlementView} from './settlements';
+import {getWorldArrivalView,resolveWorldArrivalChoice} from './worldStory/arrivals';
 import { BASE_CATALOG } from './catalog';
 import { getJobMinimumAge } from './ageAndRoleGates';
 import {
@@ -201,7 +203,7 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
       eraId: 'clone_wars',
       speciesId: 'human',
       factionId: 'galactic_republic',
-      homeworld: 'Csilla',
+      homeworld: 'Coruscant',
       startingAge: 24,
       forceSensitive: true,
     },
@@ -218,7 +220,7 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
         role: 'Companion',
         species: 'Human',
         speciesId: 'human',
-        affinity: 85,
+        affinity: 85,age:24,currentPlanetId:'coruscant',currentHomeworld:'Coruscant',
       },
     ],
   };
@@ -226,10 +228,12 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
   const birth = haveChildWithPartner(parent, 'rel_spouse', cwCatalog, 'Kres', () => 0.4);
   assert.equal(birth.success, true);
   const childId = birth.child!.id;
-  assert.equal(birth.child?.birthPlanetId, 'csilla');
+  assert.equal(birth.child?.birthPlanetId, 'coruscant');
 
   // Mentor child twice across consecutive years
-  const m1 = mentorDynastyChild(birth.state, childId, 'combat', cwCatalog);
+  assert.equal(mentorDynastyChild(birth.state,childId,'combat',cwCatalog).state,birth.state,'infants cannot perform combat drills');
+  const schoolAge={...birth.state,age:birth.state.age+6,currentYear:birth.state.currentYear+6,relationships:birth.state.relationships.map(r=>r.id===childId?{...r,age:6}:r)};
+  const m1 = mentorDynastyChild(schoolAge, childId, 'combat', cwCatalog);
   assert.equal(m1.success, true);
   const mentoredChild = m1.state.relationships.find((r) => r.id === childId)!;
   assert.equal(mentoredChild.mentorshipPoints, 1);
@@ -240,7 +244,7 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
   assert.equal(mDup.success, false);
 
   // Parent travels to Naboo; child stays locked on Csilla until explicitly relocated
-  const moved = travelToPlanet({ ...m1.state, credits: 60000 }, 'naboo', cwCatalog);
+  const moved = travelToPlanet({ ...m1.state, credits: 60000 }, 'naboo', cwCatalog,()=>.99);
   assert.equal(moved.success, true);
 
   const baselineHeir = continueAsChild(
@@ -254,14 +258,20 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
     cwCatalog,
     () => 0.5
   );
-  assert.equal(baselineHeir.state.birthPlanetId, 'csilla');
-  assert.equal(baselineHeir.state.currentPlanetId, 'csilla');
+  assert.equal(baselineHeir.state.birthPlanetId, 'coruscant');
+  assert.equal(baselineHeir.state.currentPlanetId, 'coruscant');
 
-  // Explicit relocation moves child's currentPlanetId to Naboo while preserving birthPlanetId = Csilla
-  const relocated = relocateChildToParentPlanet(moved.state, childId, cwCatalog);
+  // A visit may not relocate a child. Resolve arrival and register actual home first.
+  let visitor=moved.state;
+  if(visitor.worldStory?.pendingArrival){const choice=getWorldArrivalView(visitor,cwCatalog)!.choices[0];visitor=resolveWorldArrivalChoice(visitor,choice.ticket,cwCatalog,()=>.99).state;}
+  assert.equal(relocateChildToParentPlanet(visitor,childId,cwCatalog).state,visitor);
+  const q=settlementView(visitor,cwCatalog)!.choices.find(x=>x.ticket.action==='settle')!;
+  assert.equal(q.lock,'');const home=actSettlement(visitor,cwCatalog,q.ticket);
+  const relocated = relocateChildToParentPlanet(home, childId, cwCatalog);
+  assert.ok(relocated.state.credits<home.credits);
   assert.equal(relocated.success, true);
   const movedChild = relocated.state.relationships.find((r) => r.id === childId)!;
-  assert.equal(movedChild.birthPlanetId, 'csilla');
+  assert.equal(movedChild.birthPlanetId, 'coruscant');
   assert.equal(movedChild.currentPlanetId, 'naboo');
 
   const relocatedHeir = continueAsChild(
@@ -275,7 +285,7 @@ test('mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlane
     cwCatalog,
     () => 0.5
   );
-  assert.equal(relocatedHeir.state.birthPlanetId, 'csilla');
+  assert.equal(relocatedHeir.state.birthPlanetId, 'coruscant');
   assert.equal(relocatedHeir.state.currentPlanetId, 'naboo');
 });
 

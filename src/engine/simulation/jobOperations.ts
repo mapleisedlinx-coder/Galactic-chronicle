@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import {replayActionRng} from '../replay/model';
 import { recordApexOutcome } from '../governance/apexProof';
@@ -32,6 +33,7 @@ export function getAvailableJobOperations(
   catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, state.currentJobId);
   if (!job || isScenarioCurrentJob(state) || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
+  if(careerAttendance(state,catalog).dutyLock)return [];
   if (isJediYounglingJob(job)) {
     return buildTempleYounglingDrills(job, state).map((drill, index) => {
       const coruscant = /^(cw_|lr_)/.test(job.id);
@@ -211,6 +213,7 @@ export function executeJobOperation(
   if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
   if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
   if (lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement) return { state, success: false, passed: false, message: 'Resolve active alert first.' };
+  const dutyLock=careerAttendance(state,catalog).dutyLock;if(dutyLock)return {state,success:false,passed:false,message:dutyLock};
   const apJobOp = spendActionPoint(state, `job_op:${operationId}`);
   if (!apJobOp.allowed) {
     return { state, success: false, passed: false, message: apJobOp.message };

@@ -1,6 +1,6 @@
 import type {CharacterState,GameCatalog,PlanetData} from './types';
 import {getFamilyStructureLabel} from './familyLore';
-import {readVaultScenario} from './dynasty/handoffReceipt';
+import {ordinaryHeirBirthplace,readVaultScenario} from './dynasty/handoffReceipt';
 import {ALL_ORIGIN_IDS,getOriginTraitById} from './origins';
 import {planetIdentity} from './planetIdentity';
 import {getYouthCaregiver} from './youthEngine';
@@ -32,12 +32,13 @@ export function getLivedIdentity(s:CharacterState,c:GameCatalog):LivedIdentity{
  // An explicit unknown ID must not be replaced with current location or the
  // catalog's first world. Older saves without an ID can use an exact birth name.
  const vault=readVaultScenario(s.vaultScenario,s.id,s.currentYear);
- const birth=vault?(vault.birthplace?.planetId===s.birthPlanetId?exactPlanet(c,s.birthPlanetId):undefined):s.birthPlanetId!==undefined?exactPlanet(c,s.birthPlanetId):c.planets.find(p=>p.name.toLowerCase()===s.homeworld?.trim().toLowerCase());
+ const ordinary=ordinaryHeirBirthplace(s);
+ const birth=vault?(vault.birthplace?.planetId===s.birthPlanetId?exactPlanet(c,s.birthPlanetId):undefined):ordinary.successor?exactPlanet(c,ordinary.planetId):s.birthPlanetId!==undefined?exactPlanet(c,s.birthPlanetId):c.planets.find(p=>p.name.toLowerCase()===s.homeworld?.trim().toLowerCase());
  const current=exactPlanet(c,s.currentPlanetId);
  const saved=readSettlementBook(s.settlements);
  const book=saved?.owner===s.id&&saved.year<=s.currentYear&&validYear(saved.residence.since,s)?saved:undefined;
  const registered=book&&validYear(book.residence.lastMoveYear,s)&&book.residence.lastMoveYear===book.residence.since;
- const residencePlanet=book?exactPlanet(c,book.residence.planet):birth;
+ const residencePlanet=book?exactPlanet(c,book.residence.planet):vault||ordinary.successor?((vault?.targetYear??ordinary.openingYear)===s.currentYear?current:undefined):birth;
  const residencePlace=place(residencePlanet);
  const residence:LivedIdentity['residence']=residencePlace?{...residencePlace,source:registered?'recorded':'starting-home',...(registered?{since:book!.residence.since,years:Math.min(book!.residence.years,s.currentYear-book!.residence.since)}:{})}:undefined;
  const youth=s.age>=0&&s.age<18;

@@ -21,7 +21,8 @@ export function ensureGalacticExpansionState(
       ? existing.travelHistory
       : (() => {
           const seed: TravelLogRecord[] = [];
-          const birthId = state.birthPlanetId || state.currentPlanetId;
+          // Opening a life at a station is not evidence it was born there.
+          const birthId = state.birthPlanetId;
           if (birthId) {
             seed.push({
               planetId: birthId,
@@ -95,6 +96,7 @@ export function logArrival(
   state: CharacterState,
   planetId: string,
   catalog: GameCatalog,
+  passage?: import('./mobilityTickets').PassageReceipt,
 ): GalacticExpansionState {
   const exp = ensureGalacticExpansionState(state);
   const leg: TravelLogRecord = {
@@ -105,6 +107,7 @@ export function logArrival(
     eraId: state.eraId,
     mode: getBestHyperdriveShip(state, catalog) ? 'ship' : 'commercial',
     controllerId: getEffectivePlanetController(state, planetId, catalog),
+    ...(passage?{passage}:{}),
   };
   return {
     ...exp,

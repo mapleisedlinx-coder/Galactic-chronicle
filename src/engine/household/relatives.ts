@@ -2,35 +2,32 @@ import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import type { CharacterState, OwnedPetRecord, RelationshipRecord } from '../types';
 import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './state';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {knownPropertyPlanet} from '../propertyIntegrity';
+import {identityFor,personalBoundaryFor} from '../people/personality';
+import {historyFor,isParent} from '../sharedLife';
 import {activePredecessorDetention} from '../dynasty/predecessorDetention';
 
 // ============================================================================
 // 1. FAMILY & LIVING NPC AUTONOMY (SPEND TIME ALL, IN-LAWS, ACADEMIES, CRISES)
 // ============================================================================
 
+export function familyGatheringQuote(state:CharacterState){
+ const ids=new Map<string,number>(),keys=new Map<string,number>();
+ for(const r of state.relationships){const key=identityFor(r).key;ids.set(r.id,(ids.get(r.id)??0)+1);keys.set(key,(keys.get(key)??0)+1);}
+ const contacts=state.relationships.filter(r=>r.alive!==false&&!r.detained&&r.currentPlanetId===state.currentPlanetId&&knownPropertyPlanet(state.currentPlanetId)&&ids.get(r.id)===1&&keys.get(identityFor(r).key)===1&&!historyFor(state,r).estranged&&!personalBoundaryFor(state,r));
+ const alreadySpent=ensureLivingOverhaulState(state).lastSpendTimeAllYear===state.currentYear;
+ const lock=lifeDecisionBusy(state)||state.pendingProceduralEvent||state.sandboxRules?.challenge!=null?'Finish the current decision or travel first.':alreadySpent?'Already held a family and friends gathering this year.':!contacts.length?'No available local contacts to gather with.':state.age<6&&!contacts.some(r=>isParent(r)&&(r.age??0)>=18)?'An actual local caregiver must arrange this childhood gathering.':'';
+ return {contacts,alreadySpent,lock};
+}
 export function spendTimeWithAllRelatives(
-  state: CharacterState
-): { state: CharacterState; ok: boolean; message: string } {
-  if (!state.alive) return { state, ok: false, message: 'Character is deceased.' };
-  const ovh = ensureLivingOverhaulState(state);
-  if (ovh.lastSpendTimeAllYear === state.currentYear) {
-    return { state, ok: false, message: 'Already held a family & friends gathering this year.' };
-  }
-  const living = state.relationships.filter((r) => r.alive !== false && !r.detained);
-  if (living.length === 0) {
-    return { state, ok: false, message: 'No available living relatives or friends to visit.' };
-  }
-
-  const nextRels = state.relationships.map((r) => {
-    if (r.alive === false || r.detained) return r;
-    return {
-      ...r,
-      affinity: clamp(r.affinity + 8, 0, 100),
-    };
-  });
-
+ state:CharacterState
+):{state:CharacterState;ok:boolean;message:string}{
+ const q=familyGatheringQuote(state);if(q.lock)return {state,ok:false,message:q.lock};
+ const living=q.contacts,ovh=ensureLivingOverhaulState(state);
+ const nextRels=state.relationships.map(r=>living.includes(r)?{...r,affinity:clamp(r.affinity+8,0,100)}:r);
   const moraleGain = Math.min(12, 4 + living.length);
-  const message = `Spent quality time with all ${living.length} living relatives & friends (+8 affinity each, +${moraleGain} Morale).`;
+  const message = `Spent quality time with ${living.length} available local relatives and friends (+8 affinity each, +${moraleGain} Morale).`;
 
   return {
     ok: true,

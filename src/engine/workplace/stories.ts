@@ -1,4 +1,4 @@
-import { activeEmployer } from '../careerNetwork';
+import { careerAttendance, activeEmployer } from '../careerNetwork';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
@@ -30,6 +30,7 @@ export function startWorkplaceArc(
   if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
+  const lock=careerAttendance(state,catalog).dutyLock;if(lock)return {success:false,state,message:lock};
   const job = getJobById(catalog, state.currentJobId);
   if (!job || !isJobAgeEligible(state.age, job)) {
     return { success: false, state, message: 'Hold an active role to begin a workplace story.' };
@@ -120,6 +121,8 @@ export function resolveWorkplaceArcChoice(
   if (!arc || arc.stage !== 'decide') {
     return { success: false, state, message: 'No active workplace decision is waiting.' };
   }
+  const attendance=careerAttendance(state,catalog);
+  if(attendance.dutyLock&&(arc.employerId?arc.employerId===attendance.station?.employer.id:arc.jobId===state.currentJobId))return {success:false,state,message:attendance.dutyLock};
   const def = WORKPLACE_ARCS[arc.id];
   if (!VALID_CHOICES.includes(choice)) return {success:false,state,message:'Unknown workplace choice.'};
   const spec = def.choices[choice];

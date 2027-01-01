@@ -18,9 +18,10 @@ export function ProfessionMasteryCard({state,catalog,commit}:{state:CharacterSta
       {q.grade==='certified' && <p className="text-xs text-[#C3CFDF]">Work toward distinction with new evidence and experience; your existing certificate remains valid if a new review fails.</p>}
       {q.missing.length>0 && <p className="text-xs text-[#A8BFDB]">{q.missing.join(' · ')}</p>}
       <div className="grid gap-2 md:grid-cols-2">
-      {q.cases.map(c=><button key={c.id} type="button" data-testid={'mastery-review-'+c.id} disabled={q.missing.length>0} className="min-h-[44px] w-full rounded-lg border border-[#34475C] bg-[#182739] p-2.5 text-left disabled:opacity-55 hover:border-[#E0A43E] focus-visible:outline-2 focus-visible:outline-[#E0A43E]" onClick={()=>{const result=resolveProfessionMastery(state,catalog,q.jobId,q.year,c.id);if(result.success)commit(result.state,result.message,result.passed?'confirm':'alert');}}>
+      {q.cases.map(c=><button key={c.id} type="button" data-testid={'mastery-review-'+c.id} disabled={q.missing.length>0||!!c.lock} className="min-h-[44px] w-full rounded-lg border border-[#34475C] bg-[#182739] p-2.5 text-left disabled:opacity-55 hover:border-[#E0A43E] focus-visible:outline-2 focus-visible:outline-[#E0A43E]" onClick={()=>{const result=resolveProfessionMastery(state,catalog,q.jobId,q.year,c.id);if(result.success)commit(result.state,result.message,result.passed?'confirm':'alert');}}>
         <span className="block font-semibold text-xs text-[#F8FAFC]">{c.label}</span>
         <span className="block text-xs text-[#C3CFDF] mt-1">{c.task}</span>
+        {c.lock&&<span data-testid="mastery-practical-away" className="block text-xs text-[#F4D18C] mt-1">{c.lock}</span>}
         <span className="block font-mono-tabular text-[11px] text-[#D5C192] mt-1">{actionCostLabel(state,1,0)} · {c.skillLabel} {c.check.current}/{c.threshold} · {c.check.passed?'Ready':'Not ready'}{c.assistedBy?' · +5 mentor readiness: '+c.assistedBy:''}</span>
         <span className="block text-xs text-[#86E3B5] mt-1">Pass: +{c.meritBonus}% matching field merit</span>
         <span className="block text-xs text-[#F0B0A7]">Fail: −{c.failMorale} morale{c.failRep?` · −${c.failRep} standing`:''}; retry next year.</span>

@@ -55,9 +55,10 @@ function make(): Life {
     credits: 8000,
     actionsRemaining: 3,
     relationships: [
-      { id: 'ma', role: 'Parent', age: 66, name: 'Kai Kest', species: 'Human', affinity: 70 },
+      { id: 'ma', role: 'Parent', age: 66, name: 'Kai Kest', species: 'Human', affinity: 70, currentPlanetId:'coruscant' },
       {
         id: 'a',
+        currentPlanetId:'coruscant',
         role: 'Child',
         isChild: true,
         age: 19,
@@ -67,6 +68,7 @@ function make(): Life {
       },
       {
         id: 'b',
+        currentPlanetId:'coruscant',
         role: 'Adopted Child',
         isChild: true,
         age: 12,
@@ -74,7 +76,7 @@ function make(): Life {
         species: 'Human',
         affinity: 64,
       },
-      { id: 'p', role: 'Partner', age: 43, name: 'Dei', species: 'Human', affinity: 80 },
+      { id: 'p', role: 'Partner', age: 43, name: 'Dei', species: 'Human', affinity: 80, currentPlanetId:'coruscant' },
     ],
   };
 }
@@ -217,7 +219,9 @@ test('only an unequal posthumous inheritance creates a claim, and settling costs
 });
 
 test('all twelve kinds of visits have playable, distinct outcomes and delayed consequences', () => {
-  const s = make(),
+  const base=make();
+  // Controlled local circle: the encounter matrix tests physical choices only with explicit known ports.
+  const s={...base,world:{...base.world!,people:base.world!.people.map(p=>({...p,port:base.currentPlanetId}))}},
     young = {
       ...s,
       age: 10,

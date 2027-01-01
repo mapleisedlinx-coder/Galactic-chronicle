@@ -1,5 +1,4 @@
 import type { JobData, GameCatalog, PlanetData } from './types';
-import { getPlanetById } from './catalogIndex';
 
 const JOB_PLANET_TITLE_MATCHERS: ReadonlyArray<{ planetId: string; regex: RegExp }> = [
   { planetId: 'coruscant', regex: /\b(coruscant|coruscanti|level 1313)\b/i },
@@ -67,7 +66,7 @@ export function getRequiredPlanetsForJob(
   if (matchedIds.size === 0) return [];
   const planets: PlanetData[] = [];
   for (const pid of matchedIds) {
-    const p = getPlanetById(catalog, pid);
+    const p = catalog.planets.findLast(v=>v.id===pid);
     if (p) planets.push(p);
   }
   return planets;

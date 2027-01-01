@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { OrbitalSky } from '../components/OrbitalSky';
-import { applyForJob, createCharacter, getQuickTravelSummary, getTravelCost, migrateCharacterState, promoteCharacter } from './engine';
+import { applyForJob, createCharacter, getQuickTravelSummary, getTravelCost, migrateCharacterState, promoteCharacter,travelToPlanet } from './engine';
 import { answerDispatch, commissionLock, dispatchOffer, latestPromotion, navigatorChoice, passage, signCommission } from './commandAndKin';
 import { act, orders } from './frontlines';
 import { createHeirFromDynastyVault } from './galacticExpansion';
-import { recordWorldArrivalOnTravel, resolveCurrentWorldArrivalChoice } from './worldStoryEngine';
+import { resolveCurrentWorldArrivalChoice } from './worldStoryEngine';
 import { buildCatalogForEra } from './testCatalog';
 import type { CharacterState as Life } from './types';
 
@@ -86,8 +86,8 @@ test('Navigator is optional, reduces fares and arrival standing and never stacks
   let parent=start();
   assert.equal(navigatorChoice(parent,true),parent);
   function arrive(s:Life) {
-    const {worldStory}=recordWorldArrivalOnTravel(s,'tatooine',c);
-    const result=resolveCurrentWorldArrivalChoice({...s,currentPlanetId:'tatooine',worldStory},worldStory.pendingArrival!.choices[0].id,c,()=>.1);
+    const trip=travelToPlanet(s,'tatooine',c,()=>.99);assert.ok(trip.success,trip.message);
+    const result=resolveCurrentWorldArrivalChoice(trip.state,trip.state.worldStory!.pendingArrival!.choices[0].id,c,()=>.1);
     assert.ok(result.success);
     return result.state.worldStory!.worldRecords.tatooine.standing;
   }
