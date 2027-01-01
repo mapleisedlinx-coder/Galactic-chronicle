@@ -118,8 +118,30 @@ function ship(s,c,to,item,label){
  return {state:n,manifest:m,quote:{paidNow:q.paidNow,fixed:q.fixed,dest:to,item}};
 }
 function settleFreight(n,s,m,label){
- assert.equal(n.winds.manifest,undefined,label+' open route completes');assert.equal(n.winds.completed,s.winds.completed+1);
- const r=n.winds.reports.find(x=>x.shipmentId===m.id);assert.ok(r);assert.equal(r.action,'delivered');assert.equal(r.amount,m.quote);assert.equal(r.owner,n.id);assert.equal(r.route,route(n));assert.equal(n.winds.net,s.winds.net+m.quote-m.cost);return r;
+ assert.ok(m&&n.alive,label+' actual live shipment');
+ const pending=n.winds.manifest;
+ if(pending){
+  // A new, independent actual physical closure can occur during the year.
+  // The upstream economic cause itself never supplies this authority.
+  for(const key of ['from','to','item','mode','cost','quote','year','owner','route','paidNow','heldBasis','id'])assert.equal(pending[key],m[key],label+' held obligation '+key);
+  const where=pending.heldPlanetId,source=pending.heldCauseId;
+  assert.ok(where&&(where===m.from||where===m.to)&&source&&!source.startsWith('route/'),label+' actual direct hold identity');
+  const current=regionalCausesAt(n,where).find(c=>c.id===source&&c.blockade&&c.source!=='region');
+  const opening=regionalCausesAt(s,where).find(c=>c.id===source&&c.blockade&&c.source!=='region');
+  assert.ok(current||opening,label+' actual authoritative independent blockade required');
+  assert.ok(regionalBlockade(n,where)||regionalBlockade(s,where),label+' actual physical restriction required');
+  assert.equal(n.winds.completed,s.winds.completed,label+' no completed shipment');
+  assert.equal(n.winds.net,s.winds.net,label+' no new fee or payout recorded');
+  assert.equal(line(n.lastBudget.receipt,'freight'),0,label+' no household delivery credit or second fee');
+  const r=n.winds.reports.find(x=>x.shipmentId===m.id&&x.action==='held'&&x.causeId===source&&x.planetId===where);
+  assert.ok(r,label+' actual hold receipt');assert.equal(r.amount,0);assert.equal(r.owner,n.id);assert.equal(r.route,route(n));
+  if(m.heldCauseId!==source||m.heldPlanetId!==where){assert.equal(r.year,n.currentYear);assert.equal(pending.heldSinceYear,n.currentYear);}
+  else assert.equal(pending.heldSinceYear,m.heldSinceYear);
+  return r;
+ }
+ assert.equal(n.winds.completed,s.winds.completed+1,label+' open route completes');
+ const r=n.winds.reports.find(x=>x.shipmentId===m.id&&x.action==='delivered');assert.ok(r);assert.equal(r.amount,m.quote);assert.equal(r.owner,n.id);assert.equal(r.route,route(n));assert.equal(r.year,n.currentYear);
+ assert.equal(n.winds.net,s.winds.net+m.quote-m.cost,label+' once-only net');assert.equal(line(n.lastBudget.receipt,'freight'),m.quote,label+' one actual delivery gross in household receipt');return r;
 }
 const quoteFacts=(s,c,p)=>({regional:planetEconomy(s,c,p),upstream:regionalRoutePressureFactsAt(s,c,p),forecast:getAnnualEconomyBreakdown(s,c,true).receipt,companyForecast:s.businessEmpire?computeBusinessEmpireSnapshot(s,c,s.currentYear+1,!!s.prison).operatingReceipt:undefined});
 try{
@@ -166,9 +188,9 @@ try{
    const nb=ageUpYear(b,c,seededContext(seed+100+k*13,clock+30000+k*1000)),elapsedB=performance.now()-tb;
    assert.equal(na.currentYear,a.currentYear+1,label+' control actual year');assert.equal(nb.currentYear,b.currentYear+1,label+' treatment actual year');
    const ra=na.lastBudget.receipt,rb=nb.lastBudget.receipt,totals=[assertHousehold(ra,a,na,label+' control'),assertHousehold(rb,b,nb,label+' treatment')],books=[assertBook(a,na,c,label),assertBook(b,nb,c,label)];
-   let treasury=null,deliveries=null;
+   let treasury=null,deliveries=null,freightOutcomes=null;
+   if(freight){freightOutcomes=[a.winds?.manifest&&na.alive?settleFreight(na,a,a.winds.manifest,label+' control'):null,b.winds?.manifest&&nb.alive?settleFreight(nb,b,b.winds.manifest,label+' treatment'):null];if(freightOutcomes.every(x=>x?.action==='delivered'))deliveries=freightOutcomes;}
    if(k===0){
-    if(freight&&na.alive&&nb.alive)deliveries=[settleFreight(na,a,freight.control,label+' control'),settleFreight(nb,b,freight.affected,label+' treatment')];
     if(distant){for(const id of ['salary','living-cost'])assert.equal(line(ra,id),line(rb,id),label+' distant actual '+id);assert.equal(compactBook(books[1],source).record.length,0,label+' no personal neighbor exposure');}
     else{assert.ok(books[1].records.some(r=>r.cause.originCauseId===source&&r.cause.planet===near));assertLineEffect(rb,books[1],'living-cost',prop.id,label);
       if(!company){assert.ok(line(rb,'salary')<line(ra,'salary'),label+' actual nearby wage');assert.ok(line(rb,'living-cost')<line(ra,'living-cost'),label+' actual nearby cost');assertLineEffect(rb,books[1],'salary',prop.id,label);}}
@@ -184,7 +206,7 @@ try{
    const record=compactBook(books[1],source),facts=regionalRoutePressureFactsAt(nb,c,near),sourceActive=regionalCausesAt(nb,hub).some(x=>x.id===source);
    if(record.record.length&&facts.some(x=>x.originCauseId===source))assert.ok(record.record.some(r=>r.endedYear===undefined),label+' active source not falsely ended');
    if(record.record.length&&b.currentPlanetId===near&&nb.currentPlanetId===near&&!sourceActive)assert.ok(record.record.every(r=>r.endedYear!==undefined),label+' actual source withdrawal/expiry closes observed episode');
-   row.years.push({openingYear:a.currentYear,year:na.currentYear,age:[na.age,nb.age],alive:[na.alive,nb.alive],elapsedMs:[elapsedA,elapsedB],forecast:[qa.forecast,qb.forecast],actual:[ra,rb],companyForecast:[qa.companyForecast,qb.companyForecast],settledCents:totals,regional:[qa.regional,qb.regional],sourceActiveAtClose:sourceActive,neighborFactsAtClose:facts,book:record,treasury,deliveries});
+   row.years.push({openingYear:a.currentYear,year:na.currentYear,age:[na.age,nb.age],alive:[na.alive,nb.alive],elapsedMs:[elapsedA,elapsedB],forecast:[qa.forecast,qb.forecast],actual:[ra,rb],companyForecast:[qa.companyForecast,qb.companyForecast],settledCents:totals,regional:[qa.regional,qb.regional],sourceActiveAtClose:sourceActive,neighborFactsAtClose:facts,book:record,treasury,deliveries,freightOutcomes});
    if(k===0){const loaded=migrateCharacterState(JSON.parse(JSON.stringify(nb)),false);assert.ok(loaded);assert.equal(loaded.id,nb.id);assert.equal(loaded.currentYear,nb.currentYear);assert.equal(loaded.credits,nb.credits);assert.deepEqual(JSON.parse(JSON.stringify(compactBook(regionalLedger(loaded),source))),JSON.parse(JSON.stringify(record)),label+' exact source/receipt history survives migration');b=loaded;}else b=nb;
    a=na;
   }
@@ -192,5 +214,6 @@ try{
  }
 }finally{Math.random=nativeRandom;Date.now=nativeNow;}
 const pairedYears=rows.reduce((n,r)=>n+r.years.length,0),durations=rows.flatMap(r=>r.years.flatMap(y=>y.elapsedMs)).sort((a,b)=>a-b),pct=p=>durations.length?durations[Math.floor((durations.length-1)*p)]:null;
-const report={sourcePin,pinnedInputs,runCommit,runtime,start,count,completed:rows.length,controlledProfilePairs:rows.length,actualPairedYears:pairedYears,actualAnnualReceipts:pairedYears*2,actualCompanyReceiptPairs:rows.flatMap(r=>r.years).filter(y=>y.treasury).length,actualFreightDeliveryPairs:rows.flatMap(r=>r.years).filter(y=>y.deliveries).length,gateChecks:rows.reduce((n,r)=>n+r.gateChecks,0),scopeCoverage:Object.fromEntries(profiles.map(p=>[p,rows.filter(r=>r.profile===p).length])),stops:Object.fromEntries([...new Set(rows.map(r=>r.stop))].map(s=>[s,rows.filter(r=>r.stop===s).length])),elapsedMs:{p10:pct(.1),p50:pct(.5),p90:pct(.9)},rows};
+const freightRows=rows.flatMap(r=>r.years.flatMap(y=>y.freightOutcomes??[])).filter(Boolean);
+const report={sourcePin,pinnedInputs,runCommit,runtime,start,count,completed:rows.length,controlledProfilePairs:rows.length,actualPairedYears:pairedYears,actualAnnualReceipts:pairedYears*2,actualCompanyReceiptPairs:rows.flatMap(r=>r.years).filter(y=>y.treasury).length,actualFreightDeliveryPairs:rows.flatMap(r=>r.years).filter(y=>y.deliveries).length,actualFreightDeliveredReceipts:freightRows.filter(x=>x.action==='delivered').length,actualFreightHeldObservations:freightRows.filter(x=>x.action==='held').length,uniquePhysicalHolds:new Set(freightRows.filter(x=>x.action==='held').map(x=>JSON.stringify([x.owner,x.route,x.shipmentId,x.causeId,x.planetId,x.year]))).size,gateChecks:rows.reduce((n,r)=>n+r.gateChecks,0),scopeCoverage:Object.fromEntries(profiles.map(p=>[p,rows.filter(r=>r.profile===p).length])),stops:Object.fromEntries([...new Set(rows.map(r=>r.stop))].map(s=>[s,rows.filter(r=>r.stop===s).length])),elapsedMs:{p10:pct(.1),p50:pct(.5),p90:pct(.9)},rows};
 if(out)fs.writeFileSync(out,JSON.stringify(report)+'\n');console.log(JSON.stringify({...report,rows:undefined}));
