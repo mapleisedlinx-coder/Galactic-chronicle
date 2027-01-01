@@ -18,6 +18,7 @@ import { readActiveEducation, validCompletedEducationIds } from './education';
 import { BASE_CATALOG } from '../catalog';
 import { sanitizeAnnualReceipt } from '../annualReceipt';
 import { readHandoffReceipt, readVaultScenario } from '../dynasty/handoffReceipt';
+import {readPredecessorDetention} from '../dynasty/predecessorDetention';
 import { readCareerArcs } from '../careerArcs/state';
 import { sanitizeAuthorityDismissals } from '../reappointment';
 import { sanitizeAuthorityAccountability } from '../powerAccountability';
@@ -440,6 +441,10 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     milestoneArchive: readMilestoneArchive(parsed.milestoneArchive, parsed.id!, parsed.currentYear, parsed.age),
     chronicle: Array.isArray(parsed.chronicle) ? parsed.chronicle : [],
   };
+  restored.relationships=restored.relationships.map(r=>{
+    const term=readPredecessorDetention(r,restored);
+    return {...r,predecessorDetention:term,...(term&&restored.currentYear<term.releaseYear?{detained:true,autonomousLife:undefined,bailCost:undefined}:{})};
+  });
   restored.promotionGoal=readPromotionGoal(parsed.promotionGoal,restored);
   restored.debtState=readCreditDebt(parsed.debtState,restored);
   restored.regionalCauses=readRegionalLedger(parsed.regionalCauses,restored);

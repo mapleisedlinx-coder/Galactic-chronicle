@@ -7,6 +7,7 @@ import { namedWorldIdentity } from './planetIdentityLore';
 import { getJobArchetype } from './careerCategories';
 import { getMeritSpecialty } from './simulation/jobMeritProfiles';
 import { isJobAgeEligible } from './ageAndRoleGates';
+import {getRequiredPlanetsForJob} from './jobLocation';
 import type { CharacterState, GameCatalog, JobData, PlanetData, PlanetaryFestivalDef } from './types';
 
 type Specialty = { culture:string; industry:string; school:string; lesson:string; work:string; custom:string; statute:string; festival:string; skill:'intellect'|'charisma'|'morale'; };
@@ -128,7 +129,7 @@ export function employerWagePlanetId(s:CharacterState,c:GameCatalog,job:JobData|
  // not move its jurisdiction or expose its pay to the visitor's local market.
  if(job&&held&&held.inductedAsJob&&s.currentJobId===job.id&&job.id===held.linkedJobId&&job.id.startsWith('elected_')&&!heldOfficeJurisdictionLock(s,c,held))return held.planetId;
  const active=s.careerNetwork?.owner===s.id?s.careerNetwork.active:undefined;
- if(job&&active&&active.factionId===job.faction&&active.specialty===getMeritSpecialty(job,getJobArchetype(job))&&c.planets.some(p=>p.id===active.planetId))return active.planetId;
+ if(job&&active&&active.factionId===job.faction&&active.civilianLineId===job.civilianInstitution?.lineId&&active.specialty===getMeritSpecialty(job,getJobArchetype(job))&&c.planets.some(p=>p.id===active.planetId)){const required=getRequiredPlanetsForJob(job,c);if(!required.length||required.some(p=>p.id===active.planetId))return active.planetId;}
  return s.currentPlanetId;
 }
 export function localIndustryPremium(s:CharacterState,c:GameCatalog,job:JobData|undefined):number{

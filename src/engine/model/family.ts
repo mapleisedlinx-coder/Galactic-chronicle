@@ -53,6 +53,8 @@ export interface RelationshipRecord {
   lastAdvisedYear?: number;
   detained?: boolean;
   detentionReason?: string;
+  /** The living predecessor’s actual remaining sentence at the handoff. */
+  predecessorDetention?: {parentId:string;handoffYear:number;releaseYear:number};
   bailCost?: number;
   addiction?: string | null;
   academyId?: string | null;

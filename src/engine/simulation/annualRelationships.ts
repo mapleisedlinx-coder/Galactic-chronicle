@@ -1,6 +1,7 @@
 import type { CharacterState, ChronicleEntry, EraData, GameCatalog, RelationshipRecord } from '../types';
 import { formatGalacticYear, isChildRelationship, makeLogId } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
+import {activePredecessorDetention} from '../dynasty/predecessorDetention';
 
 /** Log bereavements in contact order, before rivals and the final yearly tally. */
 export function ageRelationships(
@@ -75,6 +76,13 @@ export function ageRelationships(
             causeOfDeath: 'Passed peacefully of old age',
           };
         }
+      }
+      const term=activePredecessorDetention(rel,state);
+      if(term&&nextYear>=term.releaseYear){
+        chronicle.unshift({id:makeLogId('predecessor_release',nextYear,nextAge,chronicle.length+1),
+          year:nextYear,age:nextAge,type:'life',title:rel.name+' Completed Their Recorded Sentence',
+          body:rel.name+' completed the remaining detention term recorded at the family handoff. They are no longer detained.'});
+        return {...rel,age:nextRelAge,detained:false,detentionReason:undefined,bailCost:undefined};
       }
       return { ...rel, age: nextRelAge };
     }

@@ -12,6 +12,7 @@ import { lifeDecisionBusy } from './lifeAvailability';
 import { activeServiceComrade } from './lifeSaga/service';
 import { chooseAutonomousPosting, type AutonomousPosting } from './people/autonomousPosting';
 import { planetIdentity } from './planetIdentity';
+import {activePredecessorDetention,readPredecessorDetention} from './dynasty/predecessorDetention';
 
 const tracks = {
   trade: { ambition:'Build a secure livelihood', careers:['Freight apprentice','Dock clerk','Cargo broker','Independent freight captain','Trade cooperative director'], salary:1900 },
@@ -77,7 +78,7 @@ function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):
   const step=age<16?0:age<18?0:r.occupation?Math.min(4,1+Math.floor(Math.max(0,age-20)/13)):1;
   const controller=planetEconomy(s,c,planetId).controller;
   const income=age<18?0:spouse(r)&&s.spouseCareer&&(s.spouseCareer.spouseId===r.id||s.spouseCareer.spouseId===undefined&&s.spouseCareer.spouseName===r.name&&s.relationships.filter(p=>p.name===r.name).length===1)?s.spouseCareer.annualIncome:Math.round(tracks[track].salary*(1+Math.max(0,step-1)*.55));
-  return {contactId:r.id,track,careerStep:step,yearsInRole:0,income,lastIncome:income,savings:Math.max(0,Math.round(income*(age>30?1.5:.2))),
+  return {contactId:r.id,track,careerStep:step,yearsInRole:0,income,lastIncome:income,savings:readPredecessorDetention(r,s)?0:Math.max(0,Math.round(income*(age>30?1.5:.2))),
     factionId:r.serviceIdentity?(r.serviceIdentity.factionId&&eraFaction(s,c,r.serviceIdentity.factionId)&&!['deserted','defected'].includes(r.serviceIdentity.status)?r.serviceIdentity.factionId:'independent_civilian'):(eraFaction(s,c,controller)?controller:'independent_civilian'),controller,loyalty:50+Math.floor(roll(r.id,0,'loyalty')*36),
     lastYear:s.currentYear-1,children:0,history:[]};
 }
@@ -96,7 +97,7 @@ export function tickContactLives(before:Life,s:Life,c:GameCatalog,householdPayme
   const policy=autonomyPolicy(s);
   const relationships=s.relationships.map(r=>{
     const age=ageOf(s,r);
-    if(r.alive===false||age<0)return r;
+    if(r.alive===false||age<0||activePredecessorDetention(r,s))return r;
     const identity=identityFor(r);const droid=nonHuman(r);
     const planetId=r.currentPlanetId&&planetIds.has(r.currentPlanetId)?r.currentPlanetId:r.birthPlanetId&&planetIds.has(r.birthPlanetId)?r.birthPlanetId:c.planets.find(p=>p.name===r.currentHomeworld)?.id??before.currentPlanetId??s.currentPlanetId;
     const pressure=quote(planetId);

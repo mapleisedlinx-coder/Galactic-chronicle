@@ -47,7 +47,7 @@ test('a genuinely reappointed political office can perform actual fee-paid execu
  assert.equal(n.state.credits,s.credits-emergency.decree.costCredits);assert.equal(n.state.actionsRemaining,s.actionsRemaining);
  assert.equal(n.state.livingOverhaul?.lastDecreeYear,s.currentYear);
  assert.equal(executeRegimeDecree(n.state,'declare_emergency_powers',c,()=>.999).state,n.state);
- const former=resignFromJob(s,c);assert.equal(former.currentJobId,null);assert.ok(former.highestRankTier>=12);
+ const former=resignFromJob(s,c);assert.equal(former.currentJobId,null);assert.ok((former.highestRankTier??0)>=12);
  const noRecord={...s,careerHistory:[]};
  const busy={...s,pendingEventId:'controlled-required-event'};
  const dead={...s,alive:false};
@@ -96,7 +96,7 @@ test('actual direct sovereign must use its owner-bound public account; legacy ac
  for(const {decree:id} of getRegimeDecreeOverview(s,c).choices){
   assert.equal(quote(s,id.id).eligible,false);assert.equal(executeRegimeDecree(s,id.id,c,()=>.999).state,s);
  }
- const genuine=getSovereignTreasuryView(s,c).actions.find(a=>a.id==='divert');
+ const treasuryView=getSovereignTreasuryView(s,c);assert.ok(treasuryView);const genuine=treasuryView.actions.find(a=>a.id==='divert');
  assert.ok(genuine?.eligible,genuine?.reason??'Missing actual scenario quote');
  const changed=executeSovereignTreasuryAction(s,c,genuine);assert.ok(changed.success,changed.message);
  const after=changed.state;const personalGain=after.credits-s.credits;

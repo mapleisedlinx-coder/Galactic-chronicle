@@ -1,6 +1,6 @@
 import { lifeDecisionBusy } from './lifeAvailability';
 import { identityFor,recordPersonInteraction } from './people/personality';
-import { historyFor } from './sharedLife';
+import { historyFor, isParent } from './sharedLife';
 import { formativeRoute } from './people/formativeModel';
 import { AGE_GATES, isAgeInRange } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
@@ -513,11 +513,19 @@ export function getYouthClubById(clubId: string | null | undefined): YouthClubDe
   return YOUTH_CLUBS.find((c) => c.id === clubId);
 }
 
+/** An actual available local adult, never an invented caregiver. */
+export function getYouthCaregiver(state: CharacterState): RelationshipRecord | undefined {
+  return state.relationships.filter(r=>r.alive!==false&&!r.detained&&!r.isChild&&(r.age??0)>=18&&!!state.currentPlanetId&&r.currentPlanetId===state.currentPlanetId&&(isParent(r)||/guardian|mentor/i.test(r.role))&&!historyFor(state,r).estranged&&state.relationships.filter(x=>x.id===r.id).length===1&&state.relationships.filter(x=>identityFor(x).key===identityFor(r).key).length===1)
+    .sort((a,b)=>b.affinity-a.affinity||a.id.localeCompare(b.id))[0];
+}
 export function getAvailableCapersForState(state: CharacterState): YouthCaperDef[] {
   if(youthActionLock(state))return [];
   const journey = ensureYouthJourneyState(state);
   const completed = new Set(journey.completedCaperIds);
-  const stagePool = YOUTH_CAPERS.filter((c) => state.age >= c.minAge && state.age <= c.maxAge);
+  const quietOnly=state.age<=5&&!getYouthCaregiver(state);
+  // Young children without an available caregiver still have one safe,
+  // age-appropriate optional activity without fictional supervision.
+  const stagePool = YOUTH_CAPERS.filter((c) => state.age >= c.minAge && state.age <= c.maxAge && (quietOnly?c.id==='cradle_quiet_play':c.id!=='cradle_quiet_play'));
   const fresh = stagePool.filter((c) => !completed.has(c.id));
   const pool = fresh.length > 0 ? fresh : stagePool;
   // Deterministic 2-caper daily spread per age so choices feel fresh each year
