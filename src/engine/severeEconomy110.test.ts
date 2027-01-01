@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,ageUpYear,migrateCharacterState,applyForJob,getAvailableJobOperations,executeJobOperation,getMinigamesForJob,applyMinigameOutcome,checkPromotionEligibility,promoteCharacter} from './engine';
-import {creditDebt,creditMoney,creditRecoveryPolicy,quoteOverdraftInterest} from './creditBook';
+import {creditMoney,creditRecoveryPolicy,quoteOverdraftInterest} from './creditBook';
 import {getCreditRecovery,takeLoan,getLoanOffersForCharacter} from './creditSinks';
 import {fileGalacticBankruptcy,getBankruptcyQuote} from './creditRestructure';
 import {getAnnualEconomyBreakdown} from './simulation/annualEconomy';

@@ -39,7 +39,7 @@ test('T1 actual role retains an earned ladder; T5 civilian ceiling retains actua
   assert.match(op.title,/patient triage/i);
   const worked=executeJobOperation(state,op.id,catalog,()=>.01);
   assert.equal(worked.success,true);assert.equal(worked.passed,true);
-  assert.ok(worked.state.credits>state.credits);assert.ok(worked.state.promotionMerit>state.promotionMerit);
+  assert.ok(worked.state.credits>state.credits);assert.ok(typeof worked.state.promotionMerit==='number'&&typeof state.promotionMerit==='number');assert.ok(worked.state.promotionMerit>state.promotionMerit);
   assert.equal(worked.state.currentJobId,job.id);
   const salary=getAnnualEconomyBreakdown(worked.state,catalog,true).salary;
   const end=ageUpYear(worked.state,catalog,()=>.97);assert.equal(end.currentYear,state.currentYear+1);
@@ -132,7 +132,7 @@ test('high-aptitude actual T19 work and eleven paid years can earn a real T20; t
  const worked=executeJobOperation(terminal,op.id,catalog,()=>.01);
  assert.equal(worked.success,true);assert.equal(worked.passed,true);
  assert.equal(worked.state.currentJobId,target.id);assert.ok(worked.state.credits>terminal.credits);
- assert.ok(worked.state.promotionMerit>terminal.promotionMerit);assert.ok(worked.state.promotionMerit<=100);
+ assert.ok(typeof worked.state.promotionMerit==='number'&&typeof terminal.promotionMerit==='number');assert.ok(worked.state.promotionMerit>terminal.promotionMerit);assert.ok(worked.state.promotionMerit<=100);
  assert.equal(checkPromotionEligibility(worked.state,catalog).pathEnd,'ceiling');
  const denied=promoteCharacter(worked.state,catalog);assert.equal(denied.success,false);assert.equal(denied.state,worked.state);
 });
