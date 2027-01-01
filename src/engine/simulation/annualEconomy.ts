@@ -1,3 +1,4 @@
+import {careerAttendance} from '../careerNetwork';
 import {quoteOverdraftInterest} from '../creditBook';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {quoteSovereignAnnual} from '../sovereignScenario/treasury';
@@ -104,7 +105,10 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const ownerReceipt=companyPay?(companyReceipt??computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog,state.currentYear+1,detained).operatingReceipt):undefined;
   const scenarioPay=isScenarioCurrentJob(state);
-  const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
+  // Attendance and reduced-hours terms are independent: a remote retained
+  // appointment is unpaid leave, not an active reduced-hours contract.
+  const away=payJobId===state.currentJobId&&careerAttendance(state,catalog).unpaidAway;
+  const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay || away ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100) * workSchedulePayFactor(state,payJobId,catalog)));
   // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.

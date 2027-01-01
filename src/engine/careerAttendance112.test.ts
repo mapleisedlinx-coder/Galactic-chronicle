@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
 import {createCharacter,applyForJob,checkJobEligibility,ageUpYear,resignFromJob,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
+import {careerSagaStories} from './lifeSaga/career';
+import {careerWorkView,resolveCareerWork,workSchedulePayFactor} from './careerWork';
 import {actualCareerStation,careerAttendance} from './careerNetwork';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {getBusinessTierFromJobId} from './businessEmpire';
@@ -42,6 +44,7 @@ test('documented regular worker away cannot repeat duty, collect wages or accumu
  const ready=worked.state,oldStation=actualCareerStation(ready,c)!;
  assert.ok(getAnnualEconomyBreakdown(ready,c,true).salary>0);
  const projected=careerAttendance(ready,c,'naboo');assert.ok(projected.unpaidAway);assert.equal(ready.currentPlanetId,'coruscant');
+ const priorSaga=careerSagaStories(ready,c).find(v=>v.id.startsWith('saga-career-training-'));assert.ok(priorSaga);
  const {arrived:away}=voyage(ready,'naboo');
  assert.equal(actualCareerStation(away,c)?.employer.id,oldStation.employer.id);assert.ok(careerAttendance(away,c).unpaidAway);
  assert.equal(registeredResidenceId(away),registeredResidenceId(ready));
@@ -51,6 +54,8 @@ test('documented regular worker away cannot repeat duty, collect wages or accumu
  assert.equal(checkJobMinigameEligibility(away,mg,c).eligible,false);
  assert.equal(applyMinigameOutcome(away,{id:mg.id,title:mg.title,mode:'job',won:true,score:100},c,()=>.99).state,away);
  assert.equal(performWorkplaceAction(away,c,'back_team').state,away);assert.equal(performWorkplaceAction(away,c,'negotiate_raise',()=>{throw Error('away raises drew RNG')}).state,away);
+ assert.ok(!careerSagaStories(away,c).some(v=>v.id.startsWith('saga-career-training-')));
+ assert.equal(priorSaga.choices.find(v=>v.id==='accept')!.run(away),away);
  assert.equal(meetWorkplaceTeam(away,c).state,away);assert.equal(startWorkplaceArc(away,c).state,away);
  const loaded=migrateCharacterState(JSON.parse(JSON.stringify(away)))!;assert.ok(careerAttendance(loaded,c).unpaidAway);
  const fork=forkLife(loaded,'slot_1',present(loaded),'Away branch',{history:'adaptive'},'away-fork')!;assert.ok(fork&&careerAttendance(fork,c).unpaidAway);
@@ -74,4 +79,15 @@ test('lawful local reappointment is explicit: closure and fresh service, no loca
  assert.equal(actualCareerStation(hired.state,c)?.employer.planetId,'naboo');assert.equal(hired.state.currentPlanetId,'naboo');
  assert.equal(hired.state.credits,left.credits);assert.equal(hired.state.yearsInCurrentJob,0);assert.equal(hired.state.promotionMerit,0);
  assert.equal(hired.state.careerHistory.at(-2)?.endYear,left.currentYear);assert.ok(!careerAttendance(hired.state,c).unpaidAway);
+});
+
+test('a prior reduced-hours arrangement does not migrate to a visitor world; separate attendance and schedule factors settle exactly',()=>{
+ const {s,job}=worker(),view=careerWorkView(s,c)!;assert.ok(view);
+ const reduced=resolveCareerWork(s,c,view.ticket,'reduced');assert.equal(workSchedulePayFactor(reduced,job.id,c),.6);
+ const quote=getAnnualEconomyBreakdown(reduced,c,true).salary;
+ const {arrived:away}=voyage(reduced,'naboo');
+ assert.equal(workSchedulePayFactor(away,job.id,c),1,'No reduced-hours terms are issued by a visitor world');
+ assert.equal(getAnnualEconomyBreakdown(away,c,true).salary,0,'Independent attendance rule, not a fabricated schedule');
+ const {arrived:home}=voyage(away,'coruscant');assert.equal(workSchedulePayFactor(home,job.id,c),.6);
+ assert.equal(getAnnualEconomyBreakdown(home,c,true).salary,quote);
 });

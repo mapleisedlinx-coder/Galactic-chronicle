@@ -5,7 +5,7 @@ import {isJobAgeEligible} from '../ageAndRoleGates';
 import {getJobById,getMinigamesForJob} from '../catalogIndex';
 import {getJobArchetype} from '../careerCategories';
 import {getBusinessTierFromJobId} from '../businessEmpire';
-import {careerAttendance,careerNetwork, employerFor, clearCareerAppointment} from '../careerNetwork';
+import {careerNetwork, employerFor, clearCareerAppointment} from '../careerNetwork';
 import {careerArcTimeline} from '../careerArcs/context';
 import {careerArcBook} from '../careerArcs/state';
 import {readApexProof} from '../governance/apexProof';
@@ -56,9 +56,7 @@ function currentBook(s:Life,ctx:Context):CareerWorkBook {
     {owner:s.id,version:1,appointment:ctx.appointment,schedule:'full',reviews:[]};
 }
 export function workSchedulePayFactor(s:Life,payJobId:string|null|undefined,c:GameCatalog):number {
-  if(!payJobId||payJobId!==s.currentJobId)return 1;
-  if(careerAttendance(s,c).unpaidAway)return 0;
-  if(!s.careerWork)return 1;
+  if(!s.careerWork||!payJobId||payJobId!==s.currentJobId)return 1;
   const ctx=context(s,c);
   return ctx&&currentBook(s,ctx).schedule==='reduced'?wageFactor:1;
 }
