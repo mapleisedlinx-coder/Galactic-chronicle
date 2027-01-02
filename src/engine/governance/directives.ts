@@ -14,7 +14,7 @@ import type {
   CharacterState,
   DecreeDoctrineOption,
   DoctrineCabinetSummary,
-  GalacticDirectiveOption,
+  GalacticDirectiveOption,GalacticDirectiveExecutionOptions,
   GameCatalog,
   ProceduralDivergenceScenario,
 } from '../types';
@@ -276,6 +276,16 @@ export function selectTargetPlanetForAnnexation(state:CharacterState,catalog:Gam
  return p?{planetId:p.id,planetName:p.name}:undefined;
 }
 export const publicDirective=(id:GalacticDirectiveOption['id'])=>!['field_operation','special_assignment','preserve_faction_regime','diverge_timeline'].includes(id);
+export function getDirectivePublicExpenseSignature(s:CharacterState,c:GameCatalog,id:GalacticDirectiveOption['id'],options?:GalacticDirectiveExecutionOptions):string|undefined{
+ if(!publicDirective(id))return;
+ const doc=id==='supreme_decree'?options?.doctrineId??getAvailableDecreeDoctrines(s,c).find(x=>x.unlocked)?.id:undefined;
+ if(id==='supreme_decree'&&!doc)return;
+ const q=quoteSovereignPublicExpense(s,c,'directive:'+id+(doc?':'+doc:''));if(!q?.eligible)return;
+ const targets=id==='annex_planet'?[selectTargetPlanetForAnnexation(s,c,options?.targetPlanetId)?.planetId]:id==='theater_offensive'?governingContestedSiteIds(s,c).slice(0,3):[];
+ if(targets.some(x=>!x)||id==='theater_offensive'&&!targets.length)return;
+ return JSON.stringify([q.owner,q.route,q.year,q.office,q.siteId,q.sourceId,q.signature,targets,options?.replaceDecreeId??null,s.actionsRemaining,s.annualApLedger?.actionUsage?.['directive:'+id]??0]);
+}
+
 /** Direct scenario office has a distinct lawful governance rank; do not grant
  * ordinary career privileges, historical progress or unlimited galaxy impact. */
 export function getDirectiveAuthorityProfile(state:CharacterState,catalog:GameCatalog){

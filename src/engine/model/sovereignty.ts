@@ -187,6 +187,7 @@ export interface ProceduralDivergenceScenario {
 }
 
 export interface GalacticDirectiveExecutionOptions {
+  publicExpenseSignature?: string;
   targetPlanetId?: string;
   doctrineId?: string;
   scenarioId?: string;

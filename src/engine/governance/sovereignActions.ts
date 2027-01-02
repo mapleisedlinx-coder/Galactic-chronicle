@@ -37,13 +37,13 @@ export function getMythicSovereignActions(s:CharacterState,c:GameCatalog):Mythic
   const lock=reason??(!ap.allowed?ap.message:undefined)??(siegeMandates.has(m.id)&&!localSiegeIds(s,c).length?'No documented active siege in your jurisdiction.':undefined)??(!expense?.eligible?expense?.reason??'No verified public spending account.':undefined);
   const scoped=governingSiteIds(s,c);
   const affectedSiteIds=siegeMandates.has(m.id)?scoped.filter(site=>(s.activeSieges??[]).some(x=>x.planetId===site&&localSiegeIds(s,c).includes(x.id))):m.id==='dynastic_heir_investiture'?[]:scoped;
-  return {...m,unlocked:!lock,usedThisYear:used,lockReason:lock??null,affectedSiteIds,actionCost:1,publicExpenseSignature:expense?.signature};
+  return {...m,unlocked:!lock,usedThisYear:used,lockReason:lock??null,affectedSiteIds,actionCost:1,publicExpenseSignature:expense?JSON.stringify([expense.owner,expense.route,expense.year,expense.office,expense.siteId,expense.sourceId,expense.signature,affectedSiteIds,siegeMandates.has(m.id)?localSiegeIds(s,c):[],s.actionsRemaining]):undefined};
  });
 }
 export function executeMythicSovereignAction(s:CharacterState,id:MythicSovereignActionId,c:GameCatalog,_rng:RngFn=Math.random,expectedSignature?:string):GalacticDirectiveResult{
  const option=getMythicSovereignActions(s,c).find(x=>x.id===id),a=governingAppointment(s,c);
  if(!option?.unlocked||!a)return {state:s,success:false,outcome:'blocked',message:option?.lockReason??'Unknown or unavailable public mandate.'};
- const expense=quoteSovereignPublicExpense(s,c,'mythic:'+id);if(!expense?.eligible||expectedSignature!==undefined&&expectedSignature!==expense.signature)return {state:s,success:false,outcome:'blocked',message:expense?.eligible?'Public mandate quote changed; review current terms.':expense?.reason??'No lawful public expense.'};
+ const expense=quoteSovereignPublicExpense(s,c,'mythic:'+id);if(!expense?.eligible||expectedSignature!==undefined&&expectedSignature!==option.publicExpenseSignature)return {state:s,success:false,outcome:'blocked',message:expense?.eligible?'Public mandate quote changed; review current terms.':expense?.reason??'No lawful public expense.'};
  const paid=spendSovereignPublicExpense(s,c,expense);if(!paid.success)return {state:s,success:false,outcome:'blocked',message:paid.message};
  const ap=spendActionPoint(paid.state,'mythic:'+id);if(!ap.allowed)return {state:s,success:false,outcome:'blocked',message:ap.message};
  const effects:Record<MythicSovereignActionId,[number,number]>={multi_system_concord:[4,3],dynastic_heir_investiture:[0,0],galactic_armada_mobilization:[5,2],oversector_vassal_tribute:[5,3],superweapon_orbital_deterrence:[6,2],galactic_force_conclave:[7,4],transcendent_eternal_pax:[8,5]};

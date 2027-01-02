@@ -34,7 +34,7 @@ import { ensureGalacticTimelineState, getEffectivePlanetController } from './tim
 import {
   getAvailableDecreeDoctrines,
   getGalacticDirectivesForCharacter,
-  selectTargetPlanetForAnnexation,getDirectiveAuthorityProfile,publicDirective,
+  selectTargetPlanetForAnnexation,getDirectiveAuthorityProfile,publicDirective,getDirectivePublicExpenseSignature,
 } from './directives';
 import { generatePreservedRegimeAlternateEra, generateProceduralAlternateEra } from './alternateEras';
 import { quoteSovereignPublicExpense,spendSovereignPublicExpense } from '../sovereignScenario/treasury';
@@ -98,6 +98,7 @@ export function executeGalacticDirective(
     };
   }
   const isPublic=publicDirective(directiveId);
+  if(isPublic&&options?.publicExpenseSignature!==undefined&&options.publicExpenseSignature!==getDirectivePublicExpenseSignature(state,catalog,directiveId,options))return {state,success:false,outcome:'blocked',message:'Public directive terms changed; review current quote.'};
   if (!isPublic && state.credits < directive.costCredits) {
     return {
       state,

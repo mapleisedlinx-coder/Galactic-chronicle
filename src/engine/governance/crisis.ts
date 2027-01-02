@@ -19,6 +19,11 @@ function crisisContext(s:CharacterState,c:GameCatalog){
  if(!Number.isInteger(campaign.stage)||campaign.stage<0||campaign.stage>3||!Array.isArray(campaign.stageLog)||campaign.maxStages!==3)return;
  return {a,g,alt,sites,campaign};
 }
+export function getAlternateEraCrisisSignature(s:CharacterState,c:GameCatalog):string|undefined{
+ const ctx=crisisContext(s,c);if(!ctx||ctx.campaign.stage>=3)return;
+ const q=quoteSovereignPublicExpense(s,c,`crisis:${ctx.alt.id}:stage:${ctx.campaign.stage+1}`);if(!q?.eligible)return;
+ return JSON.stringify([q.owner,q.route,q.year,q.office,q.siteId,q.sourceId,q.signature,ctx.sites,ctx.alt.divergedYear,ctx.campaign.stage,s.actionsRemaining]);
+}
 export function getAlternateEraCrisisBlockReason(s:CharacterState,c:GameCatalog):string|null{
  if(lifeDecisionBusy(s))return 'Resolve the active decision first.';
  const ctx=crisisContext(s,c);if(!ctx)return 'Requires the actual current sovereign appointment and retained founding jurisdiction of this active alternate era.';
@@ -36,7 +41,7 @@ export function advanceAlternateEraCrisis(s:CharacterState,approach:CrisisApproa
  if(!['military','diplomatic','covert'].includes(approach))return {state:s,success:false,outcome:'blocked',message:'Unknown crisis approach.'};
  const {a,g,alt,sites,campaign}=ctx,nextStage=(campaign.stage+1) as 1|2|3;
  const q=quoteSovereignPublicExpense(s,c,`crisis:${alt.id}:stage:${nextStage}`);
- if(!q?.eligible||expectedSignature!==undefined&&expectedSignature!==q.signature)return {state:s,success:false,outcome:'blocked',message:q?.eligible?'Public crisis quote changed; review current terms.':q?.reason??'Public expense unavailable.'};
+ if(!q?.eligible||expectedSignature!==undefined&&expectedSignature!==getAlternateEraCrisisSignature(s,c))return {state:s,success:false,outcome:'blocked',message:q?.eligible?'Public crisis quote changed; review current terms.':q?.reason??'Public expense unavailable.'};
  const paid=spendSovereignPublicExpense(s,c,q);if(!paid.success)return {state:s,success:false,outcome:'blocked',message:paid.message};
  const ap=spendActionPoint(paid.state,`crisis:${approach}`);if(!ap.allowed)return {state:s,success:false,outcome:'blocked',message:ap.message};
  const statScore=approach==='military'?s.stats.combat:approach==='diplomatic'?s.stats.charisma:s.stats.intellect;
