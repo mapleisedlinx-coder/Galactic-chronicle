@@ -1,3 +1,4 @@
+import {currentRippleScope} from './rippleScope';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import { clampRange as clamp } from '../limits';
 import {apexMandate,rippleMandate,mandateIsEnforced,mandateYearEffects} from './apex';
@@ -360,28 +361,21 @@ export function computeActiveDivergenceWorldEffects(
   state: CharacterState
 ): ActiveDivergenceWorldEffects {
   const current = ensureReactiveDivergenceState(state);
-  const activeRipples = current.ripples.filter((r) => r.active !== false);
+  const activeRipples = current.ripples.filter(r=>currentRippleScope(state,r).length>0);
   const openFractures = activeRipples.filter((r) => r.forkChoice === 'fracture_open');
   const compromises = activeRipples.filter((r) => r.forkChoice === 'shadow_compromise');
   const stabilized = activeRipples.filter((r) => r.forkChoice === 'stabilize_canon');
   const activeCompacts = (current.regionalCompacts ?? []).filter((c) => c.active !== false);
-  const activeSplinters = current.splinters ?? [];
+  const activeSplinters = (current.splinters ?? []).filter(sp=>sp.activeEraId===state.eraId&&Number.isSafeInteger(sp.foundedYear)&&sp.foundedYear<=state.currentYear&&sp.strength>=40);
   const counterTensionCount = current.threads.filter((t) => (t.counterPressure ?? 0) >= 35).length;
 
-  const fundedRipples=activeRipples.filter(r=>!rippleMandate(r)&&!r.automated&&!r.id.startsWith('canon/')&&(!r.actorId||r.actorId===state.id)&&state.age>=18);
-  const relevantCompacts=state.age>=18?activeCompacts.filter(c=>!c.ownerId||c.ownerId===state.id):[];
-  const compactDividend = Math.min(
-    1500,
-    relevantCompacts.reduce((sum, c) => sum + (c.annualDividend || 350), 0)
-  );
+  // A public historical accord, splinter conversation or compact is not a
+  // private income contract. None of these legacy records settles a funded,
+  // owner/route-bound private entitlement. Preserve history, not free dividends.
+  const annualRippleDividend=0;
+  const relevantCompacts=state.age>=18?activeCompacts.filter(c=>c.ownerId===state.id&&c.eraId===state.eraId&&c.planetId===state.currentPlanetId&&Number.isSafeInteger(c.enactedYear)&&c.enactedYear<=state.currentYear&&state.currentYear-c.enactedYear<12):[];
   const alliedSplinters = activeSplinters.filter((s) => s.posture === 'allied');
   const hostileSplinters = activeSplinters.filter((s) => s.posture === 'hostile');
-  const splinterDividend = state.age>=18?Math.min(1600,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length*400):0;
-
-  const annualRippleDividend = Math.min(
-    7500,
-    fundedRipples.filter(r=>r.forkChoice==='fracture_open').length * 900 + fundedRipples.filter(r=>r.forkChoice==='shadow_compromise').length * 550 + compactDividend + splinterDividend
-  );
 
   let annualHeatDrift = 0;
   let stabilityAnnualDrift = 0;
@@ -389,8 +383,8 @@ export function computeActiveDivergenceWorldEffects(
 
   const enforcingMandates=activeRipples.filter(r=>mandateIsEnforced(state,r));
   for (const r of activeRipples) {
-    const relevant=state.age>=18&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId||!r.actorFactionId&&!r.automated);
-    const exposed=r.planetId===state.currentPlanetId||r.affectedPlanetIds?.includes(state.currentPlanetId)||relevant;
+    const exposed=currentRippleScope(state,r).includes(state.currentPlanetId);
+    const relevant=state.age>=18&&exposed&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId);
     const mandate=rippleMandate(r);
     if(mandate){
       if(!mandateIsEnforced(state,r))continue;
@@ -431,9 +425,6 @@ export function computeActiveDivergenceWorldEffects(
 
   if (relevantCompacts.length > 0) {
     repSwayBonus += Math.min(2, relevantCompacts.length);
-  }
-  if (alliedSplinters.length > 0) {
-    repSwayBonus += state.age>=18?Math.min(2,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length):0;
   }
   if (hostileSplinters.length > 0) {
     annualHeatDrift += Math.min(2,hostileSplinters.filter(sp=>sp.homeworldId===state.currentPlanetId).length);

@@ -376,6 +376,8 @@ export interface DivergenceRegionalCompact {
   annualDividend: number;
   active: boolean;
   ownerId?: string;
+  eraId?:string;
+  planetId?:string;
 }
 
 export interface ReactiveDivergenceState {

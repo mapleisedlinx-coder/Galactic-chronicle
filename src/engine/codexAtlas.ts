@@ -216,8 +216,7 @@ export function buildCodexAtlasSnapshot(
       eraId: state.eraId,
       mode: 'birth',
       controllerId:
-        planetById.get(birthId)?.controlling_faction_by_era?.[state.eraId] ?? state.galacticState?.activeAlternateEra?.rulingFactionId ??
-        state.factionId,
+        planetById.get(birthId)?.controlling_faction_by_era?.[state.eraId] ?? 'independent_civilian',
     });
     seenInTrail.add(birthId);
   }
@@ -233,8 +232,7 @@ export function buildCodexAtlasSnapshot(
         mode: pid === state.currentPlanetId ? 'stationed' : 'ship',
         controllerId:
           state.galacticState?.planetControlOverrides?.[pid] ??
-          planetById.get(pid)?.controlling_faction_by_era?.[state.eraId] ?? state.galacticState?.activeAlternateEra?.rulingFactionId ??
-          'independent_civilian',
+          planetById.get(pid)?.controlling_faction_by_era?.[state.eraId] ?? 'independent_civilian',
       });
       seenInTrail.add(pid);
     }
@@ -254,8 +252,7 @@ export function buildCodexAtlasSnapshot(
       mode: 'stationed',
       controllerId:
         state.galacticState?.planetControlOverrides?.[state.currentPlanetId] ??
-        planetById.get(state.currentPlanetId)?.controlling_faction_by_era?.[state.eraId] ?? state.galacticState?.activeAlternateEra?.rulingFactionId ??
-        state.factionId,
+        planetById.get(state.currentPlanetId)?.controlling_faction_by_era?.[state.eraId] ?? 'independent_civilian',
     });
   }
 
@@ -380,7 +377,6 @@ export function buildCodexAtlasSnapshot(
 
     const eraDefaultControllerId =
       planet.controlling_faction_by_era?.[state.eraId] ??
-      state.galacticState?.activeAlternateEra?.rulingFactionId ??
       'independent_civilian';
     const eraDefaultFac = getFactionById(catalog, eraDefaultControllerId);
     const eraDefaultControllerName =

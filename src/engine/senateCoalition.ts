@@ -279,8 +279,7 @@ export function getBorderAuthorityQuote(
   const controllerFactionId = resolvePlanetFactionController(
     planet,
     state.eraId,
-    overrides,
-    state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.activeAlternateEra?.rulingFactionId
+    overrides
   );
   const controller = catalog.factions.find((f) => f.id === controllerFactionId);
   const controllerName = controller?.name ?? controllerFactionId.replaceAll('_', ' ');

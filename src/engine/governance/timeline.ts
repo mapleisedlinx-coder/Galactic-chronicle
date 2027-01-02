@@ -53,8 +53,8 @@ export function getEffectivePlanetController(
 ): string {
   const planet = catalog.planets.find((p) => p.id === planetId);
   const overrides=state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.planetControlOverrides;
-  if (!planet) return overrides?.[planetId] ?? state.factionId;
-  return resolvePlanetFactionController(planet,state.eraId,overrides,state.sandboxRules?.history==='fixed'?undefined:state.galacticState?.activeAlternateEra?.rulingFactionId);
+  if (!planet) return 'independent_civilian';
+  return resolvePlanetFactionController(planet,state.eraId,overrides);
 }
 
 /**
@@ -78,10 +78,7 @@ export function getEffectiveEraData(
     summary: alt.summary,
     endYear: Math.max(baseEra.endYear + 120, state.currentYear + 80),
     nextEraId: null, // Predetermined canon era transitions are suspended in divergent timelines
-    costOfLivingBase: Math.max(
-      200,
-      Math.round(baseEra.costOfLivingBase * alt.livingCostModifier)
-    ),
+    costOfLivingBase: baseEra.costOfLivingBase,
     galacticMilestones: [
       ...alt.proceduralMilestones,
       ...baseEra.galacticMilestones,
