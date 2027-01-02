@@ -200,7 +200,7 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   assert.equal(blockedTier14Fracture.success, false, 'Tier 14 cannot permanently fracture canon (requires Tier 15+)');
   const allowedTier14Stabilize = enactReactiveDivergenceFork(
     tier14Cmd,
-    BASE_CATALOG,
+    loreCatalog,
     'order_survival',
     'stabilize_canon'
   );
