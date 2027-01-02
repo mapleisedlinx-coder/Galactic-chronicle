@@ -1,8 +1,8 @@
 import type {CharacterState as Life,GameCatalog,JobData} from './types';
-import type {Employer} from './careerNetwork';
+import type {Employer,CareerNetwork} from './careerNetwork';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {getJobArchetype} from './careerCategories';
-import {getMeritSpecialty} from './simulation/jobMeritProfiles';
+import {getMeritSpecialty,type MeritSpecialty} from './simulation/jobMeritProfiles';
 import {isJobAgeEligible} from './ageAndRoleGates';
 import {isScenarioCurrentJob} from './sovereignScenario/model';
 import {getBusinessTierFromJobId} from './businessCareer';
@@ -63,4 +63,40 @@ export function careerPayrollSupported(s:Life,c:GameCatalog,job:JobData|undefine
  const company=s.businessEmpire;
  return getBusinessTierFromJobId(job.id)>0&&!!company&&!!company.companyName&&Number.isSafeInteger(company.foundedYear)&&company.foundedYear<=s.currentYear&&
   company.peakTier>=getBusinessTierFromJobId(job.id)&&Array.isArray(company.branches)&&company.branches.some(b=>b.isHeadquarters&&c.planets.some(p=>p.id===b.planetId));
+}
+
+const institutions:Record<MeritSpecialty,string> = {
+ infantry:'Ground Service Command',recon:'Survey Corps',navy:'Fleet Personnel Office',pilot:'Flight Operations',racing:'Racing Association',
+ logistics:'Freight Cooperative',engineering:'Systems Workshop',droids:'Droid Service Cooperative',forging:'Craft Guild',
+ medicine:'Care Network',research:'Research Institute',agriculture:'Growers Cooperative',salvage:'Recovery Cooperative',
+ media:'HoloNet Bureau',hospitality:'Hospitality Guild',finance:'Exchange Office',trade:'Merchants Cooperative',
+ governance:'Civic Administration',diplomacy:'Delegation Office',intelligence:'Assessment Office',justice:'Records Tribunal',
+ force:'Training Enclave',jedi:'Jedi Enclave',sith:'Sith Academy',relic:'Heritage Archive',bounty:'Guild Chapter',
+ smuggling:'Independent Freight Circle',syndicate:'Commercial Circle',mandalorian:'Clan Chapter',service:'Service Cooperative'
+};
+export function canonicalCareerEmployer(s:Life,c:GameCatalog,job:JobData,planetId:string):Employer{
+ const key=canonicalCareerEmployerKey(job,planetId);
+ const planet=c.planets.find(p=>p.id===planetId)?.name??'Local',faction=c.factions.find(f=>f.id===job.faction)?.shortName??'Independent';
+ return {...key,name:job.civilianInstitution?job.civilianInstitution.employerName+' · '+planet:(getBusinessTierFromJobId(job.id)&&s.businessEmpire?.companyName)||((job.faction==='independent_civilian'?planet:faction+' · '+planet)+' '+institutions[key.specialty])};
+}
+const formerRoles:Record<string,string>={Boss:'Former supervisor',Coworker:'Former coworker',Rival:'Former workplace rival'};
+const activeRoles=Object.fromEntries(Object.entries(formerRoles).map(([active,former])=>[former,active]));
+export function scopeCareerRelationships(s:Life,employerId:string|undefined){
+ return s.relationships.map(r=>{
+   if(!r.workplaceEmployer)return r;
+   const role=r.workplaceEmployer===employerId?(activeRoles[r.role]??r.role):(formerRoles[r.role]??r.role);
+   return role===r.role?r:{...r,role};
+ });
+}
+export function recordAssignedServiceAppointment(s:Life,c:GameCatalog,job:JobData,planetId:string):Life{
+ const o=s.serviceObligation,row=verifiedOpenCareerRow(s,job),site=c.planets.find(p=>p.id===planetId);
+ if(!o||o.status!=='active'||s.factionId!==o.factionId||job.faction!==o.factionId||!row||!site||!Number.isSafeInteger(o.assignedYear)||o.assignedYear!>s.currentYear||o.assignedYear!>row.startedYear)return s;
+ const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===planetId))return s;
+ const raw=s.careerNetwork;
+ const n:CareerNetwork=raw&&raw.owner===s.id&&Array.isArray(raw.records)&&raw.serviceReceipts&&typeof raw.serviceReceipts==='object'?raw:
+   {owner:s.id,records:[],serviceReceipts:{},...(raw?.owner===s.id&&(raw.familyReferralUsed||raw.familyReferralReceipt?.owner===s.id)?{familyReferralUsed:true}:{})};
+ const employer=canonicalCareerEmployer(s,c,job,planetId);
+ const next={...s,relationships:scopeCareerRelationships(s,employer.id),workplace:s.workplace&&n.active?.id!==employer.id?{...s.workplace,salaryBonusPct:0}:s.workplace,
+  careerNetwork:{...n,active:employer,assignedYear:row.startedYear,notice:undefined,records:[...n.records,employer.name+' recorded the institutional assignment as '+job.title+'.'].slice(-50)}};
+ return verifiedCareerStation(next,c,job)?next:s;
 }

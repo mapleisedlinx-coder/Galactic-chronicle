@@ -1,5 +1,4 @@
-import {actualCareerStation,recordAssignedServiceAppointment} from './careerNetwork';
-import {verifiedOpenCareerRow} from './careerStationCore';
+import {verifiedCareerStation,verifiedOpenCareerRow,recordAssignedServiceAppointment} from './careerStationCore';
 import type { CharacterState, GameCatalog, JobData } from './types';
 import { getJobMinimumAge } from './ageAndRoleGates';
 import { getJobById } from './catalogIndex';
@@ -63,7 +62,7 @@ export function syncServicePosting(s:CharacterState,c:GameCatalog,initialize=fal
      // Historical regime change or dismissal is not voluntary desertion.
      return {...s,serviceObligation:{...o,status:'released'}};
    }
-   if(!assigned||actualCareerStation(s,c)||s.careerNetwork?.active)return s;
+   if(!assigned||verifiedCareerStation(s,c,assigned)||s.careerNetwork?.active)return s;
    const row=verifiedOpenCareerRow(s,assigned);if(!row)return s;
    const required=getRequiredPlanetsForJob(assigned,c);
    // A legacy service record may not identify a former unbound work site after
