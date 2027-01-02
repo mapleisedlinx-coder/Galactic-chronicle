@@ -1,9 +1,11 @@
 import {getBusinessTierFromJobId} from './businessCareer';
 export {getBusinessTierFromJobId} from './businessCareer';
+import {regionalCausesAt} from './regionalCauses';
+import {verifiedCareerStation} from './careerStationCore';
 import {siteExposure} from './economicExposure';
 import { difficultyPolicy } from './difficulty';
 import { lifeDecisionBusy } from './lifeAvailability';
-import { MAX_GOV_CONTRACT_PAYOUT,applyCompanyOperations, companyCashAction, quoteCompanyOperations, restoreBusinessTreasury, treasuryOf, type BusinessOperatingReceipt, type BusinessTreasuryState, type BusinessTender } from './businessTreasury';
+import { MAX_GOV_CONTRACT_PAYOUT,businessTenderBranchId,tenderOperatingProof,applyCompanyOperations, companyCashAction, quoteCompanyOperations, restoreBusinessTreasury, treasuryOf, type BusinessOperatingReceipt, type BusinessTreasuryState, type BusinessTender,type BusinessTenderOutcome } from './businessTreasury';
 import { computeVenueAnnualNetProfit, getCompanyVenues, venueCapacityForTier } from './venuePortfolio';
 import { getCurrentPlanet, getPlanetById, getJobById } from './catalogIndex';
 import { checkCompanyManagementAccess, isJobAgeEligible } from './ageAndRoleGates';
@@ -374,6 +376,7 @@ export interface BusinessEmpireSnapshot {
   canRunExpansionDrive: boolean;
   canRunPrCampaign: boolean;
   canRunGovernmentContract: boolean;
+  governmentContract:BusinessGovernmentContractPreview;
   contractsFulfilled: number;
   venueSynergyPct: number;
   venueCount:number;
@@ -397,6 +400,7 @@ export interface BusinessGovernmentContractPreview {
   canFulfill: boolean;
   lockedReason: string | null;
   phase:'bid'|'delivery';cost:number;contractId?:string;dueYear?:number;charterId:string;ownerId:string;year:number;planetId:string;
+  route:string;branchId?:string;controllerId?:string;currentPlanetId:string;companyCash:number;companyArrears:number;actionsRemaining:number;operationYear?:number;readiness:string;netMargin:number;canWithdraw:boolean;withdrawReason:string|null;
 }
 
 function findNextBranchPlanet(
@@ -561,7 +565,8 @@ export function computeBusinessEmpireSnapshot(
 
   const canRunExpansionDrive = !basicLock && treasury.cash>=meta.expansionDriveCost && !isOutOfActions(state) && emp.lastDriveYear !== state.currentYear;
   const canRunPrCampaign = !advancedLock && emp.lastPrCampaignYear !== state.currentYear;
-  const canRunGovernmentContract = !advancedLock && !isOutOfActions(state) && tier >= 2 && emp.lastContractYear !== state.currentYear;
+  const governmentContract=quoteBusinessTender(state,catalog,emp,tier,annualNetProfit,annualManagementCompensation,annualOperatingLoss);
+  const canRunGovernmentContract=governmentContract.canFulfill;
   const contractsFulfilled = Math.max(0, Math.round(emp.contractsFulfilled ?? 0));
 
   const existingHistory = emp.history ?? [];
@@ -627,7 +632,7 @@ export function computeBusinessEmpireSnapshot(
     buybackCost,
     canRunExpansionDrive,
     canRunPrCampaign,
-    canRunGovernmentContract,
+    canRunGovernmentContract,governmentContract,
     contractsFulfilled,
     venueSynergyPct,
     venueCount:companyVenues.length,
@@ -1116,30 +1121,69 @@ const CONTRACT_DELIVERABLES: Record<BusinessIndustryId, string> = {
   interstellar_finance: 'Planetary reconstruction bond & credit clearing mandate',
 };
 
-export function getBusinessGovernmentContractPreview(state:CharacterState,catalog:GameCatalog):BusinessGovernmentContractPreview{
- const emp=ensureBusinessEmpireState(state,catalog),snap=computeBusinessEmpireSnapshot({...state,businessEmpire:emp},catalog),b=treasuryOf(emp),t=b.tender;
+function actualTenderBranch(state:CharacterState,c:GameCatalog,planetId:string,year:number){
+ const matches=Array.isArray(state.businessEmpire?.branches)?state.businessEmpire!.branches.filter(v=>v.planetId===planetId):[],branch=matches.length===1?matches[0]:undefined;
+ return branch&&Number.isSafeInteger(branch.openedYear)&&branch.openedYear<=year&&branch.openedYear>=state.businessEmpire!.foundedYear&&getPlanetById(c,planetId)?branch:undefined;
+}
+function quoteBusinessTender(state:CharacterState,catalog:GameCatalog,emp:BusinessEmpireState,tier:number,annualNetProfit:number,annualManagementCompensation:number,annualOperatingLoss:number):BusinessGovernmentContractPreview{
+ const b=treasuryOf(emp),t=b.tender,route=state.timeline?.id??state.id,planetId=t?.planetId??state.currentPlanetId;
  const agencies=modulesLore.boardroom.agenciesByEra as Record<string,{normal:string;emergency:string}>;
  const bidAgency=agencies[state.eraId]?.normal??'Sector Procurement Authority',bidDeliverable=CONTRACT_DELIVERABLES[emp.industryId]??CONTRACT_DELIVERABLES.logistics;
- const phase=t?'delivery':'bid',payout=t?.payout??(snap.annualOperatingLoss>0?0:clamp(Math.round(snap.annualNetProfit*.25+snap.annualManagementCompensation*.10),0,MAX_GOV_CONTRACT_PAYOUT));
+ const phase=t?'delivery':'bid',payout=t?.payout??(annualOperatingLoss>0?0:clamp(Math.round(annualNetProfit*.25+annualManagementCompensation*.10),0,MAX_GOV_CONTRACT_PAYOUT));
  const cost=t?.cost??Math.max(1,Math.round(payout*.35)),minTier=2;
- let lockedReason=checkBusinessEmpireAccess(state,catalog,true)??null;
+ const access=checkBusinessEmpireAccess(state,catalog,true)??(!state.businessEmpire?'No actual charter is recorded.':null);
+ const branch=actualTenderBranch(state,catalog,planetId,t?.year??state.currentYear);
+ const branchId=branch?businessTenderBranchId(planetId,branch.openedYear,!!branch.isHeadquarters):undefined;
+ const site=branch?planetEconomy(state,catalog,planetId):undefined;
+ const physical=emp.industryId==='logistics'||emp.industryId==='shipyards'||emp.industryId==='droid_tech';
+ const interruption=branch?regionalCausesAt(state,planetId).find(v=>v.source==='siege'||physical&&v.blockade):undefined;
+ const proof=t&&tenderOperatingProof(t,b.lastAnnual,state.currentYear)?b.lastAnnual:undefined;
+ const readiness=t?proof?'Company operating obligations paid '+proof.operatingPaid.toLocaleString()+'/'+proof.operatingDue.toLocaleString()+' cr in the settled delivery window.':'Delivery requires a completed operating year with suppliers and payroll fully paid, not projected receipts.':
+   'Procurement is at risk until a completed operating year pays actual suppliers and payroll. Company reserve after procurement: '+Math.max(0,b.cash-cost).toLocaleString()+' cr.';
+ const warning=interruption?' '+interruption.label+' currently disrupts the delivery site.':'';
+ let lockedReason=access;
  if(!lockedReason&&isOutOfActions(state))lockedReason='Requires one annual action.';
- if(!lockedReason&&snap.tier<minTier)lockedReason='Promote to Tier 2 to bid on sector government tenders.';
+ if(!lockedReason&&tier<minTier)lockedReason='Promote to Tier 2 to bid on sector government tenders.';
  if(!lockedReason&&b.arrears>0)lockedReason='Settle company operating arrears first.';
- if(!lockedReason&&!emp.branches.some(v=>v.planetId===state.currentPlanetId))lockedReason='Tender delivery requires an actual local company branch.';
+ if(!lockedReason&&!branch)lockedReason='Tender requires a unique recorded local company branch, not a projected site.';
+ if(!lockedReason&&state.currentPlanetId!==planetId)lockedReason='Return to the actual tender location before delivery.';
  if(!lockedReason&&t){
-  if(t.charterId!==b.charterId||t.ownerId!==state.id||t.planetId!==state.currentPlanetId||t.eraId!==state.eraId||t.industryId!==emp.industryId)lockedReason='Return to the company tender location with the original authorized owner.';
-  else if(t.year<emp.foundedYear||emp.lastContractYear!==t.year||t.agencyName!==bidAgency||t.deliverable!==bidDeliverable)lockedReason='Tender is missing its original accepted procurement or canonical authority.';
+  if(t.charterId!==b.charterId||t.ownerId!==state.id||t.eraId!==state.eraId||t.industryId!==emp.industryId)lockedReason='The original authorized owner, era and industry must still match.';
+  else if(t.year<emp.foundedYear||emp.lastContractYear!==t.year||t.agencyName!==bidAgency||t.deliverable!==bidDeliverable||t.branchId!==undefined&&t.branchId!==branchId)lockedReason='Tender is missing its original accepted procurement, branch or canonical authority.';
+  else if(t.controllerId!==undefined&&site?.controller!==t.controllerId)lockedReason='The original procurement authority no longer controls the site. Await lawful restoration or withdraw.';
   else if(state.currentYear<t.dueYear)lockedReason='Delivery evidence is due next year.';
   else if(state.currentYear>t.dueYear+1)lockedReason='Tender has expired.';
+  else if(!proof)lockedReason='Complete an operating year with positive actual receipts and fully paid suppliers and payroll before delivery.';
+  else if(interruption)lockedReason=interruption.label+' blocks this delivery. Await recovery or withdraw.';
  }else if(!lockedReason){
-  if(payout<=cost||snap.annualOperatingLoss>0)lockedReason='Stabilize operating finances before bidding.';
+  if(payout<=cost||annualOperatingLoss>0)lockedReason='Stabilize operating finances before bidding.';
   else if(emp.lastContractYear===state.currentYear)lockedReason='Annual government tender already accepted this year.';
   else if(b.cash<cost)lockedReason='Company reserve cannot fund procurement.';
  }
+ const withdrawReason=!t?'No active tender.':access??(t.ownerId!==state.id||t.charterId!==b.charterId?'Only the original authorized owner can withdraw this tender.':null);
+ const job=getJobById(catalog,state.currentJobId),station=phase==='delivery'&&!lockedReason&&getBusinessTierFromJobId(job?.id)?verifiedCareerStation(state,catalog,job):undefined;
  return {agencyName:t?.agencyName??bidAgency,deliverable:t?.deliverable??bidDeliverable,payout,cost,phase,
-  ...(t?{contractId:t.id,dueYear:t.dueYear}:{}),charterId:b.charterId,ownerId:state.id,year:state.currentYear,planetId:state.currentPlanetId,
-  meritReward:phase==='delivery'?careerMerit(state,6):0,repReward:phase==='delivery'?2:0,cloutReward:phase==='delivery'&&state.tycoonEmpire?1:0,minTier,canFulfill:lockedReason===null,lockedReason};
+  ...(t?{contractId:t.id,dueYear:t.dueYear}:{}),charterId:b.charterId,ownerId:state.id,year:state.currentYear,planetId,currentPlanetId:state.currentPlanetId,
+  route,branchId,controllerId:t?.controllerId??site?.controller,companyCash:b.cash,companyArrears:b.arrears,actionsRemaining:state.actionsRemaining,operationYear:proof?.year,
+  readiness:readiness+warning,netMargin:payout-cost,canWithdraw:withdrawReason===null,withdrawReason,
+  meritReward:station?.employer.planetId===planetId?6:0,repReward:0,cloutReward:0,minTier,canFulfill:lockedReason===null,lockedReason};
+}
+export function getBusinessGovernmentContractPreview(state:CharacterState,catalog:GameCatalog):BusinessGovernmentContractPreview{
+ return computeBusinessEmpireSnapshot(state,catalog).governmentContract;
+}
+function closeTenderWithoutPayment(book:BusinessTreasuryState,year:number,route:string,kind:'withdrawn'|'expired'):BusinessTreasuryState{
+ const {tender,...rest}=book;
+ if(!tender)return book;
+ const outcome:BusinessTenderOutcome={tender,year,route,kind,payout:0,netMargin:-tender.cost};
+ return {...rest,lastTenderOutcome:outcome};
+}
+export function withdrawBusinessGovernmentContract(state:CharacterState,catalog:GameCatalog,expected?:BusinessGovernmentContractPreview):BusinessActionResult{
+ const preview=getBusinessGovernmentContractPreview(state,catalog);
+ if(!preview.canWithdraw||expected&&JSON.stringify(expected)!==JSON.stringify(preview))return {state,success:false,message:preview.withdrawReason??'Tender quote changed; review before proceeding.'};
+ const emp=state.businessEmpire!,book=treasuryOf(emp),t=book.tender!;
+ const message='Withdrew the tender. The '+t.cost.toLocaleString()+' cr procurement remains a company expense; no proceeds or refund were earned.';
+ return {success:true,message,state:{...state,businessEmpire:{...emp,lastContractYear:state.currentYear,treasury:closeTenderWithoutPayment(book,state.currentYear,preview.route,'withdrawn')},
+  chronicle:prependChronicle({id:makeLogId('biz_tender_withdraw',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'career',title:'Tender withdrawn',body:message},state.chronicle)}};
 }
 export function runBusinessGovernmentContract(state:CharacterState,catalog:GameCatalog,expected?:BusinessGovernmentContractPreview):BusinessActionResult{
  const preview=getBusinessGovernmentContractPreview(state,catalog);
@@ -1149,19 +1193,22 @@ export function runBusinessGovernmentContract(state:CharacterState,catalog:GameC
  const bidding=preview.phase==='bid';
  let nextEmp:BusinessEmpireState,message:string;
  if(bidding){
+  const branch=actualTenderBranch(state,catalog,preview.planetId,state.currentYear);
+  if(!branch||!preview.branchId||!preview.controllerId)return {state,success:false,message:'Tender branch or procurement authority could not be confirmed.'};
   const tenderId='tender/'+b.charterId+'/'+state.id+'/'+state.currentYear;
   const funded=companyCashAction(emp,state.currentYear,'tender-procurement','Procurement for accepted tender',-preview.cost,0,0,tenderId),book=treasuryOf(funded);
-  const tender:BusinessTender={id:tenderId,charterId:b.charterId,ownerId:state.id,year:state.currentYear,dueYear:state.currentYear+1,planetId:state.currentPlanetId,eraId:state.eraId,industryId:emp.industryId,agencyName:preview.agencyName,deliverable:preview.deliverable,cost:preview.cost,payout:preview.payout,procurementReceipt:book.lastAction!};
+  const tender:BusinessTender={id:tenderId,charterId:b.charterId,ownerId:state.id,year:state.currentYear,dueYear:state.currentYear+1,planetId:preview.planetId,eraId:state.eraId,industryId:emp.industryId,agencyName:preview.agencyName,deliverable:preview.deliverable,cost:preview.cost,payout:preview.payout,procurementReceipt:book.lastAction!,sourceRoute:preview.route,branchId:preview.branchId,branchOpenedYear:branch.openedYear,controllerId:preview.controllerId};
   nextEmp={...funded,lastContractYear:state.currentYear,treasury:{...book,tender}};
-  message='Funded '+preview.cost.toLocaleString()+' cr procurement from company reserve. Deliver '+preview.deliverable+' next year for '+preview.payout.toLocaleString()+' cr.';
+  message='Funded '+preview.cost.toLocaleString()+' cr procurement from company reserve. Fully settle company operations and complete actual delivery next year for '+preview.payout.toLocaleString()+' cr. Procurement remains at risk until delivery.';
  }else{
-  const settled=companyCashAction(emp,state.currentYear,'tender-delivery','Delivered government tender proceeds',preview.payout,0,0,preview.contractId),{tender:_,...book}=treasuryOf(settled);
-  nextEmp={...settled,contractsFulfilled:(emp.contractsFulfilled??0)+1,lastContractYear:state.currentYear,treasury:book};
-  message='Delivered '+preview.deliverable+'; '+preview.payout.toLocaleString()+' cr received by company, not household.';
+  const t=b.tender;
+  if(!t||!tenderOperatingProof(t,b.lastAnnual,state.currentYear))return {state,success:false,message:'Actual paid operating evidence is missing.'};
+  const settled=companyCashAction(emp,state.currentYear,'tender-delivery','Delivered government tender proceeds',preview.payout,0,0,t.id),{tender:_,...book}=treasuryOf(settled);
+  const outcome:BusinessTenderOutcome={tender:t,year:state.currentYear,route:preview.route,kind:'delivered',payout:preview.payout,netMargin:preview.netMargin,operatingReceipt:b.lastAnnual,deliveryReceipt:book.lastAction!};
+  nextEmp={...settled,contractsFulfilled:(emp.contractsFulfilled??0)+1,lastContractYear:state.currentYear,treasury:{...book,lastTenderOutcome:outcome}};
+  message='Delivered '+preview.deliverable+' after documented paid operations; '+preview.payout.toLocaleString()+' cr received by company, not household. Contract margin '+preview.netMargin.toLocaleString()+' cr before general overhead.';
  }
- const nextRep={...state.factionRep};if(!bidding)nextRep[state.factionId]=clamp((nextRep[state.factionId]??0)+preview.repReward,-100,100);
- const tycoonEmpire=!bidding&&state.tycoonEmpire?{...state.tycoonEmpire,houseClout:state.tycoonEmpire.houseClout+preview.cloutReward}:state.tycoonEmpire;
- return {success:true,message,state:{...ap.state,factionRep:nextRep,promotionMerit:(state.promotionMerit??0)+preview.meritReward,tycoonEmpire,businessEmpire:nextEmp,
+ return {success:true,message,state:{...ap.state,promotionMerit:(state.promotionMerit??0)+preview.meritReward,businessEmpire:nextEmp,
   chronicle:prependChronicle({id:makeLogId('biz_contract',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'career',title:preview.agencyName+(bidding?' Tender Accepted':' Tender Delivered'),body:message},state.chronicle)}};
 }
 
@@ -1654,7 +1701,7 @@ export function advanceBusinessEmpireOnAgeUp(
   let emp = ensureBusinessEmpireState(endState, catalog);
   const book=treasuryOf(emp);
   if(book.tender&&(book.tender.ownerId!==endState.id||book.tender.eraId!==endState.eraId||book.tender.industryId!==emp.industryId||endState.currentYear>book.tender.dueYear+1)){
-   const {tender:expired,...rest}=book;emp={...emp,treasury:rest};
+   const expired=book.tender;emp={...emp,treasury:closeTenderWithoutPayment(book,endState.currentYear,endState.timeline?.id??endState.id,'expired')};
    if(expired)endState={...endState,chronicle:prependChronicle({id:makeLogId('biz_tender_expire',endState.currentYear,endState.age,endState.chronicle.length+1),year:endState.currentYear,age:endState.age,type:'career',title:'Tender closed without delivery',body:'Procurement remained a company expense. No tender proceeds were earned.'},endState.chronicle)};
   }
 
@@ -1722,7 +1769,7 @@ export function inheritBusinessEmpireForHeir(
 ): CharacterState {
   if (!parentState.businessEmpire) return heirState;
   const emp = parentState.businessEmpire;
-  const book=treasuryOf(emp),{tender:_,...inheritedTreasury}=book;
+  const book=treasuryOf(emp),inheritedTreasury=closeTenderWithoutPayment(book,parentState.currentYear,parentState.timeline?.id??parentState.id,'expired');
   return {
     ...heirState,
     businessEmpire: {
