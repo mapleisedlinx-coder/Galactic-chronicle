@@ -54,7 +54,7 @@ import {
   getTransitionOutcomeForCharacter,
 } from '../catalogIndex';
 import { cachedEraJobs } from './catalogLoader';
-import {verifiedOpenCareerRow} from '../careerStationCore';
+import {verifiedHistoricalCareer} from '../governance/historicalCareer';
 import {historicalTransitionReadiness} from '../governance/historicalBoundary';
 
 /**
@@ -177,11 +177,8 @@ export function resolveTransitionContinuationJob(
   // Historical continuity uses the actual current authored job and one exact
   // recorded open appointment. A raw role ID or invented fallback title is not
   // earned rank, even if older cached catalogs still contain that title.
-  const candidate=state.currentJobId?(catalog.jobs.find(j=>j.id===state.currentJobId&&j.era.includes(state.eraId))??
-    cachedEraJobs(state.eraId)?.find(j=>j.id===state.currentJobId&&j.era.includes(state.eraId))):undefined;
-  const sourceRow=verifiedOpenCareerRow(state,candidate);
-  const prior=sourceRow?state.careerHistory[sourceRow.historyIndex]:undefined;
-  const prevJob=prior&&prior.source!=='sovereign-scenario'?candidate:undefined;
+  const source=verifiedHistoricalCareer(state,catalog);
+  const prior=source?.row,prevJob=source?.job;
   const hadActiveJob=!!prevJob;
   const previousRankTier = prevJob?.rankTier ?? null;
   const previousJobTitle = prevJob?.title ?? null;

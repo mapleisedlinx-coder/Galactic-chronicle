@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildCatalogForEra,jobsForEra,TRANSITIONS,makeSeededRng} from './testCatalog';
+import {buildCatalogForEra,TRANSITIONS,makeSeededRng} from './testCatalog';
 import {createCharacter,ageUpYear,getTransitionOutcomeForCharacter,resolveEraTransition,migrateCharacterState} from './engine';
 import {historicalBoundaryAt,historicalTransitionReadiness} from './governance/historicalBoundary';
 import {resolveTransitionContinuationJob,evaluateTransitionJobEligibility} from './simulation/eraTransitions';
 import {recoverPendingDecisions} from './saves/pendingDecisions';
 import {getEraHorizonForecast} from './simulation/eraForecast';
 import {syncCareerNetwork,actualCareerStation} from './careerNetwork';
+import {priorTransitionAppointment,transitionCareerTerms} from './transitionTerms';
 import type {CharacterState as Life} from './types';
 const noRng=()=>{throw Error('invalid historical transition consumed RNG');};
 const modes=['casual','standard','hard','survival'] as const;
@@ -67,11 +68,11 @@ test('raw and duplicated current role cannot transfer rank or merit; actual docu
  const row={jobId:job.id,title:job.title,rankTier:job.rankTier,factionId:job.faction,startYear:tr.trigger_year-2,endYear:null,yearsServed:2};
  const actual=syncCareerNetwork({...raw,careerHistory:[row],yearsInCurrentJob:2,highestRankTier:4},c);assert.ok(actualCareerStation(actual,c));
  const real=resolveTransitionContinuationJob(actual,'njo_nr_coalition_ranger','new_republic',c,target.jobs,tr.to_era);
- assert.equal(real.job?.rankTier,4);assert.equal(real.preservedTenureYears,2);assert.equal(real.preservedPromotionMerit,100);
+ assert.equal(priorTransitionAppointment(actual,c).rank,4);assert.equal(real.job?.rankTier,4);assert.equal(real.preservedTenureYears,2);assert.equal(real.preservedPromotionMerit,100);
  const moved=resolveEraTransition(actual,'exg_def_nr',c,()=>.99);assert.ok(moved.success);assert.equal(moved.state.currentJobId,real.job?.id);
  for(const bad of [raw,{...actual,careerHistory:[row,row]},{...actual,careerHistory:[{...row,title:'Invented rank'}]}]){
   const plan=resolveTransitionContinuationJob(bad,'njo_nr_coalition_ranger','new_republic',c,target.jobs,tr.to_era);
-  assert.equal(plan.previousRankTier,null);assert.equal(plan.preservedTenureYears,0);assert.equal(plan.preservedPromotionMerit,0);
+  assert.equal(plan.previousRankTier,null);assert.equal(plan.preservedTenureYears,0);assert.equal(plan.preservedPromotionMerit,0);assert.equal(priorTransitionAppointment(bad,c).rank,undefined);assert.equal(transitionCareerTerms(bad,c,plan).previous,'No documented prior appointment');
   assert.ok(!plan.job||plan.job.rankTier<=1);
   const r=resolveEraTransition(bad,'exg_def_nr',c,()=>.99);assert.ok(r.success);assert.equal(r.state.yearsInCurrentJob,0);assert.equal(r.state.promotionMerit,0);
   assert.ok(!r.state.currentJobId||(target.jobs.find(j=>j.id===r.state.currentJobId)?.rankTier??99)<=1);

@@ -3000,13 +3000,13 @@ test('Era Transition Continuity: Republic Officer & Senator preserve rank tier, 
     getMeritSpecialty(j,getJobArchetype(j))===getMeritSpecialty(repMilTier7,getJobArchetype(repMilTier7))&&
     (!j.requirements.species?.length||j.requirements.species.includes(officer.speciesId))&&!j.requirements.originId&&!j.requirements.force.requiredSensitive);
   assert.ok(realHigh,'Expected authored high-grade military specialty');
-  const realOfficer={...officer,currentJobId:realHigh.id,yearsInCurrentJob:9,promotionMerit:85,careerHistory:[{
+  const realOfficer={...officer,age:40,currentJobId:realHigh.id,yearsInCurrentJob:9,promotionMerit:85,careerHistory:[{
     jobId:realHigh.id,title:realHigh.title,factionId:realHigh.faction,rankTier:realHigh.rankTier,startYear:-28,endYear:null,yearsServed:9,
   }]};
   const bounded=empCatalog.jobs.filter(j=>j.rankTier<=10);
   const genuine=resolveTransitionContinuationJob(realOfficer,'imp_stormtrooper','galactic_empire',empCatalog,bounded,'reign_of_empire');
   assert.ok(genuine.eligible&&genuine.job);
-  assert.ok(genuine.job.rankTier>=9&&genuine.job.rankTier<=10);
+  assert.ok(genuine.job.rankTier>=9&&genuine.job.rankTier<=10,JSON.stringify({source:realHigh.id,currentPlanet:realOfficer.currentPlanetId,age:realOfficer.age,plan:genuine.job.id,rank:genuine.job.rankTier,previousRank:genuine.previousRankTier,previousTrack:genuine.previousTrack,tenure:genuine.preservedTenureYears}));
   assert.equal(genuine.preservedTenureYears,9);assert.equal(genuine.preservedPromotionMerit,85);
 });
 
