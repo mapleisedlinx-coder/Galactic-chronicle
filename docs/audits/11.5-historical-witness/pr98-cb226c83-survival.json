@@ -1,0 +1,526 @@
+{
+  "source": {
+    "commit": "cb226c832a6b3cad8d88174cd915aac429ebab6b",
+    "tree": "511f78ac7990103592693aa3cb1110cd38ed0d16"
+  },
+  "policy": "Survival controlled actual T15 legal local Corellia rehire, 2 paid years and actual preservation at Exegol; third distinct work year then actual direct founding, no injected tenure/proof or credits",
+  "initial": {
+    "owner": "char_1711156000000_6713",
+    "route": "char_1711156000000_6713",
+    "year": 34,
+    "age": 30,
+    "era": "rise_of_first_order",
+    "planet": "corellia",
+    "job": "fo_fleet_admiral_t15",
+    "tenure": 0,
+    "credits": 2242400,
+    "ap": 8,
+    "proof": null,
+    "overrides": {},
+    "power": {
+      "first_order": 88,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "charter": null,
+    "alternate": null,
+    "mode": "canonical",
+    "alive": true
+  },
+  "beforePreservation": {
+    "owner": "char_1711156000000_6713",
+    "route": "char_1711156000000_6713",
+    "year": 36,
+    "age": 32,
+    "era": "rise_of_first_order",
+    "planet": "corellia",
+    "job": "fo_fleet_admiral_t15",
+    "tenure": 2,
+    "credits": 1631999,
+    "ap": 8,
+    "proof": {
+      "owner": "char_1711156000000_6713",
+      "jobId": "fo_fleet_admiral_t15",
+      "startedYear": 34,
+      "outcomes": [
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 34,
+          "substantial": false,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_tactical",
+          "year": 34,
+          "substantial": true,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_tactical",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+          "year": 34,
+          "substantial": true,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_high_stakes",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 35,
+          "substantial": false,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 35,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+            "usage": 1
+          }
+        }
+      ]
+    },
+    "overrides": {},
+    "power": {
+      "first_order": 96,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "charter": null,
+    "alternate": null,
+    "mode": "canonical",
+    "alive": true
+  },
+  "gate2": {
+    "tier": 15,
+    "count": 3,
+    "required": 3,
+    "years": 2,
+    "requiredYears": 3,
+    "substantial": true,
+    "lock": "Earn current-grade historical mandate work: 3/3 distinct successful outcomes, 2/3 separate service years, substantial work recorded; complete at least one service year."
+  },
+  "preserve": "high_tier_preserve_trans_36_aby_exegol_first_order",
+  "gate3": {
+    "tier": 15,
+    "count": 3,
+    "required": 3,
+    "years": 3,
+    "requiredYears": 3,
+    "substantial": true
+  },
+  "opened": {
+    "owner": "char_1711156000000_6713",
+    "route": "char_1711156000000_6713",
+    "year": 36,
+    "age": 32,
+    "era": "rise_of_first_order",
+    "planet": "corellia",
+    "job": "fo_fleet_admiral_t15",
+    "tenure": 2,
+    "credits": 1738038,
+    "ap": 5,
+    "proof": {
+      "owner": "char_1711156000000_6713",
+      "jobId": "fo_fleet_admiral_t15",
+      "startedYear": 34,
+      "outcomes": [
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 34,
+          "substantial": false,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_tactical",
+          "year": 34,
+          "substantial": true,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_tactical",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+          "year": 34,
+          "substantial": true,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 34,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_high_stakes",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 35,
+          "substantial": false,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 35,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+            "usage": 1
+          }
+        },
+        {
+          "kind": "field",
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 36,
+          "substantial": false,
+          "evidence": {
+            "owner": "char_1711156000000_6713",
+            "route": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "year": 36,
+            "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+            "usage": 1
+          }
+        }
+      ]
+    },
+    "overrides": {
+      "corellia": "first_order"
+    },
+    "power": {
+      "first_order": 100,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "charter": null,
+    "alternate": "alt_preserved_rise_of_first_order_first_order_1",
+    "mode": "divergent",
+    "alive": true
+  },
+  "quote": {
+    "id": "diverge_timeline",
+    "title": "Claim True Supremacy — Ascend to the Sovereign Throne",
+    "subtitle": "Your faction survived collapse—now wield Tier 15+ True Supremacy to claim the Sovereign Throne! Actual implementation cost; no private dividend or earned work in a new appointment.",
+    "loreReference": "Canon/Legends Divergence: StarForge Industrial Renaissance / Corporate Commonwealth",
+    "minTier": 15,
+    "unlocked": true,
+    "lockReason": null,
+    "costCredits": 93800,
+    "rewardCredits": 0,
+    "impactScaleLabel": "TRUE SUPREMACY · Claim Sovereign Throne (+24% Hegemony)",
+    "factionPowerShift": 24,
+    "successChance": 84,
+    "primaryStat": "intellect",
+    "isTimelineDivergence": true
+  },
+  "after": {
+    "owner": "char_1711156000000_6713",
+    "route": "char_1711156000000_6713",
+    "year": 36,
+    "age": 32,
+    "era": "rise_of_first_order",
+    "planet": "corellia",
+    "job": "alt_sovereign_rise_of_first_order_first_order_2_char%5F1711156000000%5F6713",
+    "tenure": 0,
+    "credits": 1644238,
+    "ap": 4,
+    "proof": null,
+    "overrides": {
+      "corellia": "first_order"
+    },
+    "power": {
+      "first_order": 100,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "charter": {
+      "id": "decree_div_36_1",
+      "title": "Founding Charter of The Eternal First Order StarForge Consortium",
+      "kind": "institution",
+      "loreReference": "Canon & Legends Procedural Synthesis — First Order Divergence #2",
+      "enactedYear": 36,
+      "enactedByTitle": "Supreme Sovereign of The Eternal First Order StarForge Consortium",
+      "factionId": "first_order",
+      "rankTier": 15,
+      "impactPct": 45,
+      "summary": "Founding consequences (Tier 15): no additional worlds realigned; existing jurisdiction retained: Corellia;  12 hegemony potential; -3 immediate stability; no household treasury revenue; local salary ×1.35, living costs ×0.94 only in the recorded founding jurisdictions for up to 12 years (subject to current control and local conditions).",
+      "annualCreditModifier": 0,
+      "statBonus": {
+        "charisma": 4,
+        "intellect": 4,
+        "combat": 3,
+        "morale": 12
+      }
+    },
+    "alternate": "alt_era_rise_of_first_order_first_order_2_char%5F1711156000000%5F6713",
+    "mode": "divergent",
+    "alive": true
+  },
+  "receipts": [
+    {
+      "year": 35,
+      "ownerId": "char_1711156000000_6713",
+      "openingCredits": 2348439,
+      "closingCredits": 1890210,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 132940,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "supremacy-stipend",
+          "reason": "Sovereign appointment stipend",
+          "amount": 15000,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -111317,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -53525,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "difficulty-income-contribution",
+          "reason": "Harder difficulty contribution · Wages above 16,000 cr",
+          "amount": -30865,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "difficulty-passive-contribution",
+          "reason": "Harder difficulty contribution · Net passive surplus above 8,000 cr",
+          "amount": -1890,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "difficulty-wealth-contribution",
+          "reason": "Harder difficulty contribution · Liquid savings above 75,000 cr",
+          "amount": -411422,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "sovereign-tribute",
+          "reason": "Sovereign faction tribute or obligation",
+          "amount": 4500,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": 35
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": 36,
+      "ownerId": "char_1711156000000_6713",
+      "openingCredits": 1996249,
+      "closingCredits": 1631999,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 151552,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "supremacy-stipend",
+          "reason": "Sovereign appointment stipend",
+          "amount": 15000,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -100751,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -52042,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "difficulty-income-contribution",
+          "reason": "Harder difficulty contribution · Wages above 16,000 cr",
+          "amount": -37007,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "difficulty-passive-contribution",
+          "reason": "Harder difficulty contribution · Net passive surplus above 8,000 cr",
+          "amount": -1890,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "difficulty-wealth-contribution",
+          "reason": "Harder difficulty contribution · Liquid savings above 75,000 cr",
+          "amount": -337462,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": 36
+        }
+      ],
+      "revised": true
+    }
+  ],
+  "ops": [
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 34,
+      "risk": "routine"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 34,
+      "risk": "tactical"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 34,
+      "risk": "high_stakes"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 35,
+      "risk": "routine"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 35,
+      "risk": "tactical"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 35,
+      "risk": "high_stakes"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 36,
+      "risk": "routine"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 36,
+      "risk": "tactical"
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 36,
+      "risk": "high_stakes"
+    }
+  ]
+}
