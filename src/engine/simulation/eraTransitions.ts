@@ -1,3 +1,5 @@
+import {historicalAppointment,historicalApexGate,historicalThroneCost} from '../governance/historicalAuthority';
+import {spendActionPoint} from '../actionPoints';
 import {childHazardAt,queueGuardianRescue,readGuardianRescue} from '../childMortality';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
@@ -11,7 +13,7 @@ import { settleBusinessCareerExit } from '../businessExit';
 import { AGE_GATES, getJobMinimumAge, isAgeInRange } from '../ageAndRoleGates';
 import { getRequiredPlanetsForJob } from '../jobLocation';
 import { getMeritSpecialty } from './jobMeritProfiles';
-import { recordCareerTransition } from '../careerNetwork';
+import { recordCareerTransition,recordCareerPromotion } from '../careerNetwork';
 import { transitionCareerReceipt } from '../transitionTerms';
 import { beginThread } from '../turningPoints/record';
 import { prependChronicle } from '../chronicle/entries';
@@ -26,7 +28,7 @@ import type {
 } from '../types';
 import { tryConsumeBloodOathShield } from '../livingCompanions';
 import { classifyCareerAuthorityTrack, getTierAuthorityProfile } from '../governance/authority';
-import { ensureGalacticTimelineState } from '../governance/timeline';
+import { ensureGalacticTimelineState,getEffectivePlanetController } from '../governance/timeline';
 import { findJobInStateOrCatalog, registerProceduralJobsAndEvents } from '../governance/registry';
 import {
   generatePreservedRegimeAlternateEra,
@@ -433,8 +435,8 @@ export function resolveEraTransition(
 
   // Handle Tier 6+ Faction Preservation Choice inside Era Transition (keeps current rank & tenure without crowning Emperor)
   if (choice.isFactionPreservation) {
-    const profile = getTierAuthorityProfile(state, catalog);
-    if (profile.rankTier < 6) {
+    const profile = getTierAuthorityProfile(state, catalog),appointment=historicalAppointment(state,catalog);
+    if (profile.rankTier < 6||!appointment) {
       return {
         state,
         success: false,
@@ -452,9 +454,8 @@ export function resolveEraTransition(
     const nextOverrides = { ...gState.planetControlOverrides };
     const nextPower = { ...gState.factionPowerBalance };
     nextPower[state.factionId] = clamp((nextPower[state.factionId] ?? 50) + 18, 10, 100);
-    if (state.currentPlanetId) {
-      nextOverrides[state.currentPlanetId] = state.factionId;
-    }
+    const actualSite=appointment.station.employer.planetId;
+    if(getEffectivePlanetController(state,actualSite,catalog)===state.factionId)nextOverrides[actualSite]=state.factionId;
 
     const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
     const preservedTenure = state.currentJobId ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
@@ -539,6 +540,9 @@ export function resolveEraTransition(
       };
     }
 
+    const gate=historicalApexGate(state,catalog),appointment=historicalAppointment(state,catalog),cost=historicalThroneCost(appointment?.job);
+    if(gate.lock||!appointment||!Number.isFinite(state.credits)||state.credits<cost)return {state,success:false,message:gate.lock??'Insufficient personal implementation budget.',nextEraId:state.eraId};
+    const paid=spendActionPoint(state,'directive:diverge_timeline');if(!paid.allowed)return {state,success:false,message:paid.message,nextEraId:state.eraId};
     const generatedEra = generateProceduralAlternateEra(
       state,
       catalog,
@@ -549,14 +553,15 @@ export function resolveEraTransition(
     const nextOverrides = { ...gState.planetControlOverrides };
     const nextPower = { ...gState.factionPowerBalance };
     const founding=foundingImpact(state,catalog,generatedEra,profile.rankTier);
-    const altEra=founding.alt;
+    const altEra=founding.alt,scope=(altEra as typeof altEra&{foundingScope?:{worldIds:string[]}}).foundingScope;
+    if(!scope?.worldIds.length)return {state,success:false,message:'No verified controlled or contested founding site.',nextEraId:state.eraId};
     nextPower[state.factionId]=clamp((nextPower[state.factionId]??55)+founding.power,10,100);
-    for(const p of founding.worlds) nextOverrides[p.id]=state.factionId;
+    for(const id of scope.worldIds) nextOverrides[id]=state.factionId;
 
     const sovereignJob = altEra.proceduralJobs[0];
     const sovereignTier = sovereignJob?.rankTier ?? 15;
     const nextJobId = sovereignJob ? sovereignJob.id : state.currentJobId;
-    const preservedSovereignTenure = state.currentJobId ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
+    const preservedSovereignTenure = 0;
     let careerHistory = [...state.careerHistory];
     if (sovereignJob && nextJobId !== state.currentJobId) {
       careerHistory = closeCurrentCareerEntry(careerHistory, state.currentYear);
@@ -597,14 +602,17 @@ export function resolveEraTransition(
     };
 
     const divergedState: CharacterState = {
-      ...state,
+      ...paid.state,
+      credits:state.credits-cost,
+      apexPromotionProof:undefined,
       factionId: choice.new_faction_id,
       factionRep,
       currentJobId: nextJobId,
       apexPromotionProof: undefined,
       highestRankTier: Math.max(state.highestRankTier ?? 0, sovereignTier),
       yearsInCurrentJob: preservedSovereignTenure,
-      promotionMerit: state.promotionMerit,
+      promotionMerit: 0,
+      workplace:state.workplace?{...state.workplace,salaryBonusPct:0}:undefined,
       careerHistory,
       stats: updatedVitals.stats,
       statProgress: updatedVitals.statProgress,
@@ -631,7 +639,7 @@ export function resolveEraTransition(
             rankTier: sovereignTier,
             impactPct: founding.impactPct,
             summary: founding.summary,
-            annualCreditModifier: founding.annual,
+            annualCreditModifier: 0,
             statBonus: { charisma: 5, intellect: 5, combat: 4, morale: 12 },
           },
           ...gState.activeGalacticDecrees.filter(d=>!d.id.startsWith('decree_div_')&&!d.id.startsWith('dec_trans_')),
@@ -645,7 +653,7 @@ export function resolveEraTransition(
       success: true,
       message: `${choice.outcome_text} Welcome to ${altEra.name}!`,
       nextEraId: state.eraId,
-      state: syncServicePosting(settleBusinessCareerExit(state,divergedState,catalog,'forced exit'),catalog),
+      state: syncServicePosting(settleBusinessCareerExit(state,sovereignJob?recordCareerPromotion(state,divergedState,catalogForCharacter(catalog,divergedState),sovereignJob):divergedState,catalog,'forced exit'),catalog),
     };
   }
 
