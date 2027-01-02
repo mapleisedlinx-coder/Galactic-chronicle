@@ -1,6 +1,6 @@
 import type {CharacterState as Life,GameCatalog,EraTransition,TransitionChoice,RelationshipRecord as Person} from './types';
 import type {Story} from './lifeStories';
-import {historicalCrossroadsReceipts,type HistoricalCrossroadsReceipt,type CrossroadsChoice,type CrossroadsResponse} from './historicalCrossroadsModel';
+import {historicalCrossroadsReceipts,HISTORICAL_CROSSROADS_AP_KEY,type HistoricalCrossroadsReceipt,type CrossroadsChoice,type CrossroadsResponse} from './historicalCrossroadsModel';
 export {historicalCrossroadsReceipts} from './historicalCrossroadsModel';
 import {lifeDecisionBusy} from './lifeAvailability';
 import {hasActionPoints,spendActionPoint} from './actionPoints';
@@ -11,7 +11,7 @@ import {makeChronicle,prependChronicle} from './chronicle/entries';
 import {getPlanetById,getEraById,getFactionById,getJobById} from './catalogIndex';
 import {verifiedOpenCareerRow} from './careerStationCore';
 const route=(s:Life)=>s.timeline?.id??s.id;
-const apKey='historical-crossroads';
+const apKey=HISTORICAL_CROSSROADS_AP_KEY;
 /** Only the authoritative ordinary transition resolver creates a fresh source receipt. */
 export function recordHistoricalCrossroads(before:Life,after:Life,tr:EraTransition,choice:TransitionChoice,entryId:string,c:GameCatalog):Life{
  if(before.id!==after.id||route(before)!==route(after)||before.pendingTransitionId!==tr.id||before.triggeredTransitions.includes(tr.id)||after.pendingTransitionId||!after.triggeredTransitions.includes(tr.id)||after.eraId!==tr.to_era||before.currentYear!==after.currentYear||before.age!==after.age||choice.isFactionPreservation||choice.isTimelineDivergence)return after;
