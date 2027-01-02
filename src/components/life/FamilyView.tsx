@@ -1,7 +1,9 @@
 import {mentorDynastyChildLock,quoteChildRelocation} from '../../engine/dynasty/mentorship';
 import { actionCostLabel } from '../../engine/actionCostLabel';
 import { isRemoteContact, physicalMeetingLock } from '../../engine/personal/relationships';
-import { divorceSettlementQuote, custodyPlans } from '../../engine/familyRealism';
+import { custodyPlans } from '../../engine/familyRealism';
+import {divorceRecoveryQuote} from '../../engine/personal/family';
+import {useGameState} from '../../context/GameStateContext';
 import { relationshipOffer } from '../../engine/yearChoices';
 import { FreeAlternative } from '../FreeAlternative';
 import { historyFor, temperament } from '../../engine/sharedLife';
@@ -117,6 +119,7 @@ export function FamilyView({ panel }: { panel: Props }) {
     canAdopt,
     currentPlanet,
   } = panel;
+  const {latestStateRef}=useGameState();
   const [familyNotice, setFamilyNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const runFamilyAction = (
     res: { state: typeof state; success: boolean; message: string },
@@ -638,6 +641,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                             {deepActions.map((act) => {
                               const offer = relationshipOffer(state,rel,act.id);
                               const isFormalDivorce = act.id === 'breakup' && isThisSpouse;
+                              const divorceQuote=isFormalDivorce?divorceRecoveryQuote(state,rel.id):undefined;
                               return (
                                 <button
                                   key={act.id}
@@ -649,12 +653,13 @@ export function FamilyView({ panel }: { panel: Props }) {
                                   }
                                   disabled={
                                     isFormalDivorce
-                                      ? !state.alive || Boolean(state.prison) || state.age < 18
+                                      ? !divorceQuote||!!divorceQuote.lock
                                       : !!offer.lock
                                   }
                                   onClick={() => {
                                     if (isFormalDivorce) {
-                                      const res = divorceSpouse(state, rel.id);
+                                      const latest=latestStateRef.current;if(!latest||!divorceQuote)return;
+                                      const res = divorceSpouse(latest,rel.id,divorceQuote.signature);
                                       runExpansion(
                                         { state: res.state, success: res.ok, message: res.message },
                                         'defect'
@@ -677,7 +682,7 @@ export function FamilyView({ panel }: { panel: Props }) {
                                       : 'border-[#253142] bg-[#0D131B] text-[#CBD5E1] hover:border-[#E0A43E]'
                                   }`}
                                 >
-                                  {act.label}{isFormalDivorce ? ' · '+divorceSettlementQuote(state).toLocaleString()+' cr settlement' : ' · ' + offer.label}
+                                  {act.label}{divorceQuote ? ' · '+divorceQuote.cost.toLocaleString()+' cr settlement'+(divorceQuote.lock?' · '+divorceQuote.lock:'') : ' · ' + offer.label}
                                 </button>
                               );
                             })}

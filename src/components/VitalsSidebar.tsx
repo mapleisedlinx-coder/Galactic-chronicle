@@ -1,3 +1,4 @@
+import {medbayPatchQuote} from '../engine/simulation/medicalCare';
 import { getBusinessTierFromJobId } from '../engine/businessEmpire';
 import { AnnualReceiptCard } from './AnnualReceiptCard';
 import {visibleScars} from '../engine/starlight';
@@ -20,7 +21,6 @@ import {
   getJobById,
   getPlayableChildren,
   getStatGrowthEfficiency,
-  MEDBAY_PATCH_COST,
   buildSandboxRulesSummary,
   evaluateScenarioProgress,
   getEpithetById,
@@ -211,12 +211,12 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
 
   const healthStatus =
     state.activeInjury ? 'Injured' : state.stats.health <= 28 ? 'Critical' : state.stats.health <= 50 ? 'Low health' : undefined;
+  const patch=medbayPatchQuote(state);
   const showEmergencyMedbay =
     Boolean(onMedbayTreat) &&
     state.alive &&
     !state.prison &&
-    (Boolean(state.activeInjury) || state.stats.health <= 60) &&
-    (apSummary.unlimited || apSummary.ap > 0);
+    (Boolean(state.activeInjury) || state.stats.health <= 60);
 
   return (
     <section
@@ -655,13 +655,13 @@ export const VitalsSidebar: React.FC<VitalsSidebarProps> = React.memo(({
         {showEmergencyMedbay && (
           <button
             type="button"
-            disabled={state.credits < MEDBAY_PATCH_COST}
+            disabled={!!patch.lock}
             onClick={onMedbayTreat}
             data-testid="emergency-medbay-btn"
             className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#4EBA87]/50 bg-[#10261F] px-3 text-xs font-semibold text-[#7CE0B0] hover:border-[#4EBA87] disabled:opacity-40"
           >
             <HeartPulse className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{state.activeInjury ? 'Treat injury' : 'Heal at Med-Bay'} · {apSummary.unlimited ? '' : '1 AP · '}{MEDBAY_PATCH_COST} cr</span>
+            <span>{state.activeInjury ? 'Treat injury' : 'Heal at Med-Bay'} · {apSummary.unlimited ? '' : '1 AP · '}{patch.cost} cr{patch.lock?' · '+patch.lock:''}</span>
           </button>
         )}
         <StatBarRow

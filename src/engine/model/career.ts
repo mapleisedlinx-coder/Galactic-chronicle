@@ -166,6 +166,7 @@ export interface PendingCourtMartialNotice {
 
 export interface PendingAssetBuyback {
   id: string;
+  owner?: string;
   assetType: 'asset' | 'starship';
   assetId: string;
   assetName: string;

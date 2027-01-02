@@ -5,6 +5,7 @@ import {WAR_BOND,MAX_CREDIT_CASH,creditDebt,creditRoute,creditMoney,creditTotal,
 import {lifeDecisionBusy} from './lifeAvailability';
 import { clamp } from './enginePrimitives';
 import {
+  activeAssetBuybacks,
   evaluateCourtMartialAppealChance,
   redeemAssetBuyback,
   resolveCourtMartialAppeal,
@@ -124,7 +125,7 @@ export function buildPreYearLedger(
   const needsLiquidity = projectedClosing < 0 || openingCredits < 600;
   let bondReason: string | undefined;
   if(!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH||state.credits+WAR_BOND.cash>MAX_CREDIT_CASH)bondReason='Invalid household balance.';
-  else if (lifeDecisionBusy(state)) bondReason = 'Resolve the current mandatory decision before taking emergency credit.';
+  else if (lifeDecisionBusy(state)||state.pendingProceduralEvent) bondReason = 'Resolve the current mandatory decision before taking emergency credit.';
   else if(debt.quarantinedLoans?.length)bondReason='Unverified credit records require review.';
   else if (state.age < 18) bondReason = 'Available from age 18.';
   else if (usedThisYear) bondReason = 'Emergency bond already drawn this year.';
@@ -163,7 +164,7 @@ export function buildPreYearLedger(
       quote:{owner:state.id,route:creditRoute(state),year:state.currentYear,serial:debt.creditBook!.revision,eligible:!bondReason,reason:bondReason,
        payout:WAR_BOND.cash,principal:WAR_BOND.principal,annualRatePct:6,openingCredits:creditMoney(state.credits),closingCredits:creditMoney(state.credits+WAR_BOND.cash),
        openingPrincipal:creditTotal(debt.activeLoans),closingPrincipal:creditMoney(creditTotal(debt.activeLoans)+WAR_BOND.principal),
-       signature:JSON.stringify([state.credits,projectedClosing,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.source]),debt.creditBook!.nextIssue,usedThisYear,lifeDecisionBusy(state)])},
+       signature:JSON.stringify([state.credits,projectedClosing,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.source]),debt.creditBook!.nextIssue,usedThisYear,lifeDecisionBusy(state),!!state.pendingProceduralEvent])},
     },
     courtMartial: {
       pending: state.pendingCourtMartial ?? null,
@@ -171,7 +172,7 @@ export function buildPreYearLedger(
       counselOddsPct: counselOdds.chancePct,
       counselFee: counselOdds.legalFee,
     },
-    buybacks: state.pendingAssetBuybacks ?? [],
+    buybacks:activeAssetBuybacks(state),
   };
 }
 

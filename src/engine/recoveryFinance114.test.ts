@@ -9,9 +9,11 @@ import {getJobArchetype} from './careerCategories';
 import {creditDebt,creditTotal,creditRecoveryPolicy} from './creditBook';
 import {getLoanOffersForCharacter,quoteTakeLoan,takeLoan,quoteRepayLoan,repayLoan,getCreditSinkActionsForCharacter,executeCreditSinkAction} from './creditSinks';
 import {getBankruptcyQuote,fileGalacticBankruptcy} from './creditRestructure';
+import {buildPreYearLedger,issueEmergencyWarBond} from './preYearLedger';
 import {getInsurancePlanQuote,toggleInsurancePlan,getAnnualInsurancePremiumTotal} from './personal/finances';
 import type {CharacterState as Life,EventData} from './types';
-import {treatActiveIllness} from './personal/wellbeing';
+import {treatActiveIllness,attendRehabForVice} from './personal/wellbeing';
+import {evaluateLifetimeAchievements} from './personal/achievements';
 const c=buildCatalogForEra('old_republic');
 const modes=['casual','standard','hard','survival'] as const;
 type Mode=typeof modes[number];
@@ -79,6 +81,13 @@ test('pending procedural choices block credit, bankruptcy and expense; minors ne
  assert.equal(getBankruptcyQuote(p,c).allowed,false);assert.equal(fileGalacticBankruptcy(p,undefined,c).state,p);
  assert.equal(sink(p).eligible,false);assert.equal(executeCreditSinkAction(p,'adult_spice_futures',noRng).state,p);
  const youth={...s,age:17};assert.equal(quoteRepayLoan(youth,id,'full').eligible,false);assert.equal(repayLoan(youth,id,'full').state,youth);
+ // An independent procedural payload is a mandatory choice even if its older
+ // pendingEventId alias is missing. Emergency money must follow the same gate.
+ const short=fresh('standard',-1000),bond=buildPreYearLedger(short,c).warBond.quote;assert.ok(bond.eligible);
+ const blocked={...short,pendingProceduralEvent:pending};assert.equal(buildPreYearLedger(blocked,c).warBond.eligible,false);
+ assert.equal(issueEmergencyWarBond(blocked,c,bond).state,blocked);assert.equal(issueEmergencyWarBond(blocked,c).state,blocked);
+ const drawn=issueEmergencyWarBond(short,c,bond);assert.ok(drawn.success);assert.equal(drawn.state.credits,500);
+ assert.equal(creditTotal(creditDebt(drawn.state).activeLoans),1800);assert.equal(issueEmergencyWarBond(drawn.state,c,bond).state,drawn.state);
 });
 test('medical insurance exact paid quote, unsupported claims blocked, duplicate legacy premium counted once and unpaid renewal lapses',()=>{
  const s=fresh('standard',30000);const q=getInsurancePlanQuote(s,'medbay_life');assert.ok(q.eligible);assert.equal(q.premium,650);
@@ -103,4 +112,18 @@ test('medical insurance exact paid quote, unsupported claims blocked, duplicate 
  const actualCare={...loaded,credits:2000},treated=treatActiveIllness(actualCare,'krytos_virus');assert.ok(treated.ok);assert.equal(actualCare.credits-treated.state.credits,1650);
  const p={...s,pendingProceduralEvent:pending};assert.equal(toggleInsurancePlan(p,'medbay_life',q).state,p);
  assert.equal(getInsurancePlanQuote(fresh('standard',10000,16),'medbay_life').eligible,false);
+});
+
+test('unsupported legacy policies cannot newly unlock an insured achievement, while paid medical coverage and old acquired badges remain valid',()=>{
+ const s=fresh('standard',30000),legacy:Life={...s,deepLife:{...s.deepLife!,activeInsuranceIds:['starship_hull','property_siege']}};
+ const noNew=evaluateLifetimeAchievements(legacy,{});assert.equal(noNew.newlyUnlockedIds.includes('ach_insured_mogul'),false);
+ const old='2025-01-01T00:00:00.000Z',history=evaluateLifetimeAchievements(legacy,{ach_insured_mogul:old});
+ assert.equal(history.unlockedMap.ach_insured_mogul,old);assert.equal(history.newlyUnlockedIds.includes('ach_insured_mogul'),false);
+ const q=getInsurancePlanQuote(s,'medbay_life'),paid=toggleInsurancePlan(s,'medbay_life',q);assert.ok(paid.ok);
+ const earned=evaluateLifetimeAchievements(paid.state,{});assert.ok(earned.newlyUnlockedIds.includes('ach_insured_mogul'));
+ assert.equal(evaluateLifetimeAchievements({...paid.state,age:16},{}).newlyUnlockedIds.includes('ach_insured_mogul'),false);
+ const active={...paid.state,credits:1000,deepLife:{...paid.state.deepLife!,activeIllnesses:[{id:'krytos_virus',name:'Krytos Strain Infection',severity:'severe' as const,contractedYear:s.currentYear,yearsActive:0}],vices:{glitterstim_spice:{id:'glitterstim_spice',severity:20,lastIndulgedYear:s.currentYear}}}};
+ assert.equal(active.credits-treatActiveIllness(active,'krytos_virus').state.credits,578);
+ assert.equal(active.credits-attendRehabForVice(active,'glitterstim_spice').state.credits,700);
+ const minor={...active,age:16};assert.equal(treatActiveIllness(minor,'krytos_virus').state,minor);assert.equal(attendRehabForVice(minor,'glitterstim_spice').state,minor);
 });

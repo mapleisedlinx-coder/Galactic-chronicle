@@ -2,6 +2,7 @@ import { clampInteger as clamp } from '../limits';
 import type { CharacterState } from '../types';
 import { CATALOG, MIN_EPITHET_AGE, appendChronicle, ensureDeepLifeState } from './profile';
 import { syncDeepLifeMilestones } from './achievements';
+import {hasActiveMedicalInsurance} from './insuranceCoverage';
 
 export function treatActiveIllness(
   state: CharacterState,
@@ -14,7 +15,7 @@ export function treatActiveIllness(
     return { state, ok: false, message: 'No active condition matching that record.' };
   }
 
-  const hasMedInsurance = dl.activeInsuranceIds.includes('medbay_life');
+  const hasMedInsurance = hasActiveMedicalInsurance(state);
   const effectiveCost = hasMedInsurance ? Math.round(def.cureCost * 0.35) : def.cureCost;
   if (state.credits < effectiveCost) {
     return { state, ok: false, message: `Treatment requires ${effectiveCost.toLocaleString()} credits.` };
@@ -106,7 +107,7 @@ export function attendRehabForVice(
   if (!vice || !active || active.severity <= 0) {
     return { state, ok: false, message: 'No active dependence to treat.' };
   }
-  const hasMedInsurance = dl.activeInsuranceIds.includes('medbay_life');
+  const hasMedInsurance = hasActiveMedicalInsurance(state);
   const effectiveCost = hasMedInsurance ? Math.round(vice.rehabCost * 0.5) : vice.rehabCost;
   if (state.credits < effectiveCost) {
     return { state, ok: false, message: `Rehabilitation requires ${effectiveCost.toLocaleString()} credits.` };

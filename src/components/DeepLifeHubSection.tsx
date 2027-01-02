@@ -1,5 +1,9 @@
+import {hasActiveMedicalInsurance} from '../engine/personal/insuranceCoverage';
+import { useGameState } from '../context/GameStateContext';
+import {familyRecoveryQuote} from '../engine/personal/family';
+import {getInsurancePlanQuote} from '../engine/personal/finances';
 import {CreditRestructuringPanel} from './CreditRestructuringPanel';
-import { divorceSettlementQuote } from '../engine/familyRealism';
+import { divorceRecoveryQuote } from '../engine/personal/family';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import React, { useMemo, useState } from 'react';
 import {
@@ -88,6 +92,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   onCommitState,
   onOpenFeatsModal,
 }) => {
+  const {latestStateRef}=useGameState();
   const [feedback, setFeedback] = useState<string | null>(null);
   const [activeIdentityTab, setActiveIdentityTab] = useState<
     'heritage' | 'languages' | 'wardrobe' | 'epithets'
@@ -115,6 +120,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   const annualPremium = useMemo(() => getAnnualInsurancePremiumTotal(state), [state]);
 
   const spouse = useMemo(() => getActiveLivingSpouse(state), [state]);
+  const divorceQuote=spouse?divorceRecoveryQuote(state,spouse.id):undefined;
   const courtingPartners = useMemo(
     () =>
       state.relationships
@@ -177,7 +183,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   const healthMeta = [
     dl.activeIllnesses.length > 0 ? `${dl.activeIllnesses.length} illness` : 'Clear',
     `Stress ${dl.stress}%`,
-    dl.activeInsuranceIds.length > 0 ? `${dl.activeInsuranceIds.length} insured` : null,
+    hasActiveMedicalInsurance(state) ? '1 insured' : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -514,7 +520,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                 {dl.activeIllnesses.map((ill) => {
                   const def = catalog.illnesses.find((d) => d.id === ill.id);
                   if (!def) return null;
-                  const hasMedIns = dl.activeInsuranceIds.includes('medbay_life');
+                  const hasMedIns = hasActiveMedicalInsurance(state);
                   const cost = hasMedIns ? Math.round(def.cureCost * 0.35) : def.cureCost;
                   return (
                     <div
@@ -600,7 +606,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                     {activeVices.map((av) => {
                       const def = catalog.vices.find((v) => v.id === av.id);
                       if (!def) return null;
-                      const rehabCost = dl.activeInsuranceIds.includes('medbay_life')
+                      const rehabCost = hasActiveMedicalInsurance(state)
                         ? Math.round(def.rehabCost * 0.5)
                         : def.rehabCost;
                       return (
@@ -659,7 +665,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
             </div>
             <div className="divide-y divide-white/[0.07] border-t border-white/[0.07]">
               {catalog.insurancePlans.map((plan) => {
-                const active = dl.activeInsuranceIds.includes(plan.id);
+                const q=getInsurancePlanQuote(state,plan.id);const active=q.active;
                 return (
                   <div
                     key={plan.id}
@@ -672,20 +678,22 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                           · {plan.annualPremium.toLocaleString()} cr/yr
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#96A3B3]">{plan.coverageSummary}</div>
+                      <div className="text-[11px] text-[#96A3B3]">{plan.id==='medbay_life'?plan.coverageSummary:'Legacy option: claim coverage is not available. No premium is charged.'}</div>
+                      <p className="text-[11px] text-[#CBD5E1]">{q.action==='cancel'?'Cancellation has no refund and no fee.':'Enrollment premium: '+q.premium.toLocaleString()+' cr · Household cash '+q.openingCredits.toLocaleString()+' → '+q.closingCredits.toLocaleString()+' cr.'}</p>
+                      {!q.eligible&&<p className="text-[11px] text-[#F4D18C]">{q.reason}</p>}
                     </div>
                     <button
                       type="button"
-                      disabled={!state.alive}
+                      disabled={!q.eligible}
                       data-testid={`insurance-${plan.id}`}
-                      onClick={() => handleActionResult(toggleInsurancePlan(state, plan.id))}
+                      onClick={() => {const latest=latestStateRef.current;if(latest)handleActionResult(toggleInsurancePlan(latest,plan.id,q));}}
                       className={`min-h-[44px] px-3.5 rounded-md border text-xs font-semibold whitespace-nowrap shrink-0 ${
                         active
                           ? 'border-[#6EE7B7]/50 bg-[#6EE7B7]/15 text-[#6EE7B7]'
                           : 'border-white/[0.14] bg-[#0B0F14] text-[#ECEFF4]'
                       }`}
                     >
-                      {active ? 'Covered (Cancel)' : 'Enroll'}
+                      {active ? plan.id==='medbay_life'?'Covered (Cancel)':'Cancel unsupported policy' : 'Enroll'}
                     </button>
                   </div>
                 );
@@ -749,18 +757,19 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                     <button
                       type="button"
                       data-testid="deep-marriage-divorce-btn"
-                      disabled={!state.alive}
+                      disabled={!divorceQuote||!!divorceQuote.lock}
                       onClick={() => {
                         setOpenCeremonyPartnerId(null);
-                        handleActionResult(divorceSpouse(state, spouse.id));
+                        const latest=latestStateRef.current;if(latest&&divorceQuote)handleActionResult(divorceSpouse(latest,spouse.id,divorceQuote.signature));
                       }}
                       className="min-h-[44px] px-3 rounded-md border border-[#DC4C4C]/45 bg-[#231215] text-xs font-semibold text-[#FCA5A5] disabled:opacity-45 whitespace-nowrap"
                     >
-                      Divorce · {divorceSettlementQuote(state).toLocaleString()} cr
+                      Divorce · {divorceQuote?.cost.toLocaleString()} cr
                     </button>
                   </div>
                 </div>
 
+                {divorceQuote?.lock&&<p className="text-xs text-[#F4D18C]">{divorceQuote.lock}</p>}
                 {openCeremonyPartnerId === spouse.id && (
                   <div
                     data-testid="deep-marriage-ceremony-panel"
@@ -977,48 +986,21 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
               </div>
             ) : (
               <div className="space-y-2">
-                {agingParents.map((par) => (
-                  <div
-                    key={par.id}
-                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-[#ECEFF4]">{par.name}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                        {par.role} · Bond {par.affinity}%
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={dl.lastFamilyActionYear === state.currentYear || !state.alive}
-                      onClick={() => handleActionResult(careForAgingParentOrSibling(state, par.id, 'care_parent'))}
-                      className="min-h-[44px] px-3 rounded-md border border-[#6EE7B7]/40 bg-[#6EE7B7]/10 text-xs font-semibold text-[#6EE7B7] disabled:opacity-45 whitespace-nowrap shrink-0"
-                    >
-                      Care Visit · 350 cr
-                    </button>
-                  </div>
-                ))}
-                {livingSiblings.map((sib) => (
-                  <div
-                    key={sib.id}
-                    className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-[#ECEFF4]">{sib.name}</div>
-                      <div className="font-mono-tabular text-[11px] text-[#96A3B3]">
-                        {sib.role} · Bond {sib.affinity}%
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={dl.lastFamilyActionYear === state.currentYear || !state.alive}
-                      onClick={() => handleActionResult(careForAgingParentOrSibling(state, sib.id, 'reconcile_sibling'))}
-                      className="min-h-[44px] px-3 rounded-md border border-white/[0.14] bg-[#11151B] text-xs font-semibold text-[#ECEFF4] disabled:opacity-45 whitespace-nowrap shrink-0"
-                    >
-                      Bond & Reconcile · 120 cr
-                    </button>
-                  </div>
-                ))}
+                {[...agingParents.map(person=>({person,modes:['care_parent','check_parent'] as const})),...livingSiblings.map(person=>({person,modes:['reconcile_sibling','listen_sibling'] as const}))].map(({person,modes})=>{
+                  const quotes=modes.map(mode=>({mode,q:familyRecoveryQuote(state,person.id,mode)}));
+                  const refusal=quotes.find(item=>item.q.refused&&!item.q.lock);
+                  return <article key={person.id} data-testid={'family-recovery-'+person.id} className="rounded-lg border border-white/[0.08] bg-[#0B0F14] p-3 space-y-2 min-w-0">
+                    <div className="text-xs font-bold text-[#ECEFF4] break-words">{person.name}</div>
+                    <div className="text-[11px] text-[#96A3B3]">{person.role} · Bond {person.affinity}%</div>
+                    {(refusal?[refusal]:quotes).map(({mode,q})=><div key={mode} className="space-y-1">
+                      <button type="button" data-testid={'kin-recovery-'+mode+'-'+person.id} disabled={!!q.lock}
+                        onClick={()=>{const latest=latestStateRef.current;if(latest)handleActionResult(careForAgingParentOrSibling(latest,person.id,mode,q.signature));}}
+                        className="min-h-[44px] w-full px-3 py-2 rounded-md border border-[#6EE7B7]/40 bg-[#6EE7B7]/10 text-xs font-semibold text-[#A7F3D0] disabled:opacity-45 break-words text-left">
+                        {q.refused?'Respect their request for space':mode==='care_parent'?'Care Visit':mode==='reconcile_sibling'?'Bond & Reconcile':mode==='check_parent'?'Check In':'Listen & Reconnect'} · {q.cost.toLocaleString()} cr · {q.ap} AP
+                      </button><p className="text-[11px] text-[#CBD5E1]">{q.description}</p>{q.lock&&<p className="text-[11px] text-[#F4D18C]">{q.lock}</p>}
+                    </div>)}
+                  </article>;
+                })}
               </div>
             )}
           </div>

@@ -3,6 +3,7 @@ import { CATALOG, MIN_EPITHET_AGE, appendChronicle, ensureDeepLifeState } from '
 import { syncDeepLifeMilestones } from './achievements';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { creditMoney,creditRoute,MAX_CREDIT_CASH } from '../creditBook';
+import {insuranceImplemented} from './insuranceCoverage';
 
 type InsuranceId='medbay_life'|'starship_hull'|'property_siege';
 export interface InsurancePlanQuote {
@@ -11,7 +12,6 @@ export interface InsurancePlanQuote {
 }
 /** Only the medical plan has an actual claim consumer in the current engine.
  * Older unsupported policies retain their record for cancellation, not billing. */
-function insuranceImplemented(id:InsuranceId){return id==='medbay_life';}
 export function getInsurancePlanQuote(state:CharacterState,planId:InsuranceId):InsurancePlanQuote{
   const dl=ensureDeepLifeState(state),plan=CATALOG.insurancePlans.find(p=>p.id===planId);
   const active=dl.activeInsuranceIds.includes(planId),premium=active?0:plan?.annualPremium??0;

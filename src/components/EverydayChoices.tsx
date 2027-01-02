@@ -4,7 +4,7 @@ import { canTakeFreeRoutine, hasActionPoints } from '../engine/actionPoints';
 import { canVisit, socialLock } from '../engine/closeTies';
 import { historyFor } from '../engine/sharedLife';
 import { interactWithRelationship } from '../engine/simulation/relationships';
-import { MEDBAY_PATCH_COST, treatWoundsMedbay } from '../engine/simulation/medicalCare';
+import { medbayPatchQuote, treatWoundsMedbay } from '../engine/simulation/medicalCare';
 import { performFamilyCheckIn,familyCheckInContacts } from '../engine/daily/familyCheckIn';
 import { conversations, hasEverydayChoice, relationshipOffer, smallOption, takeSmallAction } from '../engine/yearChoices';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -33,7 +33,7 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
   const canCheckIn=familyCheckInContacts(s).length>0&&canTakeFreeRoutine(s,'check_in').allowed;
   const showCare = s.stats.health < 75 || !!s.activeInjury;
   const hasAP = hasActionPoints(s);
-  const patch = hasAP && s.credits >= MEDBAY_PATCH_COST;
+  const patch = medbayPatchQuote(s);
   const latest = person && historyFor(s,person).moments[0];
   const estranged = person && historyFor(s,person).estranged;
   function act(result: ReturnType<typeof takeSmallAction>) {
@@ -45,11 +45,12 @@ export function EverydayChoices({ state:s, catalog, commit, onAction }: Props) {
   return <section id="everyday" className="everyday" aria-label="Everyday choices" data-testid="everyday">
     {showCare && <div className="everyday-care">
       <strong>{s.activeInjury?.name || 'Recovery'} · {s.stats.health}/100 health</strong>
-      <p>A wound patch treats injuries · {actionCostLabel(s,1,MEDBAY_PATCH_COST)}.
+      <p>A wound patch treats injuries · {actionCostLabel(s,patch.ap,patch.cost)}.
+        {patch.lock&&` ${patch.lock}`}
         {s.activeInjury && !rest.lock && ' Rest alone won’t clear this injury.'}</p>
       <div className="everyday-buttons">
-        {patch && <button type="button" onClick={() => act(treatWoundsMedbay(s,catalog))} data-testid="today-patch">
-          Treat · {actionCostLabel(s,1,MEDBAY_PATCH_COST)}
+        {!patch.lock && <button type="button" onClick={() => act(treatWoundsMedbay(s,catalog))} data-testid="today-patch">
+          Treat · {actionCostLabel(s,patch.ap,patch.cost)}
         </button>}
         {!rest.lock && <button type="button" data-testid="today-rest" onClick={() => act(takeSmallAction(s,'rest'))}>
           Rest · Free · 0 cr · 0 AP · +{Math.min(8,100-s.stats.health)} health

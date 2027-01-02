@@ -51,3 +51,20 @@ test('actual signed independent accommodation and lawful sale preserve deeds, ho
  const poor={...move.state,credits:-1000},berth=quoteHousingTierChange(poor,'spacer_berth',c);assert.ok(berth.eligible);assert.equal(berth.deposit,0);const down=executeHousingTierChange(poor,berth,c);assert.ok(down.success);assert.equal(down.state.credits,-1000);assert.equal(down.state.realEstate!.properties.length,2);
  const sell=quotePropertyAction(down.state,'sell',p.id),sold=executePropertyAction(down.state,sell);assert.ok(sold.success,sold.message);assert.equal(sold.state.credits,-1000+sell.proceeds);assert.equal(sold.state.realEstate!.properties.length,1);assert.equal(executePropertyAction(sold.state,sell).success,false);
 });
+
+test('uninhabitable designated deed adds no unchosen lease, deposit or shelter transfer; existing independent tier is a recurring cost only',()=>{
+ const base=fixture(),p=base.realEstate!.properties[0];
+ const damaged={...base,credits:-741.25,realEstate:{...base.realEstate!,properties:base.realEstate!.properties.map(v=>v.id===p.id?{...v,condition:30}:v)}};
+ assert.equal(damaged.realEstate.accommodationTier,'spacer_berth');assert.equal(damaged.realEstate.primaryPropertyId,p.id);
+ const forecast=getAnnualEconomyBreakdown(damaged,c,true).receipt;
+ assert.ok((forecast.lines.find(v=>v.sourceId==='living-cost')?.amount??0)<0);assert.equal(forecast.lines.some(v=>v.sourceId==='housing-rent'),false);
+ assert.equal(forecast.lines.find(v=>v.sourceId==='property-net')?.amount,annualPropertyQuote(damaged)!.net);
+ const end=ageUpYear(damaged,c,()=>.97),actual=end.lastBudget!.receipt!;
+ assert.equal(end.realEstate!.primaryPropertyId,p.id);assert.equal(end.realEstate!.properties.length,damaged.realEstate.properties.length);assert.equal(end.realEstate!.accommodationTier,'spacer_berth');assert.equal(end.settlements?.residence.planet,damaged.settlements?.residence.planet);assert.equal(end.relationships.find(r=>r.id==='dependent-child')?.currentPlanetId,'coruscant');
+ assert.equal(actual.lines.some(v=>v.sourceId==='housing-rent'),false);assert.ok(actual.closingCredits<0);assert.ok((actual.lines.find(v=>v.sourceId==='living-cost')?.amount??0)<0);
+ // Supported older book with an explicitly retained independent accommodation
+ // tier. This does not sign a new deed or retroactive move-in deposit.
+ const raw={...damaged,realEstate:{...damaged.realEstate,accommodationTier:'sector_apartment' as const}},legacy=migrateCharacterState(JSON.parse(JSON.stringify(raw)))!;
+ const quote=quoteHousingTierChange(legacy,'sector_apartment',c);assert.ok(quote.currentAnnualHousing>0);assert.equal(line(legacy,'housing-rent'),-quote.currentAnnualHousing);
+ const settled=ageUpYear(legacy,c,()=>.97);assert.equal(settled.lastBudget!.receipt!.lines.find(v=>v.sourceId==='housing-rent')?.amount,-quote.currentAnnualHousing);assert.equal(settled.realEstate!.properties.length,legacy.realEstate!.properties.length);assert.equal(settled.realEstate!.primaryPropertyId,p.id);assert.equal(settled.realEstate!.accommodationTier,'sector_apartment');
+});

@@ -449,9 +449,13 @@ export function handleAgeUpEraEvent(state, options = {}) {
   const rawMeritDelta =
     typeof picked.promotionMeritDelta === 'number' ? picked.promotionMeritDelta : 0;
   const prevMerit = workingState.promotionMerit ?? 0;
-  const nextMerit = clampValue(prevMerit + rawMeritDelta, 0, 100);
+  // The annual dispatcher knows whether this source was a lawful attended appointment.
+  // Preserve actual money, general life effects and setbacks even when positive work credit is unavailable.
+  const occupationalAvailable = opts.allowOccupationalRewards !== false;
+  const meritDelta = occupationalAvailable ? rawMeritDelta : Math.min(0, rawMeritDelta);
+  const nextMerit = clampValue(prevMerit + meritDelta, 0, 100);
   const appliedMeritDelta = nextMerit - prevMerit;
-  const promotionFastTrack = Boolean(picked.promotionFastTrack);
+  const promotionFastTrack = occupationalAvailable && Boolean(picked.promotionFastTrack);
 
   // Apply risk level shift (adjusts job hazard multiplier and galactic heat)
   const riskLevelDelta = typeof picked.riskLevelDelta === 'number' ? picked.riskLevelDelta : 0;

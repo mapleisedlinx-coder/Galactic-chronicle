@@ -1,3 +1,4 @@
+import {activeAssetBuybacks} from '../recoveryArcs';
 import { frontPriority } from '../frontlines';
 import type { CharacterState, GameCatalog } from '../types';
 import { checkPromotionEligibility } from '../simulation/promotions';
@@ -90,7 +91,7 @@ export function computeTabBadges(
   const activeBounty = state.bountyGuild?.activeContract ? 1 : 0;
   const activeHeist = saga.underworldEmpire?.activeHeist ? 1 : 0;
   const activeRescue = 0;
-  const buybackCount = state.pendingAssetBuybacks?.length ?? 0;
+  const buybackCount=activeAssetBuybacks(state).length;
   const assetAlerts = state.prison ? 0 :
     Number(Boolean(state.pendingCourtMartial)) + buybackCount;
   const hasFreightManifest = !state.prison && Boolean(activeFreightManifest(state,catalog));
@@ -108,7 +109,7 @@ export function computeTabBadges(
     }
     if (buybackCount > 0) {
       assetItems.push({
-        text: buybackCount === 1 ? '1 asset buyback offer' : `${buybackCount} asset buyback offers`,
+        text: buybackCount === 1 ? '1 active asset lien' : `${buybackCount} active asset liens`,
         targetTab: 'assets',
         targetSubTab: 'wealth',
         scrollTargetId: 'recovery-and-alias-panel',

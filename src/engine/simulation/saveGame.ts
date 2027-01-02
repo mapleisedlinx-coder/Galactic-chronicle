@@ -1,3 +1,4 @@
+import {restoreCareerDisruptions} from '../careerDisruptionRecords';
 import { readPromotionGoal } from '../promotionGoal';
 import {readCreditDebt} from '../creditBook';
 import {readGuardianReceipts,restoreGuardianRescue} from '../childMortality';
@@ -491,6 +492,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.maxActionsPerYear = sanitizedAp.maxActionsPerYear;
   restored.actionsRemaining = sanitizedAp.actionsRemaining;
   restored.careerNetwork=restoreFamilyReferral(restored,parsed.annualApLedger?.actionUsage?.[FAMILY_REFERRAL_AP_KEY]);
+  restored.careerNetwork=restoreCareerDisruptions(restored);
   restored.apexPromotionProof=readApexProof(restored);
   // Do not decide whether an event is obsolete using an unloaded or unrelated
   // era registry. The hydrated-era recovery step will resolve or dismiss it.

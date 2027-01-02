@@ -1,3 +1,4 @@
+import {forkCareerDisruptions} from './careerDisruptionRecords';
 import { forkPromotionGoal } from './promotionGoal';
 import {forkCareerProjects} from './careerWork/projectModel';
 import {forkCreditDebt} from './creditBook';
@@ -102,6 +103,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   life.storyDirector=forkDirector(before,life);
   life.electionState=forkElectionJurisdiction(before,life);
   life.regionalCauses=forkRegionalLedger(before,life);
+  life.careerNetwork=forkCareerDisruptions(before,life);
   life.winds=forkFreightManifest(before,life);
   life.allegianceReview=forkAllegianceReview(before,life);
   life.lastAllegianceChange=forkLastAllegianceChange(before,life);

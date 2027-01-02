@@ -1,4 +1,5 @@
 import {canonicalCareerEmployer,scopeCareerRelationships as scopeRelations,verifiedCareerStation,verifiedOpenCareerRow,careerAttendanceForJob,type CareerStation} from './careerStationCore';
+import {recordCareerDisruption} from './careerDisruptionRecords';
 export {recordAssignedServiceAppointment} from './careerStationCore';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {catalogForCharacter} from './governance/registry';
@@ -26,7 +27,7 @@ export interface CareerInterview { jobId:string; year:number; employer:Employer;
 export interface CareerNetwork {
  owner:string; active?:Employer; assignedYear?:number; interview?:CareerInterview;
  familyReferralUsed?:boolean; familyReferralReceipt?:FamilyReferralReceipt;
- records:string[]; lastCareerStoryYear?:number; lastServiceYear?:number; serviceReceipts:Record<string,number>; notice?:CareerDisruptionNotice; lastDisruption?:CareerDisruptionReceipt;
+ records:string[]; lastCareerStoryYear?:number; lastServiceYear?:number; serviceReceipts:Record<string,number>; notice?:CareerDisruptionNotice; lastDisruption?:CareerDisruptionReceipt; disruptions?:CareerDisruptionReceipt[];
 }
 export interface CareerDisruptionNotice {jobId:string;year:number;owner?:string;route?:string;employerId?:string;planetId?:string;historyIndex?:number;startedYear?:number;causeId?:string;lastYear?:number;observedYears?:number;severe?:boolean;difficulty?:import('./difficulty').LifeDifficulty}
 export interface CareerDisruptionReceipt {owner:string;route:string;year:number;causeId:string;jobId:string;employerId:string;planetId:string;historyIndex:number;startedYear:number;severance:number;outcome:'closed'}
@@ -83,7 +84,7 @@ export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
    if(severe&&notice.observedYears!>=threshold&&(s.promotionMerit??0)<20){
      const severance=Math.round(job.salary*.15),closed=closeEmployment(s,job,employer,severance);
      const lastDisruption:CareerDisruptionReceipt={owner:s.id,route:route(s),year:s.currentYear,causeId:cause.id,jobId:job.id,employerId:employer.id,planetId:employer.planetId,historyIndex:station.historyIndex,startedYear:station.startedYear,severance,outcome:'closed'};
-     return {...closed,careerNetwork:{...n,active:undefined,assignedYear:undefined,notice:undefined,lastDisruption,lastCareerStoryYear:s.currentYear,records:[...n.records,'Position abolished following '+notice.observedYears+' documented observations of '+cause.id+'.'].slice(-50)}};
+     return recordCareerDisruption({...closed,careerNetwork:{...n,active:undefined,assignedYear:undefined,notice:undefined,lastCareerStoryYear:s.currentYear,records:[...n.records,'Position abolished following '+notice.observedYears+' documented observations of '+cause.id+'.'].slice(-50)}},lastDisruption);
    }
    const next={...s,careerNetwork:{...n,notice}};
    if(same)return next;
@@ -237,13 +238,13 @@ function closeEmployment(s:Life,job:JobData,employer:Employer,severance:number){
 }
 type WorkChoice='review'|'severance'|'mentor'|'rival'|'pass';
 function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:string):Story[]|Life{
- const job=eligibleJob(s,c), n=careerNetwork(s), employer=activeEmployer(s,c);
- if(!job||!employer||!n.active||n.lastCareerStoryYear===s.currentYear||s.yearsInCurrentJob<2)return choice?s:[];
+ const job=eligibleJob(s,c), n=careerNetwork(s), station=actualCareerStation(s,c),employer=station?.employer;
+ if(!job||!station||!employer||n.lastCareerStoryYear===s.currentYear||s.yearsInCurrentJob<2)return choice?s:[];
  const attendance=careerAttendance(s,c);
  const downturn=layoffRisk(s,c,job,employer);
  if(attendance.unpaidAway&&!downturn)return choice?s:[];
  if(!downturn&&(s.currentYear-(n.assignedYear??s.currentYear))%4!==2)return choice?s:[];
- const contacts=s.relationships.filter(r=>r.alive!==false&&!r.detained&&r.workplaceEmployer===employer.id&&r.currentPlanetId===employer.planetId);
+ const contacts=localCareerContacts(s,c,station);
  const mentor=contacts.find(r=>r.role==='Boss'||r.role==='Professional mentor');
  const rival=contacts.find(r=>r.role==='Rival');
  const assignment=getMeritAssignments(job,s.age,getJobArchetype(job))[1];
@@ -252,7 +253,6 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:
  const readiness=Math.round(credential+(stat??0)+Math.min(10,s.yearsInCurrentJob)+Math.min(10,(s.promotionMerit??0)/10)+(mentor&&mentor.affinity>=60?8:0));
  const threshold=downturn?70:55;
  const severance=Math.round(job.salary*.15);
- const station=actualCareerStation(s,c);
  const notice=n.notice;
  const offeredSeverance=!!station&&!!downturn?.cause&&downturn.cause.severity>=35&&notice?.owner===s.id&&notice.route===route(s)&&notice.employerId===employer.id&&notice.historyIndex===station.historyIndex&&notice.startedYear===station.startedYear&&notice.causeId===downturn.cause.id&&notice.severe===true&&notice.difficulty===difficultyPolicy(s).mode;
  const decisionTicket=JSON.stringify([s.id,route(s),s.currentYear,job.id,employer.id,s.currentPlanetId,attendance.unpaidAway,station?.historyIndex,station?.startedYear,downturn?.cause?.id,offeredSeverance,readiness,threshold,mentor?.id,rival?.id]);
@@ -266,7 +266,7 @@ function workplaceScene(s:Life,c:GameCatalog,choice?:WorkChoice,expectedTicket?:
      if(choice==='severance'){
        const st=actualCareerStation(s,c),cause=downturn.cause;if(!st||!cause||!offeredSeverance)return s;
        const closed=update(closeEmployment(s,job,employer,severance),'Accepted severance from '+employer.name);
-       return {...closed,careerNetwork:{...closed.careerNetwork!,lastDisruption:{owner:s.id,route:route(s),year:s.currentYear,causeId:cause.id,jobId:job.id,employerId:employer.id,planetId:employer.planetId,historyIndex:st.historyIndex,startedYear:st.startedYear,severance,outcome:'closed'}}};
+       return recordCareerDisruption(closed,{owner:s.id,route:route(s),year:s.currentYear,causeId:cause.id,jobId:job.id,employerId:employer.id,planetId:employer.planetId,historyIndex:st.historyIndex,startedYear:st.startedYear,severance,outcome:'closed'});
      }
      if(choice==='pass')return {...s,careerNetwork:{...n,lastCareerStoryYear:s.currentYear}};
      if(choice!=='review')return s;

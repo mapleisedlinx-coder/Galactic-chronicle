@@ -8,6 +8,7 @@ import { documentedHouseholdHome } from './propertyIntegrity';
 import { quoteHouseholdPassage } from './simulation/passengerQuote';
 import { historyFor } from './sharedLife';
 import { recordPersonInteraction,identityFor,bondFor,personalBoundaryFor } from './people/personality';
+import { recentLossRecoveryStories } from './personal/lossRecovery';
 
 export type CustodyPlan = 'primary' | 'shared' | 'other';
 export type FinancePlan = 'pooled' | 'shared_expenses' | 'separate';
@@ -40,11 +41,19 @@ export function financeQuote(s:Life): {spouse:RelationshipRecord;plan:FinancePla
   const plan=Object.hasOwn(financePlans,p)?p:'pooled';
   return {spouse,plan,fraction:financePlans[plan].fraction};
 }
-export function setFamilyFinance(s:Life,plan:FinancePlan):Life{
-  const q=financeQuote(s);
-  if(!enabled(s)||lifeDecisionBusy(s)||!q||!Object.hasOwn(financePlans,plan)||s.familyFinance?.spouseId===q.spouse.id&&s.familyFinance.agreedYear===s.currentYear)return s;
-  if(q.spouse.affinity<40)return s;
-  return log({...s,relationships:s.relationships.map(r=>r.id===q.spouse.id?recordPersonInteraction(s,r,'support','You and '+r.name+' agreed on '+financePlans[plan].label.toLowerCase()+'.'):r),familyFinance:{spouseId:q.spouse.id,plan,agreedYear:s.currentYear}},'Household agreement with '+q.spouse.name,financePlans[plan].detail+'. This agreement remains until reviewed together.');
+export function familyFinanceReviewQuote(s:Life,plan:FinancePlan){
+ const q=financeQuote(s);
+ const fail=(reason:string)=>({reason,signature:''});
+ if(!enabled(s)||lifeDecisionBusy(s)||s.pendingProceduralEvent||!q||!Object.hasOwn(financePlans,plan)||s.familyFinance?.spouseId===q.spouse.id&&s.familyFinance.agreedYear===s.currentYear)return fail('Household agreement is not available right now.');
+ const spouse=q.spouse,bond=bondFor(s,spouse);
+ if(!unique(s,spouse)||s.relationships.filter(r=>isLivingSpouseRelationship(r)&&isAdultCompanion(r)).length!==1||!spouse.currentPlanetId||!s.currentPlanetId||historyFor(s,spouse).estranged||personalBoundaryFor(s,spouse)||spouse.affinity<40||bond.trust<35)return fail('Your spouse is not ready to agree, or their availability is unconfirmed.');
+ return {reason:'',signature:JSON.stringify([s.id,s.timeline?.id??s.id,s.currentYear,s.currentPlanetId,spouse.id,identityFor(spouse).key,spouse.currentPlanetId,spouse.affinity,bond.trust,bond.grievance,s.familyFinance,plan])};
+}
+export function setFamilyFinance(s:Life,plan:FinancePlan,expectedSignature?:string):Life{
+ const review=familyFinanceReviewQuote(s,plan),q=financeQuote(s);
+ if(review.reason||!q||expectedSignature!==undefined&&expectedSignature!==review.signature)return s;
+ const byComms=q.spouse.currentPlanetId!==s.currentPlanetId?' by comms':'';
+ return log({...s,relationships:s.relationships.map(r=>r===q.spouse?recordPersonInteraction(s,r,'support','You and '+r.name+' agreed'+byComms+' on '+financePlans[plan].label.toLowerCase()+'.'):r),familyFinance:{spouseId:q.spouse.id,plan,agreedYear:s.currentYear}},'Household agreement with '+q.spouse.name,financePlans[plan].detail+'. This agreement remains until reviewed together.');
 }
 export function readFamilyFinance(raw:unknown,year:number):FamilyFinance|undefined {
   const f=raw as FamilyFinance|undefined;
@@ -86,7 +95,7 @@ export function setCustodyPlan(s:Life,childId:string,plan:CustodyPlan,c?:GameCat
  const q=custodyPlanQuote(s,childId,plan,c);
  if(!q.eligible||expectedSignature!==undefined&&expectedSignature!==q.signature)return s;
  const kid=custodySupportQuote(s).children.find(r=>r.id===childId)!,co=s.relationships.find(r=>r.id===kid.custody?.coParentId)!;
- return log({...s,credits:s.credits-q.cost,relationships:s.relationships.map(r=>r===kid?{...r,...q.place,custody:{coParentId:co.id,plan,agreedYear:s.currentYear,reviewed:true},affinity:clamp(r.affinity+(plan==='primary'?5:plan==='shared'?4:2),0,100)}:r)},'Custody agreement for '+kid.name,custodyPlans[plan].detail+'. '+(q.cost?'Escorted commercial passage paid '+q.cost+' cr. ':'No physical relocation. ')+'Support ends when the child becomes an adult or the co-parent dies.');
+ return log({...s,credits:s.credits-q.cost,relationships:s.relationships.map(r=>r===kid?{...r,...q.place,custody:{coParentId:co.id,plan,agreedYear:s.currentYear,reviewed:true}}:r)},'Custody agreement for '+kid.name,custodyPlans[plan].detail+'. '+(q.cost?'Escorted commercial passage paid '+q.cost+' cr. ':'No physical relocation. ')+'Support ends when the child becomes an adult or the co-parent dies.');
 }
 export function tickFamilyRealism(before:Life,end:Life,_c?:GameCatalog):Life {
   if(end.currentYear<=before.currentYear||!end.alive||end.familyLastSettledYear===end.currentYear)return end;
@@ -108,8 +117,9 @@ export function tickFamilyRealism(before:Life,end:Life,_c?:GameCatalog):Life {
       removedFromDetention.push(r.name);
       return {...r,custody:{...order,plan:'primary' as const,agreedYear:end.currentYear,reviewed:false}};
     }
-    if(!supported.has(r.id))return r;
-    return {...r,affinity:clamp(r.affinity+(order.plan==='other'?1:order.plan==='primary'?3:2),0,100)};
+    // The annual payment proves support, not an in-person visit or automatic affection.
+    if(!supported.has(r.id)||order.plan==='other'||!end.currentPlanetId||r.currentPlanetId!==end.currentPlanetId||r.detained)return r;
+    return {...r,affinity:clamp(r.affinity+(order.plan==='primary'?2:1),0,100)};
   });
   let next:Life={...end,familyLastSettledYear:end.currentYear,relationships};
   if(resolved.length)next=log(next,'Custody agreement concluded',resolved.join(', ')+' no longer require a separate custody arrangement. Their physical location has not changed.');
@@ -117,11 +127,11 @@ export function tickFamilyRealism(before:Life,end:Life,_c?:GameCatalog):Life {
   return next;
 }
 export function familyRealismStories(s:Life,c:GameCatalog):Story[]{
-  if(!enabled(s)||lifeDecisionBusy(s))return [];
-  const out:Story[]=[];
+  if(!enabled(s)||lifeDecisionBusy(s)||s.pendingProceduralEvent)return [];
+  const out:Story[]=recentLossRecoveryStories(s,c);
   const finance=financeQuote(s);
   if(finance&&finance.spouse.affinity>=40&&(!s.familyFinance||s.familyFinance.spouseId!==finance.spouse.id||s.currentYear-s.familyFinance.agreedYear>=3)&&s.familyFinance?.agreedYear!==s.currentYear){
-    out.push({id:'household-finance',title:'A budget with '+finance.spouse.name,text:'Your spouse has their own career and needs. Decide how much of their pay is available for shared expenses.',priority:3,choices:Object.entries(financePlans).map(([id,p])=>({id,label:p.label,detail:p.detail,run:()=>setFamilyFinance(s,id as FinancePlan)}))});
+    out.push({id:'household-finance',title:'A budget with '+finance.spouse.name,text:'Your spouse has their own career and needs. Decide how much of their pay is available for shared expenses.',priority:3,choices:Object.entries(financePlans).map(([id,p])=>{const q=familyFinanceReviewQuote(s,id as FinancePlan);return {id,label:p.label,detail:p.detail,lock:q.reason||undefined,run:(latest=s)=>familyFinanceReviewQuote(latest,id as FinancePlan).signature===q.signature?setFamilyFinance(latest,id as FinancePlan,q.signature):latest};})});
   }
   for(const kid of custodySupportQuote(s).children.filter(r=>!r.custody!.reviewed||s.currentYear-r.custody!.agreedYear>=3)) {
     const co=s.relationships.find(r=>r.id===kid.custody!.coParentId)!;
