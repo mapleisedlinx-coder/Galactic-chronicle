@@ -4,6 +4,7 @@ import * as game from './engine';
 import { ageUpYear } from './simulation/advanceYear';
 import { migrateCharacterState } from './simulation/saveGame';
 import { loadPlanets, loadJobsForEra, findCachedJob } from './simulation/catalogLoader';
+import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { clampRange, clampInteger } from './limits';
 import { hasNavigationModal, INITIAL_UI_MODAL_FLAGS, uiModalReducer } from './uiModalReducer';
 
@@ -26,37 +27,38 @@ test('clearing one era keeps other postings and shared travel catalogs available
   game.clearEraDataCaches();
   t.after(() => game.clearEraDataCaches());
   const calls: string[] = [];
-  const fetcher = async (url: string) => {
-    calls.push(url);
-    return [{ id: url }];
-  };
+  const fetcher = createLocalFileFetcher(calls);
   const options = { fetcher, basePath: 'data///' };
-  await loadJobsForEra('a', options);
-  const second = await loadJobsForEra('b', options);
+  const first=await loadJobsForEra('clone_wars', options);
+  const second = await loadJobsForEra('reign_of_empire', options);
   const planets = await loadPlanets(options);
-  await game.loadEventsForEra('a', options);
-  game.clearEraDataCaches('a');
-  assert.equal(findCachedJob('data/jobs_a.json'), undefined);
-  assert.equal(findCachedJob('data/jobs_b.json'), second[0]);
-  assert.equal(await game.loadJobsForEra('b', options), second);
+  await game.loadEventsForEra('clone_wars', options);
+  game.clearEraDataCaches('clone_wars');
+  assert.equal(findCachedJob(first[0].id,options), undefined);
+  assert.equal(findCachedJob(second[0].id,options), second[0]);
+  assert.equal(await game.loadJobsForEra('reign_of_empire', options), second);
   assert.equal(await game.loadPlanets(options), planets);
-  await game.loadEventsForEra('a', options);
-  await game.loadJobsForEra('a', options);
+  await game.loadEventsForEra('clone_wars', options);
+  await game.loadJobsForEra('clone_wars', options);
   assert.deepEqual(calls, [
-    'data/jobs_a.json', 'data/jobs_b.json', 'data/planets.json',
-    'data/events_a.json', 'data/events_a.json', 'data/jobs_a.json',
+    'data/jobs_clone_wars.json', 'data/jobs_reign_of_empire.json', 'data/planets.json',
+    'data/events_clone_wars.json', 'data/events_clone_wars.json', 'data/jobs_clone_wars.json',
   ]);
 });
 
 test('invalid refreshes preserve the last good catalog until a full reset', async t => {
   game.clearEraDataCaches();
   t.after(() => game.clearEraDataCaches());
-  const previous = await loadPlanets({ fetcher: async () => [{ id: 'home' }] });
-  const broken = { fetcher: async () => ({ error: true }) };
-  await assert.rejects(loadPlanets({ ...broken, forceReload: true }), /expected JSON array/);
-  assert.equal(await loadPlanets(broken), previous);
+  const file=createLocalFileFetcher();
+  let broken=false;
+  const fetcher=async (url:string)=>broken?{ error:true }:file(url);
+  const previous = await loadPlanets({fetcher});
+  broken=true;
+  await assert.rejects(loadPlanets({fetcher, forceReload:true}), /expected JSON array/);
+  assert.equal(await loadPlanets({fetcher}), previous);
+  await assert.rejects(loadPlanets({fetcher:async()=>({error:true})}),/expected JSON array/);
   game.clearEraDataCaches();
-  await assert.rejects(loadPlanets(broken), /expected JSON array/);
+  await assert.rejects(loadPlanets({fetcher}), /expected JSON array/);
 });
 
 test('closing a view group preserves unrelated overlays and leaves previous flags intact', () => {

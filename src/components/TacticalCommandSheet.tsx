@@ -20,10 +20,10 @@ import {
   X,
 } from 'lucide-react';
 import { GAME_ACTION_CATALOG, type GameActionId } from './ActionLauncherGrid';
-import type { QuickJumpDestination as Link } from './DatapadQuickJumpModal';
+import { destinationCanVisit, destinationMatchesAvailability, destinationReadiness, destinationStatusLabel, type QuickJumpDestination as Link } from './DatapadQuickJumpModal';
 import { searchEntries, type Shortcuts } from '../engine/wayfinder';
 import { SheetGrabHandle, useSheetSwipeDismiss } from './UnifiedSheetModal';
-import { focusPanel } from './wayfinding';
+import { focusPanel, rememberWayfinderOrigin } from './wayfinding';
 import {
   applyGraphicsPrefsToDocument,
   loadGraphicsPrefs,
@@ -81,7 +81,7 @@ export function TacticalCommandSheet({
     enabled: true,
     onDismiss: onClose,
   });
-  const [availability,setAvailability]=useState<'all'|'ready'|'locked'>('all');
+  const [availability,setAvailability]=useState<'all'|'ready'|'review'|'locked'>('all');
   const [query, setQuery] = useState(''),
     [group, filter] = useState(''),
     [oledEnabled, setOledEnabled] = useState<boolean>(() => Boolean(loadGraphicsPrefs().oled));
@@ -109,9 +109,9 @@ export function TacticalCommandSheet({
   const recent = shortcutLinks(shortcuts.recent, destinations).filter((d) => !pins.includes(d));
   const searching = !!query.trim();
   const [limit, setLimit] = useState(12);
-  const pool=useMemo(()=>destinations.filter(d=>availability==='all'||(availability==='ready'?!d.locked:!!d.locked)),[destinations,availability]);
-  const results=useMemo(()=>searching?searchEntries(pool,query):pool.filter(d=>d.category===group).sort((a,b)=>Number(!!a.locked)-Number(!!b.locked)||a.label.localeCompare(b.label)),[pool,query,group,searching]);
-  function go(d:Link){navigated.current=true;onVisit(d);}
+  const pool=useMemo(()=>destinations.filter(d=>destinationMatchesAvailability(d,availability)),[destinations,availability]);
+  const results=useMemo(()=>searching?searchEntries(pool,query):pool.filter(d=>d.category===group).sort((a,b)=>Number(!destinationCanVisit(a))-Number(!destinationCanVisit(b))||a.label.localeCompare(b.label)),[pool,query,group,searching]);
+  function go(d:Link){if(!destinationCanVisit(d))return;rememberWayfinderOrigin(trigger.current);navigated.current=true;onVisit(d);}
 
   useEffect(() => {
     const dialog = modal.current!;
@@ -144,15 +144,16 @@ export function TacticalCommandSheet({
       <div key={d.id} className="wf-result">
         <button
           data-testid={meta?.drawerTestId ?? 'quick-jump-item-' + d.id}
-          disabled={!!d.locked}
+          data-readiness={destinationReadiness(d).status}
+          disabled={!destinationCanVisit(d)}
           onClick={() => go(d)}
         >
           <span style={{ color: category?.[3] }}>
-            {d.locked ? <Lock size={17} /> : <Icon className="w-[18px] h-[18px]" />}
+            {!destinationCanVisit(d) ? <Lock size={17} /> : <Icon className="w-[18px] h-[18px]" />}
           </span>
           <span>
             <strong>{d.label}</strong>
-            <small>{d.locked || d.hint}</small>
+            <small>{destinationStatusLabel(d)}{(destinationReadiness(d).reason??d.hint)?' · '+(destinationReadiness(d).reason??d.hint):''}</small>
           </span>
         </button>
         <button
@@ -211,7 +212,7 @@ export function TacticalCommandSheet({
                   e.key === 'Enter' &&
                   !e.nativeEvent.isComposing &&
                   searching &&
-                  results[0] && !results[0].locked
+                  results[0] && destinationCanVisit(results[0])
                 ) {
                   e.preventDefault();
                   go(results[0]);
@@ -225,7 +226,7 @@ export function TacticalCommandSheet({
           {searching || group ? (
             <>
               <div className="flex flex-wrap gap-1 px-1" role="group" aria-label="Filter by availability">
-                {([['all','All'],['ready','Available'],['locked','Locked']] as const).map(([value,text])=><button key={value} type="button" aria-pressed={availability===value} data-testid={'finder-availability-'+value} onClick={()=>setAvailability(value)} className={`min-h-[44px] rounded-md px-3 text-xs border ${availability===value?'border-[#D98A2B] text-white':'border-[#344359] text-[#A4B6C7]'}`}>{text}</button>)}
+                {([['all','All'],['ready','Ready'],['review','Review'],['locked','Unavailable']] as const).map(([value,text])=><button key={value} type="button" aria-pressed={availability===value} data-testid={'finder-availability-'+value} onClick={()=>setAvailability(value)} className={`min-h-[44px] rounded-md px-3 text-xs border ${availability===value?'border-[#D98A2B] text-white':'border-[#344359] text-[#A4B6C7]'}`}>{text}</button>)}
               </div>
               <h3 role="status" aria-live="polite">
                 {results.length} {results.length === 1 ? 'result' : 'results'}
@@ -286,7 +287,7 @@ export function TacticalCommandSheet({
                 <nav className="sb-suggestions" data-testid="finder-station" aria-label={stations[station].label}>
                   <h3>{stations[station].label}</h3>
                   <div>{suggestions.map(d =>
-                    <button key={d.id} type="button" onClick={() => go(d)}>{d.label}</button>
+                    <button key={d.id} data-readiness={destinationReadiness(d).status} type="button" disabled={!destinationCanVisit(d)} onClick={() => go(d)}>{d.label} · {destinationStatusLabel(d)}</button>
                   )}</div>
                 </nav>
               )}
@@ -323,7 +324,7 @@ export function TacticalCommandSheet({
                     ],
                     destinations,
                   )
-                    .filter((d) => !d.locked && !pins.includes(d) && !suggestions.includes(d))
+                    .filter((d) => destinationReadiness(d).status==='ready' && !pins.includes(d) && !suggestions.includes(d))
                     .slice(0, 4)
                     .map(row)}
                 </>

@@ -47,7 +47,9 @@
     "check-distinct-careers113",
     "check-recovery-rebuilding114",
     "check-historical-crossroads115",
-    "check-sovereign-mode116"
+    "check-sovereign-mode116",
+    "check-unity-navigation120",
+    "check-unity-offline120"
   ],
   "shards": {
     "reimagined": [
@@ -65,7 +67,8 @@
       "check-service-obligations",
       "check-career-arcs",
       "check-catalog-recovery",
-      "check-historical-crossroads115"
+      "check-historical-crossroads115",
+      "check-unity-offline120"
     ],
     "catalog-world": [
       "check-household-economy",
@@ -92,7 +95,8 @@
       "check-player-friction",
       "check-playthrough-polish",
       "check-quality-audit",
-      "check-living-timeline"
+      "check-living-timeline",
+      "check-unity-navigation120"
     ],
     "journeys-world": [
       "check-unwritten-paths",

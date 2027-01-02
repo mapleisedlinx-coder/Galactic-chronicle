@@ -4,7 +4,7 @@ import {childHazardAt,queueGuardianRescue,restoreGuardianRescue,type ChildHazard
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {settleSovereignAnnual} from '../sovereignScenario/treasury';
 import {settleNeglectedSovereignAgenda} from '../sovereignAgenda';
-import {hasPendingMobility} from '../lifeAvailability';
+import {annualAdvancementBlock} from '../lifeAvailability';
 import {replayAnnualRng} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
 import {recordRegionalCauses} from '../regionalLedger';
@@ -81,17 +81,7 @@ export function ageUpYear(
   rng: RngFn = replayAnnualRng(state)
 ): CharacterState {
   catalog = catalogForCharacter(catalog,state);
-  if (
-    !state.alive ||
-    hasPendingMobility(state) ||
-    state.pendingEventId ||
-    state.pendingTransitionId ||
-    state.pendingCareerMilestoneId ||
-    state.pendingTurningPoint ||
-    state.electionState?.pendingResolution
-  ) {
-    return state;
-  }
+  if (annualAdvancementBlock(state)) return state;
 
   let era = getEraById(catalog, state.eraId) ?? catalog.eras[0];
   const nextAge = state.age + 1;

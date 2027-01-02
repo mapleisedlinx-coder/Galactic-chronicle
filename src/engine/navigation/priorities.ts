@@ -1,22 +1,20 @@
 import {getAvailableJobOperations} from '../simulation/jobOperations';
 import type { CharacterState, GameCatalog } from '../types';
 import { hasActionPoints } from '../actionPoints';
-import { checkPromotionEligibility } from '../simulation/promotions';
-import { ADULT_AGE } from '../enginePrimitives';
-import { MEDBAY_PATCH_COST,medbayPatchQuote } from '../simulation/medicalCare';
-import { ensureSagaExpansionState } from '../saga/state';
-import { ensureLivingCompanionState, getLivingCompanionDef, quoteLivingCompanionQuest } from '../livingCompanions';
-import { getCanonFlashpointsForCharacter } from '../canonDivergence';
+import { MEDBAY_PATCH_COST } from '../simulation/medicalCare';
+import { getLivingCompanionDef } from '../livingCompanions';
 import { getYouthStageForAge } from '../youthEngine';
-import { youthNavigation, youthActivityLabel } from './youth';
-import { lifeDecisionBusy } from '../lifeAvailability';
+import { youthActivityLabel } from './youth';
 import { evaluateCareerGoalProgress } from '../careerGoalPlanner';
 import { isActiveJediYoungling } from '../jediYounglingRecruitment';
-import { getYearlySovereignAgenda } from '../sovereignAgenda';
+import {readNavigationAttention,type NavigationAttention,type AttentionStatus} from './attention';
 import type { PrimaryTabId } from './tabs';
 
 export interface TurnDirective {
   id: string;
+  status?: AttentionStatus;
+  routeKey?: string;
+  attentionKey?: string;
   kicker: string;
   title: string;
   detail: string;
@@ -30,11 +28,12 @@ export interface TurnDirective {
 
 export function computeNextTurnDirective(
   state: CharacterState,
-  catalog: GameCatalog
+  catalog: GameCatalog,
+  attention: NavigationAttention = readNavigationAttention(state,catalog)
 ): TurnDirective {
   if (!state.alive) {
     return {
-      id: 'life_concluded',
+      id: 'life_concluded',status:'review',routeKey:'legacy',
       kicker: 'RECORD CLOSED',
       title: 'Chronicle Complete',
       detail: 'Review your legacy dossier or continue your bloodline through a living heir.',
@@ -46,12 +45,18 @@ export function computeNextTurnDirective(
     };
   }
 
+  if (attention.decision) {
+    const d=attention.decision;
+    return {id:d.id,status:d.status,kicker:'DECISION WAITING',title:d.title,detail:d.detail,
+      ctaLabel:'Review current decision',tone:'red',actionKind:'switch_tab',routeKey:'year',targetTab:'self',targetSubTab:'overview',scrollTargetId:'current-year'};
+  }
+
   if (state.prison) {
     return {
-      id: 'detention_lockdown',
+      id: 'detention_lockdown',status:'review',routeKey:'cell',
       kicker: 'DETENTION ALERT',
       title: `Incarcerated at ${state.prison.facilityName}`,
-      detail: `${state.prison.yearsRemaining} yr remaining · Serve labor, bribe guards, or attempt a breakout.`,
+      detail: `${state.prison.yearsRemaining} yr remaining · Review your sentence and available choices.`,
       ctaLabel: 'Open Cell',
       tone: 'red',
       actionKind: 'switch_tab',
@@ -61,14 +66,14 @@ export function computeNextTurnDirective(
   }
 
   if (state.activeInjury || state.stats.health <= 28) {
-    const quote=medbayPatchQuote(state),canPatch=!quote.lock;
+    const quote=attention.medbay,canPatch=attention.optional&&!quote.lock;
     return {
-      id: 'medical_alert',
+      id: 'medical_alert',status:canPatch?'actionable':'review',routeKey:'bacta',
       kicker: 'VITALS CRITICAL',
       title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
       detail: canPatch
         ? `${state.stats.health}/100 HP · ${state.activeInjury ? 'Clear injury' : 'Restore health'} for 1 AP and ${MEDBAY_PATCH_COST} cr.`
-        : `${quote.lock} Free rest may restore up to 8 HP once this year; it will not clear an injury.`,
+        : `${quote.lock ?? "Review your current decision first."} Open Health to see available care.`,
       ctaLabel: canPatch ? 'Medbay Patch' : 'Open Health',
       tone: 'red',
       actionKind: canPatch ? 'medbay' : 'switch_tab',
@@ -77,12 +82,12 @@ export function computeNextTurnDirective(
     };
   }
 
-  if (state.currentJobId && checkPromotionEligibility(state, catalog).eligible) {
+  if (attention.promotionReady && (!attention.promotionReminder || attention.validOffer)) {
     return {
-      id: 'promotion_ready',
+      id: 'promotion_ready',status:attention.promotionReminder?'deferrable':'actionable',routeKey:'role',
       kicker: 'CAREER ADVANCEMENT',
       title: 'Promotion Available',
-      detail: 'You meet all requirements for the next rank tier and higher annual pay.',
+      detail: 'You meet the requirements for a next rank. Review the promotion terms or continue your life.',
       ctaLabel: 'Claim Rank',
       tone: 'sage',
       actionKind: 'switch_tab',
@@ -91,11 +96,14 @@ export function computeNextTurnDirective(
     };
   }
 
+  if (attention.promotionReminder) return {id:'promotion_reminder',status:'deferrable',routeKey:'role',kicker:'CAREER REMINDER',title:'Review promotion reminder',detail:'The current offer may have changed. Review or dismiss it; it does not stop annual progression.',ctaLabel:'Review offer',tone:'amber',actionKind:'switch_tab',targetTab:'path',targetSubTab:'duty',scrollTargetId:'career-assignment-section'};
+  if (!attention.optional) return {id:'current_review',status:'review',kicker:'DECISION WAITING',title:'Review your current activity',detail:'Finish or dismiss the current activity before starting another.',ctaLabel:'Review your year',tone:'amber',actionKind:'switch_tab',targetTab:'self',targetSubTab:'overview'};
+  if (attention.agenda?.actionable&&attention.agenda.agenda) return sovereignDirective(attention.agenda);
   if (state.pinnedCareerGoal) {
     const pinnedEval = evaluateCareerGoalProgress(state, catalog);
     if (pinnedEval?.canApplyNow) {
       return {
-        id: 'pinned_goal_ready',
+        id: 'pinned_goal_ready',status:'actionable',routeKey:'jobs',
         kicker: 'PINNED GOAL UNLOCKED',
         title: `Ready to Apply: ${pinnedEval.goal.title}`,
         detail: `You meet 100% of requirements for ${pinnedEval.goal.title} (${pinnedEval.goal.salary.toLocaleString()} cr/yr).`,
@@ -110,26 +118,19 @@ export function computeNextTurnDirective(
 
   // Childhood & Youth loop priority (Ages 0–16)
   if (state.age <= 16) {
-    if (lifeDecisionBusy(state)) {
-      return {
-        id: 'youth_decision_waiting', kicker: 'DECISION WAITING', title: 'Resolve your current decision',
-        detail: 'Resolve the current decision to unlock optional childhood activities.',
-        ctaLabel: 'Review your year', tone: 'amber', actionKind: 'switch_tab', targetTab: 'self', targetSubTab: 'overview',
-      };
-    }
-    const { next, badges } = youthNavigation(state);
+    const { next, badges } = attention.youth;
     if (next) {
       const { key, ...destination } = next;
       if (key === 'club') {
         return {
-          ...destination, id: 'youth_club', kicker: 'YOUTH PROGRESSION', title: 'Join a Youth Crew',
+          ...destination, id: 'youth_club',status:'actionable',routeKey:'youth', kicker: 'YOUTH PROGRESSION', title: 'Join a Youth Crew',
           detail: 'Pick an after-hours crew for annual stat bonuses and pocket credits.',
           ctaLabel: 'Pick Crew', tone: 'ice', actionKind: 'switch_tab',
         };
       }
       return {
         ...destination,
-        id: 'youth_milestone',
+        id: 'youth_milestone',status:'actionable',routeKey:'youth',
         kicker: `${getYouthStageForAge(state.age).title.toUpperCase()} · AGE ${state.age}`,
         title: `${badges.length} Childhood ${badges.length === 1 ? 'Activity' : 'Activities'} Ready`,
         detail: youthActivityLabel(state, key),
@@ -140,7 +141,7 @@ export function computeNextTurnDirective(
     }
 
     return {
-      id: 'youth_advance',
+      id: 'youth_advance',status:'actionable',
       kicker: `AGE ${state.age} · OPTIONAL ACTIVITIES`,
       title: 'Ready for the Next Year',
       detail:
@@ -156,7 +157,7 @@ export function computeNextTurnDirective(
   // Adult flow (Ages 17+)
   if (!state.currentJobId && !state.retirement && state.age < 65) {
     return {
-      id: 'select_career',
+      id: 'select_career',status:'review',routeKey:'jobs',
       kicker: 'CAREER UNASSIGNED',
       title: 'Choose Your Galactic Path',
       detail: 'Enlist in a faction career, freelance in the Rim, or build a business.',
@@ -170,7 +171,7 @@ export function computeNextTurnDirective(
 
   if (hasActionPoints(state)) {
     return {
-      id: 'actions_ready',
+      id: 'actions_ready',status:'review',
       kicker: 'TURN OPERATIONS',
       title: state.sandboxRules?.unlimitedActions ? 'Unlimited actions' : `${state.actionsRemaining} Action${state.actionsRemaining === 1 ? '' : 's'} Remaining`,
       detail: 'Train skills, run operations, build bonds, or launch a quick action.',
@@ -181,7 +182,7 @@ export function computeNextTurnDirective(
   }
 
   return {
-    id: 'turn_complete',
+    id: 'turn_complete',status:'actionable',
     kicker: 'CYCLE COMPLETE',
     title: 'All Annual Actions Used',
     detail: 'Advance the galactic calendar to collect income and trigger new events.',
@@ -189,6 +190,13 @@ export function computeNextTurnDirective(
     tone: 'sage',
     actionKind: 'age_up',
   };
+}
+
+function sovereignDirective(agenda:NonNullable<NavigationAttention['agenda']>):TurnDirective {
+ const actual=agenda.agenda!;
+ return {id:'yearly_sovereign_agenda',status:'actionable',routeKey:'command',scrollTargetId:'yearly-sovereign-agenda-card',
+  kicker:actual.kicker,title:actual.title,detail:`Review the available ruling decision · Stability ${agenda.stabilityScore}% (${agenda.stabilityBand.label}).`,
+  ctaLabel:'Open Command Room',tone:actual.isEmergency||agenda.stabilityScore<55?'red':'amber',actionKind:'switch_tab',targetTab:'path',targetSubTab:'supremacy'};
 }
 
 export interface PriorityActionSuggestion {
@@ -207,9 +215,10 @@ export interface PriorityActionSuggestion {
 export function computePrioritySuggestions(
   state: CharacterState,
   catalog: GameCatalog,
-  primaryDirectiveId?: string
+  primaryDirectiveId?: string,
+  attention: NavigationAttention = readNavigationAttention(state,catalog)
 ): PriorityActionSuggestion[] {
-  if (!state.alive || state.prison) return [];
+  if (!attention.optional) return [];
 
   const out: PriorityActionSuggestion[] = [];
   const push = (item: PriorityActionSuggestion) => {
@@ -227,7 +236,7 @@ export function computePrioritySuggestions(
       meta: catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??'Current world',
       tone: 'ice',
       directive: {
-        id: 'temple_youngling_drills',
+        id: 'temple_youngling_drills',status:'actionable',routeKey:'role',
         kicker: 'JEDI TEMPLE',
         title: 'Temple Youngling Training',
         detail: 'Practice saber shii-cho, Force balance, and archive study.',
@@ -240,32 +249,15 @@ export function computePrioritySuggestions(
     });
   }
 
-  // 1b. Yearly Sovereign Agenda awaiting ruling decision (Tier 10+)
-  const sovereignAgendaSnap = getYearlySovereignAgenda(state, catalog);
-  if (sovereignAgendaSnap.actionable && sovereignAgendaSnap.agenda) {
-    const isCrisis = sovereignAgendaSnap.agenda.isEmergency || sovereignAgendaSnap.stabilityScore < 55;
-    push({
-      id: 'yearly_sovereign_agenda',
-      label: sovereignAgendaSnap.agenda.isEmergency ? 'Stability Crisis Agenda' : 'Yearly Sovereign Agenda',
-      meta: `${sovereignAgendaSnap.stabilityScore}% ${sovereignAgendaSnap.stabilityBand.label}`,
-      tone: isCrisis ? 'red' : 'amber',
-      directive: {
-        id: 'yearly_sovereign_agenda',
-        kicker: sovereignAgendaSnap.agenda.kicker,
-        title: sovereignAgendaSnap.agenda.title,
-        detail: `Set your yearly ruling decree · Stability ${sovereignAgendaSnap.stabilityScore}% (${sovereignAgendaSnap.stabilityBand.label}).`,
-        ctaLabel: 'Open Command Room',
-        tone: isCrisis ? 'red' : 'amber',
-        actionKind: 'switch_tab',
-        targetTab: 'path',
-        targetSubTab: 'supremacy',
-      },
-    });
+  // The same canonical directive is the highest optional governing priority.
+  const agenda=attention.agenda;
+  if (agenda?.actionable&&agenda.agenda) {
+    const directive=sovereignDirective(agenda);
+    push({id:directive.id,label:agenda.agenda.isEmergency?'Stability Crisis Agenda':'Yearly Sovereign Agenda',meta:`${agenda.stabilityScore}% ${agenda.stabilityBand.label}`,tone:directive.tone,directive});
   }
 
   // 2. Living Companion personal quest ready
-  const companions = ensureLivingCompanionState(state);
-  const readyCompanion=companions.roster.find(m=>quoteLivingCompanionQuest(state,m.companionId,m.stageOneCompleted?2:1).ready);
+  const readyCompanion=attention.companions[0];
   if (readyCompanion) {
     const companionName = getLivingCompanionDef(readyCompanion.companionId)?.name ?? 'Companion';
     push({
@@ -274,7 +266,7 @@ export function computePrioritySuggestions(
       meta: 'Loyalty arc',
       tone: 'sage',
       directive: {
-        id: 'companion_quest_ready',
+        id: 'companion_quest_ready',status:'actionable',routeKey:'people',scrollTargetId:'life-living-companions',
         kicker: 'COMPANION ARC',
         title: `${companionName} Has a Personal Mission`,
         detail: 'Advance their loyalty chapter for unique crew bonuses.',
@@ -294,15 +286,15 @@ export function computePrioritySuggestions(
   if (strainedFamily) {
     push({
       id: 'strained_family_bond',
-      label: `Reconnect: ${strainedFamily.name}`,
+      label: `Review bond: ${strainedFamily.name}`,
       meta: `${strainedFamily.affinity}% bond`,
       tone: 'amber',
       directive: {
-        id: 'strained_family_bond',
+        id: 'strained_family_bond',status:'review',routeKey:'people',
         kicker: 'HOUSEHOLD',
         title: `${strainedFamily.name} Needs Attention`,
-        detail: 'Spend quality time before distance cools the relationship.',
-        ctaLabel: 'Visit Family',
+        detail: 'Review this relationship and available ways to reconnect.',
+        ctaLabel: 'Review Family',
         tone: 'amber',
         actionKind: 'switch_tab',
         targetTab: 'self',
@@ -312,18 +304,17 @@ export function computePrioritySuggestions(
   }
 
   // 6. Active Galactic Siege or Planetary Conquest (Age 16+)
-  const saga = ensureSagaExpansionState(state, catalog);
-  if (state.age >= ADULT_AGE && ((state.activeSieges ?? []).length > 0 || saga.activeConquest)) {
+  if (attention.sieges.length > 0 || attention.conquest) {
     push({
       id: 'active_galactic_siege',
-      label: saga.activeConquest ? 'Planetary Conquest' : 'Active Sector Siege',
+      label: attention.conquest ? 'Planetary Conquest' : 'Active Sector Siege',
       meta: 'Warfront',
       tone: 'red',
       directive: {
-        id: 'active_galactic_siege',
+        id: 'active_galactic_siege',status:'review',routeKey:'wars',
         kicker: 'WARFRONT',
         title: 'Sector Warfront Active',
-        detail: 'Deploy fleets or strike teams to tip galactic control.',
+        detail: 'Review the active conflict and lawful local options.',
         ctaLabel: 'Open Galaxy',
         tone: 'red',
         actionKind: 'switch_tab',
@@ -335,9 +326,7 @@ export function computePrioritySuggestions(
 
   // 7. Canon Flashpoint ready to enact (Age 13+)
   if (state.age >= 13) {
-    const openFlashpoint = getCanonFlashpointsForCharacter(state, catalog).find(
-      (fp) => fp.eligible && !fp.enacted
-    );
+    const openFlashpoint = attention.flashpoints[0];
     if (openFlashpoint) {
       push({
         id: 'canon_flashpoint_ready',
@@ -345,7 +334,7 @@ export function computePrioritySuggestions(
         meta: 'Rewrite history',
         tone: 'ice',
         directive: {
-          id: 'canon_flashpoint_ready',
+          id: 'canon_flashpoint_ready',status:'actionable',routeKey:'timeline',scrollTargetId:'galaxy-canon-divergence',
           kicker: 'CANON DIVERGENCE',
           title: openFlashpoint.def.title,
           detail: 'Intervene in a pivotal turning point of the galaxy.',

@@ -57,6 +57,7 @@ import {
   takeSupport,
   type Invitation,
 } from '../engine/homecoming';
+import {NavigationSnapshotContext} from './navigationSnapshotContext';
 import { lifePriorities } from '../engine/lifePriorities';
 import { LifeDailyHub } from './LifeDailyHub';
 import { FormativeDigest } from './life/FormativeDigest';
@@ -481,9 +482,10 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
     () => new Map(destinations.filter((d) => !d.locked).map((d) => [d.id, d.action])),
     [destinations],
   );
-  const [focus, ...priorities] = orderPriorities(
-    s, lifePriorities(s, c, key => links.has('jump-' + key)),
-  );
+  const snapshot=useContext(NavigationSnapshotContext);
+  const routeAvailable=(key:string)=>links.has('jump-'+key);
+  const [focus, ...priorities] = orderPriorities(s,
+    snapshot?.life===s&&snapshot.catalog===c?snapshot.lifePriorities(routeAvailable):lifePriorities(s,c,routeAvailable));
   const title =
     getJobById(c, s.currentJobId)?.title ??
     (s.age < 6

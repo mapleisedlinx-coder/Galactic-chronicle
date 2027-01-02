@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -32,6 +32,8 @@ import {
 import { BASE_CATALOG } from '../engine/catalog';
 import {
   getOfflinePackStatus,
+  checkOfflinePackStatus,
+  buildOfflineAssetManifest,
   precacheAllErasForOffline,
   type OfflinePackStatus,
   type OfflinePrecacheProgress,
@@ -82,6 +84,10 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
 }) => {
   const [offlineStatus, setOfflineStatus] = useState<OfflinePackStatus>(() => getOfflinePackStatus());
   const [cachingOffline, setCachingOffline] = useState(false);
+  const [checkingOffline, setCheckingOffline] = useState(true);
+  const offlineRequest = useRef(0);
+  const offlineBusy = useRef(false);
+  const requiredAssets = buildOfflineAssetManifest(BASE_CATALOG.eras).length;
   const [cacheProgress, setCacheProgress] = useState<OfflinePrecacheProgress | null>(null);
   const [storageHealth, setStorageHealth] = useState<StorageHealthStatus>(() => getStorageHealthStatus());
   const [hapticsOn, setHapticsOn] = useState<boolean>(() => isHapticsEnabled());
@@ -101,18 +107,57 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
     onChangePrefs({ ...prefs, ...patch });
   };
 
-  const handleDownloadAllEras = async () => {
-    if (cachingOffline) return;
-    playDatapadTone('confirm');
-    setCachingOffline(true);
-    setCacheProgress({ completed: 0, total: BASE_CATALOG.eras.length * 3 + 4, failed: 0, currentLabel: 'Starting...' });
-    const res = await precacheAllErasForOffline(BASE_CATALOG.eras, (prog) => {
-      setCacheProgress(prog);
-    });
-    setOfflineStatus(res.status);
-    setCachingOffline(false);
-    playDatapadTone(res.success ? 'victory' : 'confirm');
+  const verifyOffline = async () => {
+    if (offlineBusy.current) return;
+    const request = ++offlineRequest.current;
+    setCheckingOffline(true);
+    setOfflineStatus(getOfflinePackStatus());
+    try {
+      const status = await checkOfflinePackStatus(BASE_CATALOG.eras);
+      if (offlineRequest.current === request) setOfflineStatus(status);
+    } catch {
+      if (offlineRequest.current === request) setOfflineStatus({...getOfflinePackStatus(),cached:false,playReady:false,phase:'error',reason:'The stored offline archive could not be verified.'});
+    } finally {
+      if (offlineRequest.current === request) setCheckingOffline(false);
+    }
   };
+  useEffect(() => {
+    void verifyOffline();
+    const refresh = () => { if (document.visibilityState === 'visible') void verifyOffline(); };
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return () => {
+      ++offlineRequest.current;
+      window.removeEventListener('focus',refresh);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+  }, []);
+
+  const handleDownloadAllEras = async () => {
+    if (offlineBusy.current || checkingOffline) return;
+    playDatapadTone('confirm');
+    offlineBusy.current = true;
+    const request = ++offlineRequest.current;
+    setCachingOffline(true);
+    setCacheProgress({ completed: 0, total: requiredAssets, failed: 0, currentLabel: 'Starting...' });
+    try {
+      const res = await precacheAllErasForOffline(BASE_CATALOG.eras, (prog) => {
+        if (offlineRequest.current === request) setCacheProgress(prog);
+      });
+      if (offlineRequest.current !== request) return;
+      setOfflineStatus(res.status);
+      setCacheProgress({completed:res.completed+res.failed,total:res.total,failed:res.failed,currentLabel:res.success?'Verified':'Download incomplete'});
+      playDatapadTone(res.success ? 'victory' : 'confirm');
+    } catch {
+      if (offlineRequest.current === request) setOfflineStatus({...getOfflinePackStatus(),cached:false,playReady:false,phase:'error',reason:'The offline preparation failed. Existing saves were not changed.'});
+    } finally {
+      offlineBusy.current = false;
+      if (offlineRequest.current === request) setCachingOffline(false);
+    }
+  };
+  const archiveReady = !checkingOffline && !cachingOffline && offlineStatus.cached && offlineStatus.phase==='ready';
+  const offlinePlayReady = archiveReady && offlineStatus.playReady;
+  const archivePhase = cachingOffline?'downloading':checkingOffline?'checking':offlineStatus.phase;
 
   return (
     <div data-testid="graphics-settings-panel" className="p-4 space-y-4">
@@ -506,25 +551,30 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-xs font-semibold text-white">Offline Era Archive</div>
-              <p className="text-[11px] text-[#94A6BA] leading-snug">
-                {offlineStatus.cached
-                  ? `Cached ${offlineStatus.assetCount} era catalogs & banners across all ${offlineStatus.eraCount} eras for airplane-mode play.`
-                  : `Pre-cache all ${BASE_CATALOG.eras.length} era career trees, events, and banners for instant offline Android/PWA play.`}
-              </p>
+              <div data-testid="offline-pack-status" data-phase={archivePhase} data-play-ready={String(offlinePlayReady)} role="status" aria-live="polite" className="text-[11px] text-[#94A6BA] leading-snug break-words">
+                {checkingOffline?'Checking the installed archive. Offline readiness is not yet verified.':
+                  cachingOffline?'Preparing and checking each required asset. Offline readiness is not yet verified.':
+                  archiveReady?offlineStatus.mode==='packaged'
+                    ? `Verified ${offlineStatus.assetCount}/${offlineStatus.requiredCount} assets packaged on this device. All ${offlineStatus.eraCount} eras available locally.`
+                    : `Verified ${offlineStatus.assetCount}/${offlineStatus.requiredCount} installed assets across ${offlineStatus.eraCount} eras. ${offlinePlayReady?'The archive and app shell are ready for offline play on this version.':'The installed archive is complete, but offline app startup is not yet verified.'}`
+                  : `Offline archive not ready · ${offlineStatus.assetCount}/${offlineStatus.requiredCount||requiredAssets} assets verified.`}
+                {!offlinePlayReady&&!checkingOffline&&!cachingOffline&&offlineStatus.reason&&<p className="text-[#F4D18C] mt-1">{offlineStatus.reason}</p>}
+              </div>
             </div>
-            {offlineStatus.cached && !cachingOffline && (
+            {offlinePlayReady && (
               <CheckCircle2 className="w-4 h-4 text-[#3FA372] shrink-0 mt-0.5" aria-hidden="true" />
             )}
           </div>
 
-          {cachingOffline && cacheProgress && (
-            <div className="space-y-1">
+          {cacheProgress && (
+            <div data-testid="offline-pack-progress" role="status" aria-live="polite" className="space-y-1">
               <div className="flex items-center justify-between text-[11px] text-[#A8D8FF]">
                 <span className="truncate">{cacheProgress.currentLabel}</span>
                 <span className="font-mono-tabular shrink-0 ml-2">
                   {cacheProgress.completed}/{cacheProgress.total}
                 </span>
               </div>
+              {cacheProgress.failed>0&&<p data-testid="offline-pack-failed" className="text-[#F4D18C]">{cacheProgress.failed} required asset(s) failed verification or storage.</p>}
               <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
                 <div
                   className="h-full rounded-full bg-[#6BA8D9] transition-all"
@@ -541,7 +591,7 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
           <button
             type="button"
             data-testid="download-all-eras-offline-btn"
-            disabled={cachingOffline}
+            disabled={cachingOffline||checkingOffline}
             onClick={handleDownloadAllEras}
             className="w-full min-h-[44px] px-3 rounded-lg border border-[#6BA8D9]/45 bg-[#0F1824] hover:border-[#6BA8D9] text-[#BAE6FD] text-xs font-bold inline-flex items-center justify-center gap-2 disabled:opacity-60 transition-colors"
           >
@@ -552,11 +602,14 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
             )}
             <span>
               {cachingOffline
-                ? 'Caching All 15 Eras...'
-                : offlineStatus.cached
+                ? 'Preparing Offline Archive...'
+                : checkingOffline?'Checking Offline Archive...':offlineStatus.mode==='packaged'?'Verify Packaged Era Data':archiveReady
                   ? 'Refresh Offline Era Cache'
                   : 'Download All 15 Eras for Offline Play'}
             </span>
+          </button>
+          <button type="button" data-testid="recheck-offline-pack-btn" disabled={checkingOffline||cachingOffline} onClick={()=>void verifyOffline()} className="w-full min-h-[44px] rounded-lg border border-white/20 px-3 text-xs font-semibold text-[#CBD5E1] disabled:opacity-50">
+            Verify installed archive
           </button>
         </div>
       </div>

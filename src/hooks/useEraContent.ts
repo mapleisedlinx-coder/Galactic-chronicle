@@ -7,7 +7,7 @@ import {
   getFactionById,
   getRelevantLoreEntries,
   getTransitionById,
-  loadJobsForEra,
+  hydrateCatalogForEra,
 } from '../engine/engine';
 import type { JobData } from '../engine/types';
 
@@ -38,8 +38,8 @@ export function useEraContent() {
       return;
     }
     let cancelled = false;
-    void loadJobsForEra(activeTransition.to_era)
-      .then((jobs) => {
+    void hydrateCatalogForEra(catalog,activeTransition.to_era)
+      .then(({jobs}) => {
         if (!cancelled) setTransitionTargetJobs(jobs);
       })
       .catch(() => {

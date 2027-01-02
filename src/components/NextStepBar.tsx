@@ -213,7 +213,7 @@ export const NextStepBar: React.FC<NextStepBarProps> = React.memo(
             className="flex items-center gap-1.5 overflow-x-auto pt-1 border-t border-white/[0.07]"
           >
             <span className="hidden sm:inline shrink-0 text-[11px] text-[#8FA0B5] mr-1">
-              Also ready:
+              {visibleSuggestions.some(s=>s.directive.status==='review'||s.directive.status==='blocked')?'Also to review:':'Also ready:'}
             </span>
             {visibleSuggestions.map((item) => (
               <button

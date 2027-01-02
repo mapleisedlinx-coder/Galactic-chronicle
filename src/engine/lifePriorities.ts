@@ -1,13 +1,10 @@
 import {getCreditRecovery} from './creditSinks';
 import {housingPressureQuote} from './realEstateHousehold';
-import { activeFreightManifest } from './freightManifest';
 import { horizonPriority } from './horizonAtlas';
-import { frontPriority } from './frontlines';
 import { housePriority } from './bloodlines';
 import { nextJourney, cardsFor } from './odyssey';
 import type { CharacterState as Life, GameCatalog } from './types';
-import { checkPromotionEligibility } from './simulation/promotions';
-import { ADULT_AGE, getPlayableChildren } from './enginePrimitives';
+import { getPlayableChildren } from './enginePrimitives';
 import { due } from './letters';
 import { invitations, home, supportFrom } from './homecoming';
 import { evaluatePinnedGoalProgress, getTodayGoalOption, goalDestination } from './todayDeck';
@@ -23,6 +20,7 @@ import { actualCareerStation, careerNetwork } from './careerNetwork';
 import { worldIncomeSites } from './livingWorld';
 import { registeredResidenceId } from './settlements/model';
 import { AGE_GATES } from './ageAndRoleGates';
+import {readNavigationAttention,type NavigationAttention} from './navigation/attention';
 
 export type Priority = { key: string; title: string; detail: string; urgent?: boolean };
 
@@ -32,12 +30,16 @@ export function lifePriorities(
   s: Life,
   c: GameCatalog,
   available: (key: string) => boolean = () => true,
+  attention:NavigationAttention=readNavigationAttention(s,c),
 ): Priority[] {
   if (!s.alive) return [];
   if (s.prison)
     return [
       { key: 'cell', title: s.prison.facilityName, detail: 'Review your sentence', urgent: true },
     ];
+  if(attention.decision)return available('year')?[{key:'year',title:attention.decision.title,detail:attention.decision.detail,urgent:true}]:[];
+  if(attention.promotionReminder)return available('role')?[{key:'role',title:attention.validOffer?'Promotion offer waiting':'Review promotion reminder',detail:'Review or dismiss the offer; annual progression remains available.'}]:[];
+  if(!attention.optional)return [];
   const items: Priority[] = [];
   function add(key: string, title: string, detail: string, urgent = false) {
     if (!available(key)) return;
@@ -48,12 +50,13 @@ export function lifePriorities(
     }
     items.push({ key, title, detail, urgent });
   }
+  if(attention.agenda?.actionable&&attention.agenda.agenda)add('command',attention.agenda.agenda.title,'Review the available public governing choice',attention.agenda.agenda.isEmergency||attention.agenda.stabilityScore<55);
   const h = home(s),
     visit = h.lastYear !== s.currentYear ? invitations(s)[0] : undefined;
   const illness = s.deepLife?.activeIllnesses[0];
   const promise = due(s);
   const support = supportFrom(s);
-  const ship = activeFreightManifest(s,c);
+  const ship = attention.freight;
   const shift = localShift(s);
   const story = s.world?.pulse?.story;
   const children = getPlayableChildren(s);
@@ -61,7 +64,7 @@ export function lifePriorities(
     add(
       'bacta',
       s.activeInjury?.name || 'Low health',
-      s.stats.health + '/100 health · Open the med-bay',
+      s.stats.health + '/100 health · '+(attention.medbay.lock??'Review available med-bay treatment'),
       true,
     );
   if (illness) add('health', illness.name, illness.severity + ' illness · Find treatment', true);
@@ -150,7 +153,7 @@ export function lifePriorities(
   const local=s.settlements?.worlds[s.currentPlanetId]?.project ? settlementView(s,c) : undefined;
   if(local&&local.choices.some(v=>['staff','coordinate','volunteer'].includes(v.ticket.action)&&!v.lock))
     add('local-world','Help your local community',local.planet.name+' · An optional local service contribution');
-  const front = frontPriority(s);
+  const front = attention.front;
   if (front) add('frontlines',front.title,front.detail,front.urgent);
   const estate = housePriority(s);
   if (estate) add('bloodlines', estate.title, estate.detail, estate.urgent);
@@ -185,7 +188,7 @@ export function lifePriorities(
       ship.item + ' · Check your delivery',
       true,
     );
-  if (s.currentJobId && checkPromotionEligibility(s, c).eligible)
+  if (attention.promotionReady)
     add('role', 'Promotion available', 'Review your next rank');
   if (support)
     add('support', 'A day off with ' + support.p.name, 'Accept help from someone you trust');
@@ -211,7 +214,7 @@ export function lifePriorities(
   if (story && [3, 10, 25].includes(s.currentYear - story.start))
     add('last-seat', 'A message from Ryloth', 'Read the latest chapter of The Last Seat');
   if (shift&&(!currentCause||s.sandboxRules?.challenge!=null)) add('last-seat', shift + ' at your port', 'See what changed in the local economy');
-  if (s.age >= ADULT_AGE && s.activeSieges?.length)
+  if (attention.sieges.length)
     add('wars', 'Siege in progress', 'See the front lines');
   if (s.age >= 50 && children.length && !children.some((r) => r.id === s.designatedHeirId))
     add('people', 'Choose an heir', children.length + ' eligible · Preview the estate');

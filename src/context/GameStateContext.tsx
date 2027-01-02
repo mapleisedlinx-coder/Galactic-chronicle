@@ -448,10 +448,14 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
           if (loadRequestRef.current !== reqId) return null;
           if (activate) activateEraData(eraId, hydrated);
           return hydrated;
-        } catch {
+        } catch (error) {
           if (loadRequestRef.current === reqId) {
-            dispatch({ type: 'SET_CATALOG_ERROR', error:
-              'Unable to load the complete era data. Your saved life has not been changed. Check your connection and try again.' });
+            const kind=(error as {kind?:string}|null)?.kind;
+            dispatch({ type: 'SET_CATALOG_ERROR', error: kind==='invalid'
+              ? 'Era data is invalid or belongs to another build. Your saved life has not been changed. Check installation or update and retry.'
+              : kind==='offline'
+              ? 'This complete era is not installed for offline play. Your saved life has not been changed. Reconnect to install its data and retry.'
+              : 'Unable to load the complete era data. Your saved life has not been changed. Check your connection and try again.' });
           }
           return null;
         } finally {

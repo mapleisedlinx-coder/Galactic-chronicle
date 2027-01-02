@@ -1,3 +1,4 @@
+import {lifeDecisionBusy} from './lifeAvailability';
 import { activeWorldCondition } from './livingGalaxy/world';
 import { namedPlanetVisual } from './loreVisuals';
 import { horizonPriority } from './horizonAtlas';
@@ -47,9 +48,7 @@ export function surroundings(s: CharacterState, c: GameCatalog) {
 // Only offer a direct route on the title screen if another modal will not intercept it.
 // Recheck availability against the live directory once the save and its era have loaded.
 export function resumeFocus(s: CharacterState | null): Priority | undefined {
-  if (!s?.alive || s.prison || s.pendingEventId || s.pendingTransitionId ||
-      s.pendingCareerMilestoneId || s.pendingPromotionOffer || s.electionState?.pendingResolution ||
-      s.worldStory?.pendingArrival || s.frontier?.pendingTransit) return;
+  if (!s||lifeDecisionBusy(s)||s.pendingProceduralEvent) return;
   if (s.activeInjury || s.stats.health < 75)
     return { key: 'bacta', title: s.activeInjury?.name ?? 'Low health', detail: 'Open med-bay', urgent: true };
   if (s.deepLife?.activeIllnesses[0])

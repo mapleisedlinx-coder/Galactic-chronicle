@@ -8,6 +8,7 @@ import { BookOpen, ChevronDown } from 'lucide-react';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
+import {NavigationSnapshotContext} from './components/navigationSnapshotContext';
 import { DirectoryContext, focusPanel, revealSection, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { inStory } from './engine/lifeFlow';
@@ -59,9 +60,8 @@ import type { LifeSubTabId } from './components/LifePanel';
 import {
   PRIMARY_TAB_LABELS,
   buildBreadcrumbTrail,
-  computeNextTurnDirective,
-  computePrioritySuggestions,
-  computeTabBadges,
+  computeNavigationSnapshot,
+  currentNavigationDirective,
   getLifeStageProfile,
   getVisiblePrimaryTabs,
   saveNavigationPrefs,
@@ -678,34 +678,30 @@ function AppInner({ resume }: { resume: boolean }) {
     [state]
   );
 
-  const tabBadges = useMemo(
-    () => (state ? computeTabBadges(state, catalog, unreadEventNotice) : null),
-    [state, catalog, unreadEventNotice]
-  );
-  const activeTabBadge = tabBadges?.[activeTab] ?? null;
-
-  const nextTurnDirective = useMemo(
-    () => (state ? computeNextTurnDirective(state, catalog) : null),
-    [state, catalog]
-  );
-
-  const prioritySuggestions = useMemo(
-    () => (state ? computePrioritySuggestions(state, catalog, nextTurnDirective?.id) : []),
-    [state, catalog, nextTurnDirective]
-  );
+  const navigationSnapshot=useMemo(
+    ()=>state&&catalogReady?computeNavigationSnapshot(state,catalog,unreadEventNotice):null,
+    [state,catalog,catalogReady,unreadEventNotice]);
+  const tabBadges=navigationSnapshot?.badges??null;
+  const activeTabBadge=tabBadges?.[activeTab]??null;
+  const nextTurnDirective=navigationSnapshot?.directive??null;
+  const prioritySuggestions=navigationSnapshot?.suggestions??[];
 
   const handleJumpToBadgeItem = useCallback(
     (item: TabBadgeItem) => {
+      if(!state||latestStateRef.current!==state||!tabBadges?.[item.targetTab]?.items.some(current=>current.text===item.text&&current.targetSubTab===item.targetSubTab&&current.scrollTargetId===item.scrollTargetId&&current.status===item.status))return;
       handleSwitchTab(item.targetTab, {
         targetSubTab: item.targetSubTab,
         scrollTargetId: item.scrollTargetId,
       });
     },
-    [handleSwitchTab]
+    [handleSwitchTab,state,latestStateRef,tabBadges]
   );
 
   const handleExecuteTurnDirective = useCallback(
     (directive: TurnDirective) => {
+      if(!state||latestStateRef.current!==state||!navigationSnapshot)return;
+      const current=currentNavigationDirective(navigationSnapshot,directive);if(!current)return;
+      directive=current;
       if (directive.actionKind === 'age_up') {
         handleAgeUp();
       } else if (directive.actionKind === 'medbay') {
@@ -729,7 +725,7 @@ function AppInner({ resume }: { resume: boolean }) {
         });
       }
     },
-    [handleAgeUp, handleMedbayTreat, handleSwitchTab]
+    [handleAgeUp, handleMedbayTreat, handleSwitchTab,state,navigationSnapshot,latestStateRef]
   );
 
   if (phase !== 'title' && state && loadedEraId !== state.eraId) {
@@ -877,6 +873,7 @@ function AppInner({ resume }: { resume: boolean }) {
   return (
     <HubLocation.Provider value={{section: stageTabLabels[activeTab],
       station: isJobThemeActive ? station : undefined, factionId: state.factionId, place: [(catalog.planets.find(p=>p.id === state.currentPlanetId)?.name ?? state.homeworld),currentFaction?.shortName].filter(Boolean).join(' · ')}}>
+    <NavigationSnapshotContext.Provider value={navigationSnapshot}>
     <DirectoryContext.Provider value={quickJumpDestinations}>
     <div
       data-testid="datapad-shell"
@@ -1035,7 +1032,7 @@ function AppInner({ resume }: { resume: boolean }) {
                   setQuickJumpOpen(true);
                 }}
                 aria-label="Find a feature"
-                className="min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
+                className="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-[var(--theme-border,rgba(255,255,255,0.14))] bg-[var(--theme-surface,#11151B)] text-[#ECEFF4] hover:border-[var(--theme-accent,#D98A2B)] text-xs font-semibold whitespace-nowrap shrink-0"
               >
                 <Search className="w-3.5 h-3.5 text-[var(--theme-accent,#D98A2B)] shrink-0" aria-hidden="true" />
                 <span>Find features</span>
@@ -1723,6 +1720,7 @@ function AppInner({ resume }: { resume: boolean }) {
       {recoveryJson&&<section role="dialog" aria-modal="true" aria-label="Recovery save JSON" className="fixed inset-0 z-[150] bg-black/85 p-4 grid place-items-center"><div className="w-full max-w-lg bg-[#11151B] text-white rounded-xl p-4 space-y-3"><h2 className="font-bold">Copy your current life JSON</h2><textarea data-testid="recovery-save-json" aria-label="Recoverable save JSON" readOnly value={recoveryJson} className="w-full min-h-[220px] bg-[#090B0E] rounded p-3 font-mono text-xs"/><button type="button" className="min-h-[44px] w-full border border-white/20 rounded" onClick={()=>setRecoveryJson(null)}>Done</button></div></section>}
     </div>
     </DirectoryContext.Provider>
+    </NavigationSnapshotContext.Provider>
     </HubLocation.Provider>
   );
 }

@@ -183,6 +183,8 @@ export interface LoadEraDataOptions {
   basePath?: string;
   fetcher?: (url: string) => Promise<unknown>;
   forceReload?: boolean;
+  /** An explicit source version within this fetcher/base namespace. */
+  sourceKey?: string;
 }
 
 export type LoadEraJobsOptions = LoadEraDataOptions;
@@ -292,6 +294,8 @@ export interface LoreEntry {
 }
 
 export interface GameCatalog {
+  /** Runtime-only provenance of validated complete era registries; not saved. */
+  catalogSource?: Readonly<{key:string;revision:number}>;
   eras: EraData[];
   factions: FactionData[];
   jobs: JobData[];

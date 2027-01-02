@@ -169,7 +169,7 @@ export function resolveTransitionContinuationJob(
     if (targetEraId) {
       const fromCatalog = (catalog.jobs ?? []).filter((j) => j.era.includes(targetEraId));
       if (fromCatalog.length > 0) return fromCatalog;
-      const fromCache = cachedEraJobs(targetEraId);
+      const fromCache = cachedEraJobs(targetEraId,catalog);
       if (fromCache && fromCache.length > 0) return fromCache.filter(j => j.era.includes(targetEraId));
       return [];
     }
@@ -378,7 +378,7 @@ export function resolveEraTransition(
   // Confirm the actual boundary and destination catalog before any choice,
   // stat changes, random rolls, office changes or other consequences.
   const loaded=catalog.jobs.filter(job=>job.era.includes(transition.to_era));
-  const targetRows=loaded.length?loaded:cachedEraJobs(transition.to_era)??[];
+  const targetRows=loaded.length?loaded:cachedEraJobs(transition.to_era,catalog)??[];
   const readiness=historicalTransitionReadiness(state,transition,catalog,targetRows);
   if(!readiness.eligible)return {state,success:false,message:readiness.reason??'Historical transition unavailable.',nextEraId:state.eraId};
   if(!loaded.length)catalog={...catalog,jobs:[...catalog.jobs,...targetRows]};

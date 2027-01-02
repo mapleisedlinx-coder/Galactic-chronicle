@@ -1,4 +1,5 @@
 import { routedTab, migrateLegacyTabId } from './tabs';
+import type {AttentionStatus} from './attention';
 import type { PrimaryTabId } from './tabs';
 
 export interface NavigationPrefs {
@@ -14,6 +15,7 @@ export interface NavigationPrefs {
 
 export interface TabBadgeItem {
   text: string;
+  status?: AttentionStatus;
   targetTab: PrimaryTabId;
   targetSubTab?: string;
   scrollTargetId?: string;

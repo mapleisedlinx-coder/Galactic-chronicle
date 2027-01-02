@@ -30,3 +30,8 @@ export {
   detectHorizontalSwipe,
   getAdjacentTab,
 } from './navigation/history';
+
+export { computeNavigationSnapshot,currentNavigationDirective } from './navigation/snapshot';
+export type {NavigationSnapshot} from './navigation/snapshot';
+export {readNavigationAttention} from './navigation/attention';
+export type {NavigationAttention,AttentionStatus} from './navigation/attention';

@@ -23,7 +23,7 @@ export function verifiedHistoricalCareer(state:CharacterState,catalog:GameCatalo
   }
  }
  const job=elected?electedJob:id?(catalog.jobs.find(j=>j.id===id&&j.era.includes(state.eraId))??
-   cachedEraJobs(state.eraId)?.find(j=>j.id===id&&j.era.includes(state.eraId))):undefined;
+   cachedEraJobs(state.eraId,catalog)?.find(j=>j.id===id&&j.era.includes(state.eraId))):undefined;
  const open=verifiedOpenCareerRow(state,job);
  if(!job||!open)return;
  const row=state.careerHistory[open.historyIndex];

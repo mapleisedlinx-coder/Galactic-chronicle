@@ -13,41 +13,67 @@ import type {
 } from '../types';
 import { getEraById } from '../catalogIndex';
 import { withServiceJobs } from '../serviceJobCatalog';
+import {offlineCatalogSourceKey,catalogAssetUrl,readVerifiedInstalledCatalogResponse,verifyCatalogPayload} from '../offlineCatalogIdentity';
 
 export const DEFAULT_DATA_BASE_PATH = './data';
 
 export const DEFAULT_JOBS_BASE_PATH = DEFAULT_DATA_BASE_PATH;
 
-const eraJobs = new Map<string, JobData[]>();
-const eraEvents = new Map<string, EventData[]>();
 
-// The cache is private. Career continuity may read previous postings but cannot invalidate them.
-export function cachedEraJobs(eraId: string): JobData[] | undefined {
-  return eraJobs.get(eraId);
+/** Process-local source provenance only. Never a save field. */
+type SourceIdentity = NonNullable<GameCatalog['catalogSource']>;
+type EraRows = { jobs: JobData[]; events: EventData[] };
+type SharedRows = Pick<GameCatalog,'transitions'|'planets'|'starships'|'forcePowers'|'careerMilestones'|'activities'>;
+type Snapshot = { identity: SourceIdentity; shared: SharedRows; eras: Map<string,EraRows> };
+type Parts = SharedRows & EraRows & { catalogSource: SourceIdentity };
+type Scope = {
+  key:string; epoch:number; snapshot?:Snapshot;
+  staged: Map<string,Promise<unknown[]>>; standalone:Map<string,unknown[]>;
+  pending:Map<string,Promise<Parts>>; stagedShared?:Promise<SharedRows>; refresh?:{era:string;promise:Promise<Parts>};
+};
+const scopes=new Map<string,Scope>();
+const fetcherIds=new WeakMap<NonNullable<LoadEraDataOptions['fetcher']>,number>();
+let nextFetcherId=0, nextRevision=0;
+function sourceKey(options:LoadEraDataOptions={}):string {
+ let custom=0;
+ if(options.fetcher){custom=fetcherIds.get(options.fetcher)??++nextFetcherId;fetcherIds.set(options.fetcher,custom);}
+ return JSON.stringify([offlineCatalogSourceKey(options.basePath??DEFAULT_DATA_BASE_PATH),custom,options.sourceKey??null]);
 }
-
-export function findCachedJob(jobId: string): JobData | undefined {
-  for (const jobs of eraJobs.values()) {
-    const job = jobs.find(item => item.id === jobId);
-    if (job) return job;
-  }
+function scopeFor(options:LoadEraDataOptions):Scope {
+ const key=sourceKey(options);let scope=scopes.get(key);
+ if(!scope){scope={key,epoch:0,staged:new Map(),standalone:new Map(),pending:new Map()};scopes.set(key,scope);}
+ return scope;
 }
-
-export function clearEraJobsCache(eraId?: string): void {
-  if (eraId) eraJobs.delete(eraId);
-  else eraJobs.clear();
+function current(scope:Scope,epoch:number){return scopes.get(scope.key)===scope&&scope.epoch===epoch;}
+export class CatalogLoadError extends Error {
+ constructor(readonly kind:'offline'|'unavailable'|'invalid'|'superseded',message:string){super(message);this.name='CatalogLoadError';}
 }
-
-export function clearEraDataCaches(eraId?: string): void {
-  clearEraJobsCache(eraId);
-  if (eraId) {
-    eraEvents.delete(eraId);
-  } else {
-    eraEvents.clear();
-    for (const resource of sharedCatalogs) resource.clear();
-  }
+function superseded(){return new CatalogLoadError('superseded','A newer catalog request replaced this load.');}
+function invalidate(scope:Scope){scope.epoch++;scope.pending.clear();scope.staged.clear();scope.stagedShared=undefined;scope.refresh=undefined;}
+/** Historical/transition fallback requires the exact active complete snapshot,
+ * not an independently fetched preview or a differently versioned registry. */
+export function cachedEraJobs(eraId:string,catalog?:GameCatalog):JobData[]|undefined {
+ const identity=catalog?.catalogSource;
+ if(!identity)return undefined;
+ const active=scopes.get(identity.key)?.snapshot;
+ return active?.identity===identity?active.eras.get(eraId)?.jobs:undefined;
 }
-
+export function findCachedJob(jobId:string,options:LoadEraDataOptions={}):JobData|undefined {
+ const s=scopes.get(sourceKey(options));if(!s)return;
+ for(const era of s.snapshot?.eras.values()??[]){const job=era.jobs.find(x=>x.id===jobId);if(job)return job;}
+ for(const [key,rows] of s.standalone){if(key.startsWith('jobs_')){const job=(rows as JobData[]).find(x=>x.id===jobId);if(job)return job;}}
+}
+export function clearEraJobsCache(eraId?:string):void{
+ for(const s of scopes.values()){
+   invalidate(s);
+   if(eraId){s.snapshot?.eras.delete(eraId);s.standalone.delete('jobs_'+eraId);}
+   else{if(s.snapshot)s.snapshot.eras.clear();for(const key of s.standalone.keys())if(key.startsWith('jobs_'))s.standalone.delete(key);}
+ }
+}
+export function clearEraDataCaches(eraId?:string):void{
+ if(!eraId){for(const s of scopes.values())invalidate(s);scopes.clear();return;}
+ for(const s of scopes.values()){invalidate(s);s.snapshot?.eras.delete(eraId);s.standalone.delete('jobs_'+eraId);s.standalone.delete('events_'+eraId);}
+}
 function dataUrl(file: string, basePath = DEFAULT_DATA_BASE_PATH): string {
   return basePath.replace(/\/+$/, '') + '/' + file + '.json';
 }
@@ -85,160 +111,141 @@ function readLocalJsonViaXhr(url: string): Promise<unknown> {
   });
 }
 
-async function fetchJsonArray<T>(
-  url: string,
-  label: string,
-  fetcher?: (url: string) => Promise<unknown>
-): Promise<T[]> {
-  let payload: unknown;
-  if (fetcher) {
-    payload = await fetcher(url);
-  } else {
-    try {
-      const response = await fetch(url, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!response.ok && response.status !== 0) {
-        throw new Error(`Failed to fetch ${label} from ${url} (HTTP ${response.status})`);
-      }
-      payload = await response.json();
-    } catch (fetchErr) {
-      // Android WebView offline APKs running on file:// can block fetch() while permitting XHR
-      const isFileProtocol =
-        typeof window !== 'undefined' && window.location?.protocol === 'file:';
-      if (isFileProtocol) {
-        payload = await readLocalJsonViaXhr(url);
-      } else {
-        throw fetchErr;
-      }
-    }
-  }
-  if (!Array.isArray(payload)) {
-    throw new Error(`Invalid ${label} payload at ${url}: expected JSON array.`);
-  }
-  if (payload.length === 0 || payload.some(row => !row || typeof row !== 'object' ||
-      typeof (row as { id?: unknown }).id !== 'string' || !(row as { id: string }).id.trim())) {
-    throw new Error(`Invalid ${label} payload at ${url}: expected nonempty registry rows with IDs.`);
-  }
-  return payload as T[];
+
+function immutable<T>(input:T):T{
+ // The authored JSON is data only; copy before freezing so a supplied fetcher
+ // cannot mutate published nested rows or be mutated by our catalog.
+ const snapshot=typeof structuredClone==='function'?structuredClone(input):JSON.parse(JSON.stringify(input)) as T;
+ function freeze(value:unknown){if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const v of Object.values(value))freeze(v);Object.freeze(value);}}
+ freeze(snapshot);return snapshot;
 }
-
-async function loadEraRows<T>(
-  eraId: string,
-  kind: 'jobs' | 'events',
-  cache: Map<string, T[]>,
-  urlFor: (eraId: string, basePath?: string) => string,
-  options: LoadEraDataOptions
-): Promise<T[]> {
-  if (!eraId) throw new Error(`Cannot load era ${kind} without a valid eraId.`);
-  const cached = cache.get(eraId);
-  if (cached && !options.forceReload) return cached;
-
-  const url = urlFor(eraId, options.basePath);
-  const raw = await fetchJsonArray<T>(url, `${kind} for era "${eraId}"`, options.fetcher);
-  const rows = kind === 'jobs' ? withCivilianInstitutionJobs(eraId,withServiceJobs(eraId,raw as JobData[])) as T[] : raw;
-  cache.set(eraId, rows);
-  return rows;
+async function fetchJsonArray<T>(url:string,label:string,options:LoadEraDataOptions):Promise<T[]>{
+ let payload:unknown;
+ if(options.fetcher){payload=await options.fetcher(url);}
+ else{
+   const exactUrl=catalogAssetUrl(url);
+   try{
+     const response=await readVerifiedInstalledCatalogResponse(exactUrl)??await fetch(exactUrl,{headers:{Accept:'application/json'}});
+     if(!response.ok&&response.status!==0)throw new CatalogLoadError('unavailable','Unable to load '+label+' (HTTP '+response.status+').');
+     try{payload=await response.json();}catch{throw new CatalogLoadError('invalid','Invalid JSON for '+label+'.');}
+   }catch(err){
+     if(err instanceof CatalogLoadError&&err.kind==='invalid')throw err;
+     if(typeof window!=='undefined'&&window.location?.protocol==='file:')payload=await readLocalJsonViaXhr(url);
+     else if(err instanceof CatalogLoadError)throw err;
+     else throw new CatalogLoadError(typeof navigator!=='undefined'&&navigator.onLine===false?'offline':'unavailable','Unable to load '+label+'.');
+   }
+   if(!await verifyCatalogPayload(exactUrl,payload))throw new CatalogLoadError('invalid','Catalog content does not match the installed build: '+label+'.');
+ }
+ if(!Array.isArray(payload))throw new CatalogLoadError('invalid','Invalid '+label+' payload at '+url+': expected JSON array.');
+ if(!payload.length||payload.some(row=>!row||typeof row!=='object'||typeof row.id!=='string'||!row.id.trim()))
+   throw new CatalogLoadError('invalid','Invalid '+label+' payload at '+url+': expected nonempty registry rows with IDs.');
+ if(new Set(payload.map(row=>row.id)).size!==payload.length)throw new CatalogLoadError('invalid','Duplicate registry IDs in '+label+'.');
+ return payload as T[];
 }
-
-export function loadJobsForEra(eraId: string, options: LoadEraDataOptions = {}): Promise<JobData[]> {
-  return loadEraRows(eraId, 'jobs', eraJobs, getEraJobsUrl, options);
+function jobsValid(rows:JobData[],eraId:string){
+ return rows.every(job=>Array.isArray(job.era)&&job.era.includes(eraId)&&typeof job.title==='string'&&Number.isFinite(job.rankTier)&&job.requirements&&job.riskLevel);
 }
-
-export function loadEventsForEra(eraId: string, options: LoadEraDataOptions = {}): Promise<EventData[]> {
-  return loadEraRows(eraId, 'events', eraEvents, getEraEventsUrl, options);
+function eventsValid(rows:EventData[]){return rows.every(event=>typeof event.title==='string'&&Array.isArray(event.choices)&&event.choices.length>0);}
+function sharedValid(file:string,rows:unknown[]):boolean{
+ switch(file){
+ case 'transitions':return (rows as EraTransition[]).every(row=>!!row.from_era&&!!row.to_era&&!!row.faction_outcomes);
+ case 'planets':return (rows as PlanetData[]).every(row=>typeof row.name==='string'&&!!row.controlling_faction_by_era);
+ case 'starships':return (rows as StarshipData[]).every(row=>typeof row.name==='string'&&Array.isArray(row.eras)&&Number.isFinite(row.price));
+ case 'force_powers':return (rows as ForcePowerData[]).every(row=>typeof row.name==='string'&&Number.isFinite(row.min_force_stat));
+ case 'career_milestones':return (rows as CareerMilestoneData[]).every(row=>Array.isArray(row.choices)&&row.choices.length>0);
+ case 'activities':return (rows as ActivityData[]).every(row=>typeof row.name==='string'&&Number.isFinite(row.cost));
+ default:return false;
+ }
 }
-
-// Only successful reads replace the cache. Failed refreshes leave the last good data available.
-function sharedCatalog<T>(file: string, label: string) {
-  let cached: T[] | undefined;
-  const url = (basePath = DEFAULT_DATA_BASE_PATH) => dataUrl(file, basePath);
-  async function load(options: LoadEraDataOptions = {}): Promise<T[]> {
-    if (cached && !options.forceReload) return cached;
-    cached = await fetchJsonArray<T>(url(options.basePath), label, options.fetcher);
-    return cached;
-  }
-  return { url, load, clear: () => { cached = undefined; } };
+async function readRows(s:Scope,epoch:number,file:string,options:LoadEraDataOptions):Promise<unknown[]>{
+ const key=epoch+':'+file;let pending=s.staged.get(key);if(pending)return pending;
+ pending=(async()=>{
+   const jobs=file.startsWith('jobs_'),events=file.startsWith('events_'),era=file.slice(jobs?5:7);
+   const raw=await fetchJsonArray<unknown>(dataUrl(jobs?'jobs_'+encodeURIComponent(era.trim()):events?'events_'+encodeURIComponent(era.trim()):file,options.basePath),file,options);
+   let rows=raw;
+   if(jobs){
+     if(!jobsValid(raw as JobData[],era))throw new CatalogLoadError('invalid','Malformed jobs for '+era+'.');
+     rows=withCivilianInstitutionJobs(era,withServiceJobs(era,raw as JobData[]));
+     if(!jobsValid(rows as JobData[],era)||new Set((rows as JobData[]).map(j=>j.id)).size!==rows.length)throw new CatalogLoadError('invalid','Malformed jobs for '+era+'.');
+   }else if(events?!eventsValid(raw as EventData[]):!sharedValid(file,raw)){
+     throw new CatalogLoadError('invalid',events?'Malformed events for '+era+'.':'Malformed shared galactic registry '+file+'.');
+   }
+   if(!current(s,epoch))throw superseded();
+   return immutable(rows);
+ })();
+ s.staged.set(key,pending);
+ // Keep only in-flight requests. A successful staged row is NOT committed
+ // unless the complete required cohort validates; failures retry all rows.
+ void pending.finally(()=>{if(s.staged.get(key)===pending)s.staged.delete(key);}).catch(()=>{});
+ return pending;
 }
-
-const transitions = sharedCatalog<EraTransition>('transitions', 'galactic transitions');
-const planets = sharedCatalog<PlanetData>('planets', 'galactic planets');
-const starships = sharedCatalog<StarshipData>('starships', 'galactic starships');
-const forcePowers = sharedCatalog<ForcePowerData>('force_powers', 'Force powers');
-const careerMilestones = sharedCatalog<CareerMilestoneData>('career_milestones', 'career milestones');
-const activities = sharedCatalog<ActivityData>('activities', 'galactic activities');
-const sharedCatalogs = [transitions, planets, starships, forcePowers, careerMilestones, activities];
-
-export const { load: loadTransitions, url: getTransitionsUrl } = transitions;
-export const { load: loadPlanets, url: getPlanetsUrl } = planets;
-export const { load: loadStarships, url: getStarshipsUrl } = starships;
-export const { load: loadForcePowers, url: getForcePowersUrl } = forcePowers;
-export const { load: loadCareerMilestones, url: getCareerMilestonesUrl } = careerMilestones;
-export const { load: loadActivities, url: getActivitiesUrl } = activities;
-
-/**
- * Hydrates a base catalog with ONLY the requested era's `data/jobs_[era_id].json`,
- * `data/events_[era_id].json`, `data/transitions.json`, and expansion catalogs
- * (`planets.json`, `starships.json`, `force_powers.json`, `career_milestones.json`, `activities.json`).
- */
-export async function hydrateCatalogForEra(
-  baseCatalog: GameCatalog,
-  eraId: string,
-  options: LoadEraDataOptions = {}
-): Promise<GameCatalog> {
-  if (!getEraById(baseCatalog, eraId)) throw new Error('Unknown galactic era: ' + eraId);
-  const [
-    eraJobs,
-    eraEvents,
-    transitions,
-    planets,
-    starships,
-    forcePowers,
-    careerMilestones,
-    activities,
-  ] = await Promise.all([
-    loadJobsForEra(eraId, options),
-    loadEventsForEra(eraId, options),
-    loadTransitions(options),
-    loadPlanets(options),
-    loadStarships(options),
-    loadForcePowers(options),
-    loadCareerMilestones(options),
-    loadActivities(options),
-  ]);
-
-  const invalidJobs = eraJobs.some(job => !Array.isArray(job.era) || !job.era.includes(eraId) ||
-    typeof job.title !== 'string' || !Number.isFinite(job.rankTier) || !job.requirements || !job.riskLevel);
-  const invalidEvents = eraEvents.some(event => typeof event.title !== 'string' || !Array.isArray(event.choices) || event.choices.length === 0);
-  if (invalidJobs || invalidEvents) {
-    clearEraDataCaches(eraId);
-    throw new Error('Malformed jobs or events for ' + eraId + '.');
-  }
-  const invalidShared =
-    transitions.some(row => !row.from_era || !row.to_era || !Array.isArray(row.faction_outcomes) && !row.faction_outcomes) ||
-    planets.some(row => typeof row.name !== 'string' || !row.controlling_faction_by_era) ||
-    starships.some(row => typeof row.name !== 'string' || !Array.isArray(row.eras) || !Number.isFinite(row.price)) ||
-    forcePowers.some(row => typeof row.name !== 'string' || !Number.isFinite(row.min_force_stat)) ||
-    careerMilestones.some(row => !Array.isArray(row.choices) || !row.choices.length) ||
-    activities.some(row => typeof row.name !== 'string' || !Number.isFinite(row.cost));
-  if (invalidShared) {
-    for (const resource of sharedCatalogs) resource.clear();
-    throw new Error('Malformed shared galactic registries.');
-  }
-
-  return {
-    ...baseCatalog,
-    jobs: eraJobs,
-    events: eraEvents,
-    transitions,
-    planets,
-    starships,
-    forcePowers,
-    careerMilestones,
-    activities,
-  };
+const sharedFiles={transitions:'transitions',planets:'planets',starships:'starships',forcePowers:'force_powers',careerMilestones:'career_milestones',activities:'activities'} as const;
+function committed(s:Scope,file:string):unknown[]|undefined{
+ const a=s.snapshot;if(!a)return;
+ if(file.startsWith('jobs_'))return a.eras.get(file.slice(5))?.jobs;
+ if(file.startsWith('events_'))return a.eras.get(file.slice(7))?.events;
+ const key=(Object.keys(sharedFiles) as (keyof SharedRows)[]).find(k=>sharedFiles[k]===file);return key?a.shared[key]:undefined;
 }
-
+async function standalone<T>(file:string,options:LoadEraDataOptions={}):Promise<T[]>{
+ const s=scopeFor(options),epoch=s.epoch;
+ if(!options.forceReload){const cached=committed(s,file)??s.standalone.get(file);if(cached)return cached as T[];}
+ const rows=await readRows(s,epoch,file,options);
+ if(!current(s,epoch))throw superseded();
+ // Useful for explicit standalone callers, but not authoritative fallback.
+ s.standalone.set(file,rows);return rows as T[];
+}
+export function loadJobsForEra(eraId:string,options:LoadEraDataOptions={}):Promise<JobData[]>{
+ if(!eraId.trim())return Promise.reject(new CatalogLoadError('invalid','Cannot load era jobs without a valid eraId.'));
+ return standalone<JobData>('jobs_'+eraId.trim(),options);
+}
+export function loadEventsForEra(eraId:string,options:LoadEraDataOptions={}):Promise<EventData[]>{
+ if(!eraId.trim())return Promise.reject(new CatalogLoadError('invalid','Cannot load era events without a valid eraId.'));
+ return standalone<EventData>('events_'+eraId.trim(),options);
+}
+function sharedCatalog<T>(file:string){
+ return {url:(basePath=DEFAULT_DATA_BASE_PATH)=>dataUrl(file,basePath),load:(options:LoadEraDataOptions={})=>standalone<T>(file,options)};
+}
+export const {load:loadTransitions,url:getTransitionsUrl}=sharedCatalog<EraTransition>('transitions');
+export const {load:loadPlanets,url:getPlanetsUrl}=sharedCatalog<PlanetData>('planets');
+export const {load:loadStarships,url:getStarshipsUrl}=sharedCatalog<StarshipData>('starships');
+export const {load:loadForcePowers,url:getForcePowersUrl}=sharedCatalog<ForcePowerData>('force_powers');
+export const {load:loadCareerMilestones,url:getCareerMilestonesUrl}=sharedCatalog<CareerMilestoneData>('career_milestones');
+export const {load:loadActivities,url:getActivitiesUrl}=sharedCatalog<ActivityData>('activities');
+function parts(snapshot:Snapshot,era:EraRows):Parts{return {...snapshot.shared,...era,catalogSource:snapshot.identity};}
+async function prepare(s:Scope,era:string,options:LoadEraDataOptions):Promise<Parts>{
+ const force=!!options.forceReload;
+ if(!force&&s.refresh?.era===era)return s.refresh.promise;
+ if(!force&&s.refresh){try{await s.refresh.promise;}catch{/* retry only the same source */}return prepare(s,era,options);}
+ if(!force){
+   const snap=s.snapshot,existing=snap?.eras.get(era);if(snap&&existing)return parts(snap,existing);
+   const pending=s.pending.get(era);if(pending)return pending;
+ }else invalidate(s);
+ const epoch=s.epoch,opening=s.snapshot;
+ const load=(file:string)=>readRows(s,epoch,file,options);
+ const pending=(async()=>{
+   const shared=force||!opening?(s.stagedShared??=Promise.all(Object.entries(sharedFiles).map(async([key,file])=>[key,await load(file)] as const)).then(entries=>Object.fromEntries(entries) as SharedRows)):Promise.resolve(opening.shared);
+   const [jobs,events,stagedShared]=await Promise.all([load('jobs_'+era),load('events_'+era),shared]);
+   if(!current(s,epoch))throw superseded();
+   // Normal concurrent first loads may share one staged immutable source; use
+   // its committed shared snapshot (same exact identity) rather than replacing
+   // it and discarding another era. Forced reload commits a wholly new snapshot.
+   let snap=s.snapshot;
+   if(force||!snap){
+     snap={identity:Object.freeze({key:s.key,revision:++nextRevision}),shared:stagedShared,eras:new Map()};
+     s.snapshot=snap;s.standalone.clear();
+   }
+   const data={jobs:jobs as JobData[],events:events as EventData[]};
+   snap.eras.set(era,data);
+   return parts(snap,data);
+ })();
+ s.pending.set(era,pending);if(force)s.refresh={era,promise:pending};
+ void pending.finally(()=>{if(s.pending.get(era)===pending)s.pending.delete(era);if(s.refresh?.promise===pending)s.refresh=undefined;if(current(s,epoch)&&s.pending.size===0)s.stagedShared=undefined;}).catch(()=>{});
+ return pending;
+}
+export async function hydrateCatalogForEra(baseCatalog:GameCatalog,eraId:string,options:LoadEraDataOptions={}):Promise<GameCatalog>{
+ if(!getEraById(baseCatalog,eraId))throw new CatalogLoadError('invalid','Unknown galactic era: '+eraId);
+ return {...baseCatalog,...await prepare(scopeFor(options),eraId,options)};
+}
 /**
  * Startup helper that resolves the target era and dynamically fetches
  * `data/jobs_[era_id].json`, `data/events_[era_id].json`, and `data/transitions.json`.

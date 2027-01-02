@@ -9,10 +9,25 @@ export interface QuickJumpDestination {
   category: string;
   keywords: string;
   locked?: string;
+  readiness?: {status:'ready'|'review'|'locked'|'absent'|'loading';reason?:string};
   actionId?: string;
   tab?: PrimaryTabId | 'menu';
   view?: string;
   action: () => void;
+}
+
+// Shared render-only projection; canonical readiness comes from wayfinding.
+export function destinationReadiness(d:QuickJumpDestination) {
+  if(d.locked&&(!d.readiness||d.readiness.status==='ready'||d.readiness.status==='review'))return {status:'locked' as const,reason:d.locked};
+  return d.readiness??{status:d.locked?'locked' as const:'ready' as const,reason:d.locked};
+}
+export function destinationCanVisit(d:QuickJumpDestination) {const {status}=destinationReadiness(d);return !d.locked&&(status==='ready'||status==='review');}
+export function destinationStatusLabel(d:QuickJumpDestination) {
+  return {ready:'Ready',review:'Review',locked:'Locked',absent:'Unavailable',loading:'Loading'}[destinationReadiness(d).status];
+}
+export function destinationMatchesAvailability(d:QuickJumpDestination,filter:'all'|'ready'|'review'|'locked') {
+  const {status}=destinationReadiness(d);
+  return filter==='all'||(filter==='locked'?!destinationCanVisit(d):status===filter);
 }
 
 interface DatapadQuickJumpModalProps {
@@ -77,7 +92,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Search"
-            className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg border border-[#253142] text-[#94A3B8] hover:text-white"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg border border-[#253142] text-[#94A3B8] hover:text-white"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -94,7 +109,10 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
                 key={dest.id}
                 type="button"
                 data-testid={`quick-jump-item-${dest.id}`}
+                data-readiness={destinationReadiness(dest).status}
+                disabled={!destinationCanVisit(dest)}
                 onClick={() => {
+                  if(!destinationCanVisit(dest))return;
                   onClose();
                   dest.action();
                 }}
@@ -109,9 +127,7 @@ export const DatapadQuickJumpModal: React.FC<DatapadQuickJumpModalProps> = ({
                       {dest.category}
                     </span>
                   </div>
-                  {dest.hint && (
-                    <div className="text-[11px] text-[#8FA0B5] truncate">{dest.hint}</div>
-                  )}
+                  <div className="text-[11px] text-[#A4B6C7] break-words">{destinationStatusLabel(dest)}{(destinationReadiness(dest).reason??dest.hint)?' · '+(destinationReadiness(dest).reason??dest.hint):''}</div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
               </button>

@@ -1,21 +1,14 @@
-import {activeAssetBuybacks} from '../recoveryArcs';
-import { frontPriority } from '../frontlines';
 import type { CharacterState, GameCatalog } from '../types';
-import { checkPromotionEligibility } from '../simulation/promotions';
-import { ADULT_AGE, getPlayableChildren } from '../enginePrimitives';
-import { ensureSagaExpansionState } from '../saga/state';
-import { ensureLivingCompanionState,quoteLivingCompanionQuest } from '../livingCompanions';
-import {activeFreightManifest} from '../freightManifest';
-import { getCanonFlashpointsForCharacter } from '../canonDivergence';
-import { youthNavigation } from './youth';
-import { getYearlySovereignAgenda } from '../sovereignAgenda';
+import { getPlayableChildren } from '../enginePrimitives';
 import type { PrimaryTabId } from './tabs';
 import type { TabBadgeItem, TabBadgeInfo } from './preferences';
+import {readNavigationAttention,type NavigationAttention} from './attention';
 
 export function computeTabBadges(
   state: CharacterState,
   catalog: GameCatalog,
-  unreadEventNotice: 'galactic' | 'character' | null = null
+  unreadEventNotice: 'galactic' | 'character' | null = null,
+  attention:NavigationAttention=readNavigationAttention(state,catalog)
 ): Record<PrimaryTabId, TabBadgeInfo> {
   const buildBadge = (
     id: PrimaryTabId,
@@ -57,7 +50,7 @@ export function computeTabBadges(
     };
   }
 
-  const youthItems = state.age <= 16 ? youthNavigation(state).badges : [];
+  const youthItems = attention.youth.badges;
 
   const chronicleCount = unreadEventNotice ? 1 : 0;
   const chronicleAlert = unreadEventNotice === 'galactic';
@@ -83,21 +76,24 @@ export function computeTabBadges(
           ]
         : [];
 
-  const promoEligible = state.currentJobId
-    ? checkPromotionEligibility(state, catalog).eligible
-    : false;
-  const espionageCritical = Boolean(state.espionage?.active && state.espionage.coverIntegrity <= 30);
-  const saga = ensureSagaExpansionState(state, catalog);
-  const activeBounty = state.bountyGuild?.activeContract ? 1 : 0;
-  const activeHeist = saga.underworldEmpire?.activeHeist ? 1 : 0;
-  const activeRescue = 0;
-  const buybackCount=activeAssetBuybacks(state).length;
-  const assetAlerts = state.prison ? 0 :
-    Number(Boolean(state.pendingCourtMartial)) + buybackCount;
-  const hasFreightManifest = !state.prison && Boolean(activeFreightManifest(state,catalog));
-  const assetCount = assetAlerts + Number(hasFreightManifest);
+  const empty=(id:PrimaryTabId)=>buildBadge(id,0,false,null,[]);
+  const chronicle=buildBadge('chronicle',chronicleCount,chronicleAlert,unreadEventNotice?'New':null,chronicleItems);
+  if(attention.decision){
+    const d=attention.decision;
+    return {chronicle,self:buildBadge('self',1,true,'Decision',[{text:d.title,targetTab:'self',targetSubTab:'overview',urgent:true,status:'mandatory'}]),path:empty('path'),galaxy:empty('galaxy'),assets:empty('assets')};
+  }
+  if(state.prison){return {chronicle,self:buildBadge('self',1,true,'Cell',[{text:`Incarcerated (${state.prison.yearsRemaining} yr left)`,targetTab:'self',targetSubTab:'cell',scrollTargetId:'life-prison',urgent:true,status:'review'}]),path:empty('path'),galaxy:empty('galaxy'),assets:empty('assets')};}
+  const promoEligible=attention.promotionReady&&(!attention.promotionReminder||attention.validOffer);
+  const promotionPending=attention.promotionReminder;
+  const espionageCritical=attention.espionage;
+  const activeBounty=Number(attention.bounty);
+  const activeHeist=Number(attention.heist);
+  const buybackCount=attention.buybacks.length;
+  const assetAlerts=attention.optional?Number(Boolean(state.pendingCourtMartial))+buybackCount:0;
+  const hasFreightManifest=!!attention.freight;
+  const assetCount=Number(!!state.pendingCourtMartial&&attention.optional)+Number(buybackCount>0)+Number(hasFreightManifest);
   const assetItems: TabBadgeItem[] = [];
-  if (!state.prison) {
+  if (attention.optional) {
     if (state.pendingCourtMartial) {
       assetItems.push({
         text: 'Court-martial pending',
@@ -118,7 +114,7 @@ export function computeTabBadges(
     }
     if (hasFreightManifest) {
       assetItems.push({
-        text: 'Active freight manifest',
+        text: 'Review active freight manifest',status:'review',
         targetTab: 'assets',
         targetSubTab: 'wealth',
         scrollTargetId: 'trade-winds',
@@ -126,30 +122,20 @@ export function computeTabBadges(
     }
   }
 
-  const urgentFrontline = Boolean(frontPriority(state)?.urgent);
-  const sovereignAgendaSnap = getYearlySovereignAgenda(state, catalog);
+  const urgentFrontline = Boolean(attention.front?.urgent);
+  const sovereignAgendaSnap = attention.agenda;
   const sovereignAgendaPending = Boolean(
-    sovereignAgendaSnap.actionable
+    sovereignAgendaSnap?.actionable
   );
   const sovereignAgendaAlert = Boolean(
     sovereignAgendaPending &&
-      (sovereignAgendaSnap.stabilityScore < 55 || sovereignAgendaSnap.effectiveTier >= 15)
+      ((sovereignAgendaSnap?.stabilityScore??100) < 55 || (sovereignAgendaSnap?.effectiveTier??0) >= 15)
   );
-  const pathCount =
-    (promoEligible ? 1 : 0) +
-    (state.pendingPromotionOffer ? 1 : 0) +
-    (state.pendingCareerMilestoneId ? 1 : 0) +
-    (espionageCritical ? 1 : 0) +
-    activeBounty +
-    activeHeist +
-    activeRescue +
-    (urgentFrontline ? 1 : 0) +
-    (sovereignAgendaPending ? 1 : 0) +
-    youthItems.length;
   const pathItems: TabBadgeItem[] = [];
   if (sovereignAgendaPending) {
     pathItems.push({
-      text: sovereignAgendaSnap.agenda?.isEmergency
+      status:'actionable',
+      text: sovereignAgendaSnap?.agenda?.isEmergency
         ? 'Stability crisis awaiting decree'
         : 'Yearly Sovereign Agenda awaiting decree',
       targetTab: 'path',
@@ -158,29 +144,14 @@ export function computeTabBadges(
       urgent: sovereignAgendaAlert,
     });
   }
-  if (promoEligible) {
+  if (promoEligible || promotionPending) {
     pathItems.push({
-      text: 'Promotion eligible',
+      text: promoEligible?'Promotion eligible':'Review or dismiss promotion reminder',
+      status:promotionPending?'deferrable':'actionable',
       targetTab: 'path',
       targetSubTab: 'duty',
       scrollTargetId: 'career-assignment-section',
-      urgent: true,
-    });
-  }
-  if (state.pendingPromotionOffer) {
-    pathItems.push({
-      text: 'Promotion offer waiting',
-      targetTab: 'path',
-      targetSubTab: 'duty',
-      scrollTargetId: 'career-assignment-section',
-    });
-  }
-  if (state.pendingCareerMilestoneId) {
-    pathItems.push({
-      text: 'Career milestone ready',
-      targetTab: 'path',
-      targetSubTab: 'duty',
-      scrollTargetId: 'career-assignment-section',
+      urgent: promoEligible,
     });
   }
   if (espionageCritical) {
@@ -194,7 +165,7 @@ export function computeTabBadges(
   }
   if (activeBounty > 0) {
     pathItems.push({
-      text: 'Active bounty contract',
+      text: 'Review active bounty contract',status:'review',
       targetTab: 'path',
       targetSubTab: 'missions',
       scrollTargetId: 'activities-bounty-guild-section',
@@ -203,18 +174,10 @@ export function computeTabBadges(
   }
   if (activeHeist > 0) {
     pathItems.push({
-      text: 'Active heist operation',
+      text: 'Review active heist operation',status:'review',
       targetTab: 'path',
       targetSubTab: 'syndicate',
       urgent: true,
-    });
-  }
-  if (activeRescue > 0) {
-    pathItems.push({
-      text: 'Rescue beacon active',
-      targetTab: 'path',
-      targetSubTab: 'duty',
-      scrollTargetId: 'beacon-command',
     });
   }
   if (urgentFrontline) {
@@ -226,20 +189,17 @@ export function computeTabBadges(
       urgent: true,
     });
   }
-  pathItems.push(...youthItems);
+  pathItems.push(...youthItems.map(item=>({...item,status:'actionable' as const})));
 
-  const canSeeWarAlerts = state.age >= ADULT_AGE;
-  const activeSiegesCount = canSeeWarAlerts ? (state.activeSieges ?? []).length : 0;
-  const activeConquestCount = canSeeWarAlerts && saga.activeConquest ? 1 : 0;
-  const openFlashpointsCount =
-    state.age >= 13
-      ? getCanonFlashpointsForCharacter(state, catalog).filter((fp) => fp.eligible && !fp.enacted)
-          .length
-      : 0;
-  const galaxyCount = activeSiegesCount + activeConquestCount + openFlashpointsCount;
+  const pathCount=pathItems.length;
+  const activeSiegesCount=attention.sieges.length;
+  const activeConquestCount=attention.conquest?1:0;
+  const openFlashpointsCount=attention.flashpoints.length;
+  const galaxyCount=Number(activeSiegesCount>0)+activeConquestCount+Number(openFlashpointsCount>0);
   const galaxyItems: TabBadgeItem[] = [];
   if (activeSiegesCount > 0) {
     galaxyItems.push({
+      status:'review',
       text: activeSiegesCount === 1 ? '1 active siege' : `${activeSiegesCount} active sieges`,
       targetTab: 'galaxy',
       targetSubTab: 'factions',
@@ -249,7 +209,7 @@ export function computeTabBadges(
   }
   if (activeConquestCount > 0) {
     galaxyItems.push({
-      text: 'Active planetary conquest',
+      text: 'Active planetary conquest',status:'review',
       targetTab: 'galaxy',
       targetSubTab: 'factions',
       scrollTargetId: 'factions-sieges',
@@ -258,6 +218,7 @@ export function computeTabBadges(
   }
   if (openFlashpointsCount > 0) {
     galaxyItems.push({
+      status:'actionable',
       text:
         openFlashpointsCount === 1
           ? '1 canon flashpoint available'
@@ -268,23 +229,11 @@ export function computeTabBadges(
     });
   }
 
-  const companions = ensureLivingCompanionState(state);
-  const questReadyCount=companions.roster.filter(m=>quoteLivingCompanionQuest(state,m.companionId,m.stageOneCompleted?2:1).ready).length;
-  const prisonAlert = Boolean(state.prison);
-  const hasIllness = Boolean(state.deepLife?.activeIllnesses.length);
-  const medicalAlert = Boolean(state.activeInjury || state.stats.health < 75 || hasIllness);
-  const selfCount = prisonAlert ? 1 : Number(medicalAlert) + questReadyCount;
+  const questReadyCount=attention.companions.length;
+  const hasIllness=Boolean(state.deepLife?.activeIllnesses.length);
+  const medicalAlert=attention.medicalAlert;
+  const selfCount=Number(medicalAlert)+Number(questReadyCount>0);
   const selfItems: TabBadgeItem[] = [];
-  if (prisonAlert) {
-    const yrs = state.prison?.yearsRemaining;
-    selfItems.push({
-      text: typeof yrs === 'number' ? `Incarcerated (${yrs} yr left)` : 'Detained in prison',
-      targetTab: 'self',
-      targetSubTab: 'cell',
-      scrollTargetId: 'life-prison',
-      urgent: true,
-    });
-  } else {
     if (medicalAlert) {
       const illnessOnly = hasIllness && !state.activeInjury && state.stats.health >= 75;
       const medText =
@@ -297,6 +246,7 @@ export function computeTabBadges(
               : 'Low health (below 75)';
       selfItems.push({
         text: medText,
+        status:attention.medbay.lock||!attention.optional?'review':'actionable',
         targetTab: 'self',
         targetSubTab: 'living',
         scrollTargetId: illnessOnly ? 'deep-life-wellness' : 'medbay-recovery-panel',
@@ -305,15 +255,15 @@ export function computeTabBadges(
     }
     if (questReadyCount > 0) {
       selfItems.push({
+        status:'actionable',
         text: questReadyCount === 1 ? '1 companion quest ready' : `${questReadyCount} companion quests ready`,
         targetTab: 'self',
         targetSubTab: 'family',
         scrollTargetId: 'life-living-companions',
       });
     }
-  }
 
-  return {
+  const result={
     chronicle: buildBadge(
       'chronicle',
       chronicleCount,
@@ -324,8 +274,8 @@ export function computeTabBadges(
     self: buildBadge(
       'self',
       selfCount,
-      prisonAlert || medicalAlert,
-      prisonAlert ? 'Cell' : selfCount > 0 ? String(selfCount) : null,
+      medicalAlert,
+      selfCount > 0 ? String(selfCount) : null,
       selfItems
     ),
     path: buildBadge(
@@ -354,4 +304,6 @@ export function computeTabBadges(
       assetItems
     ),
   };
+  for(const tab of Object.keys(result) as PrimaryTabId[]) if(!attention.visibleTabs.includes(tab))result[tab]=empty(tab);
+  return result;
 }
