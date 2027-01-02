@@ -15,7 +15,7 @@ import {getTierAuthorityProfile} from '../src/engine/governance/authority.ts';
 import {checkJobEligibility} from '../src/engine/simulation/employment.ts';
 import {forkLife,present} from '../src/engine/butterfly.ts';
 const source={commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),tree:execFileSync('git',['rev-parse','HEAD^{tree}'],{encoding:'utf8'}).trim()};
-const seed=116001, horizon=Number(process.argv.find(x=>x.startsWith('--years='))?.split('=')[1]??20),quick=process.argv.includes('--quick'),only=process.argv.find(x=>x.startsWith('--office='))?.split('=')[1],cents=x=>Math.round(x*100);
+const seed=116001, horizon=Number(process.argv.find(x=>x.startsWith('--years='))?.split('=')[1]??20),quick=process.argv.includes('--quick'),only=process.argv.find(x=>x.startsWith('--office='))?.split('=')[1],onlySituation=process.argv.find(x=>x.startsWith('--situation='))?.split('=')[1],onlyMode=process.argv.find(x=>x.startsWith('--mode='))?.split('=')[1],cents=x=>Math.round(x*100);
 const situations=['established','fragile','inherited-crisis'],strategies=['active','compromise','neglect'],offices=['sovereign_emperor','sovereign_chancellor'];
 const modesFor=s=>s==='fragile'?['standard','hard']:s==='inherited-crisis'?['standard','survival']:['standard'];
 const catalogFor=era=>{const tr=TRANSITIONS.find(t=>t.from_era===era);return buildCatalogForEra(era,tr?jobsForEra(tr.to_era):[]);};
@@ -68,7 +68,7 @@ function run(template,situation,mode,strategy){return timed(()=>{
   if(!s.alive){reason='death';break;}if(!sovereignAppointment(s,catalogFor(s.eraId))&&!s.pendingTransitionId){reason='appointment-ended';break;}
  }
  const interim=clean(s,catalogFor(s.eraId)),last=afterOffice(s,actions),end=clean(last.state,catalogFor(last.state.eraId));return {template,situation,mode,strategy,opening,rows,quotes,actions,reason,interim,end,postOfficeBlock:last.reason};});}
-const cases=[];for(const template of offices)for(const situation of situations)for(const mode of modesFor(situation))for(const strategy of strategies){if(only&&template!==only)continue;if(quick&&!(template==='sovereign_chancellor'&&situation==='inherited-crisis'&&mode==='survival'||template==='sovereign_emperor'&&situation==='established'&&mode==='standard'))continue;cases.push({template,situation,mode,strategy});}
+const cases=[];for(const template of offices)for(const situation of situations)for(const mode of modesFor(situation))for(const strategy of strategies){if(only&&template!==only||onlySituation&&situation!==onlySituation||onlyMode&&mode!==onlyMode)continue;if(quick&&!(template==='sovereign_chancellor'&&situation==='inherited-crisis'&&mode==='survival'||template==='sovereign_emperor'&&situation==='established'&&mode==='standard'))continue;cases.push({template,situation,mode,strategy});}
 const completed=[],errors=[];for(const row of cases){try{completed.push(run(row.template,row.situation,row.mode,row.strategy));}catch(error){errors.push({...row,error:String(error.stack??error)});}}
 const unsupported={unknownTemplate:buildReplayLaunchOptions('sovereign_unknown',seed,'standard','Unsupported')===null,unknownSituation:buildReplayLaunchOptions('sovereign_emperor',seed,'standard','Unsupported',{situation:'bogus'})===null};
 const compactState=x=>({owner:x.owner,route:x.route,year:x.year,age:x.age,era:x.era,planet:x.planet,faction:x.faction,job:x.job,alive:x.alive,private:x.private,public:x.public,stability:x.stability,rank:x.rank,appointment:x.appointment,corruption:x.corruption,advisors:x.advisors});
