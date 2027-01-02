@@ -338,30 +338,61 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
   assert.match(second.message, /consolidated/i);
 });
 
+// Controlled prior grade and family records for these legacy feature witnesses.
+// The current job is hired and current-grade work/paid years are performed by
+// the actual engine; inherited rank is not treated as an active appointment.
+async function historicalFeatureOfficer(catalog:GameCatalog,era:'age_of_rebellion'|'late_republic',jobId:string,earned:boolean):Promise<CharacterState>{
+  const {makeSeededRng}=await import('./testCatalog');
+  const {enforceAttributeHardCaps}=await import('./statGrowth');
+  const {actualCareerStation}=await import('./careerNetwork');
+  const {historicalApexGate}=await import('./governance/historicalAuthority');
+  const {deferPromotionReminder}=await import('./simulation/promotionOffer');
+  const {acknowledgeCareerCeremony}=await import('../testing/careerProofFixture');
+  const {getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,checkEventChoiceAvailable,getMinigamesForJob,applyMinigameOutcome}=await import('./engine');
+  const job=catalog.jobs.find(j=>j.id===jobId)!;assert.ok(job);
+  const raw=createCharacter(catalog,{name:'Historical feature witness',eraId:era,speciesId:'human',factionId:job.faction,
+    startingAge:30,startingYear:era==='age_of_rebellion'?0:-30,homeworld:'Corellia',sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(job.rankTier===20?1:6));
+  const qualified=enforceAttributeHardCaps({...raw,age:40,credits:2000000,peakCredits:2000000,stats:{...raw.stats,health:100,morale:100,charisma:100,intellect:100,combat:100},factionRep:{...raw.factionRep,[job.faction]:100},
+    careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:raw.currentYear,yearsServed:0}]});
+  const hired=applyForJob(qualified,job.id,catalog);assert.ok(hired.success,hired.message);let s=hired.state;
+  assert.equal(s.currentPlanetId,'corellia');assert.ok(actualCareerStation(s,catalog));assert.equal(s.yearsInCurrentJob,0);
+  if(!earned)return s;
+  for(let year=0;year<2;year++){
+    for(const op of getAvailableJobOperations(s,catalog).filter(o=>o.riskTier!=='high_stakes')){
+      const w=executeJobOperation(s,op.id,catalog,()=>.01);assert.ok(w.success&&w.passed,w.message);s=w.state;
+    }
+    if(job.rankTier>=18){const duty=getMinigamesForJob(job,catalog)[0];assert.ok(duty);const done=applyMinigameOutcome(s,{mode:'job',id:duty.id,title:duty.title,won:true,score:96},catalog,()=>.01);assert.ok(done.success,done.message);s=done.state;}
+    const prior=s;s=ageUpYear(s,catalog,()=>.97);assert.equal(s.currentYear,prior.currentYear+1);assert.ok((s.lastBudget?.receipt?.lines.find(l=>l.sourceId==='salary')?.amount??0)>0);
+    if(s.pendingPromotionOffer)s=deferPromotionReminder(s);if(s.pendingCareerMilestoneId)s=acknowledgeCareerCeremony(s,catalog);
+    if(s.pendingEventId){const event=getEventById(catalog,s.pendingEventId,s)??s.pendingProceduralEvent;assert.ok(event);const choice=event.choices.find(c=>c.id.startsWith('div_fp_canon::'))??event.choices.find(c=>checkEventChoiceAvailable(s,c,catalog,event).eligible);assert.ok(choice);const r=resolveEventChoice(s,choice.id,catalog,()=>.97);assert.ok(r.success,r.message);s=r.state;}
+    assert.ok(!s.pendingEventId&&!s.pendingPromotionOffer&&!s.pendingTransitionId&&!s.pendingCareerMilestoneId);
+  }
+  assert.equal(historicalApexGate(s,catalog).lock,undefined);return s;
+}
+function knownHistoricalChild(parent:CharacterState,id:string,name:string,age:number):CharacterState{
+  // Explicit controlled existing family record, with known birth and residence site.
+  return {...parent,relationships:[...parent.relationships,{id,name,role:'Child',species:'Human',speciesId:'human',alive:true,isChild:true,age,birthYear:parent.currentYear-age,
+    affinity:85,birthPlanetId:parent.currentPlanetId,birthHomeworld:parent.homeworld,currentPlanetId:parent.currentPlanetId,currentHomeworld:parent.homeworld}]};
+}
+function assertHistoricalFounding(before:CharacterState,after:ReturnType<typeof executeGalacticDirective>,catalog:GameCatalog){
+  const quote=getGalacticDirectivesForCharacter(before,catalog).find(d=>d.id==='diverge_timeline')!;assert.ok(quote.unlocked,quote.lockReason??'');assert.equal(quote.rewardCredits,0);
+  assert.ok(after.success,after.message);assert.equal(before.credits-after.state.credits,quote.costCredits);assert.ok(after.state.galacticState?.activeAlternateEra);assert.equal(after.state.yearsInCurrentJob,0);
+}
 test('Preservation and actual adult succession retain crisis history without transferring sovereign command', async () => {
   const catalog = await loadFullEraCatalog('age_of_rebellion');
-  const origin = createCharacter(catalog, {
-    name: 'Voss', eraId: 'age_of_rebellion', speciesId: 'human', factionId: 'galactic_empire',
-  });
-  const job = catalog.jobs.find(j => j.rankTier === 6 && j.faction === 'galactic_empire')!;
-  const officer = { ...origin, age: 40, credits: 300000, actionsRemaining: 8,
-    currentJobId: job.id, highestRankTier: 6,
-    stats: { ...origin.stats, charisma: 95, intellect: 95, combat: 95 },
-    factionRep: { ...origin.factionRep, galactic_empire: 95 },
-  };
+  const officer=await historicalFeatureOfficer(catalog,'age_of_rebellion','gcw_imp_army_1st_lt',false);
   const preserved = executeGalacticDirective(officer, 'preserve_faction_regime', catalog, () => 0.1);
-  assert.equal(preserved.success, true);
+  assert.equal(preserved.success, true,preserved.message);
+  assert.equal(preserved.state.currentJobId,officer.currentJobId);
+  const preserveQuote=getGalacticDirectivesForCharacter(officer,catalog).find(d=>d.id==='preserve_faction_regime')!;assert.equal(officer.credits-preserved.state.credits,preserveQuote.costCredits);
+  assert.equal(executeGalacticDirective(preserved.state,'preserve_faction_regime',catalog,()=>.1).state,preserved.state);
   assert.equal(preserved.state.galacticState?.activeAlternateEra?.sovereignClaimed, false);
   const officerAttempt = advanceAlternateEraCrisis(preserved.state, 'diplomatic', catalog, () => 0.1);
   assert.equal(officerAttempt.success, false);
   assert.equal(officerAttempt.state, preserved.state);
-  const apex = catalog.jobs.find(j => j.rankTier === 15 && j.faction === 'galactic_empire')!;
-  const ruler = withFixtureAuthorityAppointment({ ...officer, currentJobId: apex.id, highestRankTier: 15, currentYear: 1,
-    relationships: [{ id: 'qa-child', name: 'Adult child', role: 'Child', species: 'Human',
-      affinity: 80, isChild: true, age: 20, birthYear: -19, speciesId: 'human', alive: true }],
-  },catalog);
-  const divergence = executeGalacticDirective(ruler, 'diverge_timeline', catalog, () => 0.1);
-  assert.equal(divergence.success, true);
+  const ruler=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','age_of_rebellion_imp_mythic_supreme_lord_admiral',true),'qa-child','Adult child',20);
+  const divergence=executeGalacticDirective(ruler,'diverge_timeline',catalog,()=>.1);
+  assertHistoricalFounding(ruler,divergence,catalog);
   const heir = continueAsChild(divergence.state, 'qa-child', catalog, () => 0.5);
   assert.equal(heir.success, true);
   assert.equal(heir.state.age, 20);
@@ -375,78 +406,33 @@ test('Preservation and actual adult succession retain crisis history without tra
 
 test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternate-Era Crisis Campaign', async () => {
   const catalog = await loadFullEraCatalog('age_of_rebellion');
-  const apexJob =
-    catalog.jobs.find((j) => j.rankTier >= 15 && j.faction === 'galactic_empire') ??
-    catalog.jobs.find((j) => j.rankTier >= 15)!;
-  let state = createCharacter(catalog, {
-    name: 'Empress Mara',
-    eraId: 'age_of_rebellion',
-    speciesId: 'human',
-    factionId: apexJob.faction,
-  });
-  state = withFixtureAuthorityAppointment({
-    ...state,
-    age: 40,
-    credits: 300000,
-    actionsRemaining: 10,
-    currentJobId: apexJob.id,
-    highestRankTier: apexJob.rankTier,
-    forceSensitive: true,
-    forceLevel: 90,
-    stats: { ...state.stats, charisma: 95, intellect: 95, combat: 95 },
-    factionRep: { ...state.factionRep, [apexJob.faction]: 95 },
-    relationships: [
-      ...state.relationships,
-      {
-        id: 'rel_child_ben',
-        name: 'Ben',
-        role: 'Child',
-        species: 'Human',
-        affinity: 80,
-        isChild: true,
-        age: 16,
-        birthYear: state.currentYear - 16,
-        speciesId: 'human',
-        forceSensitive: true,
-      },
-    ],
-    activeSieges: [
-      {
-        id: 'siege_test_1',
-        planetId: 'corellia',
-        planetName: 'Corellia',
-        attackerFactionId: 'rebel_alliance',
-        defenderFactionId: apexJob.faction,
-        warfrontProgress: 60,
-        intensity: 80,
-        blockadeActive: true,
-        startedYear: state.currentYear,
-        yearsActive: 1,
-      },
-    ],
-  },catalog);
-
-  const div = executeGalacticDirective(state, 'diverge_timeline', catalog, () => 0.1);
-  assert.equal(div.success, true);
-  let s = { ...div.state, actionsRemaining: 10 };
-  assert.equal(getTierAuthorityProfile(s, catalog).rankTier, 15);
-
+  let state=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','age_of_rebellion_imp_mythic_supreme_lord_admiral',true),'rel_child_ben','Ben',16);
+  const div=executeGalacticDirective(state,'diverge_timeline',catalog,()=>.1);assertHistoricalFounding(state,div,catalog);
+  // Controlled local active siege with explicit real site, era and participants;
+  // existing Mythic action is tested here, not a claim of organically generated war.
+  let s:CharacterState={...div.state,activeSieges:[{id:'siege_test_1',eraId:div.state.eraId,planetId:'corellia',planetName:'Corellia',attackerFactionId:'rebel_alliance',defenderFactionId:state.factionId,
+    warfrontProgress:60,intensity:80,blockadeActive:true,startedYear:div.state.currentYear,yearsActive:1}]};
+  assert.equal(getTierAuthorityProfile(s,catalog).rankTier,15);
   const mythicOpts = getMythicSovereignActions(s, catalog);
   assert.equal(mythicOpts.length, 7);
   assert.equal(mythicOpts.filter((m) => m.unlocked).length, 3);
   assert.equal(mythicOpts.filter((m) => !m.unlocked).length, 4);
 
   const concord = executeMythicSovereignAction(s, 'multi_system_concord', catalog, () => 0.1);
-  assert.equal(concord.success, true);
+  assert.equal(concord.success,true,concord.message);
+  assert.equal(concord.state.credits-s.credits,16000-mythicOpts.find(x=>x.id==='multi_system_concord')!.costCredits);
+  assert.equal(executeMythicSovereignAction(concord.state,'multi_system_concord',catalog,()=>.1).state,concord.state);
   s = concord.state;
 
   const heirInv = executeMythicSovereignAction(s, 'dynastic_heir_investiture', catalog, () => 0.1);
-  assert.equal(heirInv.success, true);
+  assert.equal(heirInv.success,true,heirInv.message);
+  assert.equal(s.credits-heirInv.state.credits,mythicOpts.find(x=>x.id==='dynastic_heir_investiture')!.costCredits);
   assert.equal(heirInv.state.heirAppointedTier, 5);
   s = heirInv.state;
 
   const armada = executeMythicSovereignAction(s, 'galactic_armada_mobilization', catalog, () => 0.1);
-  assert.equal(armada.success, true);
+  assert.equal(armada.success,true,armada.message);
+  assert.equal(armada.state.credits-s.credits,30000-mythicOpts.find(x=>x.id==='galactic_armada_mobilization')!.costCredits);
   assert.equal(armada.state.activeSieges?.length ?? 0, 0, 'Active sieges cleared by Tier XV mobilization');
   assert.ok(
     armada.state.ownedUniqueGear.some((g) => g.milestoneId === 'mythic_tier_15_mobilization'),
@@ -473,15 +459,16 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
     assert.equal(blocked.state, unauthorized, 'No credits, AP, control, reward or stage can change without current authority');
   }
   const st1 = advanceAlternateEraCrisis(s, 'covert', catalog, () => 0.1);
-  assert.equal(st1.success, true);
+  assert.equal(st1.success,true,st1.message);assert.equal(st1.state.credits-s.credits,7500-4500);
   assert.equal(st1.state.galacticState?.activeAlternateEra?.crisisCampaign?.stage, 1);
 
   const st2 = advanceAlternateEraCrisis(st1.state, 'diplomatic', catalog, () => 0.1);
-  assert.equal(st2.success, true);
+  assert.equal(st2.success,true,st2.message);assert.equal(st2.state.credits-st1.state.credits,12000-7500);
   assert.equal(st2.state.galacticState?.activeAlternateEra?.crisisCampaign?.stage, 2);
 
   const st3 = advanceAlternateEraCrisis(st2.state, 'military', catalog, () => 0.1);
-  assert.equal(st3.success, true);
+  assert.equal(st3.success,true,st3.message);assert.equal(st3.state.credits-st2.state.credits,35000-12000);
+  const repeated=advanceAlternateEraCrisis(st3.state,'covert',catalog,()=>.1);assert.equal(repeated.success,false);assert.equal(repeated.state,st3.state);
   const campaign = st3.state.galacticState?.activeAlternateEra?.crisisCampaign;
   assert.equal(campaign?.stage, 3);
   assert.equal(campaign?.status, 'resolved');
@@ -497,19 +484,12 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
 
   const heirRes = continueAsChild(st3.state, 'rel_child_ben', catalog, () => 0.5);
   assert.equal(heirRes.success, true);
-  assert.ok((heirRes.state.highestRankTier ?? 0) >= 5, 'Heir inherits Tier V head-start from Dynastic Investiture');
+  assert.ok((heirRes.state.highestRankTier ?? 0) >= 5, 'Heir inherits Tier V career eligibility from Dynastic Investiture');assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);
 
   // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
-  const tier20Job = catalog.jobs.find((j) => j.rankTier === 20 && j.faction === 'galactic_empire')!;
-  assert.ok(tier20Job);
-  const t20State = withFixtureAuthorityAppointment({
-    ...st3.state,
-    currentJobId: tier20Job.id,
-    highestRankTier: 20,
-    credits: 300000,
-    actionsRemaining: 5,
-    heirAppointedTier: 0,
-  },catalog);
+  const p20=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','gcw_imp_pol_grand_vizier_t20',true),'rel_child_ben','Ben',16);
+  const founded20=executeGalacticDirective(p20,'diverge_timeline',catalog,()=>.1);assertHistoricalFounding(p20,founded20,catalog);
+  const t20State=founded20.state;
   const mythicAll = getMythicSovereignActions(t20State, catalog);
   assert.equal(mythicAll.length, 7);
   assert.ok(mythicAll.every((m) => m.unlocked), 'All 7 Mythic Powers unlocked at Tier 20');
@@ -521,7 +501,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
 
   const autoHeir = continueAsChild(lawRes.state, 'rel_child_ben', catalog, () => 0.5);
   assert.equal(autoHeir.success, true);
-  assert.equal(autoHeir.state.highestRankTier, 12, 'Tier 20 Dynastic Law grants Tier XII Heir Start');
+  assert.equal(autoHeir.state.highestRankTier,12,'Tier20 Dynastic Law grants Tier XII eligibility');assert.equal(autoHeir.state.currentJobId,null);assert.equal(getTierAuthorityProfile(autoHeir.state,catalog).effectiveAuthorityTier,0);
 });
 
 test('Feature 3 & 4: Active Faction Diplomacy & War-Driven Galactic Economy', async () => {
@@ -767,42 +747,8 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
 
   // 2. Dynasty continuation preserves parent's galacticState (alternate era & pacts)
   const catalog = await loadFullEraCatalog('late_republic');
-  const apexJob = catalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 15)!;
-  let parent = createCharacter(catalog, {
-    name: 'Dynasty Founder',
-    eraId: 'late_republic',
-    speciesId: 'human',
-    factionId: 'galactic_republic',
-  });
-  parent = withFixtureAuthorityAppointment({
-    ...parent,
-    age: 45,
-    credits: 200000,
-    actionsRemaining: 6,
-    currentJobId: apexJob.id,
-    highestRankTier: apexJob.rankTier,
-    stats: { ...parent.stats, charisma: 92, intellect: 90, combat: 85 },
-    factionRep: { ...parent.factionRep, galactic_republic: 95 },
-    relationships: [
-      ...parent.relationships,
-      {
-        id: 'rel_dyn_child',
-        name: 'Kira',
-        role: 'Child',
-        species: 'Human',
-        affinity: 90,
-        isChild: true,
-        age: 17,
-        birthYear: parent.currentYear - 17,
-        speciesId: 'human',
-      },
-    ],
-  },catalog);
-  const div = executeGalacticDirective(parent, 'diverge_timeline', catalog, () => 0.1, {
-    scenarioId: 'div_lr_reformed_republic',
-  });
-  assert.equal(div.success, true);
-
+  const parent=knownHistoricalChild(await historicalFeatureOfficer(catalog,'late_republic','lr_rep_supreme_chancellor_t15',true),'rel_dyn_child','Kira',17);
+  const div=executeGalacticDirective(parent,'diverge_timeline',catalog,()=>.1,{scenarioId:'div_lr_reformed_republic'});assertHistoricalFounding(parent,div,catalog);
   const heir = continueAsChild(div.state, 'rel_dyn_child', catalog, () => 0.5);
   assert.equal(heir.success, true);
   assert.equal(
@@ -817,10 +763,11 @@ test('More Fixes: Dynasty inherits alternate timeline, Holo-Net News IDs are 100
   );
 
   // 3. Youth track stipend shows in economy breakdown under 18 and clears cleanly at age 18
-  const hustler = selectYouthTrack({ ...heir.state, age: 17 }, 'outer_rim_hustle');
+  assert.equal(heir.state.age,17);assert.equal(heir.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heir.state,catalog).effectiveAuthorityTier,0);
+  const hustler = selectYouthTrack(heir.state, 'outer_rim_hustle');
   assert.equal(hustler.success, true);
   const youthEcon = getAnnualEconomyBreakdown(hustler.state, catalog);
-  assert.ok(youthEcon.net >= 650, `Youth hustle stipend reflected in annual breakdown (${youthEcon.net})`);
+  assert.equal(youthEcon.receipt.lines.find(l=>l.sourceId==='youth-track')?.amount,650,'Actual youth track stipend, separate from household net costs');
   const turnedAdult = ageUpYear(hustler.state, catalog, () => 0.5);
   assert.equal(turnedAdult.age, 18);
   assert.equal(turnedAdult.youthTrackId, null, 'youthTrackId clears automatically at age 18');
