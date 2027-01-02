@@ -1,0 +1,2313 @@
+TAP version 13
+# Subtest: 11.4 actual directory opens only an active encumbered title, including when unaffordable
+ok 1 - 11.4 actual directory opens only an active encumbered title, including when unaffordable
+  ---
+  duration_ms: 107.927451
+  type: 'test'
+  ...
+# World age audit: 9612 denied storyline choices across 178 worlds; sponsor route retained on 10 worlds.
+# Subtest: Exact artisan sponsorship and every other planetary storyline are absent until 18 across the atlas
+ok 2 - Exact artisan sponsorship and every other planetary storyline are absent until 18 across the atlas
+  ---
+  duration_ms: 3712.37984
+  type: 'test'
+  ...
+# Subtest: Infants never receive independent arrival scenes; teens get lawful options and adult IDs cannot execute
+ok 3 - Infants never receive independent arrival scenes; teens get lawful options and adult IDs cannot execute
+  ---
+  duration_ms: 6.190206
+  type: 'test'
+  ...
+# Subtest: Fresh childhood scenes and meals use developmentally appropriate content across planets and ages
+ok 4 - Fresh childhood scenes and meals use developmentally appropriate content across planets and ages
+  ---
+  duration_ms: 1412.97136
+  type: 'test'
+  ...
+# Subtest: All era-event age-restricted choices are omitted from prompts, with eligible siblings retained
+ok 5 - All era-event age-restricted choices are omitted from prompts, with eligible siblings retained
+  ---
+  duration_ms: 217.864105
+  type: 'test'
+  ...
+# Subtest: Freight boards omit unreachable worlds and age-ineligible cargo before suggesting an offer
+ok 6 - Freight boards omit unreachable worlds and age-ineligible cargo before suggesting an offer
+  ---
+  duration_ms: 65.463407
+  type: 'test'
+  ...
+# Subtest: membership and review are personal, once per year, source-bound and do not grant standing, new appointment or money
+ok 7 - membership and review are personal, once per year, source-bound and do not grant standing, new appointment or money
+  ---
+  duration_ms: 221.998768
+  type: 'test'
+  ...
+# Subtest: unresolved decisions and underage assigned service block independent appointment and allegiance changes; signed release remains lawful
+ok 8 - unresolved decisions and underage assigned service block independent appointment and allegiance changes; signed release remains lawful
+  ---
+  duration_ms: 37.050505
+  type: 'test'
+  ...
+# Subtest: actual appointment departure clears stale employer, proof and merit while retaining earned history; election result must be acknowledged
+ok 9 - actual appointment departure clears stale employer, proof and merit while retaining earned history; election result must be acknowledged
+  ---
+  duration_ms: 54.723729
+  type: 'test'
+  ...
+# Subtest: a new posting is only a real eligible application at the actual visited location; a visitor never changes station by travel alone
+ok 10 - a new posting is only a real eligible application at the actual visited location; a visitor never changes station by travel alone
+  ---
+  duration_ms: 23.785147
+  type: 'test'
+  ...
+# Subtest: 11.1 deliberate neutrality retains an actual former affiliation after quiet review, save and same-owner fork
+ok 11 - 11.1 deliberate neutrality retains an actual former affiliation after quiet review, save and same-owner fork
+  ---
+  duration_ms: 17.828282
+  type: 'test'
+  ...
+# Subtest: 11.1 voluntary review is adult-only, independent of historical youth choices and assigned service
+ok 12 - 11.1 voluntary review is adult-only, independent of historical youth choices and assigned service
+  ---
+  duration_ms: 9.549303
+  type: 'test'
+  ...
+# Subtest: 11.1 history is not proof of current membership, and a vault heir cannot claim an adult predecessor review
+ok 13 - 11.1 history is not proof of current membership, and a vault heir cannot claim an adult predecessor review
+  ---
+  duration_ms: 19.543712
+  type: 'test'
+  ...
+# Subtest: 11.1 retired ordinary adult can remain neutral without altering earned pension, former occupation or Force ability
+ok 14 - 11.1 retired ordinary adult can remain neutral without altering earned pension, former occupation or Force ability
+  ---
+  duration_ms: 10.08343
+  type: 'test'
+  ...
+# Subtest: negative opening balance stays negative and free housing recovery preserves debt; no fictitious rent savings or cash
+ok 15 - negative opening balance stays negative and free housing recovery preserves debt; no fictitious rent savings or cash
+  ---
+  duration_ms: 187.955963
+  type: 'test'
+  ...
+# Subtest: documented lender principal and interest have distinct signed receipt sources and repayment cannot repeat
+ok 16 - documented lender principal and interest have distinct signed receipt sources and repayment cannot repeat
+  ---
+  duration_ms: 50.071754
+  type: 'test'
+  ...
+# Subtest: 300 targeted ages/credits across all 15 eras: forecast and actual reconcile, including lawful employment and debt
+ok 17 - 300 targeted ages/credits across all 15 eras: forecast and actual reconcile, including lawful employment and debt
+  ---
+  duration_ms: 3684.735301
+  type: 'test'
+  ...
+# Reconciled 300 one-year targeted lives, 150 negative openings, 45 with wages, 75 senior retirement fixtures, 284 revised forecasts.
+# Subtest: tier 14 and below keep existing steering and stabilization effects
+ok 18 - tier 14 and below keep existing steering and stabilization effects
+  ---
+  duration_ms: 51.570815
+  type: 'test'
+  ...
+# Subtest: tiers 15–20 have exact quoted different multi-world effects and no player windfall
+ok 19 - tiers 15–20 have exact quoted different multi-world effects and no player windfall
+  ---
+  duration_ms: 545.281335
+  type: 'test'
+  ...
+# Subtest: fork paths differ, same-year spam and unfunded or premature reversal reject without mutating state
+ok 20 - fork paths differ, same-year spam and unfunded or premature reversal reject without mutating state
+  ---
+  duration_ms: 27.857669
+  type: 'test'
+  ...
+# Subtest: historical mandate remains after serialization and succession; market and recurrent annual factors expire on schedule
+ok 21 - historical mandate remains after serialization and succession; market and recurrent annual factors expire on schedule
+  ---
+  duration_ms: 29.966195
+  type: 'test'
+  ...
+# Subtest: historic, stale and wrong-faction apex ranks cannot authorize mandates; valid state-owned office resolves
+ok 22 - historic, stale and wrong-faction apex ranks cannot authorize mandates; valid state-owned office resolves
+  ---
+  duration_ms: 24.788819
+  type: 'test'
+  ...
+# Subtest: elected authority is tied to an actual current term and catalog-supported rank
+ok 23 - elected authority is tied to an actual current term and catalog-supported rank
+  ---
+  duration_ms: 7.075181
+  type: 'test'
+  ...
+# Subtest: apex AP spend respects annual ledger and clears one-shot overtime, including unlimited rules
+ok 24 - apex AP spend respects annual ledger and clears one-shot overtime, including unlimited rules
+  ---
+  duration_ms: 28.334872
+  type: 'test'
+  ...
+# Subtest: actual purchase and issued title lien prevent sale until lawful redemption; invalid or expired notice does not falsely encumber a title
+ok 25 - actual purchase and issued title lien prevent sale until lawful redemption; invalid or expired notice does not falsely encumber a title
+  ---
+  duration_ms: 81.843019
+  type: 'test'
+  ...
+# Subtest: actual older starship impound warning proves only its exact existing title, lender and redemption price
+ok 26 - actual older starship impound warning proves only its exact existing title, lender and redemption price
+  ---
+  duration_ms: 5.839871
+  type: 'test'
+  ...
+# Subtest: companion departure and later rehire cannot unlock the same paid quest
+ok 27 - companion departure and later rehire cannot unlock the same paid quest
+  ---
+  duration_ms: 97.664288
+  type: 'test'
+  ...
+# Subtest: consumed companion shield cannot refresh on rehire or save reload
+ok 28 - consumed companion shield cannot refresh on rehire or save reload
+  ---
+  duration_ms: 9.104135
+  type: 'test'
+  ...
+# Subtest: signed balance is preserved by a dry spin and every eligible free zero-credit expansion choice
+ok 29 - signed balance is preserved by a dry spin and every eligible free zero-credit expansion choice
+  ---
+  duration_ms: 5.926989
+  type: 'test'
+  ...
+# Subtest: retirement commendation remains paid across save/reload, resumed employment and legacy retirement
+ok 30 - retirement commendation remains paid across save/reload, resumed employment and legacy retirement
+  ---
+  duration_ms: 24.345763
+  type: 'test'
+  ...
+# Subtest: all eighteen workplace story branches remain genuinely free at zero AP and credits, and claim once
+ok 31 - all eighteen workplace story branches remain genuinely free at zero AP and credits, and claim once
+  ---
+  duration_ms: 56.332529
+  type: 'test'
+  ...
+# Subtest: personal court-martial defense has no fee or AP but losing the appeal incurs the stated fine
+ok 32 - personal court-martial defense has no fee or AP but losing the appeal incurs the stated fine
+  ---
+  duration_ms: 65.051628
+  type: 'test'
+  ...
+# Subtest: credit-free Senate address spends one AP, not credits; unlimited sandbox spends neither
+ok 33 - credit-free Senate address spends one AP, not credits; unlimited sandbox spends neither
+  ---
+  duration_ms: 8.040164
+  type: 'test'
+  ...
+# Subtest: free legacy conversation and declining an inherited promise work with no AP or credits
+ok 34 - free legacy conversation and declining an inherited promise work with no AP or credits
+  ---
+  duration_ms: 5.320087
+  type: 'test'
+  ...
+# Subtest: guild-funded relief spends exactly one AP and no credits
+ok 35 - guild-funded relief spends exactly one AP and no credits
+  ---
+  duration_ms: 19.92425
+  type: 'test'
+  ...
+# Subtest: sandbox AP waiver preserves explicit Galaxy Pulse prices and real public appropriations without personal cash or AP
+ok 36 - sandbox AP waiver preserves explicit Galaxy Pulse prices and real public appropriations without personal cash or AP
+  ---
+  duration_ms: 54.971218
+  type: 'test'
+  ...
+# Subtest: actual founder capital, annual operating receipt, bounded return, migration and quarantine separate household from charter
+ok 37 - actual founder capital, annual operating receipt, bounded return, migration and quarantine separate household from charter
+  ---
+  duration_ms: 325.87609
+  type: 'test'
+  ...
+# Subtest: actual annual market loss is an arrear, no household guarantor; contribution and explicit company payment recover
+ok 38 - actual annual market loss is an arrear, no household guarantor; contribution and explicit company payment recover
+  ---
+  duration_ms: 28.243526
+  type: 'test'
+  ...
+# Subtest: company tender funded bid, real next-year delivery and explicit stale/pending/foreign denial; private cash unchanged
+ok 39 - company tender funded bid, real next-year delivery and explicit stale/pending/foreign denial; private cash unchanged
+  ---
+  duration_ms: 117.12394
+  type: 'test'
+  ...
+# Subtest: difficulty reduces actual founder wages and taxes realized living-world/Farshore private income once
+ok 40 - difficulty reduces actual founder wages and taxes realized living-world/Farshore private income once
+  ---
+  duration_ms: 454.926028
+  type: 'test'
+  ...
+# Subtest: all 22 distinct authored arcs in 11 professions run real decision, later return and private legacy paths
+ok 41 - all 22 distinct authored arcs in 11 professions run real decision, later return and private legacy paths
+  ---
+  duration_ms: 1580.082667
+  type: 'test'
+  ...
+# Subtest: all real available family/rank-band combinations respect job scope and age/species/allegiance/era gates
+ok 42 - all real available family/rank-band combinations respect job scope and age/species/allegiance/era gates
+  ---
+  duration_ms: 766.039658
+  type: 'test'
+  ...
+# Subtest: weak performance fails with real disclosed cost, repair returns two years later; lost role can only archive
+ok 43 - weak performance fails with real disclosed cost, repair returns two years later; lost role can only archive
+  ---
+  duration_ms: 22.658346
+  type: 'test'
+  ...
+# Subtest: collaboration affects only the actual contact and cannot revive or fabricate a colleague
+ok 44 - collaboration affects only the actual contact and cannot revive or fabricate a colleague
+  ---
+  duration_ms: 34.015211
+  type: 'test'
+  ...
+# Subtest: evidence requires actual earned duty proof, real hire/rehire cannot replay an old ticket
+ok 45 - evidence requires actual earned duty proof, real hire/rehire cannot replay an old ticket
+  ---
+  duration_ms: 38.354795
+  type: 'test'
+  ...
+# Subtest: alternate timeline same-ID stale ticket, real encoded identity roundtrip, malformed receipts, and inheritance isolation
+ok 46 - alternate timeline same-ID stale ticket, real encoded identity roundtrip, malformed receipts, and inheritance isolation
+  ---
+  duration_ms: 365.911254
+  type: 'test'
+  ...
+# Subtest: a genuine appointment offers distinct actual-work, colleague and evidence choices, never new money or mastery proof
+ok 47 - a genuine appointment offers distinct actual-work, colleague and evidence choices, never new money or mastery proof
+  ---
+  duration_ms: 1888.947136
+  type: 'test'
+  ...
+# Subtest: stale, blocked, cross-route and post-departure decisions are rejected; return and inheritance are factual only
+ok 48 - stale, blocked, cross-route and post-departure decisions are rejected; return and inheritance are factual only
+  ---
+  duration_ms: 426.8084
+  type: 'test'
+  ...
+# Subtest: offer pacing, decline and malformed imported records cannot duplicate benefits
+ok 49 - offer pacing, decline and malformed imported records cannot duplicate benefits
+  ---
+  duration_ms: 139.939825
+  type: 'test'
+  ...
+# Subtest: documented regular worker away cannot repeat duty, collect wages or accumulate tenure, but retains real appointment and prior proof
+ok 50 - documented regular worker away cannot repeat duty, collect wages or accumulate tenure, but retains real appointment and prior proof
+  ---
+  duration_ms: 680.122742
+  type: 'test'
+  ...
+# Subtest: lawful local reappointment is explicit: closure and fresh service, no location, residence or cash teleport
+ok 51 - lawful local reappointment is explicit: closure and fresh service, no location, residence or cash teleport
+  ---
+  duration_ms: 46.135849
+  type: 'test'
+  ...
+# Subtest: a prior reduced-hours arrangement does not migrate to a visitor world; separate attendance and schedule factors settle exactly
+ok 52 - a prior reduced-hours arrangement does not migrate to a visitor world; separate attendance and schedule factors settle exactly
+  ---
+  duration_ms: 160.882405
+  type: 'test'
+  ...
+# Subtest: earned portfolio can be reviewed by correspondence, but on-site practical demonstration waits for actual return
+ok 53 - earned portfolio can be reviewed by correspondence, but on-site practical demonstration waits for actual return
+  ---
+  duration_ms: 148.619254
+  type: 'test'
+  ...
+# Subtest: T1 actual role retains an earned ladder; T5 civilian ceiling retains actual paid duty and performance review
+ok 54 - T1 actual role retains an earned ladder; T5 civilian ceiling retains actual paid duty and performance review
+  ---
+  duration_ms: 930.704478
+  type: 'test'
+  ...
+# Subtest: no current appointment or broken authored link is not labeled an earned career ceiling
+ok 55 - no current appointment or broken authored link is not labeled an earned career ceiling
+  ---
+  duration_ms: 34.814539
+  type: 'test'
+  ...
+# Subtest: high-aptitude actual T19 work and eleven paid years can earn a real T20; terminal role still has paid clinical work
+ok 56 - high-aptitude actual T19 work and eleven paid years can earn a real T20; terminal role still has paid clinical work
+  ---
+  duration_ms: 1308.907018
+  type: 'test'
+  ...
+# Subtest: 11.3 actual local clinical, research and technical appointments capture two distinct paid duties across years only
+ok 57 - 11.3 actual local clinical, research and technical appointments capture two distinct paid duties across years only
+  ---
+  duration_ms: 931.151391
+  type: 'test'
+  ...
+# Subtest: 11.3 actual paid cargo delivery records cost, gross and signed margin before optional commercial review
+ok 58 - 11.3 actual paid cargo delivery records cost, gross and signed margin before optional commercial review
+  ---
+  duration_ms: 186.627716
+  type: 'test'
+  ...
+# Subtest: 11.3 actual community contribution and distinct later role duty review never creates public funds or an office
+ok 59 - 11.3 actual community contribution and distinct later role duty review never creates public funds or an office
+  ---
+  duration_ms: 198.71496
+  type: 'test'
+  ...
+# Subtest: 11.3 protected actual assigned service has own accountability account, no new rank/command/discharge
+ok 60 - 11.3 protected actual assigned service has own accountability account, no new rank/command/discharge
+  ---
+  duration_ms: 159.419447
+  type: 'test'
+  ...
+# Subtest: 11.3 stale year/appointment/route, unknown station, pending and foreign project cannot create work or case
+ok 61 - 11.3 stale year/appointment/route, unknown station, pending and foreign project cannot create work or case
+  ---
+  duration_ms: 58.290041
+  type: 'test'
+  ...
+# Subtest: 11.3 authored collaboration only verified local stable unique contact with actual appointment
+ok 62 - 11.3 authored collaboration only verified local stable unique contact with actual appointment
+  ---
+  duration_ms: 25.785198
+  type: 'test'
+  ...
+# Subtest: actual registry and promotion explain the same personal ceiling, without granting eligibility
+ok 63 - actual registry and promotion explain the same personal ceiling, without granting eligibility
+  ---
+  duration_ms: 154.797317
+  type: 'test'
+  ...
+# Subtest: current effective bonuses can make a raw gap reachable; do not suppress valid training
+ok 64 - current effective bonuses can make a raw gap reachable; do not suppress valid training
+  ---
+  duration_ms: 6.953411
+  type: 'test'
+  ...
+# Subtest: combat injury clamp and Force checks use actual current modifiers; no misleading attainable gap
+ok 65 - combat injury clamp and Force checks use actual current modifiers; no misleading attainable gap
+  ---
+  duration_ms: 28.020367
+  type: 'test'
+  ...
+# Subtest: all 15 eras and four difficulty modes: actual paid schedule, time grant, tamper/stale guards
+ok 66 - all 15 eras and four difficulty modes: actual paid schedule, time grant, tamper/stale guards
+  ---
+  duration_ms: 5016.626711
+  type: 'test'
+  ...
+# 60 genuine jobs, 99098 signed paid wages, 60 earned time grants
+# Subtest: Hard and Survival separate documented missed work, actual duty recovers probation and rehire is lawful
+ok 67 - Hard and Survival separate documented missed work, actual duty recovers probation and rehire is lawful
+  ---
+  duration_ms: 539.033551
+  type: 'test'
+  ...
+# Subtest: voluntary pause actually ends service, no wages and no AP mint or auto reappointment
+ok 68 - voluntary pause actually ends service, no wages and no AP mint or auto reappointment
+  ---
+  duration_ms: 43.714204
+  type: 'test'
+  ...
+# Subtest: active event blocks resolution, protected roles and invalid route/appointment cannot reduce salary
+ok 69 - active event blocks resolution, protected roles and invalid route/appointment cannot reduce salary
+  ---
+  duration_ms: 20.818225
+  type: 'test'
+  ...
+# Subtest: all eight work scenes have actual source-conditioned alternatives through the ordinary year agenda
+ok 70 - all eight work scenes have actual source-conditioned alternatives through the ordinary year agenda
+  ---
+  duration_ms: 1985.509197
+  type: 'test'
+  ...
+# Subtest: negotiated workplace wage supplement also scales with real reduced hours
+ok 71 - negotiated workplace wage supplement also scales with real reduced hours
+  ---
+  duration_ms: 17.55933
+  type: 'test'
+  ...
+# Subtest: actual paid rival arrival cannot found a foreign municipal seat; lawful resident wins on scheduled real annual close
+ok 72 - actual paid rival arrival cannot found a foreign municipal seat; lawful resident wins on scheduled real annual close
+  ---
+  duration_ms: 248.953771
+  type: 'test'
+  ...
+# Subtest: temporary legal visit preserves office but actual administration change ends only the mandate with historical source receipt
+ok 73 - temporary legal visit preserves office but actual administration change ends only the mandate with historical source receipt
+  ---
+  duration_ms: 87.147368
+  type: 'test'
+  ...
+# Subtest: Canon Lock consistently ignores foreign override across political, market and customs authority; civilian registration distinct from public permit
+ok 74 - Canon Lock consistently ignores foreign override across political, market and customs authority; civilian registration distinct from public permit
+  ---
+  duration_ms: 58.608455
+  type: 'test'
+  ...
+# Subtest: only actual identified adult relevant allegiance can produce political relationship memory; ordinary neutral pledge no betrayal
+ok 75 - only actual identified adult relevant allegiance can produce political relationship memory; ordinary neutral pledge no betrayal
+  ---
+  duration_ms: 45.060146
+  type: 'test'
+  ...
+# Subtest: each of all 15 authored eras retains at least one lawful local office route using real territorial catalog
+ok 76 - each of all 15 authored eras retains at least one lawful local office route using real territorial catalog
+  ---
+  duration_ms: 472.68608
+  type: 'test'
+  ...
+# Subtest: a genuinely due annual election settles alongside a newly generated mandatory era transition without overwriting either decision
+ok 77 - a genuinely due annual election settles alongside a newly generated mandatory era transition without overwriting either decision
+  ---
+  duration_ms: 22.427232
+  type: 'test'
+  ...
+# Subtest: unrelated actual incident IDs cannot inherit a previous warning or close the job; continuous cause closes once
+ok 78 - unrelated actual incident IDs cannot inherit a previous warning or close the job; continuous cause closes once
+  ---
+  duration_ms: 180.472056
+  type: 'test'
+  ...
+# Subtest: paid fixed manifest holds at actual blockade with no payout or supply/dock boost, then delivers exactly once
+ok 79 - paid fixed manifest holds at actual blockade with no payout or supply/dock boost, then delivers exactly once
+  ---
+  duration_ms: 118.835816
+  type: 'test'
+  ...
+# Subtest: manifest import and fork scope rejects forged records and dispatch during actual decisions
+ok 80 - manifest import and fork scope rejects forged records and dispatch during actual decisions
+  ---
+  duration_ms: 153.212461
+  type: 'test'
+  ...
+# Subtest: passenger surcharge is typed, visible and settled once by actual quote and voyage
+ok 81 - passenger surcharge is typed, visible and settled once by actual quote and voyage
+  ---
+  duration_ms: 357.739685
+  type: 'test'
+  ...
+# Subtest: origin blockade hold receipt identifies the actual causal origin, not unrelated destination
+ok 82 - origin blockade hold receipt identifies the actual causal origin, not unrelated destination
+  ---
+  duration_ms: 43.73232
+  type: 'test'
+  ...
+# Subtest: checkpoint costs never return negative fines and genuine travel encounter effects preserve signed debt
+ok 83 - checkpoint costs never return negative fines and genuine travel encounter effects preserve signed debt
+  ---
+  duration_ms: 37.255681
+  type: 'test'
+  ...
+# Subtest: the original 150 specialty/band cases, 22 authored arcs and distinct approaches retain unique semantic contracts
+ok 84 - the original 150 specialty/band cases, 22 authored arcs and distinct approaches retain unique semantic contracts
+  ---
+  duration_ms: 3.837912
+  type: 'test'
+  ...
+# {"authoredCases":150,"specialties":30,"authoredArcs":22,"professionFamilies":11}
+# Subtest: actual hire matched active versus passive at representative first grades across all eras and 11 families; three distinct risk classes, signed wages/proof and no rank skip
+ok 85 - actual hire matched active versus passive at representative first grades across all eras and 11 families; three distinct risk classes, signed wages/proof and no rank skip
+  ---
+  duration_ms: 10696.460332
+  type: 'test'
+  ...
+# {"cells":157,"blocked":["dawn_of_jedi/logistics","great_hyperspace_war/logistics","mandalorian_wars/logistics","jedi_civil_war/logistics","new_sith_wars/logistics","reign_of_empire/force","new_jedi_order/service","new_jedi_order/civic"],"eraCount":15,"professions":11,"riskClasses":3,"distinctDutyTitles":315,"actualAttempts":471,"actualPasses":471,"actualPaidOperations":471,"annualReceipts":314,"actualProof":471,"activePromotionGateReady":118,"authoredOpeningOffers":157,"distinctOpeningArcs":11}
+# Subtest: four ordinary institution pilots: distinct medical, research, technical and logistics cases, actual earned evidence, no invented appointment/payment, lawful later branch
+ok 86 - four ordinary institution pilots: distinct medical, research, technical and logistics cases, actual earned evidence, no invented appointment/payment, lawful later branch
+  ---
+  duration_ms: 140.544462
+  type: 'test'
+  ...
+# Subtest: protected clone service is an actual assigned posting; unearned human title and unpaid minor release are never permitted
+ok 87 - protected clone service is an actual assigned posting; unearned human title and unpaid minor release are never permitted
+  ---
+  duration_ms: 64.556988
+  type: 'test'
+  ...
+# Subtest: genuine rank-one role cannot gain phantom promotion, duty or authority from malformed current appointment; actual physical away/return rule remains
+ok 88 - genuine rank-one role cannot gain phantom promotion, duty or authority from malformed current appointment; actual physical away/return rule remains
+  ---
+  duration_ms: 6.271115
+  type: 'test'
+  ...
+# Subtest: actual physical away and paid return preserve verified posting, and rank skipping is always denied
+ok 89 - actual physical away and paid return preserve verified posting, and rank skipping is always denied
+  ---
+  duration_ms: 31.286762
+  type: 'test'
+  ...
+# Subtest: career arc actual colleague must be local, unique, available and consent-compatible; missing open career history cannot confer authority
+ok 90 - career arc actual colleague must be local, unique, available and consent-compatible; missing open career history cannot confer authority
+  ---
+  duration_ms: 33.426059
+  type: 'test'
+  ...
+# Subtest: active employer record without open career history cannot establish an authored appointment case
+ok 91 - active employer record without open career history cannot establish an authored appointment case
+  ---
+  duration_ms: 18.007045
+  type: 'test'
+  ...
+# Subtest: profession mastery mentor assistance requires a real unique available local supervisor, not a remote or withdrawn named contact
+ok 92 - profession mastery mentor assistance requires a real unique available local supervisor, not a remote or withdrawn named contact
+  ---
+  duration_ms: 18.543386
+  type: 'test'
+  ...
+# Subtest: old generic profession team action cannot create a named workplace peer, free merit, or physical interaction without actual colleague
+ok 93 - old generic profession team action cannot create a named workplace peer, free merit, or physical interaction without actual colleague
+  ---
+  duration_ms: 9.617092
+  type: 'test'
+  ...
+# Subtest: real founder contributes personal capital explicitly and actual annual company receipts reconcile separately from household cash
+ok 94 - real founder contributes personal capital explicitly and actual annual company receipts reconcile separately from household cash
+  ---
+  duration_ms: 104.193077
+  type: 'test'
+  ...
+# Subtest: lawful civilian career break stops annual wages; real reentry starts a distinct appointment and cannot replay previous proof
+ok 95 - lawful civilian career break stops annual wages; real reentry starts a distinct appointment and cannot replay previous proof
+  ---
+  duration_ms: 39.052772
+  type: 'test'
+  ...
+# Subtest: legitimate catalog civilian terminal grade has real paid work and unchanged rank, not a manufactured higher branch
+ok 96 - legitimate catalog civilian terminal grade has real paid work and unchanged rank, not a manufactured higher branch
+  ---
+  duration_ms: 14.571825
+  type: 'test'
+  ...
+# Subtest: actual bare Next Year cannot generate work or career promotion in ordinary and mid tiers across representative factions
+ok 97 - actual bare Next Year cannot generate work or career promotion in ordinary and mid tiers across representative factions
+  ---
+  duration_ms: 342.691901
+  type: 'test'
+  ...
+# Subtest: real qualified work opens ordinary and sustained mid-career gates, repeats do not duplicate breadth, promotion resets
+ok 98 - real qualified work opens ordinary and sustained mid-career gates, repeats do not duplicate breadth, promotion resets
+  ---
+  duration_ms: 55.722737
+  type: 'test'
+  ...
+# Subtest: legal youngling or youth career can earn real proof; same-year merit cannot skip minimum service
+ok 99 - legal youngling or youth career can earn real proof; same-year merit cannot skip minimum service
+  ---
+  duration_ms: 4.115291
+  type: 'test'
+  ...
+# Subtest: past high rank alone cannot grant a novel unrelated high tier; prior exact title remains lawfully rehireable
+ok 100 - past high rank alone cannot grant a novel unrelated high tier; prior exact title remains lawfully rehireable
+  ---
+  duration_ms: 4.016626
+  type: 'test'
+  ...
+# Subtest: exceptional elected office requires actual campaign participation even when polling favors an inactive candidate
+ok 101 - exceptional elected office requires actual campaign participation even when polling favors an inactive candidate
+  ---
+  duration_ms: 10.250304
+  type: 'test'
+  ...
+# Subtest: actual low-resource regional loss: exact one-time severance, same post blocked, real expiry and new appointment without rank or merit restoration
+ok 102 - actual low-resource regional loss: exact one-time severance, same post blocked, real expiry and new appointment without rank or merit restoration
+  ---
+  duration_ms: 738.336161
+  type: 'test'
+  ...
+# Subtest: lawful paid passage enables a different local institution; no remote title, salary or replay of historical separation
+ok 103 - lawful paid passage enables a different local institution; no remote title, salary or replay of historical separation
+  ---
+  duration_ms: 82.123927
+  type: 'test'
+  ...
+# Subtest: old saved closure and legitimate same-life fork preserve only actual source restrictions, not replay cash; bogus owner, route and duplicate evidence cannot lock
+ok 104 - old saved closure and legitimate same-life fork preserve only actual source restrictions, not replay cash; bogus owner, route and duplicate evidence cannot lock
+  ---
+  duration_ms: 67.105983
+  type: 'test'
+  ...
+# Subtest: retraining after a separation uses existing actual tuition and study, not money, rank or immediate qualification from loss
+ok 105 - retraining after a separation uses existing actual tuition and study, not money, rank or immediate qualification from loss
+  ---
+  duration_ms: 37.093101
+  type: 'test'
+  ...
+# Subtest: actual paid tender binds site and annual evidence; signed delivery is company-only and historical receipt cannot pay again
+ok 106 - actual paid tender binds site and annual evidence; signed delivery is company-only and historical receipt cannot pay again
+  ---
+  duration_ms: 1269.748303
+  type: 'test'
+  ...
+# Subtest: actual blockade prevents delivery; withdrawal records sunk company expense without refund, another AP or rebid
+ok 107 - actual blockade prevents delivery; withdrawal records sunk company expense without refund, another AP or rebid
+  ---
+  duration_ms: 1150.678535
+  type: 'test'
+  ...
+# Subtest: actual old-schema funded tender can deliver, but a missing or ambiguous recorded site and partial proof cannot
+ok 108 - actual old-schema funded tender can deliver, but a missing or ambiguous recorded site and partial proof cannot
+  ---
+  duration_ms: 158.16818
+  type: 'test'
+  ...
+# Subtest: actual zero-price personal choice retains signed debt, earns no money/office/merit and spends only quoted AP
+ok 109 - actual zero-price personal choice retains signed debt, earns no money/office/merit and spends only quoted AP
+  ---
+  duration_ms: 54.431977
+  type: 'test'
+  ...
+# Subtest: neutral decline remains actual zero action and cash at indebted 0 AP; wrong era, pending decision, stale and route ticket fail closed
+ok 110 - neutral decline remains actual zero action and cash at indebted 0 AP; wrong era, pending decision, stale and route ticket fail closed
+  ---
+  duration_ms: 7.966941
+  type: 'test'
+  ...
+# Subtest: actual paid personal cost does not create assets; fork copies actual past source only; unverified legacy carryover never pays
+ok 111 - actual paid personal cost does not create assets; fork copies actual past source only; unverified legacy carryover never pays
+  ---
+  duration_ms: 8.116341
+  type: 'test'
+  ...
+# Subtest: joint finances change household income once per year and never grant access to underage characters
+ok 112 - joint finances change household income once per year and never grant access to underage characters
+  ---
+  duration_ms: 56.636929
+  type: 'test'
+  ...
+# Subtest: divorce uses the actual co-parent, detaches joint household, offers custody and settles support exactly once
+ok 113 - divorce uses the actual co-parent, detaches joint household, offers custody and settles support exactly once
+  ---
+  duration_ms: 327.762834
+  type: 'test'
+  ...
+# Subtest: designated company successor receives the entire going concern and corporate premises; siblings have no duplicate firms
+ok 114 - designated company successor receives the entire going concern and corporate premises; siblings have no duplicate firms
+  ---
+  duration_ms: 86.908198
+  type: 'test'
+  ...
+# Subtest: actual consortium subsidiaries follow one designated heir, never a sibling or charitable bequest
+ok 115 - actual consortium subsidiaries follow one designated heir, never a sibling or charitable bequest
+  ---
+  duration_ms: 21.819554
+  type: 'test'
+  ...
+# Subtest: minor separated from an unmarried co-parent receives support; death returns child to surviving parent
+ok 116 - minor separated from an unmarried co-parent receives support; death returns child to surviving parent
+  ---
+  duration_ms: 6.107283
+  type: 'test'
+  ...
+# Subtest: actual annual spouse transfer and personal savings reconcile from the same opening gross under each agreement
+ok 117 - actual annual spouse transfer and personal savings reconcile from the same opening gross under each agreement
+  ---
+  duration_ms: 103.390143
+  type: 'test'
+  ...
+# Subtest: lawful matching hire once per life across all modes, with true AP/affinity cost and modest merit only
+ok 118 - lawful matching hire once per life across all modes, with true AP/affinity cost and modest merit only
+  ---
+  duration_ms: 216.228651
+  type: 'test'
+  ...
+# Subtest: rejects fabricated identity, status, kin, experience, conflicting references, stale owner/site/timeline and inability to act
+ok 119 - rejects fabricated identity, status, kin, experience, conflicting references, stale owner/site/timeline and inability to act
+  ---
+  duration_ms: 31.870007
+  type: 'test'
+  ...
+# Subtest: family and legacy recommendations cannot both settle on the same lawful appointment
+ok 120 - family and legacy recommendations cannot both settle on the same lawful appointment
+  ---
+  duration_ms: 5.577091
+  type: 'test'
+  ...
+# Subtest: save restore requires the exact paid annual marker, preserves honest reload and cannot resurrect a used receipt
+ok 121 - save restore requires the exact paid annual marker, preserves honest reload and cannot resurrect a used receipt
+  ---
+  duration_ms: 33.478666
+  type: 'test'
+  ...
+# Subtest: actual fork invalidates pending family ticket, preserves redeemed lifetime receipt and honors unlimited AP semantics
+ok 122 - actual fork invalidates pending family ticket, preserves redeemed lifetime receipt and honors unlimited AP semantics
+  ---
+  duration_ms: 14.209463
+  type: 'test'
+  ...
+# Subtest: legacy ordinary interview migration does not add referral state or alter the normal first-hire path
+ok 123 - legacy ordinary interview migration does not add referral state or alter the normal first-hire path
+  ---
+  duration_ms: 5.357006
+  type: 'test'
+  ...
+# Subtest: all 12 mortality/difficulty combinations independently quote and settle the actual delayed emergency risk
+ok 124 - all 12 mortality/difficulty combinations independently quote and settle the actual delayed emergency risk
+  ---
+  duration_ms: 1005.984963
+  type: 'test'
+  ...
+# Subtest: historical transition year suppresses competing annual danger and Off protects actual transition emergency
+ok 125 - historical transition year suppresses competing annual danger and Off protects actual transition emergency
+  ---
+  duration_ms: 455.930846
+  type: 'test'
+  ...
+# Subtest: ambiguous legacy contact messages never appear as ready but a genuine distinct recipient remains actionable
+ok 126 - ambiguous legacy contact messages never appear as ready but a genuine distinct recipient remains actionable
+  ---
+  duration_ms: 86.604529
+  type: 'test'
+  ...
+# Subtest: a contact unable to receive all 150 credits remains listenable, never loses household funds
+ok 127 - a contact unable to receive all 150 credits remains listenable, never loses household funds
+  ---
+  duration_ms: 14.413553
+  type: 'test'
+  ...
+# Subtest: actual guardian rescue hides unavailable or duplicate identities without inventing a replacement caregiver
+ok 128 - actual guardian rescue hides unavailable or duplicate identities without inventing a replacement caregiver
+  ---
+  duration_ms: 65.213923
+  type: 'test'
+  ...
+# Subtest: accepted short-lifespan legacy import can generate both actual pending sources; care settles before historical transition
+ok 129 - accepted short-lifespan legacy import can generate both actual pending sources; care settles before historical transition
+  ---
+  duration_ms: 211.815392
+  type: 'test'
+  ...
+# Subtest: a genuine age-four seeker and annual emergency survive reload, settle independently, and never skip a year
+ok 130 - a genuine age-four seeker and annual emergency survive reload, settle independently, and never skip a year
+  ---
+  duration_ms: 1466.072711
+  type: 'test'
+  ...
+# Subtest: real scholar replay pins child mortality through age-up, durable reload and a current-life fork
+ok 131 - real scholar replay pins child mortality through age-up, durable reload and a current-life fork
+  ---
+  duration_ms: 1050.149634
+  type: 'test'
+  ...
+# Subtest: all 4 difficulties and 3 child policies: actual low-health childhood annual hazard stops at one year, free stabilization is viable
+ok 132 - all 4 difficulties and 3 child policies: actual low-health childhood annual hazard stops at one year, free stabilization is viable
+  ---
+  duration_ms: 3715.693262
+  type: 'test'
+  ...
+# Subtest: normal healthy toddler protection and adult mortality unchanged; off risk choice preserves wounds and no death
+ok 133 - normal healthy toddler protection and adult mortality unchanged; off risk choice preserves wounds and no death
+  ---
+  duration_ms: 66.413801
+  type: 'test'
+  ...
+# Subtest: actual family structures: living actual guardians only, orphan/no medical bay truthful neutral option, exact payer and stale quote
+ok 134 - actual family structures: living actual guardians only, orphan/no medical bay truthful neutral option, exact payer and stale quote
+  ---
+  duration_ms: 101.867792
+  type: 'test'
+  ...
+# Subtest: actual authored shelter and supervised youth occupation danger preserve once-only expense, annual receipt, and pending access
+ok 135 - actual authored shelter and supervised youth occupation danger preserve once-only expense, annual receipt, and pending access
+  ---
+  duration_ms: 230.204099
+  type: 'test'
+  ...
+# Subtest: guardian pending reload, malformed identity and fork retain safe factual state, legacy setting defaults
+ok 136 - guardian pending reload, malformed identity and fork retain safe factual state, legacy setting defaults
+  ---
+  duration_ms: 352.08169
+  type: 'test'
+  ...
+# Subtest: actual authored legal youth-risk action also reaches guardian rescue; child Off remains protective
+ok 137 - actual authored legal youth-risk action also reaches guardian rescue; child Off remains protective
+  ---
+  duration_ms: 42.998718
+  type: 'test'
+  ...
+# Subtest: actual historical age16 transition danger and imported legacy event fatality share the protected same-year rule
+ok 138 - actual historical age16 transition danger and imported legacy event fatality share the protected same-year rule
+  ---
+  duration_ms: 329.78882
+  type: 'test'
+  ...
+# Subtest: Terminal Tier20: passive reappointment cannot found history; two actual grade work years earn real scoped founding, exact cost, new canonical appointment and zero inherited proof
+ok 139 - Terminal Tier20: passive reappointment cannot found history; two actual grade work years earn real scoped founding, exact cost, new canonical appointment and zero inherited proof
+  ---
+  duration_ms: 774.683619
+  type: 'test'
+  ...
+# Subtest: seven authored historical boundaries, actual annual triggering, neutral routes and exact stale replay rejection
+ok 140 - seven authored historical boundaries, actual annual triggering, neutral routes and exact stale replay rejection
+  ---
+  duration_ms: 6135.823684
+  type: 'test'
+  ...
+# {"authoredBoundaries":7,"adult":28,"child":28,"stale":280}
+# Subtest: wrong source era cannot schedule or forecast another historical event
+ok 141 - wrong source era cannot schedule or forecast another historical event
+  ---
+  duration_ms: 19.559181
+  type: 'test'
+  ...
+# Subtest: raw and duplicated current role cannot transfer rank or merit; actual documented local clinic posting still transfers within grade
+ok 142 - raw and duplicated current role cannot transfer rank or merit; actual documented local clinic posting still transfers within grade
+  ---
+  duration_ms: 107.444131
+  type: 'test'
+  ...
+# Subtest: destination Force alignment uses the actual declared choice delta and never an incompatible current alignment
+ok 143 - destination Force alignment uses the actual declared choice delta and never an incompatible current alignment
+  ---
+  duration_ms: 7.788506
+  type: 'test'
+  ...
+# Subtest: a real same-year autonomous institutional tipping point supersedes a queued canonical boundary without blocking the next year
+ok 144 - a real same-year autonomous institutional tipping point supersedes a queued canonical boundary without blocking the next year
+  ---
+  duration_ms: 108.34141
+  type: 'test'
+  ...
+# Subtest: 11.5 actual annual ordinary adult and child boundary produces factual local personal choice on all difficulty modes
+ok 145 - 11.5 actual annual ordinary adult and child boundary produces factual local personal choice on all difficulty modes
+  ---
+  duration_ms: 2016.531395
+  type: 'test'
+  ...
+# Subtest: 11.5 no fabricated meeting, neutral no reward and stale future/fork/owner denied; branch can choose independently
+ok 146 - 11.5 no fabricated meeting, neutral no reward and stale future/fork/owner denied; branch can choose independently
+  ---
+  duration_ms: 77.069211
+  type: 'test'
+  ...
+# Subtest: 11.5 actual source/response survive feed truncation and both successor modes carry only factual ancestor account
+ok 147 - 11.5 actual source/response survive feed truncation and both successor modes carry only factual ancestor account
+  ---
+  duration_ms: 115.179963
+  type: 'test'
+  ...
+# Subtest: 11.5 legacy era map no longer fabricates border/permit/standing/publisher rewards, completed chapters remain exact
+ok 148 - 11.5 legacy era map no longer fabricates border/permit/standing/publisher rewards, completed chapters remain exact
+  ---
+  duration_ms: 5.703278
+  type: 'test'
+  ...
+# Subtest: 11.5 actual lawful local job lost at the ordinary boundary remains a historical appointment, never restored by remembering
+ok 149 - 11.5 actual lawful local job lost at the ordinary boundary remains a historical appointment, never restored by remembering
+  ---
+  duration_ms: 208.454685
+  type: 'test'
+  ...
+# Subtest: yearly visits use IDs and spend a single action, including after reload
+ok 150 - yearly visits use IDs and spend a single action, including after reload
+  ---
+  duration_ms: 155.713112
+  type: 'test'
+  ...
+# Subtest: real annual turn delivers an echo exactly once, without reviving missing people
+ok 151 - real annual turn delivers an echo exactly once, without reviving missing people
+  ---
+  duration_ms: 104.169156
+  type: 'test'
+  ...
+# Subtest: unavailable people, stale decisions and insufficient funds cannot spend AP or credits
+ok 152 - unavailable people, stale decisions and insufficient funds cannot spend AP or credits
+  ---
+  duration_ms: 1.70747
+  type: 'test'
+  ...
+# Subtest: the workshop pays the advertised amount in both the forecast and the actual budget and passes down once
+ok 153 - the workshop pays the advertised amount in both the forecast and the actual budget and passes down once
+  ---
+  duration_ms: 31.477498
+  type: 'test'
+  ...
+# Subtest: a sealed recording can only be opened once by a later generation
+ok 154 - a sealed recording can only be opened once by a later generation
+  ---
+  duration_ms: 37.619478
+  type: 'test'
+  ...
+# Subtest: only an unequal posthumous inheritance creates a claim, and settling costs half the gap exactly once
+ok 155 - only an unequal posthumous inheritance creates a claim, and settling costs half the gap exactly once
+  ---
+  duration_ms: 81.030309
+  type: 'test'
+  ...
+# Subtest: all twelve kinds of visits have playable, distinct outcomes and delayed consequences
+ok 156 - all twelve kinds of visits have playable, distinct outcomes and delayed consequences
+  ---
+  duration_ms: 59.111241
+  type: 'test'
+  ...
+# Subtest: five actionable priorities use real destinations, urgency, deduplication and age locks
+ok 157 - five actionable priorities use real destinations, urgency, deduplication and age locks
+  ---
+  duration_ms: 82.516972
+  type: 'test'
+  ...
+# Subtest: young or unavailable contacts cannot be courted, wed, dated or made parents
+ok 158 - young or unavailable contacts cannot be courted, wed, dated or made parents
+  ---
+  duration_ms: 21.461427
+  type: 'test'
+  ...
+# Subtest: unsupported and damaged archives do not break legacy saves
+ok 159 - unsupported and damaged archives do not break legacy saves
+  ---
+  duration_ms: 10.00492
+  type: 'test'
+  ...
+# Subtest: A nursery memory reaches age six without unlocking other visits early
+ok 160 - A nursery memory reaches age six without unlocking other visits early
+  ---
+  duration_ms: 6.650327
+  type: 'test'
+  ...
+# Subtest: actual regional pressure remains factual in childhood without adult prompts displacing family or school
+ok 161 - actual regional pressure remains factual in childhood without adult prompts displacing family or school
+  ---
+  duration_ms: 79.45341
+  type: 'test'
+  ...
+# Subtest: care from a trusted contact spends one earned visit and a wellness break, never clears an injury
+ok 162 - care from a trusted contact spends one earned visit and a wellness break, never clears an injury
+  ---
+  duration_ms: 15.052543
+  type: 'test'
+  ...
+# Subtest: actual paid landfall offers selected real household transport, exact independent fee and signed receipt; stale choices cannot move or debit
+ok 163 - actual paid landfall offers selected real household transport, exact independent fee and signed receipt; stale choices cannot move or debit
+  ---
+  duration_ms: 387.671636
+  type: 'test'
+  ...
+# Subtest: real spouse personal-space refusal, duplicated actor identity and unsafe minor care cannot silently move; shared custody stays with actual local co-parent
+ok 164 - real spouse personal-space refusal, duplicated actor identity and unsafe minor care cannot silently move; shared custody stays with actual local co-parent
+  ---
+  duration_ms: 76.512258
+  type: 'test'
+  ...
+# Subtest: actual remote deeds stay independently payable and cannot masquerade as primary housing or protected liquid assets
+ok 165 - actual remote deeds stay independently payable and cannot masquerade as primary housing or protected liquid assets
+  ---
+  duration_ms: 501.787762
+  type: 'test'
+  ...
+# Subtest: local school-age mentorship succeeds once; remote, duplicated, missing, detained and infant contacts cannot gain physical training
+ok 166 - local school-age mentorship succeeds once; remote, duplicated, missing, detained and infant contacts cannot gain physical training
+  ---
+  duration_ms: 40.308363
+  type: 'test'
+  ...
+# Subtest: actual separated co-parent custody passage costs quoted fare; annual safety reassignment does not transport the child for free
+ok 167 - actual separated co-parent custody passage costs quoted fare; annual safety reassignment does not transport the child for free
+  ---
+  duration_ms: 47.817549
+  type: 'test'
+  ...
+# Subtest: physical gathering uses only actual available local contacts and is unavailable during a real paid pending voyage
+ok 168 - physical gathering uses only actual available local contacts and is unavailable during a real paid pending voyage
+  ---
+  duration_ms: 44.69624
+  type: 'test'
+  ...
+# Subtest: the existing world identity registry covers every charted property location
+ok 169 - the existing world identity registry covers every charted property location
+  ---
+  duration_ms: 2.549588
+  type: 'test'
+  ...
+# Subtest: legal deed/furnishing terms survive migration and forged sale/negative upkeep/duplicates are quarantined without erasing valid possessions
+ok 170 - legal deed/furnishing terms survive migration and forged sale/negative upkeep/duplicates are quarantined without erasing valid possessions
+  ---
+  duration_ms: 382.402153
+  type: 'test'
+  ...
+# Subtest: current deed quotes reject stale balances, pending decisions and invalid acquisition; legacy signed annual cost is never clamped
+ok 171 - current deed quotes reject stale balances, pending decisions and invalid acquisition; legacy signed annual cost is never clamped
+  ---
+  duration_ms: 11.244816
+  type: 'test'
+  ...
+# Subtest: actual registered household move rejects stale price and changed dependent list; remote property rent/benefits do not teleport
+ok 172 - actual registered household move rejects stale price and changed dependent list; remote property rent/benefits do not teleport
+  ---
+  duration_ms: 35.341083
+  type: 'test'
+  ...
+# Subtest: actual posthumous inheritance preserves genuine deed and quarantined evidence without transferable forged rights
+ok 173 - actual posthumous inheritance preserves genuine deed and quarantined evidence without transferable forged rights
+  ---
+  duration_ms: 22.889944
+  type: 'test'
+  ...
+# Subtest: a real relocation keeps the actual paid education record and earned progress intact
+ok 174 - a real relocation keeps the actual paid education record and earned progress intact
+  ---
+  duration_ms: 6.628936
+  type: 'test'
+  ...
+# Subtest: independent accommodation stays paid without manufactured deeds; actual lease termination never revives old tier rent
+ok 175 - independent accommodation stays paid without manufactured deeds; actual lease termination never revives old tier rent
+  ---
+  duration_ms: 19.874578
+  type: 'test'
+  ...
+# Subtest: actual siege annual settlement damages only affected deed, retains signed upkeep and custody, persists one source-bound wear
+ok 176 - actual siege annual settlement damages only affected deed, retains signed upkeep and custody, persists one source-bound wear
+  ---
+  duration_ms: 210.906737
+  type: 'test'
+  ...
+# Subtest: damaged home repair is a real local paid action, not available during siege, debt or stale household quote
+ok 177 - damaged home repair is a real local paid action, not available during siege, debt or stale household quote
+  ---
+  duration_ms: 6.625089
+  type: 'test'
+  ...
+# Subtest: actual signed independent accommodation and lawful sale preserve deeds, household location and negative balances
+ok 178 - actual signed independent accommodation and lawful sale preserve deeds, household location and negative balances
+  ---
+  duration_ms: 12.037367
+  type: 'test'
+  ...
+# Subtest: uninhabitable designated deed adds no unchosen lease, deposit or shelter transfer; existing independent tier is a recurring cost only
+ok 179 - uninhabitable designated deed adds no unchosen lease, deposit or shelter transfer; existing independent tier is a recurring cost only
+  ---
+  duration_ms: 78.409793
+  type: 'test'
+  ...
+# Subtest: 15 eras × four difficulties: actual matched remain/change, next quiet year, saved review and voluntary membership never mint standing, wages, or an appointment
+ok 180 - 15 eras × four difficulties: actual matched remain/change, next quiet year, saved review and voluntary membership never mint standing, wages, or an appointment
+  ---
+  duration_ms: 2034.578147
+  type: 'test'
+  ...
+# {"cells":60,"childBlocks":60,"actualAnnualReceipts":120,"unblockedFollowingYears":120,"actualNeutralReturns":60}
+# Subtest: assigned clone departure versus matched adult voluntary member and underage assigned ward distinguishes real release terms
+ok 181 - assigned clone departure versus matched adult voluntary member and underage assigned ward distinguishes real release terms
+  ---
+  duration_ms: 22.193989
+  type: 'test'
+  ...
+# Subtest: genuine correspondence permits a free boundary without forced contact, commitment, cash, or transfer; stale/dead/duplicate actor fails closed
+ok 182 - genuine correspondence permits a free boundary without forced contact, commitment, cash, or transfer; stale/dead/duplicate actor fails closed
+  ---
+  duration_ms: 21.860636
+  type: 'test'
+  ...
+# Subtest: real retirement retained after personal affiliation change; heir gets no appointment, office, review or retirement and fork cannot replay review
+ok 183 - real retirement retained after personal affiliation change; heir gets no appointment, office, review or retirement and fork cannot replay review
+  ---
+  duration_ms: 50.767807
+  type: 'test'
+  ...
+# Subtest: defection must not apply duplicate-identity political penalties
+ok 184 - defection must not apply duplicate-identity political penalties
+  ---
+  duration_ms: 3.581749
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant remote actor
+ok 185 - post-defection confrontation does not invent an unavailable or irrelevant remote actor
+  ---
+  duration_ms: 6.033288
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant dead actor
+ok 186 - post-defection confrontation does not invent an unavailable or irrelevant dead actor
+  ---
+  duration_ms: 3.390125
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant minor actor
+ok 187 - post-defection confrontation does not invent an unavailable or irrelevant minor actor
+  ---
+  duration_ms: 3.208607
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant neutral actor
+ok 188 - post-defection confrontation does not invent an unavailable or irrelevant neutral actor
+  ---
+  duration_ms: 3.910404
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant detained actor
+ok 189 - post-defection confrontation does not invent an unavailable or irrelevant detained actor
+  ---
+  duration_ms: 4.664517
+  type: 'test'
+  ...
+# Subtest: post-defection confrontation does not invent an unavailable or irrelevant unknown actor
+ok 190 - post-defection confrontation does not invent an unavailable or irrelevant unknown actor
+  ---
+  duration_ms: 6.309356
+  type: 'test'
+  ...
+# Subtest: a unique local documented political peer has a real consequence and matching actor-bound confrontation; legacy raw controller alone does not
+ok 191 - a unique local documented political peer has a real consequence and matching actor-bound confrontation; legacy raw controller alone does not
+  ---
+  duration_ms: 7.53156
+  type: 'test'
+  ...
+# Subtest: elected local office has an actual annual mandate, personal exit closes it, and a successor never inherits office
+ok 192 - elected local office has an actual annual mandate, personal exit closes it, and a successor never inherits office
+  ---
+  duration_ms: 78.828338
+  type: 'test'
+  ...
+# Subtest: historical Order 66 has an actual annual transition: civilian choice preserves a world and no political office or compulsory service appears
+ok 193 - historical Order 66 has an actual annual transition: civilian choice preserves a world and no political office or compulsory service appears
+  ---
+  duration_ms: 153.962461
+  type: 'test'
+  ...
+# Subtest: one genuine quiet year permits reconciliation with documented former active faction across difficulties, not a free standing farm
+ok 194 - one genuine quiet year permits reconciliation with documented former active faction across difficulties, not a free standing farm
+  ---
+  duration_ms: 37.032918
+  type: 'test'
+  ...
+# Subtest: getEraHorizonForecast projects approaching transition, faction transformation, and Tier 6+/12+ readiness
+ok 195 - getEraHorizonForecast projects approaching transition, faction transformation, and Tier 6+/12+ readiness
+  ---
+  duration_ms: 538.066718
+  type: 'test'
+  ...
+# Subtest: getPromotionGapAnalysis reports exact missing gates and prep shortcuts
+ok 196 - getPromotionGapAnalysis reports exact missing gates and prep shortcuts
+  ---
+  duration_ms: 196.566994
+  type: 'test'
+  ...
+# Subtest: getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+ and boost hegemony/planet control
+not ok 197 - getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+ and boost hegemony/planet control
+  ---
+  duration_ms: 152.905676
+  type: 'test'
+  location: '/workspace/scratch/ce9d47afea45/gc116-final-sentinel/src/engine/improvementsPlan.test.ts:1:3759'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/ce9d47afea45/gc116-final-sentinel/src/engine/improvementsPlan.test.ts:150:10)
+    async Test.run (node:internal/test_runner/test:1439:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+  ...
+# Subtest: getPlanetDistrictExpeditions and explorePlanetDistrict work across all planet archetypes
+ok 198 - getPlanetDistrictExpeditions and explorePlanetDistrict work across all planet archetypes
+  ---
+  duration_ms: 183.967291
+  type: 'test'
+  ...
+# Subtest: mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlanet preserves locked birthPlanetId
+ok 199 - mentorDynastyChild boosts heir stats/caps while relocateChildToParentPlanet preserves locked birthPlanetId
+  ---
+  duration_ms: 379.852221
+  type: 'test'
+  ...
+# Subtest: getEventChoiceOutcomePreview extracts check odds, credits, stats, rep, and fatality risk
+ok 200 - getEventChoiceOutcomePreview extracts check odds, credits, stats, rep, and fatality risk
+  ---
+  duration_ms: 98.833476
+  type: 'test'
+  ...
+# Subtest: school choices are age-gated, stable, visible and grant only one real eligible tuition discount
+ok 201 - school choices are age-gated, stable, visible and grant only one real eligible tuition discount
+  ---
+  duration_ms: 80.342864
+  type: 'test'
+  ...
+# Subtest: school reference is constrained to matching entry-level careers and cannot be replayed
+ok 202 - school reference is constrained to matching entry-level careers and cannot be replayed
+  ---
+  duration_ms: 8.975544
+  type: 'test'
+  ...
+# Subtest: eleven defined professional scenarios classify the entire job catalog across all eras
+ok 203 - eleven defined professional scenarios classify the entire job catalog across all eras
+  ---
+  duration_ms: 260.745542
+  type: 'test'
+  ...
+# Subtest: professional choices are tied to the actual job, age and annual cooldown; later outcomes do not reward a new unrelated job
+ok 204 - professional choices are tied to the actual job, age and annual cooldown; later outcomes do not reward a new unrelated job
+  ---
+  duration_ms: 48.201246
+  type: 'test'
+  ...
+# Subtest: household budget only includes living dependent children; forecast and settlement share the exact cost
+ok 205 - household budget only includes living dependent children; forecast and settlement share the exact cost
+  ---
+  duration_ms: 407.970182
+  type: 'test'
+  ...
+# Subtest: local residence replaces duplicate tier rent; quoted property cash settles exactly once
+ok 206 - local residence replaces duplicate tier rent; quoted property cash settles exactly once
+  ---
+  duration_ms: 28.039441
+  type: 'test'
+  ...
+# Subtest: age-gated child mentorship carries named focus and inherited aptitude into the heir, not the parent budget
+ok 207 - age-gated child mentorship carries named focus and inherited aptitude into the heir, not the parent budget
+  ---
+  duration_ms: 103.764265
+  type: 'test'
+  ...
+# Subtest: actual ordinary heir preserves own birth and actual relocated home, not predecessor current station or personally owned route history
+ok 208 - actual ordinary heir preserves own birth and actual relocated home, not predecessor current station or personally owned route history
+  ---
+  duration_ms: 239.741792
+  type: 'test'
+  ...
+# Subtest: unknown legacy child birth remains unknown through actual handoff, portable reload, actual fork and lawful travel gate
+ok 209 - unknown legacy child birth remains unknown through actual handoff, portable reload, actual fork and lawful travel gate
+  ---
+  duration_ms: 29.031028
+  type: 'test'
+  ...
+# Subtest: ordinary child exact-name evidence is accepted, conflicting birth fields fail closed, and a legacy parent without settlement cannot lend their address
+ok 210 - ordinary child exact-name evidence is accepted, conflicting birth fields fail closed, and a legacy parent without settlement cannot lend their address
+  ---
+  duration_ms: 43.784834
+  type: 'test'
+  ...
+# Subtest: stale or malformed handoff birthplace evidence cannot overwrite owner birth or invent a new birthplace on import
+ok 211 - stale or malformed handoff birthplace evidence cannot overwrite owner birth or invent a new birthplace on import
+  ---
+  duration_ms: 90.158728
+  type: 'test'
+  ...
+# Subtest: legacy owner-stamped settlement reload discards provably pre-handoff personal history only
+ok 212 - legacy owner-stamped settlement reload discards provably pre-handoff personal history only
+  ---
+  duration_ms: 269.098827
+  type: 'test'
+  ...
+# Subtest: birthplace and contextual culture are factual; infant advice never implies independent participation or a completed upbringing
+ok 213 - birthplace and contextual culture are factual; infant advice never implies independent participation or a completed upbringing
+  ---
+  duration_ms: 97.847096
+  type: 'test'
+  ...
+# Subtest: current caregiver matches the canonical gate and never makes a new identity or applies a grownup household label
+ok 214 - current caregiver matches the canonical gate and never makes a new identity or applies a grownup household label
+  ---
+  duration_ms: 16.107993
+  type: 'test'
+  ...
+# Subtest: actual travel changes present culture without rewriting birthplace; actual registration changes only residence, survives reload and fork
+ok 215 - actual travel changes present culture without rewriting birthplace; actual registration changes only residence, survives reload and fork
+  ---
+  duration_ms: 94.652964
+  type: 'test'
+  ...
+# Subtest: a genuine adopted heir keeps their own birth world and actual relocated home, never the predecessor’s household archetype or participation
+ok 216 - a genuine adopted heir keeps their own birth world and actual relocated home, never the predecessor’s household archetype or participation
+  ---
+  duration_ms: 74.41991
+  type: 'test'
+  ...
+# Subtest: historical era transition preserves birth provenance and never backfills a completed upbringing
+ok 217 - historical era transition preserves birth provenance and never backfills a completed upbringing
+  ---
+  duration_ms: 139.970343
+  type: 'test'
+  ...
+# Subtest: natural birth and optional young starts have truthful opening prose and loss dates
+ok 218 - natural birth and optional young starts have truthful opening prose and loss dates
+  ---
+  duration_ms: 22.663308
+  type: 'test'
+  ...
+# Subtest: exact charted worlds take priority over historical alias shortcuts
+ok 219 - exact charted worlds take priority over historical alias shortcuts
+  ---
+  duration_ms: 28.939667
+  type: 'test'
+  ...
+# Subtest: vault selected child has actual birth evidence, named and legacy hypothetical successors never get the predecessor birthplace
+ok 220 - vault selected child has actual birth evidence, named and legacy hypothetical successors never get the predecessor birthplace
+  ---
+  duration_ms: 128.395649
+  type: 'test'
+  ...
+# Subtest: All 15 Star Wars eras have era climate profiles and expanded historical event packs
+ok 221 - All 15 Star Wars eras have era climate profiles and expanded historical event packs
+  ---
+  duration_ms: 14.895157
+  type: 'test'
+  ...
+# Subtest: Era climates dynamically shift living costs, travel fares, policing heat, and Empire crackdown pressure
+ok 222 - Era climates dynamically shift living costs, travel fares, policing heat, and Empire crackdown pressure
+  ---
+  duration_ms: 187.591738
+  type: 'test'
+  ...
+# Subtest: Lore Mastery: studying Codex entries unlocks perks, boosts event checks, and unlocks Lore-gated choices
+ok 223 - Lore Mastery: studying Codex entries unlocks perks, boosts event checks, and unlocks Lore-gated choices
+  ---
+  duration_ms: 86.63619
+  type: 'test'
+  ...
+# Subtest: Personal Decision Ripples: event choices schedule multi-year fallout that persists and resolves on ageUpYear
+ok 224 - Personal Decision Ripples: event choices schedule multi-year fallout that persists and resolves on ageUpYear
+  ---
+  duration_ms: 170.068221
+  type: 'test'
+  ...
+# Subtest: Strict Very-High-Tier Galactic Impact Gate: real lower grades, Tier 14 sector impact and earned Tier 15+ canon authority
+ok 225 - Strict Very-High-Tier Galactic Impact Gate: real lower grades, Tier 14 sector impact and earned Tier 15+ canon authority
+  ---
+  duration_ms: 741.079155
+  type: 'test'
+  ...
+# Subtest: Job-Reactive Datapad UI Themes resolve per career track and respect Menu Classic override
+ok 226 - Job-Reactive Datapad UI Themes resolve per career track and respect Menu Classic override
+  ---
+  duration_ms: 69.328201
+  type: 'test'
+  ...
+# Subtest: bounded actual founding only captures the documented contested world; old, lost, expired and unrelated markets have no alternate multiplier
+ok 227 - bounded actual founding only captures the documented contested world; old, lost, expired and unrelated markets have no alternate multiplier
+  ---
+  duration_ms: 162.100894
+  type: 'test'
+  ...
+# Subtest: actual local hires receive scoped working-site wages and household costs; signed annual ledger links the source with no unrelated multiplier
+ok 228 - actual local hires receive scoped working-site wages and household costs; signed annual ledger links the source with no unrelated multiplier
+  ---
+  duration_ms: 321.482277
+  type: 'test'
+  ...
+# Subtest: explicit ripple scope cannot expand to display world, other era, future, expired or duplicated scope or create private dividends
+ok 229 - explicit ripple scope cannot expand to display world, other era, future, expired or duplicated scope or create private dividends
+  ---
+  duration_ms: 5.857811
+  type: 'test'
+  ...
+# Subtest: actual local splinter parley is a one-time signed zero-cash ordinary conversation or genuine institutional appointment action
+ok 230 - actual local splinter parley is a one-time signed zero-cash ordinary conversation or genuine institutional appointment action
+  ---
+  duration_ms: 19.2332
+  type: 'test'
+  ...
+# Subtest: Regional Compact actual local appointment and source share the same lock and real one-AP settlement
+ok 231 - Regional Compact actual local appointment and source share the same lock and real one-AP settlement
+  ---
+  duration_ms: 83.704782
+  type: 'test'
+  ...
+# Subtest: 15 authored eras × four difficulties: actual commercial outward/return/revisit paid once, residence explicitly changes only after neutral landing, signed annual receipts
+ok 232 - 15 authored eras × four difficulties: actual commercial outward/return/revisit paid once, residence explicitly changes only after neutral landing, signed annual receipts
+  ---
+  duration_ms: 2757.117344
+  type: 'test'
+  ...
+# {"cells":60,"actualCommercialLegs":180,"firstArrivals":60,"sameYearNoOffer":60,"actualIndependentMoves":60,"annualReceipts":60,"underAgeBlocked":60}
+# Subtest: paid first arrival option cannot pay twice after same-year revisit; actual changed administration at home produces a factual new scene
+ok 233 - paid first arrival option cannot pay twice after same-year revisit; actual changed administration at home produces a factual new scene
+  ---
+  duration_ms: 19.286936
+  type: 'test'
+  ...
+# Subtest: an actual paid unresolved voyage blocks physical meeting and dynasty mentorship
+ok 234 - an actual paid unresolved voyage blocks physical meeting and dynasty mentorship
+  ---
+  duration_ms: 9.375657
+  type: 'test'
+  ...
+# Subtest: legacy paid transit recovers neutrally without landfall/refund; fork and successor cannot redeem a foreign permit
+ok 235 - legacy paid transit recovers neutrally without landfall/refund; fork and successor cannot redeem a foreign permit
+  ---
+  duration_ms: 21.517851
+  type: 'test'
+  ...
+# Subtest: remote, dead and ambiguous children cannot receive physical dynasty training
+ok 236 - remote, dead and ambiguous children cannot receive physical dynasty training
+  ---
+  duration_ms: 3.248468
+  type: 'test'
+  ...
+# Subtest: actual household move excludes a contact who requested space, duplicate identity and duplicate ID; custody and unrelated actors stay
+ok 237 - actual household move excludes a contact who requested space, duplicate identity and duplicate ID; custody and unrelated actors stay
+  ---
+  duration_ms: 4.714183
+  type: 'test'
+  ...
+# Subtest: actual medical clerk appointment and deed remain at origin; away annual cannot claim physical salary/operation; actual return restores work
+ok 238 - actual medical clerk appointment and deed remain at origin; away annual cannot claim physical salary/operation; actual return restores work
+  ---
+  duration_ms: 97.387517
+  type: 'test'
+  ...
+# Subtest: standalone escort cannot bypass shared custody, unknown child location, adult consent or pending transit
+ok 239 - standalone escort cannot bypass shared custody, unknown child location, adult consent or pending transit
+  ---
+  duration_ms: 6.591996
+  type: 'test'
+  ...
+# Subtest: genuine registered home is not birthplace: paid visit to old birth world then paid return to new home
+ok 240 - genuine registered home is not birthplace: paid visit to old birth world then paid return to new home
+  ---
+  duration_ms: 85.971076
+  type: 'test'
+  ...
+# Subtest: actual selective household move has explicit signed member fare, leaves willing unselected spouse, never abandons primary child
+ok 241 - actual selective household move has explicit signed member fare, leaves willing unselected spouse, never abandons primary child
+  ---
+  duration_ms: 9.388326
+  type: 'test'
+  ...
+# Subtest: sixteen-year-old lawful solo paid visit does not teleport verified caregiver or permanent household
+ok 242 - sixteen-year-old lawful solo paid visit does not teleport verified caregiver or permanent household
+  ---
+  duration_ms: 21.279138
+  type: 'test'
+  ...
+# Subtest: actual arrival ticket rejects stale year/place/owner/route, forged terms, bare ID, and previous trip choice
+ok 243 - actual arrival ticket rejects stale year/place/owner/route, forged terms, bare ID, and previous trip choice
+  ---
+  duration_ms: 182.725629
+  type: 'test'
+  ...
+# Subtest: actual 10.10 landed fixture migrates a canonical arrival while malicious stored choices and mismatched records cannot mint
+ok 244 - actual 10.10 landed fixture migrates a canonical arrival while malicious stored choices and mismatched records cannot mint
+  ---
+  duration_ms: 127.211467
+  type: 'test'
+  ...
+# Subtest: explicit fork rebinds the actual pending decision, heir never inherits pending permission
+ok 245 - explicit fork rebinds the actual pending decision, heir never inherits pending permission
+  ---
+  duration_ms: 147.58734
+  type: 'test'
+  ...
+# Subtest: canonical fare/ticket, real transit, tampered and 10.10 unverifiable in-flight saves never land or refund
+ok 246 - canonical fare/ticket, real transit, tampered and 10.10 unverifiable in-flight saves never land or refund
+  ---
+  duration_ms: 29.624444
+  type: 'test'
+  ...
+# Subtest: ordinary travel keeps household contacts where they actually live; remote Homecoming offers truthful correspondence only
+ok 247 - ordinary travel keeps household contacts where they actually live; remote Homecoming offers truthful correspondence only
+  ---
+  duration_ms: 14.296465
+  type: 'test'
+  ...
+# Subtest: return to a changed homeworld reuses actual arrival and controller records; restrictions are explicit
+ok 248 - return to a changed homeworld reuses actual arrival and controller records; restrictions are explicit
+  ---
+  duration_ms: 14.446757
+  type: 'test'
+  ...
+# Subtest: exact 10.10 build-401 exported pending fixtures recover idempotently through current import
+ok 249 - exact 10.10 build-401 exported pending fixtures recover idempotently through current import
+  ---
+  duration_ms: 17.971723
+  type: 'test'
+  ...
+# Subtest: paid passage and actual landed arrival stop manual, Auto and fast-forward until canonical closure
+ok 250 - paid passage and actual landed arrival stop manual, Auto and fast-forward until canonical closure
+  ---
+  duration_ms: 110.527926
+  type: 'test'
+  ...
+# Subtest: an autonomous relocation must occur on a known commercial world and use the contact’s own savings; remote presence and policies remain truthful
+ok 251 - an autonomous relocation must occur on a known commercial world and use the contact’s own savings; remote presence and policies remain truthful
+  ---
+  duration_ms: 338.698653
+  type: 'test'
+  ...
+# Subtest: unknown, dead and detained contacts do not invent presence, wage settlement or a new appointment; no cross-owner or stale fork time tick
+ok 252 - unknown, dead and detained contacts do not invent presence, wage settlement or a new appointment; no cross-owner or stale fork time tick
+  ---
+  duration_ms: 22.91857
+  type: 'test'
+  ...
+# Subtest: service NPCs can decline a genuine advancement; stale offsite and unlocated postings are never active
+ok 253 - service NPCs can decline a genuine advancement; stale offsite and unlocated postings are never active
+  ---
+  duration_ms: 134.109217
+  type: 'test'
+  ...
+# Subtest: a real autonomous civilian can pursue a different own ambition without a player action
+ok 254 - a real autonomous civilian can pursue a different own ambition without a player action
+  ---
+  duration_ms: 15.813753
+  type: 'test'
+  ...
+# Subtest: a verified local Naboo service posting supplies career context, but stale/offsite/training claims cannot award echo merit
+ok 255 - a verified local Naboo service posting supplies career context, but stale/offsite/training claims cannot award echo merit
+  ---
+  duration_ms: 13.7948
+  type: 'test'
+  ...
+# Subtest: ordinary residents stay neutral through birth and border changes; only a recorded voluntary NPC choice changes valid affiliation
+ok 256 - ordinary residents stay neutral through birth and border changes; only a recorded voluntary NPC choice changes valid affiliation
+  ---
+  duration_ms: 22.780836
+  type: 'test'
+  ...
+# Subtest: Unwritten correspondence treats old controller-derived affiliation as unverified, not political opposition
+ok 257 - Unwritten correspondence treats old controller-derived affiliation as unverified, not political opposition
+  ---
+  duration_ms: 5.935599
+  type: 'test'
+  ...
+# Subtest: both actual Perlemian windfall and Korriban fast-track keep real cash and life effects but award positive occupational merit only to a supported attended appointment
+ok 258 - both actual Perlemian windfall and Korriban fast-track keep real cash and life effects but award positive occupational merit only to a supported attended appointment
+  ---
+  duration_ms: 232.575837
+  type: 'test'
+  ...
+# Subtest: authored adverse dispatch consequences still settle while positive occupational advantages are unavailable
+ok 259 - authored adverse dispatch consequences still settle while positive occupational advantages are unavailable
+  ---
+  duration_ms: 5.212701
+  type: 'test'
+  ...
+# Subtest: 11.4 paid family care verifies exact local adult relation, single paid action and signed credit/AP; free option survives poverty
+ok 260 - 11.4 paid family care verifies exact local adult relation, single paid action and signed credit/AP; free option survives poverty
+  ---
+  duration_ms: 40.429761
+  type: 'test'
+  ...
+# Subtest: 11.4 independent refusal respects space, no spending or forced repair; later gradual trust does not turn family into romance
+ok 261 - 11.4 independent refusal respects space, no spending or forced repair; later gradual trust does not turn family into romance
+  ---
+  duration_ms: 9.328342
+  type: 'test'
+  ...
+# Subtest: 11.4 actual recorded recent death supports private reflection and willing local contact only, no synthetic money/relationship resurrection
+ok 262 - 11.4 actual recorded recent death supports private reflection and willing local contact only, no synthetic money/relationship resurrection
+  ---
+  duration_ms: 60.466458
+  type: 'test'
+  ...
+# Subtest: 11.4 separation keeps signed balance and real custody, no coercive repair; stale spouse finance consent blocks
+ok 263 - 11.4 separation keeps signed balance and real custody, no coercive repair; stale spouse finance consent blocks
+  ---
+  duration_ms: 15.798436
+  type: 'test'
+  ...
+# Subtest: 11.4 actual title lien signed redemption/reload, deadline and owner, zero funds truthful alert, stale/nonowned hidden
+ok 264 - 11.4 actual title lien signed redemption/reload, deadline and owner, zero funds truthful alert, stale/nonowned hidden
+  ---
+  duration_ms: 43.316696
+  type: 'test'
+  ...
+# Subtest: 11.4 negative cash injury can rest once without erasing injury, later paid treatment leaves actual lasting scar
+ok 265 - 11.4 negative cash injury can rest once without erasing injury, later paid treatment leaves actual lasting scar
+  ---
+  duration_ms: 12.641497
+  type: 'test'
+  ...
+# Subtest: actual appointments create source-stamped distinct specialty portfolios; raw unverified job and forged v2 grades award nothing
+ok 266 - actual appointments create source-stamped distinct specialty portfolios; raw unverified job and forged v2 grades award nothing
+  ---
+  duration_ms: 101.837735
+  type: 'test'
+  ...
+# Subtest: actual prior portfolio survives a lawful visit and fork while practical assessment and stale tokens do not
+ok 267 - actual prior portfolio survives a lawful visit and fork while practical assessment and stale tokens do not
+  ---
+  duration_ms: 59.795391
+  type: 'test'
+  ...
+# Subtest: old documented review plus actual matching career history survives; ambiguous historical categories do not mint readiness
+ok 268 - old documented review plus actual matching career history survives; ambiguous historical categories do not mint readiness
+  ---
+  duration_ms: 15.185746
+  type: 'test'
+  ...
+# Subtest: actual school source is unique and an available mentor is required only for issuing new written aid
+ok 269 - actual school source is unique and an available mentor is required only for issuing new written aid
+  ---
+  duration_ms: 8.641887
+  type: 'test'
+  ...
+# Subtest: paid organic surgeon promotion must adopt Coruscant immediately and quote its wage site
+ok 270 - paid organic surgeon promotion must adopt Coruscant immediately and quote its wage site
+  ---
+  duration_ms: 513.95822
+  type: 'test'
+  ...
+# Subtest: organic review binds current year, owner, worldline and appointment; no unrelated pending bypass or repeated paid stay
+ok 271 - organic review binds current year, owner, worldline and appointment; no unrelated pending bypass or repeated paid stay
+  ---
+  duration_ms: 67.028042
+  type: 'test'
+  ...
+# Subtest: only actual maximum downside can be purchased; documented hardship reserve remains on each difficulty
+ok 272 - only actual maximum downside can be purchased; documented hardship reserve remains on each difficulty
+  ---
+  duration_ms: 779.655275
+  type: 'test'
+  ...
+# Subtest: actual two-year posting and signed private annual income provide commercial credit, raw or malformed evidence does not
+ok 273 - actual two-year posting and signed private annual income provide commercial credit, raw or malformed evidence does not
+  ---
+  duration_ms: 86.140602
+  type: 'test'
+  ...
+# Subtest: pending procedural choices block credit, bankruptcy and expense; minors never service adult notes
+ok 274 - pending procedural choices block credit, bankruptcy and expense; minors never service adult notes
+  ---
+  duration_ms: 11.304071
+  type: 'test'
+  ...
+# Subtest: medical insurance exact paid quote, unsupported claims blocked, duplicate legacy premium counted once and unpaid renewal lapses
+ok 275 - medical insurance exact paid quote, unsupported claims blocked, duplicate legacy premium counted once and unpaid renewal lapses
+  ---
+  duration_ms: 23.246453
+  type: 'test'
+  ...
+# Subtest: unsupported legacy policies cannot newly unlock an insured achievement, while paid medical coverage and old acquired badges remain valid
+ok 276 - unsupported legacy policies cannot newly unlock an insured achievement, while paid medical coverage and old acquired badges remain valid
+  ---
+  duration_ms: 2.813256
+  type: 'test'
+  ...
+# Subtest: genuine reappointment earns a finite public budget; private cash and retired or forged rank cannot fund decrees
+ok 277 - genuine reappointment earns a finite public budget; private cash and retired or forged rank cannot fund decrees
+  ---
+  duration_ms: 646.663474
+  type: 'test'
+  ...
+# Subtest: a controlled elected title without a real appointment station and public election record cannot authorize public spending
+ok 278 - a controlled elected title without a real appointment station and public election record cannot authorize public spending
+  ---
+  duration_ms: 32.587607
+  type: 'test'
+  ...
+# Subtest: actual direct sovereign must use its owner-bound public account; legacy action is inert and lawful/corrupt scenario transaction settles both sides
+ok 279 - actual direct sovereign must use its owner-bound public account; legacy action is inert and lawful/corrupt scenario transaction settles both sides
+  ---
+  duration_ms: 89.816563
+  type: 'test'
+  ...
+# Subtest: voluntary personal boundary persists through reload and actual fork, protects same actor and expires without forced romance
+ok 280 - voluntary personal boundary persists through reload and actual fork, protects same actor and expires without forced romance
+  ---
+  duration_ms: 130.000904
+  type: 'test'
+  ...
+# Subtest: severely strained actual contact can refuse repair without fee or bond boost and a later willing repair uses earned trust context
+ok 281 - severely strained actual contact can refuse repair without fee or bond boost and a later willing repair uses earned trust context
+  ---
+  duration_ms: 4.279863
+  type: 'test'
+  ...
+# Subtest: actual remote correspondence remains voluntary, unknown/dead/duplicate and unrelated adult-youth contacts fail closed
+ok 282 - actual remote correspondence remains voluntary, unknown/dead/duplicate and unrelated adult-youth contacts fail closed
+  ---
+  duration_ms: 9.568446
+  type: 'test'
+  ...
+# Subtest: stale interwoven menu cannot restore older credits or act after movement/another same-contact conversation, quiet policy remains optional
+ok 283 - stale interwoven menu cannot restore older credits or act after movement/another same-contact conversation, quiet policy remains optional
+  ---
+  duration_ms: 6.469087
+  type: 'test'
+  ...
+# Subtest: family check-in only visits unique available contacts and does not secretly improve contacts who asked for space
+ok 284 - family check-in only visits unique available contacts and does not secretly improve contacts who asked for space
+  ---
+  duration_ms: 3.630704
+  type: 'test'
+  ...
+# Subtest: actual offered interwoven repair records refusal and later remembers that exact choice without claiming forgiveness
+ok 285 - actual offered interwoven repair records refusal and later remembers that exact choice without claiming forgiveness
+  ---
+  duration_ms: 5.693922
+  type: 'test'
+  ...
+# Subtest: existing optional invitation and circle reply respect active saved boundary while other NPC career and network histories continue
+ok 286 - existing optional invitation and circle reply respect active saved boundary while other NPC career and network histories continue
+  ---
+  duration_ms: 17.483749
+  type: 'test'
+  ...
+# Subtest: NPC political tension requires both actual documented affiliations, not distinct raw legacy controllers
+ok 287 - NPC political tension requires both actual documented affiliations, not distinct raw legacy controllers
+  ---
+  duration_ms: 3.668529
+  type: 'test'
+  ...
+# Subtest: Every named planet has a distinct catalog-backed institutional profile, and viewing is pure
+ok 288 - Every named planet has a distinct catalog-backed institutional profile, and viewing is pure
+  ---
+  duration_ms: 134.479332
+  type: 'test'
+  ...
+# Subtest: Only real, age-eligible local work advances a community project, then persistent benefits reach the shared quote
+ok 289 - Only real, age-eligible local work advances a community project, then persistent benefits reach the shared quote
+  ---
+  duration_ms: 57.559877
+  type: 'test'
+  ...
+# Subtest: Toddlers cannot initiate or fund projects or move residence; youths can read and later volunteer
+ok 290 - Toddlers cannot initiate or fund projects or move residence; youths can read and later volunteer
+  ---
+  duration_ms: 30.911412
+  type: 'test'
+  ...
+# Subtest: Travel is not a permanent move; an explicit household move preserves birthplace, other contacts, and the job
+ok 291 - Travel is not a permanent move; an explicit household move preserves birthplace, other contacts, and the job
+  ---
+  duration_ms: 69.637968
+  type: 'test'
+  ...
+# Subtest: Actual crises affect local service scores while permanent improvements do not duplicate the crisis quote
+ok 292 - Actual crises affect local service scores while permanent improvements do not duplicate the crisis quote
+  ---
+  duration_ms: 15.194916
+  type: 'test'
+  ...
+# Subtest: The current year brings an actionable local project story, and annual settlement persists actual progress
+ok 293 - The current year brings an actionable local project story, and annual settlement persists actual progress
+  ---
+  duration_ms: 107.791809
+  type: 'test'
+  ...
+# Subtest: A real arrival records the destination only on completion and remains bound to identity
+ok 294 - A real arrival records the destination only on completion and remains bound to identity
+  ---
+  duration_ms: 2.600191
+  type: 'test'
+  ...
+# Subtest: Completed port improvements lower the same travel fare in preview and actual boarding
+ok 295 - Completed port improvements lower the same travel fare in preview and actual boarding
+  ---
+  duration_ms: 9.853115
+  type: 'test'
+  ...
+# Subtest: Only real contact and registered-household moves count, without duplicate markers or visitor inflation
+ok 296 - Only real contact and registered-household moves count, without duplicate markers or visitor inflation
+  ---
+  duration_ms: 1.971883
+  type: 'test'
+  ...
+# Subtest: The explicitly registered residence affects household expenses when away, not wages at the work station
+ok 297 - The explicitly registered residence affects household expenses when away, not wages at the work station
+  ---
+  duration_ms: 3.404209
+  type: 'test'
+  ...
+# Subtest: current severe mixed debt/deed/work policy is bounded and strategically recoverable in all four modes
+ok 298 - current severe mixed debt/deed/work policy is bounded and strategically recoverable in all four modes
+  ---
+  duration_ms: 2040.629119
+  type: 'test'
+  ...
+# casual: actual sale 4024; filed -11301; work operations 6; earned 5329; closing 4817; remaining note 2000
+# standard: actual sale 4024; filed -16649; work operations 9; earned 9765; closing 11058; remaining note 2250
+# hard: actual sale 4024; filed -21352; work operations 18; earned 17963; closing 4242; remaining note 2925
+# survival: actual sale 4024; filed -25351; work operations 24; earned 25196; closing 1947; remaining note 3375
+# Subtest: actual worst historical signed opening is protected but not erased, with a second lawful review only after the cooldown
+ok 299 - actual worst historical signed opening is protected but not erased, with a second lawful review only after the cooldown
+  ---
+  duration_ms: 946.16912
+  type: 'test'
+  ...
+# casual: controlled opening -23681979; three actual annuals -36020945; first filed -21811757.6; six actual working years -21689639.6; second filed -8675855.84; actual operations 18; earned 36494
+# standard: controlled opening -23681979; three actual annuals -36025093; first filed -24184103.5; six actual working years -24081283.5; second filed -12040641.75; actual operations 18; earned 36494
+# hard: controlled opening -23681979; three actual annuals -36027996; first filed -27739303.35; six actual working years -27709479.35; second filed -18011161.58; actual operations 18; earned 17963
+# survival: controlled opening -23681979; three actual annuals -36030794; first filed -30110299.25; six actual working years -30089875.25; second filed -22567406.44; actual operations 18; earned 16224
+# Subtest: actual deed sale records its intermediate positive wallet peak before same-year repurchase and annual settlement
+ok 300 - actual deed sale records its intermediate positive wallet peak before same-year repurchase and annual settlement
+  ---
+  duration_ms: 14.797328
+  type: 'test'
+  ...
+# Subtest: sovereign docket requires a real current local appointment; raw rank, heir, remote and pending do not create a government
+ok 301 - sovereign docket requires a real current local appointment; raw rank, heir, remote and pending do not create a government
+  ---
+  duration_ms: 303.741142
+  type: 'test'
+  ...
+# Subtest: same real seed funded/compromise/defer are distinct, public debit reconciles, stale and repeated enactment fail closed
+ok 302 - same real seed funded/compromise/defer are distinct, public debit reconciles, stale and repeated enactment fail closed
+  ---
+  duration_ms: 453.177803
+  type: 'test'
+  ...
+# Subtest: crisis docket and public fortification use actual reserve, preserve territory, and allow no repeat
+ok 303 - crisis docket and public fortification use actual reserve, preserve territory, and allow no repeat
+  ---
+  duration_ms: 97.271945
+  type: 'test'
+  ...
+# Subtest: valid legacy agenda data remains history, malformed never invents score
+ok 304 - valid legacy agenda data remains history, malformed never invents score
+  ---
+  duration_ms: 0.27766
+  type: 'test'
+  ...
+# Subtest: actionable sovereign agenda badge clears after actual choice; pending and raw title never surface false readiness
+ok 305 - actionable sovereign agenda badge clears after actual choice; pending and raw title never surface false readiness
+  ---
+  duration_ms: 60.442634
+  type: 'test'
+  ...
+# Subtest: actual public summit earns consent, quotes finite local implementation, and never mints cash or transfers worlds
+ok 306 - actual public summit earns consent, quotes finite local implementation, and never mints cash or transfers worlds
+  ---
+  duration_ms: 101.723883
+  type: 'test'
+  ...
+# Subtest: 24 real direct ruler starts govern their documented seat immediately without earned rank or private cash
+ok 307 - 24 real direct ruler starts govern their documented seat immediately without earned rank or private cash
+  ---
+  duration_ms: 1874.389273
+  type: 'test'
+  ...
+# Subtest: mythic public authority has finite expense once, no automatic territory, arbitrary sieges, cash, regalia or inherited office
+ok 308 - mythic public authority has finite expense once, no automatic territory, arbitrary sieges, cash, regalia or inherited office
+  ---
+  duration_ms: 12.295245
+  type: 'test'
+  ...
+# Subtest: organic current office requires a verified local appointment, not lifetime rank or idle annual drift
+ok 309 - organic current office requires a verified local appointment, not lifetime rank or idle annual drift
+  ---
+  duration_ms: 18.420063
+  type: 'test'
+  ...
+# Subtest: annual political cabinet effects require a successful funded current mandate, not a failed receipt, raw decree or lost office
+ok 310 - annual political cabinet effects require a successful funded current mandate, not a failed receipt, raw decree or lost office
+  ---
+  duration_ms: 19.824587
+  type: 'test'
+  ...
+# Subtest: 11.6 both lawful direct offices have actual two authored independent seats, optional truthful proposal and personal choices, no public/private transfer
+ok 311 - 11.6 both lawful direct offices have actual two authored independent seats, optional truthful proposal and personal choices, no public/private transfer
+  ---
+  duration_ms: 117.102693
+  type: 'test'
+  ...
+# Subtest: 11.6 actual existing local contact may replace unavailable adviser without fabricated actor or altered personal allegiance; old approval remains historical
+ok 312 - 11.6 actual existing local contact may replace unavailable adviser without fabricated actor or altered personal allegiance; old approval remains historical
+  ---
+  duration_ms: 18.290671
+  type: 'test'
+  ...
+# Subtest: 11.6 actual earned ruler holds verified seat, may voluntarily leave, personal life/private wealth retain, no active power after actual office closure
+ok 313 - 11.6 actual earned ruler holds verified seat, may voluntarily leave, personal life/private wealth retain, no active power after actual office closure
+  ---
+  duration_ms: 37.744451
+  type: 'test'
+  ...
+# Subtest: 11.6 scenario actual departure and removal close council yet preserve historical proof, private balance, and lawful family inheritance without public treasury or inherited rank
+ok 314 - 11.6 scenario actual departure and removal close council yet preserve historical proof, private balance, and lawful family inheritance without public treasury or inherited rank
+  ---
+  duration_ms: 69.154722
+  type: 'test'
+  ...
+# Subtest: 11.6 duplicate stable identity and contact boundary deny actual public approval; archived restitution is reserved exactly once for both heirs
+ok 315 - 11.6 duplicate stable identity and contact boundary deny actual public approval; archived restitution is reserved exactly once for both heirs
+  ---
+  duration_ms: 158.101276
+  type: 'test'
+  ...
+# Subtest: 11.6 actual later earned office preserves and repays the exact prior scenario account without using its successor reserve
+ok 316 - 11.6 actual later earned office preserves and repays the exact prior scenario account without using its successor reserve
+  ---
+  duration_ms: 164.816111
+  type: 'test'
+  ...
+# Subtest: Exegol high-tier officers under 22 retain preservation but cannot open an ineligible sovereign appointment
+ok 317 - Exegol high-tier officers under 22 retain preservation but cannot open an ineligible sovereign appointment
+  ---
+  duration_ms: 526.457888
+  type: 'test'
+  ...
+# Subtest: Age18 lawful preservation and ordinary Exegol decisions remain usable
+ok 318 - Age18 lawful preservation and ordinary Exegol decisions remain usable
+  ---
+  duration_ms: 153.520059
+  type: 'test'
+  ...
+# Subtest: Age22 lawful Exegol divergence creates an eligible scoped sovereign and rejects replay
+ok 319 - Age22 lawful Exegol divergence creates an eligible scoped sovereign and rejects replay
+  ---
+  duration_ms: 136.486618
+  type: 'test'
+  ...
+# Subtest: Sovereign Command uses the generated appointment age before any AP or credit charge
+ok 320 - Sovereign Command uses the generated appointment age before any AP or credit charge
+  ---
+  duration_ms: 30.484995
+  type: 'test'
+  ...
+# Subtest: Age22 direct Sovereign Command lawfully creates the same scoped sovereign appointment
+ok 321 - Age22 direct Sovereign Command lawfully creates the same scoped sovereign appointment
+  ---
+  duration_ms: 61.064995
+  type: 'test'
+  ...
+# Subtest: public mandate quotes use canonical costs and protect the reserve; stale/duplicate and foreign commitments cannot move private cash
+ok 322 - public mandate quotes use canonical costs and protect the reserve; stale/duplicate and foreign commitments cannot move private cash
+  ---
+  duration_ms: 89.588818
+  type: 'test'
+  ...
+# Subtest: direct Survival inherited crisis has finite public arrears and only actually funded salary, not private decree/tribute
+ok 323 - direct Survival inherited crisis has finite public arrears and only actually funded salary, not private decree/tribute
+  ---
+  duration_ms: 154.451444
+  type: 'test'
+  ...
+# Subtest: genuine organic ruler builds a separate zero-opening public account from annual service, not personal funds or title alone
+ok 324 - genuine organic ruler builds a separate zero-opening public account from annual service, not personal funds or title alone
+  ---
+  duration_ms: 73.870021
+  type: 'test'
+  ...
+# Subtest: real inherited-crisis fiscal reform is a difficult but recoverable public option, not debt erasure
+ok 325 - real inherited-crisis fiscal reform is a difficult but recoverable public option, not debt erasure
+  ---
+  duration_ms: 354.625563
+  type: 'test'
+  ...
+# Subtest: temporary absence suspends actual ruler compensation, not the public institution fiscal year
+ok 326 - temporary absence suspends actual ruler compensation, not the public institution fiscal year
+  ---
+  duration_ms: 40.55962
+  type: 'test'
+  ...
+# Subtest: source receipt guard independently rejects unauthorised rank, disabled and territorial spending before any debit
+ok 327 - source receipt guard independently rejects unauthorised rank, disabled and territorial spending before any debit
+  ---
+  duration_ms: 10.796623
+  type: 'test'
+  ...
+# Subtest: only actual successful ratification can establish recurring public policy after failed paid expense, migration and fork
+ok 328 - only actual successful ratification can establish recurring public policy after failed paid expense, migration and fork
+  ---
+  duration_ms: 88.88681
+  type: 'test'
+  ...
+# Subtest: ten exact offers, direct actual Imperial and Chancellor offices, never a raw historical tier
+ok 329 - ten exact offers, direct actual Imperial and Chancellor offices, never a raw historical tier
+  ---
+  duration_ms: 146.761842
+  type: 'test'
+  ...
+# Subtest: public appropriation settles exact cost, even with negative household cash, and stale/repeated offers never spend AP or draw RNG
+ok 330 - public appropriation settles exact cost, even with negative household cash, and stale/repeated offers never spend AP or draw RNG
+  ---
+  duration_ms: 200.656186
+  type: 'test'
+  ...
+# Subtest: failed paid policy still records actual public outlay with unchanged personal cash; inadequate public funds never tap household
+ok 331 - failed paid policy still records actual public outlay with unchanged personal cash; inadequate public funds never tap household
+  ---
+  duration_ms: 66.517256
+  type: 'test'
+  ...
+# Subtest: actual local siege only, no automatic rival loss, territory transfer or private reward
+ok 332 - actual local siege only, no automatic rival loss, territory transfer or private reward
+  ---
+  duration_ms: 76.886118
+  type: 'test'
+  ...
+# Subtest: public funding resolution cannot mint personal credits; yearly/cooldown records persist across annual settlement and migration
+ok 333 - public funding resolution cannot mint personal credits; yearly/cooldown records persist across annual settlement and migration
+  ---
+  duration_ms: 195.222242
+  type: 'test'
+  ...
+# Subtest: actual rulers cannot use the old private command hierarchy as a parallel government
+ok 334 - actual rulers cannot use the old private command hierarchy as a parallel government
+  ---
+  duration_ms: 23.905733
+  type: 'test'
+  ...
+# Subtest: Deleting the oldest original legacy-only slot removes both fallback keys and creates a revision tombstone
+ok 335 - Deleting the oldest original legacy-only slot removes both fallback keys and creates a revision tombstone
+  ---
+  duration_ms: 31.163958
+  type: 'test'
+  ...
+# Subtest: An identical delete/recreate cannot resurrect a delayed same-life write (ABA); other slots remain intact
+ok 336 - An identical delete/recreate cannot resurrect a delayed same-life write (ABA); other slots remain intact
+  ---
+  duration_ms: 17.227254
+  type: 'test'
+  ...
+# Subtest: Successive saves observe durable future timestamp after fresh-tab cache reset
+ok 337 - Successive saves observe durable future timestamp after fresh-tab cache reset
+  ---
+  duration_ms: 14.753921
+  type: 'test'
+  ...
+# Subtest: Failed single-slot restore reports failure, leaves durable prior state, and does not expose volatile replacement as loaded
+ok 338 - Failed single-slot restore reports failure, leaves durable prior state, and does not expose volatile replacement as loaded
+  ---
+  duration_ms: 89.205299
+  type: 'test'
+  ...
+# Subtest: Five-slot archive restore is one atomic write, never partial; stale preview protects affected destinations
+ok 339 - Five-slot archive restore is one atomic write, never partial; stale preview protects affected destinations
+  ---
+  duration_ms: 376.912444
+  type: 'test'
+  ...
+# Subtest: Unknown outer dynasty schema cannot be previewed or restored
+ok 340 - Unknown outer dynasty schema cannot be previewed or restored
+  ---
+  duration_ms: 10.268673
+  type: 'test'
+  ...
+# Subtest: A failed IndexedDB deletion cannot resurrect a tombstoned slot during startup reconciliation
+ok 341 - A failed IndexedDB deletion cannot resurrect a tombstoned slot during startup reconciliation
+  ---
+  duration_ms: 76.010494
+  type: 'test'
+  ...
+# Subtest: A malformed newer IndexedDB candidate cannot replace a valid older local save
+ok 342 - A malformed newer IndexedDB candidate cannot replace a valid older local save
+  ---
+  duration_ms: 59.931014
+  type: 'test'
+  ...
+# Subtest: IDB-only write is successful only after atomic IDB commit; both unavailable preserves last recoverable version
+ok 343 - IDB-only write is successful only after atomic IDB commit; both unavailable preserves last recoverable version
+  ---
+  duration_ms: 79.496955
+  type: 'test'
+  ...
+# Subtest: IDB-only archive restore never commits a partial record or claims success on failed storage
+ok 344 - IDB-only archive restore never commits a partial record or claims success on failed storage
+  ---
+  duration_ms: 136.3291
+  type: 'test'
+  ...
+# Subtest: A tombstoned slot can be deliberately forked again, but stale source or destination preview cannot overwrite
+ok 345 - A tombstoned slot can be deliberately forked again, but stale source or destination preview cannot overwrite
+  ---
+  duration_ms: 6.785637
+  type: 'test'
+  ...
+# Subtest: Auxiliary failures are individually disclosed, and an unsupported sixth archive slot is rejected
+ok 346 - Auxiliary failures are individually disclosed, and an unsupported sixth archive slot is rejected
+  ---
+  duration_ms: 7.41787
+  type: 'test'
+  ...
+# {"caseId":11777,"job":"civilian_new_jedi_order_new_republic_new_republic_rehabilitation_clinics_t4","station":"pasaana","salary":5650,"annualYear":37}
+# {"caseId":11782,"job":"civilian_new_jedi_order_new_republic_new_republic_university_archives_t4","station":"csilla","salary":5000,"annualYear":37}
+# {"caseId":11972,"previous":"fo_civ_business_owner_t2","job":"njo_nr_coalition_ranger","tenure":0,"merit":0}
+# Subtest: Actual Exegol choice 11777: lawful local successor or honest unassigned, no remote wages
+ok 347 - Actual Exegol choice 11777: lawful local successor or honest unassigned, no remote wages
+  ---
+  duration_ms: 337.709222
+  type: 'test'
+  ...
+# Subtest: Actual Exegol choice 11782: lawful local successor or honest unassigned, no remote wages
+ok 348 - Actual Exegol choice 11782: lawful local successor or honest unassigned, no remote wages
+  ---
+  duration_ms: 100.910907
+  type: 'test'
+  ...
+# Subtest: Actual Exegol choice 11972: business tenure cannot become clinical qualifications or free promotion
+ok 349 - Actual Exegol choice 11972: business tenure cannot become clinical qualifications or free promotion
+  ---
+  duration_ms: 32.343321
+  type: 'test'
+  ...
+# Subtest: Missing and offsite destination rows fail closed; no local successor means no employer or salary
+ok 350 - Missing and offsite destination rows fail closed; no local successor means no employer or salary
+  ---
+  duration_ms: 14.985602
+  type: 'test'
+  ...
+# Subtest: Choosing independent peace ends the actual posting and discloses unchanged location and no new wages/authority
+ok 351 - Choosing independent peace ends the actual posting and discloses unchanged location and no new wages/authority
+  ---
+  duration_ms: 47.663117
+  type: 'test'
+  ...
+# Subtest: 11.2 real quoted passage records signed fare, actual route and visit; current residence stays unchanged
+ok 352 - 11.2 real quoted passage records signed fare, actual route and visit; current residence stays unchanged
+  ---
+  duration_ms: 106.353899
+  type: 'test'
+  ...
+# Subtest: 11.2 actual paid interrupted passage records no landing and no refund; stale attempt never boards or resolves
+ok 353 - 11.2 actual paid interrupted passage records no landing and no refund; stale attempt never boards or resolves
+  ---
+  duration_ms: 12.625669
+  type: 'test'
+  ...
+# Subtest: 11.2 actual same-year repeated visits cannot farm morale or lucrative changed-regime arrival choices
+ok 354 - 11.2 actual same-year repeated visits cannot farm morale or lucrative changed-regime arrival choices
+  ---
+  duration_ms: 22.605795
+  type: 'test'
+  ...
+# Subtest: 11.2 malformed landed pending without latest actual leg is neutral recovery only
+ok 355 - 11.2 malformed landed pending without latest actual leg is neutral recovery only
+  ---
+  duration_ms: 7.461889
+  type: 'test'
+  ...
+# Subtest: 11.2 actual household passenger route uses commercial rather than player fleet discounts; unknown outbound origin denied
+ok 356 - 11.2 actual household passenger route uses commercial rather than player fleet discounts; unknown outbound origin denied
+  ---
+  duration_ms: 3.012517
+  type: 'test'
+  ...
+# Subtest: 11.2 no Homecoming visit or pending echo while in transit; unknown contact location is correspondence only
+ok 357 - 11.2 no Homecoming visit or pending echo while in transit; unknown contact location is correspondence only
+  ---
+  duration_ms: 5.617731
+  type: 'test'
+  ...
+# Subtest: workplace projects the exact branch and earned outcome gates, not a parallel prestige checklist
+ok 358 - workplace projects the exact branch and earned outcome gates, not a parallel prestige checklist
+  ---
+  duration_ms: 83.33534
+  type: 'test'
+  ...
+# Subtest: genuine paid optional promotion review records actual prior and new grade, no unearned merit; stale/invalid/remote/team/AP claims fail closed
+ok 359 - genuine paid optional promotion review records actual prior and new grade, no unearned merit; stale/invalid/remote/team/AP claims fail closed
+  ---
+  duration_ms: 1549.28726
+  type: 'test'
+  ...
+# Subtest: a genuine assigned clone service establishes a verified physical station immediately; a raw title cannot establish an employer
+ok 360 - a genuine assigned clone service establishes a verified physical station immediately; a raw title cannot establish an employer
+  ---
+  duration_ms: 24.852197
+  type: 'test'
+  ...
+# Subtest: an adult raw current title cannot settle a salary or service year, but an actual legacy open appointment retains earned payroll
+ok 361 - an adult raw current title cannot settle a salary or service year, but an actual legacy open appointment retains earned payroll
+  ---
+  duration_ms: 154.743901
+  type: 'test'
+  ...
+# Subtest: actual employer wage station survives travel and independent residence change; genuine hire adopts new station
+ok 362 - actual employer wage station survives travel and independent residence change; genuine hire adopts new station
+  ---
+  duration_ms: 460.916082
+  type: 'test'
+  ...
+# Subtest: public authority shared with local experience: festivals follow regular signed schedule, market not affected by individual travel clearance
+ok 363 - public authority shared with local experience: festivals follow regular signed schedule, market not affected by individual travel clearance
+  ---
+  duration_ms: 891.240989
+  type: 'test'
+  ...
+# Subtest: non-relief civic work freezes under siege but clinic relief can continue; remote worlds never start an ordinary project
+ok 364 - non-relief civic work freezes under siege but clinic relief can continue; remote worlds never start an ordinary project
+  ---
+  duration_ms: 20.212921
+  type: 'test'
+  ...
+# Subtest: relocating household respects custody and registered home roommate expense
+ok 365 - relocating household respects custody and registered home roommate expense
+  ---
+  duration_ms: 24.678088
+  type: 'test'
+  ...
+# Subtest: all 178 planets in planets.json resolve valid world profiles with 3 landmarks and 3 chapters
+ok 366 - all 178 planets in planets.json resolve valid world profiles with 3 landmarks and 3 chapters
+  ---
+  duration_ms: 16.285604
+  type: 'test'
+  ...
+# Subtest: iconic planets resolve bespoke landmarks and homeworld traits
+ok 367 - iconic planets resolve bespoke landmarks and homeworld traits
+  ---
+  duration_ms: 0.340763
+  type: 'test'
+  ...
+# Subtest: standing tiers map scores smoothly from -100 to +100
+ok 368 - standing tiers map scores smoothly from -100 to +100
+  ---
+  duration_ms: 0.262537
+  type: 'test'
+  ...
+# Subtest: ensureWorldStoryState hydrates homeworld trait and starting standing cleanly
+ok 369 - ensureWorldStoryState hydrates homeworld trait and starting standing cleanly
+  ---
+  duration_ms: 0.695287
+  type: 'test'
+  ...
+# Subtest: assessWorldRegime detects allied, neutral, and hostile regimes with fare and checkpoint modifiers
+ok 370 - assessWorldRegime detects allied, neutral, and hostile regimes with fare and checkpoint modifiers
+  ---
+  duration_ms: 0.684751
+  type: 'test'
+  ...
+# Subtest: travel triggers arrival vignette on first visit, skips on routine repeat, and re-triggers on regime shift
+ok 371 - travel triggers arrival vignette on first visit, skips on routine repeat, and re-triggers on regime shift
+  ---
+  duration_ms: 4.367282
+  type: 'test'
+  ...
+# Subtest: local chapter and arrival outcomes preserve signed household balances
+ok 372 - local chapter and arrival outcomes preserve signed household balances
+  ---
+  duration_ms: 25.32552
+  type: 'test'
+  ...
+# Subtest: 3-chapter planetary storyline progresses once per year and records notable memories
+ok 373 - 3-chapter planetary storyline progresses once per year and records notable memories
+  ---
+  duration_ms: 0.867241
+  type: 'test'
+  ...
+# Subtest: tickAnnualWorldStory increments residency years, applies standing morale, and detects regime shifts
+ok 374 - tickAnnualWorldStory increments residency years, applies standing morale, and detects regime shifts
+  ---
+  duration_ms: 0.702408
+  type: 'test'
+  ...
+# Subtest: inheritWorldStoryForHeir grants heir own birth trait and scales parental world standing
+ok 375 - inheritWorldStoryForHeir grants heir own birth trait and scales parental world standing
+  ---
+  duration_ms: 0.647717
+  type: 'test'
+  ...
+# Subtest: discounts, travel preview, footprints, and landmark prose helpers return coherent data
+ok 376 - discounts, travel preview, footprints, and landmark prose helpers return coherent data
+  ---
+  duration_ms: 1.118402
+  type: 'test'
+  ...
+1..376
+# tests 376
+# suites 0
+# pass 375
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 238475.570356
+file:///workspace/scratch/ce9d47afea45/gc116-final-sentinel/scripts/check-release-sentinel.mjs:103
+ if(result.error||result.status!==0){process.stderr.write(result.stdout??'');process.stderr.write(result.stderr??'');throw Error(label+' failed ('+String(result.error??result.signal??result.status)+')');}
+                                                                                                                           ^
+
+Error: focused release checks failed (1)
+    at run (file:///workspace/scratch/ce9d47afea45/gc116-final-sentinel/scripts/check-release-sentinel.mjs:103:124)
+    at file:///workspace/scratch/ce9d47afea45/gc116-final-sentinel/scripts/check-release-sentinel.mjs:106:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.24.0

@@ -1,0 +1,8 @@
+Prior failed release sentinel checkpoint — no lifetime phase executed.
+Source commit: 8d797ca465fa23fe998fb42e2d426369459cb00a
+Source tree: 3441d3a072e044bf11358138eadfdab5d4d735f7
+Command: node scripts/check-release-sentinel.mjs --difficulty=standard --out=/tmp/gc116-final90-8d797ca.json --journal=/tmp/gc116-final90-8d797ca.jsonl
+Focused TAP: 375 passed / 376 tests; 1 failed; 0 skipped/cancelled (duration 238475.570356 ms).
+Failure: getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+ and boost hegemony/planet control; old expected true, actual false at improvementsPlan.test.ts line150. The new implementation denies an unverified nonlocal title. The wrapper exited before running check-lifetimes; no lifetime rows/report/journal exist. Zero official audit/lifetime count.
+Raw TAP SHA256: 97664acb0d1b3c53d9c719c005b85c445991c7d185fe1459b8524c7b41c9f21b
+Raw log Git blob: d07301c33db399bb7aa460f0f4a263448597ef60
