@@ -21,7 +21,9 @@ import { selectWeightedEvent as selectFromPool } from './simulation/eventSelecti
 import { createCharacter } from './engine';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
-import type { CharacterState, EventData } from './types';
+import { actualCareerStation,syncCareerNetwork } from './careerNetwork';
+import { getRequiredPlanetsForJob } from './jobLocation';
+import type { CharacterState, EventData, JobData } from './types';
 
 const ERA = BASE_CATALOG.eras[0];
 const CAT = buildCatalogForEra(ERA.id);
@@ -42,14 +44,23 @@ function makeChar(overrides: Partial<CharacterState> = {}): CharacterState {
   return { ...base, ...overrides };
 }
 
+/** Controlled lawful adult appointment; only actual subsequent work can earn proof. */
+function withLocalAppointment(s:CharacterState,job:JobData):CharacterState {
+  const required=getRequiredPlanetsForJob(job,CAT);
+  const site=required.length&&!required.some(p=>p.id===s.currentPlanetId)?required[0].id:s.currentPlanetId;
+  const next=syncCareerNetwork({...s,currentPlanetId:site,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:s.currentYear-s.yearsInCurrentJob,endYear:null,yearsServed:s.yearsInCurrentJob}]},CAT);
+  assert.equal(actualCareerStation(next,CAT)?.employer.planetId,site);
+  return next;
+}
+
 describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
   it('organically grows a Living Cast of Classmates, Boss, Coworkers, and Admirers/Rivals', () => {
     const kid = makeChar({ age: 9, relationships: [] });
     const withClassmate = tickLivingCastYear(kid, CAT, () => 0.1);
     assert.ok(withClassmate.relationships.some((r) => r.role === 'Classmate'));
 
-    const job = CAT.jobs.find((j) => j.rankTier === 1) ?? CAT.jobs[0];
-    const worker = makeChar({ age: 23, currentJobId: job.id, relationships: [] });
+    const job = CAT.jobs.find(j=>j.id==='doj_civ_sleeper_colonist')!;
+    const worker = withLocalAppointment(makeChar({ age: 23, factionId:job.faction,currentJobId: job.id, relationships: [] }),job);
     const withBoss = tickLivingCastYear(worker, CAT, () => 0.1);
     assert.ok(withBoss.relationships.some((r) => r.role === 'Boss'));
 
@@ -81,7 +92,7 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
     const starterJob=CAT.jobs.find(j=>j.id==='doj_civ_sleeper_colonist')!;
     assert.ok(starterJob?.promotionPath?.nextJobId);
     const base=makeChar();
-    const passive = withFixtureTenure(makeChar({
+    const passive = withLocalAppointment(withFixtureTenure(makeChar({
       age: 26,
       currentJobId: starterJob.id,
       factionId:starterJob.faction,
@@ -102,7 +113,7 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
           yearsServed: 4,
         },
       ],
-    }));
+    })),starterJob);
     assert.ok(!evaluateOrganicCareerEvent(passive,CAT,()=>0.05)?.id.startsWith('living_career_promo__'),'Passive merit alone cannot create a promotion review');
     const worker=doCareerOperation(passive,CAT);
     const promoEv = evaluateOrganicCareerEvent(worker, CAT, () => 0.05);
@@ -223,15 +234,16 @@ describe('v7.6.0 Living Pulse — Surpass-BitLife Simulation Upgrades', () => {
   });
 
   it('executes all four one-tap Quick-Life Strip actions cleanly with disclosed AP spending and Chronicle logs', () => {
-    const job = CAT.jobs[0];
-    const start = makeChar({
+    const job = CAT.jobs.find(j=>j.id==='doj_civ_sleeper_colonist')!;
+    const start = withLocalAppointment(makeChar({
       age: 24,
       credits: 4000,
+      factionId:job.faction,
       currentJobId: job.id,
       actionsRemaining: 4,
       maxActionsPerYear: 4,
       stats: { health: 70, morale: 65, intellect: 40, combat: 40, charisma: 40 },
-    });
+    }),job);
 
     const r1 = runQuickWorkOrStudy(start, CAT, () => 0.4);
     assert.equal(r1.success, true);
