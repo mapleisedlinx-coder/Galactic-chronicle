@@ -30,7 +30,7 @@ test('actual paid tender binds site and annual evidence; signed delivery is comp
  assert.equal(getBusinessGovernmentContractPreview({...bid,currentYear:s.currentYear},c).canFulfill,false);
  assert.ok(delivery.canFulfill,delivery.lockedReason??'');assert.equal(delivery.operationYear,s.currentYear);
  const stale=transferBusinessCapital(s,c,'contribute',100);assert.ok(stale.success,stale.message);assert.equal(runBusinessGovernmentContract(stale.state,c,delivery).success,false);
- const r=runBusinessGovernmentContract(s,c,delivery);assert.ok(r.success,r.message);assert.equal(r.state.credits,s.credits);assert.equal(r.state.actionsRemaining,s.actionsRemaining-1);assert.deepEqual(r.state.factionReputation,s.factionReputation);
+ const r=runBusinessGovernmentContract(s,c,delivery);assert.ok(r.success,r.message);assert.equal(r.state.credits,s.credits);assert.equal(r.state.actionsRemaining,s.actionsRemaining-1);assert.deepEqual(r.state.factionRep,s.factionRep);assert.deepEqual(r.state.tycoonEmpire,s.tycoonEmpire);
  const outcome=book(r.state).lastTenderOutcome!;assert.equal(outcome.kind,'delivered');assert.equal(outcome.payout,q.payout);assert.equal(outcome.netMargin,q.payout-q.cost);assert.equal(outcome.deliveryReceipt!.closingCash-outcome.deliveryReceipt!.openingCash,q.payout);assert.deepEqual(outcome.operatingReceipt,book(s).lastAnnual);assert.equal(outcome.deliveryReceipt!.lines[0].householdDelta,0);
  assert.equal(runBusinessGovernmentContract(r.state,c).success,false);
  const saved=transferBusinessCapital(r.state,c,'contribute',100);assert.ok(saved.success,saved.message);
