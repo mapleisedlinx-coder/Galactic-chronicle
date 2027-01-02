@@ -1,3 +1,6 @@
+import {careerAttendanceForJob,careerPayrollSupported} from '../careerStationCore';
+import {getJobById} from '../catalogIndex';
+import {isJobAgeEligible} from '../ageAndRoleGates';
 import { addAnnualLine } from '../annualReceipt';
 import { catalogForCharacter } from '../governance/registry';
 import { prependChronicle } from '../chronicle/entries';
@@ -145,8 +148,17 @@ export function tickAnnualSystems(
   // to affect credits, promotion eligibility, risk level, stats, and current job salary.
   const beforeDispatch = nextState.credits;
   if (alive) {
+    // Positive occupational dispatch credit belongs to the actual opening assignment,
+    // still held lawfully at annual settlement; a new title or unpaid absence earns none.
+    const openingCatalog=catalogForCharacter(catalog,state),closingCatalog=catalogForCharacter(catalog,nextState);
+    const openingJob=getJobById(openingCatalog,state.currentJobId,state),closingJob=getJobById(closingCatalog,nextState.currentJobId,nextState);
+    const allowOccupationalRewards=!!openingJob&&!!closingJob&&openingJob.id===closingJob.id&&
+      !state.prison&&!nextState.prison&&isJobAgeEligible(state.age,openingJob)&&isJobAgeEligible(nextState.age,closingJob)&&
+      careerPayrollSupported(state,openingCatalog,openingJob)&&careerPayrollSupported(nextState,closingCatalog,closingJob)&&
+      !careerAttendanceForJob(state,openingCatalog,openingJob).unpaidAway&&!careerAttendanceForJob(nextState,closingCatalog,closingJob).unpaidAway;
     nextState = stage("era-dispatch","Era event dispatch",handleAgeUpEraEvent(nextState, {
       rng,
+      allowOccupationalRewards,
       eraId: nextEraId,
       factionId: nextState.factionId,
       events: AGE_UP_ERA_EVENTS as unknown as EraCycleTempEventDef[],
