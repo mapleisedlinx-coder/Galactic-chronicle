@@ -293,6 +293,7 @@ test('child and youth progression unlocks child-safe activities, gentle pets at 
     ...createCharacter(catalog, {
       eraId: 'age_of_rebellion',
       name: 'Ezra Youth',
+      homeworld: 'Coruscant',
       speciesId: 'human',
       startingAge: 0,
       // The age-eight ledger arc requires a living parent. An orphan cannot trigger it.

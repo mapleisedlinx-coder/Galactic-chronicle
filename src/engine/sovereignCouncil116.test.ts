@@ -115,3 +115,16 @@ test('11.6 actual later earned office preserves and repays the exact prior scena
  const paid=executeSovereignTreasuryAction(loaded,emp,quote);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,loaded.credits-div.privateDelta);assert.deepEqual(paid.state.sovereignTreasury!.balance,head.balance);assert.deepEqual(paid.state.sovereignTreasury!.history,head.history);assert.equal(paid.state.sovereignTreasury!.prior![0].balance.cash,old.balance.cash+div.privateDelta);assert.equal(sovereignRestitutionDue(paid.state),0);assert.equal(executeSovereignTreasuryAction(paid.state,emp,quote).state,paid.state);assert.equal(getSovereignTreasuryView(reload(paid.state),emp)?.lastArchivedRestitution?.receipt.privateDelta,-div.privateDelta);
  const secondExit=leaveSovereignOffice(loaded,emp,sovereignOfficeExitQuote(loaded,emp)!.ticket);assert.ok(secondExit.success,secondExit.message);assert.equal(secondExit.state.currentJobId,null);const afterExit=getSovereignTreasuryView(secondExit.state,emp)!;assert.equal(afterExit.active,false);assert.equal(afterExit.archivedRestitutionDue,div.privateDelta);const due=afterExit.actions.find(q=>q.id==='restitute')!;assert.ok(due.eligible);const final=executeSovereignTreasuryAction(secondExit.state,emp,due);assert.ok(final.success,final.message);assert.equal(sovereignRestitutionDue(final.state),0);
 });
+
+test('11.6.1 diversion requires a current roster and spares a released adviser',()=>{
+ const s=launch(),id=s.sovereignScenario!.councilIds[0];
+ const quote=(x:Life)=>getSovereignTreasuryView(x,emp)!.actions.find(a=>a.id==='divert')!;
+ const vacant=act(s,emp,'release:advisor');
+ assert.equal(executeSovereignTreasuryAction(vacant,emp,quote(s)).state,vacant);
+ const result=executeSovereignTreasuryAction(vacant,emp,quote(vacant));
+ assert.ok(result.success,result.message);
+ const loyalty=(x:Life,key:string)=>x.relationships.find(p=>p.id===key)!.autonomousLife!.loyalty;
+ assert.equal(loyalty(result.state,id),loyalty(s,id));
+ const remaining=s.sovereignScenario!.councilIds[1];
+ assert.ok(loyalty(result.state,remaining)<loyalty(s,remaining));
+});

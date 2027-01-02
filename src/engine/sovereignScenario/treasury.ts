@@ -8,7 +8,8 @@ import {clampRange as clamp} from '../limits';
 import {governingAppointment,governingSiteIds,governingContestedSiteIds,historicalApexGate,isGoverningRuler} from '../governance/historicalAuthority';
 import {buildAvailableDecreeDoctrines} from '../doctrineChamber';
 import {ensureGalacticTimelineState} from '../governance/timeline';
-import {sovereignCouncilApproval,initializeSovereignCouncil} from '../sovereignCouncil';
+import {currentCouncilRoster,sovereignCouncilApproval,initializeSovereignCouncil} from '../sovereignCouncil';
+import {activeCounterpart} from '../governance/diplomaticScope';
 import {actionMath,annualFrom,approvalValid,cfg,clone,currentFiscal,equalReceipt,expenseMath,ids,initial,mythicTerms,hasSovereignRatifiedDoctrine,readSovereignTreasury,sameExpenseYear,sourceCost,yearActions,type CouncilApproval,type PublicAction,type PublicActionReceipt,type PublicAnnualReceipt,type PublicExpenseReceipt,type PublicExpenseQuote,type SovereignTreasury,type TreasuryQuote} from './treasuryModel';
 export type {PublicBalance,PublicAction,PublicAnnualReceipt,PublicActionReceipt,PublicExpenseReceipt,PublicReceipt,PublicExpenseQuote,SovereignTreasury,TreasuryQuote} from './treasuryModel';
 export {readSovereignTreasury,hasSovereignPublicExpenseReceipt,hasSovereignRatifiedDoctrine,sovereignRestitutionDue} from './treasuryModel';
@@ -90,7 +91,7 @@ function actionQuote(s:Life,c:GameCatalog,id:PublicAction,t=readSovereignTreasur
  corruptionDelta:id==='divert'?Math.min(100-s.politicalCorruption,{casual:18,standard:22,hard:26,survival:30}[q.mode]):0,
  standingDelta:id==='fiscal-reform'?-Math.min(100+(s.factionRep[q.r.factionId]??0),{casual:8,standard:12,hard:16,survival:20}[q.mode]):id==='divert'?-Math.min(100+(s.factionRep[q.r.factionId]??0),{casual:6,standard:8,hard:12,survival:16}[q.mode]):0,
  stabilityDelta:id==='fiscal-reform'?-Math.min(s.sovereignAgenda?.stabilityScore??s.galacticState?.galacticStability??0,{casual:6,standard:10,hard:14,survival:18}[q.mode]):id==='divert'&&s.sovereignAgenda?-Math.min(s.sovereignAgenda.stabilityScore,{casual:6,standard:8,hard:12,survival:16}[q.mode]):0,ap:0,
- signature:JSON.stringify([t.history.length,t.balance,s.credits,s.politicalCorruption,s.factionRep[q.r.factionId],s.sovereignAgenda?.stabilityScore,q.r.councilIds.map(i=>s.relationships.find(x=>x.id===i)),approval,clinic?.score,active])};
+ signature:JSON.stringify([t.history.length,t.balance,s.credits,s.politicalCorruption,s.factionRep[q.r.factionId],s.sovereignAgenda?.stabilityScore,id==='divert'||id==='approve-compensation'?currentCouncilRoster(s,c):undefined,approval,clinic?.score,active])};
 }
 /** Only actual outstanding personal restitution crosses office boundaries.
  * Select one deterministic validated debt source, never grant access to its reserve. */
@@ -136,10 +137,11 @@ export function executeSovereignTreasuryAction(s:Life,c:GameCatalog,quote:Treasu
  galacticState:next.galacticState?{...next.galacticState,galacticStability:clamp(next.galacticState.galacticStability+current.stabilityDelta,0,100)}:next.galacticState};
  }
  if(quote.id==='divert'){
+   const members=new Set(currentCouncilRoster(s,c)?.members);
    const delta=current.corruptionDelta,loss=-current.standingDelta,loyaltyLoss={casual:6,standard:8,hard:12,survival:16}[q.mode];
    next={...next,politicalCorruption:clamp(next.politicalCorruption+delta,0,100),factionRep:{...next.factionRep,[q.r.factionId]:clamp((next.factionRep[q.r.factionId]??0)-loss,-100,100)},
      sovereignAgenda:next.sovereignAgenda?{...next.sovereignAgenda,stabilityScore:clamp(next.sovereignAgenda.stabilityScore+current.stabilityDelta,0,100)}:next.sovereignAgenda,
-     relationships:next.relationships.map(p=>q.r.councilIds.includes(p.id)&&p.alive!==false&&p.autonomousLife?.contactId===p.id?{...p,autonomousLife:{...p.autonomousLife,loyalty:clamp(p.autonomousLife.loyalty-Math.ceil(loyaltyLoss/2),0,100)}}:p)};
+     relationships:next.relationships.map(p=>members.has(p)&&p.autonomousLife?.contactId===p.id?{...p,autonomousLife:{...p.autonomousLife,loyalty:clamp(p.autonomousLife.loyalty-Math.ceil(loyaltyLoss/2),0,100)}}:p)};
  }
  next={...next,credits:next.credits+r.privateDelta,peakCredits:Math.max(next.peakCredits,next.credits+r.privateDelta),sovereignTreasury:{...t,balance:clone(r.closing),history:[...t.history,r]}};
  const message=quote.label+': '+current.reason;
@@ -153,7 +155,7 @@ export function quoteSovereignPublicExpense(s:Life,c:GameCatalog,sourceId:string
  const cost=sourceCost(sourceId,appointment.job.salary,appointment.tier,appointment.source==='earned');if(cost===undefined)return;
  const [kind,id,target]=sourceId.split(':');
  if(kind==='directive'&&id==='supreme_decree'&&!buildAvailableDecreeDoctrines(s,c,ensureGalacticTimelineState(s,c),appointment.tier,appointment.job.salary).some(d=>d.id===target&&d.unlocked&&d.enactmentCostCredits===cost))return;
- if((kind==='diplomacy'||kind==='summit')&&(!c.factions.some(f=>f.id===target)||target===t.polity||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(target)))return;
+ if((kind==='diplomacy'||kind==='summit')&&!activeCounterpart(s,c,target))return;
  if(kind==='directive'&&(id==='annex_planet'||id==='theater_offensive')&&!governingContestedSiteIds(s,c).length)return;
  if(kind==='mythic'){
    const terms=mythicTerms[id];

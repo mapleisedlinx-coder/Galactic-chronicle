@@ -1,8 +1,8 @@
 {
-  "version": "11.6.0",
-  "codename": "Sovereign Mode",
-  "releasedLabel": "Version 11.6.0",
-  "summary": "Take the optional throne or earn a real ruling appointment. Govern with finite public funds, real advisers, scoped authority and personal consequences; your household and private inheritance remain separate from the government.",
+  "version": "11.6.1",
+  "codename": "Sovereign Stability",
+  "releasedLabel": "Version 11.6.1",
+  "summary": "Keep signed trade agreements when branching a timeline. Council changes, diplomatic outcomes and yearly obligations now reflect your current office.",
   "roadmap": [
     {
       "version": "12.0",
@@ -16,6 +16,14 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v1161_stability",
+      "category": "careers",
+      "title": "Fairer government decisions",
+      "metric": "Council changes · treaty terms · yearly duties",
+      "summary": "Blocked decisions no longer count as neglected. Former advisers keep their loyalty when you divert funds. Public summits show the agreement’s actual duration and exclude personal rewards. Collapsed factions cannot negotiate or grant trade benefits.",
+      "jumpTarget": "career"
+    },
     {
       "id": "v116_ruler",
       "category": "life",

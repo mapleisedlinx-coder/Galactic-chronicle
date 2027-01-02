@@ -114,6 +114,16 @@ export function resolveSovereignCouncil(s:Life,c:GameCatalog,ticket:string,id:st
  }else return fail('Unknown council action.');
  next=write(next,updated);return {state:{...next,chronicle:prependChronicle(makeChronicle(s,'sovereign-council','life','Council · '+choice.label,message),s.chronicle)},success:true,message};
 }
+export function currentCouncilRoster(s:Life,c:GameCatalog){
+ const q=scoped(s,c);
+ if(!q)return;
+ const members=roles.flatMap(role=>{
+  const m=councilMemberAt(q.e,role);
+  const person=m&&exact(s,m.id,m.identityKey);
+  return person&&person.alive!==false?[person]:[];
+ });
+ return {office:q.o.key,revision:q.e.revision,members};
+}
 export function sovereignCouncilApproval(s:Life,c:GameCatalog):CouncilApprovalSource|undefined{
  const q=scoped(s,c);if(!q)return;
  const seats=roles.map(r=>currentMember(s,q.e,r));if(!seats.every(x=>x.available&&x.record&&x.person&&!x.person.married&&!/^(Spouse|Partner)$/i.test(x.person.role)))return;
