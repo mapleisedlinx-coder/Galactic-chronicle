@@ -1,3 +1,4 @@
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -198,7 +199,7 @@ describe('Unified Divergence Engine Overhaul', () => {
   });
 
   it('spawns deduplicated splinters with valid catalog homeworlds, supports diplomacy, and carries across eras and heirs', () => {
-    let leader = makeCharacter(15, 36);
+    let leader = withFixtureEarnedHistoricalAuthority(makeCharacter(15, 36),TEST_CATALOG);
     const validIds = new Set(TEST_CATALOG.planets.map((p) => p.id));
 
     // Validate fallback homeworld resolution against catalog.planets
@@ -246,8 +247,8 @@ describe('Unified Divergence Engine Overhaul', () => {
     };
 
     // Physical visit fixture: local parley is not a remote command or a dividend.
-    leader={...leader,currentPlanetId:firstSplinter.homeworldId};
-    const parley = interactWithDivergenceSplinter(leader, TEST_CATALOG, firstSplinter.id, 'parley');
+    const localVisitor={...leader,currentPlanetId:firstSplinter.homeworldId};
+    const parley = interactWithDivergenceSplinter(localVisitor, TEST_CATALOG, firstSplinter.id, 'parley');
     assert.equal(parley.success, true, parley.message);
     assert.equal(parley.state.credits,leader.credits);
     assert.equal(
@@ -354,7 +355,7 @@ describe('Unified Divergence Engine Overhaul', () => {
   });
 
   it('traces live Oracle prompt ripples, butterfly cascades, flashpoint links, and unified ripple ledger', () => {
-    let leader = makeCharacter(15, 34);
+    let leader = withFixtureEarnedHistoricalAuthority(makeCharacter(15, 34),TEST_CATALOG);
     leader = recordDivergenceInput(
       leader,
       {
