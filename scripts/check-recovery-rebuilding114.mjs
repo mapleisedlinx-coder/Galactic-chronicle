@@ -12,6 +12,7 @@ import {buildCatalogForEra,makeSeededRng} from './src/engine/testCatalog.ts';
 import {createCharacter,applyForJob,ageUpYear,migrateCharacterState} from './src/engine/engine.ts';
 import {createEmptyAnnualApLedger} from './src/engine/actionPoints.ts';
 import {buildPreYearLedger} from './src/engine/preYearLedger.ts';
+import {setHouseholdPlan} from './src/engine/lifePath.ts';
 import {familyRecoveryQuote} from './src/engine/personal/family.ts';
 import {takeLoan,getCreditSinkActionsForCharacter} from './src/engine/creditSinks.ts';
 import {getInsurancePlanQuote} from './src/engine/personal/finances.ts';
@@ -26,7 +27,8 @@ const save=s=>migrateCharacterState(JSON.parse(JSON.stringify(s)),false);
 const kin=(id,role,age,site)=>({id,name:id,role,age,affinity:80,species:'Human',speciesId:'human',alive:true,currentPlanetId:site,currentHomeworld:site==='coruscant'?'Coruscant':'Naboo'});
 // Controlled local and remote contact locations, negative cash, and actual underage care obligation.
 const parent=kin('Local parent','Parent',61,'coruscant'),remote=kin('Remote sibling','Sibling',27,'naboo'),child={...kin('Dependent child','Child',8,'coruscant'),isChild:true};
-const hardship=save({...base('Hardship recovery QA',-1500.25),relationships:[parent,remote,child]});
+const hardship=save(setHouseholdPlan({...base('Hardship recovery QA',-1500.25),relationships:[parent,remote,child]},'essentials'));
+assert.equal(hardship.lifePath.budget,'essentials');
 const hardshipLedger=buildPreYearLedger(hardship,c);assert.equal(hardshipLedger.openingCredits,-1500.25);assert.ok(hardshipLedger.expenseLines.some(l=>l.id==='family-care'&&l.amount>0));
 assert.ok(familyRecoveryQuote(hardship,parent.id,'care_parent').lock);assert.equal(familyRecoveryQuote(hardship,parent.id,'check_parent').lock,undefined);assert.ok(familyRecoveryQuote(hardship,remote.id,'listen_sibling').lock);
 const borrowed=takeLoan(base('Maximum downside QA',0),'igbc_citizen_loan',undefined,c);assert.ok(borrowed.success,borrowed.message);const low=save(borrowed.state),risk=getCreditSinkActionsForCharacter(low).find(q=>q.action.id==='adult_spice_futures');assert.equal(risk.maximumCost,6500);assert.equal(low.credits,5000);assert.equal(risk.eligible,false);
