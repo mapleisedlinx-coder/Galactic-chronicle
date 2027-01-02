@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,TRANSITIONS,makeSeededRng} from './testCatalog';
-import {createCharacter,ageUpYear,getTransitionOutcomeForCharacter,resolveEraTransition,migrateCharacterState} from './engine';
+import {createCharacter,ageUpYear,getTransitionOutcomeForCharacter,resolveEraTransition,migrateCharacterState,getEventById,resolveEventChoice} from './engine';
 import {historicalBoundaryAt,historicalTransitionReadiness} from './governance/historicalBoundary';
 import {resolveTransitionContinuationJob,evaluateTransitionJobEligibility} from './simulation/eraTransitions';
 import {recoverPendingDecisions} from './saves/pendingDecisions';
 import {getEraHorizonForecast} from './simulation/eraForecast';
 import {syncCareerNetwork,actualCareerStation} from './careerNetwork';
 import {priorTransitionAppointment,transitionCareerTerms} from './transitionTerms';
+import {recordDivergenceInput} from './divergenceEngine';
 import type {CharacterState as Life} from './types';
 const noRng=()=>{throw Error('invalid historical transition consumed RNG');};
 const modes=['casual','standard','hard','survival'] as const;
@@ -89,4 +90,38 @@ test('destination Force alignment uses the actual declared choice delta and neve
  assert.ok(choice);const plan=resolveTransitionContinuationJob(s,job.id,'galactic_empire',c,target.jobs,tr.to_era,choice.force_alignment_delta);
  const resolved=resolveEraTransition(s,choice.id,c,()=>.99);assert.ok(resolved.success);assert.equal(resolved.state.forceAlignment,-25);
  assert.equal(resolved.state.currentJobId,plan.eligible?plan.job?.id:null);
+});
+
+test('a real same-year autonomous institutional tipping point supersedes a queued canonical boundary without blocking the next year',()=>{
+ const tr=TRANSITIONS.find(t=>t.id==='trans_34_aby_hosnian')!;
+ const source=buildCatalogForEra(tr.from_era),target=buildCatalogForEra(tr.to_era),c={...source,jobs:[...source.jobs,...target.jobs]};
+ let s=createCharacter(c,{name:'Boundary timing QA',eraId:tr.from_era,startingYear:28,startingAge:30,speciesId:'human',factionId:'new_republic',homeworld:'Coruscant',sandboxRules:{instability:0,difficulty:'standard'}},()=>.5);
+ for(let i=0;i<5;i++){const next=ageUpYear(s,c,()=>.99);assert.equal(next.currentYear,s.currentYear+1);assert.equal(next.pendingTransitionId,null);assert.equal(next.pendingEventId,null);s=next;}
+ assert.equal(s.currentYear,33);assert.equal(s.galacticState?.timelineMode,'canonical');
+ // The unchanged paired control actually reaches the lawful canonical prompt.
+ const control=ageUpYear(s,c,()=>.99);assert.equal(control.currentYear,34);assert.equal(control.pendingTransitionId,tr.id);
+ const neutral=getTransitionOutcomeForCharacter(tr,control,c).choices.find(ch=>ch.new_faction_id==='independent_civilian'&&!ch.new_job_id)!;assert.ok(neutral);
+ const actualCrossing=resolveEraTransition(control,neutral.id,c,()=>.99);assert.ok(actualCrossing.success,actualCrossing.message);assert.equal(actualCrossing.state.eraId,tr.to_era);
+ // Controlled independent institutional evidence, recorded through the real
+ // world-current input path. The annual engine, not a manual flag or clear,
+ // actually reaches the autonomous tipping point on the historical year.
+ let pressure={...s,galacticState:{...s.galacticState!,galacticStability:60}};
+ for(const pressureDelta of [80,20])pressure=recordDivergenceInput(pressure,{source:'world_current',threadId:'diplomatic_reform',pressureDelta,summary:'Controlled independent institutional source',factionId:'new_republic',planetId:'coruscant'},c);
+ assert.equal(pressure.galacticState?.timelineMode,'canonical');assert.ok(!pressure.divergenceEngine?.ripples.length);
+ let tip=ageUpYear(pressure,c,()=>.99);
+ assert.equal(tip.currentYear,34);assert.equal(tip.eraId,tr.from_era);assert.equal(tip.galacticState?.timelineMode,'divergent');
+ assert.ok(tip.divergenceEngine?.ripples.some(r=>r.automated&&r.threadId==='diplomatic_reform'&&r.enactedYear===34));
+ assert.equal(tip.pendingTransitionId,null);assert.ok(!tip.triggeredTransitions.includes(tr.id));
+ assert.equal(tip.factionId,pressure.factionId);assert.equal(tip.currentPlanetId,pressure.currentPlanetId);assert.equal(tip.id,pressure.id);
+ const receipt=tip.lastBudget?.receipt;assert.ok(receipt);assert.equal(receipt.openingCredits,pressure.credits);assert.equal(receipt.closingCredits,tip.credits);
+ assert.equal(Math.round((receipt.openingCredits+receipt.lines.reduce((n,l)=>n+l.amount,0))*100),Math.round(receipt.closingCredits*100));
+ assert.equal(resolveEraTransition(tip,neutral.id,c,noRng).state,tip);
+ // The only possible annual interruption is a real independent local event,
+ // never a stale canonical transition. Resolve it using the real dispatcher.
+ if(tip.pendingEventId){
+  const evt=getEventById(c,tip.pendingEventId,tip)??tip.pendingProceduralEvent;assert.ok(evt);
+  const before=tip;for(const ch of evt.choices){const out=resolveEventChoice(before,ch.id,c,()=>.99);if(out.success){tip=out.state;break;}}
+  assert.notEqual(tip,before,'a real event has a lawful continuation');
+ }
+ const next=ageUpYear(tip,c,()=>.99);assert.equal(next.currentYear,35);assert.equal(next.pendingTransitionId,null);
 });

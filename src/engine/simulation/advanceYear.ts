@@ -1075,10 +1075,17 @@ export function ageUpYear(
   const systems = tickAnnualSystems(
     state, earlyArchive, catalog, rng, netCredits, senateLawFx.inquisitorScrutinyDelta, annualLines,
   );
-  const annualState = captureMilestoneArchive(systems.nextState,earlyArchive);
+  let annualState = captureMilestoneArchive(systems.nextState,earlyArchive);
+  // The opening forecast may have queued a canonical historical boundary
+  // which an actual autonomous institutional tipping point superseded during
+  // this same annual settlement. Retire only that obsolete pending prompt;
+  // do not resolve it, mark it triggered, or alter the signed money receipt.
+  if(matchedTransition&&annualState.pendingTransitionId===matchedTransition.id&&!historicalBoundaryAt(annualState,matchedTransition)){
+    annualState={...annualState,pendingTransitionId:null};
+  }
   catalog = catalogForCharacter(catalog,annualState);
-  const transition = Boolean(matchedTransition && alive);
-  // Leave an era transition pending until the player chooses how to cross it.
+  const transition = !!(matchedTransition&&annualState.pendingTransitionId===matchedTransition.id&&historicalBoundaryAt(annualState,matchedTransition));
+  // Leave a still-current era transition pending until the player chooses how to cross it.
   const end = transition ? annualState : resolveAnnualEvents(
     state, annualState, catalog, rng, alive && !nextPrison,
     procStep.triggeredAnnualCrisisEvent, charterFx?.annualStabilityDelta ?? 0, annualLines,
@@ -1101,6 +1108,12 @@ export function ageUpYear(
   archived=reconcileSovereignAppointment(archived,catalog);
   archived=tickReplayProgress(archived);
   if(archived.guardianRescue)archived=restoreGuardianRescue(archived,catalog);
+  // Later annual settlement stages can also supersede a queued boundary.
+  // Keep a genuine unresolved historical choice and discard only one that
+  // cannot belong to the final actual annual state.
+  if(matchedTransition&&archived.pendingTransitionId===matchedTransition.id&&!historicalBoundaryAt(archived,matchedTransition)){
+    archived={...archived,pendingTransitionId:null};
+  }
   // The actual final household cash includes all later annual stages. Only
   // observed opening/closing balances and an existing recorded peak qualify.
   const settledPeak=Math.max(state.peakCredits,state.credits,archived.peakCredits,archived.credits);
