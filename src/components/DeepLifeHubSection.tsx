@@ -1,3 +1,4 @@
+import {hasActiveMedicalInsurance} from '../engine/personal/insuranceCoverage';
 import { useGameState } from '../context/GameStateContext';
 import {familyRecoveryQuote} from '../engine/personal/family';
 import {getInsurancePlanQuote} from '../engine/personal/finances';
@@ -182,7 +183,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
   const healthMeta = [
     dl.activeIllnesses.length > 0 ? `${dl.activeIllnesses.length} illness` : 'Clear',
     `Stress ${dl.stress}%`,
-    annualPremium>0 ? '1 insured' : null,
+    hasActiveMedicalInsurance(state) ? '1 insured' : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -519,7 +520,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                 {dl.activeIllnesses.map((ill) => {
                   const def = catalog.illnesses.find((d) => d.id === ill.id);
                   if (!def) return null;
-                  const hasMedIns = dl.activeInsuranceIds.includes('medbay_life');
+                  const hasMedIns = hasActiveMedicalInsurance(state);
                   const cost = hasMedIns ? Math.round(def.cureCost * 0.35) : def.cureCost;
                   return (
                     <div
@@ -605,7 +606,7 @@ export const DeepLifeHubSection: React.FC<DeepLifeHubSectionProps> = ({
                     {activeVices.map((av) => {
                       const def = catalog.vices.find((v) => v.id === av.id);
                       if (!def) return null;
-                      const rehabCost = dl.activeInsuranceIds.includes('medbay_life')
+                      const rehabCost = hasActiveMedicalInsurance(state)
                         ? Math.round(def.rehabCost * 0.5)
                         : def.rehabCost;
                       return (
