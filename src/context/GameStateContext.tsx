@@ -218,6 +218,7 @@ export interface GameStateContextValue extends GameStateCore {
   flushPendingSave: () => Promise<boolean>;
   retrySaveInventory:()=>Promise<boolean>;
   prepareUpdateReload:()=>Promise<boolean>;
+  canUseCurrentNavigation:(expected:CharacterState,expectedCatalog?:GameCatalog)=>boolean;
   releaseUpdateReload:()=>void;
   cancelPendingSave: () => void;
   ensureEraDataLoaded: (eraId: string, activate?: boolean) => Promise<GameCatalog | null>;
@@ -266,6 +267,8 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     after: CharacterState;
     ts: number;
   } | null>(null);
+
+  const canUseCurrentNavigation=useCallback((expected:CharacterState,expectedCatalog?:GameCatalog)=>!reloadLockRef.current&&!transitionInFlightRef.current&&inventoryStatusRef.current==='ready'&&latestStateRef.current===expected&&loadedCatalogRef.current?.eraId===expected.eraId&&!pendingLoadRef.current&&(!expectedCatalog||catalogRef.current===expectedCatalog),[]);
 
   const setSavedState = useCallback(
     (payload: CharacterState | null) => dispatch({ type: 'SET_SAVED_STATE', payload }),
@@ -751,7 +754,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       triggerBurstFromDiff,
       commitState,
       commitSuccession,
-      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,
+      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,canUseCurrentNavigation,
       cancelPendingSave,
       ensureEraDataLoaded,
       activateEraData,
@@ -778,7 +781,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       triggerBurstFromDiff,
       commitState,
       commitSuccession,
-      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,
+      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,canUseCurrentNavigation,
       cancelPendingSave,
       ensureEraDataLoaded,
       activateEraData,
