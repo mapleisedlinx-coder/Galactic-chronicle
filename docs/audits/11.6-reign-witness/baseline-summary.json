@@ -1,0 +1,886 @@
+{
+  "source": {
+    "commit": "c3b0ac1a03136b2687d96dd00e2662ac96880f13",
+    "tree": "5a343c1f94962f37eb61a411f38e2bc8bd01924a"
+  },
+  "groups": [
+    {
+      "template": "sovereign_emperor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 160000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 510000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 14,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 160000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 580000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 160000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 580000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "active",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 28000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 535000,
+        "salaryArrears": 102000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -272785,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 1,
+      "actualAgendaActions": 0,
+      "salary": 0,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "compromise",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 28000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 530100,
+        "salaryArrears": 101900,
+        "restitutionDue": 0
+      },
+      "privateEnding": -271544,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 100,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "neglect",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 28000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 530100,
+        "salaryArrears": 101900,
+        "restitutionDue": 0
+      },
+      "privateEnding": -271544,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 100,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 70000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 84000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 14,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 70000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 154000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 70000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 154000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 73625,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 112000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 55000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 271000,
+        "salaryArrears": 104000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -48793,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 2,
+      "actualAgendaActions": 0,
+      "salary": 8000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 55000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 264000,
+        "salaryArrears": 101000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -40631,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 11000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 55000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 264000,
+        "salaryArrears": 101000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -40631,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 11000,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 110000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 410000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 20,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 110000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 510000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "established",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 110000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 510000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 82,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 45000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 10000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 19,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 45000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 105000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 45000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 105000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 77185,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 120000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "active",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 35000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 256000,
+        "salaryArrears": 114000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -87859,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 1,
+      "actualAgendaActions": 0,
+      "salary": 6000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "compromise",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 35000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 252000,
+        "salaryArrears": 113000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -78748,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 7000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "inherited-crisis",
+      "mode": "standard",
+      "strategy": "neglect",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 35000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 252000,
+        "salaryArrears": 113000,
+        "restitutionDue": 0
+      },
+      "privateEnding": -78748,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 7000,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "active",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 63000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 0,
+        "salaryArrears": 7000,
+        "restitutionDue": 0
+      },
+      "privateEnding": 48377,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 7,
+      "actualAgendaActions": 0,
+      "salary": 98280,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "compromise",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 63000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 28000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 55377,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 105280,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "neglect",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 63000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 28000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "privateEnding": 55377,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 105280,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "active",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 44000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 551800,
+        "salaryArrears": 95200,
+        "restitutionDue": 0
+      },
+      "privateEnding": -148601,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 1,
+      "actualAgendaActions": 0,
+      "salary": 0,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "compromise",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 44000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 548600,
+        "salaryArrears": 93400,
+        "restitutionDue": 0
+      },
+      "privateEnding": -137883,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 1800,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_emperor",
+      "situation": "inherited-crisis",
+      "mode": "survival",
+      "strategy": "neglect",
+      "years": 14,
+      "reason": "appointment-ended",
+      "opening": {
+        "cash": 44000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 548600,
+        "salaryArrears": 93400,
+        "restitutionDue": 0
+      },
+      "privateEnding": -137883,
+      "stability": 37,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 1800,
+      "endJob": "gcw_ind_moisture_farmer",
+      "endYear": 1,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "active",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 40500,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 0,
+        "salaryArrears": 41500,
+        "restitutionDue": 0
+      },
+      "privateEnding": 15935,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 4,
+      "actualAgendaActions": 0,
+      "salary": 71300,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "compromise",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 40500,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 0,
+        "salaryArrears": 21500,
+        "restitutionDue": 0
+      },
+      "privateEnding": 35935,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 91300,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    },
+    {
+      "template": "sovereign_chancellor",
+      "situation": "fragile",
+      "mode": "hard",
+      "strategy": "neglect",
+      "years": 20,
+      "reason": "horizon",
+      "opening": {
+        "cash": 40500,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "ending": {
+        "cash": 0,
+        "serviceArrears": 0,
+        "salaryArrears": 21500,
+        "restitutionDue": 0
+      },
+      "privateEnding": 35935,
+      "stability": 46,
+      "agendaUnlocked": 0,
+      "actualPublicActions": 0,
+      "actualAgendaActions": 0,
+      "salary": 91300,
+      "endJob": "nr_ind_moisture_farmer",
+      "endYear": 26,
+      "postOfficeBlock": null
+    }
+  ],
+  "counts": {
+    "reigns": 30,
+    "annualPublic": 510,
+    "annualPrivate": 510,
+    "postOfficePrivate": 30,
+    "publicActions": 83
+  },
+  "scope": "One matched fixed-RNG seed; no cumulative repeats; only two supported direct starts."
+}
