@@ -1,7 +1,7 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {buildCatalogForEra} from './testCatalog';
 
 import erasJson from '../data/eras.json';
 import { BASE_CATALOG } from './catalog';
@@ -27,11 +27,11 @@ import {
   detectDivergenceThreadsFromSpeech,
   getCounterThreadFor,
 } from './localLoreMaster';
-import type { CharacterState, DivergenceThreadId, JobData } from './types';
+import type { CharacterState, DivergenceThreadId } from './types';
 
 function makeChar(eraId: string, factionId: string, name: string): CharacterState {
   return createCharacter(
-    BASE_CATALOG,
+    buildCatalogForEra(eraId),
     {
       name,
       speciesId: 'human',
@@ -232,46 +232,51 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
 
     // Enact a Clone Wars flashpoint and verify it boosts clone_emancipation
     const base = makeChar('clone_wars', 'galactic_republic', 'Senator Padme Korr');
-    const apexJobs=['clone_wars','new_republic'].flatMap(era=>JSON.parse(readFileSync('public/data/jobs_'+era+'.json','utf8')) as JobData[]);
-    const apexCatalog={...BASE_CATALOG,jobs:apexJobs};
-    const highCommand: CharacterState = withFixtureAuthorityAppointment({
+    const apexCatalog=buildCatalogForEra('clone_wars');
+    const highCommand: CharacterState = withFixtureEarnedHistoricalAuthority({
       ...base,
-      age: 34,
+      age: 45,
+      currentPlanetId:'coruscant',
       credits: 200000,
       highestRankTier: 16,
-      currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='galactic_republic'&&j.era.includes('clone_wars'))!.id,
+      currentJobId:'cw_rep_supreme_chancellor_t16',
       stats: { ...base.stats, charisma: 84, intellect: 84, combat: 80 },
     },apexCatalog);
 
     const statuses = getCanonFlashpointsForCharacter(highCommand, apexCatalog);
     const cloneFp = statuses.find((s) => s.def.id === 'ratify_clone_emancipation_act');
-    assert.ok(cloneFp && cloneFp.eligible, 'Clone Emancipation flashpoint should be eligible in Clone Wars');
+    assert.ok(cloneFp && cloneFp.eligible, 'Clone Emancipation flashpoint should be eligible in Clone Wars: '+cloneFp?.unmetReasons.join('; '));
 
     const enacted = triggerCanonDivergence(highCommand, apexCatalog, 'ratify_clone_emancipation_act');
-    assert.equal(enacted.success, true);
+    assert.equal(enacted.success, true,enacted.message);
+    assert.equal(enacted.state.credits,highCommand.credits-cloneFp.def.costCredits);
+    assert.equal(enacted.state.actionsRemaining,highCommand.actionsRemaining-1);
     const divAfter = ensureReactiveDivergenceState(enacted.state);
     const cloneThread = divAfter.threads.find((t) => t.id === 'clone_emancipation')!;
     assert.ok(cloneThread.progress >= 18, 'Enacting Clone Emancipation flashpoint should boost clone_emancipation thread');
 
     // Enact a deep-cut fringe flashpoint (open_hapes_transitory_mists) in Clone Wars
-    const hapesRes = triggerCanonDivergence(enacted.state, apexCatalog, 'open_hapes_transitory_mists');
-    assert.equal(hapesRes.success, true);
+    // Separate branch from the same earned state: no repeated same-year mandate.
+    const hapesRes = triggerCanonDivergence(highCommand, apexCatalog, 'open_hapes_transitory_mists');
+    assert.equal(hapesRes.success, true,hapesRes.message);
     const hapesThread = ensureReactiveDivergenceState(hapesRes.state).threads.find(
       (t) => t.id === 'hapes_corellian_fringe'
     )!;
     assert.ok(hapesThread.progress >= 18, 'Enacting Hapes Transitory Mists should boost hapes_corellian_fringe');
 
     // Enact a deep-cut lost archive flashpoint (unseal_ossus_tython_vaults) in New Republic era
-    const nrScholar: CharacterState = withFixtureAuthorityAppointment({
-      ...highCommand,
-      eraId: 'new_republic',
-      factionId:'new_republic',
-      age:Math.max(highCommand.age,apexJobs.find(j=>j.rankTier===16&&j.faction==='new_republic'&&j.era.includes('new_republic'))!.requirements.minAge),
-      currentYear:5,
-      currentJobId:apexJobs.find(j=>j.rankTier===16&&j.faction==='new_republic'&&j.era.includes('new_republic'))!.id,
-    },apexCatalog);
-    const ossusRes = triggerCanonDivergence(nrScholar, apexCatalog, 'unseal_ossus_tython_vaults');
-    assert.equal(ossusRes.success, true);
+    // Ossus and Tython are documented Jedi jurisdictions in this era, not
+    // New Republic property. Use a distinct actual Jedi appointment and its own proof.
+    const nrBase=makeChar('new_republic','jedi_order','Archive Scholar');
+    const nrCatalog=buildCatalogForEra('new_republic');
+    const nrJob=nrCatalog.jobs.find(j=>j.rankTier===16&&j.faction==='jedi_order'&&j.era.includes('new_republic'))!;
+    const nrScholar: CharacterState = withFixtureEarnedHistoricalAuthority({
+      ...nrBase,age:Math.max(45,nrJob.requirements.minAge),currentYear:5,currentPlanetId:'ossus',currentJobId:nrJob.id,
+      highestRankTier:16,credits:200000,actionsRemaining:6,stats:{...nrBase.stats,intellect:92,charisma:90,combat:90},
+      factionRep:{...nrBase.factionRep,jedi_order:100},
+    },nrCatalog);
+    const ossusRes = triggerCanonDivergence(nrScholar, nrCatalog, 'unseal_ossus_tython_vaults');
+    assert.equal(ossusRes.success, true,ossusRes.message);
     const ossusThread = ensureReactiveDivergenceState(ossusRes.state).threads.find(
       (t) => t.id === 'lost_jedi_archives'
     )!;
@@ -279,7 +284,7 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
 
     // Push unknown_regions to 70% and enact a 3-way fork
     const pushed = recordDivergenceInput(
-      hapesRes.state,
+      highCommand,
       {
         source: 'lore_master',
         threadId: 'unknown_regions',
@@ -290,41 +295,32 @@ describe('Expanded Historical Threads & Era Flashpoints', () => {
       apexCatalog
     );
     const forked = enactReactiveDivergenceFork(pushed, apexCatalog, 'unknown_regions', 'fracture_open');
-    assert.equal(forked.success, true);
+    assert.equal(forked.success, true,forked.message);
     assert.equal(
       ensureReactiveDivergenceState(forked.state).threads.find((t) => t.id === 'unknown_regions')?.forkChoice,
       'fracture_open'
     );
 
     // Organic yearly drift for Chiss Ascendancy nudges unknown_regions
-    const chissChar: CharacterState = {
-      ...highCommand,
-      factionId: 'chiss_ascendancy',
-    };
-    const drifted = advanceReactiveDivergenceOnAgeUp(chissChar, BASE_CATALOG);
+    const chissChar=makeChar('clone_wars','chiss_ascendancy','Chiss Navigator');
+    const drifted = advanceReactiveDivergenceOnAgeUp(chissChar, apexCatalog);
     const unknownProg = ensureReactiveDivergenceState(drifted).threads.find(
       (t) => t.id === 'unknown_regions'
     )!.progress;
     assert.ok(unknownProg > 0, 'Chiss Ascendancy annual drift should nudge unknown_regions');
 
     // Organic yearly drift for high-INT Jedi nudges lost_jedi_archives
-    const scholarJedi: CharacterState = {
-      ...highCommand,
-      factionId: 'jedi_order',
-      stats: { ...highCommand.stats, intellect: 82 },
-    };
-    const driftedJedi = advanceReactiveDivergenceOnAgeUp(scholarJedi, BASE_CATALOG);
+    const ordinaryJedi=makeChar('clone_wars','jedi_order','Jedi Scholar');
+    const scholarJedi:CharacterState={...ordinaryJedi,stats:{...ordinaryJedi.stats,intellect:82}};
+    const driftedJedi = advanceReactiveDivergenceOnAgeUp(scholarJedi, apexCatalog);
     const ossusProg = ensureReactiveDivergenceState(driftedJedi).threads.find(
       (t) => t.id === 'lost_jedi_archives'
     )!.progress;
     assert.ok(ossusProg > 0, 'Scholarly Jedi annual drift should nudge lost_jedi_archives');
 
     // Organic yearly drift for Bounty Hunters Guild nudges fringe_corsair_armadas
-    const corsairChar: CharacterState = {
-      ...highCommand,
-      factionId: 'bounty_hunters_guild',
-    };
-    const driftedCorsair = advanceReactiveDivergenceOnAgeUp(corsairChar, BASE_CATALOG);
+    const corsairChar=makeChar('clone_wars','bounty_hunters_guild','Guild Operative');
+    const driftedCorsair = advanceReactiveDivergenceOnAgeUp(corsairChar, apexCatalog);
     const corsairProg = ensureReactiveDivergenceState(driftedCorsair).threads.find(
       (t) => t.id === 'fringe_corsair_armadas'
     )!.progress;

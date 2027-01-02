@@ -1,4 +1,4 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -63,10 +63,10 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     ],
   };
 
-  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
+  const hydrated=buildCatalogForEra('clone_wars');
+  const appointment=hydrated.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;
   const catalog: GameCatalog = {
-    ...BASE_CATALOG,
-    jobs:[appointment],
+    ...hydrated,
     events: [...BASE_CATALOG.events, lethalTestEvent],
   };
 
@@ -80,7 +80,7 @@ test('Full End-to-End Integration: every game system connects across combat, tra
     startingAge: 28,
     forceSensitive: true,
   });
-  state = withFixtureAuthorityAppointment({
+  state = withFixtureEarnedHistoricalAuthority({
     ...state,
     credits: 450_000,
     highestRankTier: 16,

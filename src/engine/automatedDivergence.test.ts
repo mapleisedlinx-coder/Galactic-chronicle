@@ -1,4 +1,5 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
+import {withFixtureAuthorityAppointment,withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import {getJobMinimumAge} from './ageAndRoleGates';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -197,7 +198,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
   it('auto-fires Turning-Point Story Events for eligible Era Flashpoints and Critical 65%+ Threads, and resolves them in resolveEventChoice', () => {
     // 1. Eligible Era Canon Flashpoint erupts naturally on ageUpYear
-    let leader = withFixtureAuthorityAppointment({...makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15),age:50,currentJobId:'cw_rep_supreme_chancellor_t15'},TEST_CATALOG);
+    const leader = withFixtureEarnedHistoricalAuthority({...makeLeader('clone_wars', 'galactic_republic', 'Bail Organa', 15),age:50,currentJobId:'cw_rep_supreme_chancellor_t15',currentPlanetId:'coruscant'},TEST_CATALOG);
     const aged = ageUpYear(leader, TEST_CATALOG, () => 0.99);
     assert.ok(
       aged.pendingEventId?.startsWith('proc_div_flashpoint_'),
@@ -215,9 +216,12 @@ describe('Automated Hands-Free Divergence Engine', () => {
       'Choosing Rewrite Galactic Canon inside the Story Event permanently enacts the flashpoint'
     );
     assert.equal(resolvedFp.state.galacticState?.timelineMode, 'divergent');
+    assert.equal(computeActiveDivergenceWorldEffects(resolvedFp.state).annualRippleDividend,0);
+    assert.ok(resolvedFp.state.canonDivergences?.every(r=>r.annualCreditDividend===0));
+    assert.equal(resolvedFp.state.actionsRemaining,aged.actionsRemaining-1);
 
     // 2. Critical (65%+) Causal Thread erupts as a Turning-Point Story Event
-    let commander = makeLeader('high_republic', 'jedi_order', 'Avar Kriss', 15);
+    let commander = withFixtureEarnedHistoricalAuthority({...makeLeader('high_republic', 'jedi_order', 'Avar Kriss', 15),currentPlanetId:'tython'},TEST_CATALOG);
     commander = { ...commander, credits: 100 }; // Too poor for any apex settlement or flashpoint
     commander = recordDivergenceInput(
       commander,
@@ -263,7 +267,10 @@ describe('Automated Hands-Free Divergence Engine', () => {
   });
 
   it('autonomously resolves threads hitting 100% pressure and applies live world effects without opening any modal', () => {
-    let citizen = makeLeader('age_of_rebellion', 'rebel_alliance', 'Cassian Andor', 14);
+    const aor=buildCatalogForEra('age_of_rebellion'),post=aor.jobs.find(j=>j.rankTier===14&&j.faction==='rebel_alliance'&&!j.civilianInstitution)!;
+    assert.ok(post);
+    const citizenBase=makeLeader('age_of_rebellion','rebel_alliance','Cassian Andor',14);
+    let citizen:CharacterState=withFixtureCurrentAppointment({...citizenBase,currentJobId:post.id,age:Math.max(citizenBase.age,getJobMinimumAge(post)),currentPlanetId:'mon_cala'},aor);
     citizen = recordGameplayDivergenceSignal(
       citizen,
       {
@@ -272,7 +279,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
         targetSyndicate: 'Imperial Treasury',
         payout: 45000,
       },
-      BASE_CATALOG
+      aor
     );
     // Push syndicate_dominance to 100% pressure without ever calling enactReactiveDivergenceFork
     citizen = recordDivergenceInput(
@@ -284,7 +291,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
         divergenceDelta: 25,
         summary: 'Outer Rim smuggling network eclipsed Imperial customs',
       },
-      BASE_CATALOG
+      aor
     );
     citizen = recordDivergenceInput(
       citizen,
@@ -295,11 +302,11 @@ describe('Automated Hands-Free Divergence Engine', () => {
         divergenceDelta: 10,
         summary: 'Shadow cartels seized hyperspace chokepoints',
       },
-      BASE_CATALOG
+      aor
     );
 
     const beforeCredits = citizen.credits;
-    const stepped = advanceReactiveDivergenceOnAgeUp(citizen, BASE_CATALOG);
+    const stepped = advanceReactiveDivergenceOnAgeUp(citizen, aor);
     const div = ensureReactiveDivergenceState(stepped);
     const synThread = div.threads.find((t) => t.id === 'syndicate_dominance');
 
@@ -318,9 +325,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
 
     const worldFx = computeActiveDivergenceWorldEffects(stepped);
     assert.ok(worldFx.activeModifiers.length >= 1, 'Active ripples produce visible live world modifiers');
-    assert.ok(
-      stepped.credits >= beforeCredits + worldFx.annualRippleDividend,
-      'Annual ripple dividend is paid automatically on age-up'
-    );
+    assert.equal(worldFx.annualRippleDividend,0,'A world-driven ripple is not a private household contract');
+    assert.equal(stepped.credits,beforeCredits,'Autonomous history must not mint personal money');
   });
 });

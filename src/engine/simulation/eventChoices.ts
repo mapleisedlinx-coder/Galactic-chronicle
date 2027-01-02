@@ -1,4 +1,6 @@
 import {childHazardAt,queueGuardianRescue} from '../childMortality';
+import {historicalEventImpactTier} from '../governance/historicalEventAuthority';
+import {historicalWorldIsInScope,apexMandate} from '../divergence/apex';
 import {replayActionRng} from '../replay/model';
 import { checkJobEligibility } from './employment';
 import { checkPromotionEligibility } from './promotions';
@@ -19,7 +21,6 @@ import { ensureElectionState } from '../elections';
 import {
   GALACTIC_SECTOR_IMPACT_MIN_TIER,
   buildDecisionRippleForChoice,
-  getCharacterRankTier,
   getDecisionImpactScope,
   getEraAdjustedHeatDelta,
   getLoreStatBonusForEventChoice,
@@ -310,9 +311,11 @@ export function resolveEventChoice(
       }
     }
 
-    // Strict Very-High-Tier Gate: only Tier 12+ characters can alter galactic stability, power balance, or planetary control via event outcomes.
-    const actorRankTier = getCharacterRankTier(state, catalog);
-    const canMutateGalaxy = actorRankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER;
+    // Historical sector effects are attached to the actual opening appointment
+    // and local polity, not a title or a faction assigned by this outcome.
+    const actorRankTier=historicalEventImpactTier(state,catalog);
+    const canMutateGalaxy=actorRankTier>=GALACTIC_SECTOR_IMPACT_MIN_TIER&&factionId===state.factionId;
+    const mandate=actorRankTier>=15?apexMandate(actorRankTier):undefined;
     let nextGalacticState = state.galacticState
       ? {
           ...state.galacticState,
@@ -353,52 +356,30 @@ export function resolveEventChoice(
           }
         }
       }
-      if (state.sandboxRules?.history !== 'fixed' && outcome.rival_seize_planets && outcome.rival_seize_planets > 0) {
-        const currentFac = getFactionById(catalog, factionId);
-        const rivalId =
-          currentFac?.rivals.find(
-            (rid) => typeof nextGalacticState!.factionPowerBalance[rid] === 'number'
-          ) ??
-          Object.keys(nextGalacticState.factionPowerBalance).find((fid) => fid !== factionId) ??
-          'independent_civilian';
-        const seizedNames: string[] = [];
-        const tempStateForCtrl: CharacterState = {
-          ...state,
-          factionId,
-          galacticState: nextGalacticState,
-        };
-        const candidateWorlds = [
-          ...catalog.planets.filter(
-            (p) =>
-              p.id !== state.currentPlanetId &&
-              getEffectivePlanetController(tempStateForCtrl, p.id, catalog) === factionId
-          ),
-          ...catalog.planets.filter(
-            (p) =>
-              p.id === state.currentPlanetId &&
-              getEffectivePlanetController(tempStateForCtrl, p.id, catalog) === factionId
-          ),
-        ];
-        for (const p of candidateWorlds) {
-          if (seizedNames.length >= outcome.rival_seize_planets) break;
-          nextGalacticState.planetControlOverrides[p.id] = rivalId;
+      if (mandate&&state.sandboxRules?.history!=='fixed'&&outcome.rival_seize_planets&&outcome.rival_seize_planets>0) {
+        const currentFac=getFactionById(catalog,factionId),era=catalog.eras.find(e=>e.id===state.eraId);
+        const rivalId=currentFac?.rivals.find(rid=>era?.activeFactions.includes(rid)&&typeof nextGalacticState!.factionPowerBalance[rid]==='number');
+        const anchor=catalog.planets.find(p=>p.id===state.currentPlanetId);
+        // No named target means this event can affect only the actor's actual
+        // local region, bounded by the earned mandate and known controlled worlds.
+        const candidateWorlds=rivalId&&anchor?catalog.planets.filter(p=>p.region===anchor.region&&
+          historicalWorldIsInScope(state,catalog,p.id)&&getEffectivePlanetController(state,p.id,catalog)===factionId)
+          .sort((a,b)=>Number(b.id===anchor.id)-Number(a.id===anchor.id)||a.id.localeCompare(b.id)):[];
+        const seizedNames:string[]=[];
+        for(const p of candidateWorlds.slice(0,Math.min(mandate.worlds,Math.max(0,Math.floor(outcome.rival_seize_planets))))){
+          nextGalacticState.planetControlOverrides[p.id]=rivalId!;
           seizedNames.push(p.name);
         }
-        if (seizedNames.length > 0) {
-          const rivalShort = getFactionById(catalog, rivalId)?.shortName ?? rivalId;
-          extraCrisisLogs.push({
-            id: makeLogId('seize', state.currentYear, state.age, state.chronicle.length + 3),
-            year: state.currentYear,
-            age: state.age,
-            type: 'warning',
-            title: `Worlds Lost to ${rivalShort}`,
-            body: `Rival fleets capitalized on the crisis to seize ${seizedNames.join(' and ')}.`,
-          });
+        if(seizedNames.length&&rivalId){
+          const rivalShort=getFactionById(catalog,rivalId)?.shortName??rivalId;
+          extraCrisisLogs.push({id:makeLogId('seize',state.currentYear,state.age,state.chronicle.length+3),
+            year:state.currentYear,age:state.age,type:'warning',title:`Worlds Lost to ${rivalShort}`,
+            body:`Rival fleets capitalized on the local crisis to seize ${seizedNames.join(' and ')}.`});
         }
       }
       if (outcome.repeal_newest_decree) {
         const idx = nextGalacticState.activeGalacticDecrees.findIndex(
-          (d) => inferDecreeKind(d) === 'doctrine'
+          (d) => d.factionId===factionId&&inferDecreeKind(d) === 'doctrine'
         );
         if (idx >= 0) {
           const [repealed] = nextGalacticState.activeGalacticDecrees.splice(idx, 1);
@@ -922,7 +903,7 @@ export function getEventChoiceOutcomePreview(
     const q=departure?quoteServiceExit(state,catalog):null;
     if(q)specialFlags.push('If you leave assigned service: '+serviceExitText(q));
   }
-  const rankTier = getCharacterRankTier(state, catalog);
+  const rankTier = historicalEventImpactTier(state,catalog);
   const scopeInfo = getDecisionImpactScope(rankTier);
   if (choice.personal_ripple) {
     specialFlags.push(`Lasting Ripple: ${choice.personal_ripple.title}`);

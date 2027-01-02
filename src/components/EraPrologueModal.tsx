@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import {createPortal} from 'react-dom';
 import { History, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
@@ -44,7 +45,7 @@ export const EraPrologueModal: React.FC<EraPrologueModalProps> = ({
     else {setFeedback(res.message);triggerDatapadHaptic('alert');}
   };
 
-  return (
+  const sheet=(
     <UnifiedSheetModal
       open={open}
       onClose={onClose}
@@ -89,4 +90,7 @@ export const EraPrologueModal: React.FC<EraPrologueModalProps> = ({
       </div>
     </UnifiedSheetModal>
   );
+  // Story Focus has its own stacking context. A real modal must be above the
+  // fixed mobile dock so its final free choice remains reachable.
+  return typeof document==='undefined'?sheet:createPortal(sheet,document.body);
 };

@@ -1,3 +1,12 @@
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
+import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {historicalApexGate,historicalThroneCost} from './governance/historicalAuthority';
+import {actualCareerStation} from './careerNetwork';
+import {readApexProof} from './governance/apexProof';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import {jobsForEra} from './testCatalog';
+import {checkEventChoiceAvailable} from './simulation/eventSelection';
+import {getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice} from './engine';
 import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -135,28 +144,53 @@ test('Fix 1: metadata.json, index.html, and vite.config.ts all reflect 15 eras',
   assert.match(viteRaw, /15 (?:galactic|Star Wars) eras/i);
 });
 
+function readyReformation(s:CharacterState,c:GameCatalog):CharacterState {
+ for(let i=0;i<8;i++){
+  if(s.pendingCareerMilestoneId){s=acknowledgeCareerCeremony(s,c);continue;}
+  if(s.pendingPromotionOffer){s=deferPromotionReminder(s);continue;}
+  if(s.pendingEventId){const e=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;
+    const choice=e?.choices.find(ch=>ch.id.startsWith('div_fp_canon::'))??e?.choices.find(ch=>checkEventChoiceAvailable(s,ch,c,e).eligible);
+    assert.ok(choice,'actual pending reformation choice '+s.pendingEventId);const r=resolveEventChoice(s,choice.id,c,()=>.99);assert.ok(r.success,r.message);s=r.state;continue;}
+  assert.ok(!s.pendingTransitionId&&!s.pendingTurningPoint&&!s.guardianRescue&&s.alive);return s;
+ }
+ throw Error('Unresolved historical decision');
+}
+function earnFoundedGrade(s:CharacterState,c:GameCatalog):CharacterState {
+ let n=s;const original=actualCareerStation(s,c)!;assert.ok(original);
+ for(let year=0;year<3;year++){
+  n=readyReformation(n,c);
+  const ops=getAvailableJobOperations(n,c).filter(o=>o.riskTier!=='high_stakes');
+  assert.ok(ops.length>=2);
+  for(const op of ops.slice(0,2)){const worked=executeJobOperation(n,op.id,c,()=>.01);assert.ok(worked.success&&worked.passed,worked.message);n=worked.state;}
+  if(!historicalApexGate(n,c).lock)break;
+  const after=ageUpYear(n,c,()=>.97);assert.equal(after.currentYear,n.currentYear+1);assert.equal(after.currentJobId,s.currentJobId);n=after;
+ }
+ assert.equal(historicalApexGate(n,c).lock,undefined);assert.equal(actualCareerStation(n,c)?.historyIndex,original.historyIndex);
+ return n;
+}
+
 test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era sovereign saves to Tier 15 & >= 85,000 cr salary floor', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
   let state = createCharacter(catalog, {
     name: 'Chancellor Valorum II',
     eraId: 'clone_wars',
     speciesId: 'human',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',startingYear:-22,
   });
-  const highJob =
-    catalog.jobs.find((j) => j.rankTier >= 15 && j.faction === 'galactic_republic') ??
-    catalog.jobs.find((j) => j.rankTier >= 15)!;
-  state = withFixtureAuthorityAppointment({
+  const highJob=catalog.jobs.find(j=>j.id==='cw_rep_supreme_chancellor_t15')!;
+  state = withFixtureEarnedHistoricalAuthority({
     ...state,
     age: 38,
-    credits: 150000,
+    credits: 500000,actionsRemaining:6,
     currentJobId: highJob.id,
     highestRankTier: highJob.rankTier,
     stats: { ...state.stats, charisma: 90, intellect: 90, combat: 85 },
     factionRep: { ...state.factionRep, [state.factionId]: 95 },
   },catalog);
   const div = executeGalacticDirective(state, 'diverge_timeline', catalog, () => 0.1);
-  assert.equal(div.success, true);
+  assert.equal(div.success,true,div.message);
+  assert.equal(div.state.credits,state.credits-historicalThroneCost(highJob));assert.ok(actualCareerStation(div.state,catalog));
+  assert.equal(div.state.yearsInCurrentJob,0);assert.equal(readApexProof(div.state),undefined);
   assert.ok(div.state.galacticState?.activeAlternateEra);
 
   const legacyAlt = div.state.galacticState!.activeAlternateEra!;
@@ -205,30 +239,30 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
 });
 
 test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sovereign Override on trans_22_bby_geonosis', async () => {
-  const catalog = await loadFullEraCatalog('late_republic');
-  const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 15
-  )!;
+  const authored=await loadFullEraCatalog('late_republic');
+  const catalog={...authored,jobs:[...authored.jobs,...jobsForEra('clone_wars')]};
+  const chancellorJob=catalog.jobs.find(j=>j.id==='lr_rep_supreme_chancellor_t15')!;
   assert.ok(chancellorJob, 'Late Republic has Tier 15+ Galactic Republic job');
 
   let state = createCharacter(catalog, {
     name: 'Finis Organa',
     eraId: 'late_republic',
     speciesId: 'human',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',startingYear:-24,
   });
-  state = withFixtureAuthorityAppointment({
+  state = withFixtureEarnedHistoricalAuthority({
     ...state,
     age: 40,
-    currentYear: -22,
-    credits: 120000,
+    currentYear: -24,
+    credits: 500000,actionsRemaining:6,
     currentJobId: chancellorJob.id,
     highestRankTier: chancellorJob.rankTier,
-    pendingTransitionId: 'trans_22_bby_geonosis',
     stats: { ...state.stats, charisma: 92, intellect: 90, combat: 80 },
     factionRep: { ...state.factionRep, galactic_republic: 95 },
   },catalog);
 
+  assert.equal(state.currentYear,-23);state=ageUpYear(readyReformation(state,catalog),catalog,()=>.99);
+  assert.equal(state.currentYear,-22);assert.equal(state.pendingTransitionId,'trans_22_bby_geonosis');
   const scenarios = getAvailableDivergenceScenarios(state, catalog);
   assert.ok(
     scenarios.some((s) => s.id === 'div_lr_reformed_republic'),
@@ -241,10 +275,12 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
   const overrideChoice = outcome.choices.find(
     (c) => c.id === 'high_tier_diverge_prevent_clone_wars' || c.isTimelineDivergence
   );
-  assert.ok(overrideChoice, 'Tier 10 Late Republic leader gets Sovereign Override on Geonosis crisis');
+  assert.ok(overrideChoice, 'Earned Tier 15 Late Republic leader gets Sovereign Override on Geonosis crisis');
   assert.match(overrideChoice.label, /avert the clone wars|reformed republic/i);
 
   const resolved = resolveEraTransition(state, overrideChoice.id, catalog);
+  assert.ok(resolved.success,resolved.message);assert.equal(resolved.state.credits,state.credits-historicalThroneCost(chancellorJob));
+  assert.equal(resolved.state.promotionMerit,0);assert.equal(readApexProof(resolved.state),undefined);assert.ok(actualCareerStation(resolved.state,catalog));
   assert.equal(resolved.state.galacticState?.timelineMode, 'divergent');
   assert.match(resolved.state.galacticState?.activeAlternateEra?.name ?? '', /Reformed Constitutional Republic/i);
   const tierAfter = getTierAuthorityProfile(resolved.state, catalog).rankTier;
@@ -253,19 +289,17 @@ test('Fix 3: Late Republic has bespoke div_lr_reformed_republic and custom Sover
 
 test('Fix 5: Self-reformation guard consolidates active alternate era instead of overwriting it', async () => {
   const catalog = await loadFullEraCatalog('late_republic');
-  const chancellorJob = catalog.jobs.find(
-    (j) => j.faction === 'galactic_republic' && j.rankTier >= 15
-  )!;
+  const chancellorJob=catalog.jobs.find(j=>j.id==='lr_rep_supreme_chancellor_t15')!;
   let state = createCharacter(catalog, {
     name: 'Sovereign Bail',
     eraId: 'late_republic',
     speciesId: 'human',
-    factionId: 'galactic_republic',
+    factionId: 'galactic_republic',homeworld:'Coruscant',startingYear:-30,
   });
-  state = withFixtureAuthorityAppointment({
+  state = withFixtureEarnedHistoricalAuthority({
     ...state,
     age: 42,
-    credits: 250000,
+    credits: 500000,
     actionsRemaining: 6,
     currentJobId: chancellorJob.id,
     highestRankTier: chancellorJob.rankTier,
@@ -288,13 +322,17 @@ test('Fix 5: Self-reformation guard consolidates active alternate era instead of
   const divDir = directives.find((d) => d.id === 'diverge_timeline')!;
   assert.match(divDir.title, /Consolidate/i);
 
-  const second = executeGalacticDirective(
-    { ...first.state, actionsRemaining: 4 },
-    'diverge_timeline',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(second.success, true);
+  const sameYear=executeGalacticDirective(first.state,'diverge_timeline',catalog,()=>{throw Error('same-year repeat drew RNG');});
+  assert.equal(sameYear.success,false);assert.equal(sameYear.state,first.state);
+  assert.equal(first.state.yearsInCurrentJob,0);assert.equal(first.state.promotionMerit,0);assert.equal(readApexProof(first.state),undefined);
+  const earned=earnFoundedGrade(first.state,catalog);
+  const quote=getGalacticDirectivesForCharacter(earned,catalog).find(d=>d.id==='diverge_timeline')!;
+  assert.ok(quote.unlocked,quote.lockReason??'');assert.equal(quote.rewardCredits,0);
+  const overrides=earned.galacticState!.planetControlOverrides;
+  const second=executeGalacticDirective(earned,'diverge_timeline',catalog,()=>.1);
+  assert.equal(second.success,true,second.message);
+  assert.equal(second.state.credits,earned.credits-quote.costCredits);
+  assert.deepEqual(second.state.galacticState!.planetControlOverrides,overrides,'consolidation cannot seize unrelated worlds');
   assert.equal(second.state.galacticState!.activeAlternateEra!.id, firstAltId);
   assert.equal(second.state.galacticState!.activeAlternateEra!.name, firstAltName);
   assert.match(second.message, /consolidated/i);

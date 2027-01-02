@@ -21,6 +21,7 @@ import {enforceAttributeHardCaps} from './src/engine/statGrowth.ts';
 import {deferPromotionReminder} from './src/engine/simulation/promotionOffer.ts';
 import {acknowledgeCareerCeremony} from './src/testing/careerProofFixture.ts';
 import {historicalApexGate} from './src/engine/governance/historicalAuthority.ts';
+import {applySupremacyAscensionAck} from './src/engine/governance/supremacy.ts';
 import {previewReactiveApexFork} from './src/engine/divergence/forks.ts';
 import {threadExistsInEra} from './src/engine/divergence/context.ts';
 import {ensureReactiveDivergenceState} from './src/engine/divergence/threads.ts';
@@ -30,7 +31,7 @@ function ready(s){for(let i=0;i<10;i++){if(s.pendingPromotionOffer){s=deferPromo
 function pressure(s){const d=ensureReactiveDivergenceState(s),t=d.threads.find(x=>x.id==='diplomatic_reform'&&threadExistsInEra(x.id,s.eraId));assert.ok(t);return {...s,divergenceEngine:{...d,ripples:[],threads:d.threads.map(x=>({...x,progress:x.id===t.id?70:0,stage:x.id===t.id?'critical':'latent',forkChoice:null,forkYear:null}))}}}
 function one(tier,work){let job=c.jobs.find(j=>j.id==='fo_fleet_admiral_t'+tier),raw=createCharacter(c,{name:'Apex QA Tier '+tier+' '+(work?'worked':'passive'),eraId:tr.from_era,startingAge:30,startingYear:34,speciesId:'human',factionId:job.faction,homeworld:'Corellia',sandboxRules:{difficulty:'standard',instability:0},livingGalaxy:true},makeSeededRng(6));
 const pre=enforceAttributeHardCaps({...raw,credits:2000000,peakCredits:2000000,stats:{...raw.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},factionRep:{...raw.factionRep,[job.faction]:100},careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:raw.currentYear,yearsServed:0}]});
-const hired=applyForJob(pre,job.id,c);assert.ok(hired.success,hired.message);let s=ready(hired.state);
+const hired=applyForJob(pre,job.id,c);assert.ok(hired.success,hired.message);let s=ready(hired.state);s=applySupremacyAscensionAck(s,c,()=>.99).state;
 for(let i=0;i<2;i++){if(work)for(const op of getAvailableJobOperations(s,c)){const r=executeJobOperation(s,op.id,c,()=>.01);assert.ok(r.success&&r.passed,r.message);s=r.state;}if(i===0){s=ready(ageUpYear(s,c,()=>.97));assert.ok(s.lastBudget.receipt.lines.some(l=>l.sourceId==='salary'&&l.amount>0));}}
 s=migrateCharacterState(JSON.parse(JSON.stringify(pressure(s))),false);const gate=historicalApexGate(s,c),q=previewReactiveApexFork(s,c,'diplomatic_reform','fracture_open');assert.equal(gate.tier,tier);assert.equal(!q.blocked,work,q.blocked);assert.ok(q.worldIds.length);assert.ok(s.yearsInCurrentJob>=1);assert.equal(gate.years,work?2:0);return {life:s,q};}
 console.log(JSON.stringify([15,20].flatMap(t=>[false,true].map(w=>one(t,w)))));

@@ -86,6 +86,7 @@ const targeted=[
  'src/engine/historicalCrossroads115.test.ts',
  'src/engine/localDivergence115.test.ts',
  'src/engine/historicalAuthority115.test.ts',
+ 'src/engine/livingHistory.test.ts',
  'src/engine/apexReactiveDivergence.test.ts',
 ];
 function run(argv,label){

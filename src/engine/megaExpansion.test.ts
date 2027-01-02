@@ -1,9 +1,14 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
+import {actualCareerStation} from './careerNetwork';
+import {enforceAttributeHardCaps} from './statGrowth';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import {historicalApexGate} from './governance/historicalAuthority';
+import {previewReactiveApexFork} from './divergence/forks';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
 import { BASE_CATALOG } from './catalog';
-import { createCharacter } from './engine';
+import { createCharacter,applyForJob,ageUpYear,getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,checkEventChoiceAvailable } from './engine';
 import {
   advanceReactiveDivergenceOnAgeUp,
   enactReactiveDivergenceFork,
@@ -55,7 +60,7 @@ import {
   setEstateWillPlan,
 } from './everydayExpanded';
 import { exportCharacterSaveJson, parseImportedSaveJson } from './saveSlots';
-import type { CharacterState,JobData } from './types';
+import type { CharacterState } from './types';
 
 function makeTestCharacter(overrides: Partial<CharacterState> = {}): CharacterState {
   const era = BASE_CATALOG.eras[0];
@@ -89,6 +94,35 @@ function makeTestCharacter(overrides: Partial<CharacterState> = {}): CharacterSt
   };
 }
 
+// Controlled prior grade/age fixture: actual current appointment, actual paid service
+// and source-stamped current-grade work are required; the old highest-rank cache alone is not authority.
+const loreCatalog=buildCatalogForEra('dawn_of_jedi');
+function loreOfficer(tier:12|14|15,earned=false):CharacterState {
+  const job=loreCatalog.jobs.find(j=>j.id===`doj_rep_first_chancellor${tier===12?'':'_t'+tier}`)!;
+  const created=createCharacter(loreCatalog,{name:'Kaelen Voss',speciesId:'human',gender:'male',eraId:'dawn_of_jedi',factionId:job.faction,
+    homeworld:'Coruscant',startingAge:30,startingYear:-24980,sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+  const prepared=enforceAttributeHardCaps({...created,age:40,credits:2000000,peakCredits:2000000,stats:{...created.stats,intellect:100,charisma:100,combat:100,health:100,morale:100},
+    factionRep:{...created.factionRep,[job.faction]:100},careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:created.currentYear,endYear:created.currentYear,yearsServed:0}]});
+  const hired=applyForJob(prepared,job.id,loreCatalog);assert.ok(hired.success,hired.message);
+  let s=hired.state;assert.ok(actualCareerStation(s,loreCatalog));assert.equal(s.currentPlanetId,'coruscant');assert.equal(s.yearsInCurrentJob,0);
+  if(!earned)return s;
+  for(let year=0;year<2;year++){
+    for(const op of getAvailableJobOperations(s,loreCatalog).filter(o=>o.riskTier!=='high_stakes')){
+      const result=executeJobOperation(s,op.id,loreCatalog,()=>.01);assert.ok(result.success&&result.passed,result.message);s=result.state;
+    }
+    if(year===0){
+      const before=s;s=ageUpYear(s,loreCatalog,()=>.97);assert.equal(s.currentYear,before.currentYear+1);
+      assert.ok((s.lastBudget?.receipt?.lines.find(l=>l.sourceId==='salary')?.amount??0)>0);
+      if(s.pendingPromotionOffer)s=deferPromotionReminder(s);
+      if(s.pendingCareerMilestoneId)s=acknowledgeCareerCeremony(s,loreCatalog);
+      if(s.pendingEventId){const event=getEventById(loreCatalog,s.pendingEventId,s)??s.pendingProceduralEvent;assert.ok(event);
+        const choice=event.choices.find(c=>c.id.startsWith('div_fp_canon::'))??event.choices.find(c=>checkEventChoiceAvailable(s,c,loreCatalog,event).eligible);
+        assert.ok(choice);const settled=resolveEventChoice(s,choice.id,loreCatalog,()=>.97);assert.ok(settled.success,settled.message);s=settled.state;}
+      assert.ok(!s.pendingEventId&&!s.pendingPromotionOffer&&!s.pendingTransitionId&&!s.pendingCareerMilestoneId);
+    }
+  }
+  assert.equal(historicalApexGate(s,loreCatalog).lock,undefined);return s;
+}
 test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and respects Age & Rank Tier gates', () => {
   // 1. Minors (< 18) and prisoners are blocked from Divergence Oracle & Historical Forks
   const minor = makeTestCharacter({ age: 10, highestRankTier: 1 });
@@ -143,36 +177,40 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   const blockedTier1Fork = enactReactiveDivergenceFork(tier1Adult, BASE_CATALOG, 'order_survival', 'fracture_open');
   assert.equal(blockedTier1Fork.success, false);
 
-  let tier14Cmd = makeTestCharacter({ age: 28, highestRankTier: 14 });
+  const rawRank14=makeTestCharacter({ age:28,highestRankTier:14 });
+  assert.equal(enactReactiveDivergenceFork(rawRank14,BASE_CATALOG,'order_survival','stabilize_canon').success,false);
+  let tier14Cmd = loreOfficer(14);
   tier14Cmd = recordDivergenceInput(
     tier14Cmd,
     {
-      source: 'lore_master',
+      source: 'world_current',
       threadId: 'order_survival',
       pressureDelta: 70,
-      summary: 'Sector mobilization drill',
+      planetId:tier14Cmd.currentPlanetId, factionId:tier14Cmd.factionId,
+      summary: 'Controlled existing local sector mobilization pressure',
     },
-    BASE_CATALOG
+    loreCatalog
   );
   const blockedTier14Fracture = enactReactiveDivergenceFork(
     tier14Cmd,
-    BASE_CATALOG,
+    loreCatalog,
     'order_survival',
     'fracture_open'
   );
   assert.equal(blockedTier14Fracture.success, false, 'Tier 14 cannot permanently fracture canon (requires Tier 15+)');
   const allowedTier14Stabilize = enactReactiveDivergenceFork(
     tier14Cmd,
-    BASE_CATALOG,
+    loreCatalog,
     'order_survival',
     'stabilize_canon'
   );
   assert.equal(allowedTier14Stabilize.success, true, 'Tier 14 Threshold can enact Stabilize Canon');
 
   // 3. Tier 15+ True Supremacy unlocks full Lore Master causal steering & Canon Divergence Forks
-  const apexJob=(JSON.parse(readFileSync('public/data/jobs_dawn_of_jedi.json','utf8')) as JobData[]).find(j=>j.id==='doj_rep_first_chancellor_t15')!;
-  const apexCatalog={...BASE_CATALOG,jobs:[apexJob]};
-  let ch = withFixtureAuthorityAppointment(makeTestCharacter({ age: 40, highestRankTier: 15,currentJobId:apexJob.id }),apexCatalog);
+  const apexCatalog=loreCatalog;
+  const passive=loreOfficer(15);const passiveConsult=consultLoreMasterOnDivergence(passive,apexCatalog,'Evacuate Jedi younglings to an independent Outer Rim Mandalorian sanctuary','auto');
+  assert.equal(passiveConsult.success,true);assert.equal(passiveConsult.advisoryOnly,true);
+  let ch=loreOfficer(15,true);
   const initialDiv = ensureReactiveDivergenceState(ch);
   assert.equal(initialDiv.threads.length, 18);
 
@@ -215,15 +253,18 @@ test('Local AI Lore Master deeply integrates with Reactive Divergence Engine and
   ch = recordDivergenceInput(
     ch,
     {
-      source: 'lore_master',
+      source: 'world_current',
       threadId: 'order_survival',
       pressureDelta: 65,
-      summary: 'Sanctuary Exodus completed',
+      planetId:ch.currentPlanetId,factionId:ch.factionId,
+      summary: 'Controlled existing local Sanctuary Exodus pressure',
     },
     apexCatalog
   );
+  const preview=previewReactiveApexFork(ch,apexCatalog,'order_survival','fracture_open');assert.ok(preview&&!preview.blocked);
   const forkRes = enactReactiveDivergenceFork(ch, apexCatalog, 'order_survival', 'fracture_open');
-  assert.equal(forkRes.success, true);
+  assert.equal(forkRes.success, true,forkRes.message);
+  assert.equal(ch.credits-forkRes.state.credits,preview.fee);assert.equal(ch.actionsRemaining-forkRes.state.actionsRemaining,preview.actionCost);
   ch = forkRes.state;
   const fractured = ensureReactiveDivergenceState(ch);
   assert.equal(fractured.threads.find((t) => t.id === 'order_survival')?.stage, 'fractured');
@@ -473,20 +514,25 @@ test('Local AI Lore Master Strategic Forecast, What-If intent, yearly stat cap, 
   assert.equal(teenModes.divergence_oracle.allowed, false);
 
   // 3. Same-year stat anti-exploit protection on conductLocalLoreMasterHearing
+  const hearingOffice=loreOfficer(12);
+  // Controlled headroom to actually observe the single yearly stat benefit.
+  const hearingStart={...hearingOffice,stats:{...hearingOffice.stats,charisma:75,morale:80}};
   const firstHearing = conductLocalLoreMasterHearing(
-    makeTestCharacter({ age: 28, highestRankTier: 12 }),
-    BASE_CATALOG,
+    hearingStart,
+    loreCatalog,
     'senate_floor',
     'We demand a constitutional peace charter across Frontier worlds'
   );
   assert.equal(firstHearing.success, true);
   assert.equal(firstHearing.yearlyInsightGranted, true);
+  assert.equal(firstHearing.state.stats.charisma,hearingStart.stats.charisma+1);
+  assert.equal(firstHearing.state.stats.morale,hearingStart.stats.morale+2);
   const chaAfterFirst = firstHearing.state.stats.charisma;
   const morAfterFirst = firstHearing.state.stats.morale;
 
   const secondHearingSameYear = conductLocalLoreMasterHearing(
     firstHearing.state,
-    BASE_CATALOG,
+    loreCatalog,
     'senate_floor',
     'Expand Outer Rim constitutional oversight committees'
   );
@@ -496,43 +542,46 @@ test('Local AI Lore Master Strategic Forecast, What-If intent, yearly stat cap, 
   assert.equal(secondHearingSameYear.state.stats.morale, morAfterFirst);
 
   // 4. Strategic Forecast integrates Order, Nemesis, and Flashpoints
-  let apex = makeTestCharacter({ age: 30, highestRankTier: 14, credits: 120000 });
+  let apex = loreOfficer(14);
   const rivalState = ensureShadowGalaxyRivals(apex, []);
   apex = { ...apex, shadowRivals: rivalState };
-  const orderRes = foundLegacyInstitution(apex, BASE_CATALOG, {
+  const orderRes = foundLegacyInstitution(apex, loreCatalog, {
     name: 'Vanguard of Ilum',
     kind: 'jedi_enclave',
     tenets: ['open_archives'],
   });
+  assert.ok(orderRes.success,orderRes.message);assert.ok(orderRes.state.credits<apex.credits);
   apex = orderRes.state;
 
   const oracleRes = consultLoreMasterOnDivergence(
     apex,
-    BASE_CATALOG,
+    loreCatalog,
     'Evacuate Jedi younglings to a Mandalorian sanctuary',
     'auto'
   );
   assert.equal(oracleRes.success, true);
   apex = oracleRes.state;
-  const forecast = getLoreMasterStrategicForecast(apex, BASE_CATALOG);
+  assert.equal(oracleRes.advisoryOnly,false);
+  const forecast = getLoreMasterStrategicForecast(apex, loreCatalog);
   assert.equal(forecast.orderName, 'Vanguard of Ilum');
   assert.ok(forecast.topNemesisName && forecast.topNemesisName.length > 0);
   assert.equal(forecast.yearlyInsightAvailable, false);
   assert.ok(forecast.nearestFlashpoint !== null);
 
   // 5. Aftermath Event explicitly quotes latest Lore Master transcript testimony
-  const primedForAftermath = recordDivergenceInput(
+  const localPressure = recordDivergenceInput(
     apex,
     {
-      source: 'lore_master',
+      source: 'world_current',
       threadId: 'order_survival',
       pressureDelta: 65,
-      divergenceDelta: 28,
-      summary: 'Sanctuary Exodus',
+      planetId:apex.currentPlanetId,factionId:apex.factionId,
+      summary: 'Controlled existing Sanctuary Exodus pressure',
     },
-    BASE_CATALOG
+    loreCatalog
   );
-  const aftermath = evaluateDivergenceAftermathEvent(primedForAftermath, BASE_CATALOG, () => 0.01);
+  const settlement=enactReactiveDivergenceFork(localPressure,loreCatalog,'order_survival','stabilize_canon');assert.ok(settlement.success,settlement.message);
+  const aftermath = evaluateDivergenceAftermathEvent(settlement.state, loreCatalog, () => 0.01);
   assert.ok(aftermath, 'high-divergence character with transcript should spawn Lore Aftermath');
   assert.ok(aftermath!.title.includes('Lore Aftermath:'));
   assert.ok(aftermath!.prompt.includes('Evacuate Jedi younglings'));
