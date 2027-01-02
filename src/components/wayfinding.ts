@@ -121,7 +121,7 @@ function observeRoute(attempt:(stillCurrent:()=>boolean,attempted:Set<string>)=>
  const stopWaiting=()=>{if(!waiting)return;waiting=false;observer.disconnect();if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);};
  const cancel=()=>{if(cancelled)return;cancelled=true;stopWaiting();options.onStatus?.('cancelled');};
  const run=()=>{frame=0;if(!stillCurrent()){cancel();return;}if(attempt(stillCurrent,attempted)){stopWaiting();options.onStatus?.('arrived');}};
- const schedule=()=>{if(waiting&&!frame&&stillCurrent())frame=requestAnimationFrame(run);};
+ const schedule=()=>{if(!waiting)return;if(!stillCurrent()){cancel();return;}if(!frame)frame=requestAnimationFrame(run);};
  const observer=new MutationObserver(schedule);
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','style','class','aria-selected','aria-expanded','aria-pressed','data-collapsed','data-current-view']});
  timer=window.setTimeout(()=>{if(!stillCurrent()){cancel();return;}stopWaiting();options.onStatus?.('unavailable');onMissing();},12000);

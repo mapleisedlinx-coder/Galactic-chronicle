@@ -22,7 +22,7 @@ import type { LegacyTabId, NavFrame, NavigationPrefs, PrimaryTabId } from '../en
 import type { PathHubMode } from '../components/PathHubPanel';
 
 export function useTabRouting() {
-  const { state, playingSlotId, latestStateRef, setUnreadEventNotice, showFeedback } = useGameState();
+  const { state, catalog, canUseCurrentNavigation, playingSlotId, latestStateRef, setUnreadEventNotice, showFeedback } = useGameState();
 
   const [activeTab, setActiveTabRaw] = useState<PrimaryTabId>('chronicle');
   const [navPrefs, setNavPrefs] = useState<NavigationPrefs>(() => loadNavigationPrefs());
@@ -131,11 +131,11 @@ export function useTabRouting() {
 
   const seek = useCallback((id:string,target?:{tab:PrimaryTabId;view?:string})=>{
     seekSeq.current++;cancelSeek.current?.();const seq=seekSeq.current,sourceScope=latestScope();pendingTarget.current=target;
-    const isCurrent=()=>seq===seekSeq.current&&latestScope()===sourceScope;
+    const isCurrent=()=>{const live=latestStateRef.current;return seq===seekSeq.current&&latestScope()===sourceScope&&!!live&&canUseCurrentNavigation(live,catalog);};
     cancelSeek.current=revealSection(id,!!latestStateRef.current?.world,()=>{
       if(!isCurrent())return;setRouteStatus({label:id,status:'unavailable'});showFeedback('This destination did not appear. It may still be loading or unavailable in this life.');
-    },{isCurrent,onStatus:status=>{if(!isCurrent())return;if(status==='loading')setRouteStatus({label:id,status:'loading'});else if(status==='arrived'){pendingTarget.current=undefined;setRouteStatus(null);}else if(status==='unavailable')setRouteStatus({label:id,status:'unavailable'});}});
-  },[latestScope,latestStateRef,showFeedback]);
+    },{isCurrent,onStatus:status=>{if(seq!==seekSeq.current)return;if(status==='cancelled'){pendingTarget.current=undefined;setRouteStatus(null);return;}if(!isCurrent())return;if(status==='loading')setRouteStatus({label:id,status:'loading'});else if(status==='arrived'){pendingTarget.current=undefined;setRouteStatus(null);}else if(status==='unavailable')setRouteStatus({label:id,status:'unavailable'});}});
+  },[latestScope,latestStateRef,showFeedback,canUseCurrentNavigation,catalog]);
 
   const handleSwitchTab = useCallback(
     (
@@ -232,10 +232,10 @@ export function useTabRouting() {
       } else {
         const targetY = options?.scrollY ?? 0;
         restoreScrollForPosition(targetY);
-        if(options?.focusReturn){const seq=++seekSeq.current,requestScope=latestScope();cancelSeek.current=restoreWayfinderFocus(options.focusReturn,{isCurrent:()=>seq===seekSeq.current&&latestScope()===requestScope});}
+        if(options?.focusReturn){const seq=++seekSeq.current,requestScope=latestScope();cancelSeek.current=restoreWayfinderFocus(options.focusReturn,{isCurrent:()=>{const live=latestStateRef.current;return seq===seekSeq.current&&latestScope()===requestScope&&!!live&&canUseCurrentNavigation(live,catalog); }});}
       }
     },
-    [activeTab, navPrefs.lastSubTabs, navPrefs.showAllUnlocked, state, restoreScrollForPosition, seek,cancelRoute,latestScope,setUnreadEventNotice]
+    [activeTab, navPrefs.lastSubTabs, navPrefs.showAllUnlocked, state, restoreScrollForPosition, seek,cancelRoute,latestScope,latestStateRef,canUseCurrentNavigation,catalog,setUnreadEventNotice]
   );
 
   const handleSubTabChange = useCallback(
