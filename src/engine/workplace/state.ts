@@ -7,8 +7,15 @@ import type {
   ActiveWorkplaceArc,
   WorkplaceMemory,
   WorkplaceState,
+  WorkplaceAppointmentSource,
 } from './catalog';
 
+function readAppointmentSource(raw:unknown):WorkplaceAppointmentSource|undefined {
+ if(!raw||typeof raw!=='object')return;const r=raw as WorkplaceAppointmentSource;
+ if(![r.owner,r.route,r.jobId,r.employerId,r.planetId].every(v=>typeof v==='string'&&v.length>0&&v.length<=512)||
+    !Number.isSafeInteger(r.grade)||r.grade<1||r.grade>20||!Number.isSafeInteger(r.historyIndex)||r.historyIndex<0||!Number.isSafeInteger(r.startedYear))return;
+ return {owner:r.owner,route:r.route,jobId:r.jobId,grade:r.grade,historyIndex:r.historyIndex,startedYear:r.startedYear,employerId:r.employerId,planetId:r.planetId};
+}
 export function createEmptyWorkplaceState(): WorkplaceState {
   return {
     salaryBonusPct: 0,
@@ -45,8 +52,11 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
     if (r !== undefined && (!r || !['crew','deal','name'].includes(r.action) ||
         !Number.isSafeInteger(r.age) || !Number.isSafeInteger(r.year) || r.age <= m.age ||
         typeof r.ending !== 'string' || !r.ending)) continue;
+    const appointment=readAppointmentSource(m.appointment);
     memories.push({
       id: m.id,
+      ...(appointment?{appointment}:{}),...(m.sourceInvalid||m.appointment!==undefined&&!appointment?{sourceInvalid:true as const}:{}),
+      ...(typeof m.counterpartKey==='string'&&m.counterpartKey.length<=220?{counterpartKey:m.counterpartKey}:{}),
       title: typeof m.title === 'string' ? m.title.slice(0,96) : WORKPLACE_ARCS[m.id].title,
       year: Number.isSafeInteger(m.year) ? m.year : 0,
       age: Number.isSafeInteger(m.age) ? m.age : 18,
@@ -78,8 +88,12 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
           ? (a.choice as WorkplaceChoiceId)
           : undefined;
       if (a.stage === 'decide' || choice) {
+        const appointment=readAppointmentSource(a.appointment);
+        const source=appointment&&appointment.jobId===a.jobId&&appointment.employerId===a.employerId?appointment:undefined;
         activeArc = {
           id: a.id as WorkplaceArcId,
+          ...(source?{appointment:source}:{}),...(a.sourceInvalid||a.appointment!==undefined&&!source?{sourceInvalid:true as const}:{}),
+          ...(typeof a.counterpartKey==='string'&&a.counterpartKey.length<=220?{counterpartKey:a.counterpartKey}:{}),
           jobId: a.jobId,
           jobTitle: typeof a.jobTitle === 'string' && a.jobTitle ? a.jobTitle : 'Current Role',
           employerId: typeof a.employerId==='string'?a.employerId:undefined,

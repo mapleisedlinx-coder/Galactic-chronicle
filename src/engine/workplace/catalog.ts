@@ -11,11 +11,17 @@ export type WorkplaceChoiceId = 'bold' | 'collaborate' | 'cautious';
 export type WorkplaceReputationStyle = 'Principled' | 'Team Player' | 'Cutthroat' | 'High-Flyer';
 export type PromotionReviewApproach = 'record' | 'negotiate' | 'mandate';
 
+export interface WorkplaceAppointmentSource {
+  owner:string;route:string;jobId:string;grade:number;historyIndex:number;startedYear:number;employerId:string;planetId:string;
+}
 export interface ActiveWorkplaceArc {
   id: WorkplaceArcId;
   jobId: string;
   jobTitle: string;
   employerId?: string;
+  appointment?:WorkplaceAppointmentSource;
+  sourceInvalid?:true;
+  counterpartKey?:string;
   startedYear: number;
   startedAge: number;
   decidedYear?: number;
@@ -36,6 +42,9 @@ export interface WorkEnding {
 }
 
 export interface WorkplaceMemory {
+  appointment?:WorkplaceAppointmentSource;
+  sourceInvalid?:true;
+  counterpartKey?:string;
   counterpartId?: string;
   counterpartName?: string;
   reply?: WorkEnding;
