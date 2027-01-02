@@ -60,7 +60,16 @@ try{
    assert.equal(after.currentJobId,sample.jobId);return op;
   };
   const community=async()=>{
-   await id('mobile-command-sheet-btn').tap();await id('command-sheet-search').fill('Your local world');await id('quick-jump-item-jump-local-world').tap();await id('local-world-body').waitFor({state:'visible'});
+   // Exercise the actual local service through its existing workspace, not
+   // the separate asynchronous Find feature (which has its own browser checks).
+   await id('mobile-tab-self').tap();await id('life-subtab-grid').waitFor({state:'visible'});
+   if(!await id('life-subtab-overview').isVisible()&&await id('life-subtab-collapse-toggle').isVisible())await id('life-subtab-collapse-toggle').tap();
+   await id('life-subtab-overview').tap();await id('play-mode-full').waitFor({state:'visible'});
+   if(await id('play-mode-full').getAttribute('aria-pressed')!=='true')await id('play-mode-full').tap();
+   await id('overview-lens-world').tap();await id('overview-panel-world').waitFor({state:'visible'});
+   const local=id('local-world');await local.waitFor({state:'visible'});
+   if(!(await local.evaluate(e=>e.open)))await local.locator(':scope > summary').tap();
+   await id('local-world-body').waitFor({state:'visible'});
    const initial=await read();await id('local-world-start').tap();await id('local-world-confirm').tap();
    await page.waitForFunction(key=>{const s=JSON.parse(localStorage.getItem(key)).slot_1.state;return !!s.settlements?.worlds[s.currentPlanetId]?.project;},key);
    await id('local-world-volunteer').tap();await id('local-world-confirm').tap();
