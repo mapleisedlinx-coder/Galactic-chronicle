@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { tsImport } from 'tsx/esm/api';
+const {buildCatalogForEra}=await tsImport('../src/engine/testCatalog.ts',import.meta.url);
+const {syncCareerNetwork,actualCareerStation}=await tsImport('../src/engine/careerNetwork.ts',import.meta.url);
+const catalog=buildCatalogForEra('clone_wars');
 const {chromium}=createRequire(process.env.BROWSER_DEPS||import.meta.url)('playwright-core');
 const server=await preview({preview:{host:'127.0.0.1',port:4202,strictPort:true}});
 let browser;
@@ -13,7 +17,16 @@ try {
  async function open(currentJobId,factionId,age=35){
   const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
   p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
-  const state={...fixture,eraId:'clone_wars',currentYear:-20,age,currentJobId,factionId,highestRankTier:8,yearsInCurrentJob:1,credits:10000,promotionMerit:0,actionsRemaining:6,maxActionsPerYear:6,activeInjury:null,fleetCommand:null,activeSieges:[],livingGalaxy5:undefined,galacticState:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,stats:{health:90,morale:80,intellect:80,combat:80,charisma:80}};
+  const job=catalog.jobs.find(j=>j.id===currentJobId);
+  assert.ok(job&&job.era.includes('clone_wars')&&job.faction===factionId);
+  // A controlled already-held lawful appointment, not a raw job title or fabricated earned proof.
+  const currentPlanetId=currentJobId==='cw_civ_freight_captain'?'corellia':currentJobId==='cw_ind_bacta_surgeon'?'thyferra':'coruscant';
+  assert.ok(!job.requirements.planetIds?.length||job.requirements.planetIds.includes(currentPlanetId));
+  const currentYear=-20;
+  const careerHistory=[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:currentYear-1,endYear:null,yearsServed:1}];
+  const raw={...fixture,currentPlanetId,careerHistory,careerNetwork:undefined,completedEducationIds:job.requirements.education?[job.requirements.education]:[],eraId:'clone_wars',currentYear,age,currentJobId,factionId,factionRep:{...fixture.factionRep,[factionId]:Math.max(fixture.factionRep[factionId]??0,job.requirements.minFactionRep)},highestRankTier:job.rankTier,yearsInCurrentJob:1,credits:10000,promotionMerit:0,actionsRemaining:6,maxActionsPerYear:6,activeInjury:null,fleetCommand:null,activeSieges:[],livingGalaxy5:undefined,galacticState:undefined,pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,stats:{health:90,morale:80,intellect:80,combat:80,charisma:80}};
+  const state=syncCareerNetwork(raw,catalog);
+  assert.equal(actualCareerStation(state,catalog)?.employer.planetId,currentPlanetId);
   await p.addInitScript(s=>{const key='sw_life_sim_save_slots_v2';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:s}}));},state);
   await p.goto('http://127.0.0.1:4202/');await p.getByTestId('title-continue-btn').click();
   await p.getByTestId('mobile-tab-path').click();
@@ -53,21 +66,23 @@ try {
  assert.equal(completed.currentJobId,'cw_ind_bacta_surgeon');
  assert.match(await mastery.getByTestId('mastery-proof-count').innerText(),/2\/3 distinct/);
  await ops.getByTestId('job-op-btn-tactical').click();
- await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.fieldProofs.length===2&&r.dutyProofs.length===1));
+ await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.evidence?.filter(p=>p.kind==='field').length===2&&r.evidence?.filter(p=>p.kind==='duty').length===1));
  await clinic.waitForFunction(()=>document.querySelector('[data-testid="mastery-proof-count"]')?.textContent?.includes('3/3 distinct'));
  const assessed=await read(clinic);assert.equal(assessed.actionsRemaining,completed.actionsRemaining-1);
+ const grade=mastery.getByRole('status').filter({hasText:'Distinguished · +20% base merit'});
  const review=mastery.getByTestId('mastery-review-demonstration');
  assert.ok(await review.isEnabled());assert.match(await review.innerText(),/20% matching field merit/);
- await review.click();await mastery.getByRole('status').waitFor();
- await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.grade==='distinguished'));
+ await review.click();await grade.waitFor();
+ await clinic.waitForFunction(()=>Object.values(JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.professionMastery?.records??{}).some(r=>r.award?.grade==='distinguished'&&r.award.proofIds.length===3));
  const qualified=await read(clinic);
  assert.equal(qualified.actionsRemaining,assessed.actionsRemaining-1);
- assert.match(await mastery.getByRole('status').innerText(),/Distinguished.*20% base merit/);
+ assert.match(await grade.innerText(),/Distinguished.*20% base merit/);
+ assert.match(await mastery.getByTestId('mastery-review-receipt').innerText(),/distinguished/i);
  assert.match(await ops.innerText(),/Qualified \+20% merit/);
  await clinic.reload();await clinic.getByTestId('title-continue-btn').click();
  await clinic.getByTestId('mobile-tab-path').click();await clinic.getByTestId('path-subtab-duty').click();
- await mastery.getByRole('status').waitFor();
- assert.match(await mastery.getByRole('status').innerText(),/Distinguished/);
+ await grade.waitFor();
+ assert.match(await grade.innerText(),/Distinguished/);
 
  for(const width of [320,390,1280]){await clinic.setViewportSize({width,height:844});assert.ok(await clinic.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
  await clinic.close();
