@@ -449,10 +449,10 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
   const chancellor = withFixtureEarnedHistoricalAuthority({
     ...createCharacter(catalog, {
       name: 'Chancellor Sera Valorum',
-      eraId: 'clone_wars',
+      eraId: 'clone_wars', speciesId: 'human',
       factionId: 'galactic_republic',
       startingAge: 30,homeworld:'Coruscant',
-    }),
+    },()=>.45),
     age: 44,
     currentJobId: 'cw_rep_supreme_chancellor_t15',
     highestRankTier: 15,
