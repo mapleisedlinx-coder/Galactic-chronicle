@@ -15,6 +15,9 @@ import {
   composeCharacterChronicleSynopsis,
 } from './engine';
 import { composeLifeStory } from './narrativeEngine';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {buildCatalogForEra} from './testCatalog';
+import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
 import type { CharacterState, GameCatalog, JobData } from './types';
 
 const PUBLIC_DATA_DIR = path.resolve(process.cwd(), 'public/data');
@@ -134,6 +137,7 @@ test('getApexJobLadderForCharacter resolves full Tier XVI–XX ladder for Tier 1
   const cloneWarsJobs = eraFiles.find((f) => f.fileName === 'jobs_clone_wars.json')!.jobs;
   const catalogWithEraJobs: GameCatalog = {
     ...BASE_CATALOG,
+    planets:buildCatalogForEra('clone_wars').planets, // actual station catalog; BASE_CATALOG intentionally starts unhydrated
     jobs: [...BASE_CATALOG.jobs.filter((j) => !j.era.includes('clone_wars')), ...cloneWarsJobs],
   };
 
@@ -178,9 +182,14 @@ test('getApexJobLadderForCharacter resolves full Tier XVI–XX ladder for Tier 1
     promotionMerit: 100,
   };
 
+  // Controlled existing apex appointment; do not inject earned-work proof.
+  readyT15=syncCareerNetwork({...readyT15,currentPlanetId:getRequiredPlanetsForJob(republicT15,catalogWithEraJobs)[0]?.id??readyT15.currentPlanetId,
+    careerNetwork:undefined,careerHistory:[{jobId:republicT15.id,title:republicT15.title,factionId:republicT15.faction,rankTier:15,startYear:readyT15.currentYear-12,endYear:null,yearsServed:12}]},catalogWithEraJobs);
+  assert.ok(actualCareerStation(readyT15,catalogWithEraJobs));
   assert.equal(getApexJobLadderForCharacter(readyT15,catalogWithEraJobs)[0].eligibleToPromote,false,'passive merit and tenure no longer suffice');
   readyT15={...readyT15,actionsRemaining:10};
   const available=getAvailableJobOperations(readyT15,catalogWithEraJobs);
+  assert.ok(available.length>=2,'actual distinct paid operations');
   for(const op of available.slice(0,2)){
     const settled=executeJobOperation(readyT15,op.id,catalogWithEraJobs,()=>0);
     assert.ok(settled.success && settled.passed,op.id);readyT15=settled.state;

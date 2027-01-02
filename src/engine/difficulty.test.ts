@@ -10,6 +10,9 @@ import { interactWithRelationship } from './simulation/relationships';
 import { getEarnedCareerPromotionGate,readApexProof } from './governance/apexProof';
 import { declareCandidacy,runCampaignAction,resolveElectionDay } from './elections';
 import { requiredElectionCampaignActions } from './elections/campaign';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {actualCareerStation} from './careerNetwork';
+import {withFixtureTenure} from '../testing/careerProofFixture';
 import { accidentRisk } from './infiniteLives';
 import { evaluateAnnualEraPressure } from './livingHistory';
 import type { CharacterState } from './types';
@@ -96,9 +99,13 @@ test('adult deep talk is explicit AP tradeoff on hard and survival; once-only an
 
 test('career breadth and political campaigns require more actual work, without fabricating promotion receipts',()=>{
  const j=c.jobs.find(j=>j.rankTier===1&&j.faction==='independent_civilian'&&j.promotionPath.nextJobId)!;
- let s:CharacterState={...life(35),currentJobId:j.id,yearsInCurrentJob:8,highestRankTier:1,promotionMerit:100,
-   actionsRemaining:8,credits:100000,stats:{health:100,morale:100,intellect:100,combat:100,charisma:100},
-   factionRep:{independent_civilian:100},careerHistory:[]};
+ const founder={...life(35),age:35,actionsRemaining:8,credits:100000,stats:{health:100,morale:100,intellect:100,combat:100,charisma:100},
+   factionRep:{independent_civilian:100}};
+ const hired=applyForJob({...founder,currentPlanetId:getRequiredPlanetsForJob(j,c)[0]?.id??founder.currentPlanetId},j.id,c);
+ assert.ok(hired.success,hired.message);
+ // Controlled elapsed tenure only; every promotion proof still comes from the actual settled operation below.
+ let s=withFixtureTenure({...hired.state,promotionMerit:100,actionsRemaining:8},8);
+ assert.ok(actualCareerStation(s,c));
  assert.equal(getEarnedCareerPromotionGate(s,2).met,false);
  const [op,second]=getAvailableJobOperations(s,c);
  let perform=executeJobOperation(s,op.id,c,()=>0);assert.ok(perform.success&&perform.passed,perform.message);s=perform.state;
