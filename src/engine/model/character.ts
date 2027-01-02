@@ -456,6 +456,7 @@ export interface CharacterState {
   deepLife?: DeepLifeState;
   /** Custom sandbox & challenge mode rules active for this run */
   turningPoints?: import('../turningPoints/record').RecordBook;
+  historicalCrossroads?: import('../historicalCrossroadsModel').HistoricalCrossroadsBook;
   lifeLine?: import('../infiniteLives').LifeLine;
   postcards?: import('../immersion').Postcard[];
   affairs?: import('../shadows').Affairs;

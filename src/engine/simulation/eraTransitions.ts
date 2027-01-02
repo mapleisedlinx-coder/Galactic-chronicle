@@ -13,7 +13,7 @@ import { getRequiredPlanetsForJob } from '../jobLocation';
 import { getMeritSpecialty } from './jobMeritProfiles';
 import { recordCareerTransition } from '../careerNetwork';
 import { transitionCareerReceipt } from '../transitionTerms';
-import { beginThread } from '../turningPoints/record';
+import { recordHistoricalCrossroads } from '../historicalCrossroads';
 import { prependChronicle } from '../chronicle/entries';
 import type {
   CharacterState,
@@ -827,7 +827,6 @@ export function resolveEraTransition(
     success: true,
     message: (survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative)+' '+detail,
     nextEraId: transition.to_era,
-    state: beginThread(recorded, 'era', transition.title + ' · ' + choice.label,
-      { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
+    state: recordHistoricalCrossroads(priorState,recorded,transition,choice,entry.id,catalog),
   };
 }
