@@ -39,6 +39,7 @@ export interface SovereignAgendaState {
   resolvedOutcomeSummary: string | null;
   stableYearsStreak: number;
   history: SovereignAgendaHistoryEntry[];
+  fiscalPressure?:{year:number;owner:string;route:string;siteId:string;termId:string;serviceArrears:number;salaryArrears:number;delta:number};
 }
 
 export interface SovereignAgendaChoice {
@@ -174,6 +175,7 @@ export function readSovereignAgendaState(
         ? Math.floor(obj.stableYearsStreak)
         : 0,
     history,
+    fiscalPressure:obj.fiscalPressure&&Number.isSafeInteger(obj.fiscalPressure.year)&&typeof obj.fiscalPressure.owner==='string'&&typeof obj.fiscalPressure.route==='string'&&typeof obj.fiscalPressure.siteId==='string'&&typeof obj.fiscalPressure.termId==='string'&&[obj.fiscalPressure.serviceArrears,obj.fiscalPressure.salaryArrears].every(x=>Number.isSafeInteger(x)&&x>=0)&&Number.isSafeInteger(obj.fiscalPressure.delta)&&obj.fiscalPressure.delta<=0&&obj.fiscalPressure.delta>=-12?obj.fiscalPressure:undefined,
   };
 }
 

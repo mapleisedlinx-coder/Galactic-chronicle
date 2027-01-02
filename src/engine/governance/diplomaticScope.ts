@@ -53,3 +53,12 @@ export function localDiplomaticPacts(s:CharacterState,siteId:string,c?:GameCatal
  }
  return out;
 }
+
+/** Actual bilateral political consent for a specific era/year; raw old global
+ * posture labels and local unilateral policy do not alter unrelated wars. */
+export function ratifiedPoliticalPosture(s:CharacterState,c:GameCatalog,target:string,year=s.currentYear):DiplomaticPosture|undefined{
+ for(const p of ['allied','trade_pact','ceasefire'] as const){
+  for(const t of s.diplomaticSummitState?.activeTreaties??[]){if(t.postureGranted!==p||t.expiresYear!==null&&t.expiresYear<=year)continue;const treaty=ratifiedConsent(s,c,target,p,t.id);if(treaty)return treaty.postureGranted;}
+ }
+ return undefined;
+}

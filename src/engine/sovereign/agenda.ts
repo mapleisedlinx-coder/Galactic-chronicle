@@ -2,7 +2,7 @@ import {simulationIdentityKey} from '../replay/model';
 import { governingAppointment } from '../governance/historicalAuthority';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { hasActionPoints, spendActionPoint } from '../actionPoints';
-import { getSovereignTreasuryView,quoteSovereignPublicExpense,spendSovereignPublicExpense } from '../sovereignScenario/treasury';
+import { getSovereignTreasuryView,quoteSovereignPublicExpense,spendSovereignPublicExpense,readSovereignTreasury } from '../sovereignScenario/treasury';
 import { prependChronicle } from '../chronicle/entries';
 import { getCurrentPlanet, getEraById, getFactionById, getJobById } from '../catalogIndex';
 import { clamp, makeLogId } from '../enginePrimitives';
@@ -268,6 +268,7 @@ export function resolveYearlySovereignAgenda(
     resolvedOutcomeSummary: summary,
     stableYearsStreak: nextStreak,
     history: [historyEntry, ...prevAgenda.history].slice(0, 12),
+    fiscalPressure:prevAgenda.fiscalPressure,
   };
 
   const entry: ChronicleEntry = {
@@ -317,11 +318,27 @@ export function applyRegimeStabilityBoost(
 /** Close an unattended docket only for the same actual governing term across
  * the annual boundary. No expenditure, appointment, or private money is invented. */
 export function settleNeglectedSovereignAgenda(previous:CharacterState,after:CharacterState,catalog:GameCatalog):CharacterState {
-  if(!after.alive||previous.id!==after.id||after.currentYear!==previous.currentYear+1||previous.eraId!==after.eraId||lifeDecisionBusy(previous))return after;
+  if(!after.alive||previous.id!==after.id||after.currentYear!==previous.currentYear+1||previous.eraId!==after.eraId)return after;
   const a=governingAppointment(previous,catalog),b=governingAppointment(after,catalog);
   if(!a||!b||a.tier<SOVEREIGN_AGENDA_MIN_TIER||termId(a)!==termId(b))return after;
-  const old=ensureSovereignAgendaState(previous,catalog),current=ensureSovereignAgendaState(after,catalog);
-  if(old.resolvedYear===previous.currentYear||current.history.some(h=>h.year===previous.currentYear))return after;
+  const old=ensureSovereignAgendaState(previous,catalog);
+  // Signed arrears are a real public-service failure. A free compromise cannot
+  // keep perfect legitimacy for years while services and civil pay go unpaid.
+  const account=readSovereignTreasury(after.sovereignTreasury,after),annual=account?.history.find(r=>r.kind==='annual'&&r.year===after.currentYear);
+  let current=ensureSovereignAgendaState(after,catalog);
+  if(account&&annual?.kind==='annual'&&!annual.detained&&account.jobId===b.job.id&&account.siteId===b.siteId&&account.polity===b.polity&&!(current.fiscalPressure?.year===after.currentYear&&current.fiscalPressure.owner===after.id&&current.fiscalPressure.route===(after.timeline?.id??after.id)&&current.fiscalPressure.siteId===b.siteId&&current.fiscalPressure.termId===termId(b))){
+    const service=annual.closing.serviceArrears,salary=annual.closing.salaryArrears;
+    const ratio=(service+salary*.5)/Math.max(1,annual.mandatory);
+    if(ratio>0){
+      const nominal=Math.min(12,Math.max(2,Math.ceil(ratio*8))),before=current.stabilityScore;
+      const next=clamp(before-nominal,0,100),delta=next-before;
+      const fiscalPressure={year:after.currentYear,owner:after.id,route:after.timeline?.id??after.id,siteId:b.siteId,termId:termId(b),serviceArrears:service,salaryArrears:salary,delta};
+      current={...current,stabilityScore:next,stableYearsStreak:next<55?0:current.stableYearsStreak,fiscalPressure};
+      const entry:ChronicleEntry={id:makeLogId('sovereign_arrears',after.currentYear,after.age,after.chronicle.length+1),year:after.currentYear,age:after.age,type:'faction',title:'Unpaid public obligations strain the mandate',body:`Actual annual bills remain unpaid: ${service.toLocaleString()} service credits, ${salary.toLocaleString()} salary credits. Local governing stability ${delta} from documented arrears; no new debt or transfer created.`};
+      after={...after,sovereignAgenda:current,chronicle:prependChronicle(entry,after.chronicle)};
+    }
+  }
+  if(lifeDecisionBusy(previous)||old.resolvedYear===previous.currentYear||current.history.some(h=>h.year===previous.currentYear))return after;
   const {template,isEmergency}=pickAgendaTemplate(previous,classifyCareerAuthorityTrack(a.job).trackCategory,old.stabilityScore,old.history[0]?.agendaId??null);
   const delta=deferralDelta(isEmergency),next=clamp(current.stabilityScore+delta,0,100);
   const summary=`No action on ${template.title}; unresolved local pressure reduced stability by ${Math.abs(next-current.stabilityScore)}. No spending was approved.`;
