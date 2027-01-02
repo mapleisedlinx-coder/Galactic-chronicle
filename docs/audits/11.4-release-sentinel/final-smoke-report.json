@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "commit": "451bf0a1d387548c8dbe24d7c056a2f75f138bac",
+    "tree": "88d77b21b842b96472d77f7ac6876dd348fd9a83",
+    "harnessHashes": {
+      "scripts/check-release-sentinel.mjs": "602fac35e91a1fcfcbb87e0db006c0f7e691d47bb182d6ed189b50dc4e022866",
+      "scripts/check-lifetimes.mjs": "65a3ed59bd7cd0f245c19b1e61586525ab53ce2dff228689d0724e027d9f912a",
+      "scripts/audit-story-rhythm113.mjs": "d7a02d86bd1734b37e9553a7e30dd1205180da42842aaefcd1ff9a0f3f76c890",
+      "package.json": "eebd9a442ab48892b19c09192af2e8b6981ca104e9fbeca4d78a7b0d3d00c06c",
+      "bun.lock": "f807ec80157811258f444f142f6aec1913a9c9ba1b2860389b31a1c8a1eb9419"
+    },
+    "node": "v24.24.0",
+    "v8": "13.6.233.17-node.66"
+  },
+  "scope": "six-case smoke (first origin only)",
+  "officialAuditCount": 0,
+  "policy": {
+    "species": "human",
+    "difficulty": "standard",
+    "work": "adaptive promotion effort and lawful offered routine at catalogue ceiling",
+    "seed": "82000 + case",
+    "ambientSeed": "197000000 + case",
+    "order": "single process, origin then pathway",
+    "generations": 1
+  },
+  "focused": {
+    "files": [
+      "src/engine/annualReceipt.test.ts",
+      "src/engine/auditEconomyRegression.test.ts",
+      "src/engine/transitionPosting110.test.ts",
+      "src/engine/pulseCareerStation11.test.ts",
+      "src/engine/sovereignDivergenceAge110.test.ts",
+      "src/engine/careerTrainingCeiling.test.ts",
+      "src/engine/familyReferral.test.ts",
+      "src/engine/guardianMortality112.test.ts",
+      "src/engine/guardianIntegrated112.test.ts",
+      "src/engine/storageReliability109.test.ts",
+      "src/engine/severeEconomy110.test.ts",
+      "src/engine/guardianContinuity11.test.ts",
+      "src/engine/careerCeiling110.test.ts",
+      "src/engine/identityBelonging111.test.ts",
+      "src/engine/livedIdentity111.test.ts",
+      "src/engine/npcAutonomy111.test.ts",
+      "src/engine/relationshipBoundaries.test.ts",
+      "src/engine/allegianceMobility.test.ts",
+      "src/engine/civicJurisdiction111.test.ts",
+      "src/engine/mobilityResettlement112.test.ts",
+      "src/engine/careerAttendance112.test.ts",
+      "src/engine/lineageMobility112.test.ts",
+      "src/engine/travelReceipt112.test.ts",
+      "src/engine/mobilityTickets111.test.ts",
+      "src/engine/housingMobility111.test.ts",
+      "src/engine/connectedCareerTransit.test.ts",
+      "src/engine/homecoming.test.ts",
+      "src/engine/worldStoryEngine.test.ts",
+      "src/engine/ageAppropriateMoments.test.ts",
+      "src/engine/settlements.test.ts",
+      "src/engine/familyRealism.test.ts",
+      "src/engine/worldIdentityAudit.test.ts",
+      "src/engine/householdResettlement112.test.ts",
+      "src/engine/improvementsPlan.test.ts",
+      "src/engine/distinctCareers113.test.ts",
+      "src/engine/careerProjects113.test.ts",
+      "src/engine/professionMastery113.test.ts",
+      "src/engine/workplaceReview113.test.ts",
+      "src/engine/enterpriseTender113.test.ts",
+      "src/engine/careerArcIntegrity.test.ts",
+      "src/engine/careerArcSettlement.test.ts",
+      "src/engine/careerWork.test.ts",
+      "src/engine/earnedCareerPromotion.test.ts",
+      "src/engine/businessTreasury108.test.ts",
+      "src/engine/lifePath.test.ts",
+      "src/engine/recoveryFinance114.test.ts",
+      "src/engine/housingRecovery114.test.ts",
+      "src/engine/employmentRecovery114.test.ts",
+      "src/engine/occupationalDispatch114.test.ts",
+      "src/engine/personalRecovery114.test.ts",
+      "src/engine/assetLienDisposal114.test.ts",
+      "src/components/wayfindingRecovery114.test.ts"
+    ],
+    "tests": 306,
+    "passed": 306,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "wallMs": 149149
+  },
+  "cohort": {
+    "started": 6,
+    "completed": 6,
+    "actualIntendedEntries": 6,
+    "annualYears": 410,
+    "actualPromotions": 73,
+    "actualElections": 0,
+    "regions": {
+      "ledgerYears": 410,
+      "recordCapYears": 0,
+      "effectCapYears": 0
+    },
+    "policyVersion": 1,
+    "annualReceipts": 410,
+    "receiptLines": 2567,
+    "receiptRevised": 403,
+    "openingNegativeYears": 0,
+    "ceilingYears": 0,
+    "ceilingRoutineAvailableYears": 0,
+    "ceilingDutyAttempts": 0,
+    "ceilingDutyAccepted": 0,
+    "ceilingDutyPassed": 0,
+    "ceilingNoRoutineYears": 0,
+    "terminalIdentityChecks": 6,
+    "wallMs": 21046,
+    "cells": {
+      "dawn_of_jedi/civilian": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 68,
+        "elections": 0
+      },
+      "dawn_of_jedi/force": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 72,
+        "elections": 0
+      },
+      "dawn_of_jedi/military": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 67,
+        "elections": 0
+      },
+      "dawn_of_jedi/political": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 63,
+        "elections": 0
+      },
+      "dawn_of_jedi/criminal": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 59,
+        "elections": 0
+      },
+      "dawn_of_jedi/business": {
+        "started": 1,
+        "completed": 1,
+        "entered": 1,
+        "years": 81,
+        "elections": 0
+      }
+    }
+  },
+  "journal": {
+    "sha256": "6ed302fb3e65ada22abd0fcc491b2e210548f19c52ce6e2d4afb123a398debe1",
+    "rows": 6
+  },
+  "limitations": "Not a substitute for either official pinned audit, Android/browser checks, or human enjoyment measurement. No authored higher adjacent same-era posting is a catalogue-ceiling observation, not proof all targets are unobtainable. Duty availability includes AP and legal operation gate. No real player minigame execution claimed. Different policy from historical audits; do not apply it retrospectively."
+}
