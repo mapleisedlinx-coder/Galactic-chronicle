@@ -22,7 +22,8 @@ const mandates:readonly Omit<MythicSovereignActionOption,'unlocked'|'usedThisYea
 const siegeMandates=new Set<MythicSovereignActionId>(['galactic_armada_mobilization','superweapon_orbital_deterrence']);
 function localSiegeIds(s:CharacterState,c:GameCatalog):string[]{
  const a=governingAppointment(s,c),sites=new Set(governingSiteIds(s,c));if(!a)return [];
- return (s.activeSieges??[]).filter(x=>x.eraId===s.eraId&&sites.has(x.planetId)&&x.defenderFactionId===a.polity&&Number.isSafeInteger(x.startedYear)&&x.startedYear<=s.currentYear&&Number.isSafeInteger(x.yearsActive)&&x.yearsActive>=0).map(x=>x.id);
+ const active=s.activeSieges??[];
+ return active.filter(x=>typeof x.id==='string'&&!!x.id&&active.filter(y=>y.id===x.id).length===1&&x.eraId===s.eraId&&sites.has(x.planetId)&&x.defenderFactionId===a.polity&&Number.isSafeInteger(x.startedYear)&&x.startedYear<=s.currentYear&&Number.isSafeInteger(x.yearsActive)&&x.yearsActive>=0).map(x=>x.id);
 }
 export function getMythicSovereignActions(s:CharacterState,c:GameCatalog):MythicSovereignActionOption[]{
  const a=governingAppointment(s,c),tier=a?.tier??0;
