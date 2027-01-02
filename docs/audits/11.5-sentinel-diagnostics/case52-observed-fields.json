@@ -1,0 +1,143 @@
+{
+  "id": "char_1700052000000_5941",
+  "name": "Case 52",
+  "age": 56,
+  "eraId": "new_republic",
+  "currentYear": 34,
+  "factionId": "bounty_hunters_guild",
+  "currentPlanetId": "nar_shaddaa",
+  "pendingTransitionId": "trans_34_aby_hosnian",
+  "triggeredTransitions": [
+    "trans_3959_bby_star_forge",
+    "trans_22_bby_geonosis",
+    "trans_19_bby_order_66",
+    "trans_0_bby_yavin",
+    "trans_4_aby_endor"
+  ],
+  "actualTimelineMode": "divergent",
+  "activeAlternateEra": null,
+  "actualYear34Ripples": [
+    {
+      "id": "rip_auto_fringe_corsair_armadas_34_1",
+      "threadId": "fringe_corsair_armadas",
+      "forkChoice": "fracture_open",
+      "title": "The Corsair Path Confederacy",
+      "summary": "Pirate armadas armed with lost Path drives and Zann corruption networks turn Outer Rim hyperlanes into a corsair empire.",
+      "enactedYear": 34,
+      "enactedByGeneration": 1,
+      "active": true,
+      "automated": true,
+      "planetId": "nar_shaddaa",
+      "eraId": "new_republic",
+      "catalystId": "divin_34_123",
+      "catalystSummary": "Institutional currents around Nar Shaddaa nudged Nihil, Zann & Fringe Corsair Guilds.",
+      "actorFactionId": "bounty_hunters_guild"
+    }
+  ],
+  "actualAnnualReceipt": {
+    "year": 34,
+    "ownerId": "char_1700052000000_5941",
+    "openingCredits": 2319998,
+    "closingCredits": 2368449,
+    "lines": [
+      {
+        "sourceId": "salary",
+        "reason": "Employment wages or lawful owner compensation",
+        "amount": 123489,
+        "owner": "household",
+        "year": 34,
+        "causes": [
+          {
+            "planetId": "nar_shaddaa",
+            "sourceId": "region/new_republic/Outer Rim/33",
+            "label": "Regional supply and hiring strain",
+            "eraId": "new_republic",
+            "openingYear": 33,
+            "channel": "wage",
+            "percent": -2.9999999999999916,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "milestone-stipends",
+        "reason": "Career and milestone stipends",
+        "amount": 40400,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "asset-upkeep",
+        "reason": "Owned asset and ship upkeep",
+        "amount": -2200,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "spouse-income",
+        "reason": "Spouse household income",
+        "amount": 6499,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "starship-hauling",
+        "reason": "Personal starship freight earnings",
+        "amount": 1280,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "living-cost",
+        "reason": "Annual groceries, utilities and living costs",
+        "amount": -70459,
+        "owner": "household",
+        "year": 34,
+        "causes": [
+          {
+            "planetId": "nar_shaddaa",
+            "sourceId": "region/new_republic/Outer Rim/33",
+            "label": "Regional supply and hiring strain",
+            "eraId": "new_republic",
+            "openingYear": 33,
+            "channel": "cost",
+            "percent": 6.000000000000005,
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "sourceId": "sector-tax",
+        "reason": "Adjusted sector tax",
+        "amount": -51208,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "decision-ripples",
+        "reason": "Settled prior decision consequences",
+        "amount": 650,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "district",
+        "reason": "Neighborhood rent and annual effects",
+        "amount": -800,
+        "owner": "household",
+        "year": 34
+      },
+      {
+        "sourceId": "era-dispatch",
+        "reason": "Era event dispatch",
+        "amount": 800,
+        "owner": "household",
+        "year": 34
+      }
+    ],
+    "revised": true
+  },
+  "identicalPrefixRows": 52,
+  "prefixSHA256": "76f16b1ffaf9959e477fb340a339bced72c3318534697a9022d7e10a9f60d71c",
+  "fullDiagnosticStateSHA256": "ffcdb3aa6123772012eff8720d2db8d1d2fbf9692290fb3dd7d3e86162dccf7a"
+}
