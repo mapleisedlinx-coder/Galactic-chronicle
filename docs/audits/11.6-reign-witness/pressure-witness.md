@@ -1,0 +1,3 @@
+## Intermediate signed arrears pressure witness
+
+Exact source `bb8939f8417871bfe3b26fa152354980369b633c`, tree `b4c9bf4e34e99fa0ed19ee8d346bcfc74fcf5a92`; actual controlled fixed seed116001, 6 reigns with 102 matched public/private receipts and six post-office annuals, no errors. Not final 30 or a random sample. Funded Emperor established 14 annuals active/compromise/neglect stability100/100/40. NR Survival inherited crisis 20 annuals active reform public21,900 and zero arrears, private32,318, stability100; compromise incurred 530,100 unpaid service +101,900 salary arrears, private−271,544, final stability29 (previous provisional candidate100); neglect same insolvency and stability0. All actual direct office exits and ordinary employment. No universal recovery claim.
