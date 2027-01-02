@@ -604,7 +604,6 @@ export function resolveEraTransition(
     const divergedState: CharacterState = {
       ...paid.state,
       credits:state.credits-cost,
-      apexPromotionProof:undefined,
       factionId: choice.new_faction_id,
       factionRep,
       currentJobId: nextJobId,

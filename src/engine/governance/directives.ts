@@ -811,8 +811,7 @@ export function getGalacticDirectivesForCharacter(
     if(d.id==='preserve_faction_regime'){const used=(state.annualApLedger?.actionUsage?.['directive:preserve_faction_regime']??0)>0;const reason=!historicalAppointment(state,catalog)?'A verified current institutional appointment is required for faction preservation.':used?'One preservation action per year.':d.lockReason;return {...d,unlocked:d.unlocked&&!reason,lockReason:reason,rewardCredits:0};}
     if(rawTier>=14&&!historicalAppointment(state,catalog))return {...d,unlocked:false,lockReason:'A verified current institutional appointment is required for galactic command.'};
     if(job?.civilianInstitution)return {...d,unlocked:false,lockReason:'Civilian employment does not grant galactic command. Use profession duties in your career station.'};
-    const minAge = d.id === 'diverge_timeline' ? AGE_GATES.SOVEREIGN_DIVERGENCE :
-      d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
+    const minAge = d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
     return !isAgeInRange(state.age, minAge) ? {...d, unlocked:false, lockReason:`Requires Age ${minAge}+`} : d;
   });
 }

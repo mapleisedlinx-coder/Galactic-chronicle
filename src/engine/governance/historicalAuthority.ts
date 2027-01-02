@@ -20,7 +20,7 @@ export function historicalAppointment(s:CharacterState,raw:GameCatalog){
  if(isElectedOfficeJobId(job.id)){
    const office=s.electionState?.heldOffice,def=office&&getElectionCatalog(c).tiers.find(t=>t.id===office.tierId&&t.tierNumber===office.tierNumber);
    if(!office||!def||office.owner!==s.id||office.route!==(s.timeline?.id??s.id)||office.linkedJobId!==job.id||!office.inductedAsJob||
-       office.unlockedPoliticalRankTier>def.unlockedPoliticalRankTier||job.rankTier>office.unlockedPoliticalRankTier||office.termYearsLeft>office.termYears||
+       (office.unlockedPoliticalRankTier??0)>def.unlockedPoliticalRankTier||job.rankTier>(office.unlockedPoliticalRankTier??0)||office.termYearsLeft>office.termYears||
        heldOfficeJurisdictionLock(s,c,office))return;
  }
  return {job,station,tier:Math.max(0,Math.min(20,job.rankTier))};
