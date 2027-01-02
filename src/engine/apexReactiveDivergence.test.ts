@@ -1,3 +1,5 @@
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -20,8 +22,9 @@ const threadId='diplomatic_reform' as const;
 const held=(s:CharacterState,j:JobData)=>[{jobId:j.id,title:j.title,factionId:j.faction,rankTier:j.rankTier,startYear:s.currentYear,endYear:null,yearsServed:0}];
 function fixture(rank:number,id:DivergenceThreadId=threadId,progress=70){
  let s=createCharacter(catalog,{name:'Apex Fixture',speciesId:'human',gender:'male',eraId:'clone_wars',factionId:'galactic_republic',forceSensitive:false,startingAge:35},()=>0.42);
- const job=rank>=15?jobs.find(j=>j.rankTier===rank&&j.faction==='galactic_republic'):undefined;
+ const job=rank>=14?jobs.find(j=>j.rankTier===rank&&j.faction==='galactic_republic'):undefined;
  s={...s,age:Math.max(s.age,job?.requirements.minAge??0),currentJobId:job?.id??null,careerHistory:job?held(s,job):[],highestRankTier:rank,credits:100000,actionsRemaining:5,galactic_heat:35,factionRep:{...s.factionRep,galactic_republic:30}};
+ if(job)s=rank>=15?withFixtureEarnedHistoricalAuthority(s,catalog):withFixtureCurrentAppointment(s,catalog);
  s.galacticState={...ensureGalacticTimelineState(s,catalog),galacticStability:65,factionPowerBalance:{galactic_republic:30}};
  const div=ensureReactiveDivergenceState(s);
  s.divergenceEngine={...div,divergenceIndex:20,threads:div.threads.map(t=>t.id===id?{...t,progress,counterPressure:60}:t.id===getThreadMeta(id).counterThreadId?{...t,counterPressure:60}:t)};
@@ -73,7 +76,7 @@ test('fork paths differ, same-year spam and unfunded or premature reversal rejec
  const sameYearState={...r.state,divergenceEngine:{...r.state.divergenceEngine!,threads:r.state.divergenceEngine!.threads.map(t=>t.id===threadId?{...t,progress:70}:t)}};
  const sameYear=enactReactiveDivergenceFork(sameYearState,catalog,threadId,'stabilize_canon');assert.equal(sameYear.success,false);assert.equal(sameYear.state,sameYearState);assert.match(sameYear.message,/One apex mandate/);
  const sectorJob=jobs.find(j=>j.rankTier===14&&j.faction===s.factionId)!;
- const cooled=enactReactiveDivergenceFork({...r.state,currentJobId:sectorJob.id,careerHistory:held(r.state,sectorJob),currentYear:year+1,highestRankTier:14},catalog,id,'stabilize_canon');assert.equal(cooled.success,false);assert.match(cooled.message,/cooling-off/);
+ const cooled=enactReactiveDivergenceFork(withFixtureCurrentAppointment({...r.state,currentJobId:sectorJob.id,careerHistory:held(r.state,sectorJob),currentYear:year+1,highestRankTier:14,yearsInCurrentJob:0},catalog),catalog,id,'stabilize_canon');assert.equal(cooled.success,false);assert.match(cooled.message,/cooling-off/);
  const empty={...s,credits:0};assert.equal(enactReactiveDivergenceFork(empty,catalog,id,'fracture_open').state,empty);
  const unlimited={...s,sandboxRules:{...s.sandboxRules,unlimitedActions:true} as NonNullable<CharacterState['sandboxRules']>};
  const steered=steerDivergenceThread(unlimited,catalog,id);assert.ok(steered.success);assert.equal(steerDivergenceThread(steered.state,catalog,threadId).success,false);
@@ -105,19 +108,19 @@ test('historic, stale and wrong-faction apex ranks cannot authorize mandates; va
    assert.equal(enactReactiveDivergenceFork(noAppointment,catalog,threadId,'fracture_open').success,false);
  }
  assert.equal(getEffectiveDivergenceRankTier(s,catalog),20);
- assert.equal(getEffectiveDivergenceRankTier({...s,careerHistory:s.careerHistory.map(h=>({...h,title:'Historical display title'}))},catalog),20,'exact job identity survives title revision');
+ assert.ok(getEffectiveDivergenceRankTier({...s,careerHistory:s.careerHistory.map(h=>({...h,title:'Historical display title'}))},catalog)<15,'mismatched title alone cannot verify the current employer appointment');
  const civilian=jobs.find(j=>j.rankTier===20&&j.faction==='independent_civilian');
  assert.ok(civilian);
- const alliedCivilian={...s,age:Math.max(s.age,civilian.requirements.minAge),currentJobId:civilian.id,careerHistory:held(s,civilian)};
- assert.equal(getEffectiveDivergenceRankTier(alliedCivilian,catalog),20,'earned independent career preserves personal allegiance');
+ const alliedCivilian=withFixtureCurrentAppointment({...s,age:Math.max(s.age,civilian.requirements.minAge),currentJobId:civilian.id,careerHistory:held(s,civilian),yearsInCurrentJob:0},catalog);
+ assert.ok(getEffectiveDivergenceRankTier(alliedCivilian,catalog)<15,'earned independent career is not current political command');
 
  const procedural={...job,id:'alt_cosmic_test',rankTier:20};
- const alternate={...s,currentJobId:procedural.id,careerHistory:held(s,procedural),galacticState:{...s.galacticState!,activeAlternateEra:{proceduralJobs:[procedural]} as unknown as NonNullable<NonNullable<CharacterState['galacticState']>['activeAlternateEra']>}};
+ const alternate=withFixtureCurrentAppointment({...s,currentJobId:procedural.id,careerHistory:held(s,procedural),yearsInCurrentJob:0,galacticState:{...s.galacticState!,activeAlternateEra:{proceduralJobs:[procedural]} as unknown as NonNullable<NonNullable<CharacterState['galacticState']>['activeAlternateEra']>}},catalog);
  assert.equal(getEffectiveDivergenceRankTier(alternate,catalog),20);
- const retired={...s,currentJobId:null,careerHistory:[]};assert.equal(getEffectiveDivergenceRankTier(retired,catalog),14);
+ const retired={...s,currentJobId:null,careerHistory:[]};assert.equal(getEffectiveDivergenceRankTier(retired,catalog),13);
 });
 test('elected authority is tied to an actual current term and catalog-supported rank',()=>{
- const s=fixture(20);
+ const s={...createCharacter(catalog,{name:'Elected authority fixture',speciesId:'human',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',startingAge:45},()=>.42),highestRankTier:20};
  const elections=getElectionCatalog(catalog),tier=elections.tiers.at(-1)!;
  const officeId=makeElectedOfficeJobId(tier.id,s.factionId,s.eraId);
  const held={tierId:tier.id,tierNumber:tier.tierNumber,tierRoman:tier.roman,officeTitle:'QA incumbent',factionId:s.factionId,eraId:s.eraId,regimeMode:'democratic_election' as const,planetId:s.currentPlanetId,planetName:s.homeworld,electedYear:s.currentYear,termYears:4,termYearsLeft:4,annualStipend:tier.annualStipend,unlockedPoliticalRankTier:20,approvalRating:70,inductedAsJob:true,linkedJobId:officeId,termsServed:1};
@@ -125,12 +128,14 @@ test('elected authority is tied to an actual current term and catalog-supported 
  // Today's election catalog only grants political rank 12 at its highest tier.
  assert.ok(getEffectiveDivergenceRankTier(incumbent,catalog)<15);
  const futureCatalog={...catalog,elections:{...elections,tiers:elections.tiers.map(t=>t.id===tier.id?{...t,unlockedPoliticalRankTier:18}:t)}};
- assert.equal(getEffectiveDivergenceRankTier(incumbent,futureCatalog),18);
- const expired={...incumbent,electionState:{...incumbent.electionState!,heldOffice:{...held,termYearsLeft:0}}};
+ assert.ok(getEffectiveDivergenceRankTier(incumbent,futureCatalog)<15,'a future catalog alone cannot confer an undocumented office');
+ const current=withFixtureCurrentAppointment({...incumbent,yearsInCurrentJob:0,electionState:{...incumbent.electionState!,heldOffice:{...held,owner:s.id,route:s.timeline?.id??s.id,unlockedPoliticalRankTier:18}}},futureCatalog);
+ assert.equal(getEffectiveDivergenceRankTier(current,futureCatalog),18,'actual catalog-authorized and source-bound linked appointment');
+ const expired={...current,electionState:{...current.electionState!,heldOffice:{...current.electionState!.heldOffice!,termYearsLeft:0}}};
  assert.ok(getEffectiveDivergenceRankTier(expired,futureCatalog)<15);
 });
 test('apex AP spend respects annual ledger and clears one-shot overtime, including unlimited rules',()=>{
- const s=fixture(20);s.annualApLedger={...s.annualApLedger!,overtimeActiveAction:true,actionUsage:{}};
+ const s=fixture(20);s.annualApLedger={...s.annualApLedger!,overtimeActiveAction:true,actionUsage:{...s.annualApLedger!.actionUsage}};
  const fork=enactReactiveDivergenceFork(s,catalog,threadId,'fracture_open');assert.ok(fork.success);assert.equal(fork.state.annualApLedger!.overtimeActiveAction,false);assert.equal(fork.state.annualApLedger!.actionUsage['apex:divergence:fork'],1);
  const steer=steerDivergenceThread(s,catalog,threadId);assert.ok(steer.success);assert.equal(steer.state.annualApLedger!.overtimeActiveAction,false);assert.equal(steer.state.annualApLedger!.actionUsage['apex:divergence:steer'],1);
  const unlimited={...s,sandboxRules:{...s.sandboxRules,unlimitedActions:true} as NonNullable<CharacterState['sandboxRules']>};

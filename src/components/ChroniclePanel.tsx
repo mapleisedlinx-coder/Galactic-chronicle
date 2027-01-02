@@ -1,3 +1,5 @@
+import {HistoricalTimelineContext} from './HistoricalTimelineContext';
+import {HistoricalCrossroadsArchive} from './HistoricalCrossroadsArchive';
 import { LivingGalaxy } from './LazyConsoles';
 import React, { Suspense, useMemo, useState } from 'react';
 import { AlertTriangle, Award, Coins, Radio } from 'lucide-react';
@@ -95,6 +97,8 @@ export const ChroniclePanel: React.FC<ChroniclePanelProps & { mode?: 'history' |
             </nav>
             {activeSubTab !== 'archive' ? (
               <div className="space-y-3" data-testid="chronicle-history-only">
+                <HistoricalTimelineContext state={state} catalog={catalog}/>
+                <HistoricalCrossroadsArchive state={state} catalog={catalog}/>
                 <HistoryView panel={panel} />
                 <OpportunitiesView panel={panel} only="past" />
               </div>

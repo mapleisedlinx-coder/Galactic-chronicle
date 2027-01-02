@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildCatalogForEra,jobsForEra,TRANSITIONS,makeSeededRng} from './testCatalog';
+import {buildCatalogForEra,TRANSITIONS,makeSeededRng} from './testCatalog';
 import {createCharacter,ageUpYear,getTransitionOutcomeForCharacter,resolveEraTransition,migrateCharacterState} from './engine';
 import {historicalBoundaryAt,historicalTransitionReadiness} from './governance/historicalBoundary';
 import {resolveTransitionContinuationJob,evaluateTransitionJobEligibility} from './simulation/eraTransitions';

@@ -1,3 +1,6 @@
+import {HistoricalTimelineContext} from './HistoricalTimelineContext';
+import {historicalApexGate} from '../engine/governance/historicalAuthority';
+import {regionalCompactLock} from '../engine/divergence/signals';
 import {previewReactiveApexFork} from '../engine/divergence/forks';
 import {apexMandate} from '../engine/divergence/apex';
 import { StoryDirectorArchive } from './StoryDirectorArchive';
@@ -39,6 +42,7 @@ import {
   getReactiveDivergenceGateSummary,
   getThreadCategoryCounts,
   steerDivergenceThread,
+  steerDivergenceLock,
 } from '../engine/divergenceEngine';
 import {
   buildLiveRippleTrace,
@@ -86,7 +90,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   onClose,
   breadcrumbBar,
 }) => {
-  const { commitState } = useGameState();
+  const { commitState,latestStateRef } = useGameState();
   const [activeTab, setActiveTab] = useState<DivergenceHubTabId>(initialTab);
   const [activeCategory, setActiveCategory] = useState<DivergenceThreadCategory | 'all'>('all');
   const [speaking, setSpeaking] = useState(false);
@@ -203,8 +207,11 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   const splinterCount = divState.splinters?.length ?? 0;
   const unlimitedAp = Boolean(state.sandboxRules?.unlimitedActions);
   const apex=apexMandate(gateSummary.rankTier);
+  const historicalAuthority=historicalApexGate(state,catalog);
   const apexPreviews=apex?(['stabilize_canon','shadow_compromise','fracture_open'] as const).map(choice=>({choice,preview:previewReactiveApexFork(state,catalog,selectedThread.id,choice)})):[];
   const signed=(n:number)=>n>0?'+'+n:String(n);
+  const steerLock=steerDivergenceLock(state,catalog,selectedThread.id);
+  const compactLock=regionalCompactLock(state,catalog,selectedThread.id);
   const steeredThisYear = (!unlimitedAp||apex!=null) && divState.lastManeuverYear === state.currentYear;
 
   const commitHubState = (nextState: CharacterState, message: string) => {
@@ -239,7 +246,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   };
 
   const handleSteerThread = () => {
-    const res = steerDivergenceThread(state, catalog, selectedThread.id);
+    const latest=latestStateRef.current;if(!latest||latest!==state){setFeedback('This timeline changed. Review the current thread.');return;}
+    const res = steerDivergenceThread(latest, catalog, selectedThread.id);
     if (res.success) {
       playDatapadTone('confirm');
       setPreviewAction(null);
@@ -249,7 +257,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
         label: `Thread Steered · ${selectedThread.label}`,
         summary: res.message,
         threadId: selectedThread.id,
-        deltaText: '+12%',
+        deltaText: signed((ensureReactiveDivergenceState(res.state).threads.find(t=>t.id===selectedThread.id)?.progress??selectedThread.progress)-selectedThread.progress)+' pressure',
       });
       commitHubState(res.state, res.message);
     } else {
@@ -259,7 +267,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   };
 
   const handleRegionalCompact = () => {
-    const res = enactRegionalCompact(state, catalog, selectedThread.id);
+    const latest=latestStateRef.current;if(!latest||latest!==state){setFeedback('This timeline changed. Review the current thread.');return;}
+    const res = enactRegionalCompact(latest,catalog,selectedThread.id);
     if (res.success) {
       playDatapadTone('holonet');
       setPreviewAction(null);
@@ -278,7 +287,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
   };
 
   const handleEnactFork = (choice: DivergenceForkChoice) => {
-    const res = enactReactiveDivergenceFork(state, catalog, selectedThread.id, choice);
+    const latest=latestStateRef.current;if(!latest||latest!==state){setFeedback('This timeline changed. Review the current terms.');return;}
+    const res = enactReactiveDivergenceFork(latest,catalog,selectedThread.id,choice);
     if (res.success) {
       playDatapadTone('holonet');
       setPreviewAction(null);
@@ -323,6 +333,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
     >
       {!inline && <SheetGrabHandle className="bg-[#0D1420]" onDismiss={onClose} />}
       {breadcrumbBar}
+      <HistoricalTimelineContext state={state} catalog={catalog} showHistorical/>
 
       {/* Telemetry Header Ribbon */}
       <div className="px-4 py-3.5 bg-[#0D1420] border-b border-white/[0.08] space-y-2.5">
@@ -537,11 +548,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                       <button
                         type="button"
                         data-testid="divergence-steer-btn"
-                        disabled={
-                          !selectedEraAvailable || !gateSummary.canSteerRegionalThreads ||
-                          steeredThisYear ||
-                          (!unlimitedAp && state.actionsRemaining < 1)
-                        }
+                        disabled={!!steerLock}
+                        aria-describedby={steerLock?'historical-steer-lock':undefined}
                         onMouseEnter={() => setPreviewAction('steer')}
                         onMouseLeave={() => setPreviewAction(null)}
                         onFocus={() => setPreviewAction('steer')}
@@ -557,11 +565,8 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                       <button
                         type="button"
                         data-testid="divergence-compact-btn"
-                        disabled={
-                          !selectedEraAvailable || !gateSummary.canEnactRegionalCompact ||
-                          selectedThread.progress < 50 ||
-                          selectedThread.regionalCompactYear != null
-                        }
+                        disabled={!!compactLock}
+                        aria-describedby={compactLock?'historical-compact-lock':undefined}
                         onMouseEnter={() => setPreviewAction('compact')}
                         onMouseLeave={() => setPreviewAction(null)}
                         onFocus={() => setPreviewAction('compact')}
@@ -571,12 +576,13 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                       >
                         {selectedThread.regionalCompactYear != null
                           ? `Compact Signed (${formatGalacticYear(selectedThread.regionalCompactYear)})`
-                          : 'Sign Regional Compact (50%+)'}
+                          : 'Sign Regional Compact ('+(unlimitedAp?'0 AP':'1 AP')+')'}
                       </button>
                     </div>
 
+                    {steerLock&&<p id="historical-steer-lock" className="text-xs text-[#CBD5E1]">Steer: {steerLock}</p>}{compactLock&&<p id="historical-compact-lock" className="text-xs text-[#CBD5E1]">Compact: {compactLock}</p>}
                     {apex&&<div className="rounded-lg border border-[#38BDF8]/30 p-3 text-xs text-[#BAE6FD]" data-testid="apex-mandate-preview">
-                      <strong>Tier {apex.tier} · {apex.label}</strong><p>Steering: up to +{apex.steer} pressure, +{apex.index} timeline index and −{apex.counter} opposing pressure. {apex.tier>=17?'Related threads may also respond.':''} One steering maneuver and one settlement per year.</p>
+                      <strong>Tier {apex.tier} · {apex.label}</strong><p data-testid="historical-apex-proof">Current-grade evidence: {historicalAuthority.count}/{historicalAuthority.required} distinct successful outcomes · {historicalAuthority.years}/{historicalAuthority.requiredYears} separate years · {historicalAuthority.substantial?'substantial work recorded':'substantial work required'}.</p>{historicalAuthority.lock&&<p className="text-[#F4D18C]">{historicalAuthority.lock}</p>}<p>Steering: up to +{apex.steer} pressure, +{apex.index} timeline index and −{apex.counter} opposing pressure. {apex.tier>=17?'Related threads may also respond.':''} One steering maneuver and one settlement per year.</p>
                       <div className="mt-2 grid gap-2 sm:grid-cols-3">{apexPreviews.map(({choice,preview:p})=>p&&<div key={choice} className="rounded border border-white/10 p-2">
                         <strong className="block text-white">{choice==='stabilize_canon'?'Stabilize':choice==='shadow_compromise'?'Compromise':'Fracture'}</strong>
                         <p>{p.fee.toLocaleString()} cr · {p.actionCost} AP · {p.worldIds.length} worlds · {p.years} years</p>
@@ -594,9 +600,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-stabilize"
                         disabled={
-                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canStabilizeFork ||
-                          selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'stabilize_canon' || Boolean(apexPreviews[0]?.preview?.blocked)
+                          apex? !apexPreviews[0]?.preview||!!apexPreviews[0].preview.blocked : !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canStabilizeFork || selectedThread.progress < 65 || selectedThread.forkChoice === 'stabilize_canon'
                         }
                         onMouseEnter={() => setPreviewAction('stabilize')}
                         onMouseLeave={() => setPreviewAction(null)}
@@ -615,9 +619,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-compromise"
                         disabled={
-                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
-                          selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'shadow_compromise' || Boolean(apexPreviews[1]?.preview?.blocked)
+                          !apexPreviews[1]?.preview||!!apexPreviews[1].preview.blocked
                         }
                         onMouseEnter={() => setPreviewAction('compromise')}
                         onMouseLeave={() => setPreviewAction(null)}
@@ -636,9 +638,7 @@ export const CanonDivergenceView: React.FC<CanonDivergenceViewProps> = ({
                         type="button"
                         data-testid="divergence-fork-fracture"
                         disabled={
-                          !selectedEraAvailable || selectedSettledThisYear || !gateSummary.canEnactCanonFork ||
-                          selectedThread.progress < 65 ||
-                          selectedThread.forkChoice === 'fracture_open' || Boolean(apexPreviews[2]?.preview?.blocked)
+                          !apexPreviews[2]?.preview||!!apexPreviews[2].preview.blocked
                         }
                         onMouseEnter={() => setPreviewAction('fracture')}
                         onMouseLeave={() => setPreviewAction(null)}

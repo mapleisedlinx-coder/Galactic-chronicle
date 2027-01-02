@@ -1,6 +1,6 @@
 import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
 import {hasActionPoints} from '../actionPoints';
-import {historicalWorldIsInScope} from '../divergence/apex';
+import {foundingSiteIds} from './divergenceImpact';
 import type { CharacterState, EraTransition, GameCatalog, TransitionChoice } from '../types';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { getTierAuthorityProfile } from './authority';
@@ -111,7 +111,7 @@ export function getHighTierTransitionChoices(
   // The new sovereign appointment itself requires age 22; an eligible young officer
   // can preserve the current role, but cannot claim an ineligible generated office.
   const gate=historicalApexGate(state,catalog),cost=historicalThroneCost(currentJob);
-  const scope=historicalWorldIsInScope(state,catalog,state.currentPlanetId)||state.galacticState?.activeCrises?.some(cr=>cr.worldsAtStake.some(w=>historicalWorldIsInScope(state,catalog,w.planetId)));
+  const scope=foundingSiteIds(state,catalog,gate.tier).length>0;
   if (profile.rankTier < 15 || !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)||gate.lock||!scope||!hasActionPoints(state)||!Number.isFinite(state.credits)||state.credits<cost) {
     return [preservationChoice];
   }

@@ -1,3 +1,4 @@
+import {historicalCrossroadsReceipts} from './historicalCrossroads';
 import {createEmptyAnnualApLedger} from './actionPoints';
 import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
@@ -345,9 +346,12 @@ test('All Galactic Era Transitions: faction/job validity, non-Force filtering, a
           assert.equal(res.success, true, `[${tr.id}/${facKey}/${ch.id}] failed: ${res.message}`);
           assert.equal(res.state.eraId, tr.to_era);
           if (res.state.alive) {
-            const memory = res.state.turningPoints?.stories.find(t => t.source === 'era');
-            assert.ok(memory?.cause.includes(ch.label));
-            assert.equal(memory?.variant, startFaction !== res.state.factionId);
+            const memory=historicalCrossroadsReceipts(res.state,mergedCatalog).find(r=>r.transitionId===tr.id);
+            assert.ok(memory,'Actual transition must record its factual personal source');
+            assert.equal(memory.choiceId,ch.id);assert.equal(memory.choiceLabel,ch.label);
+            assert.equal(memory.fromFactionId,startFaction);assert.equal(memory.toFactionId,res.state.factionId);
+            assert.equal(memory.fromEraId,tr.from_era);assert.equal(memory.toEraId,tr.to_era);assert.equal(memory.year,tr.trigger_year);
+            assert.ok(memory.sourceChronicleId);
           }
           assert.ok(
             toActiveFactions.has(res.state.factionId),

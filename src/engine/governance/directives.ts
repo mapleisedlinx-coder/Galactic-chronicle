@@ -1,5 +1,5 @@
 import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
-import {historicalWorldIsInScope} from '../divergence/apex';
+import {foundingSiteIds} from './divergenceImpact';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -775,7 +775,7 @@ export function getGalacticDirectivesForCharacter(
           ? `Claim True Supremacy — Ascend to the Sovereign Throne`
           : tpl.divergeTitle,
       subtitle: isActiveSovereign
-        ? `Expand your active alternate era (${state.galacticState!.activeAlternateEra!.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
+        ? `Reinforce existing verified charter worlds of ${state.galacticState!.activeAlternateEra!.name}; a new blueprint must establish a separate lawful founding scope.`
         : isPreservedPendingThrone
           ? `Your faction survived collapse—now wield Tier 15+ True Supremacy to claim the Sovereign Throne!`
           : tpl.divergeSub,
@@ -802,7 +802,10 @@ export function getGalacticDirectivesForCharacter(
   return directives.map(d => {
     if(d.id==='diverge_timeline'){
       const gate=historicalApexGate(state,catalog);
-      const scope=historicalWorldIsInScope(state,catalog,state.currentPlanetId)||state.galacticState?.activeCrises?.some(cr=>cr.worldsAtStake.some(w=>historicalWorldIsInScope(state,catalog,w.planetId)));
+      const alt=state.galacticState?.activeAlternateEra;
+      const priorScope=(alt as (typeof alt&{foundingScope?:{worldIds:string[]}})|null|undefined)?.foundingScope;
+      const retained=priorScope?.worldIds.some(id=>getEffectivePlanetController(state,id,catalog)===state.factionId);
+      const scope=isActiveSovereign?!!retained:foundingSiteIds(state,catalog,gate.tier).length>0;
       const used=(state.annualApLedger?.actionUsage?.['directive:diverge_timeline']??0)>0;
       const reason=!isAgeInRange(state.age,AGE_GATES.SOVEREIGN_DIVERGENCE)?'Requires Age '+AGE_GATES.SOVEREIGN_DIVERGENCE+'+':gate.lock??(used?'One sovereign settlement per year.':!scope?'No verified controlled or contested founding site.':undefined);
       return {...d,unlocked:!reason,lockReason:reason??null,costCredits:historicalThroneCost(job),rewardCredits:0,

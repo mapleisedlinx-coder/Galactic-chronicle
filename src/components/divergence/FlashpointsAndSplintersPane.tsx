@@ -1,3 +1,5 @@
+import {useGameState} from '../../context/GameStateContext';
+import {splinterInteractionQuote} from '../../engine/divergence/splinters';
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, Globe2, Shield, Sparkles } from 'lucide-react';
 import type {
@@ -45,6 +47,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
   onCommit,
   onFeedback,
 }) => {
+  const {latestStateRef}=useGameState();
   const [flashpointScope, setFlashpointScope] = useState<'era' | 'all'>('era');
 
   const divState = useMemo(() => ensureReactiveDivergenceState(state), [state]);
@@ -94,9 +97,10 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
     splinterId: string,
     splinterName: string,
     linkedThreadId: DivergenceThreadId,
-    action: DivergenceSplinterAction
+    action: DivergenceSplinterAction,signature:string
   ) => {
-    const res = interactWithDivergenceSplinter(state, catalog, splinterId, action);
+    const latest=latestStateRef.current;if(!latest||latest!==state){onFeedback('The movement changed. Review current terms.');return;}
+    const res=interactWithDivergenceSplinter(latest,catalog,splinterId,action,signature);
     if (res.success) {
       playDatapadTone('confirm');
       onSelectThread?.(linkedThreadId);
@@ -115,7 +119,8 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
   };
 
   const handleEnactFlashpoint = (flashpointId: string, shortLabel: string, threadId: DivergenceThreadId) => {
-    const res = triggerCanonDivergence(state, catalog, flashpointId);
+    const latest=latestStateRef.current;if(!latest||latest!==state){onFeedback('The current flashpoint terms changed. Review again.');return;}
+    const res = triggerCanonDivergence(latest,catalog,flashpointId);
     if (res.success) {
       playDatapadTone('holonet');
       onSelectThread?.(threadId);
@@ -126,7 +131,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
         label: `Canon Flashpoint · ${shortLabel}`,
         summary: res.message,
         threadId,
-        deltaText: '+28%',
+        deltaText: ((ensureReactiveDivergenceState(res.state).threads.find(t=>t.id===threadId)?.progress??0)-(divState.threads.find(t=>t.id===threadId)?.progress??0)).toLocaleString(undefined,{signDisplay:'exceptZero'})+' pressure',
       });
       onCommit(res.state, res.message);
     } else {
@@ -153,7 +158,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
 
         {splinters.length === 0 ? (
           <div className="rounded-xl border border-white/10 bg-[#0D1420] p-3 text-xs text-[#94A3B8] leading-relaxed">
-            No splinter movements yet. Sign a Regional Compact (Tier 6+), fracture a Critical thread (Tier 15+), or enact an Era Flashpoint to spawn persistent factions anchored to real worlds.
+            No recorded splinter movements yet. Lawful local compacts or verified apex settlements may establish a recorded movement at an actual affected world.
           </div>
         ) : (
           <div
@@ -161,7 +166,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
             data-testid="divergence-splinter-list"
           >
             {splinters.map((sp) => {
-              const interactedThisYear = sp.lastInteractedYear === state.currentYear;
+              const interactionQuotes=(['back','parley','contain'] as const).map(action=>({action,q:splinterInteractionQuote(state,catalog,sp.id,action)}));
               const isLinked = selectedThreadId === sp.linkedThreadId;
               const threadLabel = getThreadMeta(sp.linkedThreadId).label;
               const postureText =
@@ -230,40 +235,14 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
                     />
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    <button
-                      type="button"
-                      data-testid={`splinter-back-${sp.linkedThreadId}`}
-                      disabled={interactedThisYear || (!unlimitedAp && state.actionsRemaining < 1)}
-                      onClick={() => handleSplinterAction(sp.id, sp.name, sp.linkedThreadId, 'back')}
-                      className="min-h-[44px] px-2 rounded-lg border border-white/15 bg-[#122032] hover:border-[#4EBA87]/70 disabled:opacity-45 text-xs font-semibold text-[#E2EAF4] whitespace-nowrap"
-                    >
-                      Back (-800 cr)
-                    </button>
-                    <button
-                      type="button"
-                      data-testid={`splinter-parley-${sp.linkedThreadId}`}
-                      disabled={interactedThisYear || (!unlimitedAp && state.actionsRemaining < 1)}
-                      onClick={() => handleSplinterAction(sp.id, sp.name, sp.linkedThreadId, 'parley')}
-                      className="min-h-[44px] px-2 rounded-lg border border-white/15 bg-[#122032] hover:border-[#38BDF8]/70 disabled:opacity-45 text-xs font-semibold text-[#E2EAF4] whitespace-nowrap"
-                    >
-                      Parley
-                    </button>
-                    <button
-                      type="button"
-                      data-testid={`splinter-contain-${sp.linkedThreadId}`}
-                      disabled={interactedThisYear || (!unlimitedAp && state.actionsRemaining < 1)}
-                      onClick={() => handleSplinterAction(sp.id, sp.name, sp.linkedThreadId, 'contain')}
-                      className="min-h-[44px] px-2 rounded-lg border border-white/15 bg-[#191420] hover:border-[#F43F5E]/70 disabled:opacity-45 text-xs font-semibold text-[#E2EAF4] whitespace-nowrap"
-                    >
-                      Contain
-                    </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    {interactionQuotes.map(({action,q})=><div key={action} className="min-w-0 space-y-1">
+                      <button type="button" data-testid={`splinter-${action}-${sp.linkedThreadId}`} disabled={!q.eligible} onClick={()=>handleSplinterAction(sp.id,sp.name,sp.linkedThreadId,action,q.signature)} className="min-h-[44px] w-full px-2 rounded border border-white/15 bg-[#122032] disabled:opacity-45 text-xs font-semibold text-[#E2EAF4] break-words">
+                        {action==='back'?'Back':action==='contain'?'Contain':q.institutional?'Institutional parley':'Personal dialogue'} · {q.cost.toLocaleString()} cr · {q.ap} AP
+                      </button>{!q.eligible&&<p className="text-[11px] text-[#F4D18C]">{q.reason}</p>}
+                    </div>)}
                   </div>
-                  {interactedThisYear && (
-                    <div className="text-[11px] text-[#8FA0B5]">
-                      Engaged this year · Next diplomatic window opens next year.
-                    </div>
-                  )}
+
                 </div>
               );
             })}
@@ -339,8 +318,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-[#F8FAFC]">{fp.def.title}</div>
                     <div className="font-mono tabular-nums text-[11px] text-[#8FA0B5]">
-                      Tier {fp.def.minRankTier}+ · {fp.def.costCredits.toLocaleString()} cr · +
-                      {fp.def.annualCreditDividend.toLocaleString()} cr/yr
+                      Tier {Math.max(15,fp.def.minRankTier)}+ · {fp.def.costCredits.toLocaleString()} cr · {unlimitedAp?0:1} AP · No private dividend
                     </div>
                   </div>
                   {fp.enacted && (
@@ -361,7 +339,7 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
                     }}
                     className="font-semibold text-[#7DD3FC] hover:underline text-left"
                   >
-                    Traces → {linkedThreadMeta.label} (+28%)
+                    Traces → {linkedThreadMeta.label}
                   </button>
                 </div>
 
@@ -369,14 +347,14 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
 
                 {fp.def.butterflyEffects.length > 0 && (
                   <div className="text-[11px] text-[#94A3B8]">
-                    Ripple: <span className="text-[#CBD5E1]">{fp.def.butterflyEffects[0]}</span>
+                    Thematic context: <span className="text-[#CBD5E1]">{fp.def.butterflyEffects[0]}</span> · Actual scoped settlement recorded only after a lawful action.
                   </div>
                 )}
 
                 {fp.enacted && fp.enactedRecord ? (
                   <div className="text-[11px] text-[#6EE7B7]">
                     Rewritten in {formatGalacticYear(fp.enactedRecord.enactedYear)} by{' '}
-                    {fp.enactedRecord.enactedByName} · Permanent across heirs &amp; eras
+                    {fp.enactedRecord.enactedByName} · Historical record, not inherited authority
                   </div>
                 ) : fp.eligible ? (
                   <button
@@ -387,12 +365,12 @@ export const FlashpointsAndSplintersPane: React.FC<FlashpointsAndSplintersPanePr
                     }
                     className="w-full min-h-[44px] px-3.5 rounded-lg border border-[#E0A43E]/70 bg-[#241B0B] hover:border-[#FCD34D] text-xs font-bold text-[#FDE68A] transition-colors"
                   >
-                    Enact Canon Flashpoint (-{fp.def.costCredits.toLocaleString()} cr)
+                    Enact scoped alternate flashpoint · {fp.def.costCredits.toLocaleString()} cr
                   </button>
                 ) : (
                   <div className="flex items-start gap-1.5 text-[11px] text-[#8FA0B5]">
                     <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-[#7B8BA0]" aria-hidden="true" />
-                    <span>{fp.unmetReasons.slice(0, 2).join(' · ')}</span>
+                    <span>{fp.unmetReasons.join(' · ')}</span>
                   </div>
                 )}
               </div>

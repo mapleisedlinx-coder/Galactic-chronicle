@@ -1,8 +1,7 @@
 import type { AlternateEraState, CharacterState, GameCatalog } from '../types';
 import { getTierImpactPercentage } from './authority';
 import { getEffectivePlanetController } from './timeline';
-/** A new era is a bounded, player-visible historical settlement, not flat income. */
-export function foundingImpact(state:CharacterState,catalog:GameCatalog,alt:AlternateEraState,tier:number) {
+function foundingSites(state:CharacterState,catalog:GameCatalog,tier:number){
   const rank=Math.max(15,Math.min(20,tier)), scale=rank-15;
   const targetCount=3+scale;
   const home=catalog.planets.find(p=>p.id===state.currentPlanetId);
@@ -16,6 +15,13 @@ export function foundingImpact(state:CharacterState,catalog:GameCatalog,alt:Alte
   const candidates=catalog.planets.filter(p=>known(p)&&getEffectivePlanetController(state,p.id,catalog)!==state.factionId&&contested.has(p.id))
     .sort((a,b)=>priority(a)-priority(b)||(distance(a)-distance(b))||a.id.localeCompare(b.id));
   const worlds=candidates.slice(0,targetCount-retained.length);
+  return {retained,worlds};
+}
+/** Exact scope available before generating a procedural era or consuming RNG. */
+export function foundingSiteIds(state:CharacterState,catalog:GameCatalog,tier:number){const {retained,worlds}=foundingSites(state,catalog,tier);return [...retained,...worlds].map(p=>p.id);}
+/** A new era is a bounded, player-visible historical settlement, not flat income. */
+export function foundingImpact(state:CharacterState,catalog:GameCatalog,alt:AlternateEraState,tier:number){
+  const rank=Math.max(15,Math.min(20,tier)),scale=rank-15,{retained,worlds}=foundingSites(state,catalog,tier);
   const foundingScope={sourceId:alt.id,year:alt.divergedYear,endsYear:alt.divergedYear+12+scale*3,eraId:alt.baseEraId,factionId:alt.rulingFactionId,worldIds:[...retained,...worlds].map(p=>p.id)};
   const war=alt.wartimeIntensity==='total_galactic_war', peace=alt.wartimeIntensity==='peacetime_golden_age';
   const power=12+scale*3;

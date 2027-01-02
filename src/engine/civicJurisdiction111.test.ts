@@ -1,3 +1,4 @@
+import {verifiedHistoricalCareer} from './governance/historicalCareer';
 import {test} from 'node:test';
 import {BASE_CATALOG} from './catalog';
 import assert from 'node:assert/strict';
@@ -129,6 +130,12 @@ test('a genuinely due annual election settles alongside a newly generated mandat
  assert.equal(receipt.openingCredits+receipt.lines.reduce((n,l)=>n+l.amount,0),receipt.closingCredits);
  assert.equal(ageUpYear(next,c,()=>.99),next,'Both pending decisions remain independently acknowledgeable');
  const imperial=buildCatalogForEra('reign_of_empire');
+ const prior=verifiedHistoricalCareer(next,imperial);assert.ok(prior);assert.equal(prior.job.id,next.currentJobId);
+ // A look-alike dynamic title without the winning mandate proof cannot
+ // become an ordinary compatible successor grade.
+ const fake={...next,electionState:{...next.electionState!,history:[]}};
+ assert.equal(verifiedHistoricalCareer(fake,imperial),undefined);
+ const fakeResult=resolveEraTransition(fake,'o66_rep_empire',imperial,()=>.99);assert.ok(fakeResult.success);assert.equal(fakeResult.state.currentJobId,'imp_stormtrooper');
  const changed=resolveEraTransition(next,'o66_rep_empire',imperial,()=>.99);assert.ok(changed.success,changed.message);
  const survivor=changed.state;assert.equal(survivor.eraId,'reign_of_empire');assert.equal(survivor.electionState?.heldOffice,null);
  assert.equal(survivor.currentJobId,'re_imp_compnor_envoy','The actual lawful new appointment is retained');

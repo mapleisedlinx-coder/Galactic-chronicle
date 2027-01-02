@@ -215,7 +215,7 @@ export function resolveEraPrologueChoice(state:CharacterState,prologueId:string,
  const next=spent?.state??state,vitals=decline?undefined:applyScaledStatMods(next,baseChoice.immediate),chronicle=state.chronicle??[],entryId=makeUniqueChronicleId('era_prologue',state.currentYear,chronicle,state.age);
  const record:PersonalPrologueRecord={prologueId,title:active.prologue.title,resolvedYear:state.currentYear,carryoverYear:state.currentYear+1,carryoverApplied:decline,careerLens:active.careerLens,choiceId,choiceLabel:q.displayLabel,carryoverHeadline:baseChoice.carryover.headline,carryoverBody:baseChoice.carryover.body,carryoverCredits:0,carryoverRep:0,carryoverMorale:baseChoice.carryover.morale,carryoverMerit:0,carryoverHeat:0,personalSource:{owner:state.id,route:route(state),earnedRoute:route(state),eraId:state.eraId,planetId:state.currentPlanetId,year:state.currentYear,entryId,cost:q.costCredits??0,ap:q.actionCost,openingCredits:q.openingCredits,closingCredits:q.closingCredits,disposition:decline?'declined':'acted'}};
  const msg=active.prologue.title+': '+q.displayLabel+'. '+(decline?'No commitment, cost or carryover.':'Personal cost '+(q.costCredits??0).toLocaleString()+' cr; reflection may follow in '+formatGalacticYear(record.carryoverYear)+'.');
- return {success:true,message:msg,state:{...next,credits:q.closingCredits,...(vitals?{stats:vitals.stats,statProgress:vitals.statProgress,annualStatGains:vitals.annualStatGains}:{}),eraPrologueDecisions:{...(state.eraPrologueDecisions??{}),[prologueId]:record},chronicle:[{id:entryId,year:state.currentYear,age:state.age,type:'milestone',title:active.prologue.title+' · Personal response',body:msg},...chronicle].slice(0,140)}};
+ return {success:true,message:msg,state:{...next,credits:q.closingCredits,...(vitals?{stats:vitals.stats,statProgress:vitals.statProgress,annualStatGains:vitals.annualStatGains}:{}),eraPrologueDecisions:{...(state.eraPrologueDecisions??{}),[prologueId]:record},chronicle:[{id:entryId,year:state.currentYear,age:state.age,type:'milestone' as const,title:active.prologue.title+' · Personal response',body:msg},...chronicle].slice(0,140)}};
 }
 export function applyEraPrologueCarryoversOnAgeUp(state:CharacterState,nextYear:number):CharacterState{
  if(!state.alive||!state.eraPrologueDecisions||!Number.isSafeInteger(nextYear)||nextYear!==state.currentYear&&nextYear!==state.currentYear+1)return state;
@@ -228,7 +228,7 @@ export function applyEraPrologueCarryoversOnAgeUp(state:CharacterState,nextYear:
   next={...next,eraPrologueDecisions:{...next.eraPrologueDecisions,[rec.prologueId]:settled}};
   if(!actual)continue;
   const chronicle=next.chronicle??[];
-  next={...next,stats:{...next.stats,morale:clamp(next.stats.morale+morale,0,100)},chronicle:[{id:makeUniqueChronicleId('prologue_carry',nextYear,chronicle,next.age),year:nextYear,age:next.age,type:'milestone',title:'Personal reflection · '+rec.title,body:'A year later you remember your own response. Actual morale '+(morale>0?'+':'')+morale+'. No cash, institutional merit or new authority.'},...chronicle].slice(0,140)};
+  next={...next,stats:{...next.stats,morale:clamp(next.stats.morale+morale,0,100)},chronicle:[{id:makeUniqueChronicleId('prologue_carry',nextYear,chronicle,next.age),year:nextYear,age:next.age,type:'milestone' as const,title:'Personal reflection · '+rec.title,body:'A year later you remember your own response. Actual morale '+(morale>0?'+':'')+morale+'. No cash, institutional merit or new authority.'},...chronicle].slice(0,140)};
  }
  return next;
 }
