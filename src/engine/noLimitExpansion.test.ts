@@ -1,4 +1,7 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureCurrentAppointment,doCareerOperation,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {ageUpYear} from './engine';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import {historicalApexGate} from './governance/historicalAuthority';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -201,16 +204,23 @@ test('Galactic Commodities Exchange: dynamic biome quotes, cargo hold expansion,
 test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl prose, and ordered timeline nodes', () => {
   // A random aptitude cap can drop intellect below 68 when the armor is forged.
   // Use a qualified character so this test always exercises the timeline.
-  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
-  const apexCatalog={...catalog,jobs:[appointment]};
-  let state:CharacterState=withFixtureAuthorityAppointment({...makeReadyCharacter(()=>0.5),age:50,currentJobId:appointment.id},apexCatalog);
-  state = recruitLivingCompanion(state, 'comp_r7_astromech').state;
-  state = forgeBeskarArmorSet(state, {
+  const apexCatalog=buildCatalogForEra('clone_wars');
+  const appointment=apexCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;
+  const created=createCharacter(apexCatalog,{name:'Orin Solari',eraId:'clone_wars',factionId:'galactic_republic',speciesId:'human',startingAge:30,startingYear:-22,homeworld:'Coruscant',forceSensitive:true,sandboxRules:{difficulty:'standard',instability:0}},()=>.5);
+  let state:CharacterState=withFixtureCurrentAppointment({...created,currentJobId:appointment.id,highestRankTier:16,yearsInCurrentJob:0,credits:300000,ownedStarshipIds:['yt_1300_freighter'],stats:{health:100,morale:95,intellect:100,combat:100,charisma:100}},apexCatalog);
+  // Exercise the actual command at its documented station and in two distinct
+  // years. This is a saga presentation test, not an exemption from earned history.
+  state=doCareerOperation(doCareerOperation(state,apexCatalog,'routine'),apexCatalog,'tactical');
+  state=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(state,apexCatalog,()=>.97),apexCatalog));
+  state=doCareerOperation(state,apexCatalog,'routine');
+  assert.equal(historicalApexGate(state,apexCatalog).lock,undefined);
+  const recruited=recruitLivingCompanion(state,'comp_r7_astromech');assert.ok(recruited.success,recruited.message);state=recruited.state;
+  const forged=forgeBeskarArmorSet(state, {
     alloyId: 'pure_beskar',
     signetId: 'mythosaur_signet',
     moduleId: 'whistling_birds',
     customName: 'Solari Beskar Cuirass',
-  }).state;
+  });assert.ok(forged.success,forged.message);state=forged.state;
   const divergence = triggerCanonDivergence(state, apexCatalog, 'stop_order_66');
   assert.ok(divergence.success, divergence.message);
   state = divergence.state;
@@ -223,5 +233,6 @@ test('Saga Holocron & Opening Crawl: compiles numbered episodes, dynamic crawl p
   assert.ok(holocron.timelineNodes.some((n) => n.category === 'divergence'));
   assert.ok(holocron.timelineNodes.some((n) => n.category === 'forge'));
   assert.ok(holocron.timelineNodes.some((n) => n.category === 'companion'));
+  assert.ok(holocron.timelineNodes.every((n,i)=>i===0||n.year>=holocron.timelineNodes[i-1].year));
   assert.ok(holocron.shareableMarkdown.includes('GALACTIC HOLOCRON SAGA'));
 });
