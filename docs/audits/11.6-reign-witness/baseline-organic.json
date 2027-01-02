@@ -1,0 +1,193 @@
+{
+  "source": {
+    "commit": "c3b0ac1a03136b2687d96dd00e2662ac96880f13",
+    "tree": "5a343c1f94962f37eb61a411f38e2bc8bd01924a"
+  },
+  "initial": {
+    "year": 34,
+    "job": "fo_fleet_admiral_t15",
+    "station": {
+      "id": "first_order/corellia/service",
+      "planetId": "corellia",
+      "factionId": "first_order",
+      "specialty": "service",
+      "name": "First Order · Corellia Service Cooperative"
+    },
+    "tenure": 0,
+    "credits": 2242400
+  },
+  "work": [
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 35
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 35
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 35
+    }
+  ],
+  "annual": [
+    {
+      "year": 35,
+      "ownerId": "char_1711169000000_6713",
+      "openingCredits": 2348439,
+      "closingCredits": 2354029,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 156400,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "supremacy-stipend",
+          "reason": "Sovereign appointment stipend",
+          "amount": 15000,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -110123,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -58537,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "sovereign-tribute",
+          "reason": "Sovereign faction tribute or obligation",
+          "amount": 4500,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": 35
+        }
+      ],
+      "revised": true
+    }
+  ],
+  "founder": {
+    "job": "alt_sovereign_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "rank": 15,
+    "scope": "alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "public": null,
+    "creditBefore": 2460068,
+    "creditAfter": 2366268,
+    "agenda": {
+      "unlocked": true,
+      "choice": {
+        "id": "quiet_settlement",
+        "label": "Negotiate Sealed Rebates",
+        "stance": "Pragmatic Settlement",
+        "detail": "Quietly recover contractor rebates without fracturing your governing coalition.",
+        "creditDelta": 2000,
+        "stabilityDelta": 4,
+        "hegemonyDelta": 2,
+        "repDelta": 1,
+        "heatDelta": 2,
+        "moraleDelta": 1,
+        "affordable": true,
+        "previewParts": [
+          "+4 Stability",
+          "+2,000 cr",
+          "+2% Hegemony",
+          "+1 Rep",
+          "+2 Heat",
+          "+1 Morale"
+        ]
+      },
+      "success": true,
+      "privateDelta": 2000
+    }
+  },
+  "heir": {
+    "owner": "char_1711169000001_5000",
+    "job": null,
+    "rank": 0,
+    "scope": "alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "agendaUnlocked": true,
+    "choice": {
+      "id": "full_automation",
+      "label": "Approve Full Droid Output",
+      "stance": "Maximum Dividend",
+      "detail": "Collect booming corporate dividends while absorbing sharp worker unrest.",
+      "creditDelta": 5300,
+      "stabilityDelta": -6,
+      "hegemonyDelta": 5,
+      "repDelta": -5,
+      "heatDelta": 5,
+      "moraleDelta": -2,
+      "affordable": true,
+      "previewParts": [
+        "-6 Stability",
+        "+5,300 cr",
+        "+5% Hegemony",
+        "-5 Rep",
+        "+5 Heat",
+        "-2 Morale"
+      ]
+    },
+    "success": true,
+    "privateDelta": 5300,
+    "stabilityBefore": null,
+    "stabilityAfter": 69,
+    "powerBefore": {
+      "first_order": 100,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "powerAfter": {
+      "first_order": 100,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    }
+  }
+}
