@@ -7,7 +7,6 @@ import {deferPromotionReminder} from './simulation/promotionOffer';
 import {jobsForEra} from './testCatalog';
 import {checkEventChoiceAvailable} from './simulation/eventSelection';
 import {getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice} from './engine';
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
