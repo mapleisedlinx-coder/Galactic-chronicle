@@ -9,14 +9,13 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { activeEmployer,careerAttendance } from '../engine/careerNetwork';
+import { careerAttendance } from '../engine/careerNetwork';
 import { CareerProjectCard } from './career/CareerProjectCard';
 import { useGameState } from '../context/GameStateContext';
 import { lifeDecisionBusy } from '../engine/lifeAvailability';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { CareerWorkCard } from './career/CareerWorkCard';
 import { getAnnualEconomyBreakdown } from '../engine/simulation/annualEconomy';
-import { hasActionPoints } from '../engine/actionPoints';
 import { playDatapadTone } from '../engine/sound';
 import {
   WORKPLACE_ARCS,
@@ -26,7 +25,10 @@ import {
   getNextAvailableWorkplaceArcId,
   getPromotionReviewSummary,
   raiseForecast,
-  getWorkplaceRoster,
+  getLocalWorkplaceRoster,
+  meetWorkplaceTeamLock,
+  workplaceActionLock,
+  workplaceArcMatches,
   isWorkplaceConsequenceReady,
   meetWorkplaceTeam,
   performWorkplaceAction,
@@ -55,7 +57,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   useEffect(()=>setFeedback(null),[state.id,state.currentYear,state.timeline?.id]);
 
   const wp = useMemo(() => ensureWorkplaceState(state), [state]);
-  const roster = useMemo(() => getWorkplaceRoster(state), [state]);
+  const roster = useMemo(() => getLocalWorkplaceRoster(state,catalog), [state,catalog]);
   const review = useMemo(() => getPromotionReviewSummary(state, catalog), [state, catalog]);
   const nextArcId = useMemo(() => getNextAvailableWorkplaceArcId(state), [state]);
   const consequenceReady = isWorkplaceConsequenceReady(state);
@@ -65,7 +67,9 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
 
   const locked=lifeDecisionBusy(state)||!!state.pendingProceduralEvent||!!state.retirement;
   const attendance=careerAttendance(state,catalog);
-  const canSpendAp = !locked && !attendance.dutyLock && hasActionPoints(state);
+  const backTeamLock=workplaceActionLock(state,catalog,'back_team');
+  const raiseLock=workplaceActionLock(state,catalog,'negotiate_raise');
+  const meetLock=meetWorkplaceTeamLock(state,catalog);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apCostLabel = unlimited ? '0 AP' : '1 AP';
 
@@ -125,13 +129,13 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   }
 
   const activeArc = wp.activeArc;
-  const formerArc=activeArc&&(activeArc.employerId?activeEmployer(state,catalog)?.id!==activeArc.employerId:state.currentJobId!==activeArc.jobId);
+  const formerArc=activeArc&&!workplaceArcMatches(state,catalog,activeArc);
   const activeArcDef = activeArc ? WORKPLACE_ARCS[activeArc.id] : null;
   const nextArcDef = !activeArc && nextArcId ? WORKPLACE_ARCS[nextArcId] : null;
   const teamRaisedThisYear = wp.lastSupportYear === state.currentYear;
   const raiseAskedThisYear = wp.lastRaiseYear === state.currentYear;
 
-  const forecast = raiseForecast(state,wp);
+  const forecast = raiseForecast(state,wp,catalog);
 
   const reviewApproaches=review.approaches;
 
@@ -274,11 +278,11 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             <button
               type="button"
               data-testid="workplace-meet-team"
-              disabled={locked||!!attendance.dutyLock}
+              disabled={!!meetLock}
               onClick={() => runCurrent(live=>meetWorkplaceTeam(live,catalog))}
               className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/45 bg-[#0F2133] text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] disabled:opacity-45"
             >
-              Meet the Team · Free (0 AP, 0 cr)
+              Meet the Team · Free (0 AP, 0 cr){meetLock&&<small className="block text-[#F4D18C] break-words">{meetLock}</small>}
             </button>
           )}
         </div>
@@ -316,7 +320,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
           <button
             type="button"
             data-testid="workplace-back-team"
-            disabled={!canSpendAp || teamRaisedThisYear}
+            disabled={!!backTeamLock}
             onClick={() => runCurrent(live=>performWorkplaceAction(live,catalog,'back_team'))}
             className="min-h-[44px] rounded-xl border border-white/[0.12] bg-[#101B2B] hover:border-[#38BDF8]/60 px-3 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
@@ -325,14 +329,14 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               <span>{teamRaisedThisYear ? 'Team Backed This Year' : `Back Your Team · ${apCostLabel}`}</span>
             </div>
             <div className="text-[11px] text-[#96A6BA] mt-0.5">
-              +10 promotion merit · +8 Boss &amp; Coworker bond · +5 morale. Team support is not a completed field assignment.
+              {backTeamLock?<span data-testid="workplace-back-team-lock" className="text-[#F4D18C]">{backTeamLock}</span>:<>+10 promotion merit · +8 available local team bond · +5 morale. Team support is not a completed field assignment.</>}
             </div>
           </button>
 
           <button
             type="button"
             data-testid="workplace-negotiate-raise"
-            disabled={!canSpendAp || raiseAskedThisYear || wp.salaryBonusPct >= 30}
+            disabled={!!raiseLock}
             onClick={() => runCurrent(live=>performWorkplaceAction(live,catalog,'negotiate_raise'))}
             className="min-h-[44px] rounded-xl border border-white/[0.12] bg-[#101B2B] hover:border-[#E0A43E]/60 px-3 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
@@ -347,7 +351,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               </span>
             </div>
             <div className="text-[11px] text-[#96A6BA] mt-0.5">
-              {wp.salaryBonusPct >= 30 ? 'Pay band complete' :
+              {raiseLock ? <span data-testid="workplace-raise-lock" className="text-[#F4D18C]">{raiseLock}</span> :
                 <span data-testid="raise-forecast">
                   {forecast.chance}% chance · +{forecast.step}% permanent pay on success
                   {forecast.count > 0 && <span className="block text-[#95E3CF] mt-1">

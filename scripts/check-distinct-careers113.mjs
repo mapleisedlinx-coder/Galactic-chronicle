@@ -104,6 +104,16 @@ try{
   let shipment;if(sample.kind==='commerce')shipment=await t.ship();
   const aged=await t.advance();assert.equal(aged.currentJobId,sample.jobId);assert.equal(aged.currentYear,record.first.year+1);
   if(sample.kind==='service')assert.equal(aged.serviceObligation?.status,'active');
+  // Actual earned work can legitimately trigger a promotion offer. Keep the
+  // current appointment through the public defer choice, never silently
+  // dismiss an engine alert or turn a project into an automatic promotion.
+  if(aged.pendingPromotionOffer){
+   const offer=t.id('promotion-offer-modal');await offer.waitFor({state:'visible'});
+   await t.id('promotion-offer-dismiss-btn').tap();await offer.waitFor({state:'hidden'});
+   await t.page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).slot_1.state.pendingPromotionOffer===null,key);
+   const deferred=await t.read();unchanged(aged,deferred);assert.equal(deferred.actionsRemaining,aged.actionsRemaining);assert.equal(deferred.factionId,aged.factionId);assert.equal(deferred.deferredPromotionOffer.fromJobId,sample.jobId);
+   if(sample.kind==='service')assert.equal(deferred.serviceObligation?.status,'active');
+  }
   await t.duty();await t.stage('review');
   let laterOp;
   if(sample.kind!=='commerce'){assert.ok(await t.id('career-project-review').isDisabled());laterOp=await t.field('tactical');assert.notEqual(laterOp,firstOp);}
