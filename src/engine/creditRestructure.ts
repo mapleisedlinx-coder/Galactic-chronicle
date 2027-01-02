@@ -43,7 +43,7 @@ export function getBankruptcyQuote(state:CharacterState,catalog?:GameCatalog):Ba
  const eligiblePrincipal=creditTotal(eligible);
  const last=d.creditBook?.lastRestructureYear??dl.lastBankruptcyYear;
  let cashContribution=creditMoney(Math.min(eligiblePrincipal,Math.max(0,state.credits-policy.reserve)));
- let reason=!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH?'Invalid household balance.':lifeDecisionBusy(state)?'Resolve the current mandatory decision before restructuring.'
+ let reason=!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH?'Invalid household balance.':(lifeDecisionBusy(state)||state.pendingProceduralEvent)?'Resolve the current mandatory decision before restructuring.'
   :!state.alive?'A deceased household cannot file a new restructuring.':state.age<MIN_EPITHET_AGE?'Galactic Bankruptcy restructuring requires Age 18+.'
   :d.quarantinedLoans?.length?'Unverified credit records require review, not discharge.'
   :totalLiability<=0?'No recorded loan principal or signed overdraft to restructure.'
@@ -64,7 +64,7 @@ export function getBankruptcyQuote(state:CharacterState,catalog?:GameCatalog):Ba
  let forgiven=creditMoney(plans.reduce((n,p)=>n+p.forgiven,0));
  if(!reason&&forgiven<=0&&!overdraftPlan){reason='No meaningful discharge remains; review ordinary repayment.';cashContribution=0;plans=[];forgiven=0;}
  return {allowed:reason===null,reason,owner:state.id,route:creditRoute(state),year:state.currentYear,serial:d.creditBook!.revision,
- signature:JSON.stringify([state.credits,mode,d.activeLoans,d.overdraft,liquid.identity,d.creditBook?.lastBorrowYear,last,lifeDecisionBusy(state)]),
+ signature:JSON.stringify([state.credits,mode,d.activeLoans,d.overdraft,liquid.identity,d.creditBook?.lastBorrowYear,last,lifeDecisionBusy(state),!!state.pendingProceduralEvent]),
  totalDebt,eligiblePrincipal,remainingPrincipal:creditMoney(totalDebt-cashContribution-forgiven),cashContribution,forgiven,closingCredits:creditMoney(state.credits-cashContribution+(overdraftPlan?.discharged??0)),protectedReserve:policy.reserve,liquidAssets:liquid.total,plans,totalLiability,overdraft,eligibleOverdraft,overdraftDischarged:overdraftPlan?.discharged??0,remainingOverdraft:creditMoney(overdraft-(overdraftPlan?.discharged??0)),...(overdraftPlan?{overdraftPlan}:{})};
 }
 export function fileGalacticBankruptcy(state:CharacterState,expected?:BankruptcyQuote,catalog?:GameCatalog):{state:CharacterState;ok:boolean;message:string}{
