@@ -13,7 +13,7 @@ import { getRequiredPlanetsForJob } from '../jobLocation';
 import { getMeritSpecialty } from './jobMeritProfiles';
 import { recordCareerTransition } from '../careerNetwork';
 import { transitionCareerReceipt } from '../transitionTerms';
-import { beginThread } from '../turningPoints/record';
+import { recordHistoricalCrossroads } from '../historicalCrossroads';
 import { prependChronicle } from '../chronicle/entries';
 import type {
   CharacterState,
@@ -40,6 +40,7 @@ import {
   clamp,
   closeCurrentCareerEntry,
   formatGalacticYear,
+  getForceAlignmentTag,
   makeLogId,
 } from '../enginePrimitives';
 import type { RngFn } from '../enginePrimitives';
@@ -52,7 +53,9 @@ import {
   getTransitionById,
   getTransitionOutcomeForCharacter,
 } from '../catalogIndex';
-import { cachedEraJobs, findCachedJob } from './catalogLoader';
+import { cachedEraJobs } from './catalogLoader';
+import {verifiedOpenCareerRow} from '../careerStationCore';
+import {historicalTransitionReadiness} from '../governance/historicalBoundary';
 
 /**
  * Evaluates whether a character is eligible to immediately assume a Galactic Era Transition's
@@ -64,16 +67,15 @@ export function evaluateTransitionJobEligibility(
   state: CharacterState,
   jobId: string | null,
   catalog: GameCatalog,
-  targetEraJobs?: JobData[]
+  targetEraJobs?: JobData[],
+  alignment=state.forceAlignment
 ): TransitionJobEligibility {
   if (!jobId) {
     return { eligible: false, job: null, minAge: ADULT_AGE, reason: null };
   }
 
   const targetJob =
-    (targetEraJobs && targetEraJobs.find((j) => j.id === jobId)) ??
-    getJobById(catalog, jobId) ??
-    null;
+    (targetEraJobs?targetEraJobs.find(j=>j.id===jobId):getJobById(catalog,jobId))??null;
 
   const minAge = targetJob ? getJobMinimumAge(targetJob) : ADULT_AGE;
 
@@ -97,6 +99,11 @@ export function evaluateTransitionJobEligibility(
       minAge,
       reason: 'Requires Force Sensitivity',
     };
+  }
+
+  const allowedAlignment=targetJob?.requirements.force?.allowedAlignment;
+  if(allowedAlignment?.length&&!allowedAlignment.includes(getForceAlignmentTag(alignment))){
+    return {eligible:false,job:targetJob,minAge,reason:'Requires '+allowedAlignment.join(' or ')+' Force alignment'};
   }
 
   if (
@@ -150,10 +157,11 @@ export function resolveTransitionContinuationJob(
   targetFactionId: string,
   catalog: GameCatalog,
   targetEraJobs?: JobData[],
-  targetEraId?: string
+  targetEraId?: string,
+  forceAlignmentDelta=0
 ): TransitionContinuationResolution {
   const destJobs: JobData[] = (() => {
-    if (targetEraJobs && targetEraJobs.length > 0) {
+    if (targetEraJobs) {
       return targetEraId ? targetEraJobs.filter(j => j.era.includes(targetEraId)) : targetEraJobs;
     }
     if (targetEraId) {
@@ -166,54 +174,15 @@ export function resolveTransitionContinuationJob(
     return catalog.jobs ?? [];
   })();
 
-  const lookupPreviousJob = (): JobData | undefined => {
-    if (!state.currentJobId) return undefined;
-    const fromCurrentEraCache = cachedEraJobs(state.eraId)
-      ?.find((j) => j.id === state.currentJobId);
-    if (fromCurrentEraCache) return fromCurrentEraCache;
-
-    const fromCatalog = getJobById(catalog, state.currentJobId);
-    if (fromCatalog) return fromCatalog;
-
-    const fromOtherEra = findCachedJob(state.currentJobId);
-    if (fromOtherEra) return fromOtherEra;
-
-    const activeHistory = state.careerHistory.find((e) => e.endYear === null && e.jobId === state.currentJobId);
-
-    if (activeHistory) {
-      return {
-        id: activeHistory.jobId,
-        title: activeHistory.title,
-        faction: activeHistory.factionId,
-        rankTier: activeHistory.rankTier,
-        rankLabel: `Tier ${activeHistory.rankTier}`,
-        salary: 0,
-        era: [state.eraId],
-        description: activeHistory.title,
-        requirements: {
-          minAge: ADULT_AGE,
-          min_age: ADULT_AGE,
-          force: { requiredSensitive: false },
-          minStats: {},
-        },
-        promotionPath: {
-          nextJobId: null,
-          yearsRequired: 2,
-        },
-        riskLevel: {
-          level: 'low',
-          annualInjuryChance: 2,
-          annualFatalityChance: 0,
-          notes: '',
-        },
-        annualStatGrowth: {},
-      };
-    }
-    return undefined;
-  };
-
-  const prevJob = lookupPreviousJob();
-  const hadActiveJob = Boolean(state.currentJobId && prevJob);
+  // Historical continuity uses the actual current authored job and one exact
+  // recorded open appointment. A raw role ID or invented fallback title is not
+  // earned rank, even if older cached catalogs still contain that title.
+  const candidate=state.currentJobId?(catalog.jobs.find(j=>j.id===state.currentJobId&&j.era.includes(state.eraId))??
+    cachedEraJobs(state.eraId)?.find(j=>j.id===state.currentJobId&&j.era.includes(state.eraId))):undefined;
+  const sourceRow=verifiedOpenCareerRow(state,candidate);
+  const prior=sourceRow?state.careerHistory[sourceRow.historyIndex]:undefined;
+  const prevJob=prior&&prior.source!=='sovereign-scenario'?candidate:undefined;
+  const hadActiveJob=!!prevJob;
   const previousRankTier = prevJob?.rankTier ?? null;
   const previousJobTitle = prevJob?.title ?? null;
   const previousTrack = prevJob ? classifyCareerAuthorityTrack(prevJob).trackCategory : null;
@@ -221,8 +190,8 @@ export function resolveTransitionContinuationJob(
   const previousSpecialty = prevJob && previousArchetype ? getMeritSpecialty(prevJob, previousArchetype) : null;
   const transferable = (job: JobData) => !!previousSpecialty && !!previousArchetype &&
     getJobArchetype(job) === previousArchetype && getMeritSpecialty(job,getJobArchetype(job)) === previousSpecialty;
-  const preservedTenureYears = hadActiveJob ? Math.max(0, state.yearsInCurrentJob ?? 0) : 0;
-  const preservedPromotionMerit = hadActiveJob ? Math.max(0, state.promotionMerit ?? 0) : (state.promotionMerit ?? 0);
+  const preservedTenureYears = hadActiveJob&&Number.isSafeInteger(prior?.yearsServed)?Math.max(0,Math.min(state.yearsInCurrentJob??0,prior!.yearsServed)):0;
+  const preservedPromotionMerit = hadActiveJob ? clamp(state.promotionMerit ?? 0,0,100) : 0;
 
   if (!choiceJobId) {
     return {
@@ -240,7 +209,7 @@ export function resolveTransitionContinuationJob(
   }
 
   const checkDestination=(jobId:string) => {
-    const result=evaluateTransitionJobEligibility(state,jobId,catalog,destJobs);
+    const result=evaluateTransitionJobEligibility(state,jobId,catalog,destJobs,clamp(state.forceAlignment+forceAlignmentDelta,-100,100));
     return result.job && (!destJobs.some(j=>j.id===result.job!.id) || result.job.faction!==targetFactionId)
       ? {...result,eligible:false,reason:'Posting unavailable in the destination faction or era'} : result;
   };
@@ -407,6 +376,13 @@ export function resolveEraTransition(
     };
   }
 
+  // Confirm the actual boundary and destination catalog before any choice,
+  // stat changes, random rolls, office changes or other consequences.
+  const loaded=catalog.jobs.filter(job=>job.era.includes(transition.to_era));
+  const targetRows=loaded.length?loaded:cachedEraJobs(transition.to_era)??[];
+  const readiness=historicalTransitionReadiness(state,transition,catalog,targetRows);
+  if(!readiness.eligible)return {state,success:false,message:readiness.reason??'Historical transition unavailable.',nextEraId:state.eraId};
+  if(!loaded.length)catalog={...catalog,jobs:[...catalog.jobs,...targetRows]};
   const factionOutcome = getTransitionOutcomeForCharacter(transition, state, catalog);
   const choice = factionOutcome.choices.find((c) => c.id === choiceId);
   if (!choice) {
@@ -655,8 +631,9 @@ export function resolveEraTransition(
     choice.new_job_id,
     choice.new_faction_id,
     catalog,
-    undefined,
-    transition.to_era
+    targetRows,
+    transition.to_era,
+    choice.force_alignment_delta??0
   );
   const nextJobId = continuation.eligible && continuation.job ? continuation.job.id : null;
   const nextEra = getEraById(catalog, transition.to_era);
@@ -827,7 +804,6 @@ export function resolveEraTransition(
     success: true,
     message: (survivedTransition ? resolvedNarrative : causeOfDeath ?? resolvedNarrative)+' '+detail,
     nextEraId: transition.to_era,
-    state: beginThread(recorded, 'era', transition.title + ' · ' + choice.label,
-      { subject: nextEra?.name ?? transition.to_era, variant: state.factionId !== choice.new_faction_id }),
+    state: recordHistoricalCrossroads(priorState,recorded,transition,choice,entry.id,catalog),
   };
 }

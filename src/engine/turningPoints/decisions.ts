@@ -86,7 +86,15 @@ export function turningPointStories(s: Life,c: GameCatalog): Story[] {
       return {
         id: route, label: option.label, detail: 'Free · ' + effects(s,c,m.thread,option.effect).detail,
         decision: { kind: 'Story' as const, key: m.id, title: m.title, choice: option.label },
-        run: () => answerTurningPoint(s,c,m.id,route),
+        run: (latest=s) => {
+          // Legacy historical memories are neutral and never restore a stale
+          // life snapshot or grant an ancestor’s old reward in a new route.
+          if(m.thread?.source==='era'||!m.thread&&book(s).inherited?.source==='era'){
+            if(latest.id!==s.id||(latest.timeline?.id??latest.id)!==(s.timeline?.id??s.id)||latest.currentYear!==s.currentYear||!due(latest).some(v=>v.id===m.id&&v.cause===m.cause))return latest;
+            return answerTurningPoint(latest,c,m.id,route);
+          }
+          return answerTurningPoint(s,c,m.id,route);
+        },
       };
     }),
   }));

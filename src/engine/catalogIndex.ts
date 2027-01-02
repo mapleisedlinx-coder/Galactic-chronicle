@@ -293,19 +293,23 @@ export function getTransitionOutcomeForCharacter(
       }],
     };
   }
-  const filteredBaseChoices = state.forceSensitive
-    ? base.choices
-    : (() => {
-        const nonForceChoices = base.choices.filter((c) => {
-          if (c.new_faction_id === 'jedi_order') return false;
-          if (c.new_job_id) {
-            const targetJob = getJobById(catalog, c.new_job_id);
-            if (targetJob?.requirements?.force?.requiredSensitive) return false;
-          }
-          return true;
-        });
-        return nonForceChoices.length > 0 ? nonForceChoices : base.choices;
-      })();
+  const destination=getEraById(catalog,transition.to_era);
+  const filteredBaseChoices=base.choices.filter(c=>{
+    if(!destination?.activeFactions.includes(c.new_faction_id))return false;
+    if(state.forceSensitive)return true;
+    if(c.new_faction_id==='jedi_order')return false;
+    const job=c.new_job_id?getJobById(catalog,c.new_job_id):undefined;
+    return !(job?.requirements.force?.requiredSensitive||job?.requirements.force_sensitivity);
+  });
+  // A personal adaptation must be possible without volunteering for a new
+  // military/political appointment. Keep the authored local minimum danger:
+  // opting out does not rewrite the event or grant immunity.
+  if(destination?.activeFactions.includes('independent_civilian')&&!filteredBaseChoices.some(c=>c.new_faction_id==='independent_civilian'&&!c.new_job_id)){
+    const danger=Math.max(0,Math.min(...base.choices.map(c=>c.death_chance),100));
+    filteredBaseChoices.push({id:'personal_adaptation_'+transition.id,label:'Step back and seek civilian safety',new_faction_id:'independent_civilian',new_job_id:null,
+      stat_changes:{},reputation_changes:{},death_chance:danger,
+      outcome_text:'You do not seek a new appointment. You adapt privately to the changed historical regime, keeping your actual location and possessions. No new wages or political authority are granted.'});
+  }
   const highTierChoices = getHighTierTransitionChoices(transition, state, catalog);
   if (highTierChoices.length === 0) {
     return { briefing: base.briefing, choices: filteredBaseChoices };

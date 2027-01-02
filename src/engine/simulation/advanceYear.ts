@@ -34,6 +34,7 @@ import type {
 import { getBusinessEmpireAnnualEffects, settleQuotedBusinessOperatingYear } from '../businessEmpire';
 import { getActiveEventRiskLevelDelta, stepActiveTempEraEventAtCycleStart } from './eraCycle.js';
 import { getEffectiveEraData } from '../governance/timeline';
+import {historicalBoundaryAt} from '../governance/historicalBoundary';
 import { registerProceduralStateContent } from '../governance/registry';
 import { getWarAndDiplomacyEconomyModifiers } from '../economyModifiers';
 import { stepProceduralGalacticYear } from '../governance/annualPolitics';
@@ -197,9 +198,7 @@ export function ageUpYear(
     ? undefined
     : catalog.transitions.find(
         (tr) =>
-          tr.trigger_year === nextYear &&
-          !state.triggeredTransitions.includes(tr.id) &&
-          (tr.from_era === state.eraId || tr.to_era !== state.eraId)
+          historicalBoundaryAt(state,tr,nextYear)
       );
 
   // Fallback cross-era check ONLY when no explicit transition JSON matched and timeline is canonical

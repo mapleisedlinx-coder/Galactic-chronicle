@@ -13,6 +13,7 @@ import { sagaStories } from './lifeSaga';
 import { lifePathStories } from './lifePath';
 import { personalAmbitionStories } from './personalAmbition';
 import { contactInvitations, contactReplyOffer, replyToContact } from './contactLives';
+import {historicalCrossroadsStories} from './historicalCrossroads';
 import { turningPointStories } from './turningPoints/decisions';
 import { canPlan, planProject, siteKeys, sites } from './commonGround';
 import { memory } from './closeTies';
@@ -350,5 +351,5 @@ export function lifeStories(s:Life,c:GameCatalog,includeManual = false):Story[] 
       {id:'pass',label:'Acknowledge their news',detail:'Free · No commitment',run:(latest=s)=>replyToContact(latest,invitation.id,'pass')},
     ],
   }));
-  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...contacts,...formativeStories(s,c),...lifePathStories(s,c),...sagaStories(s,c),...careerArcStories(s,c),...careerWorkStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c),...localChapterStories(s,c)].sort((a,b)=>rank(a)-rank(b));
+  return [...list.slice(split),...list.slice(0,split),...turningPointStories(s,c),...historicalCrossroadsStories(s,c),...contacts,...formativeStories(s,c),...lifePathStories(s,c),...sagaStories(s,c),...careerArcStories(s,c),...careerWorkStories(s,c),...personalAmbitionStories(s,c),...directorStories(s,c),...unwrittenStories(s,c),...peopleStories(s,c),...settlementStories(s,c),...localChapterStories(s,c)].sort((a,b)=>rank(a)-rank(b));
 }

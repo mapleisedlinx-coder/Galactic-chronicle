@@ -1,21 +1,45 @@
 {
-  "version": "11.4.0",
-  "codename": "Recovery & Rebuilding",
-  "releasedLabel": "Version 11.4.0",
-  "summary": "Setbacks are part of a life, not a reset. Recover from damaged housing, disrupted work, debt and family hardship through real choices, costs and consequences. Urgent recovery information appears where you already manage your life.",
+  "version": "11.5.0",
+  "codename": "Historical Crossroads",
+  "releasedLabel": "Version 11.5.0",
+  "summary": "Live through real changes in galactic history. Your lawful role, earned work, actual local conditions and choices determine your part in a historical crossroads. Ordinary lives retain meaningful responses, and alternate histories remain distinct from earlier lives.",
   "roadmap": [
-    {
-      "version": "11.5",
-      "title": "Historical Crossroads",
-      "goal": "Make era transitions and lawful historical divergences meaningfully affect actual worlds, institutions, households and personal goals, with truthful legacy consequences."
-    },
     {
       "version": "11.6",
       "title": "Sovereign Mode",
-      "goal": "Extend the planned 10.12 direct-start ruler pilot into deeper government, with era-appropriate office, lawful jurisdiction, a real cabinet, finite public budgets, accountability and independent personal life. Meaningful policy failure and mode-aware governing tradeoffs."
+      "goal": "Deepen the optional ruler start with finite public budgets, era-appropriate lawful offices, real cabinet and personal/dynasty life, accountability and meaningful failure."
+    },
+    {
+      "version": "12.0",
+      "title": "Player’s Galaxy: Unity",
+      "goal": "Integrate existing navigation and dependable offline expansion access without replacing natural life or adding unnecessary feature clutter."
     }
   ],
   "highlights": [
+    {
+      "id": "v115_history",
+      "category": "life",
+      "title": "Live through a real historical crossroads",
+      "metric": "Actual era · lawful choices · lasting memory",
+      "summary": "Historical changes affect your own life according to the real time, place, role and relationships involved. Ordinary citizens and families can respond without invented authority.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v115_authority",
+      "category": "careers",
+      "title": "Earn the right to shape history",
+      "metric": "Actual authority · sustained work · scoped consequence",
+      "summary": "A high title or time alone is not enough to reshape history. Lawful standing and actual distinct work determine your opportunity to steer a meaningful alternate history.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v115_divergence",
+      "category": "upgrades",
+      "title": "See what your choices actually changed",
+      "metric": "Verified cause · affected worlds · separate history",
+      "summary": "The consequences of a divergence stay tied to its actual source, scope and worldline. Distinguish local conditions and recorded outcomes from a universal or invented rewrite.",
+      "jumpTarget": "chronicle"
+    },
     {
       "id": "v114_recovery",
       "category": "life",

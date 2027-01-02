@@ -117,14 +117,12 @@ export function sceneFor(s: Life, t: Thread): Scene {
         option('Testify under your own name', 'Your name appears in the permanent record of the vote.', { standing: shared ? 10 : 4, heat: -4 }),
         option('Work through a proxy', 'A broker delivered the votes and split the fee.', { credits: 1000, heat: 5 }));
     case 'era':
-      if (first) return scene('A school atlas from the start of ' + t.subject + ' shows your district under a different flag. ' +
-        (t.variant ? 'Your name appears on both sides of the border.' : 'Only the street names match.'),
-        option('Mark both routes', 'You drew a dotted line between the two names for home.', { standing: 4, intellect: 2 }),
-        option('Keep the old map', 'You folded the paper along the border and kept it safe.', { morale: 4 }));
-      return scene(shared ? 'A family used your dotted line to prove they once lived here. Others are waiting for the same chance.' :
-        'An archivist offers to buy the last surviving map of the old district.',
-        option('Give the map to displaced families', 'The first residency permit arrived with the old street name printed beneath the new one.', { standing: shared ? 12 : 7 }),
-        option('License the reproduction', 'A publisher sent an advance and a clean copy of the map.', { credits: shared ? 500 : 1200 }));
+      // Older saves may contain this pre-source historical story. Keep its
+      // recorded personal memory, but never infer a changed border, displaced
+      // family, residency permit, publisher payment or public authority.
+      return scene(first?'Your journal recalls an earlier decision about '+(t.subject??'an era transition')+'. What actually changed in your own life?':'Your earlier note records a remembered historical choice. You can preserve it without claiming any public effect.',
+        option('Keep a factual account','You kept the recorded personal choice separate from claims about the wider galaxy.',{}),
+        option('Leave the note private','You chose not to add an account of anyone else’s experience.',{}));
     case 'event':
       if (first) return scene('A reporter opens a file marked “' + t.subject + '”. ' +
         (t.variant ? 'Someone else took the blame. A witness wants the record corrected.' : 'The witness who made it into the report was never named.'),
@@ -138,6 +136,9 @@ export function sceneFor(s: Life, t: Thread): Scene {
 }
 
 export function familyScene(h: Inheritance): Scene {
+  if(h.source==='era')return scene(h.parent+' left a recorded historical memory: “'+h.ending.outcome+'” It describes their personal life, not your own office or property.',
+    option('Keep their account','You preserved your predecessor’s recorded experience without adopting their authority or claiming an asset.',{}),
+    option('Continue your own life','You left the old memory unchanged.',{}));
   const open = h.ending.route === 'share';
   return scene(h.parent + ' left you ' + paths[h.source].heirloom + '. Inside the wrapping is a note. “' +
     h.ending.outcome + '” ' + (open ? 'The district archive wants to display it beside your family name.' :
