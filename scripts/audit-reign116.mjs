@@ -40,7 +40,7 @@ function agenda(s,c,strategy,actions){const v=getYearlySovereignAgenda(s,c);if(!
  const q=strategy==='active'?paid??compromise:compromise;if(!q)return s;
  const before=clean(s,c),r=resolveYearlySovereignAgenda(s,c,q.id,q.signature);assert.ok(r.success,r.message);const next=r.state;
  assert.equal(resolveYearlySovereignAgenda(next,c,q.id,q.signature).state,next);
- if(q.signature){assert.equal(next.credits,s.credits,'lawful public agenda never changes personal credits');assert.equal((next.sovereignTreasury?.balance.cash??0)-(s.sovereignTreasury?.balance.cash??0),q.creditDelta,'signed public agenda charge');}
+ if(q.signature){assert.equal(next.credits,s.credits,'lawful public agenda never changes personal credits');assert.equal((next.sovereignTreasury?.balance.cash??0)-(s.sovereignTreasury?.balance.cash??0),(q.creditDelta||0),'signed public agenda charge');}
  actions.push({type:'agenda',year:s.currentYear,id:q.id,quote:q,before,after:clean(next,c),lastPublicAction:next.sovereignTreasury?.history.at(-1)??null});return next;}
 function afterOffice(s,actions){if(!s.alive)return {state:s,reason:'deceased'};
  const rr=ready(s,actions);s=rr.state;if(rr.reason)return rr;
