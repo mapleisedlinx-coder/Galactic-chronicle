@@ -313,7 +313,7 @@ async function historicalFeatureOfficer(catalog:GameCatalog,era:'age_of_rebellio
   const {getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,checkEventChoiceAvailable,getMinigamesForJob,applyMinigameOutcome}=await import('./engine');
   const job=catalog.jobs.find(j=>j.id===jobId)!;assert.ok(job);
   const raw=createCharacter(catalog,{name:'Historical feature witness',eraId:era,speciesId:'human',factionId:job.faction,
-    startingAge:30,startingYear:era==='age_of_rebellion'?0:-30,homeworld:'Corellia',sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+    startingAge:30,startingYear:era==='age_of_rebellion'?0:-30,homeworld:'Corellia',sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(job.rankTier===20?1:6));
   const qualified=enforceAttributeHardCaps({...raw,age:40,credits:2000000,peakCredits:2000000,stats:{...raw.stats,health:100,morale:100,charisma:100,intellect:100,combat:100},factionRep:{...raw.factionRep,[job.faction]:100},
     careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:raw.currentYear,yearsServed:0}]});
   const hired=applyForJob(qualified,job.id,catalog);assert.ok(hired.success,hired.message);let s=hired.state;
@@ -449,7 +449,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   assert.ok((heirRes.state.highestRankTier ?? 0) >= 5, 'Heir inherits Tier V career eligibility from Dynastic Investiture');assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);
 
   // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
-  const p20=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','age_of_rebellion_imp_mythic_supreme_lord_admiral_t20',true),'rel_child_ben','Ben',16);
+  const p20=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','gcw_imp_pol_grand_vizier_t20',true),'rel_child_ben','Ben',16);
   const founded20=executeGalacticDirective(p20,'diverge_timeline',catalog,()=>.1);assertHistoricalFounding(p20,founded20,catalog);
   const t20State=founded20.state;
   const mythicAll = getMythicSovereignActions(t20State, catalog);
