@@ -11,6 +11,9 @@ import {computeActiveDivergenceWorldEffects,ensureReactiveDivergenceState} from 
 import {regionalCausesAt} from './regionalCauses';
 import {planetEconomy} from './regions';
 import {evaluateBorderShiftImpact} from './borderShiftImpact';
+import {spawnDivergenceSplinter,splinterInteractionQuote,interactWithDivergenceSplinter} from './divergence/splinters';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import {annualRates} from './simulation/annualEconomy';
 import type {CharacterState as Life,GalacticCrisisRecord,ReactiveDivergenceRipple} from './types';
 const c=buildCatalogForEra('clone_wars');
@@ -53,4 +56,19 @@ test('explicit ripple scope cannot expand to display world, other era, future, e
  assert.ok(localTimelineShock(withRipple(r),'naboo'));assert.equal(localTimelineShock(withRipple(r),'coruscant'),undefined);
  for(const malformed of [{...r,eraId:'old_republic'},{...r,eraId:undefined},{...r,enactedYear:s.currentYear+1},{...r,affectedPlanetIds:['naboo','naboo']},{...r,affectedPlanetIds:[]}])assert.equal(localTimelineShock(withRipple(malformed),'naboo'),undefined);
  const ownerless=withRipple({...r,automated:false,actorId:undefined});assert.equal(computeActiveDivergenceWorldEffects(ownerless).annualRippleDividend,0);assert.equal(localTimelineShock({...ownerless,currentYear:s.currentYear+12},'naboo'),undefined);
+});
+
+test('actual local splinter parley is a one-time signed zero-cash ordinary conversation or genuine institutional appointment action',()=>{
+ const fresh=base(),movement=spawnDivergenceSplinter(fresh,c,{threadId:'diplomatic_reform',foundingCause:'Actual controlled local compact fixture',posture:'contested'})[0];
+ const local={...fresh,currentPlanetId:movement.homeworldId,credits:-40,actionsRemaining:4,divergenceEngine:{...ensureReactiveDivergenceState(fresh),splinters:[movement]}};
+ const q=splinterInteractionQuote(local,c,movement.id,'parley');assert.ok(q.eligible&&!q.institutional,q.reason);assert.equal(q.cost,0);
+ const talked=interactWithDivergenceSplinter(local,c,movement.id,'parley',q.signature);assert.ok(talked.success,talked.message);assert.equal(talked.state.credits,-40);assert.equal(talked.state.actionsRemaining,3);assert.deepEqual(talked.state.factionRep,local.factionRep);assert.equal(talked.state.divergenceEngine!.splinters![0].posture,movement.posture);assert.equal(talked.state.divergenceEngine!.splinters![0].strength,movement.strength);assert.equal(interactWithDivergenceSplinter(talked.state,c,movement.id,'parley').state,talked.state);
+ for(const stale of [{...local,currentPlanetId:'naboo'===movement.homeworldId?'coruscant':'naboo'},{...local,credits:-39},{...local,eraId:'old_republic'},{...local,pendingEventId:'busy'},{...local,id:'foreign'}])assert.equal(interactWithDivergenceSplinter(stale,c,movement.id,'parley',q.signature).state,stale);
+ const job=c.jobs.find(j=>j.faction===local.factionId&&j.rankTier===6&&j.era.includes(local.eraId)&&(!getRequiredPlanetsForJob(j,c).length||getRequiredPlanetsForJob(j,c).some(p=>p.id===movement.homeworldId)))!;assert.ok(job);
+ const holder=withFixtureCurrentAppointment({...local,currentJobId:job.id,age:40,yearsInCurrentJob:2,highestRankTier:job.rankTier,credits:799,forceSensitive:true,speciesId:job.requirements.species?.[0]??local.speciesId,originId:job.requirements.originId as Life['originId']??local.originId},c);
+ // Actual station rather than a raw title is required for institutional action.
+ assert.equal(holder.currentPlanetId,movement.homeworldId);const stationed=holder;
+ assert.equal(splinterInteractionQuote(stationed,c,movement.id,'back').eligible,false);
+ const funded={...stationed,credits:800},back=splinterInteractionQuote(funded,c,movement.id,'back');assert.ok(back.eligible&&back.institutional,back.reason);assert.equal(back.cost,800);const paid=interactWithDivergenceSplinter(funded,c,movement.id,'back',back.signature);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,0);
+ const institution=splinterInteractionQuote(funded,c,movement.id,'parley');assert.ok(institution.eligible&&institution.institutional,institution.reason);const negotiated=interactWithDivergenceSplinter(funded,c,movement.id,'parley',institution.signature);assert.ok(negotiated.success);assert.equal(negotiated.state.credits,800);assert.equal(negotiated.state.divergenceEngine!.splinters![0].posture,'allied');assert.equal(computeActiveDivergenceWorldEffects(negotiated.state).annualRippleDividend,0);
 });

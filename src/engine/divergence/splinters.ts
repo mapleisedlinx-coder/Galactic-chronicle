@@ -1,3 +1,7 @@
+import {spendActionPoint} from '../actionPoints';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {actualCareerStation} from '../careerNetwork';
+import {threadExistsInEra} from './context';
 import { clampRange as clamp } from '../limits';
 import { AGE_GATES } from '../ageAndRoleGates';
 import { makeMonotonicChronicleId } from '../chronicleIds';
@@ -10,7 +14,7 @@ import type {
   GameCatalog,
   HoloNetNewsItem,
 } from '../types';
-import { ensureReactiveDivergenceState, getThreadMeta } from './threads';
+import { ensureReactiveDivergenceState, getThreadMeta, getEffectiveDivergenceRankTier } from './threads';
 
 interface SplinterTemplate {
   name: string;
@@ -178,48 +182,26 @@ export function spawnDivergenceSplinter(
   return [created, ...existing].slice(0, 8);
 }
 
-export function interactWithDivergenceSplinter(
-  state: CharacterState,
-  catalog: GameCatalog,
-  splinterId: string,
-  action: DivergenceSplinterAction
-): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) {
-    return { state, success: false, message: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return {
-      state,
-      success: false,
-      message: 'Cannot conduct splinter diplomacy while imprisoned.',
-    };
-  }
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
-    return {
-      state,
-      success: false,
-      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to negotiate with splinter movements.`,
-    };
-  }
-
-  const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
-  if (!unlimited && state.actionsRemaining < 1) {
-    return { state, success: false, message: 'Requires 1 Action Point to engage this movement.' };
-  }
-
-  const current = ensureReactiveDivergenceState(state);
-  const splinters = current.splinters ?? [];
-  const target = splinters.find((s) => s.id === splinterId);
-  if (!target) {
-    return { state, success: false, message: 'Splinter movement not found.' };
-  }
-  if (target.lastInteractedYear === state.currentYear) {
-    return {
-      state,
-      success: false,
-      message: `Already engaged ${target.name} this year.`,
-    };
-  }
+/** Local source-bound diplomacy. A private conversation is not a mandate to
+ * alter faction policy or a trade contract paying the household. */
+export function splinterInteractionQuote(state:CharacterState,catalog:GameCatalog,splinterId:string,action:DivergenceSplinterAction){
+ const choices=state.divergenceEngine?.splinters??[],matches=choices.filter(v=>v?.id===splinterId),target=matches.length===1?matches[0]:undefined;
+ const station=actualCareerStation(state,catalog),institutional=!!station&&station.employer.planetId===state.currentPlanetId&&station.job.faction===state.factionId&&state.factionId!=='independent_civilian'&&getEffectiveDivergenceRankTier(state,catalog)>=6;
+ const known=target&&catalog.planets.find(p=>p.id===target.homeworldId);
+ const valid=target&&known&&target.id===`spl_${target.linkedThreadId}_${target.foundedYear}`&&choices.filter(v=>v.linkedThreadId===target.linkedThreadId).length===1&&target.activeEraId===state.eraId&&Number.isSafeInteger(target.foundedYear)&&target.foundedYear<=state.currentYear&&(target.lastInteractedYear==null||Number.isSafeInteger(target.lastInteractedYear)&&target.lastInteractedYear<=state.currentYear)&&typeof target.foundingCause==='string'&&target.foundingCause.length>0&&threadExistsInEra(target.linkedThreadId,state.eraId)&&Number.isFinite(target.strength)&&target.strength>=10&&target.strength<=100&&['allied','hostile','contested'].includes(target.posture);
+ const cost=action==='back'?800:0,ap=state.sandboxRules?.unlimitedActions?0:1;
+ const reason=lifeDecisionBusy(state)||state.pendingProceduralEvent||state.sandboxRules?.challenge!=null||state.sandboxRules?.history==='fixed'?'Resolve current decisions; this historical mode does not permit new diplomacy.':state.age<AGE_GATES.SENATE_FLOOR_POLITICS?'Requires adult diplomacy.':!['back','contain','parley'].includes(action)||!valid?'No verified current splinter movement.':target.homeworldId!==state.currentPlanetId?'Visit the actual movement homeworld first.':target.lastInteractedYear===state.currentYear?'Already engaged this movement this year.':action!=='parley'&&!institutional?'A recorded local institutional appointment is required for this action.':!Number.isFinite(state.credits)||cost>0&&state.credits<cost?'Need '+cost.toLocaleString()+' cr.':ap&&state.actionsRemaining<ap?'Requires 1 Action Point.':'';
+ return {eligible:!reason,reason,cost,ap,institutional,signature:JSON.stringify([state.id,state.timeline?.id??state.id,state.eraId,state.currentYear,state.currentPlanetId,state.credits,state.actionsRemaining,action,target,station?.job.id,station?.employer.id,institutional])};
+}
+export function interactWithDivergenceSplinter(state:CharacterState,catalog:GameCatalog,splinterId:string,action:DivergenceSplinterAction,expectedSignature?:string):{state:CharacterState;success:boolean;message:string}{
+ const q=splinterInteractionQuote(state,catalog,splinterId,action);
+ if(!q.eligible||expectedSignature!==undefined&&expectedSignature!==q.signature)return {state,success:false,message:q.reason||'This diplomacy quote changed.'};
+ const paid=spendActionPoint(state,'splinter:'+splinterId,1);if(!paid.allowed)return {state,success:false,message:paid.message};
+ const current=ensureReactiveDivergenceState(state),splinters=current.splinters??[],target=splinters.find(s=>s.id===splinterId)!;
+ if(!q.institutional){
+  const message='Listened to local delegates from '+target.name+'. No institutional change or household payment was negotiated.';
+  return {success:true,message,state:{...paid.state,divergenceEngine:{...current,splinters:splinters.map(v=>v.id===target.id?{...v,lastInteractedYear:state.currentYear}:v)},chronicle:[{id:makeMonotonicChronicleId('div_spl_personal',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'life',title:'Local conversation: '+target.name,body:message},...state.chronicle].slice(0,150)}};
+ }
 
   const meta = getThreadMeta(target.linkedThreadId);
   let nextPosture: DivergenceSplinterPosture = target.posture;
@@ -255,11 +237,11 @@ export function interactWithDivergenceSplinter(
         : target.posture === 'contested'
           ? 'allied'
           : 'allied';
-    creditsDelta = 1200;
+    creditsDelta = 0;
     heatDelta = -2;
     charismaDelta = 2;
     moraleDelta = 3;
-    summary = `Parleyed with envoys from ${target.name} (${target.homeworldName}) for +1,200 cr trade concessions (${nextPosture}).`;
+    summary = `Parleyed with envoys from ${target.name} (${target.homeworldName}) in your actual local appointment (${nextPosture}); no household payment.`;
   }
 
   if (creditsDelta < 0 && state.credits < Math.abs(creditsDelta)) {
@@ -325,8 +307,7 @@ export function interactWithDivergenceSplinter(
   };
 
   const nextState: CharacterState = {
-    ...state,
-    actionsRemaining: unlimited ? state.actionsRemaining : Math.max(0, state.actionsRemaining - 1),
+    ...paid.state,
     credits: nextCredits,
     peakCredits: Math.max(state.peakCredits, nextCredits),
     galactic_heat: nextHeat,
@@ -349,7 +330,7 @@ export function interactWithDivergenceSplinter(
           threadId: target.linkedThreadId,
           pressureDelta: action === 'back' ? 6 : 2,
           divergenceDelta: 0,
-          summary,
+          summary,planetId:target.homeworldId,factionId:state.factionId,
         },
         ...current.inputLog,
       ].slice(0, 60),
@@ -387,8 +368,7 @@ export function carrySplintersAcrossEra(
   for (const s of splinters) {
     if (!s || seen.has(s.linkedThreadId) || s.strength <= 0) continue;
     seen.add(s.linkedThreadId);
-    const validPlanet =
-      planets.find((p) => p.id === s.homeworldId) ?? planets[0] ?? null;
+    const validPlanet = planets.find((p) => p.id === s.homeworldId) ?? null;
     carried.push({
       ...s,
       homeworldId: validPlanet?.id ?? s.homeworldId,

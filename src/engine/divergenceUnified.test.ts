@@ -242,9 +242,11 @@ describe('Unified Divergence Engine Overhaul', () => {
       },
     };
 
-    // Diplomacy interaction (parley)
+    // Physical visit fixture: local parley is not a remote command or a dividend.
+    leader={...leader,currentPlanetId:firstSplinter.homeworldId};
     const parley = interactWithDivergenceSplinter(leader, TEST_CATALOG, firstSplinter.id, 'parley');
     assert.equal(parley.success, true, parley.message);
+    assert.equal(parley.state.credits,leader.credits);
     assert.equal(
       (ensureReactiveDivergenceState(parley.state).splinters ?? [])[0].lastInteractedYear,
       leader.currentYear
