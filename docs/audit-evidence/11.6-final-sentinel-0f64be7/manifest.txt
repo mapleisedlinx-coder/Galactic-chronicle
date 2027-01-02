@@ -1,0 +1,13 @@
+Galactic Chronicle 11.6 – actual fresh current-source release sentinel
+
+Source commit: 0f64be7366d6d1da7973ac7e102cee29f7c955c7
+Source tree: 40a6b48bda5a3311b4a91dfe03d385982744f6e5
+Command: node scripts/check-release-sentinel.mjs --difficulty=standard --out=/tmp/gc116-final90-0f64be7.json --journal=/tmp/gc116-final90-0f64be7.jsonl
+Exit 0; untouched one ordered process, exact fetched checkout, source/harness hashes before/after as recorded in report. 384/384 focused tests; zero failure/skip/cancel. 90/90 actual terminal lives from 15 eras × six intended paths, 89 intended career entries. 6,354 signed annual receipts, 39,277 source lines, 90 terminal identity checks. 995 actual promotions; 64 elections; 196/196 actual ceiling routine attempts accepted/passed. Zero regional record/effect cap years. Standard-only synthetic founders, not measured enjoyment or Android/CI coverage. Official historical audit count = 0. No prior life count reused.
+
+SHA-256 (exact bytes) and Git blob SHA-1:
+3c8f5f9a972b4895ce70adad1c027643e5517677b373d3fd032d3c3c14a8d4a1  report.json  (blob 28d8775da11b3101f700efeb6098ad49517d7181)
+2db5d4abedcd9c688d00530c8fdadaf6a811e6b9d1f8df51d582b679737fa7af  lives.jsonl  (blob 694e5b60c038dc508ef57072daa4c95b33f97729)
+Raw stdout file was byte-identical to report.json; raw stdout SHA-256 3c8f5f9a972b4895ce70adad1c027643e5517677b373d3fd032d3c3c14a8d4a1.
+
+Distinct prior failed checkpoint (not relabeled or counted): exact8d797ca465fa23fe998fb42e2d426369459cb00a / tree3441d3a072e044bf11358138eadfdab5d4d735f7; 375/376 focused, 0 life phase. Actual old fortify fixture was corrected. Raw TAP preserved at refs/heads/audit/11.6-sentinel-8d797ca-failed commit e5c4b55eb0f4cc0395cd9dd9062594870172a338, raw SHA-256 97664acb0d1b3c53d9c719c005b85c445991c7d185fe1459b8524c7b41c9f21b.
