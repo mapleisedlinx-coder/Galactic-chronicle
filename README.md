@@ -4,6 +4,8 @@ A single-player galactic life simulator about careers, relationships, travel and
 
 ## Project guide
 
+- [11.3 · Institutions & Distinct Careers](docs/institutions-distinct-careers-11.3.md) makes actual jobs, projects, qualifications and company obligations coherent without adding a new primary tab.
+
 - [11.2 · Homes, Routes & Resettlement](docs/homes-routes-resettlement-11.2.md) connects actual movements, household consent, career station and signed travel costs, with truthful inherited provenance.
 
 - [11.1 · Identity & Belonging](docs/identity-belonging-11.1.md) connects factual upbringing, local residence, affiliation, personal boundaries and independent contacts without adding a new primary tab.
