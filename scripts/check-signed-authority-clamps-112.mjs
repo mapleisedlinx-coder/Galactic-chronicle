@@ -6,14 +6,17 @@ import {buildCatalogForEra,makeSeededRng} from '../src/engine/testCatalog.ts';
 import {createCharacter} from '../src/engine/engine.ts';
 import {recruitSubordinate,issueSubordinateOrder,tickCommandHierarchyYear,getEffectiveCommandTier} from '../src/engine/commandHierarchy.ts';
 import {ensureGalacticTimelineState} from '../src/engine/governance/timeline.ts';
-import {applySupremacyAscensionAck,getPendingSupremacyAscensionTier} from '../src/engine/governance/supremacy.ts';
+import {applySupremacyAscensionAck,evaluateSupremacyGalaxyReaction,getPendingSupremacyAscensionTier} from '../src/engine/governance/supremacy.ts';
+import {withFixtureCurrentAppointment} from '../src/testing/careerProofFixture.ts';
+import {governingAppointment} from '../src/engine/governance/historicalAuthority.ts';
 export function runSignedAuthorityChecks(){
 const c=buildCatalogForEra('reign_of_empire');
 const base=createCharacter(c,{name:'Authority finance QA',eraId:'reign_of_empire',speciesId:'human',factionId:'galactic_empire',startingAge:30,homeworld:'Coruscant'},makeSeededRng(112151));
 function rank(tier,credits){
- const j=c.jobs.find(x=>x.faction==='galactic_empire'&&x.rankTier===tier&&!x.civilianInstitution&&x.era.includes(base.eraId));assert.ok(j);
+ const id=tier===3?'imp_stormtrooper_sgt':'reign_of_empire_imp_mythic_supreme_lord_admiral';
+ const j=c.jobs.find(x=>x.id===id&&x.rankTier===tier);assert.ok(j);
  const age=Math.max(base.age,j.requirements.minAge,45);
- return {...base,age,credits,currentJobId:j.id,highestRankTier:tier,yearsInCurrentJob:2,careerHistory:[{jobId:j.id,title:j.title,factionId:j.faction,rankTier:tier,startYear:base.currentYear-2,endYear:null,yearsServed:2}],actionsRemaining:5};
+ return withFixtureCurrentAppointment({...base,age,credits,currentJobId:j.id,highestRankTier:tier,yearsInCurrentJob:2,actionsRemaining:5},c);
 }
 let s=rank(3,5000);assert.ok(getEffectiveCommandTier(s,c).canDelegate);
 const hired=recruitSubordinate(s,c,'counter_intel',()=>.2);assert.ok(hired.success,hired.message);s={...hired.state,credits:-741.25};
@@ -23,9 +26,10 @@ const rows=[{id:'actual recruited subordinate zero-cash direct action',opening:s
 s=rank(15,-741.25);
 const g=ensureGalacticTimelineState(s,c);
 s={...s,acknowledgedSupremacyTier:0,galacticState:{...g,galacticStability:30,factionPowerBalance:{...g.factionPowerBalance,[s.factionId]:40}}};
-assert.equal(getPendingSupremacyAscensionTier(s,c),15);
+assert.ok(governingAppointment(s,c));assert.equal(getPendingSupremacyAscensionTier(s,c),15);
 const ack=applySupremacyAscensionAck(s,c,()=>0);assert.ok(ack.reaction);assert.equal(ack.reaction.kind,'pushback');
-rows.push({id:'actual eligible controlled organic supremacy ack',opening:s.credits,closing:ack.state.credits,expected:s.credits+ack.reaction.tributeDelta,reportedDelta:ack.reaction.tributeDelta,job:s.currentJobId});
+assert.equal(ack.reaction.tributeDelta,0);const annualReaction=evaluateSupremacyGalaxyReaction(ack.state,c,'annual',ack.state.currentYear+1,()=>0);assert.ok(annualReaction);assert.equal(annualReaction.tributeDelta,0);
+rows.push({id:'actual eligible controlled organic supremacy ack; no private public tribute',opening:s.credits,closing:ack.state.credits,expected:s.credits,reportedDelta:ack.reaction.tributeDelta,annualReportedDelta:annualReaction.tributeDelta,job:s.currentJobId});
 for(const row of rows)assert.equal(row.closing,row.expected,row.id);
 return rows;
 }
