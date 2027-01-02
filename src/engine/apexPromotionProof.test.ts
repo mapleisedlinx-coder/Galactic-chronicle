@@ -8,10 +8,11 @@ import { getEffectivePlanetController } from './governance/timeline';
 import { getApexPromotionGate, readApexProof } from './governance/apexProof';
 import { foundingImpact } from './governance/divergenceImpact';
 import { generateProceduralAlternateEra } from './governance/alternateEras';
-import type { CharacterState, GameCatalog, JobData } from './types';
+import type { CharacterState, GameCatalog, JobData, CharacterOriginId } from './types';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 function fixture(c:GameCatalog,j:JobData,eraId:string):CharacterState {
- const b=createCharacter(c,{name:'Apex QA',startingAge:45,eraId,factionId:j.faction,forceSensitive:true},()=>.5);
- return {...b,age:45,currentJobId:j.id,highestRankTier:j.rankTier,yearsInCurrentJob:12,actionsRemaining:15,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,promotionMerit:100,forceSensitive:true,forceLevel:100,stats:{...b.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},factionRep:{...b.factionRep,[j.faction]:100},credits:2000000};
+ const b=createCharacter(c,{name:'Apex QA',startingAge:45,eraId,factionId:j.faction,forceSensitive:true,speciesId:j.requirements.species?.[0]??'human',originId:j.requirements.originId as CharacterOriginId|undefined},()=>.5);
+ return withFixtureCurrentAppointment({...b,age:45,currentJobId:j.id,highestRankTier:j.rankTier,yearsInCurrentJob:12,actionsRemaining:15,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,promotionMerit:100,forceSensitive:true,forceLevel:100,stats:{...b.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},factionRep:{...b.factionRep,[j.faction]:100},credits:2000000},c);
 }
 test('all catalog roles with a higher apex promotion branch have three distinct reachable field options including substantial work',t=>{
  let total=0;
@@ -49,7 +50,10 @@ test('actual high-tier field work unlocks progression; passive merit, repeats, s
  assert.equal(getApexPromotionGate(s,18).met,true,j.id);
  assert.equal(getApexPromotionGate({...s,currentJobId:'other'},18).met,false);
  assert.equal(getApexPromotionGate({...s,id:'other-life'},18).met,false);
- assert.equal(getApexPromotionGate({...s,yearsInCurrentJob:0},18).met,false);
+ // Appointment start comes from the canonical open row, not a mutable tenure counter.
+ const reappointed=withFixtureCurrentAppointment({...s,yearsInCurrentJob:0},c);
+ assert.equal(getApexPromotionGate(reappointed,18).met,false,'old appointment outcomes cannot unlock a fresh role');
+ assert.equal(readApexProof(reappointed),undefined);
  const roundtrip=JSON.parse(JSON.stringify(s));assert.equal(getApexPromotionGate(roundtrip,18).met,true);
  tested++;
  }
@@ -81,7 +85,7 @@ test('founding prioritizes the actual current contested jurisdiction and generat
  const alt=generateProceduralAlternateEra(s,c,undefined,()=>0);
  assert.equal(foundingImpact(s,c,alt,15).worlds[0].id,contested.id);
  for(const job of alt.proceduralJobs.filter(job=>job.rankTier>=14&&job.rankTier<20)){
-   const state={...s,currentJobId:job.id,galacticState:{...s.galacticState!,activeAlternateEra:alt,timelineMode:'divergent'} as CharacterState['galacticState']};
+   const state=withFixtureCurrentAppointment({...s,currentJobId:job.id,galacticState:{...s.galacticState!,activeAlternateEra:alt,timelineMode:'divergent'} as CharacterState['galacticState']},c);
    const ops=getAvailableJobOperations(state,c);
    assert.ok(new Set(ops.map(o=>o.id)).size>=3&&ops.some(o=>o.riskTier!=='routine'),job.id);
  }

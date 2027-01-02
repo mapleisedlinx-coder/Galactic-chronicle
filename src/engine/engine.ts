@@ -103,7 +103,7 @@ export {
   getPromotionGapAnalysis,
   getUnderworldSyndicateSummary,
 } from './simulation/careerStatus';
-export { executeJobOperation, getAvailableJobOperations } from './simulation/jobOperations';
+export { executeJobOperation, getAvailableJobOperations, quoteJobOperation } from './simulation/jobOperations';
 export { getCareerPathSummary } from './simulation/careerPaths';
 export { getEraHorizonForecast } from './simulation/eraForecast';
 export {

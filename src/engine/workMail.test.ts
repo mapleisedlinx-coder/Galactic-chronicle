@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { importGameStateFromJson, migrateCharacterState } from './engine';
+import { applyForJob,resignFromJob,importGameStateFromJson, migrateCharacterState } from './engine';
+import {actualCareerStation} from './careerNetwork';
 import { buildCatalogForEra } from './testCatalog';
 import type { CharacterState as Life, RelationshipRecord } from './types';
 import { answerWorkMail, workMail } from './workMail';
 import { workLetters } from './workLetters';
 import {
-  WORKPLACE_ARCS, createEmptyWorkplaceState, performWorkplaceAction, raiseForecast,
+  WORKPLACE_ARCS, createEmptyWorkplaceState, performWorkplaceAction, raiseForecast,meetWorkplaceTeam,workplaceActionLock,
   sanitizeWorkplaceState, startWorkplaceArc, workplaceContact, type WorkplaceArcId,
 } from './workplaceStories';
 
@@ -16,10 +17,14 @@ const original=importGameStateFromJson(readFileSync('scripts/fixtures/fleet.json
 const job='gcw_reb_cell_courier';
 const ids=Object.keys(WORKPLACE_ARCS) as WorkplaceArcId[];
 const rival: RelationshipRecord={id:'named__rival',name:'Mira Pell',role:'Rival',affinity:64,age:28,species:'Human',alive:true};
-const life=():Life=>({
-  ...structuredClone(original),currentJobId:job,yearsInCurrentJob:1,promotionMerit:15,
-  relationships:[{...rival,id:'other',affinity:21},{...rival}],
-});
+const life=():Life=>{
+  const base={...structuredClone(original),relationships:[]};
+  const hired=applyForJob(base,job,c);assert.ok(hired.success,hired.message);
+  const station=actualCareerStation(hired.state,c)!;assert.ok(station);
+  const actor={...rival,workplaceEmployer:station.employer.id,currentPlanetId:station.employer.planetId};
+  return {...hired.state,yearsInCurrentJob:1,promotionMerit:15,pendingCareerMilestoneId:null,
+    relationships:[{...actor,id:'other',affinity:21},{...actor}]};
+};
 const load=(s:Life)=>migrateCharacterState(JSON.parse(JSON.stringify(s)))!;
 const year=(s:Life):Life=>({...s,age:s.age+1,currentYear:s.currentYear+1,actionsRemaining:3});
 const act=(s:Life,key:string,id:string)=>{
@@ -187,4 +192,32 @@ test('a reference changes real raise odds once, survives blocks and caps, and is
   const paid=act(atMax,'letter-credit_theft','crew');
   assert.equal(paid.credits,atMax.credits+350);
   assert.equal(raiseForecast(paid).count,0);
+});
+
+test('a genuine former workplace file pays once but cannot seed merit or raise in a new appointment of the same title',()=>{
+ const due=pending();
+ const memory=due.workplace!.memories[0];assert.ok(memory.appointment);
+ const left=resignFromJob(due,c);assert.equal(left.currentJobId,null);
+ const rehire=applyForJob(left,job,c);assert.ok(rehire.success,rehire.message);
+ const current={...rehire.state,pendingCareerMilestoneId:null},beforeMerit=current.promotionMerit;
+ assert.notEqual(actualCareerStation(current,c)?.historyIndex,memory.appointment!.historyIndex);
+ const option=workMail(current,c).find(v=>v.key==='letter-credit_theft')!.choices.find(v=>v.id==='name')!;
+ assert.ok(!option.detail.includes('merit'));
+ const done=act(current,'letter-credit_theft','name');assert.equal(done.promotionMerit,beforeMerit);
+ assert.ok(done.workplace?.memories[0].reply);assert.equal(answerWorkMail(done,c,'letter-credit_theft','name').state,done);
+});
+
+test('pay and team support never create a colleague; only explicit actual employer onboarding can enable them',()=>{
+ const s=life();
+ assert.ok(workplaceActionLock(s,c,'back_team'));assert.ok(workplaceActionLock(s,c,'negotiate_raise'));
+ for(const kind of ['back_team','negotiate_raise'] as const)assert.equal(performWorkplaceAction(s,c,kind,()=>{throw Error('unavailable review drew RNG')}).state,s);
+ const met=meetWorkplaceTeam(s,c);assert.ok(met.success,met.message);
+ const real=met.state,station=actualCareerStation(real,c)!;
+ const actors=real.relationships.filter(r=>r.workplaceEmployer===station.employer.id&&['Boss','Coworker'].includes(r.role));
+ assert.ok(actors.length===2&&actors.every(r=>r.currentPlanetId===station.employer.planetId));
+ const away={...real,relationships:real.relationships.map(r=>actors.some(a=>a.id===r.id)?{...r,currentPlanetId:'naboo'}:r)};
+ assert.equal(performWorkplaceAction(away,c,'back_team').state,away);
+ assert.equal(performWorkplaceAction(away,c,'negotiate_raise').state,away);
+ const support=performWorkplaceAction(real,c,'back_team');assert.ok(support.success,support.message);
+ assert.equal(support.state.actionsRemaining,real.actionsRemaining-1);assert.equal(support.state.relationships.length,real.relationships.length);
 });

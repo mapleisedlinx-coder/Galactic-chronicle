@@ -1,3 +1,5 @@
+import {historyFor} from './sharedLifeHistory';
+export {historyFor} from './sharedLifeHistory';
 import { recordPersonInteraction } from './people/personality';
 import { scholarshipDiscount } from './schoolBenefits';
 import { isLivingSpouseRelationship, isKinIneligibleForRomance } from './personal/relationships';
@@ -34,10 +36,6 @@ export const isFormer = (r: Person) => !r.married && ['Former Spouse','Former Pa
 export const isPeer = (r: Person) => ['Classmate','Friend'].includes(r.role);
 export const enabled = (s: Life) => s.alive && s.sandboxRules?.challenge == null;
 
-// Contact IDs can survive succession. The new player never inherits someone else's inbox.
-export function historyFor(s: Life, r: Person): SharedLife {
-  return r.sharedLife && r.sharedLife.owner === s.id ? r.sharedLife : { owner: s.id, moments: [], mail: {} };
-}
 export function remember(s: Life, r: Person, text: string): Person {
   if (!enabled(s)) return r;
   const h = historyFor(s,r);

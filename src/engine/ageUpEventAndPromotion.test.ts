@@ -1,10 +1,12 @@
-import {doCareerOperation} from '../testing/careerProofFixture';
+import {doCareerOperation,withFixtureTenure} from '../testing/careerProofFixture';
 import { applyAgeUpPromotionCheck, deferPromotionReminder, isPromotionReminderDeferred } from './simulation/promotionOffer';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
+import {createLocalFileFetcher} from '../testing/catalogFetcher';
+import {actualCareerStation} from './careerNetwork';
 import {
   ageUpYear,
   applyForJob,
@@ -16,6 +18,7 @@ import {
   getEraCycleEventsForEraAndFaction,
   getPromotionOptions,
   handleAgeUpEraEvent,
+  hydrateCatalogForEra,
   isEventPromotionFastTrackActive,
   promoteCharacter,
   selectRandomEraCycleEvent,
@@ -234,7 +237,7 @@ test('event promotion fast-track reduces tenure and merit friction for promotion
 });
 
 test('Age Up automatically checks promotion eligibility, populates pendingPromotionOffer, and allows promotion to next rank tier', async () => {
-  const catalog = await loadCatalogForEra('clone_wars');
+  const catalog = await hydrateCatalogForEra(BASE_CATALOG,'clone_wars',{fetcher:createLocalFileFetcher()});
   const starterJob = catalog.jobs.find(
     (j) =>
       j.id === 'cw_rep_navy_cadet' &&
@@ -273,12 +276,10 @@ test('Age Up automatically checks promotion eligibility, populates pendingPromot
   const applied = applyForJob(character, starterJob.id, catalog);
   assert.equal(applied.success, true, applied.message);
 
-  // Set yearsInCurrentJob high enough that advancing 1 year meets tenure
-  const preAgeUp: CharacterState = {
-    ...doCareerOperation(applied.state,catalog),
-    yearsInCurrentJob: 3,
-    pendingPromotionOffer: null,
-  };
+  // Controlled existing tenure is dated before doing actual earned work,
+  // so appointment identity and source receipts agree across the year boundary.
+  const dated=withFixtureTenure(applied.state,3);assert.ok(actualCareerStation(dated,catalog));
+  const preAgeUp: CharacterState = {...doCareerOperation(dated,catalog),pendingPromotionOffer:null};
 
   // Age Up with deterministic RNG (avoid death/event interruption)
   const aged = ageUpYear(preAgeUp, catalog, () => 0.99);
@@ -298,12 +299,14 @@ test('Age Up automatically checks promotion eligibility, populates pendingPromot
   const deferred = deferPromotionReminder(aged);
   assert.equal(deferred.pendingPromotionOffer, null);
   assert.equal(deferred.deferredPromotionOffer?.untilAge, aged.age + 3);
+  // Controlled future reminder boundary; do not manufacture additional work.
+  const future=(years:number)=>({...deferred,age:deferred.age+years,currentYear:deferred.currentYear+years,yearsInCurrentJob:deferred.yearsInCurrentJob+years,careerHistory:deferred.careerHistory.map(h=>h.endYear===null?{...h,yearsServed:h.yearsServed+years}:h)});
   for (const years of [0, 1, 2]) {
-    const later = {...deferred, age: deferred.age + years, yearsInCurrentJob: deferred.yearsInCurrentJob + years};
+    const later = future(years);
     assert.equal(applyAgeUpPromotionCheck(later, catalog).pendingPromotionOffer, null);
     assert.equal(evaluateAgeUpPromotionCheck(later, catalog).qualified, true);
   }
-  const afterThree = {...deferred, age: deferred.age + 3, yearsInCurrentJob: deferred.yearsInCurrentJob + 3};
+  const afterThree = future(3);
   assert.ok(applyAgeUpPromotionCheck(afterThree, catalog).pendingPromotionOffer);
   assert.equal(isPromotionReminderDeferred(deferred, {...aged.pendingPromotionOffer!, eligibleJobIds:['new-eligible-branch']}), false);
   assert.equal(isPromotionReminderDeferred({...deferred, id:'different-heir'}, aged.pendingPromotionOffer!), false);

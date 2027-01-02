@@ -40,6 +40,7 @@ import {
 } from './engine';
 import { performMilitaryLifeAction } from './livingGalaxyOverhaul';
 import {annualRates} from './simulation/annualEconomy';
+import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
 import {catalogForCharacter} from './governance/registry';
 import {
   checkDiplomaticSummitAccess,
@@ -734,6 +735,10 @@ test('Enacted Senate floor bills and Draft Legislation statutes live-modify play
   );
   state.currentJobId = senatorJob.id;
   state.highestRankTier = Math.max(6, senatorJob.rankTier);
+  state.careerHistory=[{jobId:senatorJob.id,title:senatorJob.title,factionId:senatorJob.faction,rankTier:senatorJob.rankTier,startYear:state.currentYear-1,endYear:null,yearsServed:1}];
+  state.yearsInCurrentJob=1;
+  state=syncCareerNetwork(state,catalog);
+  assert.ok(actualCareerStation(state,catalog),'controlled cabinet appointment must have a verified employer');
   state.credits = 50000;
   state.stats.intellect = 88;
   state.stats.charisma = 82;
@@ -741,6 +746,7 @@ test('Enacted Senate floor bills and Draft Legislation statutes live-modify play
 
   const baseTravelFare = getTravelCost(state, 'naboo', catalog);
   const baseBreakdown = getAnnualEconomyBreakdown(state, catalog);
+  assert.ok(baseBreakdown.salary>0,'verified appointment earns the base salary before law enactment');
 
   // 1) Draft Legislation: Hyperspace Trade & Tariff Charter enacts live law (-15% fares, +6% salary, -6% taxes/living)
   const tradeRes = performPoliticalAction(

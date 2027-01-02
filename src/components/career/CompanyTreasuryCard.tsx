@@ -76,6 +76,15 @@ export function CompanyTreasuryCard({state,catalog,snapshot,commit}:{state:Chara
     </section>
     {b.lastAnnual ? <><Receipt value={b.lastAnnual} title="Last actual annual settlement" testId="business-last-annual-receipt"/><RegionalExposureList sites={b.lastAnnual.marketSites} kind="settled" pid="company-settled"/></> : <p className="text-xs text-[#CBD5E1]">No actual treasury settlement recorded yet. Historical charts do not imply a current cash balance.</p>}
     {b.lastAction&&<Receipt value={b.lastAction} title="Most recent recorded transfer or operation" testId="business-last-action-receipt"/>}
+    {b.lastTenderOutcome&&(()=>{const outcome=b.lastTenderOutcome;return <details data-testid="business-last-tender-outcome" data-outcome={outcome.kind} className="rounded-lg border border-white/15 bg-[#0B1722] p-2.5 text-xs space-y-2">
+      <summary className="min-h-[44px] flex items-center cursor-pointer text-sm font-semibold text-[#CBD5E1]">Last actual tender · {outcome.kind} · {formatGalacticYear(outcome.year)}</summary>
+      <p>{outcome.tender.deliverable} · {catalog.planets.find(p=>p.id===outcome.tender.planetId)?.name??'Recorded location'}</p>
+      <p data-testid="business-tender-actual-margin">Actual company procurement {cr(outcome.tender.cost)} · actual paid company payout {cr(outcome.payout)} · signed contract margin {signed(outcome.netMargin)} (before general annual overhead).</p>
+      {outcome.operatingReceipt&&<p>Recorded operating evidence · {formatGalacticYear(outcome.operatingReceipt.year)} · paid obligations {cr(outcome.operatingReceipt.operatingPaid)} / {cr(outcome.operatingReceipt.operatingDue)}.</p>}
+      {outcome.kind!=='delivered'&&<p>Procurement remains a company expense. No payout or refund is implied.</p>}
+      <p>Company funds only, separate from your household balance.</p>
+    </details>})()}
+
     <section data-testid="business-capital-transfer" className="rounded-lg border border-white/15 p-3 space-y-2 text-xs">
       <h4 className="text-sm font-bold text-white inline-flex items-center gap-1.5"><Wallet size={16} aria-hidden="true"/> Owner capital transfer</h4>
       <p className="text-[#CBD5E1]">Contribute personal cash, return documented private capital when permitted, or pay operating arrears from company cash. A returned contribution is not a dividend.</p>

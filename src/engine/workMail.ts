@@ -1,3 +1,6 @@
+import {actualCareerStation} from './careerNetwork';
+import {workplaceSourceMatches,workplaceArcMatches} from './workplace/stories';
+import {getLocalWorkplaceRoster} from './workplace/team';
 import { actionCostLabel } from './actionCostLabel';
 import { isJobAgeEligible } from './ageAndRoleGates';
 import { ADULT_AGE } from './enginePrimitives';
@@ -13,7 +16,7 @@ import { applyScaledStatMods } from './statGrowth';
 import type { CharacterState as Life, GameCatalog } from './types';
 import { workLetters } from './workLetters';
 import {
-  WORKPLACE_ARCS, claimWorkplaceConsequence, ensureWorkplaceState, getNextAvailableWorkplaceArcId, getWorkplaceRoster,
+  WORKPLACE_ARCS, claimWorkplaceConsequence, ensureWorkplaceState, getNextAvailableWorkplaceArcId,
   isWorkplaceConsequenceReady, resolveWorkplaceArcChoice, startWorkplaceArc, workplaceContact,
   type WorkplaceMemory, type WorkReply, type WorkplaceArcId, type WorkplaceChoiceId,
 } from './workplaceStories';
@@ -43,7 +46,7 @@ function assistance(s: Life, m: WorkplaceMemory) {
 }
 
 // The preview and receipt share cap-aware deltas. Only commit spends an action or writes a log.
-function effects(s: Life, m: WorkplaceMemory, reply: WorkReply) {
+function effects(s: Life,c:GameCatalog, m: WorkplaceMemory, reply: WorkReply) {
   const scene = workLetters[m.id];
   const person = workplaceContact(s.relationships,m);
   const style = m.reputationTag;
@@ -68,7 +71,7 @@ function effects(s: Life, m: WorkplaceMemory, reply: WorkReply) {
   }
   const delta=(value:number,n:number) => clampInteger(value+n,0,100)-value;
   heat=delta(s.galactic_heat ?? 0,heat);
-  merit=delta(s.promotionMerit ?? 0,merit);
+  merit=!m.sourceInvalid&&workplaceSourceMatches(s,c,m.appointment)?delta(s.promotionMerit ?? 0,merit):0;
   morale=delta(s.stats.morale,morale);
   bond=person ? delta(person.affinity,bond) : 0;
   const detail = [actionCostLabel(s,cost,0), reference && 'Raise reference',
@@ -77,14 +80,14 @@ function effects(s: Life, m: WorkplaceMemory, reply: WorkReply) {
   return {person,cost,help,cash,heat,bond,morale,merit,reference,detail};
 }
 
-function letterItem(s: Life, m: WorkplaceMemory): WorkItem {
+function letterItem(s: Life,c:GameCatalog, m: WorkplaceMemory): WorkItem {
   const scene = workLetters[m.id];
   const contact = workplaceContact(s.relationships,m);
   const choices: Answer[] = [];
   for (const id of ['crew','deal','name'] as const) {
     const path = id === 'name' ? scene.byName[m.reputationTag] : scene[id];
     if (!path) continue;
-    const {cost,help,detail} = effects(s,m,id);
+    const {cost,help,detail} = effects(s,c,m,id);
     choices.push({
       id,label:path[0],detail,
       reason:id === 'name' ? 'Reputation · ' + m.reputationTag : help && 'Covered by ' + help,
@@ -116,19 +119,22 @@ export function workMail(s: Life, c: GameCatalog): WorkItem[] {
   }
   // No new event queue, forced dialog, or expiry. Unread old letters survive a job change.
   for (const m of [...wp.memories].reverse()) {
-    if (!m.reply && wp.completedArcIds.includes(m.id) && m.age < s.age) items.push(letterItem(s,m));
+    if (!m.reply && wp.completedArcIds.includes(m.id) && m.age < s.age) items.push(letterItem(s,c,m));
   }
   const job = getJobById(c,s.currentJobId);
-  const id = arc?.id ?? (job && isJobAgeEligible(s.age,job) && getNextAvailableWorkplaceArcId(s));
+  const station=actualCareerStation(s,c),local=!!station&&station.employer.planetId===s.currentPlanetId;
+  const id = arc?.id ?? (local&&job&&isJobAgeEligible(s.age,job)&&getNextAvailableWorkplaceArcId(s));
   if (id && (!arc || arc.stage === 'decide')) {
+    const current=arc?workplaceArcMatches(s,c,arc):local;
+    if(arc&&current&&!local)return items;
     const def=WORKPLACE_ARCS[id];
-    const team=getWorkplaceRoster(s);
+    const team=getLocalWorkplaceRoster(s,c);
     const person=def.preferredRole==='Rival'?team.rival:def.preferredRole==='Boss'?team.boss:team.coworker;
     items.push({
       key:'decision-'+id, kind:'decision', arc:id, title:def.title,
       source:arc ? arc.counterpartName+' · '+arc.jobTitle : (person?.name ?? def.preferredRole)+' · '+job!.title,
       text:def.setup, choices:Object.values(def.choices).map(o=>({
-        id:o.id,label:o.label,detail:'Free · '+signed(Math.min(o.meritImmediate,100-(s.promotionMerit ?? 0)))+' merit · '+o.reputationTag,
+        id:o.id,label:o.label,detail:'Free · '+(current?signed(Math.min(o.meritImmediate,100-(s.promotionMerit ?? 0)))+' merit':'Historical record · no current-grade merit')+' · '+o.reputationTag,
       })),
     });
   }
@@ -157,7 +163,7 @@ export function answerWorkMail(s: Life,c: GameCatalog,key: string,choice: string
   const scene=workLetters[m.id];
   const path=action === 'name' ? scene.byName[m.reputationTag] : scene[action];
   if (!path) return stale(s);
-  const fx=effects(s,m,action);
+  const fx=effects(s,c,m,action);
   const spend=fx.cost ? spendActionPoint(s,'workplace:letter') : undefined;
   if (spend && !spend.allowed) return stale(s,spend.message);
   const next=spend?.state ?? s;

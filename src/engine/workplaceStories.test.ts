@@ -145,19 +145,18 @@ test('interactive promotion review evaluates requirements and applies chosen rev
   assert.equal(readySummary.eligible, true);
   assert.ok(readySummary.nextJob);
 
-  const promoted = conductPromotionReview(
-    readyState,
-    catalog,
-    'negotiate',
-    readySummary.nextJob!.id,
-    undefined,
-    () => 0.05
-  );
+  // This authored courier-to-pilot promotion changes the actual employer
+  // specialty. The old civic supervisor cannot award flight pay terms.
+  const optional=readySummary.approaches.find(a=>a.id==='negotiate')!;
+  assert.match(optional.lock??'',/changes employer/i);
+  assert.equal(conductPromotionReview(readyState,catalog,'negotiate',readySummary.nextJob!.id,undefined,()=>{throw Error('unavailable review drew RNG');},optional.ticket).state,readyState);
+  const ordinary=readySummary.approaches.find(a=>a.id==='record')!;
+  const promoted = conductPromotionReview(readyState,catalog,'record',readySummary.nextJob!.id,undefined,()=>.05,ordinary.ticket);
   assert.equal(promoted.success, true);
   assert.equal(promoted.state.currentJobId, readySummary.nextJob!.id);
   assert.equal(promoted.state.apexPromotionProof,undefined);
   assert.equal(promoted.state.workplace?.reviewsPassed, 1);
-  assert.ok((promoted.state.workplace?.salaryBonusPct ?? 0) >= 6);
+  assert.equal(promoted.state.workplace?.salaryBonusPct ?? 0,0);
   assert.ok(promoted.state.chronicle.some((e) => e.id.startsWith('workplace_review_')));
 });
 

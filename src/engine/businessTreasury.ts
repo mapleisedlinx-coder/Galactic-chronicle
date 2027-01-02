@@ -11,11 +11,17 @@ export interface BusinessOperatingReceipt extends BusinessCashReceipt {
   ownerCompensation:number;ownerDividend:number;operatingDue:number;operatingPaid:number;arrearsPaid:number;retained:number;marketSites?:EconomicExposure[];
 }
 export interface BusinessTender {
-  id:string;charterId:string;ownerId:string;year:number;dueYear:number;planetId:string;eraId:string;industryId:string;agencyName:string;deliverable:string;cost:number;payout:number;procurementReceipt:BusinessCashReceipt;
+  id:string;charterId:string;ownerId:string;year:number;dueYear:number;planetId:string;eraId:string;industryId:string;agencyName:string;deliverable:string;cost:number;payout:number;procurementReceipt:BusinessCashReceipt;sourceRoute?:string;branchId?:string;branchOpenedYear?:number;controllerId?:string;
+}
+/** An historical outcome is not an entitlement to another payment. The source
+ * procurement and actual delivery receipts survive later cash actions. */
+export interface BusinessTenderOutcome {
+ tender:BusinessTender;year:number;route:string;kind:'delivered'|'withdrawn'|'expired';payout:number;netMargin:number;
+ operatingReceipt?:BusinessOperatingReceipt;deliveryReceipt?:BusinessCashReceipt;
 }
 export interface BusinessTreasuryState {
   version:1;charterId:string;cash:number;arrears:number;contributed:number;returnedCapital:number;quarantined?:true;
-  lastAnnual?:BusinessOperatingReceipt;lastAction?:BusinessCashReceipt;tender?:BusinessTender;
+  lastAnnual?:BusinessOperatingReceipt;lastAction?:BusinessCashReceipt;tender?:BusinessTender;lastTenderOutcome?:BusinessTenderOutcome;
 }
 export const MAX_GOV_CONTRACT_PAYOUT=120_000;
 const maximum=Number.MAX_SAFE_INTEGER;
@@ -35,6 +41,38 @@ const validReceipt=(r:BusinessCashReceipt,owner:string):boolean=>{
   }
   return cash===r.closingCash&&arrears===r.closingArrears&&contributed===r.closingContributed&&returned===r.closingReturnedCapital;
 };
+export const businessTenderBranchId=(planetId:string,openedYear:number,headquarters:boolean)=>JSON.stringify([planetId,openedYear,headquarters]);
+function validTender(t:BusinessTender,charterId:string){
+ if(!t||!text(t.id,700)||t.charterId!==charterId||!text(t.ownerId)||!integer(t.year,-maximum)||t.dueYear!==t.year+1||!text(t.planetId)||!text(t.eraId)||!text(t.industryId)||!text(t.agencyName)||!text(t.deliverable)||!integer(t.cost,1)||!integer(t.payout,1)||t.payout>MAX_GOV_CONTRACT_PAYOUT||t.cost!==Math.max(1,Math.round(t.payout*.35))||t.cost>=t.payout||t.id!=='tender/'+charterId+'/'+t.ownerId+'/'+t.year)return false;
+ const hasSite=t.sourceRoute!==undefined||t.branchId!==undefined||t.branchOpenedYear!==undefined||t.controllerId!==undefined;
+ if(hasSite&&(!text(t.controllerId)||!text(t.sourceRoute,512)||!integer(t.branchOpenedYear,-maximum)||t.branchOpenedYear!>t.year||!([false,true].some(hq=>t.branchId===businessTenderBranchId(t.planetId,t.branchOpenedYear!,hq)))))return false;
+ const p=t.procurementReceipt;
+ if(!validReceipt(p,charterId)||p.referenceId!==t.id||p.year!==t.year||p.lines.length!==1)return false;
+ const line=p.lines[0];
+ return line.source==='tender-procurement'&&line.cashDelta===-t.cost&&line.householdDelta===0&&line.arrearsDelta===0&&p.openingArrears===0;
+}
+/** A fully settled operating year counts, not a projected balance or new owner
+ * contribution. A management-pay line with zero household delta is external
+ * payroll; actual founder wages are not counted twice as operating expenses. */
+export function tenderOperatingProof(t:BusinessTender,r:BusinessOperatingReceipt|undefined,year:number):r is BusinessOperatingReceipt{
+ if(!r||!validReceipt(r,t.charterId)||r.year<t.dueYear||r.year>year||r.year>t.dueYear+1||!integer(r.operatingDue,1)||r.operatingPaid!==r.operatingDue||r.closingArrears!==0)return false;
+ const receipts=r.lines.filter(l=>l.source==='operating-receipts');
+ const suppliers=r.lines.filter(l=>l.source==='operating-cost'),external=r.lines.filter(l=>l.source==='management-pay'&&l.householdDelta===0);
+ if(receipts.length!==1||receipts[0].cashDelta<=0||receipts[0].arrearsDelta!==0||receipts[0].householdDelta!==0||suppliers.length!==1||external.length>1)return false;
+ const costs=[...suppliers,...external];
+ return costs.every(l=>l.cashDelta<=0&&l.arrearsDelta===0&&l.householdDelta===0)&&-costs.reduce((n,l)=>n+l.cashDelta,0)===r.operatingPaid;
+}
+export function readBusinessTenderOutcome(raw:unknown,charterId:string,year?:number):BusinessTenderOutcome|undefined{
+ if(!raw||typeof raw!=='object')return;
+ const r=raw as BusinessTenderOutcome,t=r.tender;
+ if(!validTender(t,charterId)||!integer(r.year,-maximum)||r.year<t.year||year!==undefined&&r.year>year||!text(r.route,512)||!['delivered','withdrawn','expired'].includes(r.kind)||!integer(r.payout)||r.netMargin!==r.payout-t.cost)return;
+ if(r.kind==='delivered'){
+  const d=r.deliveryReceipt;
+  if(r.payout!==t.payout||r.year<t.dueYear||r.year>t.dueYear+1||!tenderOperatingProof(t,r.operatingReceipt,r.year)||!d||!validReceipt(d,charterId)||d.year!==r.year||d.referenceId!==t.id||d.lines.length!==1)return;
+  const l=d.lines[0];if(l.source!=='tender-delivery'||l.cashDelta!==r.payout||l.householdDelta!==0||l.arrearsDelta!==0)return;
+ }else if(r.payout!==0||r.deliveryReceipt!==undefined||r.operatingReceipt!==undefined)return;
+ return {tender:t,year:r.year,route:r.route,kind:r.kind,payout:r.payout,netMargin:r.netMargin,...(r.kind==='delivered'?{operatingReceipt:r.operatingReceipt,deliveryReceipt:r.deliveryReceipt}:{})};
+}
 export function sanitizeBusinessTreasury(raw:unknown,charterId:string):BusinessTreasuryState|undefined{
   if(raw===undefined)return undefined;
   if(!raw||typeof raw!=='object')return undefined;
@@ -46,23 +84,29 @@ export function sanitizeBusinessTreasury(raw:unknown,charterId:string):BusinessT
   const latest=b.lastAction&&(!b.lastAnnual||b.lastAction.year>=b.lastAnnual.year)?b.lastAction:b.lastAnnual;
   if(!b.quarantined&&!latest&&(b.cash!==0||b.arrears!==0||b.contributed!==0||b.returnedCapital!==0||b.tender!==undefined))return undefined;
   if(latest&&(latest.closingCash!==b.cash||latest.closingArrears!==b.arrears||latest.closingContributed!==b.contributed||latest.closingReturnedCapital!==b.returnedCapital))return undefined;
-  if(b.tender){const t=b.tender,p=t.procurementReceipt;
-   if(!text(t.id,700)||t.charterId!==charterId||!text(t.ownerId)||!integer(t.year,-maximum)||t.dueYear!==t.year+1||!text(t.planetId)||!text(t.eraId)||!text(t.industryId)||!text(t.agencyName)||!text(t.deliverable)||!integer(t.cost,1)||!integer(t.payout,1)||t.payout>MAX_GOV_CONTRACT_PAYOUT||t.cost!==Math.max(1,Math.round(t.payout*.35))||t.cost>=t.payout||t.id!=='tender/'+charterId+'/'+t.ownerId+'/'+t.year)return undefined;
-   if(!latest||latest.year<t.year||!validReceipt(p,charterId)||p.referenceId!==t.id||p.year!==t.year||p.lines.length!==1)return undefined;
-   const line=p.lines[0];if(line.source!=='tender-procurement'||line.cashDelta!==-t.cost||line.householdDelta!==0||line.arrearsDelta!==0||p.openingArrears!==0)return undefined;
+  if(b.tender){const t=b.tender;
+   if(!validTender(t,charterId)||!latest||latest.year<t.year)return undefined;
    if(latest.year===t.year&&latest.lines.some(l=>l.source==='tender-procurement')&&latest.referenceId!==t.id)return undefined;
   }
+  // An imported historical annotation cannot create money and cannot erase a
+  // valid monetary book. Pending procured obligations remain strict.
+  const {lastTenderOutcome:rawOutcome,...core}=b;
+  const outcome=b.quarantined?undefined:readBusinessTenderOutcome(rawOutcome,charterId);
+  const safe={...core,...(outcome?{lastTenderOutcome:outcome}:{})};
   // Provenance is optional annotation, not proof of money. A malformed imported
   // annotation must not discard a previously reconciled legitimate cash book.
   if(b.lastAnnual?.marketSites!==undefined){
     const {marketSites,...receipt}=b.lastAnnual,clean=sanitizeEconomicExposures(marketSites,receipt.year)?.filter(v=>v.channel==='business');
-    return {...b,lastAnnual:{...receipt,...(clean?.length?{marketSites:clean}:{})}};
+    return {...safe,lastAnnual:{...receipt,...(clean?.length?{marketSites:clean}:{})}};
   }
-  return {...b};
+  return safe;
 }
 export function restoreBusinessTreasury(raw:unknown,charterId:string,currentYear?:number):BusinessTreasuryState|undefined{
   if(raw===undefined)return undefined;
-  const valid=sanitizeBusinessTreasury(raw,charterId);if(valid&&(!Number.isSafeInteger(currentYear)||[valid.lastAnnual?.year,valid.lastAction?.year,valid.tender?.year].every(year=>year===undefined||year<=currentYear!)))return valid;
+  const valid=sanitizeBusinessTreasury(raw,charterId);if(valid&&(!Number.isSafeInteger(currentYear)||[valid.lastAnnual?.year,valid.lastAction?.year,valid.tender?.year].every(year=>year===undefined||year<=currentYear!))){
+    if(valid.lastTenderOutcome&&currentYear!==undefined&&valid.lastTenderOutcome.year>currentYear){const {lastTenderOutcome:_,...rest}=valid;return rest;}
+    return valid;
+  }
   // Invalid new-format money is not a legacy zero balance. Lock the company
   // instead of silently erasing known arrears or issuing fresh funds on import.
   const damaged=raw&&typeof raw==='object'?raw as Partial<BusinessTreasuryState>:undefined;

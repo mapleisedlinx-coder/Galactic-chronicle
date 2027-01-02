@@ -1,3 +1,4 @@
+import {verifiedCareerStation,verifiedOpenCareerRow,recordAssignedServiceAppointment} from './careerStationCore';
 import type { CharacterState, GameCatalog, JobData } from './types';
 import { getJobMinimumAge } from './ageAndRoleGates';
 import { getJobById } from './catalogIndex';
@@ -56,11 +57,20 @@ export function syncServicePosting(s:CharacterState,c:GameCatalog,initialize=fal
  const o=s.serviceObligation??(initialize?initialObligation(s,c):undefined);
  if(!o||o.status==='released')return s;
  if(o.status==='active'){
-   if(s.factionId!==o.factionId || !belongsToService(o,getJobById(c,s.currentJobId),c)){
+   const assigned=getJobById(c,s.currentJobId);
+   if(s.factionId!==o.factionId || !belongsToService(o,assigned,c)){
      // Historical regime change or dismissal is not voluntary desertion.
      return {...s,serviceObligation:{...o,status:'released'}};
    }
-   return s;
+   if(!assigned||verifiedCareerStation(s,c,assigned)||s.careerNetwork?.active)return s;
+   const row=verifiedOpenCareerRow(s,assigned);if(!row)return s;
+   const required=getRequiredPlanetsForJob(assigned,c);
+   // A legacy service record may not identify a former unbound work site after
+   // travel. Recover from a fixed site or from an exact recorded appointment
+   // with no subsequent recorded departure, never from raw currentJobId alone.
+   const travelled=(s.expansionState?.travelHistory??[]).some(v=>v.year>=row.startedYear&&v.mode!=='birth'&&v.mode!=='stationed'&&!!v.fromPlanetId);
+   const planet=required.length===1?required[0].id:!travelled?s.currentPlanetId:undefined;
+   return planet?recordAssignedServiceAppointment(s,c,assigned,planet):s;
  }
  const job=getJobById(c,o.entryJobId);
  if(!job||!job.era.includes(s.eraId)||s.factionId!==o.factionId||s.world?.collapsed.includes(o.factionId))
@@ -75,10 +85,11 @@ export function syncServicePosting(s:CharacterState,c:GameCatalog,initialize=fal
  const forceAlignment=job.requirements.force.requiredSensitive&&aligned?.length?(aligned.includes('dark')?-35:aligned.includes('light')?35:0):s.forceAlignment;
  const start={jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:s.currentYear,endYear:null,yearsServed:0};
  const chronicle=prependChronicle({id:makeLogId('service_posting',s.currentYear,s.age,s.chronicle.length+1),year:s.currentYear,age:s.age,type:'career',title:'Assigned service: '+job.title,body:'Your upbringing or construction prepared you for this posting. You can pursue a different life as an adult, but early departure carries a serious release penalty.'+(destination?' Your institution arranged your posting on '+destination.name+'.':'')},s.chronicle);
- return syncYearlyApCapacity({...s,stats,factionRep:rep,currentPlanetId:destination?.id??s.currentPlanetId,forceAlignment,forceLevel:job.requirements.force.requiredSensitive?Math.max(s.forceLevel,job.requirements.force.minForceLevel??0):s.forceLevel,
+ const assignedState:CharacterState={...s,stats,factionRep:rep,currentPlanetId:destination?.id??s.currentPlanetId,forceAlignment,forceLevel:job.requirements.force.requiredSensitive?Math.max(s.forceLevel,job.requirements.force.minForceLevel??0):s.forceLevel,
    currentJobId:job.id,yearsInCurrentJob:0,promotionMerit:0,highestRankTier:Math.max(s.highestRankTier??1,job.rankTier),
    careerHistory:[...closeCurrentCareerEntry(s.careerHistory,s.currentYear),start],chronicle,
-   serviceObligation:{...o,status:'active',assignedYear:s.currentYear}},c,{refillOnIncrease:true});
+   serviceObligation:{...o,status:'active',assignedYear:s.currentYear}};
+ return syncYearlyApCapacity(recordAssignedServiceAppointment(assignedState,c,job,assignedState.currentPlanetId),c,{refillOnIncrease:true});
 }
 export function quoteServiceExit(s:CharacterState,c:GameCatalog,target?:JobData|null) {
  const o=s.serviceObligation;

@@ -1,8 +1,10 @@
 import { forkPromotionGoal } from './promotionGoal';
+import {forkCareerProjects} from './careerWork/projectModel';
 import {forkCreditDebt} from './creditBook';
 import {forkGuardianRescue} from './childMortality';
 import {forkSovereignScenario} from './sovereignScenario/model';
 import {forkSovereignTreasury} from './sovereignScenario/treasury';
+import {forkProfessionMastery} from './professionMastery';
 import {forkCareerProof} from './governance/apexProof';
 import {forkElectionJurisdiction} from './elections/jurisdiction';
 import {forkAllegianceReview,forkLastAllegianceChange} from './allegianceReview';
@@ -108,6 +110,8 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   life.sovereignScenario=forkSovereignScenario(before,life);
   life.sovereignTreasury=forkSovereignTreasury(before,life);
   life.apexPromotionProof=forkCareerProof(before,life);
+  life.professionMastery=forkProfessionMastery(before,life);
+  life.careerProject=forkCareerProjects(before,life);
   life.promotionGoal = forkPromotionGoal(before,life);
   life.interwoven = forkInterwoven(before,life);
   life.formative = forkFormative(before,life);

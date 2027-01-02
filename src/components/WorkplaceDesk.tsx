@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   Briefcase,
@@ -9,10 +9,13 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { activeEmployer,careerAttendance } from '../engine/careerNetwork';
+import { careerAttendance } from '../engine/careerNetwork';
+import { CareerProjectCard } from './career/CareerProjectCard';
+import { useGameState } from '../context/GameStateContext';
+import { lifeDecisionBusy } from '../engine/lifeAvailability';
+import { actionCostLabel } from '../engine/actionCostLabel';
 import { CareerWorkCard } from './career/CareerWorkCard';
 import { getAnnualEconomyBreakdown } from '../engine/simulation/annualEconomy';
-import { hasActionPoints } from '../engine/actionPoints';
 import { playDatapadTone } from '../engine/sound';
 import {
   WORKPLACE_ARCS,
@@ -22,13 +25,15 @@ import {
   getNextAvailableWorkplaceArcId,
   getPromotionReviewSummary,
   raiseForecast,
-  getWorkplaceRoster,
+  getLocalWorkplaceRoster,
+  meetWorkplaceTeamLock,
+  workplaceActionLock,
+  workplaceArcMatches,
   isWorkplaceConsequenceReady,
   meetWorkplaceTeam,
   performWorkplaceAction,
   resolveWorkplaceArcChoice,
   startWorkplaceArc,
-  type PromotionReviewApproach,
   type WorkplaceChoiceId,
 } from '../engine/workplaceStories';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -47,10 +52,12 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   commit,
   onOpenJobsBoard,
 }) => {
+  const {latestStateRef}=useGameState();
   const [feedback, setFeedback] = useState<{ text: string; tone: 'confirm' | 'alert' } | null>(null);
+  useEffect(()=>setFeedback(null),[state.id,state.currentYear,state.timeline?.id]);
 
   const wp = useMemo(() => ensureWorkplaceState(state), [state]);
-  const roster = useMemo(() => getWorkplaceRoster(state), [state]);
+  const roster = useMemo(() => getLocalWorkplaceRoster(state,catalog), [state,catalog]);
   const review = useMemo(() => getPromotionReviewSummary(state, catalog), [state, catalog]);
   const nextArcId = useMemo(() => getNextAvailableWorkplaceArcId(state), [state]);
   const consequenceReady = isWorkplaceConsequenceReady(state);
@@ -58,14 +65,11 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
 
   if (!state.alive || state.prison || !commit) return null;
 
-  const locked = Boolean(
-    state.pendingEventId ||
-      state.pendingTransitionId ||
-      state.pendingCareerMilestoneId ||
-      state.pendingPromotionOffer
-  );
+  const locked=lifeDecisionBusy(state)||!!state.pendingProceduralEvent||!!state.retirement;
   const attendance=careerAttendance(state,catalog);
-  const canSpendAp = !locked && !attendance.dutyLock && hasActionPoints(state);
+  const backTeamLock=workplaceActionLock(state,catalog,'back_team');
+  const raiseLock=workplaceActionLock(state,catalog,'negotiate_raise');
+  const meetLock=meetWorkplaceTeamLock(state,catalog);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apCostLabel = unlimited ? '0 AP' : '1 AP';
 
@@ -83,9 +87,16 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
     commit(res.state, res.message, 'confirm');
   };
 
+  const runCurrent=(run:(live:CharacterState)=>{success:boolean;state:CharacterState;message:string},tone:'confirm'|'promote'|'alert'='confirm')=>{
+    const latest=latestStateRef.current;
+    if(latest!==state){setFeedback({text:'Your appointment or work terms changed. Review the current options.',tone:'alert'});return;}
+    runCommit(run(latest),tone);
+  };
+
   if (!review.currentJob) {
     return (
       <>
+      <CareerProjectCard state={state} catalog={catalog} commit={commit} />
       <CareerWorkCard state={state} catalog={catalog} commit={commit} />
       <section
         data-testid="workplace-desk"
@@ -118,35 +129,15 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
   }
 
   const activeArc = wp.activeArc;
-  const formerArc=activeArc&&(activeArc.employerId?activeEmployer(state,catalog)?.id!==activeArc.employerId:state.currentJobId!==activeArc.jobId);
+  const formerArc=activeArc&&!workplaceArcMatches(state,catalog,activeArc);
   const activeArcDef = activeArc ? WORKPLACE_ARCS[activeArc.id] : null;
   const nextArcDef = !activeArc && nextArcId ? WORKPLACE_ARCS[nextArcId] : null;
   const teamRaisedThisYear = wp.lastSupportYear === state.currentYear;
   const raiseAskedThisYear = wp.lastRaiseYear === state.currentYear;
 
-  const forecast = raiseForecast(state,wp);
+  const forecast = raiseForecast(state,wp,catalog);
 
-  const reviewApproaches: Array<{
-    id: PromotionReviewApproach;
-    label: string;
-    detail: string;
-  }> = [
-    {
-      id: 'record',
-      label: 'Lead with Your Record',
-      detail: 'Earned promotion if requirements still hold · +6 morale · +6 Boss bond',
-    },
-    {
-      id: 'negotiate',
-      label: 'Negotiate Senior Pay',
-      detail: `Charisma & Boss check (${review.bossBacking} bond) · +6% permanent raise & uplift`,
-    },
-    {
-      id: 'mandate',
-      label: 'Pitch Bold Mandate',
-      detail: `Skill & Team check (${review.teamBacking} bond) · +15 next-rank merit & +4 rep`,
-    },
-  ];
+  const reviewApproaches=review.approaches;
 
   return (
     <section
@@ -171,9 +162,9 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               </>
             )}
           </div>
-          <h3 className="text-base font-bold text-white truncate">{review.currentJob.title}</h3>
+          <h3 className="text-base font-bold text-white break-words">{review.currentJob.title}</h3>
           {attendance.dutyLock&&<p data-testid="workplace-away-lock" className="text-xs text-[#F4D18C]">{attendance.dutyLock}</p>}
-          {activeEmployer(state,catalog)&&<p data-testid="workplace-employer" className="text-xs leading-snug text-[#CBD5E1]">{activeEmployer(state,catalog)?.name}</p>}
+          {review.employerName&&<p data-testid="workplace-employer" className="text-xs leading-snug text-[#CBD5E1] break-words">{review.employerName}{review.postingPlanetId?' · '+(catalog.planets.find(p=>p.id===review.postingPlanetId)?.name??'Recorded station'):''}</p>}
         </div>
 
         <div className="text-right font-mono-tabular">
@@ -186,6 +177,92 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               : `${state.yearsInCurrentJob} yr served · Merit ${state.promotionMerit ?? 0}/100`}
           </div>
         </div>
+      </div>
+
+      <CareerProjectCard state={state} catalog={catalog} commit={commit} />
+      {/* Transparent Promotion Checklist & Interactive Promotion Review */}
+      <div
+        data-testid="workplace-promotion-review"
+        className={`rounded-xl border p-3 space-y-2.5 ${
+          review.eligible
+            ? 'border-[#E0A43E]/55 bg-[#17120A]'
+            : 'border-white/[0.09] bg-[#0A1019]'
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
+            <Award
+              className={`w-4 h-4 ${review.eligible ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'}`}
+              aria-hidden="true"
+            />
+            <span>
+              {review.nextJob
+                ? `Next Rank: ${review.nextJob.title} (Tier ${review.nextJob.rankTier})`
+                : 'No current promotion branch'}
+            </span>
+          </div>
+          {review.nextJob && (
+            <span className="font-mono-tabular text-[11px] font-semibold text-[#4EBA87]">
+              {review.projectedNextSalary.toLocaleString()} cr/yr estimate
+            </span>
+          )}
+        </div>
+
+        {review.checks.length > 0 && (
+          <div className="space-y-1.5" data-testid="workplace-review-checklist">
+            <p className="text-xs text-[#CBD5E1]">Requirements for this exact next appointment; unmet items first.</p>
+            {[...review.checks].sort((a,b)=>Number(a.met)-Number(b.met)).map((chk) => (
+              <span
+                key={chk.id}
+                data-testid={'workplace-review-check-'+chk.id}
+                data-met={String(chk.met)}
+                className={`flex items-start gap-1 text-[11px] font-mono-tabular px-2 py-1 rounded-md border ${
+                  chk.met
+                    ? 'border-[#4EBA87]/40 bg-[#0D211A] text-[#A7F3D0]'
+                    : 'border-white/10 bg-[#111927] text-[#CBD5E1]'
+                }`}
+              >
+                {chk.met ? (
+                  <CheckCircle2 className="w-3 h-3 text-[#4EBA87]" aria-hidden="true" />
+                ) : (
+                  <Circle className="w-3 h-3 text-[#64748B]" aria-hidden="true" />
+                )}
+                <span className="break-words min-w-0">{chk.met?'Met':'Missing'} · {chk.label}: {chk.detail}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
+        {!review.eligible&&review.reasons.length>0&&<ul data-testid="workplace-review-blockers" className="text-xs text-[#F4D18C] space-y-1">{review.reasons.map((reason,i)=><li key={i} className="break-words">• {reason}</li>)}</ul>}
+        {review.eligible && review.nextJob ? (
+          <div className="space-y-2 pt-1">
+            <p className="text-xs text-[#F5E6C8]">
+              The actual appointment requirements are met. Review the available approaches; no promotion is automatic.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {reviewApproaches.map((app) => (
+                <button
+                  key={app.id}
+                  type="button"
+                  data-testid={`promo-review-${app.id}`}
+                  data-review-actor={app.actorId} data-ap={app.ap}
+                  disabled={!!app.lock||locked}
+                  onClick={()=>runCurrent(live=>conductPromotionReview(live,catalog,app.id,review.nextJob?.id,undefined,undefined,app.ticket),'promote')}
+                  className="min-h-[44px] rounded-lg border border-[#E0A43E]/55 bg-[#241B0D] hover:border-[#FCD34D] px-3 py-2 text-left transition-colors disabled:opacity-45"
+                >
+                  <div className="text-xs font-bold text-[#FDE68A]">{app.label}</div>
+                  <div className="text-[11px] text-[#D8C5A0] mt-0.5 leading-snug">{app.detail}</div><p className="text-[11px] text-[#CBD5E1]">{actionCostLabel(state,app.ap,0)}</p>{app.lock&&<p data-testid={'promo-review-lock-'+app.id} className="text-[#F4D18C] text-xs mt-1">{app.lock}</p>}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          review.nextJob && (
+            <p className="text-[11px] text-[#8FA0B5]">
+              Earn actual appointment-specific work outcomes and satisfy the requirements before a Promotion Review. Ageing alone is not enough.
+            </p>
+          )
+        )}
       </div>
 
       <CareerWorkCard state={state} catalog={catalog} commit={commit} />
@@ -201,11 +278,11 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
             <button
               type="button"
               data-testid="workplace-meet-team"
-              disabled={locked||!!attendance.dutyLock}
-              onClick={() => runCommit(meetWorkplaceTeam(state, catalog))}
+              disabled={!!meetLock}
+              onClick={() => runCurrent(live=>meetWorkplaceTeam(live,catalog))}
               className="min-h-[44px] px-3 rounded-lg border border-[#38BDF8]/45 bg-[#0F2133] text-xs font-semibold text-[#BAE6FD] hover:border-[#38BDF8] disabled:opacity-45"
             >
-              Meet the Team · Free (0 AP, 0 cr)
+              Meet the Team · Free (0 AP, 0 cr){meetLock&&<small className="block text-[#F4D18C] break-words">{meetLock}</small>}
             </button>
           )}
         </div>
@@ -243,8 +320,8 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
           <button
             type="button"
             data-testid="workplace-back-team"
-            disabled={!canSpendAp || teamRaisedThisYear}
-            onClick={() => runCommit(performWorkplaceAction(state, catalog, 'back_team'))}
+            disabled={!!backTeamLock}
+            onClick={() => runCurrent(live=>performWorkplaceAction(live,catalog,'back_team'))}
             className="min-h-[44px] rounded-xl border border-white/[0.12] bg-[#101B2B] hover:border-[#38BDF8]/60 px-3 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <div className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -252,15 +329,15 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               <span>{teamRaisedThisYear ? 'Team Backed This Year' : `Back Your Team · ${apCostLabel}`}</span>
             </div>
             <div className="text-[11px] text-[#96A6BA] mt-0.5">
-              +10 promotion merit · +8 Boss &amp; Coworker bond · +5 morale
+              {backTeamLock?<span data-testid="workplace-back-team-lock" className="text-[#F4D18C]">{backTeamLock}</span>:<>+10 promotion merit · +8 available local team bond · +5 morale. Team support is not a completed field assignment.</>}
             </div>
           </button>
 
           <button
             type="button"
             data-testid="workplace-negotiate-raise"
-            disabled={!canSpendAp || raiseAskedThisYear || wp.salaryBonusPct >= 30}
-            onClick={() => runCommit(performWorkplaceAction(state, catalog, 'negotiate_raise'))}
+            disabled={!!raiseLock}
+            onClick={() => runCurrent(live=>performWorkplaceAction(live,catalog,'negotiate_raise'))}
             className="min-h-[44px] rounded-xl border border-white/[0.12] bg-[#101B2B] hover:border-[#E0A43E]/60 px-3 py-2 text-left transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
           >
             <div className="flex items-center gap-1.5 text-xs font-bold text-white">
@@ -274,7 +351,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               </span>
             </div>
             <div className="text-[11px] text-[#96A6BA] mt-0.5">
-              {wp.salaryBonusPct >= 30 ? 'Pay band complete' :
+              {raiseLock ? <span data-testid="workplace-raise-lock" className="text-[#F4D18C]">{raiseLock}</span> :
                 <span data-testid="raise-forecast">
                   {forecast.chance}% chance · +{forecast.step}% permanent pay on success
                   {forecast.count > 0 && <span className="block text-[#95E3CF] mt-1">
@@ -325,7 +402,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                       type="button"
                       data-testid={`workplace-choice-${cid}`}
                       disabled={locked||!!attendance.dutyLock&&!formerArc}
-                      onClick={() => runCommit(resolveWorkplaceArcChoice(state, catalog, cid))}
+                      onClick={() => runCurrent(live=>resolveWorkplaceArcChoice(live,catalog,cid))}
                       className="min-h-[44px] rounded-lg border border-[#37516F] bg-[#132236] hover:border-[#9ADEEE] px-3 py-2 text-left transition-colors disabled:opacity-45"
                     >
                       <div className="text-xs font-bold text-white">{spec.label}</div>
@@ -344,7 +421,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
                 type="button"
                 data-testid="workplace-claim-consequence"
                 disabled={locked}
-                onClick={() => runCommit(claimWorkplaceConsequence(state, catalog), 'promote')}
+                onClick={() => runCurrent(live=>claimWorkplaceConsequence(live,catalog),'promote')}
                 className="w-full min-h-[44px] rounded-lg border border-[#E0A43E]/70 bg-[#261D0D] hover:border-[#FCD34D] px-3 py-2 text-xs font-bold text-[#FDE68A] transition-colors disabled:opacity-45"
               >
                 Resolve Workplace Fallout · 0 AP · {activeArc.choice && activeArcDef.choices[activeArc.choice].creditsFollowUp < 0 ? 'Ledger loss ' + Math.abs(activeArcDef.choices[activeArc.choice].creditsFollowUp).toLocaleString() + ' cr' : activeArc.choice && activeArcDef.choices[activeArc.choice].creditsFollowUp > 0 ? '+' + activeArcDef.choices[activeArc.choice].creditsFollowUp.toLocaleString() + ' cr outcome' : '0 cr change'}
@@ -364,7 +441,7 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
               type="button"
               data-testid="workplace-start-arc"
               disabled={locked||!!attendance.dutyLock}
-              onClick={() => runCommit(startWorkplaceArc(state, catalog))}
+              onClick={() => runCurrent(live=>startWorkplaceArc(live,catalog))}
               className="min-h-[44px] px-3.5 rounded-lg border border-[#3A6881] bg-[#19354B] hover:border-[#9ADEEE] text-xs font-bold text-[#EDF8FF] shrink-0 disabled:opacity-45"
             >
               Open Story · Free (0 AP, 0 cr)
@@ -404,92 +481,6 @@ export const WorkplaceDesk: React.FC<WorkplaceDeskProps> = ({
         )}
       </div>
 
-      {/* Transparent Promotion Checklist & Interactive Promotion Review */}
-      <div
-        data-testid="workplace-promotion-review"
-        className={`rounded-xl border p-3 space-y-2.5 ${
-          review.eligible
-            ? 'border-[#E0A43E]/55 bg-[#17120A]'
-            : 'border-white/[0.09] bg-[#0A1019]'
-        }`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
-            <Award
-              className={`w-4 h-4 ${review.eligible ? 'text-[#E0A43E]' : 'text-[#8FA0B5]'}`}
-              aria-hidden="true"
-            />
-            <span>
-              {review.nextJob
-                ? `Next Rank: ${review.nextJob.title} (Tier ${review.nextJob.rankTier})`
-                : 'Top of Career Track Reached'}
-            </span>
-          </div>
-          {review.nextJob && (
-            <span className="font-mono-tabular text-[11px] font-semibold text-[#4EBA87]">
-              {review.projectedNextSalary.toLocaleString()} cr/yr
-            </span>
-          )}
-        </div>
-
-        {review.checks.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {review.checks.map((chk) => (
-              <span
-                key={chk.id}
-                className={`inline-flex items-center gap-1 text-[11px] font-mono-tabular px-2 py-1 rounded-md border ${
-                  chk.met
-                    ? 'border-[#4EBA87]/40 bg-[#0D211A] text-[#A7F3D0]'
-                    : 'border-white/10 bg-[#111927] text-[#CBD5E1]'
-                }`}
-              >
-                {chk.met ? (
-                  <CheckCircle2 className="w-3 h-3 text-[#4EBA87]" aria-hidden="true" />
-                ) : (
-                  <Circle className="w-3 h-3 text-[#64748B]" aria-hidden="true" />
-                )}
-                <span>
-                  {chk.label}: {chk.detail}
-                </span>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {review.eligible && review.nextJob ? (
-          <div className="space-y-2 pt-1">
-            <p className="text-xs text-[#F5E6C8]">
-              Promotion Review unlocked. Choose how to present your case to the board:
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {reviewApproaches.map((app) => (
-                <button
-                  key={app.id}
-                  type="button"
-                  data-testid={`promo-review-${app.id}`}
-                  disabled={locked}
-                  onClick={() =>
-                    runCommit(
-                      conductPromotionReview(state, catalog, app.id, review.nextJob?.id),
-                      'promote'
-                    )
-                  }
-                  className="min-h-[44px] rounded-lg border border-[#E0A43E]/55 bg-[#241B0D] hover:border-[#FCD34D] px-3 py-2 text-left transition-colors disabled:opacity-45"
-                >
-                  <div className="text-xs font-bold text-[#FDE68A]">{app.label}</div>
-                  <div className="text-[11px] text-[#D8C5A0] mt-0.5 leading-snug">{app.detail}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          review.nextJob && (
-            <p className="text-[11px] text-[#8FA0B5]">
-              Earn actual appointment-specific work outcomes and satisfy the requirements before a Promotion Review. Ageing alone is not enough.
-            </p>
-          )
-        )}
-      </div>
 
       {feedback && (
         <div

@@ -1,4 +1,5 @@
-import {canonicalCareerEmployerKey,verifiedCareerStation,careerAttendanceForJob,type CareerStation} from './careerStationCore';
+import {canonicalCareerEmployer,scopeCareerRelationships as scopeRelations,verifiedCareerStation,verifiedOpenCareerRow,careerAttendanceForJob,type CareerStation} from './careerStationCore';
+export {recordAssignedServiceAppointment} from './careerStationCore';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {catalogForCharacter} from './governance/registry';
 import {difficultyPolicy} from './difficulty';
@@ -8,7 +9,7 @@ import type { CharacterState as Life, GameCatalog, JobData } from './types';
 import { getJobById } from './catalogIndex';
 import { getJobArchetype } from './careerCategories';
 import { getMeritSpecialty, getMeritAssignments, type MeritSpecialty } from './simulation/jobMeritProfiles';
-import { getBusinessTierFromJobId } from './businessEmpire';
+import { getBusinessTierFromJobId } from './businessCareer';
 import { isJobAgeEligible } from './ageAndRoleGates';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { closeCurrentCareerEntry, clamp } from './enginePrimitives';
@@ -16,18 +17,9 @@ import { makeChronicle, prependChronicle } from './chronicle/entries';
 import { planetEconomy } from './regions';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import type { Story } from './lifeStories';
-import { recordPersonInteraction } from './people/personality';
+import { identityFor,personalBoundaryFor,recordPersonInteraction } from './people/personality';
 import { familyReferralCandidates, validFamilyReferral, familyReferralRedeemed, readFamilyReferralReceipt, FAMILY_REFERRAL_AP_KEY, type FamilyReferralTicket, type FamilyReferralReceipt } from './familyReferral';
 
-const institutions:Record<MeritSpecialty,string> = {
- infantry:'Ground Service Command',recon:'Survey Corps',navy:'Fleet Personnel Office',pilot:'Flight Operations',racing:'Racing Association',
- logistics:'Freight Cooperative',engineering:'Systems Workshop',droids:'Droid Service Cooperative',forging:'Craft Guild',
- medicine:'Care Network',research:'Research Institute',agriculture:'Growers Cooperative',salvage:'Recovery Cooperative',
- media:'HoloNet Bureau',hospitality:'Hospitality Guild',finance:'Exchange Office',trade:'Merchants Cooperative',
- governance:'Civic Administration',diplomacy:'Delegation Office',intelligence:'Assessment Office',justice:'Records Tribunal',
- force:'Training Enclave',jedi:'Jedi Enclave',sith:'Sith Academy',relic:'Heritage Archive',bounty:'Guild Chapter',
- smuggling:'Independent Freight Circle',syndicate:'Commercial Circle',mandalorian:'Clan Chapter',service:'Service Cooperative'
-};
 export interface Employer { id:string; name:string; planetId:string; factionId:string; specialty:MeritSpecialty; civilianLineId?:string }
 export type InterviewApproach='practical'|'references'|'family';
 export interface CareerInterview { jobId:string; year:number; employer:Employer; approach:InterviewApproach; merit:number; detail:string; used?:boolean; familyReferral?:FamilyReferralTicket }
@@ -54,20 +46,22 @@ export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):E
   const required=getRequiredPlanetsForJob(job,c);
   if(!required.length||required.some(p=>p.id===prior.planetId))return prior;
  }
- const planet=c.planets.find(p=>p.id===s.currentPlanetId)?.name??'Local';
- const faction=c.factions.find(f=>f.id===job.faction)?.shortName??'Independent';
- return {...canonicalCareerEmployerKey(job,s.currentPlanetId),
- name:job.civilianInstitution ? job.civilianInstitution.employerName+' · '+planet : (getBusinessTierFromJobId(job.id)&&s.businessEmpire?.companyName)||((job.faction==='independent_civilian'?planet:faction+' · '+planet)+' '+institutions[specialty])};
+ return canonicalCareerEmployer(s,c,job,s.currentPlanetId);
 }
 /** Adopt the real appointment into the network, including automatic postings,
  * promotions and scripted hires which bypass the job registry application. */
 export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
  if(s.age<18||!s.alive||s.sandboxRules?.challenge!=null)return s;
- const n=careerNetwork(s), job=getJobById(c,s.currentJobId);
- if(!job||!isJobAgeEligible(s.age,job))return clearCareerAppointment(s);
+ const n=careerNetwork(s), job=getJobById(c,s.currentJobId),row=verifiedOpenCareerRow(s,job);
+ if(!job||!row)return clearCareerAppointment(s);
  const required=getRequiredPlanetsForJob(job,c),currentAllowed=!required.length||required.some(p=>p.id===s.currentPlanetId),priorAllowed=required.some(p=>p.id===n.active?.planetId);
- if(!currentAllowed&&!priorAllowed)return clearCareerAppointment(s);
- const stationState=!currentAllowed&&priorAllowed?{...s,currentPlanetId:n.active!.planetId}:s;
+ // Confirm a legacy appointment only from its exact open history; do not adopt
+ // a visitor's location after known travel when the employer has no fixed site.
+ const travelled=(s.expansionState?.travelHistory??[]).some(v=>v.year>=row.startedYear&&v.mode!=='birth'&&v.mode!=='stationed'&&!!v.fromPlanetId);
+ if(!n.active&&travelled&&required.length!==1)return s;
+ if(!currentAllowed&&!priorAllowed&&!(required.length===1&&!n.active))return clearCareerAppointment(s);
+ const stationState=!n.active&&required.length===1?{...s,currentPlanetId:required[0].id}:!currentAllowed&&priorAllowed?{...s,currentPlanetId:n.active!.planetId}:s;
+ if(!c.planets.some(p=>p.id===stationState.currentPlanetId))return s;
  const employer=employerFor(stationState,c,job,true);
  if(n.active?.id===employer.id){
    if(!available(s))return s;
@@ -99,8 +93,6 @@ export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
  return {...s,relationships:scopeRelations(s,employer.id),workplace:s.workplace&&n.active&&n.active.id!==employer.id?{...s.workplace,salaryBonusPct:0}:s.workplace,careerNetwork:{...n,active:employer,assignedYear:s.currentYear,notice:undefined,
  records:[...n.records,employer.name+' confirmed the appointment as '+job.title+'.'].slice(-50)}};
 }
-const formerRoles:Record<string,string>={Boss:'Former supervisor',Coworker:'Former coworker',Rival:'Former workplace rival'};
-const activeRoles=Object.fromEntries(Object.entries(formerRoles).map(([active,former])=>[former,active]));
 /** Cancel only the employer-specific compensation and roster appointment, not
  * earned credentials or shared memories. A later hire cannot revive old pay. */
 export function clearCareerAppointment(s:Life):Life {
@@ -108,13 +100,6 @@ export function clearCareerAppointment(s:Life):Life {
  if(!n.active&&!n.notice&&!(s.workplace?.salaryBonusPct))return s;
  return {...s,relationships:scopeRelations(s,undefined),workplace:s.workplace?{...s.workplace,salaryBonusPct:0}:s.workplace,
   careerNetwork:{...n,active:undefined,assignedYear:undefined,notice:undefined}};
-}
-function scopeRelations(s:Life,employerId:string|undefined){
- return s.relationships.map(r=>{
-   if(!r.workplaceEmployer)return r;
-   const role=r.workplaceEmployer===employerId?(activeRoles[r.role]??r.role):(formerRoles[r.role]??r.role);
-   return role===r.role?r:{...r,role};
- });
 }
 /** Only a documented active history row and canonical employer identify a station.
  * A visit abroad never creates a new employment station. */
@@ -130,6 +115,16 @@ export function actualCareerStation(s:Life,raw:GameCatalog):CareerStation|undefi
 export function careerAttendance(s:Life,raw:GameCatalog,destinationId=s.currentPlanetId){
  const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId);
  return careerAttendanceForJob(s,c,job,destinationId);
+}
+/** An employer link is historical identity, not proof that a colleague is
+ * currently present or willing. Physical work and team choices use this list. */
+export function localCareerContacts(s:Life,c:GameCatalog,station=actualCareerStation(s,c)){
+ if(!station||s.currentPlanetId!==station.employer.planetId)return [];
+ const ids=new Map<string,number>(),keys=new Map<string,number>();
+ for(const r of s.relationships){const key=identityFor(r).key;ids.set(r.id,(ids.get(r.id)??0)+1);keys.set(key,(keys.get(key)??0)+1);}
+ return s.relationships.filter(r=>r.id!==s.id&&r.alive!==false&&!r.detained&&(r.age??0)>=18&&r.currentPlanetId===station.employer.planetId&&
+   (r.workplaceEmployer===station.employer.id&&/^(Boss|Coworker|Rival|Professional mentor)$/i.test(r.role)||r.role==='Service comrade'&&activeServiceComrade(s,c,r))&&
+   ids.get(r.id)===1&&keys.get(identityFor(r).key)===1&&!(r.sharedLife?.owner===s.id&&r.sharedLife.estranged)&&!personalBoundaryFor(s,r)).sort((a,b)=>b.affinity-a.affinity||a.id.localeCompare(b.id));
 }
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;

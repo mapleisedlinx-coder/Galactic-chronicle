@@ -1,4 +1,6 @@
-import { careerAttendance, activeEmployer } from '../careerNetwork';
+import { actualCareerStation,careerAttendance } from '../careerNetwork';
+import {identityFor} from '../people/personality';
+import {lifeDecisionBusy} from '../lifeAvailability';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { beginThread } from '../turningPoints/record';
@@ -9,9 +11,9 @@ import { clampInteger } from '../limits';
 import { applyScaledStatMods } from '../statGrowth';
 import type { CharacterState, GameCatalog, RelationshipRecord } from '../types';
 import { VALID_ARC_IDS, VALID_CHOICES, WORKPLACE_ARCS } from './catalog';
-import type { WorkplaceArcId, WorkplaceChoiceId, ActiveWorkplaceArc, WorkplaceMemory } from './catalog';
+import type { WorkplaceArcId, WorkplaceChoiceId, ActiveWorkplaceArc, WorkplaceMemory, WorkplaceAppointmentSource } from './catalog';
 import { ensureWorkplaceState } from './state';
-import { getWorkplaceRoster, meetWorkplaceTeam } from './team';
+import { meetWorkplaceTeam,getLocalWorkplaceRoster } from './team';
 
 export function getNextAvailableWorkplaceArcId(state: CharacterState): WorkplaceArcId | null {
   if (state.age < ADULT_AGE) return null;
@@ -23,6 +25,22 @@ export function getNextAvailableWorkplaceArcId(state: CharacterState): Workplace
   return null;
 }
 
+export function workplaceAppointmentSource(s:CharacterState,c:GameCatalog):WorkplaceAppointmentSource|undefined{
+ const st=actualCareerStation(s,c);if(!st)return;
+ return {owner:s.id,route:s.timeline?.id??s.id,jobId:st.job.id,grade:st.job.rankTier,historyIndex:st.historyIndex,startedYear:st.startedYear,employerId:st.employer.id,planetId:st.employer.planetId};
+}
+export function workplaceSourceMatches(s:CharacterState,c:GameCatalog,source:WorkplaceAppointmentSource|undefined):boolean{
+ const now=workplaceAppointmentSource(s,c);
+ return !!source&&!!now&&Object.keys(now).every(k=>now[k as keyof WorkplaceAppointmentSource]===source[k as keyof WorkplaceAppointmentSource]);
+}
+export function workplaceArcMatches(s:CharacterState,c:GameCatalog,arc:ActiveWorkplaceArc):boolean{
+ if(arc.sourceInvalid)return false;
+ if(arc.appointment)return workplaceSourceMatches(s,c,arc.appointment);
+ const now=workplaceAppointmentSource(s,c);
+ // Legacy exact role and employer are enough only when the case was actually
+ // opened within the current appointment. A same-title rehire starts anew.
+ return !!now&&!!arc.employerId&&arc.employerId===now.employerId&&arc.jobId===now.jobId&&Number.isSafeInteger(arc.startedYear)&&arc.startedYear>=now.startedYear&&arc.startedYear<=s.currentYear;
+}
 export function startWorkplaceArc(
   state: CharacterState,
   catalog: GameCatalog
@@ -30,6 +48,9 @@ export function startWorkplaceArc(
   if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
+  if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return {success:false,state,message:'Resolve the current decision first.'};
+  const station=actualCareerStation(state,catalog);
+  if(!station||station.employer.planetId!==state.currentPlanetId)return {success:false,state,message:'A verified local appointment is required to open a new workplace case.'};
   const lock=careerAttendance(state,catalog).dutyLock;if(lock)return {success:false,state,message:lock};
   const job = getJobById(catalog, state.currentJobId);
   if (!job || !isJobAgeEligible(state.age, job)) {
@@ -46,12 +67,12 @@ export function startWorkplaceArc(
 
   const def = WORKPLACE_ARCS[nextId];
   let working = state;
-  let roster = getWorkplaceRoster(working);
+  let roster = getLocalWorkplaceRoster(working,catalog);
   if (roster.teamCount < 3) {
     const met = meetWorkplaceTeam(working, catalog);
     if (met.success) {
       working = met.state;
-      roster = getWorkplaceRoster(working);
+      roster = getLocalWorkplaceRoster(working,catalog);
     }
   }
   const counterpart =
@@ -61,11 +82,14 @@ export function startWorkplaceArc(
         ? roster.rival ?? roster.coworker ?? roster.boss
         : roster.coworker ?? roster.boss ?? roster.rival;
 
+  if(!counterpart)return {success:false,state,message:'No actual local workplace counterpart is available.'};
   const arc: ActiveWorkplaceArc = {
     id: nextId,
     jobId: job.id,
     jobTitle: job.title,
-    employerId: activeEmployer(working,catalog)?.id,
+    employerId: station.employer.id,
+    appointment:workplaceAppointmentSource(working,catalog),
+    counterpartKey:counterpart?identityFor(counterpart).key:undefined,
     startedYear: working.currentYear,
     startedAge: working.age,
     stage: 'decide',
@@ -94,13 +118,13 @@ export function startWorkplaceArc(
 // in the same role. Before 8.1 a pending case only stored a display name.
 export function workplaceContact(
   rels: RelationshipRecord[],
-  source: { counterpartId?: string; counterpartName?: string }
+  source: { counterpartId?: string; counterpartName?: string;counterpartKey?:string }
 ) {
   const matches = rels.filter(r => source.counterpartId
     ? r.id === source.counterpartId
     : !!source.counterpartName && r.name === source.counterpartName);
   const person = matches.length === 1 ? matches[0] : undefined;
-  return person && person.alive !== false && !person.detained ? person : undefined;
+  return person && (!source.counterpartKey||identityFor(person).key===source.counterpartKey) && person.alive !== false && !person.detained ? person : undefined;
 }
 
 function adjustCounterpartBond(rels: RelationshipRecord[], arc: ActiveWorkplaceArc, delta: number) {
@@ -121,12 +145,12 @@ export function resolveWorkplaceArcChoice(
   if (!arc || arc.stage !== 'decide') {
     return { success: false, state, message: 'No active workplace decision is waiting.' };
   }
+  if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return {success:false,state,message:'Resolve the current decision first.'};
   const attendance=careerAttendance(state,catalog);
-  if(attendance.dutyLock&&(arc.employerId?arc.employerId===attendance.station?.employer.id:arc.jobId===state.currentJobId))return {success:false,state,message:attendance.dutyLock};
+  if(workplaceArcMatches(state,catalog,arc)&&!attendance.here)return {success:false,state,message:attendance.dutyLock??'Return to the recorded workplace for the active case.'};
   const def = WORKPLACE_ARCS[arc.id];
   if (!VALID_CHOICES.includes(choice)) return {success:false,state,message:'Unknown workplace choice.'};
   const spec = def.choices[choice];
-  const job = getJobById(catalog, state.currentJobId);
 
   const nextRels = adjustCounterpartBond(
     state.relationships,
@@ -135,7 +159,7 @@ export function resolveWorkplaceArcChoice(
   );
   const nextStress = clampInteger((state.deepLife?.stress ?? 10) + spec.stressDelta, 0, 100);
   const vitals = applyScaledStatMods(state, { morale: spec.moraleDelta });
-  const onAssignment=job&&isJobAgeEligible(state.age,job)&&(arc.employerId?activeEmployer(state,catalog)?.id===arc.employerId:job.id===arc.jobId);
+  const onAssignment=workplaceArcMatches(state,catalog,arc);
   const nextMerit = clampInteger((state.promotionMerit ?? 0) + (onAssignment?spec.meritImmediate:0), 0, 100);
 
   const updatedArc: ActiveWorkplaceArc = {
@@ -150,7 +174,7 @@ export function resolveWorkplaceArcChoice(
     year: state.currentYear,
     age: state.age,
     type: 'career' as const,
-    title: `${def.title} · ${job?.title ?? arc.jobTitle}`,
+    title: `${def.title} · ${arc.jobTitle}`,
     body: `${spec.immediateSummary} ${onAssignment?'(+'+spec.meritImmediate+' merit).':'(Former workplace; no active-role merit).'} Fallout arrives next year.`,
   };
 
@@ -203,8 +227,7 @@ export function claimWorkplaceConsequence(
 
   const def = WORKPLACE_ARCS[arc.id];
   const spec = def.choices[arc.choice];
-  const job = getJobById(catalog, state.currentJobId);
-  const onAssignment=job&&isJobAgeEligible(state.age,job)&&(arc.employerId?activeEmployer(state,catalog)?.id===arc.employerId:job.id===arc.jobId);
+  const onAssignment=workplaceArcMatches(state,catalog,arc);
   const outcome=onAssignment?spec.followUpOutcome:('Former employer resolved '+def.title+'. '+(spec.creditsFollowUp>=0?'+':'')+spec.creditsFollowUp+' cr settlement; no merit or raise carries into your current role.');
   const nextCredits = state.credits + spec.creditsFollowUp;
   const nextMerit = clampInteger((state.promotionMerit ?? 0) + (onAssignment?spec.meritFollowUp:0), 0, 100);
@@ -227,6 +250,8 @@ export function claimWorkplaceConsequence(
 
   const memory: WorkplaceMemory = {
     id: arc.id,
+    ...(arc.appointment?{appointment:arc.appointment}:{}),...(arc.sourceInvalid?{sourceInvalid:true as const}:{}),
+    counterpartKey:arc.counterpartKey,
     counterpartId: arc.counterpartId ?? workplaceContact(state.relationships,arc)?.id,
     counterpartName: arc.counterpartName,
     title: def.title,

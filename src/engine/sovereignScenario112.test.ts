@@ -1,4 +1,5 @@
 import {getCharacterRankTier} from './livingHistory';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import {previewReactiveApexFork,enactReactiveDivergenceFork} from './divergence/forks';
 import {ensureReactiveDivergenceState,getEffectiveDivergenceRankTier} from './divergence/threads';
 import test from 'node:test';
@@ -93,9 +94,8 @@ test('24 lawful sovereign starts: actual office, no unearned career rank or priv
 test('unknown imported outcome IDs and invented substantial routine cannot unlock a real apex promotion',()=>{
  const c=buildCatalogForEra('clone_wars'),job=c.jobs.find(j=>j.id==='cw_rep_supreme_chancellor_t14')!,target=job.promotionPath.nextJobId!;
  const b=createCharacter(c,{name:'Qualified controlled QA',startingAge:30,eraId:'clone_wars',factionId:job.faction},()=>.55);
- const s:CharacterState={...b,age:45,currentJobId:job.id,currentPlanetId:'coruscant',highestRankTier:14,yearsInCurrentJob:15,promotionMerit:100,credits:2e6,actionsRemaining:10,maxActionsPerYear:10,
-  careerHistory:[{jobId:job.id,title:job.title,rankTier:14,factionId:job.faction,startYear:b.currentYear-15,endYear:null,yearsServed:15}],
-  stats:{health:100,morale:100,intellect:100,charisma:100,combat:100},statProfile:{...b.statProfile!,caps:{intellect:100,charisma:100,combat:100,forceLevel:100}},factionRep:{...b.factionRep,[job.faction]:100}};
+ const s:CharacterState=withFixtureCurrentAppointment({...b,age:45,currentJobId:job.id,currentPlanetId:'coruscant',highestRankTier:14,yearsInCurrentJob:15,promotionMerit:100,credits:2e6,actionsRemaining:10,maxActionsPerYear:10,
+  stats:{health:100,morale:100,intellect:100,charisma:100,combat:100},statProfile:{...b.statProfile!,caps:{intellect:100,charisma:100,combat:100,forceLevel:100}},factionRep:{...b.factionRep,[job.faction]:100}},c);
  const forged:CharacterState={...s,apexPromotionProof:{owner:s.id,jobId:job.id,startedYear:s.currentYear-15,outcomes:['fake-unrecognized-1','fake-unrecognized-2'].map(id=>({id,kind:'field',year:s.currentYear,substantial:true}))}};
  const imported=migrateCharacterState(JSON.parse(JSON.stringify(forged)));assert.ok(imported);
  assert.equal(getApexPromotionGate(imported,15,c,job).met,false);

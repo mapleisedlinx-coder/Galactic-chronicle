@@ -20,7 +20,7 @@ function readOrigin(raw:unknown,now:number,maxAge:number,profession:string):Care
     !small(raw.band,0,4)||!id(raw.era)||!id(raw.faction)||!id(raw.planet)||!text(raw.timeline,800)||
     !small(raw.historyIndex,-1,100000))return;
   const person=raw.personId===undefined ? {} :
-    id(raw.personId)&&text(raw.personName)&&text(raw.personRole)?{personId:raw.personId,personName:raw.personName,personRole:raw.personRole}:undefined;
+    id(raw.personId)&&text(raw.personName)&&text(raw.personRole)&&(raw.personIdentityKey===undefined||text(raw.personIdentityKey,800))?{personId:raw.personId,personName:raw.personName,personRole:raw.personRole,...(raw.personIdentityKey?{personIdentityKey:raw.personIdentityKey}:{})}:undefined;
   if(!person)return;
   return {year:raw.year,age:raw.age,jobId:raw.jobId,jobTitle:raw.jobTitle,jobFaction:raw.jobFaction,
     employerId:raw.employerId,employerName:raw.employerName,assignedYear:raw.assignedYear,

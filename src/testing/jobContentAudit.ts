@@ -7,10 +7,13 @@ import { buildCatalogForEra } from '../engine/testCatalog';
 import { createCharacter, getAvailableJobOperations } from '../engine/engine';
 import { checkJobMinigameEligibility } from '../engine/catalogIndex';
 import { getMeritSpecialty } from '../engine/simulation/jobMeritProfiles';
+import { ALL_ORIGIN_IDS } from '../engine/origins';
+import { canonicalCareerEmployer } from '../engine/careerStationCore';
+import { getRequiredPlanetsForJob } from '../engine/jobLocation';
 import { getJobMinimumAge } from '../engine/ageAndRoleGates';
 import { SCENARIO_TYPES, getScenarioBriefing } from '../engine/minigameScenarios';
 import { arcade } from '../engine/arcade';
-import type { GameCatalog, JobData, JobMinigameDef } from '../engine/types';
+import type { CharacterState, GameCatalog, JobData, JobMinigameDef } from '../engine/types';
 
 export function newJobContentAudit() {
   // Preserve both original eligibility fixtures: actual job-specific sensitivity
@@ -22,9 +25,19 @@ export function newJobContentAudit() {
   const authoredTypes = new Set(Object.values(BASE_CATALOG.minigames.jobArchetypes).flat().map(m => m.type));
   let count = 0, minigames = 0, tierOne = 0;
 
+  // This is catalog coverage, not a claim of organic acquisition of 12,652
+  // ranks. A controlled existing appointment must nevertheless have a coherent
+  // open role, actor eligibility and canonical local employer.
+  function appointed(base:CharacterState,job:JobData,catalog:GameCatalog):CharacterState {
+    const site=getRequiredPlanetsForJob(job,catalog)[0]??catalog.planets.find(p=>p.id===base.currentPlanetId);
+    assert.ok(site,job.id);
+    const state={...base,currentPlanetId:site.id,currentHomeworld:site.name,speciesId:job.requirements.species?.[0]??base.speciesId,originId:ALL_ORIGIN_IDS.find(id=>id===job.requirements.originId)??base.originId,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]};
+    return {...state,careerNetwork:{owner:state.id,active:canonicalCareerEmployer(state,catalog,job,site.id),assignedYear:state.currentYear,records:[],serviceReceipts:{}}};
+  }
+
   function check(job: JobData, catalog: GameCatalog, eraId: string, category: string, games: JobMinigameDef[]) {
     const minAge = getJobMinimumAge(job);
-    const state = { ...meritBase, currentJobId: job.id, eraId, factionId: job.faction, age: Math.max(minAge, 4), actionsRemaining: 10, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null, forceSensitive: Boolean(job.requirements.force?.requiredSensitive || job.requirements.force_sensitivity), promotionMerit: 0 };
+    const state = appointed({ ...meritBase, currentJobId: job.id, eraId, factionId: job.faction, age: Math.max(minAge, 4), actionsRemaining: 10, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null, forceSensitive: Boolean(job.requirements.force?.requiredSensitive || job.requirements.force_sensitivity), promotionMerit: 0 },job,catalog);
     const specialty = getMeritSpecialty(job, category);
     const ops = getAvailableJobOperations(state, catalog);
     assert.equal(ops.length, 3, job.id);
@@ -66,7 +79,7 @@ export function newJobContentAudit() {
     if (job.rankTier === 1) {
       tierOne++;
       assert.equal(games.filter(g => checkJobMinigameEligibility(state, g, catalog).eligible).length, 3, job.id);
-      const scenarioState = { ...scenarioBase, eraId, currentJobId: job.id, factionId: job.faction, age: minAge, forceSensitive: true, actionsRemaining: 4, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null };
+      const scenarioState = appointed({ ...scenarioBase, eraId, currentJobId: job.id, factionId: job.faction, age: minAge, forceSensitive: true, actionsRemaining: 4, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },job,catalog);
       assert.ok(games.every(mg => checkJobMinigameEligibility(scenarioState, mg, catalog).eligible), job.id);
     }
     minigames += games.length; count++;
