@@ -1,3 +1,4 @@
+import {useGameState} from '../context/GameStateContext';
 import React, { useMemo, useState } from 'react';
 import { Award, Gavel, ShieldAlert, UserCheck } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
@@ -6,7 +7,7 @@ import {
   adoptOuterRimAlias,
   canAdoptOuterRimAlias,
   evaluateCourtMartialAppealChance,
-  redeemAssetBuyback,
+  redeemAssetBuyback,activeAssetBuybacks,assetBuybackQuote,
   resolveCourtMartialAppeal,
 } from '../engine/recoveryArcs';
 import { triggerDatapadHaptic } from '../engine/haptics';
@@ -24,12 +25,13 @@ export const RecoveryAndAliasPanel: React.FC<RecoveryAndAliasPanelProps> = ({
   catalog,
   onCommitState,
 }) => {
+  const {latestStateRef}=useGameState();
   const [aliasInput, setAliasInput] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const lastingScars = state.lastingScars ?? [];
   const courtMartial = state.pendingCourtMartial ?? null;
-  const buybacks = state.pendingAssetBuybacks ?? [];
+  const buybacks = activeAssetBuybacks(state);
   const aliasGate = useMemo(() => canAdoptOuterRimAlias(state), [state]);
   const personalOdds = useMemo(
     () => (courtMartial ? evaluateCourtMartialAppealChance(state, 'personal_defense') : null),
@@ -58,8 +60,9 @@ export const RecoveryAndAliasPanel: React.FC<RecoveryAndAliasPanelProps> = ({
     }
   };
 
-  const handleRedeem = (buybackId: string) => {
-    const res = redeemAssetBuyback(state, buybackId);
+  const handleRedeem = (buybackId: string,signature:string) => {
+    const latest=latestStateRef.current;if(!latest)return;
+    const res = redeemAssetBuyback(latest, buybackId,signature);
     setFeedback(res.message);
     if (res.success) {
       triggerDatapadHaptic('confirm');
@@ -152,7 +155,7 @@ export const RecoveryAndAliasPanel: React.FC<RecoveryAndAliasPanelProps> = ({
               <ShieldAlert className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Debtor Asset Redemption Window</span>
             </div>
-            {buybacks.map((lien) => (
+            {buybacks.map((lien) => {const q=assetBuybackQuote(state,lien.id);return (
               <div
                 key={lien.id}
                 data-testid={`buyback-card-${lien.assetId}`}
@@ -161,20 +164,21 @@ export const RecoveryAndAliasPanel: React.FC<RecoveryAndAliasPanelProps> = ({
                 <div className="min-w-0 text-xs space-y-0.5">
                   <div className="font-semibold text-white">{lien.assetName}</div>
                   <div className="text-[#CBD5E1] font-mono-tabular">
-                    {lien.lenderName} · Buyback {lien.buybackPrice.toLocaleString()} cr · Deadline {formatGalacticYear(lien.deadlineYear)}
+                    {lien.lenderName} · Buyback {q.cost.toLocaleString()} cr · 0 AP · Deadline {formatGalacticYear(lien.deadlineYear)}
                   </div>
+                  {q.lock&&<p className="text-[#F4D18C]">{q.lock}</p>}
                 </div>
                 <button
                   type="button"
                   data-testid={`redeem-buyback-btn-${lien.assetId}`}
-                  disabled={state.credits < lien.buybackPrice}
-                  onClick={() => handleRedeem(lien.id)}
+                  disabled={!!q.lock}
+                  onClick={() => handleRedeem(lien.id,q.signature)}
                   className="min-h-[44px] px-3.5 rounded-lg bg-[#E0A43E] text-[#090D12] text-xs font-bold hover:bg-[#EBBA61] disabled:opacity-45 shrink-0"
                 >
                   Redeem Title
                 </button>
               </div>
-            ))}
+            );})}
           </div>
         )}
 

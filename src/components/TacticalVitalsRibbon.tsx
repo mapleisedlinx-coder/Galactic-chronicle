@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronDown, ChevronUp, HeartPulse } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import type { EventImpactSignal } from '../engine/eventSignals';
-import { MEDBAY_PATCH_COST } from '../engine/engine';
+import {medbayPatchQuote} from '../engine/simulation/medicalCare';
 import { getLifeStageProfile } from '../engine/navigation';
 import { playDatapadTone } from '../engine/sound';
 import { useCollapsiblePreference } from '../hooks/useCollapsiblePreference';
@@ -46,12 +46,8 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
 
     const healthLow = health <= 35 || Boolean(state.activeInjury);
     const moraleLow = morale <= 30;
-    const canMedbay =
-      Boolean(onMedbayTreat) &&
-      state.alive &&
-      !state.prison &&
-      (unlimited || ap > 0) &&
-      state.credits >= MEDBAY_PATCH_COST;
+    const patch=medbayPatchQuote(state);
+    const canMedbay=Boolean(onMedbayTreat)&&!patch.lock;
 
     return (
       <div
@@ -168,7 +164,7 @@ export const TacticalVitalsRibbon: React.FC<TacticalVitalsRibbonProps> = React.m
                 playDatapadTone('confirm');
                 onMedbayTreat?.();
               }}
-              aria-label={`Quick Medbay Patch for ${unlimited ? '' : '1 AP and '}${MEDBAY_PATCH_COST} credits`}
+              aria-label={`Quick Medbay Patch for ${unlimited ? '' : '1 AP and '}${patch.cost} credits`}
               className="min-w-[44px] border-l border-white/[0.1] bg-[#241215] px-2.5 inline-flex items-center justify-center text-[#F5A3A3] hover:bg-[#31171B] shrink-0"
             >
               <HeartPulse className="w-4 h-4" aria-hidden="true" />

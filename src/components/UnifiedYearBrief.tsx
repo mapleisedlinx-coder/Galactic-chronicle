@@ -334,7 +334,7 @@ export const UnifiedYearBrief: React.FC<Props> = ({
                 <span>
                   {urgentRecoveryCount > 0
                     ? `${urgentRecoveryCount} urgent tribunal or impound notice open.`
-                    : `Projected deficit of ${Math.abs(ledger.projectedNet).toLocaleString()} cr before year end.`}
+                    : ledger.projectedClosing<0 ? `Projected closing deficit: ${Math.abs(ledger.projectedClosing).toLocaleString()} cr. Annual change: ${ledger.projectedNet.toLocaleString()} cr.` : `Projected annual loss: ${Math.abs(ledger.projectedNet).toLocaleString()} cr; closing balance remains ${ledger.projectedClosing.toLocaleString()} cr.`}
                 </span>
                 <button
                   type="button"

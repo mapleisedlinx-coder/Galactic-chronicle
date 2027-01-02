@@ -44,7 +44,8 @@
     "check-allegiances-mobility",
     "check-replay-journeys-sovereign",
     "check-story-rhythm-credit113",
-    "check-distinct-careers113"
+    "check-distinct-careers113",
+    "check-recovery-rebuilding114"
   ],
   "shards": {
     "reimagined": [
@@ -73,7 +74,8 @@
       "check-slot-transactions",
       "check-many-ways-to-live",
       "check-mobility-arrival111",
-      "check-replay-journeys-sovereign"
+      "check-replay-journeys-sovereign",
+      "check-recovery-rebuilding114"
     ],
     "journeys-core": [
       "check-chronicle-navigation",

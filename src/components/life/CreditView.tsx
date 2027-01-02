@@ -1,5 +1,5 @@
 import { Coins } from 'lucide-react';
-import {lazy,Suspense,useContext,useEffect,useState} from 'react';
+import {lazy,Suspense,useContext,useEffect,useMemo,useState} from 'react';
 import {useGameState} from '../../context/GameStateContext';
 import {quoteTakeLoan,quoteRepayLoan,getCreditRecovery,type LoanActionQuote} from '../../engine/creditSinks';
 import {
@@ -13,6 +13,8 @@ import {
 } from '../../engine/engine';
 import {DirectoryContext} from '../wayfinding';
 import {quoteHousingTierChange} from '../../engine/simulation/housingQuote';
+import {RecoveryOverview} from '../RecoveryOverview';
+import {buildPreYearLedger} from '../../engine/preYearLedger';
 import {OverdraftRecoverySummary} from '../OverdraftRecoverySummary';
 import {CreditRestructuringPanel} from '../CreditRestructuringPanel';
 import { CollapsibleSection } from '../CollapsibleSection';
@@ -32,6 +34,8 @@ export function CreditView({ panel }: { panel: Props }) {
   const { state, catalog, onCommitExpansionState, isSectionVisible, runExpansion } = panel;
   const {latestStateRef}=useGameState();
   const directory=useContext(DirectoryContext);
+  const links=useMemo(()=>new Map(directory.filter(d=>!d.locked).map(d=>[d.id,d.action])),[directory]);
+  const ledger=useMemo(()=>buildPreYearLedger(state,catalog),[state,catalog]);
   const [review,setReview]=useState<{quote:LoanActionQuote;title:string;apr:number;syndicate:boolean}|null>(null);
   const [feedback,setFeedback]=useState('');
   const [ledgerOpen,setLedgerOpen]=useState(false);
@@ -43,7 +47,7 @@ export function CreditView({ panel }: { panel: Props }) {
     if(!review)return;
     const q=review.quote,latest=latestStateRef.current;
     if(!latest){setReview(null);setFeedback('The life changed. Review the credit note again.');return;}
-    const next=q.kind==='borrow'?takeLoan(latest,q.offerId!,q):repayLoan(latest,q.loanId!,q.mode!,q);
+    const next=q.kind==='borrow'?takeLoan(latest,q.offerId!,q,catalog):repayLoan(latest,q.loanId!,q.mode!,q);
     setReview(null);setFeedback(next.message);
     if(next.success)runExpansion(next,review.syndicate?'crime':'credits');
   }
@@ -71,13 +75,13 @@ export function CreditView({ panel }: { panel: Props }) {
         const hardship=recovery.overdraft>0||recovery.delinquent>0;
         const housing=hardship?quoteHousingTierChange(state,'spacer_berth',catalog):undefined;
         const home=directory.find(d=>d.id==='jump-residence'&&!d.locked),jobs=directory.find(d=>d.id==='jump-jobs'&&!d.locked);
-        const loanOffers = getLoanOffersForCharacter(state);
+        const loanOffers = getLoanOffersForCharacter(state,catalog);
         const adultSinks = getCreditSinkActionsForCharacter(state);
         return (
           <CollapsibleSection
             id="life-credit-sinks"
             sectionKey="self_igbc_credit_sinks"
-            defaultOpen={activeLoans.length > 0||hardship}
+            defaultOpen={activeLoans.length > 0||hardship||ledger.projectedClosing<0}
             testId="adult-credit-sinks-panel"
             title="Credit, debt & spending"
             subtitle="Borrow capital from Banking Clan or Hutt syndicates, service existing notes, or risk liquid credits on volatile ventures."
@@ -91,6 +95,7 @@ export function CreditView({ panel }: { panel: Props }) {
               {review&&review.quote.kind==='repay'&&!activeLoans.some(l=>l.loanId===review.quote.loanId)&&<div role="status" className="rounded border border-[#DC4C4C] p-2 text-xs">The reviewed note is no longer active. No payment was made.<button className="min-h-[44px] ml-2 underline" type="button" onClick={()=>setReview(null)}>Dismiss stale quote</button></div>}
               {feedback&&<p role="status"  data-testid="credit-note-feedback" className="text-xs text-[#CBD5E1]">{feedback}</p>}
               <div className="rounded-lg border border-[#334155] p-3 text-xs text-[#CBD5E1]" data-testid="credit-current-balance"><b>Household balance: {cr(state.credits)}</b><p>Actual note principal: {cr(recovery.principal)} · Overdraft: {cr(recovery.overdraft)}. Borrowing increases principal; a signed deficit is not a separate loan. Annual interest debits signed cash, not note principal.</p>{state.credits<0&&<p className="mt-1 text-[#F4D18C]">Review earnings, affordable housing and zero-cost options first. Do not take on a new note simply to erase a displayed deficit.</p>}</div>
+              <RecoveryOverview state={state} catalog={catalog} ledger={ledger} links={links} scope="credit"/>
               <OverdraftRecoverySummary recovery={recovery} year={state.currentYear}/>
               {hardship&&<div className="rounded-lg border border-[#49617B] p-2 space-y-2 text-xs text-[#CBD5E1]" data-testid="credit-viable-recovery"><b>Recovery options without taking another note</b>{home&&housing?.eligible&&housing.deposit===0&&housing.projectedAnnualHousing<housing.currentAnnualHousing&&<button type="button" data-testid="credit-review-free-home" onClick={home.action} className="min-h-[44px] w-full text-left rounded border border-[#49617B] p-2">Review no-deposit berth · estimated annual housing saving {cr(housing.currentAnnualHousing-housing.projectedAnnualHousing)}{housing.retainsProperty?' · existing deeds retained':''}</button>}{jobs&&!state.currentJobId&&<button type="button" data-testid="credit-review-work" onClick={jobs.action} className="min-h-[44px] w-full text-left rounded border border-[#49617B] p-2">Browse actual job requirements · no application made</button>}<p>Keep basic needs covered. Reviewing options costs nothing; an actual application or housing change uses its own eligibility and terms.</p></div>}
               <button type="button" className="min-h-[44px] w-full text-xs rounded border border-[#49617B] p-2 text-[#CBD5E1]" data-testid="credit-open-ledger" onClick={()=>setLedgerOpen(true)}>Review next year’s budget and emergency borrowing</button>
@@ -170,7 +175,7 @@ export function CreditView({ panel }: { panel: Props }) {
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-[#CBD5E1]">Borrow Galactic Capital</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                    {loanOffers.map(({ offer, alreadyActive }) => {const quote=quoteTakeLoan(state,offer.id),eligible=quote.eligible;return (
+                    {loanOffers.map(({ offer, alreadyActive }) => {const quote=quoteTakeLoan(state,offer.id,catalog),eligible=quote.eligible;return (
                       <div
                         key={offer.id}
                         className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-col justify-between gap-2.5"
@@ -215,7 +220,7 @@ export function CreditView({ panel }: { panel: Props }) {
                 <div className="space-y-2">
                   <div className="text-xs font-semibold text-[#CBD5E1]">High-Stakes Speculation &amp; Splurges</div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                    {adultSinks.map(({ action, eligible, reasons, usedThisYear }) => (
+                    {adultSinks.map(({ action, eligible, reasons, usedThisYear,maximumCost,protectedReserve }) => (
                       <div
                         key={action.id}
                         className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-col justify-between gap-2.5"
@@ -233,12 +238,14 @@ export function CreditView({ panel }: { panel: Props }) {
                               ? `${action.riskChance}% Risk of extra -${action.extraLossMin.toLocaleString()}–${action.extraLossMax.toLocaleString()} cr`
                               : `+${action.moraleDelta ?? 0} Morale · +${action.factionRepDelta ?? 0} Rep`}
                           </div>
+                          {maximumCost>action.cost&&<p className="text-[11px] text-[#F4D18C]">Maximum total cost {cr(maximumCost)}.</p>}
+                          {protectedReserve>0&&<p className="text-[11px] text-[#CBD5E1]">Protected household reserve {cr(protectedReserve)}.</p>}
                         </div>
                         <button
                           type="button"
                           data-testid={`credit-sink-btn-${action.id}`}
                           disabled={!eligible}
-                          onClick={() => runExpansion(executeCreditSinkAction(state, action.id), 'credits')}
+                          onClick={() => {const latest=latestStateRef.current;if(latest)runExpansion(executeCreditSinkAction(latest, action.id), 'credits');}}
                           className="min-h-[44px] w-full rounded-lg border border-[#3B4B61] bg-[#121A24] px-3 text-xs font-semibold text-white hover:border-[#E0A43E] disabled:opacity-40"
                         >
                           {usedThisYear

@@ -1,4 +1,4 @@
-import { isOutOfActions } from '../engine/actionPoints';
+import { useGameState } from '../context/GameStateContext';
 import React, { useMemo, useState } from 'react';
 import {
   Building2,
@@ -18,7 +18,8 @@ import {
   ensureRealEstateState,
   getPropertyAnnualYieldAndBonuses,
   propertyAnnualGrossRent, rentalCondition, rentalRepairQuote, restoreRentalProperty, estateStewardAnnualFee,
-  hostHouseholdActivity,
+  privateHomeRepairQuote,repairPrivateHome,
+  hostHouseholdActivity,householdActivityQuote,
   installHomeFurnishing,
   toggleRealEstateSteward,
 } from '../engine/realEstateHousehold';
@@ -42,6 +43,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
   onRunExpansion,
   onCommitState,
 }) => {
+  const {latestStateRef}=useGameState();
   const re = useMemo(() => ensureRealEstateState(state), [state]);
   const yieldInfo = useMemo(() => getPropertyAnnualYieldAndBonuses(state), [state]);
   const housingGate = useMemo(() => checkIndependentHousingAccess(state.age), [state.age]);
@@ -66,7 +68,6 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
   };
 
   const locked = !state.alive || Boolean(state.prison) || !housingGate.allowed;
-  const actionsLocked = locked || isOutOfActions(state);
   const householdDone = re.lastHouseholdActivityYear === state.currentYear;
   const effectiveTab = re.properties.length === 0 && tab === 'portfolio' ? 'listings' : tab;
 
@@ -219,6 +220,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                 const showFurnish = furnishTargetId === prop.id;
                 const tenantStatus = rentalCondition(prop);
                 const repair = rentalRepairQuote(state, prop.id);
+                const privateRepair=privateHomeRepairQuote(state,prop.id);
                 const primary=makeQuote('primary',prop.id),rent=makeQuote('rental',prop.id),sale=makeQuote('sell',prop.id);
                 return (
                   <article
@@ -258,6 +260,12 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                       </div>
                     </div>
 
+                    {privateRepair&&<div data-testid={'private-home-repair-'+prop.listingId} className="rounded-lg border border-[#D98A2B]/50 p-3 text-xs space-y-2">
+                      <b className="text-[#F4D18C]">Private home recovery</b>
+                      <p>Condition {privateRepair.condition}% → {privateRepair.targetCondition}% · Exact quoted cost {privateRepair.cost.toLocaleString()} cr · {privateRepair.ap} AP. No automatic sale or relocation.</p>
+                      {privateRepair.reason&&<p className="text-[#F4D18C]">{privateRepair.reason}</p>}
+                      <button type="button" data-testid={'repair-private-home-'+prop.listingId} disabled={!!privateRepair.reason} onClick={()=>{const latest=latestStateRef.current;if(latest){const result=repairPrivateHome(latest,privateRepair);setPropertyNotice(result.message);onRunExpansion(result,'confirm');}}} className="min-h-[44px] px-3 rounded border border-[#D98A2B] text-[#F4D18C] disabled:opacity-40">Repair for {privateRepair.cost.toLocaleString()} cr · {privateRepair.ap} AP</button>
+                    </div>}
                     {repair && housingGate.allowed && (
                       <div className="rounded-lg border border-[#D98A2B]/50 p-3 text-xs space-y-2">
                         <p>{tenantStatus === 'vacant' ? 'No rent: tenants have left. Upkeep still applies.' : 'The tenants are considering leaving. Repair the property before income stops.'}</p>
@@ -461,15 +469,15 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {HOUSEHOLD_ACTIVITIES.map((act) => {
-                const disabled =
-                  actionsLocked || householdDone || state.credits < act.costCredits;
+                const q=householdActivityQuote(state,act.id);
+                const disabled=!q.eligible;
                 return (
                   <button
                     key={act.id}
                     type="button"
                     data-testid={`household-activity-${act.id}`}
                     disabled={disabled}
-                    onClick={() => onRunExpansion(hostHouseholdActivity(state, act.id), 'heal')}
+                    onClick={() => {const latest=latestStateRef.current;if(latest)onRunExpansion(hostHouseholdActivity(latest,act.id),'heal');}}
                     className="min-h-[52px] rounded-xl border border-[#253142] bg-[#0D131B] p-3 text-left hover:border-[#4EBA87] disabled:opacity-45 transition-colors space-y-1"
                   >
                     <div className="flex items-baseline justify-between gap-2">
@@ -486,6 +494,7 @@ export const RealEstateAndHouseholdSection: React.FC<RealEstateAndHouseholdSecti
                       </span>
                     </div>
                     <p className="text-[11px] text-[#94A3B8] leading-snug">{act.description}</p>
+                    {!q.eligible&&<p className="text-[11px] text-[#F4D18C]">{q.reason}</p>}
                     <div className="font-mono-tabular text-[10px] text-[#4EBA87]">
                       +{act.moraleDelta} Morale · +{act.affinityDelta} Bond
                       {act.healthDelta > 0 ? ` · +${act.healthDelta} Health` : ''}

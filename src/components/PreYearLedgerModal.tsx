@@ -10,6 +10,7 @@ import {
   toggleFleetMothball,
   type WarBondQuote,
 } from '../engine/preYearLedger';
+import {assetBuybackQuote} from '../engine/recoveryArcs';
 import {OverdraftRecoverySummary} from './OverdraftRecoverySummary';
 import {getCreditRecovery} from '../engine/creditSinks';
 import {useGameState} from '../context/GameStateContext';
@@ -91,9 +92,10 @@ export const PreYearLedgerModal: React.FC<Props> = ({
     commit(res.state, res.message, res.overturned ? 'confirm' : 'alert');
   };
 
-  const handleRedeemBuyback = (id: string) => {
-    const res = redeemAssetBuyback(state, id);
-    commit(res.state, res.message, res.success ? 'confirm' : 'alert');
+  const handleRedeemBuyback = (id: string,signature:string) => {
+    const latest=latestStateRef.current;if(!latest)return;
+    const res = redeemAssetBuyback(latest,id,signature);
+    if(res.success)commit(res.state, res.message, res.success ? 'confirm' : 'alert');
   };
 
   const content = (
@@ -326,27 +328,28 @@ export const PreYearLedgerModal: React.FC<Props> = ({
                 </div>
               )}
 
-              {report.buybacks.map((lien) => (
+              {report.buybacks.map((lien) => {const q=assetBuybackQuote(state,lien.id);return (
                 <div className="uh-row" key={lien.id} data-testid={`ledger-buyback-${lien.id}`}>
                   <div className="uh-row-main">
                     <div className="uh-row-meta uh-warn-text">
-                      Impound Escrow · Due before {formatGalacticYear(lien.deadlineYear)}
+                      Impound Escrow · Due by {formatGalacticYear(lien.deadlineYear)}
                     </div>
                     <div className="uh-row-title">Redeem {lien.assetName}</div>
                     <p className="uh-row-desc">
-                      {lien.lenderName} holds a foreclosure lien. Pay {lien.buybackPrice.toLocaleString()} cr to recover title before permanent seizure.
+                      {lien.lenderName} holds a foreclosure lien. Pay {q.cost.toLocaleString()} cr · 0 AP to recover title before permanent seizure.
                     </p>
+                    {q.lock&&<p className="uh-row-desc uh-warn-text">{q.lock}</p>}
                   </div>
                   <button
                     type="button"
                     className="uh-action-btn"
-                    disabled={state.credits < lien.buybackPrice}
-                    onClick={() => handleRedeemBuyback(lien.id)}
+                    disabled={!!q.lock}
+                    onClick={() => handleRedeemBuyback(lien.id,q.signature)}
                   >
-                    Pay {lien.buybackPrice.toLocaleString()} cr
+                    Pay {q.cost.toLocaleString()} cr
                   </button>
                 </div>
-              ))}
+              );})}
             </div>
           </section>
         </div>
