@@ -1,3 +1,4 @@
+import {activeAssetBuybacks,assetBuybackQuote} from './recoveryArcs';
 import {activeFreightManifest} from './freightManifest';
 import {youthDrillReady} from './youthEngine';
 import { startPromotionGoal,readPromotionGoal,goalAppointmentMatches,currentPromotionAppointment } from './promotionGoal';
@@ -316,16 +317,17 @@ export function buildTodayPriorityDeck(
     });
   }
 
-  if ((state.pendingAssetBuybacks?.length ?? 0) > 0) {
-    const lien = state.pendingAssetBuybacks![0];
+  const activeLiens=activeAssetBuybacks(state);
+  if (activeLiens.length > 0) {
+    const lien=activeLiens[0],q=assetBuybackQuote(state,lien.id);
     dangerCards.push({
       id: 'today_buyback',
       tier: 'danger',
       tierLabel: 'Foreclosure Lien',
-      title: `Redeem ${lien.assetName}`,
-      detail: `${lien.lenderName} placed a foreclosure lien. Pay before ${formatGalacticYear(lien.deadlineYear)} to keep title.`,
+      title: `Lien on ${lien.assetName}`,
+      detail: `${lien.lenderName} placed a foreclosure lien. Pay by ${formatGalacticYear(lien.deadlineYear)} to keep title.${q.lock?' '+q.lock:''}`,
       meta: `${lien.buybackPrice.toLocaleString()} cr due`,
-      ctaLabel: 'Redeem',
+      ctaLabel:q.lock?'Review lien':'Redeem',
       target: destination('recovery'),
     });
   }

@@ -1,35 +1,20 @@
 import { prependChronicle } from '../chronicle/entries';
 import { isOutOfActions, spendActionPoint } from '../actionPoints';
 import { recordLastingScarFromHealedInjury } from '../recoveryArcs';
+import { hasPendingMobility } from '../lifeAvailability';
 import type { CharacterState, ChronicleEntry, GameCatalog } from '../types';
 import { clamp, makeLogId } from '../enginePrimitives';
 
 export const MEDBAY_PATCH_COST = 250;
 
-/**
- * Quick emergency Med-Bay bacta patch accessible directly when wounded.
- */
-export function treatWoundsMedbay(
-  state: CharacterState,
-  _catalog: GameCatalog
-): { state: CharacterState; success: boolean; message: string } {
-  if(state.guardianRescue)return {state,success:false,message:'Resolve the childhood emergency first.'};
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (isOutOfActions(state)) {
-    return { state, success: false, message: 'No annual actions remaining.' };
-  }
-  if (state.credits < MEDBAY_PATCH_COST) {
-    return {
-      state,
-      success: false,
-      message: `Need ${MEDBAY_PATCH_COST} credits for emergency Med-Bay bacta treatment.`,
-    };
-  }
-  if (state.stats.health >= 95 && !state.activeInjury) {
-    return { state, success: false, message: 'Vitals are already at peak condition.' };
-  }
-
+/** Emergency care remains available during ordinary events; an unresolved actual
+ * journey, however, is not proof of access to a physical orbital clinic. */
+export function medbayPatchQuote(state:CharacterState){
+ const lock=state.guardianRescue?'Resolve the childhood emergency first.':!state.alive?'Character is deceased.':state.prison?'Unavailable while incarcerated.':hasPendingMobility(state)?'Resolve your passage or landfall before visiting a clinic.':isOutOfActions(state)?'No annual actions remaining.':!Number.isFinite(state.credits)||state.credits<MEDBAY_PATCH_COST?`Need ${MEDBAY_PATCH_COST} credits for emergency Med-Bay bacta treatment.`:state.stats.health>=95&&!state.activeInjury?'Vitals are already at peak condition.':undefined;
+ return {lock,cost:MEDBAY_PATCH_COST,ap:1,healthGain:Math.min(24,100-state.stats.health),clearsInjury:!!state.activeInjury};
+}
+export function treatWoundsMedbay(state:CharacterState,_catalog:GameCatalog):{state:CharacterState;success:boolean;message:string}{
+ const q=medbayPatchQuote(state);if(q.lock)return {state,success:false,message:q.lock};
   const nextHealth = clamp(state.stats.health + 24, 1, 100);
   const entry: ChronicleEntry = {
     id: makeLogId('medbay', state.currentYear, state.age, state.chronicle.length + 1),

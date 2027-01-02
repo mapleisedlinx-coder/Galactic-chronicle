@@ -5,6 +5,7 @@ import {WAR_BOND,MAX_CREDIT_CASH,creditDebt,creditRoute,creditMoney,creditTotal,
 import {lifeDecisionBusy} from './lifeAvailability';
 import { clamp } from './enginePrimitives';
 import {
+  activeAssetBuybacks,
   evaluateCourtMartialAppealChance,
   redeemAssetBuyback,
   resolveCourtMartialAppeal,
@@ -171,7 +172,7 @@ export function buildPreYearLedger(
       counselOddsPct: counselOdds.chancePct,
       counselFee: counselOdds.legalFee,
     },
-    buybacks: state.pendingAssetBuybacks ?? [],
+    buybacks:activeAssetBuybacks(state),
   };
 }
 

@@ -1,9 +1,9 @@
 import {getAvailableJobOperations} from '../simulation/jobOperations';
 import type { CharacterState, GameCatalog } from '../types';
-import { hasActionPoints, isOutOfActions } from '../actionPoints';
+import { hasActionPoints } from '../actionPoints';
 import { checkPromotionEligibility } from '../simulation/promotions';
 import { ADULT_AGE } from '../enginePrimitives';
-import { MEDBAY_PATCH_COST } from '../simulation/medicalCare';
+import { MEDBAY_PATCH_COST,medbayPatchQuote } from '../simulation/medicalCare';
 import { ensureSagaExpansionState } from '../saga/state';
 import { ensureLivingCompanionState, getLivingCompanionDef, quoteLivingCompanionQuest } from '../livingCompanions';
 import { getCanonFlashpointsForCharacter } from '../canonDivergence';
@@ -61,16 +61,14 @@ export function computeNextTurnDirective(
   }
 
   if (state.activeInjury || state.stats.health <= 28) {
-    const canPatch = hasActionPoints(state) && state.credits >= MEDBAY_PATCH_COST;
+    const quote=medbayPatchQuote(state),canPatch=!quote.lock;
     return {
       id: 'medical_alert',
       kicker: 'VITALS CRITICAL',
       title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
       detail: canPatch
         ? `${state.stats.health}/100 HP · ${state.activeInjury ? 'Clear injury' : 'Restore health'} for 1 AP and ${MEDBAY_PATCH_COST} cr.`
-        : isOutOfActions(state)
-          ? 'No actions left. Check Med-Bay Care in Life for treatment without AP.'
-          : `Health at ${state.stats.health}/100. A patch costs ${MEDBAY_PATCH_COST} cr and 1 AP.`,
+        : `${quote.lock} Free rest may restore up to 8 HP once this year; it will not clear an injury.`,
       ctaLabel: canPatch ? 'Medbay Patch' : 'Open Health',
       tone: 'red',
       actionKind: canPatch ? 'medbay' : 'switch_tab',

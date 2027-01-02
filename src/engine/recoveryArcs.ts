@@ -1,4 +1,6 @@
 import { settleBusinessCareerExit } from './businessExit';
+import {assetBuybackQuote,validBuyback} from './assetBuybackQuote';
+export {activeAssetBuybacks,assetBuybackQuote} from './assetBuybackQuote';
 import type { RngFn } from './enginePrimitives';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { clamp } from './enginePrimitives';
@@ -250,7 +252,8 @@ export function issueAssetBuybackNotice(
   catalog: GameCatalog,
   lenderName = 'InterGalactic Banking Clan'
 ): { state: CharacterState; created: PendingAssetBuyback | null } {
-  const existing = state.pendingAssetBuybacks ?? [];
+  if(!state.alive||state.age<18)return {state,created:null};
+  const existing = (state.pendingAssetBuybacks??[]).filter(l=>validBuyback(state,l));
   const alreadyEscrowed = new Set(existing.map((b) => `${b.assetType}:${b.assetId}`));
 
   // Prefer seizing non-starter property first, then a non-flagship starship
@@ -265,6 +268,7 @@ export function issueAssetBuybackNotice(
     const buybackPrice = Math.max(400, Math.round(def.price * 0.65));
     const notice: PendingAssetBuyback = {
       id: `buyback_asset_${seizableAssetId}_${state.currentYear}`,
+      owner:state.id,
       assetType: 'asset',
       assetId: seizableAssetId,
       assetName: def.name,
@@ -290,13 +294,14 @@ export function issueAssetBuybackNotice(
   }
 
   const seizableShipId = (state.ownedStarshipIds ?? []).find(
-    (id) => !alreadyEscrowed.has(`starship:${id}`)
+    (id) => catalog.starships.some(s=>s.id===id)&&!alreadyEscrowed.has(`starship:${id}`)
   );
   if (seizableShipId) {
     const def = catalog.starships.find((s) => s.id === seizableShipId);
     const buybackPrice = Math.max(800, Math.round((def?.price ?? 4000) * 0.55));
     const notice: PendingAssetBuyback = {
       id: `buyback_ship_${seizableShipId}_${state.currentYear}`,
+      owner:state.id,
       assetType: 'starship',
       assetId: seizableShipId,
       assetName: def?.name ?? seizableShipId,
@@ -324,35 +329,12 @@ export function issueAssetBuybackNotice(
   return { state, created: null };
 }
 
-export function redeemAssetBuyback(
-  state: CharacterState,
-  buybackId: string
-): { state: CharacterState; success: boolean; message: string } {
-  const list = state.pendingAssetBuybacks ?? [];
-  const target = list.find((b) => b.id === buybackId);
-  if (!target) {
-    return { state, success: false, message: 'No matching buyback lien found.' };
-  }
-  if (state.credits < target.buybackPrice) {
-    return {
-      state,
-      success: false,
-      message: `Need ${target.buybackPrice.toLocaleString()} cr to redeem ${target.assetName}.`,
-    };
-  }
-
-  const msg = `Redeemed ${target.assetName} from ${target.lenderName} for ${target.buybackPrice.toLocaleString()} cr before foreclosure deadline.`;
-  return {
-    success: true,
-    message: msg,
-    state: {
-      ...state,
-      credits: state.credits - target.buybackPrice,
-      pendingAssetBuybacks: list.filter((b) => b.id !== buybackId),
-      stats: { ...state.stats, morale: clamp(state.stats.morale + 5, 0, 100) },
-      chronicle: addLog(state, 'buyback_redeem', 'life', `Asset Redeemed: ${target.assetName}`, msg),
-    },
-  };
+export function redeemAssetBuyback(state:CharacterState,buybackId:string,expectedSignature?:string):{state:CharacterState;success:boolean;message:string}{
+ const q=assetBuybackQuote(state,buybackId);
+ if(q.lock||!q.lien||expectedSignature!==undefined&&expectedSignature!==q.signature)return {state,success:false,message:q.lock??'This lien quote changed.'};
+ const target=q.lien;
+ const msg=`Redeemed ${target.assetName} from ${target.lenderName} for ${target.buybackPrice.toLocaleString()} cr before foreclosure deadline.`;
+ return {success:true,message:msg,state:{...state,credits:state.credits-q.cost,pendingAssetBuybacks:(state.pendingAssetBuybacks??[]).filter(b=>b.id!==buybackId),stats:{...state.stats,morale:clamp(state.stats.morale+5,0,100)},chronicle:addLog(state,'buyback_redeem','life',`Asset Redeemed: ${target.assetName}`,msg)}};
 }
 
 export function expireOverdueBuybacksOnAgeUp(
@@ -368,6 +350,7 @@ export function expireOverdueBuybacksOnAgeUp(
   let nextChronicle = state.chronicle;
 
   for (const lien of list) {
+    if(!validBuyback(state,lien))continue;
     if (nextYear > lien.deadlineYear) {
       if (lien.assetType === 'asset') {
         nextAssets = nextAssets.filter((id) => id !== lien.assetId);
