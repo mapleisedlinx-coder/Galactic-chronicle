@@ -1,3 +1,4 @@
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -144,9 +145,11 @@ describe('Unified Divergence Engine Overhaul', () => {
     );
     assert.equal(officerThread?.progress, REGIONAL_THREAD_PRESSURE_CAP);
 
-    // Enact Regional Compact at >= 50%
+    // Controlled actual regional appointment for the institutional compact.
+    const regionalJob=apexJobs.find(j=>j.rankTier===8&&j.faction===officer.factionId&&!j.civilianInstitution)!;assert.ok(regionalJob);
+    officer=withFixtureCurrentAppointment({...officer,currentJobId:regionalJob.id,age:Math.max(officer.age,regionalJob.requirements.minAge??18),originId:regionalJob.requirements.originId as CharacterState['originId']??officer.originId,speciesId:regionalJob.requirements.species?.[0]??officer.speciesId,yearsInCurrentJob:2},TEST_CATALOG);
     const compactRes = enactRegionalCompact(officer, TEST_CATALOG, 'diplomatic_reform');
-    assert.equal(compactRes.success, true, compactRes.message);
+    assert.equal(compactRes.success, true, compactRes.message);assert.equal(compactRes.state.actionsRemaining,officer.actionsRemaining-1);assert.equal(compactRes.state.credits,officer.credits);
     const compactDiv = ensureReactiveDivergenceState(compactRes.state);
     assert.equal((compactDiv.regionalCompacts ?? []).length, 1);
     assert.equal((compactDiv.splinters ?? []).length, 1);

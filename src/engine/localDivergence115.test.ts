@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra} from './testCatalog';
 import {createCharacter,applyForJob,ageUpYear,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
-import {foundingImpact} from './governance/divergenceImpact';
+import {foundingImpact,foundingSiteIds} from './governance/divergenceImpact';
 import {generateProceduralAlternateEra} from './governance/alternateEras';
 import {ensureGalacticTimelineState,getEffectivePlanetController} from './governance/timeline';
 import {foundingMarketShock} from './divergence/foundingScope';
@@ -11,6 +11,7 @@ import {computeActiveDivergenceWorldEffects,ensureReactiveDivergenceState} from 
 import {regionalCausesAt} from './regionalCauses';
 import {planetEconomy} from './regions';
 import {evaluateBorderShiftImpact} from './borderShiftImpact';
+import {regionalCompactLock,enactRegionalCompact} from './divergence/signals';
 import {spawnDivergenceSplinter,splinterInteractionQuote,interactWithDivergenceSplinter} from './divergence/splinters';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
@@ -27,7 +28,7 @@ function foundingFixture(){
 }
 test('bounded actual founding only captures the documented contested world; old, lost, expired and unrelated markets have no alternate multiplier',()=>{
  const {state,alt,target}=foundingFixture(),peace=foundingImpact(state,c,{...alt,wartimeIntensity:'peacetime_golden_age'},15),war=foundingImpact(state,c,{...alt,wartimeIntensity:'total_galactic_war'},20);
- assert.deepEqual(peace.worlds.map(p=>p.id),[target.id]);assert.deepEqual(peace.alt.foundingScope!.worldIds,[state.currentPlanetId,target.id]);assert.equal(peace.annual,0);assert.equal(war.annual,0);assert.ok(war.stability<peace.stability);assert.ok(war.alt.foundingScope!.endsYear>peace.alt.foundingScope!.endsYear);
+ assert.deepEqual(foundingSiteIds(state,c,15),peace.alt.foundingScope!.worldIds);assert.deepEqual(peace.worlds.map(p=>p.id),[target.id]);assert.deepEqual(peace.alt.foundingScope!.worldIds,[state.currentPlanetId,target.id]);assert.equal(peace.annual,0);assert.equal(war.annual,0);assert.ok(war.stability<peace.stability);assert.ok(war.alt.foundingScope!.endsYear>peace.alt.foundingScope!.endsYear);
  const settle=(a:typeof peace.alt)=>({...state,galacticState:{...state.galacticState!,timelineMode:'divergent' as const,activeCrises:[],activeAlternateEra:a,planetControlOverrides:Object.fromEntries(a.foundingScope!.worldIds.map(id=>[id,state.factionId]))}});
  const good=settle(peace.alt),bad=settle(war.alt),other=c.planets.find(p=>!peace.alt.foundingScope!.worldIds.includes(p.id))!,local=foundingMarketShock(good,target.id)!;
  assert.ok(local);assert.ok(regionalCausesAt(good,target.id).some(x=>x.id===local.id));assert.equal(foundingMarketShock(good,other.id),undefined);assert.equal(foundingMarketShock({...good,currentYear:peace.alt.foundingScope!.endsYear},target.id),undefined);assert.ok(foundingMarketShock(bad,target.id)!.cost>=local.cost);
@@ -71,4 +72,12 @@ test('actual local splinter parley is a one-time signed zero-cash ordinary conve
  assert.equal(splinterInteractionQuote(stationed,c,movement.id,'back').eligible,false);
  const funded={...stationed,credits:800},back=splinterInteractionQuote(funded,c,movement.id,'back');assert.ok(back.eligible&&back.institutional,back.reason);assert.equal(back.cost,800);const paid=interactWithDivergenceSplinter(funded,c,movement.id,'back',back.signature);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,0);
  const institution=splinterInteractionQuote(funded,c,movement.id,'parley');assert.ok(institution.eligible&&institution.institutional,institution.reason);const negotiated=interactWithDivergenceSplinter(funded,c,movement.id,'parley',institution.signature);assert.ok(negotiated.success);assert.equal(negotiated.state.credits,800);assert.equal(negotiated.state.divergenceEngine!.splinters![0].posture,'allied');assert.equal(computeActiveDivergenceWorldEffects(negotiated.state).annualRippleDividend,0);
+});
+
+test('Regional Compact actual local appointment and source share the same lock and real one-AP settlement',()=>{
+ const raw=base(),job=c.jobs.find(j=>j.faction===raw.factionId&&j.rankTier===6&&!j.civilianInstitution)!;assert.ok(job);
+ const s=withFixtureCurrentAppointment({...raw,age:40,forceSensitive:true,speciesId:job.requirements.species?.[0]??raw.speciesId,originId:job.requirements.originId as Life['originId']??raw.originId,currentJobId:job.id,highestRankTier:6,yearsInCurrentJob:2,actionsRemaining:4,credits:-40},c);
+ const id='diplomatic_reform' as const,div=ensureReactiveDivergenceState(s),ready={...s,divergenceEngine:{...div,threads:div.threads.map(t=>t.id===id?{...t,progress:60}:t)}};
+ assert.equal(regionalCompactLock(ready,c,id),null);const actual=enactRegionalCompact(ready,c,id);assert.ok(actual.success,actual.message);assert.equal(actual.state.credits,-40);assert.equal(actual.state.actionsRemaining,3);assert.equal(actual.state.divergenceEngine!.regionalCompacts![0].planetId,ready.currentPlanetId);assert.equal(actual.state.divergenceEngine!.splinters![0].homeworldId,ready.currentPlanetId);assert.equal(computeActiveDivergenceWorldEffects(actual.state).annualRippleDividend,0);
+ for(const blocked of [{...ready,careerNetwork:undefined},{...ready,currentPlanetId:'naboo'===ready.currentPlanetId?'coruscant':'naboo'},{...ready,pendingEventId:'busy'},{...ready,actionsRemaining:0},{...ready,sandboxRules:{...ready.sandboxRules!,history:'fixed' as const}},actual.state]){assert.ok(regionalCompactLock(blocked,c,id));assert.equal(enactRegionalCompact(blocked,c,id).state,blocked);}
 });

@@ -1,5 +1,6 @@
 import {spendActionPoint} from '../actionPoints';
 import {lifeDecisionBusy} from '../lifeAvailability';
+import {getTierAuthorityProfile} from '../governance/authority';
 import {actualCareerStation} from '../careerNetwork';
 import {threadExistsInEra} from './context';
 import { clampRange as clamp } from '../limits';
@@ -140,6 +141,7 @@ export function spawnDivergenceSplinter(
   opts: {
     threadId: DivergenceThreadId;
     sourceFlashpointId?: string | null;
+    homeworldId?:string;
     foundingCause: string;
     posture?: DivergenceSplinterPosture;
     initialStrength?: number;
@@ -148,7 +150,7 @@ export function spawnDivergenceSplinter(
   const current = ensureReactiveDivergenceState(state);
   const existing = [...(current.splinters ?? [])];
   const tmpl = SPLINTER_TEMPLATES[opts.threadId];
-  const hw = resolveValidSplinterHomeworld(tmpl.preferredPlanetIds, state, catalog);
+  const hw = resolveValidSplinterHomeworld(opts.homeworldId?[opts.homeworldId]:tmpl.preferredPlanetIds, state, catalog);
 
   const dupIdx = existing.findIndex((s) => s.linkedThreadId === opts.threadId);
   if (dupIdx >= 0) {
@@ -186,7 +188,7 @@ export function spawnDivergenceSplinter(
  * alter faction policy or a trade contract paying the household. */
 export function splinterInteractionQuote(state:CharacterState,catalog:GameCatalog,splinterId:string,action:DivergenceSplinterAction){
  const choices=state.divergenceEngine?.splinters??[],matches=choices.filter(v=>v?.id===splinterId),target=matches.length===1?matches[0]:undefined;
- const station=actualCareerStation(state,catalog),institutional=!!station&&station.employer.planetId===state.currentPlanetId&&station.job.faction===state.factionId&&state.factionId!=='independent_civilian'&&getEffectiveDivergenceRankTier(state,catalog)>=6;
+ const station=actualCareerStation(state,catalog),institutional=!!station&&station.employer.planetId===state.currentPlanetId&&station.job.faction===state.factionId&&state.factionId!=='independent_civilian'&&!station.job.civilianInstitution&&!state.retirement&&getTierAuthorityProfile(state,catalog).effectiveAuthorityTier>=6&&getEffectiveDivergenceRankTier(state,catalog)>=6;
  const known=target&&catalog.planets.find(p=>p.id===target.homeworldId);
  const valid=target&&known&&target.id===`spl_${target.linkedThreadId}_${target.foundedYear}`&&choices.filter(v=>v.linkedThreadId===target.linkedThreadId).length===1&&target.activeEraId===state.eraId&&Number.isSafeInteger(target.foundedYear)&&target.foundedYear<=state.currentYear&&(target.lastInteractedYear==null||Number.isSafeInteger(target.lastInteractedYear)&&target.lastInteractedYear<=state.currentYear)&&typeof target.foundingCause==='string'&&target.foundingCause.length>0&&threadExistsInEra(target.linkedThreadId,state.eraId)&&Number.isFinite(target.strength)&&target.strength>=10&&target.strength<=100&&['allied','hostile','contested'].includes(target.posture);
  const cost=action==='back'?800:0,ap=state.sandboxRules?.unlimitedActions?0:1;
@@ -200,7 +202,7 @@ export function interactWithDivergenceSplinter(state:CharacterState,catalog:Game
  const current=ensureReactiveDivergenceState(state),splinters=current.splinters??[],target=splinters.find(s=>s.id===splinterId)!;
  if(!q.institutional){
   const message='Listened to local delegates from '+target.name+'. No institutional change or household payment was negotiated.';
-  return {success:true,message,state:{...paid.state,divergenceEngine:{...current,splinters:splinters.map(v=>v.id===target.id?{...v,lastInteractedYear:state.currentYear}:v)},chronicle:[{id:makeMonotonicChronicleId('div_spl_personal',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'life',title:'Local conversation: '+target.name,body:message},...state.chronicle].slice(0,150)}};
+  return {success:true,message,state:{...paid.state,divergenceEngine:{...current,splinters:splinters.map(v=>v.id===target.id?{...v,lastInteractedYear:state.currentYear}:v)},chronicle:[{id:makeMonotonicChronicleId('div_spl_personal',state.currentYear,state.age,state.chronicle.length+1),year:state.currentYear,age:state.age,type:'life' as const,title:'Local conversation: '+target.name,body:message},...state.chronicle].slice(0,150)}};
  }
 
   const meta = getThreadMeta(target.linkedThreadId);
