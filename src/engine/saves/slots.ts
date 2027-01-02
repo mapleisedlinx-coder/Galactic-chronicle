@@ -285,10 +285,16 @@ export function deleteSaveSlotDurable(slot:SaveSlotId,expectedRevision?:string|n
 export function loadRawStateFromSlot(slot:SaveSlotId):CharacterState|null{
  const r=currentRecords()[slot];return r&&!r.deleted?r.state??null:null;
 }
-export async function hydrateSaveSlotsFromIndexedDb(validate:Validator=defaultValidator):Promise<number>{
+export type SaveInventoryResult={status:'ready'|'unavailable';recovered:number;mode:'indexeddb'|'local'|'unknown';message:string|null};
+/** A zero recovery count is not evidence that the occupied slot inventory was read. */
+export async function hydrateSaveInventory(validate:Validator=defaultValidator):Promise<SaveInventoryResult>{
  hydrationValidator=validate;
  return withStorageLock(async()=>{
-  const db=await idbReadAllSlots();if(!db.available)return 0;
+  if(typeof indexedDB==='undefined'){
+   const local=localRecords();const safe=local.readable&&!local.damaged&&Object.values(local.map).every(r=>validState(r,validate));
+   return {status:safe?'ready':'unavailable',recovered:0,mode:safe?'local':'unknown',message:safe?null:'The local save inventory could not be verified. Existing data has not been replaced.'};
+  }
+  const db=await idbReadAllSlots();if(!db.available)return {status:'unavailable',recovered:0,mode:'unknown',message:'IndexedDB saves could not be checked. Your existing data has not been replaced.'};
   const local=localRecords(),base=merge(local.map,idbOnly,validate),dbMap=recordsFromIdb(db.records),next={...base};
   let recovered=0,damaged=!!local.damaged||db.records.some(r=>!recordEnvelope(r));
   for(const id of SAVE_SLOT_IDS){
@@ -304,9 +310,13 @@ export async function hydrateSaveSlotsFromIndexedDb(validate:Validator=defaultVa
   }
   if(recovered){confirmed={...next};if(!writeLocalMap(next,local,true))notify('idb_only','Recovered full saves from IndexedDB; local mirror unavailable. Export a backup.');}
   if(damaged)notify('warning','An incompatible IndexedDB save was quarantined. Existing recoverable slots were not overwritten.');
-  return recovered;
+  // Incompatible records that have a valid observed counterpart do not obscure
+  // that slot. Unknown malformed records stay blocked rather than being called empty.
+  const unresolved=!!local.damaged||db.records.some(r=>!recordEnvelope(r))||SAVE_SLOT_IDS.some(id=>((base[id]&&!validState(base[id],validate))||(dbMap[id]&&!validState(dbMap[id],validate)))&&!validState(next[id],validate));
+  return {status:unresolved?'unavailable':'ready',recovered,mode:unresolved?'unknown':'indexeddb',message:unresolved?'One or more saved slots could not be verified. Retry; existing data has not been replaced.':null};
  });
 }
+export async function hydrateSaveSlotsFromIndexedDb(validate:Validator=defaultValidator):Promise<number>{return (await hydrateSaveInventory(validate)).recovered;}
 function estateSnapshot(s:CharacterState): string {
   return JSON.stringify([
     s.id,s.currentYear,s.age,s.eraId,s.timeline?.id??null,s.alive,s.credits,s.designatedHeirId??null,

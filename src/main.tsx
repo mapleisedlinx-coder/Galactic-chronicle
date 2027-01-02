@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { LightboxProvider } from './components/ImageLightbox.tsx';
-import { notifyNativeAppReady } from './engine/appUpdater.ts';
 import { initAndroidSafeAreaInsets } from './engine/safeArea.ts';
 import './index.css';
 import './styles/legacyPanels.css';
@@ -16,8 +15,6 @@ import './styles/holocommand.css';
 import './styles/foldableNavigation.css';
 import './styles/visualPolish.css';
 
-// Signal healthy boot immediately to Capacitor native OTA updater (10s rollback safety guard)
-void notifyNativeAppReady();
 initAndroidSafeAreaInsets();
 
 if (typeof window !== 'undefined') {

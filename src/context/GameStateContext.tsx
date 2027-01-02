@@ -1,3 +1,4 @@
+import {notifyNativeAppReady,waitForSaveCheck} from '../engine/appUpdater';
 import {tickReplayProgress} from '../engine/replay/progress';
 import { persistHallOfLegendsEntry } from '../engine/storyEngine';
 import { catalogForCharacter } from '../engine/governance/registry';
@@ -35,7 +36,8 @@ import {
 import type { EventImpactSignal } from '../engine/eventSignals';
 import { applySandboxRules, worldCatalog } from '../engine/livingWorld';
 import {
-  hydrateSaveSlotsFromIndexedDb,
+  hydrateSaveInventory,
+  type SaveInventoryResult,
   subscribeStorageHealth,
 } from '../engine/saveSlots';
 import { formatFeedbackWithDeltas } from '../engine/tacticalFeedback';
@@ -65,6 +67,7 @@ export type PlayingSaveStatus = {
   ownerId: string;
 };
 
+export type SaveInventoryStatus='loading'|'ready'|'unavailable';
 export interface GameStateCore {
   savedState: CharacterState | null;
   state: CharacterState | null;
@@ -83,6 +86,9 @@ export interface GameStateCore {
   hallOfFameEntries: HallOfFameEntry[];
   storageWarning: string | null;
   playingSaveStatus: PlayingSaveStatus | null;
+  saveInventoryStatus:SaveInventoryStatus;
+  saveInventoryMessage:string|null;
+  updateReloadLocked:boolean;
   liveAnnouncement: string;
 }
 
@@ -103,7 +109,9 @@ type GameStateAction =
   | { type: 'SET_HALL_OF_FAME'; entries: HallOfFameEntry[] }
   | { type: 'SET_STORAGE_WARNING'; warning: string | null }
   | { type: 'SET_PLAYING_SAVE_STATUS'; status: PlayingSaveStatus | null }
-  | { type: 'SET_LIVE_ANNOUNCEMENT'; text: string };
+  | { type: 'SET_LIVE_ANNOUNCEMENT'; text: string }
+  | { type:'SET_SAVE_INVENTORY';status:SaveInventoryStatus;message:string|null }
+  | { type:'SET_UPDATE_RELOAD_LOCK';locked:boolean };
 
 function createInitialGameStateCore(): GameStateCore {
   return {
@@ -124,6 +132,7 @@ function createInitialGameStateCore(): GameStateCore {
     hallOfFameEntries: loadHallOfFame(),
     storageWarning: null,
     playingSaveStatus: null,
+    saveInventoryStatus:'loading',saveInventoryMessage:null,updateReloadLocked:false,
     liveAnnouncement: '',
   };
 }
@@ -167,6 +176,8 @@ function gameStateReducer(prev: GameStateCore, action: GameStateAction): GameSta
       return { ...prev, storageWarning: action.warning };
     case 'SET_PLAYING_SAVE_STATUS':
       return { ...prev, playingSaveStatus: action.status };
+    case 'SET_SAVE_INVENTORY':return {...prev,saveInventoryStatus:action.status,saveInventoryMessage:action.message};
+    case 'SET_UPDATE_RELOAD_LOCK':return {...prev,updateReloadLocked:action.locked};
     case 'SET_LIVE_ANNOUNCEMENT':
       return { ...prev, liveAnnouncement: action.text };
     default:
@@ -205,6 +216,9 @@ export interface GameStateContextValue extends GameStateCore {
   commitState: (next: CharacterState, choice?: Decision) => void;
   commitSuccession: (parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode?: 'estate' | 'vault_scenario', pendingHall?:HallOfLegendsEntry) => Promise<boolean>;
   flushPendingSave: () => Promise<boolean>;
+  retrySaveInventory:()=>Promise<boolean>;
+  prepareUpdateReload:()=>Promise<boolean>;
+  releaseUpdateReload:()=>void;
   cancelPendingSave: () => void;
   ensureEraDataLoaded: (eraId: string, activate?: boolean) => Promise<GameCatalog | null>;
   activateEraData: (eraId: string, hydrated: GameCatalog) => void;
@@ -229,6 +243,10 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const loadedCatalogRef = useRef<{ eraId: string; catalog: GameCatalog } | null>(null);
   const pendingLoadRef = useRef<{ eraId: string; activate: boolean; promise: Promise<GameCatalog | null> } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const inventoryStatusRef=useRef<SaveInventoryStatus>('loading');
+  const inventoryRequestRef=useRef<Promise<boolean>|null>(null);
+  const reloadLockRef=useRef(false);
+  const nativeReadyRef=useRef(false);
   // One playing life owns its slot and exact durable baseline. The active
   // picker is shared storage: another tab may change it while we are playing.
   type SaveSession = { slotId: SaveSlotId; ownerId: string; revision: string | null };
@@ -256,7 +274,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const setState = useCallback(
     (payload: CharacterState | null, expectedRevision?: string | null) => {
       // A life switch must have awaited flush (or an explicitly confirmed erase).
-      if (pendingSaveStateRef.current || inFlightSaveRef.current || transitionInFlightRef.current) return false;
+      if (reloadLockRef.current||inventoryStatusRef.current!=='ready'||pendingSaveStateRef.current || inFlightSaveRef.current || transitionInFlightRef.current) return false;
       const slotId = getActiveSaveSlotId();
       const revision = getDurableSlotRevision(slotId);
       // A revision read after a stale payload is not authentication of that
@@ -284,7 +302,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     []
   );
   const setPhase = useCallback(
-    (phase: GamePhase) => dispatch({ type: 'SET_PHASE', phase }),
+    (phase: GamePhase) => {if(!reloadLockRef.current)dispatch({ type: 'SET_PHASE', phase });},
     []
   );
   const setFeedback = useCallback(
@@ -393,16 +411,26 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     [catalog, setFeedback]
   );
 
+  const retrySaveInventory=useCallback(()=>{
+    if(inventoryRequestRef.current)return inventoryRequestRef.current;
+    inventoryStatusRef.current='loading';dispatch({type:'SET_SAVE_INVENTORY',status:'loading',message:null});
+    const run=(async()=>{
+      let result:SaveInventoryResult;
+      try{result=await waitForSaveCheck(hydrateSaveInventory(s=>migrateCharacterState(s,false)!==null),{status:'unavailable',recovered:0,mode:'unknown',message:'The save inventory check timed out. Existing data was not replaced; retry storage.'} as SaveInventoryResult);}catch{result={status:'unavailable',recovered:0,mode:'unknown',message:'Saved lives could not be checked. Existing data was not replaced.'};}
+      inventoryStatusRef.current=result.status;
+      if(result.status==='ready'){
+        try{recoverPendingSuccessionHall(persistHallOfLegendsEntry);}catch{/* outbox remains durable */}
+        if(!activeRevisionRef.current)setSavedState(migrateCharacterState(loadRawStateFromSlot(getActiveSaveSlotId()),false));
+        // Native plugin acknowledgement is only a boot readiness signal, not
+        // an installation guarantee. Never confirm an unverified save inventory.
+        if(!nativeReadyRef.current){nativeReadyRef.current=true;void notifyNativeAppReady();}
+      }else setStorageWarning(result.message);
+      dispatch({type:'SET_SAVE_INVENTORY',status:result.status,message:result.message});
+      return result.status==='ready';
+    })();inventoryRequestRef.current=run;void run.finally(()=>{if(inventoryRequestRef.current===run)inventoryRequestRef.current=null;});return run;
+  },[setSavedState,setStorageWarning]);
   useEffect(() => {
-    recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-    void hydrateSaveSlotsFromIndexedDb((s) => migrateCharacterState(s, false) !== null).then((n) => {
-      recoverPendingSuccessionHall(persistHallOfLegendsEntry);
-      // Do not replace the displayed life or adopt a newer revision behind
-      // a currently playing session. Its next write detects a stale baseline.
-      if (n && !activeRevisionRef.current) setSavedState(migrateCharacterState(loadRawStateFromSlot(getActiveSaveSlotId()), false));
-    }).catch(() => {
-      setStorageWarning('Saved lives could not be checked. Your existing data was not replaced.');
-    });
+    void retrySaveInventory();
     return subscribeStorageHealth((status) => {
       if (
         status.message &&
@@ -418,7 +446,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
         setStorageWarning(null);
       }
     });
-  }, [setFeedback, setSavedState, setStorageWarning]);
+  }, [setFeedback, retrySaveInventory, setStorageWarning]);
 
   const activateEraData = useCallback((eraId: string, hydrated: GameCatalog) => {
     loadedCatalogRef.current = { eraId, catalog: hydrated };
@@ -548,6 +576,24 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
     finally { if (inFlightSaveRef.current === run) inFlightSaveRef.current = null; }
   }, [writePendingSave]);
 
+  const releaseUpdateReload=useCallback(()=>{reloadLockRef.current=false;dispatch({type:'SET_UPDATE_RELOAD_LOCK',locked:false});},[]);
+  const prepareUpdateReload=useCallback(async()=>{
+    if(reloadLockRef.current||inventoryStatusRef.current!=='ready'||transitionInFlightRef.current)return false;
+    reloadLockRef.current=true;dispatch({type:'SET_UPDATE_RELOAD_LOCK',locked:true});
+    try{
+      if(!await waitForSaveCheck(flushPendingSave(),false)||pendingSaveStateRef.current||saveFailureRef.current){releaseUpdateReload();return false;}
+      // Re-read ALL slots under the same durable queue after the final flush.
+      // A concurrent newer save or failed inventory read must not be mistaken
+      // for a safe reload, even when the playing snapshot has no queued write.
+      const inventory=await waitForSaveCheck(hydrateSaveInventory(s=>migrateCharacterState(s,false)!==null),{status:'unavailable',recovered:0,mode:'unknown',message:null} as SaveInventoryResult);
+      const owner=activeRevisionRef.current;
+      if(inventory.status!=='ready'||pendingSaveStateRef.current||transitionInFlightRef.current||owner&&(owner.revision===null||getDurableSlotRevision(owner.slotId)!==owner.revision)){
+        releaseUpdateReload();return false;
+      }
+      return true;
+    }catch{releaseUpdateReload();return false;}
+  },[flushPendingSave,releaseUpdateReload]);
+
   const cancelPendingSave = useCallback(() => {
     if (inFlightSaveRef.current) return;
     if (saveTimerRef.current !== null) {
@@ -585,6 +631,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const commitState = useCallback(
     (next: CharacterState, choice?: Decision) => {
       if (transitionInFlightRef.current) return;
+      if(reloadLockRef.current)return;
       const owner = activeRevisionRef.current;
       if (!owner || owner.ownerId !== next.id) {
         saveFailure('This action no longer belongs to the playing save. Reopen the active life.');
@@ -639,9 +686,10 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const commitSuccession = useCallback(async (parent: CharacterState, next: CharacterState, slotId: SaveSlotId, mode: 'estate' | 'vault_scenario'='estate', pendingHall?:HallOfLegendsEntry): Promise<boolean> => {
+    if(reloadLockRef.current)return false;
     // If death's final-year save is in flight, let its exact CAS settle first.
     if (inFlightSaveRef.current && !await inFlightSaveRef.current) return false;
-    if (latestStateRef.current !== parent || getActiveSaveSlotId() !== slotId || transitionInFlightRef.current || inFlightSaveRef.current) return false;
+    if (reloadLockRef.current||latestStateRef.current !== parent || getActiveSaveSlotId() !== slotId || transitionInFlightRef.current || inFlightSaveRef.current) return false;
     recoverPendingSuccessionHall(persistHallOfLegendsEntry);
     const owner = activeRevisionRef.current;
     const revision = owner?.slotId === slotId && owner.ownerId === parent.id ? owner.revision : null;
@@ -703,7 +751,7 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       triggerBurstFromDiff,
       commitState,
       commitSuccession,
-      flushPendingSave,
+      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,
       cancelPendingSave,
       ensureEraDataLoaded,
       activateEraData,
@@ -730,14 +778,23 @@ export const GameStateProvider: React.FC<{ children: React.ReactNode }> = ({
       triggerBurstFromDiff,
       commitState,
       commitSuccession,
-      flushPendingSave,
+      flushPendingSave,retrySaveInventory,prepareUpdateReload,releaseUpdateReload,
       cancelPendingSave,
       ensureEraDataLoaded,
       activateEraData,
     ]
   );
 
-  return <GameStateContext.Provider value={value}>{children}</GameStateContext.Provider>;
+  const reloadOverlay=useRef<HTMLElement|null>(null);
+  useEffect(()=>{
+    if(!core.updateReloadLocked)return;
+    const prior=document.activeElement instanceof HTMLElement?document.activeElement:null;
+    reloadOverlay.current?.focus();
+    const blockKeys=(e:KeyboardEvent)=>{e.preventDefault();e.stopImmediatePropagation();};
+    document.addEventListener('keydown',blockKeys,true);
+    return ()=>{document.removeEventListener('keydown',blockKeys,true);if(prior?.isConnected)prior.focus();};
+  },[core.updateReloadLocked]);
+  return <GameStateContext.Provider value={value}><div style={{display:'contents'}} inert={core.updateReloadLocked}>{children}</div>{core.updateReloadLocked&&<main className="fixed inset-0 z-[10000] bg-[#060A12] grid place-items-center p-6 text-white" ref={reloadOverlay} tabIndex={-1} role="status" aria-live="polite" data-testid="update-save-reload-guard"><section className="max-w-md space-y-3 text-center"><h1 className="text-xl font-bold">Preparing a safe restart</h1><p>Checking the latest save and all occupied slots before applying the update. Please keep the game open.</p></section></main>}</GameStateContext.Provider>;
 };
 
 export function useGameState(): GameStateContextValue {

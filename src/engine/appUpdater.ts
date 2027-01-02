@@ -450,9 +450,27 @@ export async function getActiveNativeBundleState(): Promise<ActiveNativeBundleSt
   }
 }
 
+export const UPDATE_SAVE_BLOCKED='Update paused: your saved lives or current progress could not be durably verified. Nothing was restarted. Retry after storage is available or export a backup first.';
+/** Time-bounded readiness check. The actual durable operation is never
+ * cancelled: a late completion can be retried, but cannot trigger a reload. */
+export async function waitForSaveCheck<T>(task:Promise<T>,fallback:T,ms=8000):Promise<T>{
+ let timer:ReturnType<typeof setTimeout>|undefined;
+ try{return await Promise.race([task,new Promise<T>(resolve=>{timer=setTimeout(()=>resolve(fallback),ms);})]);}
+ finally{if(timer!==undefined)clearTimeout(timer);}
+}
+export interface UpdateReloadGuard{prepare:()=>Promise<boolean>;release:()=>void}
+/** Acquire a final durable save barrier immediately before any reload. A
+ * failed or interrupted activation must release the UI lock; a successful
+ * activation retains it until the running document is replaced. */
+export async function activateUpdateAfterSave(guard:UpdateReloadGuard,activate:()=>Promise<unknown>):Promise<void>{
+ let prepared=false;
+ try{prepared=await guard.prepare();if(!prepared)throw new Error(UPDATE_SAVE_BLOCKED);await activate();}
+ catch(error){if(prepared)guard.release();throw error;}
+}
 export async function downloadAndApplyNativeOta(
   remote: RemoteReleaseInfo,
-  onProgress?: (percent: number) => void
+  onProgress: ((percent: number) => void)|undefined,
+  guard:UpdateReloadGuard
 ): Promise<void> {
   if (!isNativeCapacitorApp()) {
     throw new Error('Native OTA updates are only available inside the installed Android app.');
@@ -481,7 +499,7 @@ export async function downloadAndApplyNativeOta(
     });
 
     onProgress?.(100);
-    await CapacitorUpdater.set({ id: bundle.id });
+    await activateUpdateAfterSave(guard,()=>CapacitorUpdater.set({ id: bundle.id }));
   } finally {
     if (listenerHandle) {
       await listenerHandle.remove().catch(() => {});
@@ -489,7 +507,7 @@ export async function downloadAndApplyNativeOta(
   }
 }
 
-export async function resetNativeOtaToBuiltin(): Promise<void> {
+export async function resetNativeOtaToBuiltin(guard:UpdateReloadGuard): Promise<void> {
   if (!isNativeCapacitorApp()) return;
-  await CapacitorUpdater.reset();
+  await activateUpdateAfterSave(guard,()=>CapacitorUpdater.reset());
 }
