@@ -1,6 +1,8 @@
 import {getWorldArrivalView,resolveCurrentWorldArrivalChoice} from './worldStory/arrivals';
 import {getTravelCost} from './simulation/travel';
 import {withFixtureCareerProof} from '../testing/careerProofFixture';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {actualCareerStation} from './careerNetwork';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
@@ -1018,19 +1020,25 @@ test('End-of-age-up event handler in engine.js selects from events.json, tempora
   const cloneWarsEvents = getEraCycleEventsForEra('clone_wars');
   assert.equal(cloneWarsEvents.length >= 3, true);
 
+  const testJob = catalog.jobs.find(j=>j.id==='cw_rep_navy_cadet');
+  assert.ok(testJob);
+  const station=getRequiredPlanetsForJob(testJob,catalog)[0]??catalog.planets.find(p=>p.id==='coruscant')!;
   const initial = createCharacter(catalog, {
     name: 'Aayla Vane',
     gender: 'female',
+    speciesId:'human',
     eraId: 'clone_wars',
     startingAge: 22,
     factionId: 'galactic_republic',
+    homeworld:station.name,
   });
-  const testJob = catalog.jobs[0];
-  assert.ok(testJob);
+  // A real paid appointment, not an unsupported currentJobId. Controlled
+  // strong entry stats isolate salary/event mechanics from hiring difficulty.
+  const hired=applyForJob({...initial,stats:{health:95,morale:95,intellect:95,combat:95,charisma:95},factionRep:{...initial.factionRep,galactic_republic:95}},testJob.id,catalog);
+  assert.ok(hired.success,hired.message);assert.ok(actualCareerStation(hired.state,catalog));
 
   const withJob = {
-    ...initial,
-    currentJobId: testJob.id,
+    ...hired.state,
     stats: {
       health: 70,
       morale: 70,
@@ -1051,6 +1059,7 @@ test('End-of-age-up event handler in engine.js selects from events.json, tempora
   assert.notEqual(modifiedSalary, testJob.salary);
   const baseBreakdown = getAnnualEconomyBreakdown(withJob, catalog);
   const modifiedBreakdown = getAnnualEconomyBreakdown(step1, catalog);
+  assert.ok(baseBreakdown.salary>0,'A lawful appointment must have actual ordinary salary.');
   assert.notEqual(modifiedBreakdown.salary, baseBreakdown.salary);
 
   // When a new age-up cycle triggers handleAgeUpEraEvent, previous temporary stat deltas are reverted first
@@ -1481,13 +1490,20 @@ test('quick actions protect early childhood; 16-17 year-olds work but cannot ent
 });
 
 test('under-age active job or stale duty/crime result cannot pay rewards or change stats', () => {
-  const job=ageCatalog.jobs.find(j=>getJobMinimumAge(j)>=18)!;
+  const job=ageCatalog.jobs.find(j=>j.rankTier===1&&j.faction==='rebel_alliance'&&getJobMinimumAge(j)>=18&&!j.requirements.originId&&(!j.requirements.species?.length||j.requirements.species.includes('human'))&&!j.requirements.force.requiredSensitive&&!j.requirements.force_sensitivity)!;
+  assert.ok(job);
   const early={...gateLife(getJobMinimumAge(job)-1),currentJobId:job.id};
   const mg=getMinigamesForJob(job,ageCatalog)[0];
   assert.ok(mg);
   assert.equal(checkJobMinigameEligibility(early,mg,ageCatalog).eligible,false);
   assert.equal(getAvailableJobOperations(early,ageCatalog).length,0);
-  const eligible={...early,age:getJobMinimumAge(job)};
+  // Positive comparator is an actual eligible documented appointment at its
+  // known station; the underage negative above remains intentionally raw.
+  const station=getRequiredPlanetsForJob(job,ageCatalog)[0]??ageCatalog.planets.find(p=>p.id==='coruscant')!;
+  const adult=gateLife(getJobMinimumAge(job));
+  const hired=applyForJob({...adult,currentPlanetId:station.id,factionId:job.faction,stats:{health:95,morale:95,intellect:95,combat:95,charisma:95},factionRep:{...adult.factionRep,[job.faction]:95}},job.id,ageCatalog);
+  assert.ok(hired.success,hired.message);const eligible=hired.state;assert.ok(actualCareerStation(eligible,ageCatalog));
+  assert.equal(checkJobMinigameEligibility(eligible,mg,ageCatalog).eligible,true);
   const op=getAvailableJobOperations(eligible,ageCatalog)[0];
   assert.ok(op);
   assert.equal(executeJobOperation(early,op.id,ageCatalog).state,early);

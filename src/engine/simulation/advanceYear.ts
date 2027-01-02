@@ -1,4 +1,5 @@
 import {careerAttendance} from '../careerNetwork';
+import {careerPayrollSupported} from '../careerStationCore';
 import {childHazardAt,queueGuardianRescue,restoreGuardianRescue,type ChildHazard} from '../childMortality';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {settleSovereignAnnual} from '../sovereignScenario/treasury';
@@ -305,7 +306,9 @@ export function ageUpYear(
     nextJobId = null;
     nextYearsInJob = 0;
   }
-  const activeJob = nextPrison || !nextJobId ? undefined : candidateJob;
+  const unsupportedCareer=!!candidateJob&&nextJobId===state.currentJobId&&!careerPayrollSupported(state,catalog,candidateJob);
+  const activeJob = nextPrison || !nextJobId || unsupportedCareer ? undefined : candidateJob;
+  if(unsupportedCareer&&!nextPrison)pushLog('career','Unverified employment · '+candidateJob!.title,'No documented current appointment supports this title. No ordinary salary, service year or work growth was credited. Your previous record remains intact.');
   const currentPlanet = getCurrentPlanet(state, catalog);
   const portfolioIncome = annualHoldings(state,catalog);
   let { assetMorale, bestShipCombat } = portfolioIncome;
@@ -448,7 +451,7 @@ export function ageUpYear(
     nextRep[nextFactionId] = clamp((nextRep[nextFactionId] ?? 0) + charterFx.annualRepDelta, -100, 100);
   }
   const supremacyPerks = nextPrison ? null : getSupremacyThronePerks(state, catalog);
-  const businessEco = nextPrison
+  const businessEco = nextPrison||(unsupportedCareer&&!state.businessEmpire)
     ? {
         annualDividend: 0,
         taxReliefPct: 0,

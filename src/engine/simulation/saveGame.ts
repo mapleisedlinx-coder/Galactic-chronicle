@@ -11,6 +11,7 @@ import { readRegionalLedger } from '../regionalLedger';
 import { restoreFreightManifest } from '../freightManifest';
 import { readReplayRun } from '../replay/model';
 import { readCareerWork } from '../careerWork/model';
+import {readCareerProjects} from '../careerWork/projectModel';
 import { ensureYouthJourneyState } from '../youthEngine';
 import { readFormativeBook,readChildInterest } from '../people/formativeModel';
 import { readInterwovenBook } from '../people/interwovenModel';
@@ -472,6 +473,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   restored.socialGalaxy = readSocialGalaxy(parsed.socialGalaxy,restored);
   restored.interwoven = readInterwovenBook(parsed.interwoven,restored);
   restored.careerWork = readCareerWork(parsed.careerWork,restored);
+  restored.careerProject=readCareerProjects(parsed.careerProject,restored);
   restored.formative = readFormativeBook(parsed.formative,restored);
   if(parsed.replay!==undefined){const replay=readReplayRun(parsed.replay,restored);if(!replay)return null;restored.replay=replay;}
   if(parsed.sovereignScenario!==undefined){

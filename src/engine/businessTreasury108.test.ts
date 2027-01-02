@@ -13,8 +13,8 @@ import type {CharacterState} from './types';
 const c=buildCatalogForEra('old_republic');
 const t=(tier:number)=>c.jobs.find(j=>getBusinessTierFromJobId(j.id)===tier)!;
 const line=(s:ReturnType<typeof getAnnualEconomyBreakdown>['receipt'],id:string)=>s.lines.filter(l=>l.sourceId===id).reduce((a,l)=>a+l.amount,0);
-function base(difficulty:'standard'|'hard'|'survival'='standard'){return {...createCharacter(c,{name:'Enterprise test',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',startingAge:30,sandboxRules:{difficulty}},makeSeededRng(108)),credits:50000,actionsRemaining:8};}
-function founder(difficulty:'standard'|'hard'|'survival'='standard'){const hired=applyForJob(base(difficulty),t(1).id,c);assert.ok(hired.success,hired.message);return hired.state;}
+function base(difficulty:'standard'|'hard'|'survival'='standard',calm=false){return {...createCharacter(c,{name:'Enterprise test',eraId:'old_republic',speciesId:'human',factionId:'independent_civilian',startingAge:30,...(calm?{homeworld:'Coruscant'}:{}),sandboxRules:{difficulty,...(calm?{instability:0}:{})}},makeSeededRng(108)),credits:50000,actionsRemaining:8};}
+function founder(difficulty:'standard'|'hard'|'survival'='standard',calm=false){const hired=applyForJob(base(difficulty,calm),t(1).id,c);assert.ok(hired.success,hired.message);return hired.state;}
 function assertReceipt(r:BusinessCashReceipt){assert.equal(r.openingCash+r.lines.reduce((a,l)=>a+l.cashDelta,0),r.closingCash);assert.equal(r.openingArrears+r.lines.reduce((a,l)=>a+l.arrearsDelta,0),r.closingArrears);assert.ok(r.closingCash>=0&&r.closingArrears>=0);}
 const fund=(s:CharacterState,amount:number)=>{const q=quoteBusinessTransfer(s,c,'contribute',amount),r=transferBusinessCapital(s,c,'contribute',amount,q);assert.ok(r.success,r.message);return r.state;};
 
@@ -74,7 +74,7 @@ test('actual annual market loss is an arrear, no household guarantor; contributi
 });
 
 test('company tender funded bid, real next-year delivery and explicit stale/pending/foreign denial; private cash unchanged',()=>{
- const s=fund(syncBusinessEmpireOnJobChange({...founder(),currentJobId:t(2).id},c),12000),preview=getBusinessGovernmentContractPreview(s,c);assert.ok(preview.canFulfill,preview.lockedReason??'');assert.equal(preview.phase,'bid');
+ const s=fund(syncBusinessEmpireOnJobChange({...founder('standard',true),currentJobId:t(2).id},c),12000),preview=getBusinessGovernmentContractPreview(s,c);assert.ok(preview.canFulfill,preview.lockedReason??'');assert.equal(preview.phase,'bid');
  assert.equal(runBusinessGovernmentContract({...s,pendingEventId:'crisis'},c,preview).success,false);
  const bid=runBusinessGovernmentContract(s,c,preview);assert.ok(bid.success,bid.message);assert.equal(bid.state.credits,s.credits);assert.equal(treasuryOf(bid.state.businessEmpire!).cash,treasuryOf(s.businessEmpire!).cash-preview.cost);assertReceipt(treasuryOf(bid.state.businessEmpire!).lastAction!);
  const tender=treasuryOf(bid.state.businessEmpire!).tender!;assert.deepEqual(tender.procurementReceipt,treasuryOf(bid.state.businessEmpire!).lastAction);assert.equal(tender.procurementReceipt.referenceId,tender.id);

@@ -63,6 +63,17 @@ const targeted=[
  'src/engine/worldIdentityAudit.test.ts',
  'src/engine/householdResettlement112.test.ts',
  'src/engine/improvementsPlan.test.ts',
+ 'src/engine/distinctCareers113.test.ts',
+ 'src/engine/careerProjects113.test.ts',
+ 'src/engine/professionMastery113.test.ts',
+ 'src/engine/workplaceReview113.test.ts',
+ 'src/engine/enterpriseTender113.test.ts',
+ 'src/engine/careerArcIntegrity.test.ts',
+ 'src/engine/careerArcSettlement.test.ts',
+ 'src/engine/careerWork.test.ts',
+ 'src/engine/earnedCareerPromotion.test.ts',
+ 'src/engine/businessTreasury108.test.ts',
+ 'src/engine/lifePath.test.ts',
 ];
 function run(argv,label){
  const started=performance.now();

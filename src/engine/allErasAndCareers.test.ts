@@ -1,4 +1,5 @@
 import {createEmptyAnnualApLedger} from './actionPoints';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra, makeSeededRng, jobsForEra, MILESTONES, TRANSITIONS, FORCE_POWERS, PLANETS } from './testCatalog';
@@ -195,13 +196,13 @@ test('Every Tier 1 job is hireable and every promotion edge is promotable', () =
         totalHires++;
       }
 
-      const promoCandidate: CharacterState = {
+      const promoCandidate: CharacterState = withFixtureCurrentAppointment({
         ...ch,
         careerHistory: [],
         currentJobId: job.id,
         yearsInCurrentJob: 20,
         promotionMerit: 100,
-      };
+      },catalog);
       const options = getPromotionOptions(promoCandidate, catalog);
       const actualIds = new Set(options.map(opt => opt.targetJob.id));
       const declaredIds = new Set([...(job.promotionPath.branchJobIds ?? []), ...(job.promotion_paths ?? []),

@@ -8,7 +8,7 @@ import { hasActionPoints,spendActionPoint } from '../actionPoints';
 import { evaluateStatCheck, getJobById } from '../catalogIndex';
 import { catalogForCharacter } from '../governance/registry';
 import { credentialReadiness,getProfessionMastery } from '../professionMastery';
-import { bondFor,recordPersonInteraction } from '../people/personality';
+import { bondFor,recordPersonInteraction,identityFor } from '../people/personality';
 import { clamp } from '../enginePrimitives';
 import { planetEconomy } from '../regions';
 import { arcPlayable,careerArcBands,careerArcContext,careerArcTimeline,sameArcAppointment,type CareerArcContext } from './context';
@@ -61,7 +61,7 @@ function ticket(s:CharacterState,c:GameCatalog,id:string,beat:number,ctx?:Career
   return {owner:s.id,arcId:id,beat,year:s.currentYear,jobId:s.currentJobId??null,
     employerId:ctx?.origin.employerId,assignedYear:ctx?.origin.assignedYear,timeline:careerArcTimeline(s),
     appointment:JSON.stringify([currentJob?.id,currentJob?.title,currentJob?.faction,currentJob?.rankTier,ctx?.origin.historyIndex,
-      ctx?.origin.specialty,ctx?.origin.profession,ctx?.origin.planet,s.currentPlanetId,personId,ctx?.contact?.id])};
+      ctx?.origin.specialty,ctx?.origin.profession,ctx?.origin.planet,s.currentPlanetId,personId,ctx?.contact?.id,ctx?.contact&&identityFor(ctx.contact).key])};
 }
 function equivalent(a:CareerArcTicket,b:CareerArcTicket):boolean {
   return !!a&&a.owner===b.owner&&a.arcId===b.arcId&&a.beat===b.beat&&a.year===b.year&&a.jobId===b.jobId&&
@@ -103,6 +103,9 @@ function localPressure(ctx:CareerArcContext) {
 function requiredReadiness(ctx:CareerArcContext,def:CareerArcDef) {
   return careerArcBands[ctx.origin.band].threshold+def.difficulty+localPressure(ctx).pressure;
 }
+function sameProjectActor(contact:CareerArcContext['contact'],arc:CareerArcRecord){
+ return !!contact&&contact.id===arc.origin.personId&&(arc.origin.personIdentityKey?identityFor(contact).key===arc.origin.personIdentityKey:contact.name===arc.origin.personName&&contact.role===arc.origin.personRole);
+}
 function openingPlan(s:CharacterState,arc:CareerArcRecord,ctx:CareerArcContext,def:CareerArcDef,a:CareerArcApproach):EffectPlan {
   const threshold=requiredReadiness(ctx,def);
   if(a.mode==='performance'){
@@ -112,7 +115,7 @@ function openingPlan(s:CharacterState,arc:CareerArcRecord,ctx:CareerArcContext,d
       passed?{merit:6}:{merit:-2,morale:-3});
   }
   if(a.mode==='collaboration'){
-    const contact=ctx.contact?.id===arc.origin.personId?ctx.contact:undefined;
+    const contact=sameProjectActor(ctx.contact,arc)?ctx.contact:undefined;
     const value=score(ctx,def,threshold,contact?Math.round(bondFor(s,contact).trust/8):0),passed=!!contact&&value>=threshold;
     return plan(s,arc,a.id,a.label,passed?a.success:a.failure,passed?'success':'failure',
       contact?'Readiness '+value+'/'+threshold+' · '+(passed?'shared work recorded':'agreement remains unresolved'):'Needs an actual available workplace contact',1,
@@ -125,7 +128,7 @@ function openingPlan(s:CharacterState,arc:CareerArcRecord,ctx:CareerArcContext,d
 function returnPlans(s:CharacterState,arc:CareerArcRecord,ctx:CareerArcContext|undefined,def:CareerArcDef):EffectPlan[] {
   const same=sameArcAppointment(s,ctx,arc.origin);
   const actual=same?ctx:undefined;
-  const contact=actual?.contact?.id===arc.origin.personId?actual?.contact:undefined;
+  const contact=sameProjectActor(actual?.contact,arc)?actual?.contact:undefined;
   const initial=def.approaches.find(a=>a.id===arc.receipts[0].choice);
   const failed=arc.receipts[0].outcome==='failure';
   const offers:EffectPlan[]=[];
@@ -183,7 +186,7 @@ function arcCandidate(s:CharacterState,c:GameCatalog,arc:CareerArcRecord):Candid
   }
   const attendance=careerAttendance(s,c);
   if(same&&attendance.dutyLock)plans=plans.map(p=>p.ap>0?{...p,lock:p.lock??attendance.dutyLock}:p);
-  const actualPerson=ctx?.contact?.id===arc.origin.personId?ctx?.contact:undefined;
+  const actualPerson=sameProjectActor(ctx?.contact,arc)?ctx?.contact:undefined;
   const personLabel=arc.origin.personName?(actualPerson?actualPerson.name+' · '+actualPerson.role:arc.origin.personName+' · Earlier record only'):undefined;
   const scope=same?band.name+' · '+band.scope:'Earlier appointment · Retrospective only; no current employer effects.';
   const preview:CareerArcView={id:arc.id,title,text:label(arc)+' · '+scope+' '+(personLabel?'Contact: '+personLabel+'. ':'')+body,
@@ -276,5 +279,5 @@ export function inheritCareerArcs(parent:CharacterState,child:CharacterState):Ch
     fresh.inherited={id:'inherited-'+chosen.id,title:'A career remembered · '+(def?.title??chosen.defId),parent:parent.name,
       summary,careerLabel:label(chosen),year:child.currentYear};
   }
-  return {...child,careerArcs:fresh};
+  return {...child,careerArcs:fresh,careerProject:undefined};
 }

@@ -43,7 +43,8 @@
     "check-mobility-arrival111",
     "check-allegiances-mobility",
     "check-replay-journeys-sovereign",
-    "check-story-rhythm-credit113"
+    "check-story-rhythm-credit113",
+    "check-distinct-careers113"
   ],
   "shards": {
     "reimagined": [
@@ -98,7 +99,8 @@
       "check-save-session109",
       "check-connected-galaxy",
       "check-allegiances-mobility",
-      "check-story-rhythm-credit113"
+      "check-story-rhythm-credit113",
+      "check-distinct-careers113"
     ]
   }
 }

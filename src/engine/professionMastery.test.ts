@@ -6,13 +6,40 @@ import { BASE_CATALOG } from './catalog';
 import { getProfessionMastery, resolveProfessionMastery, masteryMeritBonus } from './professionMastery';
 import { getMasteryCase } from './professionMasteryCases';
 import { getJobMinimumAge } from './ageAndRoleGates';
-import { interviewBrief, activeEmployer, careerNetwork } from './careerNetwork';
+import { interviewBrief, activeEmployer, careerNetwork,syncCareerNetwork } from './careerNetwork';
 import { getJobById, checkJobMinigameEligibility } from './catalogIndex';
-import type { CharacterState } from './types';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {canonicalCareerEmployerKey} from './careerStationCore';
+import {ALL_ORIGIN_IDS} from './origins';
+import type { CharacterState,GameCatalog,JobData } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');
 const base=createCharacter(catalog,{name:'Craft QA',startingAge:30,eraId:'clone_wars',factionId:'galactic_republic'},()=>.5);
 const role=(id:string)=>({...base,currentJobId:id,age:30,actionsRemaining:10,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,pendingProceduralEvent:null,stats:{...base.stats,intellect:100,charisma:100,combat:100,health:100,morale:100},forceSensitive:true,forceLevel:100,retirement:null,prison:null});
+/** Controlled already-held appointment solely for the assessment unit tests.
+ * The actual job/field/duty settlement is still executed, never synthetic proof. */
+function documentedRole(id:string,age=30):CharacterState{
+ const job=getJobById(catalog,id)!;
+ const raw=role(id);
+ const p=getRequiredPlanetsForJob(job,catalog)[0]?.id??raw.currentPlanetId;
+ const s:CharacterState={...raw,age,currentPlanetId:p,factionId:job.faction,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:null,yearsServed:0}]};
+ return age>=18?syncCareerNetwork(s,catalog):s;
+}
+/** Matrix-only controlled existing appointment; every row uses its own
+ * canonical legal station, species/origin and dated history. No grade or
+ * successful operation is injected; this checks the actual available slates. */
+function matrixRole(job:JobData,c:GameCatalog,eraId:string,age:number):CharacterState{
+ const era=c.eras.find(e=>e.id===eraId)!;
+ const planet=getRequiredPlanetsForJob(job,c)[0]??c.planets.find(p=>p.id==='coruscant')??c.planets[0];
+ assert.ok(planet,job.id);
+ const raw=role(job.id);
+ const sp=era.speciesPool.find(x=>job.requirements.species?.includes(x.id))??era.speciesPool.find(x=>x.id==='human')??era.speciesPool[0];
+ const speciesId=job.requirements.species?.length?(job.requirements.species.includes(sp.id)?sp.id:job.requirements.species[0]):sp.id;
+ const s:CharacterState={...raw,eraId:era.id,currentYear:era.startYear,age,currentPlanetId:planet.id,birthPlanetId:planet.id,homeworld:planet.name,speciesId,speciesName:sp.name,originId:ALL_ORIGIN_IDS.find(id=>id===job.requirements.originId)??raw.originId,factionId:job.faction,
+ careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:era.startYear,endYear:null,yearsServed:0}],careerNetwork:undefined};
+ if(age<18)return s;
+ return {...s,careerNetwork:{owner:s.id,records:[],serviceReceipts:{},assignedYear:s.currentYear,active:{...canonicalCareerEmployerKey(job,planet.id),name:'Documented catalog fixture'}}};
+}
 const fill=(state:CharacterState,count=1)=>{
  let s=state;
  const job=getJobById(catalog,s.currentJobId)!;
@@ -23,7 +50,7 @@ const fill=(state:CharacterState,count=1)=>{
  return result.state;
 };
 test('live assignments earn evidence once, win a real specialist review, and change actual merit reward',()=>{
- const initial=role('cw_ind_bacta_surgeon'), first=getProfessionMastery(initial,catalog)!;
+ const initial=documentedRole('cw_ind_bacta_surgeon'), first=getProfessionMastery(initial,catalog)!;
  assert.equal(first.proofCount,0);assert.match(first.title,/Clinical care/);
  let s=fill(initial,2);
  assert.equal(getProfessionMastery(s,catalog)!.proofCount,3);
@@ -41,7 +68,7 @@ test('live assignments earn evidence once, win a real specialist review, and cha
  assert.equal(getProfessionMastery({...restored,currentJobId:'cw_rep_senate_aide'},catalog)!.bonus,0);
 });
 test('both review options disclose threshold and real recoverable failure; youth, active decisions, no AP and stale reviews blocked',()=>{
- let s=fill(role('cw_ind_bacta_surgeon'),2);
+ let s=fill(documentedRole('cw_ind_bacta_surgeon'),2);
  const q=getProfessionMastery(s,catalog)!;
  for(const state of [{...s,age:17},{...s,actionsRemaining:0},{...s,pendingEventId:'alert'},{...s,currentJobId:'cw_rep_senate_aide'},{...s,currentYear:s.currentYear+1}]){
    assert.equal(resolveProfessionMastery(state,catalog,q.jobId,q.year,'review').state,state);
@@ -59,10 +86,11 @@ test('all era registries have matching specialty and rank-band qualification pla
  for(const era of BASE_CATALOG.eras){
   const c=buildCatalogForEra(era.id);
   for(const job of c.jobs){
-   const s={...role(job.id),eraId:era.id,age:Math.max(30,job.requirements.minAge??job.requirements.min_age??18)};
+   const s=matrixRole(job,c,era.id,Math.max(30,job.requirements.minAge??job.requirements.min_age??18));
    const q=getProfessionMastery(s,c);
    if(!q)continue;
    count++;titles.add(q.title);specialties.add(q.specialty);
+   assert.ok(q.appointmentConfirmed,job.id+' no documented actual assessment station');
    assert.equal(q.jobId,job.id);assert.equal(q.cases.length,2);
    assert.ok(q.required>=2&&q.required<=6);
    assert.ok(q.cases[1].threshold>q.cases[0].threshold);
@@ -72,7 +100,8 @@ test('all era registries have matching specialty and rank-band qualification pla
    assert.ok(ops.length>0&&games.length>0,job.id);
    if(job.rankTier>=6)assert.ok(q.missing.some(s=>s.includes('Exemplary')));
    if(getJobMinimumAge(job)<18){
-     const trainee={...s,age:getJobMinimumAge(job)};const y=getProfessionMastery(trainee,c)!;youthCount++;
+     const trainee=matrixRole(job,c,era.id,getJobMinimumAge(job));const y=getProfessionMastery(trainee,c)!;youthCount++;
+     assert.ok(y?.appointmentConfirmed,job.id+' no documented supervised training');
      assert.ok(y?.youth&&y.key.startsWith('youth:'),job.id);
      assert.ok(y.cases.every(option=>option.failRep===0&&option.label.includes('instructor')),job.id);
      const youthGames=getMinigamesForJob(job,c).filter(game=>checkJobMinigameEligibility(trainee,game,c).eligible);
@@ -81,7 +110,7 @@ test('all era registries have matching specialty and rank-band qualification pla
    }
   }
  }
- assert.ok(count>9500,count.toString());assert.ok(titles.size>=90,titles.size.toString());assert.equal(specialties.size,30);
+ assert.equal(count,12652);assert.equal(youthCount,866);assert.ok(titles.size>=90,titles.size.toString());assert.equal(specialties.size,30);
  const authored=new Set<string>();
  for(const specialty of specialties)for(let band=0;band<5;band++){
    const c=getMasteryCase(specialty,band);assert.ok(c.situation.length>35&&c.review.length>10&&c.demonstration.length>10);
@@ -93,7 +122,7 @@ test('all era registries have matching specialty and rank-band qualification pla
 
 test('underage trainees earn a separate instructor-supervised certificate, never a commercial or adult qualification',()=>{
  const young=catalog.jobs.find(j=>getJobMinimumAge(j)===4)!;
- const start={...role(young.id),age:4,factionId:young.faction};
+ const start=documentedRole(young.id,4);
  const q0=getProfessionMastery(start,catalog)!;assert.ok(q0.youth);assert.match(q0.title,/training certificate/);
  assert.ok(q0.cases.every(c=>/instructor/i.test(c.label)&&c.failRep===0));
  const s=fill(start);
@@ -105,7 +134,7 @@ test('underage trainees earn a separate instructor-supervised certificate, never
 });
 
 test('certification remains useful for the actual employer and can be upgraded only with later evidence',()=>{
- const s=fill(role('cw_ind_bacta_surgeon'),2),q=getProfessionMastery(s,catalog)!;
+ const s=fill(documentedRole('cw_ind_bacta_surgeon'),2),q=getProfessionMastery(s,catalog)!;
  const cert=resolveProfessionMastery(s,catalog,q.jobId,q.year,'review');assert.ok(cert.passed);
  const job=getJobById(catalog,q.jobId)!;
  assert.match(interviewBrief(cert.state,catalog,job,'practical').detail,/\+5 interview readiness/);
@@ -118,14 +147,14 @@ test('certification remains useful for the actual employer and can be upgraded o
  const r=resolveProfessionMastery(later,catalog,q.jobId,q.year+2,'demonstration');assert.ok(r.passed,r.message);
  assert.equal(getProfessionMastery(r.state,catalog)!.grade,'distinguished');
  const employer=activeEmployer(s,catalog)!;
- const mentor={...s.relationships[0],id:'mentor-qa',role:'Boss',name:'Actual Mentor',affinity:80,alive:true,workplaceEmployer:employer.id};
+ const mentor={...s.relationships[0],id:'mentor-qa',role:'Boss',name:'Actual Mentor',age:40,affinity:80,alive:true,currentPlanetId:employer.planetId,workplaceEmployer:employer.id};
  const assisted=getProfessionMastery({...s,careerNetwork:{...careerNetwork(s),active:employer},relationships:[mentor]},catalog)!;
  assert.equal(assisted.cases[0].assistedBy,'Actual Mentor');
  assert.equal(assisted.cases[1].assistedBy,undefined);
 });
 
 test('malformed or cross-life mastery data is sanitized and writes are bounded to legitimate keys',()=>{
- const s=role('cw_ind_bacta_surgeon'),q=getProfessionMastery(s,catalog)!;
+ const s=documentedRole('cw_ind_bacta_surgeon'),q=getProfessionMastery(s,catalog)!;
  const corrupt={...s,professionMastery:{owner:s.id,records:{[q.key]:{fieldProofs:'oops',dutyProofs: [1,{},'x'.repeat(200)],grade:'distinguished',awardedYear:s.currentYear+99,attemptedYear:Infinity,exemplary:'yes'},fake:{grade:'distinguished'}}}} as unknown as CharacterState;
  const read=getProfessionMastery(corrupt,catalog)!;assert.equal(read.proofCount,0);assert.equal(read.grade,undefined);
  assert.ok(!read.missing.includes('Review panel returns next year'));
@@ -135,7 +164,7 @@ test('malformed or cross-life mastery data is sanitized and writes are bounded t
 });
 
 test('a malformed imported distinction without a valid portfolio never boosts work or authority',()=>{
- const s=role('cw_ind_bacta_surgeon');
+ const s=documentedRole('cw_ind_bacta_surgeon');
  const q=getProfessionMastery(s,catalog)!;
  const forged={...s,professionMastery:{owner:s.id,records:{[q.key]:{fieldProofs:[],dutyProofs:['invented_game'],grade:'distinguished',awardedYear:s.currentYear-1,exemplary:false}}}} as unknown as CharacterState;
  const result=getProfessionMastery(forged,catalog)!;
@@ -145,7 +174,7 @@ test('a malformed imported distinction without a valid portfolio never boosts wo
 });
 
 test('duty settlement rejects invalid scores, wrong-life/year/job tokens and pending content without spending',()=>{
- const s=role('cw_ind_bacta_surgeon'),job=getJobById(catalog,s.currentJobId)!;
+ const s=documentedRole('cw_ind_bacta_surgeon'),job=getJobById(catalog,s.currentJobId)!;
  const op=getAvailableJobOperations(s,catalog)[0],mg=getMinigamesForJob(job,catalog)[0];
  const launch={owner:s.id,year:s.currentYear,jobId:job.id};
  const payload={mode:'job' as const,id:mg.id,title:mg.title,won:true,score:95,launch};

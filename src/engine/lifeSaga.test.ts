@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
 import { buildCatalogForEra } from './testCatalog';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {actualCareerStation} from './careerNetwork';
 import { createCharacter, getJobsForEra, getAnnualEconomyBreakdown, applyForJob, continueAsChild, ageUpYear } from './engine';
 import { chooseSchoolFocus, mentorChildPath, lifePathStories, professionFor } from './lifePath';
 import { sagaStories, book, careerJourneys, chooseSagaBequest, readStorySaga } from './lifeSaga';
@@ -69,11 +71,19 @@ test('every profession gets distinct training, review, failure recovery, senior 
   }
 });
 test('a normal credential increases only matching salary in forecast; actual annual rates agree',()=>{
-  const {c:catalog,job,era}=professionJobs().get('technical')!;
-  let s:Life={...life(28,catalog,era),currentJobId:job.id,promotionMerit:5,stats:{health:90,morale:90,intellect:95,charisma:90,combat:50}};
+  const era='old_republic',catalog=buildCatalogForEra(era);
+  const job=getJobsForEra(catalog,era).find(j=>professionFor(j)==='technical'&&j.rankTier===1&&j.faction==='independent_civilian'&&!j.requirements.originId&&!j.requirements.species?.length&&!j.requirements.force.requiredSensitive)!;
+  assert.ok(job);
+  const station=getRequiredPlanetsForJob(job,catalog)[0]??catalog.planets.find(p=>p.id==='coruscant')!;
+  const created=createCharacter(catalog,{name:'Credential witness',eraId:era,speciesId:'human',factionId:job.faction,homeworld:station.name,startingAge:28,startingYear:-3675},()=>.42);
+  // Actual lawful appointment and genuine saga training/review, not a
+  // contradictory raw currentJobId or injected credential/annual salary.
+  const hired=applyForJob({...created,credits:100000,actionsRemaining:4,stats:{health:90,morale:90,intellect:95,charisma:90,combat:50},factionRep:{...created.factionRep,[job.faction]:95}},job.id,catalog);
+  assert.ok(hired.success,hired.message);assert.ok(actualCareerStation(hired.state,catalog));
+  let s:Life={...hired.state,promotionMerit:5};
   s=act(s,catalog,'saga-career-training-technical','archive');s=later(s,2);s=act(s,catalog,'saga-career-review-technical','careful');
   const plain={...s,storySaga:undefined}, paid=getAnnualEconomyBreakdown(s,catalog,true),base=getAnnualEconomyBreakdown(plain,catalog,true);
-  assert.ok(paid.salary>base.salary);assert.ok(Math.abs(paid.salary-base.salary*1.03)<=2);
+  assert.ok(base.salary>0,'Actual documented appointment pays ordinary salary');assert.ok(paid.salary>base.salary);assert.ok(Math.abs(paid.salary-base.salary*1.03)<=2);
   const other=getJobsForEra(catalog,era).find(j=>professionFor(j)!=='technical'&&j.rankTier===1&&isJobAgeEligible(30,j))!;
   assert.equal(careerCredentialMultiplier({...s,currentJobId:other.id},catalog),1);
   const turn=ageUpYear(s,catalog,()=>.82);assert.equal(turn.lastBudget?.expected,paid.net);

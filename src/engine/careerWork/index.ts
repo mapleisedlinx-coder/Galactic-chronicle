@@ -22,6 +22,8 @@ import {clamp,closeCurrentCareerEntry} from '../enginePrimitives';
 import {makeChronicle,prependChronicle} from '../chronicle/entries';
 import {careerWorkBook,sameWorkAppointment,type CareerWorkBook,type WorkAppointment,type WorkReview,type WorkSchedule,type WorkReviewStatus} from './model';
 export {readCareerWork} from './model';
+import {careerProjectStories} from './project';
+export {careerProjectView,resolveCareerProject,careerProjectBook} from './project';
 
 const wageFactor=.6;
 const playable=(s:Life)=>s.age>=18&&!lifeDecisionBusy(s)&&!s.pendingProceduralEvent&&s.sandboxRules?.challenge==null&&!s.retirement;
@@ -139,9 +141,9 @@ export function resolveCareerWork(s:Life,c:GameCatalog,expected:string,id:string
   return s;
 }
 export function careerWorkStories(s:Life,c:GameCatalog):Story[]{
-  const v=careerWorkView(s,c);
-  if(!v||!playable(s)||careerWorkBook(s)?.lastSceneYear===s.currentYear)return [];
-  return [{id:'career-work/'+s.currentYear,title:v.title,text:v.text,priority:v.status==='warning'||v.status==='probation'?1:3,choices:v.choices.map(x=>({...x,run:(latest=s)=>resolveCareerWork(latest,c,v.ticket,x.id)}))}];
+  const v=careerWorkView(s,c),projects=careerProjectStories(s,c);
+  if(!v||!playable(s)||careerWorkBook(s)?.lastSceneYear===s.currentYear)return projects;
+  return [{id:'career-work/'+s.currentYear,title:v.title,text:v.text,priority:v.status==='warning'||v.status==='probation'?1:3,choices:v.choices.map(x=>({...x,run:(latest=s)=>resolveCareerWork(latest,c,v.ticket,x.id)}))},...projects];
 }
 /** Only the completed paid appointment year can create a review or time credit. */
 export function tickCareerWork(before:Life,end:Life,c:GameCatalog,paidSalary:number):Life{

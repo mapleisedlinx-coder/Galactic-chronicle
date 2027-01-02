@@ -19,7 +19,7 @@ export interface CareerArcOrigin {
   employerId:string; employerName:string; assignedYear:number;
   profession:Profession; specialty:MeritSpecialty; band:CareerArcBand;
   era:string; faction:string; planet:string; timeline:string; historyIndex:number;
-  personId?:string; personName?:string; personRole?:string;
+  personId?:string; personName?:string; personRole?:string; personIdentityKey?:string;
 }
 export type CareerArcOutcome = 'success'|'failure'|'declined'|'recovered'|'recorded';
 export interface CareerArcReceipt {

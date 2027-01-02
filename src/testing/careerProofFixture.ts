@@ -6,6 +6,26 @@ import {ensureAnnualApLedger} from '../engine/actionPoints';
 import { getEarnedCareerPromotionGate } from '../engine/governance/apexProof';
 import { resolveCareerMilestone } from '../engine/simulation/careerChanges';
 import { executeJobOperation, getAvailableJobOperations } from '../engine/simulation/jobOperations';
+import { canonicalCareerEmployer, verifiedCareerStation } from '../engine/careerStationCore';
+import { getRequiredPlanetsForJob } from '../engine/jobLocation';
+import { catalogForCharacter } from '../engine/governance/registry';
+
+/** Controlled qualified existing appointment for catalog/advancement fixtures.
+ * Unlike withFixtureCareerProof this never creates earned work or merit.
+ * The caller must still perform each actual required duty and promotion. */
+export function withFixtureCurrentAppointment<T extends CharacterState>(state:T,raw:GameCatalog):T {
+  const catalog=catalogForCharacter(raw,state), job=getJobById(catalog,state.currentJobId,state);
+  assert.ok(job,'Expected real catalog role');
+  const required=getRequiredPlanetsForJob(job,catalog);
+  const planetId=required.length&&!required.some(p=>p.id===state.currentPlanetId)?required[0].id:state.currentPlanetId;
+  const started=state.currentYear-Math.max(0,state.yearsInCurrentJob);
+  const next={...state,currentPlanetId:planetId,careerHistory:[
+    ...state.careerHistory.filter(h=>h.endYear!==null),
+    {jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:started,endYear:null,yearsServed:Math.max(0,state.yearsInCurrentJob)}
+  ],careerNetwork:{owner:state.id,active:canonicalCareerEmployer(state,catalog,job,planetId),assignedYear:started,records:[],serviceReceipts:{}}};
+  assert.ok(verifiedCareerStation(next,catalog,job),'Expected controlled verified appointment: '+job.id);
+  return next;
+}
 
 /** Test-only: align pre-existing accelerated-tenure fixtures with a coherent dated appointment.
  * Do not use to establish proof in real progression or production code. */

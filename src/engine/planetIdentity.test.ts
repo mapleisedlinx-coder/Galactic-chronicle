@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCharacter,migrateCharacterState} from './engine';
+import {applyForJob,createCharacter,migrateCharacterState} from './engine';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {actSettlement,inheritSettlements,noteSettlementArrival,settlementStories,tickSettlements,settlementView} from './settlements';
 import {namedWorldIdentity} from './planetIdentityLore';
@@ -86,8 +86,12 @@ test('a real local profession earns a bounded wage differential only where indus
  const {localIndustryPremium}=await import('./planetIdentity');const {annualRates}=await import('./simulation/annualEconomy');
  const job=c.jobs.find(j=>j.title==='Moisture Farm Harvester')!;
  assert.ok(job);
- const resident={...person(30,'tatooine'),currentJobId:job.id};
- const elsewhere={...resident,currentPlanetId:'coruscant'};
+ function hire(id:string){
+  const applicant=person(30,id),result=applyForJob({...applicant,factionRep:{...applicant.factionRep,[job.faction]:20}},job.id,c);
+  assert.ok(result.success,result.message);return result.state;
+ }
+ const resident=hire('tatooine');
+ const elsewhere=hire('coruscant');
  assert.equal(localIndustryPremium(resident,c,job),4);
  assert.equal(localIndustryPremium(elsewhere,c,job),0);
  assert.equal(localIndustryPremium({...resident,age:10},c,job),0);
@@ -95,6 +99,8 @@ test('a real local profession earns a bounded wage differential only where indus
  const neutral={...c,planets:c.planets.map(p=>p.id==='tatooine'?{...p,id:'neutral_farming',name:'Neutral world',description:'Pastoral town',region:p.region}:p)};
  const moved={...resident,currentPlanetId:'neutral_farming'};
  assert.equal(localIndustryPremium(moved,neutral,job),0);
+ // Actual retained Tatooine appointment does not pay while the worker is away.
+ assert.equal(annualRates({...resident,currentPlanetId:'coruscant'},c,job.salary,false,resident.eraId,1200).salary,0);
  const withPremium=annualRates(resident,c,job.salary,false,resident.eraId,1200);
  const without=annualRates(resident,c,job.salary,false,resident.eraId,1200,resident.age+1,null);
  assert.ok(withPremium.salary>0&&without.salary>0);

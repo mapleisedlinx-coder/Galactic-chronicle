@@ -1,4 +1,5 @@
-import { careerAttendance, activeEmployer, careerNetwork } from '../careerNetwork';
+import { actualCareerStation,careerAttendance,localCareerContacts,careerNetwork } from '../careerNetwork';
+import {lifeDecisionBusy} from '../lifeAvailability';
 import { ADULT_AGE } from '../enginePrimitives';
 import { isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -43,10 +44,21 @@ function pickTeamName(
   return pool[0];
 }
 
+export function getLocalWorkplaceRoster(s:CharacterState,c:GameCatalog):WorkplaceRoster{
+ const people=localCareerContacts(s,c),boss=people.find(r=>r.role==='Boss'),coworker=people.find(r=>r.role==='Coworker'),rival=people.find(r=>r.role==='Rival');
+ return {boss,coworker,rival,teamCount:[boss,coworker,rival].filter(Boolean).length};
+}
+export function meetWorkplaceTeamLock(s:CharacterState,c:GameCatalog):string|undefined{
+ if(s.age<ADULT_AGE||!s.alive||s.prison||lifeDecisionBusy(s)||s.pendingProceduralEvent)return 'Unavailable until the current decision is resolved.';
+ const station=actualCareerStation(s,c);
+ if(!station||station.employer.planetId!==s.currentPlanetId)return careerAttendance(s,c).dutyLock??'A verified local appointment is required to meet a workplace team.';
+ return getLocalWorkplaceRoster(s,c).teamCount>=3?'Your available local team is already on your roster.':undefined;
+}
 export function meetWorkplaceTeam(
   state: CharacterState,
   catalog: GameCatalog
 ): { success: boolean; state: CharacterState; message: string } {
+  const reason=meetWorkplaceTeamLock(state,catalog);if(reason)return {success:false,state,message:reason};
   if (state.age < ADULT_AGE || !state.alive || state.prison) {
     return { success: false, state, message: 'Unavailable right now.' };
   }
@@ -55,8 +67,9 @@ export function meetWorkplaceTeam(
     return { success: false, state, message: 'Take a job first to meet your workplace team.' };
   }
   const lock=careerAttendance(state,catalog).dutyLock;if(lock)return {success:false,state,message:lock};
-  const employer=activeEmployer(state,catalog);
-  const roster = getWorkplaceRoster(state);
+  const station=actualCareerStation(state,catalog);if(!station||station.employer.planetId!==state.currentPlanetId)return {success:false,state,message:'A verified local appointment is required to meet a workplace team.'};
+  const employer=station.employer;
+  const roster=getLocalWorkplaceRoster(state,catalog);
   if (roster.teamCount >= 3) {
     return { success: false, state, message: 'Your supervisor, teammate, and rival are already on your roster.' };
   }

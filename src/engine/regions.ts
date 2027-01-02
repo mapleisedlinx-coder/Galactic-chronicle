@@ -26,6 +26,8 @@ export type Shipment = {
   year: number;
   owner?:string;route?:string;id?:string;paidNow?:number;heldBasis?:number;heldCauseId?:string;heldPlanetId?:string;heldSinceYear?:number;
 };
+/** Structured actual delivery cash and cost basis; legacy narrative-only reports are not new evidence. */
+export interface FreightDeliveryReceipt {dispatchYear:number;from:string;to:string;item:string;mode:FreightMode;cost:number;paidNow:number;heldBasis:number;gross:number;margin:number}
 export interface Winds {
   year: number;
   regions: Region[];
@@ -33,7 +35,7 @@ export interface Winds {
   manifest?: Shipment;
   completed: number;
   net: number;
-  reports: { year:number;title:string;text:string;causeId?:string;action?:'held'|'delivered'|'returned';amount?:number;owner?:string;route?:string;shipmentId?:string;planetId?:string }[];
+  reports: { year:number;title:string;text:string;causeId?:string;action?:'held'|'delivered'|'returned';amount?:number;owner?:string;route?:string;shipmentId?:string;planetId?:string;delivery?:FreightDeliveryReceipt }[];
 }
 const limit = (n: number, min: number, max: number) => Math.max(min, Math.min(max, Math.round(n)));
 // Use independent rolls so opening the economic map never consumes a life-event roll.

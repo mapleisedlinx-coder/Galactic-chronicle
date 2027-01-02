@@ -1,4 +1,5 @@
 import {careerAttendance} from '../careerNetwork';
+import {careerPayrollSupported} from '../careerStationCore';
 import {quoteOverdraftInterest} from '../creditBook';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import {quoteSovereignAnnual} from '../sovereignScenario/treasury';
@@ -102,13 +103,14 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const salaryMultiplier=alt && Number.isFinite(alt.salaryMultiplier)?Math.max(.5,Math.min(2,alt.salaryMultiplier)):1;
   const costMultiplier=alt && Number.isFinite(alt.livingCostModifier)?Math.max(.5,Math.min(2,alt.livingCostModifier)):1;
   const factor=salaryMultiplier*getOverhaulSalaryMultiplier(state)*worldPay(state)*siteWageFactor;
-  const companyPay=payJob&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
+  const supported=careerPayrollSupported(state,catalog,payJob);
+  const companyPay=payJob&&supported&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const ownerReceipt=companyPay?(companyReceipt??computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog,state.currentYear+1,detained).operatingReceipt):undefined;
   const scenarioPay=isScenarioCurrentJob(state);
   // Attendance and reduced-hours terms are independent: a remote retained
   // appointment is unpaid leave, not an active reduced-hours contract.
   const away=payJobId===state.currentJobId&&careerAttendance(state,catalog).unpaidAway;
-  const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay || away ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
+  const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay || away || !supported ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100) * workSchedulePayFactor(state,payJobId,catalog)));
   // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.
@@ -129,7 +131,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const costSites=home?[...household.sites,...station.sites]:station.sites;
   const basicExpenses=home?householdExpenses*.7+stationExpenses*.3:stationExpenses;
   const assignedJob = getJobById(catalog,state.currentJobId);
-  const activeJob=detained || (assignedJob && !isJobAgeEligible(state.age, assignedJob)) ? undefined : assignedJob;
+  const activeJob=detained || (assignedJob && (!isJobAgeEligible(state.age, assignedJob)||!careerPayrollSupported(state,catalog,assignedJob))) ? undefined : assignedJob;
   const rankTier=scenarioPay?0:activeJob?.rankTier ?? 0;
   const rankLifestyle=age<ADULT_AGE || detained ? 0 :
     rankTier>=12
@@ -154,7 +156,7 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   const lines: AnnualReceiptLine[]=[];
   const add=(id:string,reason:string,amount:number,causes?:EconomicExposure[])=>addAnnualLine(lines,year,id,reason,amount,causes);
   const job=getJobById(catalog,payJobId);
-  const activeJob=job&&isJobAgeEligible(state.age,job)?job:undefined;
+  const activeJob=job&&isJobAgeEligible(state.age,job)&&careerPayrollSupported(state,catalog,job)?job:undefined;
   const companyOpening=state.businessEmpire??(activeJob&&getBusinessTierFromJobId(activeJob.id)>0?buildDefaultBusinessEmpireState({...state,currentJobId:payJobId},catalog):undefined);
   const companyReceipt=companyOpening?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId,businessEmpire:companyOpening},catalog,year,detained).operatingReceipt:undefined;
   const rates=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId,companyReceipt);

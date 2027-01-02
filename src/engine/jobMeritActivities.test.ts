@@ -5,10 +5,28 @@ import { buildCatalogForEra } from './testCatalog';
 import { createCharacter, executeJobOperation, getAvailableJobOperations, applyMinigameOutcome } from './engine';
 import { getMinigamesForJob, checkJobMinigameEligibility } from './catalogIndex';
 import { getJobMinimumAge } from './ageAndRoleGates';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
+import type {CharacterState} from './types';
 
 const catalog = buildCatalogForEra('clone_wars');
 const base = createCharacter(catalog, { name: 'Merit QA', startingAge: 35, eraId: 'clone_wars', factionId: 'galactic_republic' }, () => .5);
-const withJob = (id: string) => ({ ...base, currentJobId: id, age: 35, actionsRemaining: 10, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null, forceSensitive:true, promotionMerit:0 });
+const withJob = (id:string):CharacterState => {
+  const controlled={...base,currentJobId:id,age:35,actionsRemaining:10,pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,forceSensitive:true,promotionMerit:0};
+  const job=catalog.jobs.find(j=>j.id===id);
+  // The cross-era underage test below supplies its own catalog and age; no adult role proof is implied.
+  if(!job)return controlled;
+  if(id==='cw_rep_clone_trooper'){
+    const clone=createCharacter(catalog,{name:'Merit assigned clone',eraId:'clone_wars',speciesId:'clone',factionId:'galactic_republic',homeworld:'Kamino',startingAge:25},()=>.5);
+    assert.equal(clone.currentJobId,id);assert.ok(actualCareerStation(clone,catalog),'actual assigned service station');
+    return {...clone,age:35,actionsRemaining:10,promotionMerit:0};
+  }
+  // Controlled actual dated appointment for role differentiation, not earned promotion.
+  const station=getRequiredPlanetsForJob(job,catalog)[0]?.id??base.currentPlanetId;
+  const s=syncCareerNetwork({...controlled,currentPlanetId:station,factionId:job.faction,speciesId:job.requirements.species?.[0]??base.speciesId,
+    originId:job.requirements.originId as CharacterState['originId'],careerNetwork:undefined,careerHistory:[{jobId:id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]},catalog);
+  assert.ok(actualCareerStation(s,catalog),id);return s;
+};
 
 // The full-registry duty content audit runs with the hydrated catalog in engine.test.ts.
 
