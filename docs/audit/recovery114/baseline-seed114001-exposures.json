@@ -1,0 +1,865 @@
+{
+  "source": {
+    "commit": "56f7c590cddedfad3efdbf249e8e7c854d897f2b",
+    "tree": "58e29499350583ab9ec8fb79810d18eead5ae6f8"
+  },
+  "policy": {
+    "count": 1,
+    "setup": "controlled positive cash12000, high stats, then after genuine paid tenure cash1500 and merit0; typed famine, fixed annual RNG .97, actual legal transactions and no post-checkpoint cash injection",
+    "horizon": 8,
+    "annualRng": 0.97,
+    "seedStart": 114001,
+    "strategies": [
+      "local",
+      "return"
+    ],
+    "scope": "matched controlled Old Republic human medical orderly witness, not representative full lives; quantiles descriptive only"
+  },
+  "summary": [
+    {
+      "mode": "standard",
+      "strategy": "local",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "standard",
+      "strategy": "return",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "hard",
+      "strategy": "local",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "hard",
+      "strategy": "return",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "survival",
+      "strategy": "local",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "survival",
+      "strategy": "return",
+      "completed": 0,
+      "recovered": 0,
+      "censored": 0,
+      "returned": 0,
+      "closing": [
+        null,
+        null,
+        null
+      ],
+      "timeToPositive": [
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "rows": [],
+  "exposures": [
+    {
+      "retirement": {
+        "mode": "standard",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "controlledSeniorAge": 60,
+        "actualTenure": {
+          "year": -3674,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": 50000,
+          "closingCredits": 48974,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 3000,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -2376,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "firstBonus": 405,
+        "firstPension": 810,
+        "actualPension": {
+          "year": -3673,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": -1095,
+          "closingCredits": -2075,
+          "lines": [
+            {
+              "sourceId": "pension",
+              "reason": "Retirement pension",
+              "amount": 810,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -2376,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -164,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3673
+            }
+          ],
+          "revised": true
+        },
+        "secondBonus": 0,
+        "final": -2075
+      },
+      "enterprise": {
+        "mode": "standard",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "contribution": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_11",
+          "year": -3675,
+          "openingCash": 0,
+          "closingCash": 12000,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 0,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "contribute",
+              "label": "Personal capital contribution",
+              "cashDelta": 12000,
+              "arrearsDelta": 0,
+              "householdDelta": -12000
+            }
+          ]
+        },
+        "company": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_11",
+          "year": -3674,
+          "openingCash": 12000,
+          "closingCash": 12000,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 12000,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "operating-receipts",
+              "label": "Realized operating receipts",
+              "cashDelta": 5324,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "operating-cost",
+              "label": "Current suppliers and payroll",
+              "cashDelta": -2898,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "management-pay",
+              "label": "Owner compensation actually paid",
+              "cashDelta": -2426,
+              "arrearsDelta": 0,
+              "householdDelta": 2426
+            }
+          ],
+          "ownerCompensation": 2426,
+          "ownerDividend": 0,
+          "operatingDue": 2898,
+          "operatingPaid": 2898,
+          "arrearsPaid": 0,
+          "retained": 0,
+          "marketSites": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "condition/old_republic/coruscant/famine/-3675",
+              "label": "Humanitarian Famine",
+              "eraId": "old_republic",
+              "openingYear": -3675,
+              "channel": "business",
+              "percent": -22,
+              "weight": 1
+            }
+          ]
+        },
+        "annual": {
+          "year": -3674,
+          "ownerId": "char_1711214001001_5344",
+          "openingCredits": -1500,
+          "closingCredits": -1448,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2426,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "business",
+                  "percent": -22,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -2899,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "cost",
+                  "percent": 21.999999999999996,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -225,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "final": -1448
+      }
+    },
+    {
+      "retirement": {
+        "mode": "hard",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "controlledSeniorAge": 60,
+        "actualTenure": {
+          "year": -3674,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": 50000,
+          "closingCredits": 48129,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2820,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -3041,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "firstBonus": 405,
+        "firstPension": 810,
+        "actualPension": {
+          "year": -3673,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": -1095,
+          "closingCredits": -2740,
+          "lines": [
+            {
+              "sourceId": "pension",
+              "reason": "Retirement pension",
+              "amount": 810,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -3041,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -164,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3673
+            }
+          ],
+          "revised": true
+        },
+        "secondBonus": 0,
+        "final": -2740
+      },
+      "enterprise": {
+        "mode": "hard",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "contribution": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_26",
+          "year": -3675,
+          "openingCash": 0,
+          "closingCash": 12000,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 0,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "contribute",
+              "label": "Personal capital contribution",
+              "cashDelta": 12000,
+              "arrearsDelta": 0,
+              "householdDelta": -12000
+            }
+          ]
+        },
+        "company": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_26",
+          "year": -3674,
+          "openingCash": 12000,
+          "closingCash": 12102,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 12000,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "operating-receipts",
+              "label": "Realized operating receipts",
+              "cashDelta": 5324,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "operating-cost",
+              "label": "Current suppliers and payroll",
+              "cashDelta": -2898,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "management-pay",
+              "label": "Owner compensation actually paid",
+              "cashDelta": -2280,
+              "arrearsDelta": 0,
+              "householdDelta": 2280
+            },
+            {
+              "source": "owner-dividend",
+              "label": "Founder share of declared distribution",
+              "cashDelta": -44,
+              "arrearsDelta": 0,
+              "householdDelta": 44
+            }
+          ],
+          "ownerCompensation": 2280,
+          "ownerDividend": 44,
+          "operatingDue": 2898,
+          "operatingPaid": 2898,
+          "arrearsPaid": 0,
+          "retained": 102,
+          "marketSites": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "condition/old_republic/coruscant/famine/-3675",
+              "label": "Humanitarian Famine",
+              "eraId": "old_republic",
+              "openingYear": -3675,
+              "channel": "business",
+              "percent": -22,
+              "weight": 1
+            }
+          ]
+        },
+        "annual": {
+          "year": -3674,
+          "ownerId": "char_1711214001001_5344",
+          "openingCredits": -1500,
+          "closingCredits": -2361,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2280,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "business",
+                  "percent": -22,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "business-dividend",
+              "reason": "Business distribution to household",
+              "amount": 44,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "business",
+                  "percent": -22,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -3710,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "cost",
+                  "percent": 21.999999999999996,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -225,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "final": -2361
+      }
+    },
+    {
+      "retirement": {
+        "mode": "survival",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "controlledSeniorAge": 60,
+        "actualTenure": {
+          "year": -3674,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": 50000,
+          "closingCredits": 47217,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2550,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -3683,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "firstBonus": 405,
+        "firstPension": 810,
+        "actualPension": {
+          "year": -3673,
+          "ownerId": "char_1711214001000_5344",
+          "openingCredits": -1095,
+          "closingCredits": -3382,
+          "lines": [
+            {
+              "sourceId": "pension",
+              "reason": "Retirement pension",
+              "amount": 810,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -3683,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -164,
+              "owner": "household",
+              "year": -3673
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3673
+            }
+          ],
+          "revised": true
+        },
+        "secondBonus": 0,
+        "final": -3382
+      },
+      "enterprise": {
+        "mode": "survival",
+        "seed": 114001,
+        "controlledOpening": -1500,
+        "contribution": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_41",
+          "year": -3675,
+          "openingCash": 0,
+          "closingCash": 12000,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 0,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "contribute",
+              "label": "Personal capital contribution",
+              "cashDelta": 12000,
+              "arrearsDelta": 0,
+              "householdDelta": -12000
+            }
+          ]
+        },
+        "company": {
+          "charterId": "company:char_1711214001001_5344:-3675:job_-3675_30_2_41",
+          "year": -3674,
+          "openingCash": 12000,
+          "closingCash": 12255,
+          "openingArrears": 0,
+          "closingArrears": 0,
+          "openingContributed": 12000,
+          "closingContributed": 12000,
+          "openingReturnedCapital": 0,
+          "closingReturnedCapital": 0,
+          "lines": [
+            {
+              "source": "operating-receipts",
+              "label": "Realized operating receipts",
+              "cashDelta": 5324,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "operating-cost",
+              "label": "Current suppliers and payroll",
+              "cashDelta": -2898,
+              "arrearsDelta": 0,
+              "householdDelta": 0
+            },
+            {
+              "source": "management-pay",
+              "label": "Owner compensation actually paid",
+              "cashDelta": -2062,
+              "arrearsDelta": 0,
+              "householdDelta": 2062
+            },
+            {
+              "source": "owner-dividend",
+              "label": "Founder share of declared distribution",
+              "cashDelta": -109,
+              "arrearsDelta": 0,
+              "householdDelta": 109
+            }
+          ],
+          "ownerCompensation": 2062,
+          "ownerDividend": 109,
+          "operatingDue": 2898,
+          "operatingPaid": 2898,
+          "arrearsPaid": 0,
+          "retained": 255,
+          "marketSites": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "condition/old_republic/coruscant/famine/-3675",
+              "label": "Humanitarian Famine",
+              "eraId": "old_republic",
+              "openingYear": -3675,
+              "channel": "business",
+              "percent": -22,
+              "weight": 1
+            }
+          ]
+        },
+        "annual": {
+          "year": -3674,
+          "ownerId": "char_1711214001001_5344",
+          "openingCredits": -1500,
+          "closingCredits": -3297,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 2062,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "business",
+                  "percent": -22,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "business-dividend",
+              "reason": "Business distribution to household",
+              "amount": 109,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "business",
+                  "percent": -22,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -4493,
+              "owner": "household",
+              "year": -3674,
+              "causes": [
+                {
+                  "planetId": "coruscant",
+                  "sourceId": "condition/old_republic/coruscant/famine/-3675",
+                  "label": "Humanitarian Famine",
+                  "eraId": "old_republic",
+                  "openingYear": -3675,
+                  "channel": "cost",
+                  "percent": 21.999999999999996,
+                  "weight": 1
+                }
+              ]
+            },
+            {
+              "sourceId": "debt-interest",
+              "reason": "Loan and overdraft interest",
+              "amount": -225,
+              "owner": "household",
+              "year": -3674
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": -3674
+            }
+          ],
+          "revised": true
+        },
+        "final": -3297
+      }
+    }
+  ],
+  "errors": []
+}
