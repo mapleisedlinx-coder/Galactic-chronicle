@@ -33,6 +33,22 @@
       "jumpTarget": "assets"
     },
     {
+      "id": "v114_employment",
+      "category": "careers",
+      "title": "Find a lawful way back to work",
+      "metric": "Actual closure · real severance · earned rehire",
+      "summary": "A position lost to a serious local disruption cannot be instantly reclaimed while that actual closure remains active. Another employer or meaningful retraining may be available, and an absent worker cannot gain unearned occupational merit.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v114_personal",
+      "category": "life",
+      "title": "Care, grief and rebuilding trust",
+      "metric": "Actual person · consent · genuine costs",
+      "summary": "Offer practical or low-cost support to available family members, remember a real loss and respect boundaries. Actual debts, custody decisions and valid title liens remain connected to their sources.",
+      "jumpTarget": "life"
+    },
+    {
       "id": "v114_finance",
       "category": "life",
       "title": "Plan for hardship before spending",

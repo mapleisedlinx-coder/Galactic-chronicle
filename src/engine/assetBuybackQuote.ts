@@ -9,7 +9,13 @@ export function validBuyback(state:CharacterState,lien:PendingAssetBuyback):bool
  const list=state.pendingAssetBuybacks??[];
  if(list.filter(x=>x?.id===lien.id||x?.assetType===lien.assetType&&x.assetId===lien.assetId).length!==1)return false;
  if(lien.owner!==undefined)return lien.owner===state.id;
- return state.chronicle.some(e=>e.year===lien.seizedYear&&e.title===`Seizure Notice & Buyback Window: ${lien.assetName}`&&e.body.includes(lien.lenderName)&&Number(e.body.match(/([\d,.\s\u00a0\u202f]+) cr (?:buyback|redemption) price/)?.[1].replace(/\D/g,''))===lien.buybackPrice);
+ const ship=lien.assetType==='starship',titleText=`${ship?'Impound Lien':'Seizure Notice'} & Buyback Window: ${lien.assetName}`;
+ const prefix=ship?`${lien.lenderName} impounded ${lien.assetName}. Pay the `:`${lien.lenderName} placed a foreclosure lien on ${lien.assetName}. You have until next year to pay the `;
+ const suffix=ship?' cr redemption price before next year to recover full title.':' cr buyback price before permanent seizure.';
+ return state.chronicle.some(e=>{
+  if(e.year!==lien.seizedYear||e.type!=='warning'||!e.id.startsWith(`buyback_notice_${lien.seizedYear}_`)||e.title!==titleText||!e.body.startsWith(prefix)||!e.body.endsWith(suffix))return false;
+  const amount=e.body.slice(prefix.length,-suffix.length);return /^[\d,.\s\u00a0\u202f]+$/.test(amount)&&Number(amount.replace(/\D/g,''))===lien.buybackPrice;
+ });
 }
 export function activeAssetBuybacks(state:CharacterState):PendingAssetBuyback[]{return !state.alive||state.age<18?[]:(state.pendingAssetBuybacks??[]).filter(l=>validBuyback(state,l)&&state.currentYear<=l.deadlineYear);}
 export function assetBuybackQuote(state:CharacterState,buybackId:string){

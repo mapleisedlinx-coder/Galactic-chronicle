@@ -74,6 +74,13 @@ const targeted=[
  'src/engine/earnedCareerPromotion.test.ts',
  'src/engine/businessTreasury108.test.ts',
  'src/engine/lifePath.test.ts',
+ 'src/engine/recoveryFinance114.test.ts',
+ 'src/engine/housingRecovery114.test.ts',
+ 'src/engine/employmentRecovery114.test.ts',
+ 'src/engine/occupationalDispatch114.test.ts',
+ 'src/engine/personalRecovery114.test.ts',
+ 'src/engine/assetLienDisposal114.test.ts',
+ 'src/components/wayfindingRecovery114.test.ts',
 ];
 function run(argv,label){
  const started=performance.now();

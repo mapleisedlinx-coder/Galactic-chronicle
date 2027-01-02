@@ -2,6 +2,7 @@ import { prependChronicle } from '../chronicle/entries';
 import type { CharacterState, ChronicleEntry, GameCatalog, LifeAsset } from '../types';
 import { applyScaledStatMods } from '../statGrowth';
 import { makeLogId } from '../enginePrimitives';
+import { activeAssetBuybacks } from '../assetBuybackQuote';
 import { checkAssetEligibility } from '../catalogIndex';
 
 export function purchaseAsset(
@@ -59,24 +60,22 @@ export function purchaseAsset(
 // EXPANSION SYSTEMS: BITLIFE, SHOP SELLING, PETS, EDUCATION, EXCHANGE,
 // DEEP CRIME & PRISON, ENDGAME MEGASTRUCTURES & LIFE RIBBONS
 // ============================================================================
+/** A current exact title lien is an encumbrance, not a free liquidation route. */
+export function assetSaleQuote(state:CharacterState,assetId:string,catalog:GameCatalog){
+ const asset=catalog.life.assets.find(a=>a.id===assetId),titleCount=state.ownedAssetIds.filter(id=>id===assetId).length;
+ const lien=activeAssetBuybacks(state).find(l=>l.assetType==='asset'&&l.assetId===assetId);
+ const minAge=asset?.minAge??0;
+ const reason=!state.alive||state.prison?'Cannot sell assets right now.':titleCount!==1?'A unique owned title is required.':!asset||asset.price<=0?'Basic quarters cannot be sold.':state.age<minAge?`Inherited ${asset.name} stays in family trust until Age ${minAge}+.`:lien?`Title lien: redeem ${lien.buybackPrice.toLocaleString()} cr before disposal.`:'';
+ return {asset,lien,eligible:!reason,reason,salePrice:asset&&asset.price>0?Math.round(asset.price*.72):0};
+}
 export function sellAsset(
   state: CharacterState,
   assetId: string,
   catalog: GameCatalog
 ): { state: CharacterState; success: boolean; message: string; salePrice: number } {
-  if (!state.alive || state.prison) {
-    return { state, success: false, message: 'Cannot sell assets right now.', salePrice: 0 };
-  }
-  if (!state.ownedAssetIds.includes(assetId)) {
-    return { state, success: false, message: 'You do not own this asset.', salePrice: 0 };
-  }
-  const asset = catalog.life.assets.find((a) => a.id === assetId);
-  if (!asset || asset.price <= 0) {
-    return { state, success: false, message: 'Basic quarters cannot be sold.', salePrice: 0 };
-  }
-  const minAge = asset.minAge ?? 0;
-  if (state.age < minAge) return { state, success: false, message: `Inherited ${asset.name} stays in family trust until Age ${minAge}+.`, salePrice: 0 };
-  const salePrice = Math.round(asset.price * 0.72);
+  const q=assetSaleQuote(state,assetId,catalog),asset=q.asset;
+  if(!q.eligible||!asset)return {state,success:false,message:q.reason,salePrice:0};
+  const salePrice=q.salePrice;
   const nextCredits = state.credits + salePrice;
   const entry: ChronicleEntry = {
     id: makeLogId('sell_asset', state.currentYear, state.age, state.chronicle.length + 1),
