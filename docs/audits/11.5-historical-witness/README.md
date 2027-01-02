@@ -47,3 +47,34 @@ Same seed and ordinary command on the same fork produced identical semantic resu
 Run from repository root as `TSX_DISABLE_CACHE=1 node --import tsx scripts/audit-history115-matrix.mjs`, similarly other scripts. Source JSON records exact Git SHA and tree. Baseline defects script is a probe, intentionally records old flawed behavior instead of asserting it is acceptable.
 
 Final candidate matched evidence is added separately when integrated source pin is verified. No production edits in this branch.
+
+## Integrated candidate evidence: 826397f0dd06f7749d2995e1cff7771650007f6d
+Exact local candidate runtime tree b5c2963befb30b9e156a83e7cb488d3d1c7bd531. Candidate was isolated throughout; later source edits require a matched final rerun or exact runtime-equivalence proof. No publication performed.
+
+### Boundaries and stale decisions
+The matched matrix passed 42/42 historical boundary and 8/8 quiet endpoint cases, 50 actual signed annual receipts, no errors. Sixteen ordinary selections switched to the newly available personal adaptation option with the same signed credits; it avoids automatic affiliation/posting outcomes where the selected older options would have appointed or switched faction. This is a choice in these witnesses, not a claim that every older authored option was invalid. Actual recovery dismisses already-triggered, wrong-year and foreign-source pending IDs without changing era/vitals; a dead-life stale resolver is rejected without mutation. Actual zero-tenure T15 hire cannot directly or historically found an alternate throne.
+
+### Neutral-site diagnostic, not a gameplay failure
+An initial expanded candidate rerun retained the old Hosnian Prime actual station. All six passive routes passed denial; all six active historical founding assertions reported denial (preserved in the raw initial report). The intended scope rule is now stricter: the exact catalog lists Hosnian Prime as independent civilian in Rise of First Order, not First Order-controlled. A separate exact T15 diagnostic showed current and fork gates each have 3 distinct results, 2 years, substantial=true, source/owner/route proof preserved, but direct quote refused "No verified controlled or contested founding site." The old fixture was a good **negative jurisdiction** witness, not proof of unreachable earned work. No implementation gate was weakened.
+
+### Controlled-jurisdiction matched actual work, all six grades
+New matched fixture uses the same actual legal fleet-admiral grade rehire, same seed 6, two actual paid service years and actual Exegol boundary, but Corellia is explicitly First Order-controlled in the real catalog. Each role is actually hired at its local station; no synthetic jurisdiction override, proof, current tenure or earned-work injection. The corresponding old source Corellia rerun confirmed the same prior passive access, arbitrary 3–8 flips and immediate net reward.
+
+| Grade | Active direct and historical founding cost (each) | Passive founding | Actual following household cost effect at Corellia |
+|---|---:|---|---:|
+| 15 | −93800 | denied | +5% |
+| 16 | −112200 | denied | +7% |
+| 17 | −139100 | denied | +10% |
+| 18 | −181900 | denied | +13% |
+| 19 | −199000 | denied | +15% |
+| 20 | −239600 | denied | +18% |
+
+12/12 Standard matched active/passive cases passed, all zero-service direct attempts denied unchanged, six active legal direct and historical decisions succeeded at exact quoted cost and 0 reward. All actual direct signed debits equal displayed quote; the historical signed debit matches the same amount. 36 successful real duty operations and 24 signed paid annual receipts; all six grades including terminal T20 retain 3 distinct evidence IDs/two years. Corellia was retained as an already lawful current jurisdiction; no extra planets were seized. Same seed and command on same route has identical semantic result for ordinary and founding; original source untouched. Actual following year advanced in all 12 active ordinary/alternate branches, adding 12 signed receipts; each founding branch has real salary and living-cost lines linked to its exact local founding source ID and recorded era/year/site, with salary multiplier corresponding to +48% in this authored foundation and tier-dependent household cost above. No extra household public-treasury dividend. Actual T20 found branch adopted a child then continued as that child (age2); no inherited job, proof or authority, actual direct founding rejected.
+
+### Survival progression
+One separate exact T15 Survival controlled Corellia witness succeeded. After 2 paid annuals and 6 successful actual operations the proof gate is 3/3 distinct but 2/3 years, and actual Exegol founding is unavailable. The character uses actual Tier6+ faction preservation; verified current appointment retains tenure2. Three real current-grade duties in year36 produce 3/3 distinct and 3/3 distinct service years, actual direct founding costs93,800, quote reward0, signed personal balance1,738,038→1,644,238. Nine successful operations total, two annual receipts. No third completed annual was fabricated: the rule requires 3 distinct duty years and at least one completed service year.
+
+### Current scope and reproduction
+50 boundary receipts + 36 Standard Corellia paid/follow-up receipts + 2 Survival receipts = 88 signed household annual receipts in the above completed candidate matrices (45 actual controlled duty operations). Separate guard and diagnostic cases not counted in those totals; baseline/neutral failed-assertion raw is not counted as a successful positive matrix. Not every possible profession, era/faction pairing, crisis or lifetime, and not organic birth-to-apex. Evidence shows the old exploit is blocked while genuinely earned current-grade lawful jurisdiction remains attainable.
+
+Scripts: `audit-history115-matrix.mjs`, `audit-history115-fixed-guards.mjs`, `audit-history115-apex-corellia.mjs --expect-fixed`, `audit-history115-survival.mjs`. Use `TSX_DISABLE_CACHE=1 node --import tsx scripts/<name>` from repository root. Raw candidate matrix, guards, neutral diagnostic, Corellia and Survival files record exact source pins. The original baseline scripts remain available; the explicit Corellia baseline comparison is `audit-history115-apex-corellia-baseline.mjs`. They are independent controlled witnesses, not part of the earlier official audits or the root release sentinel.
