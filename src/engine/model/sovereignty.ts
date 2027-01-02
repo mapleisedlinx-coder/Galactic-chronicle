@@ -29,6 +29,15 @@ export interface FactionDiplomacyOption {
   lockReason: string | null;
   annualTradeIncomeDelta: number;
   hegemonyDelta: number;
+  siteId?:string;
+  signature?:string;
+  actionCost?:number;
+  expiresYear?:number;
+}
+
+export interface LocalDiplomaticReceipt {
+  owner:string;route:string;eraId:string;polity:string;siteId:string;targetFactionId:string;
+  year:number;expiresYear:number;actionId:FactionDiplomacyActionId;posture:DiplomaticPosture;publicDebit:number;consentTreatyId?:string;
 }
 
 export interface SaveSlotSummary {
@@ -538,7 +547,9 @@ export interface GalacticTimelineState {
   proceduralLoreLog: LoreEntry[];
   /** Diplomatic posture toward other factions (keyed by target factionId) */
   diplomaticPacts?: Record<string, DiplomaticPosture>;
-  /** Annual passive income/tariff bonus from active trade pacts and coalitions */
+  /** Actual signed local diplomatic implementations (bounded, not universal tariff income). */
+  localDiplomaticReceipts?:LocalDiplomaticReceipt[];
+  /** Legacy field; no unsupported annual personal tariff income. */
   diplomaticTradeIncome?: number;
   /** Earliest galactic year when a Supreme Decree can next be proposed or repealed */
   decreeCooldownUntilYear?: number;

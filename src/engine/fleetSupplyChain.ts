@@ -1,3 +1,4 @@
+import {localDiplomaticPacts} from './governance/diplomaticScope';
 import { clampRange as clamp } from './limits';
 import { GALACTIC_CARTOGRAPHY } from './galaxyTerritories';
 import { getActiveFactionsForEra } from './catalogIndex';
@@ -281,7 +282,7 @@ export function buildFleetSupplyChainMatrix(
     const dominantPosture: DiplomaticPosture =
       dominantFactionId === state.factionId
         ? 'allied'
-        : gState.diplomaticPacts?.[dominantFactionId] ?? 'neutral';
+        : routePlanets.map(p=>localDiplomaticPacts(state,p.id,catalog)[dominantFactionId]).find(p=>p!==undefined)??'neutral';
 
     const regions = Array.from(regionSet);
     const avgRegionHazard =
@@ -384,7 +385,7 @@ export function buildFleetSupplyChainMatrix(
     const standing = getReputationStanding(rep);
     const posture: DiplomaticPosture = isAligned
       ? 'allied'
-      : gState.diplomaticPacts?.[fac.id] ?? 'neutral';
+      : localDiplomaticPacts(state,state.currentPlanetId,catalog)[fac.id]??'neutral';
 
     const controlledWorlds = worldCountByFaction.get(fac.id) ?? 0;
     const hyperlaneCrossings = hyperlaneCrossingsByFaction.get(fac.id)?.size ?? 0;
@@ -519,7 +520,7 @@ export function buildFleetSupplyChainMatrix(
     const domPosture: DiplomaticPosture =
       dominantFactionId === state.factionId
         ? 'allied'
-        : gState.diplomaticPacts?.[dominantFactionId] ?? 'neutral';
+        : catalog.planets.filter(p=>p.region===region).map(p=>localDiplomaticPacts(state,p.id,catalog)[dominantFactionId]).find(p=>p!==undefined)??'neutral';
 
     const baseSecurity = 72 - Math.round(baseHazard * 0.55);
     const fleetContribution = !hasFlagship

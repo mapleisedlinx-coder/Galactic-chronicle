@@ -1,3 +1,4 @@
+import {localDiplomaticPacts} from './governance/diplomaticScope';
 import {actualCareerStation} from './careerNetwork';
 import {getJobArchetype} from './careerCategories';
 import {lifeDecisionBusy} from './lifeAvailability';
@@ -6,7 +7,7 @@ import {catalogForCharacter} from './governance/registry';
 import {getMeritSpecialty} from './simulation/jobMeritProfiles';
 import {getBusinessTierFromJobId} from './businessEmpire';
 import { clampRange as clamp } from './limits';
-import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
+import { getEffectivePlanetController } from './governance/timeline';
 import { getFactionById,getJobById } from './catalogIndex';
 import type {
   CharacterState,
@@ -118,7 +119,6 @@ export function evaluateBorderShiftImpact(
   catalog: GameCatalog,
   planetId: string = state.currentPlanetId
 ): BorderShiftImpact {
-  const gState = ensureGalacticTimelineState(state, catalog);
   const planet = catalog.planets.find((p) => p.id === planetId);
   const planetName = planet?.name ?? 'Unresolved world';
   const region = planet?.region ?? 'Unknown region';
@@ -142,7 +142,7 @@ export function evaluateBorderShiftImpact(
   const diplomaticPosture: DiplomaticPosture =
     controllerFactionId === state.factionId
       ? 'allied'
-      : gState.diplomaticPacts?.[controllerFactionId] ?? 'neutral';
+      : localDiplomaticPacts(state,planetId,catalog)[controllerFactionId]??'neutral';
 
   const controllerRep = state.factionRep?.[controllerFactionId] ?? 0;
 
