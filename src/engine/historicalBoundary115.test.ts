@@ -105,7 +105,7 @@ test('a real same-year autonomous institutional tipping point supersedes a queue
  // Controlled independent institutional evidence, recorded through the real
  // world-current input path. The annual engine, not a manual flag or clear,
  // actually reaches the autonomous tipping point on the historical year.
- let pressure={...s,galacticState:{...s.galacticState!,galacticStability:60}};
+ let pressure:Life={...s,galacticState:{...s.galacticState!,galacticStability:60}};
  for(const pressureDelta of [80,20])pressure=recordDivergenceInput(pressure,{source:'world_current',threadId:'diplomatic_reform',pressureDelta,summary:'Controlled independent institutional source',factionId:'new_republic',planetId:'coruscant'},c);
  assert.equal(pressure.galacticState?.timelineMode,'canonical');assert.ok(!pressure.divergenceEngine?.ripples.length);
  let tip=ageUpYear(pressure,c,()=>.99);
