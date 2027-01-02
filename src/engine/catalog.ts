@@ -55,11 +55,11 @@ export const TOTAL_PLAYABLE_JOBS = Object.values(ERA_JOB_COUNTS).reduce(
 
 export const ERA_EVENT_COUNTS: Record<string, number> = {
   dawn_of_jedi: 29,
-  great_hyperspace_war: 19,
+  great_hyperspace_war: 29,
   old_republic: 28,
   mandalorian_wars: 29,
-  jedi_civil_war: 19,
-  new_sith_wars: 17,
+  jedi_civil_war: 29,
+  new_sith_wars: 27,
   high_republic: 28,
   late_republic: 29,
   clone_wars: 52,
@@ -68,7 +68,7 @@ export const ERA_EVENT_COUNTS: Record<string, number> = {
   new_republic: 28,
   new_jedi_order: 29,
   rise_of_first_order: 28,
-  legacy_era: 17,
+  legacy_era: 27,
 };
 
 export const TOTAL_PLAYABLE_EVENTS = Object.values(ERA_EVENT_COUNTS).reduce(

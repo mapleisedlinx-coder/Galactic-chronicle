@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {useGameState} from '../context/GameStateContext';
 import { registerSW } from 'virtual:pwa-register';
 import {
+  activateUpdateAfterSave,UPDATE_SAVE_BLOCKED,waitForSaveCheck,
   compareUpdateEligibility,
   downloadAndApplyNativeOta,
   fetchLatestGitHubRelease,
@@ -34,6 +36,8 @@ export interface AppUpdaterController {
   prefs: UpdaterPreferences;
   effectiveRepo: string;
   showBanner: boolean;
+  applyBlocked:boolean;
+  applyingSaveGuard:boolean;
   checkForUpdates: (manual?: boolean) => Promise<void>;
   applyUpdate: () => Promise<void>;
   dismissBanner: () => void;
@@ -41,7 +45,11 @@ export interface AppUpdaterController {
   revertToBuiltin: () => Promise<void>;
 }
 
-export function useAppUpdater(): AppUpdaterController {
+export function useAppUpdater(canReload:()=>boolean=()=>true): AppUpdaterController {
+  const {saveInventoryStatus,flushPendingSave,prepareUpdateReload,releaseUpdateReload,updateReloadLocked}=useGameState();
+  const canReloadRef=useRef(canReload);canReloadRef.current=canReload;
+  const applyInFlight=useRef(false);
+  const [applyBlocked,setApplyBlocked]=useState(false);
   const localBuild = useMemo(() => getLocalBuildInfo(), []);
   const isNativeApp = useMemo(() => isNativeCapacitorApp(), []);
 
@@ -109,7 +117,7 @@ export function useAppUpdater(): AppUpdaterController {
 
   const checkForUpdates = useCallback(
     async (manual = false) => {
-      if (checkingRef.current) return;
+      if (checkingRef.current||applyInFlight.current||updateReloadLocked) return;
       if (!manual && Date.now() - lastAutoCheckRef.current < AUTO_CHECK_COOLDOWN_MS) {
         return;
       }
@@ -199,7 +207,7 @@ export function useAppUpdater(): AppUpdaterController {
         checkingRef.current = false;
       }
     },
-    [effectiveRepo, isNativeApp, localBuild]
+    [effectiveRepo, isNativeApp, localBuild,updateReloadLocked]
   );
 
   // Automatic quiet check shortly after mount and when returning to foreground
@@ -227,39 +235,21 @@ export function useAppUpdater(): AppUpdaterController {
     };
   }, [checkForUpdates]);
 
+  const reloadGuard=useMemo(()=>({prepare:async()=>canReloadRef.current()&&await prepareUpdateReload(),release:releaseUpdateReload}),[prepareUpdateReload,releaseUpdateReload]);
   const applyUpdate = useCallback(async () => {
-    setErrorMessage(null);
-
-    if (source === 'pwa' && updateSwRef.current) {
-      setStatus('applying');
-      try {
-        await updateSwRef.current(true);
-      } catch {
-        setStatus('error');
-        setErrorMessage('Could not apply the web update. Refresh the page to retry.');
-      }
-      return;
-    }
-
-    if (source === 'capacitor_ota' && remoteRelease) {
-      setStatus('downloading');
-      setDownloadProgress(0);
-      try {
-        await downloadAndApplyNativeOta(remoteRelease, (pct) => {
-          setDownloadProgress(pct);
-          if (pct >= 100) {
-            setStatus('applying');
-          }
-        });
-        setStatus('applying');
-      } catch (err) {
-        setStatus('error');
-        setErrorMessage(
-          err instanceof Error ? err.message : 'Failed to download and install the update.'
-        );
-      }
-    }
-  }, [remoteRelease, source]);
+    if(applyInFlight.current||updateReloadLocked||source==='none')return;
+    if(source==='pwa'&&!updateSwRef.current||source==='capacitor_ota'&&!remoteRelease)return;
+    applyInFlight.current=true;setErrorMessage(null);setApplyBlocked(false);
+    try{
+      // Before a potentially long download, ensure the currently displayed
+      // life is saved. Native activation rechecks after download, since another
+      // action may have happened while the bundle was arriving.
+      if(saveInventoryStatus!=='ready'||!canReloadRef.current()||!await waitForSaveCheck(flushPendingSave(),false))throw new Error(UPDATE_SAVE_BLOCKED);
+      if(source==='pwa'&&updateSwRef.current){setStatus('applying');const apply=updateSwRef.current;await activateUpdateAfterSave(reloadGuard,()=>apply(true));}
+      else if(source==='capacitor_ota'&&remoteRelease){setStatus('downloading');setDownloadProgress(0);await downloadAndApplyNativeOta(remoteRelease,pct=>{setDownloadProgress(pct);if(pct>=100)setStatus('applying');},reloadGuard);setStatus('applying');}
+    }catch(error){setStatus('error');setApplyBlocked(true);setErrorMessage(error instanceof Error?error.message:'Could not apply the update. No save was intentionally replaced; retry.');}
+    finally{applyInFlight.current=false;}
+  },[remoteRelease,source,saveInventoryStatus,flushPendingSave,reloadGuard,updateReloadLocked]);
 
   const dismissBanner = useCallback(() => {
     if (source === 'pwa') {
@@ -288,16 +278,14 @@ export function useAppUpdater(): AppUpdaterController {
   }, []);
 
   const revertToBuiltin = useCallback(async () => {
-    if (!isNativeApp) return;
-    setStatus('applying');
-    setErrorMessage(null);
-    try {
-      await resetNativeOtaToBuiltin();
-    } catch {
-      setStatus('error');
-      setErrorMessage('Could not revert to the built-in app version.');
-    }
-  }, [isNativeApp]);
+    if(!isNativeApp||applyInFlight.current||updateReloadLocked)return;
+    applyInFlight.current=true;setErrorMessage(null);setApplyBlocked(false);
+    try{
+      if(saveInventoryStatus!=='ready'||!canReloadRef.current()||!await waitForSaveCheck(flushPendingSave(),false))throw new Error(UPDATE_SAVE_BLOCKED);
+      setStatus('applying');await resetNativeOtaToBuiltin(reloadGuard);
+    }catch(error){setStatus('error');setErrorMessage(error instanceof Error?error.message:'Could not revert to the built-in app version.');}
+    finally{applyInFlight.current=false;}
+  },[isNativeApp,saveInventoryStatus,flushPendingSave,reloadGuard,updateReloadLocked]);
 
   const isDismissed =
     (source === 'pwa' && pwaDismissed) ||
@@ -310,7 +298,7 @@ export function useAppUpdater(): AppUpdaterController {
     (status === 'available' ||
       status === 'downloading' ||
       status === 'applying' ||
-      status === 'native_required');
+      status === 'native_required'||status==='error'&&applyBlocked);
 
   return {
     status,
@@ -323,7 +311,7 @@ export function useAppUpdater(): AppUpdaterController {
     errorMessage,
     prefs,
     effectiveRepo,
-    showBanner,
+    showBanner,applyBlocked,applyingSaveGuard:updateReloadLocked,
     checkForUpdates,
     applyUpdate,
     dismissBanner,

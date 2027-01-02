@@ -53,7 +53,7 @@ export function computeNextTurnDirective(
 
   if (state.prison) {
     return {
-      id: 'detention_lockdown',status:'review',routeKey:'cell',
+      id: 'detention_lockdown',status:'review',routeKey:'cell',scrollTargetId:'life-prison',
       kicker: 'DETENTION ALERT',
       title: `Incarcerated at ${state.prison.facilityName}`,
       detail: `${state.prison.yearsRemaining} yr remaining · Review your sentence and available choices.`,
@@ -68,7 +68,7 @@ export function computeNextTurnDirective(
   if (state.activeInjury || state.stats.health <= 28) {
     const quote=attention.medbay,canPatch=attention.optional&&!quote.lock;
     return {
-      id: 'medical_alert',status:canPatch?'actionable':'review',routeKey:'bacta',
+      id: 'medical_alert',status:canPatch?'actionable':'review',routeKey:'bacta',scrollTargetId:'medbay-recovery-panel',
       kicker: 'VITALS CRITICAL',
       title: state.activeInjury ? `Injury: ${state.activeInjury.name}` : 'Health Critically Low',
       detail: canPatch
@@ -84,7 +84,7 @@ export function computeNextTurnDirective(
 
   if (attention.promotionReady && (!attention.promotionReminder || attention.validOffer)) {
     return {
-      id: 'promotion_ready',status:attention.promotionReminder?'deferrable':'actionable',routeKey:'role',
+      id: 'promotion_ready',status:attention.promotionReminder?'deferrable':'actionable',routeKey:'role',scrollTargetId:'career-assignment-section',
       kicker: 'CAREER ADVANCEMENT',
       title: 'Promotion Available',
       detail: 'You meet the requirements for a next rank. Review the promotion terms or continue your life.',
@@ -103,7 +103,7 @@ export function computeNextTurnDirective(
     const pinnedEval = evaluateCareerGoalProgress(state, catalog);
     if (pinnedEval?.canApplyNow) {
       return {
-        id: 'pinned_goal_ready',status:'actionable',routeKey:'jobs',
+        id: 'pinned_goal_ready',status:'actionable',routeKey:'jobs',scrollTargetId:'pinned-career-goal-card',
         kicker: 'PINNED GOAL UNLOCKED',
         title: `Ready to Apply: ${pinnedEval.goal.title}`,
         detail: `You meet 100% of requirements for ${pinnedEval.goal.title} (${pinnedEval.goal.salary.toLocaleString()} cr/yr).`,
@@ -266,7 +266,7 @@ export function computePrioritySuggestions(
       meta: 'Loyalty arc',
       tone: 'sage',
       directive: {
-        id: 'companion_quest_ready',status:'actionable',routeKey:'people',scrollTargetId:'life-living-companions',
+        id: 'companion_quest_ready',status:'actionable',routeKey:'living_companions',scrollTargetId:'life-living-companions',
         kicker: 'COMPANION ARC',
         title: `${companionName} Has a Personal Mission`,
         detail: 'Advance their loyalty chapter for unique crew bonuses.',
@@ -290,7 +290,7 @@ export function computePrioritySuggestions(
       meta: `${strainedFamily.affinity}% bond`,
       tone: 'amber',
       directive: {
-        id: 'strained_family_bond',status:'review',routeKey:'people',
+        id: 'strained_family_bond',status:'review',routeKey:'people',scrollTargetId:'life-social',
         kicker: 'HOUSEHOLD',
         title: `${strainedFamily.name} Needs Attention`,
         detail: 'Review this relationship and available ways to reconnect.',
@@ -311,7 +311,7 @@ export function computePrioritySuggestions(
       meta: 'Warfront',
       tone: 'red',
       directive: {
-        id: 'active_galactic_siege',status:'review',routeKey:'wars',
+        id: 'active_galactic_siege',status:'review',routeKey:'wars',scrollTargetId:'factions-sieges',
         kicker: 'WARFRONT',
         title: 'Sector Warfront Active',
         detail: 'Review the active conflict and lawful local options.',

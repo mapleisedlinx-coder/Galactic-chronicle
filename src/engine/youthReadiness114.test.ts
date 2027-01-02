@@ -24,7 +24,7 @@ test('notifications and actual drill eligibility share same caregiver, pending d
    const pending={...s,pendingEventId:'mandatory-event'};
    assert.deepEqual(youthActivityReadiness(pending),{keepsake:false,drill:false,caper:false,rite:false,club:false});
    assert.equal(notify(pending),0);assert.equal(resolveYouthDrillOutcome(pending,drill.id,'gold').state,pending);
-   assert.equal(computeNextTurnDirective(pending,c).id,'youth_decision_waiting');
+   const directive=computeNextTurnDirective(pending,c);assert.equal(directive.id,'pending_event');assert.equal(directive.status,'mandatory');
  }
 });
 test('orphan keepsake and quiet play remain ready without false drill or activity-complete prompt',()=>{

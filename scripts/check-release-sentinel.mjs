@@ -97,6 +97,11 @@ const targeted=[
  'src/engine/bandThresholdDilemmas.test.ts',
  'src/engine/vaultCharter116.test.ts',
  'src/engine/navigation/releaseBriefing.test.ts',
+ 'src/engine/navigationAttention120.test.ts',
+ 'src/engine/catalogUnity120.test.ts',
+ 'src/engine/offlinePack120.test.ts',
+ 'src/engine/appUpdater.test.ts',
+ 'src/engine/saveSlots.test.ts',
  'src/engine/regimeDecreeAuthority113.test.ts',
 ];
 function run(argv,label){

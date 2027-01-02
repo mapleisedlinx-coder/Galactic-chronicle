@@ -163,7 +163,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal,
     setUnreadEventNotice,
     storageWarning,
-    playingSaveStatus,
+    playingSaveStatus,saveInventoryStatus,saveInventoryMessage,retrySaveInventory,updateReloadLocked,
     setStorageWarning,
     announceLive,
     showFeedback,
@@ -230,7 +230,6 @@ function AppInner({ resume }: { resume: boolean }) {
     currentView,
   } = navigation;
 
-  const appUpdater = useAppUpdater();
   const [openRightEra, toggleRightEra] = useCollapsiblePreference('right_rail_era', true);
   const [openRightLegacy, toggleRightLegacy] = useCollapsiblePreference('right_rail_legacy', false);
   const [openRightLore, toggleRightLore] = useCollapsiblePreference('right_rail_lore', false);
@@ -303,6 +302,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const [launchRetry,setLaunchRetry]=useState(false);
   const [recoveryJson,setRecoveryJson]=useState<string|null>(null);
   const launchCommitRef=useRef(false);
+  const appUpdater=useAppUpdater(()=>!launchCommitRef.current&&!launchDraft&&!eraLoading);
   const snapshotLaunchSlots=useCallback(()=>{
     const revisions=getSlotRevisionSnapshot();
     const slots=listSaveSlots(catalog).map(slot=>({slot,revision:revisions[slot.slotId as SaveSlotId]}));
@@ -312,14 +312,14 @@ function AppInner({ resume }: { resume: boolean }) {
     return {slots,defaultSlot};
   },[catalog]);
   const handleStartNew=useCallback(async (options:CreateCharacterOptions,fingerprint?:string)=>{
-    if(launchCommitRef.current)return;
+    if(launchCommitRef.current||updateReloadLocked||saveInventoryStatus!=='ready')return;
     ++launchRequestRef.current;
     lastLaunchRef.current=null;setLaunchError(null);setLaunchDraftError(null);setLaunchRetry(false);
     if(!await flushPendingSave()){const message='The previous life could not be saved. Keep it open or export a backup before starting another life.';setLaunchError(message);showFeedback(message);return;}
     const snapshot=snapshotLaunchSlots();
     if(!snapshot){setLaunchError('Save slots changed while reviewing. Try again; no life was replaced.');return;}
     setLaunchDraft({options,fingerprint,...snapshot});
-  },[flushPendingSave,snapshotLaunchSlots,showFeedback]);
+  },[flushPendingSave,snapshotLaunchSlots,showFeedback,updateReloadLocked,saveInventoryStatus]);
   const cancelLaunch=useCallback(()=>{
     if(launchCommitRef.current)return;
     ++launchRequestRef.current;setLaunchDraft(null);setLaunchDraftError(null);setLaunchRetry(false);setLaunchBusy(false);
@@ -331,7 +331,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setLaunchDraft(previous=>previous?{...previous,...snapshot}:null);setLaunchDraftError(null);setLaunchRetry(false);
   },[snapshotLaunchSlots]);
   const confirmLaunch=useCallback(async (selected:LaunchSlotSnapshot)=>{
-    if(!launchDraft||launchCommitRef.current)return;
+    if(!launchDraft||launchCommitRef.current||updateReloadLocked||saveInventoryStatus!=='ready')return;
     launchCommitRef.current=true;setLaunchBusy(true);setLaunchDraftError(null);setLaunchRetry(false);
     const {options}=launchDraft,request=++launchRequestRef.current,slot=selected.slot.slotId as SaveSlotId;
     const priorEra=state?.eraId;let entered=false;
@@ -362,7 +362,7 @@ function AppInner({ resume }: { resume: boolean }) {
       if(!entered&&priorEra&&phase!=='title'&&priorEra!==options.eraId)await ensureEraDataLoaded(priorEra);
       launchCommitRef.current=false;setLaunchBusy(false);
     }
-  },[launchDraft,phase,state?.eraId,ensureEraDataLoaded]);
+  },[launchDraft,phase,state?.eraId,ensureEraDataLoaded,updateReloadLocked,saveInventoryStatus]);
   const launchChooser=launchDraft&&<LaunchSlotDialog slots={launchDraft.slots} defaultSlot={launchDraft.defaultSlot}
     name={launchDraft.options.name??'New citizen'} age={launchDraft.options.startingAge??0} busy={launchBusy} error={launchDraftError} retry={launchRetry}
     onCancel={cancelLaunch} onRefresh={refreshLaunch} onConfirm={selected=>void confirmLaunch(selected)}
@@ -370,6 +370,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const requestedResume = useRef<string | undefined>(undefined);
   const handleContinue: (overrideState?: CharacterState, openPriority?: boolean, expectedRevision?:string|null) => Promise<void> = useCallback(async (overrideState?: CharacterState, openPriority = false, expectedRevision?:string|null) => {
+    if(updateReloadLocked||saveInventoryStatus!=='ready')return;
     const rawTarget = overrideState ?? savedState;
     if (!rawTarget) return;
     if(!await flushPendingSave()){setLaunchError('The previous life could not be saved. Export a backup before switching slots.');return;}
@@ -406,15 +407,15 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal(null);
     setUnreadEventNotice(null);
     setPhase(target.alive ? 'playing' : 'gameover');
-  }, [savedState, ensureEraDataLoaded, flushPendingSave]);
+  }, [savedState, ensureEraDataLoaded, flushPendingSave,updateReloadLocked,saveInventoryStatus]);
 
   const launched = useRef(false);
   useEffect(() => {
-    if (resume && !launched.current && savedState) {
+    if (resume && !launched.current && savedState&&saveInventoryStatus==='ready'&&!updateReloadLocked) {
       launched.current = true;
       void handleContinue(savedState, true);
     }
-  }, [resume, savedState, handleContinue]);
+  }, [resume, savedState, handleContinue,saveInventoryStatus,updateReloadLocked]);
 
   const handleYearAdvanced = useCallback((next: CharacterState, surprise = false) => {
     if (!next.alive) return;
@@ -711,23 +712,16 @@ function AppInner({ resume }: { resume: boolean }) {
       } else if (directive.targetTab) {
         handleSwitchTab(directive.targetTab, {
           targetSubTab: directive.targetSubTab,
-          scrollTargetId: directive.scrollTargetId ?? ({
-            active_galactic_siege: 'factions-sieges',
-            canon_flashpoint_ready: 'galaxy-canon-divergence',
-            yearly_sovereign_agenda: 'yearly-sovereign-agenda-card',
-            promotion_ready: 'career-assignment-section',
-            medical_alert: 'medbay-recovery-panel',
-            detention_lockdown: 'life-prison',
-            companion_quest_ready: 'life-living-companions',
-            strained_family_bond: 'life-social',
-            pinned_goal_ready: 'pinned-career-goal-card',
-          } as Record<string, string>)[directive.id],
+          scrollTargetId: directive.scrollTargetId,
         });
       }
     },
     [handleAgeUp, handleMedbayTreat, handleSwitchTab,state,navigationSnapshot,latestStateRef]
   );
 
+  if((phase==='title'||!state)&&saveInventoryStatus!=='ready'){
+    return <main className="min-h-[100dvh] bg-[#060A12] grid place-items-center p-6 text-white"><section role={saveInventoryStatus==='loading'?'status':'alert'} aria-live="polite" data-testid="save-inventory-status" data-status={saveInventoryStatus} className="max-w-md space-y-3 text-center"><h1 className="text-xl font-bold">{saveInventoryStatus==='loading'?'Checking saved lives…':'Saved lives unavailable'}</h1><p>{saveInventoryMessage??'Verifying all five possible save slots, including device-only copies. No life will be replaced.'}</p>{saveInventoryStatus==='unavailable'&&<div className="flex flex-wrap gap-2 justify-center"><button type="button" data-testid="save-inventory-retry" className="min-h-[44px] rounded border border-amber-400 px-4" onClick={()=>void retrySaveInventory()}>Retry storage check</button><button type="button" className="min-h-[44px] rounded border border-white/30 px-4" onClick={()=>downloadDynastyBackupArchive()}>Export readable saves</button><p className="text-xs text-[#CBD5E1]">A readable-saves export may be incomplete until the device inventory can be verified.</p></div>}</section></main>;
+  }
   if (phase !== 'title' && state && loadedEraId !== state.eraId) {
     return (
       <main className="min-h-[100dvh] bg-[#060A12] text-white grid place-items-center p-6">

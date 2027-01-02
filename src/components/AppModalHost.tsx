@@ -389,6 +389,7 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
     setHallOfFameEntries,
     commitState,
     latestStateRef,
+    canUseCurrentNavigation,
     showFeedback,
     announceLive,
     triggerBurstFromDiff,
@@ -911,8 +912,9 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           <ReleaseBriefingModal
             open={modalFlags.releaseNotes}
             onClose={() => closeAllNavigationModals(true)}
-            jumpLockReason={(tab)=>releaseNoteJumpStatus(tab,getVisiblePrimaryTabs(state,showAllUnlocked),quickJumpDestinations,!!state.prison).lockReason}
+            jumpLockReason={(tab)=>!canUseCurrentNavigation(state,catalog)?'Wait until your current life and catalog are ready.':releaseNoteJumpStatus(tab,getVisiblePrimaryTabs(state,showAllUnlocked),quickJumpDestinations,!!state.prison).lockReason}
             onJumpToTab={(tab: ReleaseJumpTarget) => {
+              if(!canUseCurrentNavigation(state,catalog)){showFeedback('Your current life or catalog changed; review the destination once it is ready.');return;}
               const {destination,lockReason}=releaseNoteJumpStatus(tab,getVisiblePrimaryTabs(state,showAllUnlocked),quickJumpDestinations,!!state.prison);
               if(!destination||lockReason){showFeedback(lockReason??'This destination is currently unavailable.');return;}
               if(destination.kind==='directory'){

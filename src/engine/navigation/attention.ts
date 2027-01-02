@@ -37,7 +37,7 @@ export function readNavigationAttention(s:CharacterState,c:GameCatalog){
  const available=s.alive&&!s.prison&&!decision;
  const promotion=available?evaluateAgeUpPromotionCheck(s,c):undefined;
  const pending=s.pendingPromotionOffer;
- const validOffer=!!(pending&&promotion?.offer&&pending.fromJobId===promotion.offer.fromJobId&&pending.year===s.currentYear&&pending.eligibleJobIds.some(id=>promotion.offer!.eligibleJobIds.includes(id)));
+ const validOffer=!!(pending&&promotion?.offer&&pending.fromJobId===promotion.offer.fromJobId&&pending.year===s.currentYear&&Array.isArray(pending.eligibleJobIds)&&pending.eligibleJobIds.some(id=>promotion.offer!.eligibleJobIds.includes(id)));
  const promotionReady=!!(promotion?.qualified&&!isPromotionReminderDeferred(s,promotion.offer));
  const promotionReminder=available&&!!pending;
  // Don't surface another optional action as ready behind a modal, detention or

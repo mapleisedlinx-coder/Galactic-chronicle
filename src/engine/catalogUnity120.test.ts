@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {BASE_CATALOG} from './catalog';
+import {BASE_CATALOG,ERA_EVENT_COUNTS,TOTAL_PLAYABLE_EVENTS} from './catalog';
+import {readFileSync} from 'node:fs';
 import {cachedEraJobs,clearEraDataCaches,findCachedJob,hydrateCatalogForEra,loadJobsForEra,loadPlanets} from './simulation/catalogLoader';
 import {createLocalFileFetcher} from '../testing/catalogFetcher';
 const era='clone_wars', other='reign_of_empire';
@@ -102,4 +103,11 @@ test('actual historical career proof uses only the matching committed source, ne
  assert.ok(valid.eligible);assert.equal(valid.job?.rankTier,7);assert.equal(valid.preservedTenureYears,6);
  const foreign=resolveTransitionContinuationJob(state,'imp_stormtrooper','galactic_empire',destB,destB.jobs,other);
  assert.notEqual(foreign.job?.rankTier,7);assert.equal(foreign.preservedTenureYears,0);
+});
+
+test('all fifteen authored event registry counts match Title/PWA presentation metadata',()=>{
+ const counts=Object.fromEntries(BASE_CATALOG.eras.map(era=>[era.id,JSON.parse(readFileSync('public/data/events_'+era.id+'.json','utf8')).length]));
+ assert.deepEqual(ERA_EVENT_COUNTS,counts);
+ assert.equal(TOTAL_PLAYABLE_EVENTS,Object.values(counts).reduce((n,count)=>n+count,0));
+ assert.equal(TOTAL_PLAYABLE_EVENTS,454);
 });

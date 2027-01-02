@@ -1,0 +1,332 @@
+{
+  "sourceCommit": "6e5633237a8916868fef161234dc0c20ffc68667",
+  "sourceTree": "88b146444c1413d2a7de67ced630bcc96f43b4eb",
+  "method": "Production browser Chromium 141.0.7390.37; same untouched controlled fleet save, 1200116 browser seed, 5 widths; actual navigation task tap counts exclude text entry and explicit between-task modal close; elapsed shared cloud CPU, not physical device or human benchmark.",
+  "result": {
+    "baseline": true,
+    "launchMs": 8174,
+    "records": [
+      {
+        "width": 320,
+        "query": "Your local world",
+        "route": "local-world",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3673,
+        "readiness": null
+      },
+      {
+        "width": 320,
+        "query": "Credit & debt",
+        "route": "debt",
+        "taps": 2,
+        "ready": true,
+        "visible": false,
+        "fit": false,
+        "touch": true,
+        "elapsedMs": 31540,
+        "readiness": null,
+        "error": "locator.waitFor: Timeout 30000ms exceeded."
+      },
+      {
+        "width": 320,
+        "query": "People of the Galaxy",
+        "route": "people-of-the-galaxy",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3185,
+        "readiness": null
+      },
+      {
+        "width": 320,
+        "query": "Horizons",
+        "route": "horizons",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2588,
+        "readiness": null
+      },
+      {
+        "width": 320,
+        "query": "Company HQ",
+        "route": "board",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3201,
+        "readiness": null
+      },
+      {
+        "width": 320,
+        "keyboardFocusReturned": true
+      },
+      {
+        "width": 390,
+        "query": "Your local world",
+        "route": "local-world",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 1306,
+        "readiness": null
+      },
+      {
+        "width": 390,
+        "query": "Credit & debt",
+        "route": "debt",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 4110,
+        "readiness": null
+      },
+      {
+        "width": 390,
+        "query": "People of the Galaxy",
+        "route": "people-of-the-galaxy",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2763,
+        "readiness": null
+      },
+      {
+        "width": 390,
+        "query": "Horizons",
+        "route": "horizons",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2181,
+        "readiness": null
+      },
+      {
+        "width": 390,
+        "query": "Company HQ",
+        "route": "board",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 7450,
+        "readiness": null
+      },
+      {
+        "width": 390,
+        "keyboardFocusReturned": true
+      },
+      {
+        "width": 720,
+        "query": "Your local world",
+        "route": "local-world",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2252,
+        "readiness": null
+      },
+      {
+        "width": 720,
+        "query": "Credit & debt",
+        "route": "debt",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3101,
+        "readiness": null
+      },
+      {
+        "width": 720,
+        "query": "People of the Galaxy",
+        "route": "people-of-the-galaxy",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2889,
+        "readiness": null
+      },
+      {
+        "width": 720,
+        "query": "Horizons",
+        "route": "horizons",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2826,
+        "readiness": null
+      },
+      {
+        "width": 720,
+        "query": "Company HQ",
+        "route": "board",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 1658,
+        "readiness": null
+      },
+      {
+        "width": 720,
+        "keyboardFocusReturned": true
+      },
+      {
+        "width": 960,
+        "query": "Your local world",
+        "route": "local-world",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3318,
+        "readiness": null
+      },
+      {
+        "width": 960,
+        "query": "Credit & debt",
+        "route": "debt",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 6839,
+        "readiness": null
+      },
+      {
+        "width": 960,
+        "query": "People of the Galaxy",
+        "route": "people-of-the-galaxy",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 2962,
+        "readiness": null
+      },
+      {
+        "width": 960,
+        "query": "Horizons",
+        "route": "horizons",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3223,
+        "readiness": null
+      },
+      {
+        "width": 960,
+        "query": "Company HQ",
+        "route": "board",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3270,
+        "readiness": null
+      },
+      {
+        "width": 960,
+        "keyboardFocusReturned": true
+      },
+      {
+        "width": 1280,
+        "query": "Your local world",
+        "route": "local-world",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3858,
+        "readiness": null
+      },
+      {
+        "width": 1280,
+        "query": "Credit & debt",
+        "route": "debt",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 3166,
+        "readiness": null
+      },
+      {
+        "width": 1280,
+        "query": "People of the Galaxy",
+        "route": "people-of-the-galaxy",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 4544,
+        "readiness": null
+      },
+      {
+        "width": 1280,
+        "query": "Horizons",
+        "route": "horizons",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 7674,
+        "readiness": null
+      },
+      {
+        "width": 1280,
+        "query": "Company HQ",
+        "route": "board",
+        "taps": 2,
+        "ready": true,
+        "visible": true,
+        "fit": true,
+        "touch": true,
+        "elapsedMs": 4323,
+        "readiness": null
+      },
+      {
+        "width": 1280,
+        "keyboardFocusReturned": true
+      }
+    ]
+  }
+}

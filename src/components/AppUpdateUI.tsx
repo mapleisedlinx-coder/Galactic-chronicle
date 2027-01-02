@@ -29,7 +29,7 @@ export const AppUpdateBanner: React.FC<{
 }> = ({ updater, className = '' }) => {
   if (!updater.showBanner) return null;
 
-  const isBusy = updater.status === 'downloading' || updater.status === 'applying';
+  const isBusy = updater.applyingSaveGuard||updater.status === 'downloading' || updater.status === 'applying';
   const isNativeRequired = updater.status === 'native_required';
   const versionLabel = updater.remoteRelease
     ? `v${updater.remoteRelease.version}${updater.remoteRelease.buildNumber > 0 ? ` · Build ${updater.remoteRelease.buildNumber}` : ''}`
@@ -58,7 +58,7 @@ export const AppUpdateBanner: React.FC<{
                   ? `Downloading Update (${updater.downloadProgress}%)`
                   : updater.status === 'applying'
                     ? 'Applying Update...'
-                    : 'Update Ready'}
+                    : updater.applyBlocked?'Update paused':'Update Ready'}
             </span>
             <span className="font-mono-tabular text-xs text-[#9FB0C3]">
               {versionLabel}
@@ -67,11 +67,12 @@ export const AppUpdateBanner: React.FC<{
 
           <p className="text-xs text-[#CBD5E1] leading-snug">
             {isNativeRequired
-              ? 'This release includes native Android improvements. Install the updated APK once; your local saves remain safe.'
+              ? 'This release requires a new Android APK. Export a backup first, install over the existing app, and do not uninstall your current game.'
               : updater.remoteRelease?.notes ||
-                'A newer version of Galactic Chronicle is ready. Your character saves stay intact.'}
+                'A newer version of Galactic Chronicle is ready. The app verifies saved progress before restarting.'}
           </p>
 
+          {updater.applyBlocked&&updater.errorMessage&&<p role="alert" data-testid="update-save-blocked" className="text-xs text-[#F2A0A5]">{updater.errorMessage}</p>}
           {updater.status === 'downloading' && (
             <div className="pt-1">
               <div className="h-1.5 w-full rounded-full bg-[#0A1019] overflow-hidden">
@@ -117,7 +118,7 @@ export const AppUpdateBanner: React.FC<{
                 ? `${updater.downloadProgress}%`
                 : updater.status === 'applying'
                   ? 'Restarting...'
-                  : 'Update Now'}
+                  : updater.applyBlocked?'Retry update':'Update Now'}
             </button>
           )}
 
@@ -297,7 +298,7 @@ export const AppUpdatesSettingsPanel: React.FC<{
 
       {/* Primary Action Buttons */}
       <div className="flex flex-col sm:flex-row gap-2">
-        {updater.status === 'available' && (
+        {(updater.status === 'available'||updater.applyBlocked) && (
           <button
             type="button"
             data-testid="menu-apply-update-btn"
@@ -307,7 +308,7 @@ export const AppUpdatesSettingsPanel: React.FC<{
             style={{ backgroundColor: 'var(--theme-accent, #E0A43E)' }}
           >
             <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-            Update Now
+            {updater.applyBlocked?'Retry update':'Update Now'}
           </button>
         )}
 

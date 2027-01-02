@@ -56,6 +56,14 @@ try{
   if(!baseline)assert.ok(returned,'Keyboard focus must return to existing Find trigger '+width);
 
  }
+ if(!baseline){
+  await p.setViewportSize({width:390,height:844});const opener=id('mobile-command-sheet-btn');
+  await tap(opener);await id('command-sheet-search').fill('Force powers');const locked=id('quick-jump-item-jump-powers');await locked.waitFor();assert.equal(await locked.getAttribute('data-readiness'),'locked');assert.ok(await locked.isDisabled());assert.match(await locked.innerText(),/Requires Force sensitivity/);
+  await tap(id('finder-availability-ready'));assert.equal(await locked.count(),0);await tap(id('finder-availability-locked'));await locked.waitFor();
+  await id('command-sheet-search').fill('Prison cell');const absent=id('quick-jump-item-jump-cell');await absent.waitFor();assert.equal(await absent.getAttribute('data-readiness'),'absent');assert.ok(await absent.isDisabled());assert.match(await absent.innerText(),/No current detention/);
+  await tap(id('finder-close'));await id('tactical-command-sheet').waitFor({state:'hidden'});
+  console.log('Canonical locked Force path and absent detention distinguished; Ready filter excludes both.');
+ }
  const after=await read();assert.equal(after.age,before.age);assert.equal(after.credits,before.credits);assert.equal(after.actionsRemaining,before.actionsRemaining);assert.deepEqual(errors,[]);
  const result={baseline,launchMs,records};console.log(JSON.stringify(result,null,2));if(process.env.GC_NAV_REPORT)await writeFile(process.env.GC_NAV_REPORT,JSON.stringify(result,null,2)+'\n');
 }finally{await browser?.close();await new Promise(r=>server.httpServer.close(r));}

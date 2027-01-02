@@ -10,7 +10,7 @@ import {
   deleteSaveSlot,
   exportCharacterSaveJson,
   getActiveSaveSlotId,
-  getStorageQuotaHealth,
+  getStorageQuotaHealth,hydrateSaveInventory,
   listSaveSlots,
   loadRawStateFromSlot,
   parseImportedSaveJson,
@@ -207,4 +207,13 @@ test('deferred write to a former slot leaves the newly active life and compatibi
   } finally {
     env.restore();
   }
+});
+
+
+test('Unity inventory distinguishes verified readable local-only saves from an unknown device-only slot inventory',async()=>{
+ const env=installMockLocalStorage();const previous=Object.getOwnPropertyDescriptor(globalThis,'indexedDB');
+ try{Reflect.deleteProperty(globalThis,'indexedDB');const state=createCharacter(BASE_CATALOG,{name:'Existing local save',eraId:'old_republic',startingAge:25},()=>.5);assert.ok(saveCharacterToSlot(state,'slot_1').success);const snapshot=new Map(env.store);
+ const ready=await hydrateSaveInventory();assert.equal(ready.status,'ready');assert.equal(ready.mode,'local');
+ Object.defineProperty(globalThis,'indexedDB',{configurable:true,value:{open(){throw Error('unavailable device database');}}});const blocked=await hydrateSaveInventory();assert.equal(blocked.status,'unavailable');assert.equal(blocked.mode,'unknown');assert.deepEqual(env.store,snapshot);assert.equal(loadRawStateFromSlot('slot_1')?.id,state.id);
+ }finally{if(previous)Object.defineProperty(globalThis,'indexedDB',previous);else Reflect.deleteProperty(globalThis,'indexedDB');env.restore();}
 });

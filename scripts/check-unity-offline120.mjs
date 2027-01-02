@@ -97,6 +97,15 @@ try{
  const invalid=current.urls.find(u=>new URL(u).pathname.endsWith('/force_powers.json'));
  await cold.evaluate(async({name,url})=>await (await caches.open(name)).put(url,new Response('{"wrong":"shape"}',{headers:{'Content-Type':'application/json'}})),{name:current.name,url:invalid});
  await tap(cold,'recheck-offline-pack-btn');await settled(cold);assert.notEqual(await id(cold,'offline-pack-status').getAttribute('data-phase'),'ready');
+ // Genuine malformed fetched data during a repair must fail validation, not
+ // silently adopt the wrong payload or cached marker.
+ let invalidFetches=0;const rejectInvalid=async route=>{invalidFetches++;await route.fulfill({status:200,contentType:'application/json',body:'{"wrong":"shape"}'});};
+ const invalidInstall=url=>url.pathname.endsWith('/force_powers.json')&&url.searchParams.has('__gc_install');
+ await context.route(invalidInstall,rejectInvalid);
+ await tap(cold,'download-all-eras-offline-btn');await settled(cold);
+ assert.ok(invalidFetches>0,'Real repair requested an invalid fetched payload');assert.notEqual(await id(cold,'offline-pack-status').getAttribute('data-phase'),'ready');assert.ok(await id(cold,'offline-pack-failed').isVisible());
+ await context.unroute(invalidInstall,rejectInvalid);
+ await tap(cold,'download-all-eras-offline-btn');await phase(cold,'ready');
  assert.equal((await slot(cold,'slot_1')).id,initial.id);assert.equal((await slot(cold,'slot_2')).credits,trained.credits);
  const retained=await cold.evaluate(async name=>(await (await caches.open(name)).keys()).map(x=>x.url).sort(),older.name);assert.deepEqual(retained,older.urls,'Actual earlier-source cache entries survive new install failures/repair');
  console.log('Actual eviction, simulated Cache quota, repair and invalid bytes never report ready or change household saves.');

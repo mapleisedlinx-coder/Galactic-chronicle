@@ -147,7 +147,7 @@ export const GraphicsSettingsPanel: React.FC<GraphicsSettingsPanelProps> = ({
       if (offlineRequest.current !== request) return;
       setOfflineStatus(res.status);
       setCacheProgress({completed:res.completed+res.failed,total:res.total,failed:res.failed,currentLabel:res.success?'Verified':'Download incomplete'});
-      playDatapadTone(res.success ? 'victory' : 'confirm');
+      playDatapadTone(res.status.playReady ? 'victory' : 'confirm');
     } catch {
       if (offlineRequest.current === request) setOfflineStatus({...getOfflinePackStatus(),cached:false,playReady:false,phase:'error',reason:'The offline preparation failed. Existing saves were not changed.'});
     } finally {

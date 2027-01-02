@@ -1,0 +1,685 @@
+{
+  "source": {
+    "commit": "97789b94aac9cf2369e40b7206eefc4dacce50e3",
+    "tree": "09cc9a7449c27608d8f0a4636c51f219c2a50078"
+  },
+  "mode": "candidate-isolated",
+  "rows": [
+    {
+      "era": "dawn_of_jedi",
+      "advertisedEvents": 29,
+      "jobs": {
+        "count": 653,
+        "idsSha256": "962af6a3a857dbb5137b5368be5cad7eaa21ebc426313e71e5741f14551c48f9",
+        "dataSha256": "20d369ce3350e6147f13018d8a2ae71c138d800a004afbb4329a8e02bd2f7743"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "97e373cf8a0d7bd8edbccf9416f85193e5d80ccbc53dbac84a6538d1aad1b844",
+        "dataSha256": "bdb6e92b17e5321f816be1f7f71260ad4c083aa6d19ec38d6f36c56b5ba5072d"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "great_hyperspace_war",
+      "advertisedEvents": 19,
+      "jobs": {
+        "count": 730,
+        "idsSha256": "ef31404c2f60aec5ce956faf2803844f8953d380b13cae1c6ba2ebcdfd7bbf80",
+        "dataSha256": "82b0a7c856a89388383d6496e9adae6b37c1db782045a42572aa36b976ab46be"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "482b772d882161fa6b4d85e6d8fc707e93a60831c78c8dae74ad66587df91d65",
+        "dataSha256": "79a6b0b89f320d3d55b7d14a103aa790e2ce2f7fafd4c88ffe002dcfce391998"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "mandalorian_wars",
+      "advertisedEvents": 29,
+      "jobs": {
+        "count": 655,
+        "idsSha256": "697433da0baafbdf7f2e80fb62bae8f44dbd1534eaae4a80e247fa90723078b7",
+        "dataSha256": "2a56881a727ac22b36438a1fa05ca639ef2d063e925c2e4f8fbea128b4bfc48d"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "e84776aefabd99051fd3b87e415c9a51be43c2072251d931c87dfc48b202948a",
+        "dataSha256": "302c917cb5b994896f3ffd68484314e02c07e76b7fe4685cde4a274a0c93fad6"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "jedi_civil_war",
+      "advertisedEvents": 19,
+      "jobs": {
+        "count": 730,
+        "idsSha256": "4760debcf3cc7de225c1715f20d7cab2f9d8f52b82c540cba5985b58cec89238",
+        "dataSha256": "ef4a2fbf8bdb7514b2a3cf66e1a63aa277b178bb4727173d5ff1adcd8f35de8e"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "41da4924784fb9aae6208006edcda143b05f342fa7d1dd8ce2bf7421bba8c838",
+        "dataSha256": "a396da77e596b17e0522e27703ffb92d5d2e4d04fb4d8ceaddc03957dd9d284e"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "old_republic",
+      "advertisedEvents": 28,
+      "jobs": {
+        "count": 1023,
+        "idsSha256": "a383d1a7629a69d2c7c5edd1ad1f25582a7cd83b5c7f60b1c919cdf2579b2a5f",
+        "dataSha256": "0c511c1c41b6b709287c83ae5251c97420fd843072b872fd2c7917ea501b93ea"
+      },
+      "events": {
+        "count": 28,
+        "idsSha256": "1beb3e44283f0d9a1101be1150346b0b3550201ca4e9f3ff69a9945f397eb801",
+        "dataSha256": "4344ca6b8f661b40bd4aa34a2039fe54e72719b5a1166c612d3d513239196a66"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "new_sith_wars",
+      "advertisedEvents": 17,
+      "jobs": {
+        "count": 730,
+        "idsSha256": "ec03b5e41c414350d1c7f0df7fdc79ee6b8fa96e8129a9d389149429c21cd4c4",
+        "dataSha256": "c6f9b3d0398e51c2121bb33f707fb957bdd9d6189ea8bc901c8032a20a26ad9d"
+      },
+      "events": {
+        "count": 27,
+        "idsSha256": "43d11d7e0394344a55da76ff7e6c45232cebef99b90250bfea268b8d99c1d550",
+        "dataSha256": "c2032a4f999dc73caf7f1fb53e19de2907537f176a6e2c591032dc60fbfb543c"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "high_republic",
+      "advertisedEvents": 28,
+      "jobs": {
+        "count": 900,
+        "idsSha256": "4a1dbfa1ddec0c1296666677a99a8f3dfa19f78e95cf117f815b0a4c182fd910",
+        "dataSha256": "7ef8dd912bd05f5adde245a219a4b0179b547d9f4e6e063dcd28c0c034ff39ed"
+      },
+      "events": {
+        "count": 28,
+        "idsSha256": "0abb825143415b25a97f7af8ca0e99574b21c82ea0e10bb8cbacf9a36f9524d0",
+        "dataSha256": "f88309b3475b54a83ff8963fef93ff0367238b3b0d2901d2dcf29c887a890cae"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "late_republic",
+      "advertisedEvents": 29,
+      "jobs": {
+        "count": 816,
+        "idsSha256": "e25b2c4c1611a2656b565e2c6b6c865e3e0a92605374ce9a984ada1b384c6c3c",
+        "dataSha256": "12c61e5b6ebfcea3df95a899a6cf9668805b8eebf55cc67fe509ca75b9cae719"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "a963359a8a9aa5b9214030fe49887e0779e6e5cec4edf1a2e8db0c3ff3e3afe6",
+        "dataSha256": "fdce1a2fac9c17fd0740f898e193df1ee5f1ea8e59f9ce322dcbf813eaae3fdd"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "clone_wars",
+      "advertisedEvents": 52,
+      "jobs": {
+        "count": 1026,
+        "idsSha256": "70159d3609b009b3a49c12b602f19cba3bdfb658dbdd24e21738833ffc2cb1f5",
+        "dataSha256": "bef44d421e9c351bcd66d02967021aae0bbf69bbec806049efac996b192436cf"
+      },
+      "events": {
+        "count": 52,
+        "idsSha256": "d472da0f1e58e6adcc7957db4844a9dd0237a533ce44a5ff3d88db81ed5009db",
+        "dataSha256": "205f50d5918a85bb12a664c3524fa96d1036f30cfd216c1a5361fcc28bd9a2ed"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "reign_of_empire",
+      "advertisedEvents": 33,
+      "jobs": {
+        "count": 1014,
+        "idsSha256": "dbf49306eddfedb06caf60bfc835f11d280eb21e1fea65a9bab162167c29c4d0",
+        "dataSha256": "7211ed4bf15053f75ddd34161ac4b5d513655545df338c30a479d80ce2834d50"
+      },
+      "events": {
+        "count": 33,
+        "idsSha256": "026c84e9921392f79a7890761ba6b549fda46aadc6f689878cd44203ab76e1f2",
+        "dataSha256": "98a490bda7bde70513ef6ce8067b7844860a2273f7c86863b0be02d65f03cc94"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "age_of_rebellion",
+      "advertisedEvents": 29,
+      "jobs": {
+        "count": 1007,
+        "idsSha256": "167efa4d019248edaf6765c0973cebd8ce938467ae3eb1db39fc9078b8d28358",
+        "dataSha256": "105a15a2c52af417e6953e06d35fcf120138f117dce9dc942ba91c48e8263982"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "0b14c91df7333aa822615dbd74ff585cfaabd4b6280f169713b0285c90fef926",
+        "dataSha256": "7806c088d7d318840e9fcb1bf37d3f44104911db87d0497d86acb144e95c8c61"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "new_republic",
+      "advertisedEvents": 28,
+      "jobs": {
+        "count": 883,
+        "idsSha256": "31b3c365cae632dd52b727104967123d5965a543a294980f374b5651dfc78785",
+        "dataSha256": "d49b3766f8515275f8a0b065a0e8063d42f8c0d3a4e6566568fa716c5fe555a7"
+      },
+      "events": {
+        "count": 28,
+        "idsSha256": "b496c756f9cd4c45283d2d726d765d4038fc12df7a421631ccb3961d26b9feff",
+        "dataSha256": "9b561cfeac8480b6ea253467efe649a2f9170a1f80ed373f5a4a9aabf8702fce"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "rise_of_first_order",
+      "advertisedEvents": 28,
+      "jobs": {
+        "count": 893,
+        "idsSha256": "d27442424c60df2bc55d4a39e227d084a51e5239c19d1e625ce5dc8af6b9a6ce",
+        "dataSha256": "676d61fb4b878c6156e1e0514dd3cc3eab2de3a93a3d902b3d671744e64ed861"
+      },
+      "events": {
+        "count": 28,
+        "idsSha256": "4a0d1ff16f3f2d39bcd8619857823fa05621f9414e24c1c5f319da7458919439",
+        "dataSha256": "0896bb08be59241f648164a14f6711dbb905918116a98458fa4cd26455c0e513"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "new_jedi_order",
+      "advertisedEvents": 29,
+      "jobs": {
+        "count": 742,
+        "idsSha256": "3619437089f9fbea7e81313ba70c62fbb8b63832bd6eae80a5bbacceadb453f3",
+        "dataSha256": "622c08c135cd2fb299094f4d0c0112130ba2d49dd0121dd81641c872716dd06d"
+      },
+      "events": {
+        "count": 29,
+        "idsSha256": "b190e2d98d2f2f894805654d093a6c5d7c43e7fb04bd4eaae23d36fd7ea619b2",
+        "dataSha256": "fca0f8bb67a73a16ddae283eb92e093a43da27753a058b652c08a90b6e37ffa6"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    },
+    {
+      "era": "legacy_era",
+      "advertisedEvents": 17,
+      "jobs": {
+        "count": 850,
+        "idsSha256": "2d9c1cb8877c720e367abb461788972f1492d1a1cbd75197fcb7ca9c9d421648",
+        "dataSha256": "2a4541e896d5f4864199c726b04d4770e6d5694d5f9c6fb96c385c77c061521c"
+      },
+      "events": {
+        "count": 27,
+        "idsSha256": "1b67a0df7294bc76bb4253b7001790b144cb6cdbb256ab95d48c5482fa3068fb",
+        "dataSha256": "c7f280f7fe7dc908a977f088103bbc568de71adb5fcf43eb0e85c37001a42198"
+      },
+      "transitions": {
+        "count": 7,
+        "idsSha256": "4018042a3e4137c8e15c8de40a2ff5fd6699722f383200f35b8e6e2b5c70f58b",
+        "dataSha256": "79f113fac60adc4516661bc92ce2a50c1d8f21e514aa001854578c8b71ed22a2"
+      },
+      "planets": {
+        "count": 178,
+        "idsSha256": "ea753c5e81d95da34f7954ac8d3dd1897073020a93821c9ec48394b6811dd637",
+        "dataSha256": "ba7712a88b42e9c6ba573017bd4c28c298190db475c9e0a2c4d3a168567c6e5e"
+      },
+      "starships": {
+        "count": 46,
+        "idsSha256": "fd33c5fc01cf807fd07e6161b881136c9903d22da478ad0aadd529840cf8502a",
+        "dataSha256": "2ac6eb579c1b5f7a59da961b566f22c6198118bf13d99720ee22924bb0cdb374"
+      },
+      "forcePowers": {
+        "count": 24,
+        "idsSha256": "15c4295ee4d4cc2f3eecdfff68a32897433bece675e4819eba97320e95f8361e",
+        "dataSha256": "cbdbfef1771bf5610ee214794c04542e7b8469d1377ee9c3fa9706521d1b5cd4"
+      },
+      "careerMilestones": {
+        "count": 33,
+        "idsSha256": "88d5ba792a3079a97457ab67b1c3e7bb15c3cf47783b53b786d5996ac3c2a5c2",
+        "dataSha256": "f8421bb6f295cc33b2b99c5c9b4838adf7b53b22b944e6fd02984a909b9ae977"
+      },
+      "activities": {
+        "count": 56,
+        "idsSha256": "8184ed57395f9cbe9784b3368e4e9db80b71a16b80c2c99b845dd81e6e2dddef",
+        "dataSha256": "5630c1ac387de2f4c41d2e8605d16f593009c199955497df9d2ac346660dd81b"
+      }
+    }
+  ],
+  "jobs": 12652,
+  "events": 454,
+  "transitions": 7,
+  "readCount": 36,
+  "coldMs": 937.620653,
+  "warmMs": 0.19983500000034837,
+  "extra": {
+    "bMs": 1082.583404,
+    "bReads": 36,
+    "scopedClearReads": 3,
+    "globalClearReads": 8,
+    "isolatedSources": 2,
+    "standaloneCannotAuthorize": true,
+    "oldSourceAfterClearDenied": true,
+    "allCatalogRowsImmutable": true
+  }
+}

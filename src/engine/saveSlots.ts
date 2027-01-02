@@ -9,6 +9,7 @@ export {
   subscribeStorageHealth,
   compactCharacterForLocalStorage,
   hydrateSaveSlotsFromIndexedDb,
+  hydrateSaveInventory,
   getActiveSaveSlotId,
   setActiveSaveSlotId,
   saveCharacterToSlot,
@@ -33,6 +34,7 @@ export {
 export type {
   SaveSlotId,
   SlotWriteResult,
+  SaveInventoryResult,
   SlotRevisionSnapshot,
   StoredSaveSlot,
   StorageHealthMode,

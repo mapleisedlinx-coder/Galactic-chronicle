@@ -33,11 +33,8 @@ export function lifePriorities(
   attention:NavigationAttention=readNavigationAttention(s,c),
 ): Priority[] {
   if (!s.alive) return [];
-  if (s.prison)
-    return [
-      { key: 'cell', title: s.prison.facilityName, detail: 'Review your sentence', urgent: true },
-    ];
   if(attention.decision)return available('year')?[{key:'year',title:attention.decision.title,detail:attention.decision.detail,urgent:true}]:[];
+  if (s.prison) return available('cell')?[{key:'cell',title:s.prison.facilityName,detail:'Review your sentence',urgent:true}]:[];
   if(attention.promotionReminder)return available('role')?[{key:'role',title:attention.validOffer?'Promotion offer waiting':'Review promotion reminder',detail:'Review or dismiss the offer; annual progression remains available.'}]:[];
   if(!attention.optional)return [];
   const items: Priority[] = [];

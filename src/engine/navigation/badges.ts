@@ -96,7 +96,7 @@ export function computeTabBadges(
   if (attention.optional) {
     if (state.pendingCourtMartial) {
       assetItems.push({
-        text: 'Court-martial pending',
+        text: 'Review court-martial summons',status:'review',
         targetTab: 'assets',
         targetSubTab: 'wealth',
         scrollTargetId: 'recovery-and-alias-panel',
@@ -105,6 +105,7 @@ export function computeTabBadges(
     }
     if (buybackCount > 0) {
       assetItems.push({
+        status:'review',
         text: buybackCount === 1 ? '1 active asset lien' : `${buybackCount} active asset liens`,
         targetTab: 'assets',
         targetSubTab: 'wealth',
@@ -156,7 +157,7 @@ export function computeTabBadges(
   }
   if (espionageCritical) {
     pathItems.push({
-      text: 'Espionage cover critical',
+      text: 'Espionage cover critical',status:'review',
       targetTab: 'path',
       targetSubTab: 'fleet_covert',
       scrollTargetId: 'career-espionage-section',
@@ -182,7 +183,7 @@ export function computeTabBadges(
   }
   if (urgentFrontline) {
     pathItems.push({
-      text: 'Urgent frontline alert',
+      text: 'Urgent frontline alert',status:'review',
       targetTab: 'path',
       targetSubTab: 'duty',
       scrollTargetId: 'frontlines',
@@ -246,7 +247,7 @@ export function computeTabBadges(
               : 'Low health (below 75)';
       selfItems.push({
         text: medText,
-        status:attention.medbay.lock||!attention.optional?'review':'actionable',
+        status:illnessOnly||attention.medbay.lock||!attention.optional?'review':'actionable',
         targetTab: 'self',
         targetSubTab: 'living',
         scrollTargetId: illnessOnly ? 'deep-life-wellness' : 'medbay-recovery-panel',

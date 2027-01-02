@@ -2,7 +2,7 @@ import { version } from '../../package.json';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  APP_VERSION,
+  APP_VERSION,activateUpdateAfterSave,waitForSaveCheck,UPDATE_SAVE_BLOCKED,
   compareUpdateEligibility,
   extractBuildNumberFromVersionKey,
   formatBuildKey,
@@ -203,4 +203,22 @@ describe('appUpdater', () => {
 
     assert.equal(extractBuildNumberFromVersionKey('2.0.0-b42'), 42);
   });
+});
+
+
+describe('save-safe update activation',()=>{
+ it('never restarts on unavailable, rejected or interrupted save verification; a late durable completion does not activate',async()=>{
+  let activated=0,released=0;const activate=async()=>{activated++;};
+  await assert.rejects(activateUpdateAfterSave({prepare:async()=>false,release:()=>{released++;}},activate),{message:UPDATE_SAVE_BLOCKED});
+  await assert.rejects(activateUpdateAfterSave({prepare:async()=>{throw Error('storage failure');},release:()=>{released++;}},activate),/storage failure/);
+  let finish!:(ok:boolean)=>void;const pending=new Promise<boolean>(resolve=>{finish=resolve;});
+  await assert.rejects(activateUpdateAfterSave({prepare:()=>waitForSaveCheck(pending,false,5),release:()=>{released++;}},activate),{message:UPDATE_SAVE_BLOCKED});
+  finish(true);await pending;assert.equal(activated,0);assert.equal(released,0);
+ });
+ it('activates only after occupied-slot save check, releases a failed activation, and holds successful barrier until reload',async()=>{
+  const calls:string[]=[];const guard={prepare:async()=>{calls.push('saved');return true;},release:()=>calls.push('release')};
+  await assert.rejects(activateUpdateAfterSave(guard,async()=>{calls.push('activate');throw Error('failed');}),/failed/);
+  assert.deepEqual(calls,['saved','activate','release']);calls.length=0;
+  await activateUpdateAfterSave(guard,async()=>{calls.push('activate');});assert.deepEqual(calls,['saved','activate']);
+ });
 });
