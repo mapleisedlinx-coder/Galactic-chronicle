@@ -23,7 +23,7 @@ export {
   inferDivergenceThreadForText,
   recordGameplayDivergenceSignal,
   recordDivergenceInput,
-  steerDivergenceThread,
+  steerDivergenceThread,steerDivergenceLock,
   enactRegionalCompact,
 } from './divergence/signals';
 export type { GameplayDivergenceSignal } from './divergence/signals';

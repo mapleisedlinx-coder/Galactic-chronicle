@@ -3,7 +3,7 @@ import {recordCareerPromotion} from '../careerNetwork';
 import {GEAR_STIPEND} from '../gearStipendTerms';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { recordApexOutcome } from './apexProof';
-import { foundingImpact } from './divergenceImpact';
+import { foundingImpact,foundingSiteIds } from './divergenceImpact';
 import { settleBusinessCareerExit } from '../businessExit';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -121,6 +121,11 @@ export function executeGalacticDirective(
   const nextLoreLog = [...gState.proceduralLoreLog];
   const nextRep = { ...state.factionRep };
 
+  if(directiveId==='diverge_timeline'){
+    const existing=gState.activeAlternateEra;
+    const consolidation=gState.timelineMode==='divergent'&&existing&&existing.sovereignClaimed!==false&&!options?.scenarioId;
+    if(!consolidation&&!foundingSiteIds(state,catalog,profile.rankTier).length)return {state,success:false,outcome:'blocked',message:'No verified controlled or contested founding site.'};
+  }
   const roll = rng() * 100;
   const succeeded = roll <= directive.successChance;
 

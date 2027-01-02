@@ -1,3 +1,4 @@
+import {lifeDecisionBusy} from '../lifeAvailability';
 import {historicalApexGate} from '../governance/historicalAuthority';
 import {spendActionPoint} from '../actionPoints';
 import {apexMandate} from './apex';
@@ -534,17 +535,30 @@ export function recordDivergenceInput(
   };
 }
 
+/** Exact read-only controls for the selected thread, shared with settlement. */
+export function steerDivergenceLock(state:CharacterState,catalog:GameCatalog,threadId:DivergenceThreadId):string|undefined{
+ if(!state.alive)return 'Character is deceased.';
+ if(state.prison)return 'Cannot steer timeline currents while imprisoned.';
+ if(state.age<AGE_GATES.SENATE_FLOOR_POLITICS)return 'Requires adult political age.';
+ if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return 'Resolve the current decision before steering.';
+ const rank=getEffectiveDivergenceRankTier(state,catalog),apex=apexMandate(rank);
+ if(rank<REGIONAL_INFLUENCE_MIN_TIER)return 'Requires Regional Influence (Tier '+REGIONAL_INFLUENCE_MIN_TIER+'+).';
+ if(apex){const lock=historicalApexGate(state,catalog).lock;if(lock)return lock;}
+ const current=ensureReactiveDivergenceState(state),unlimited=!!state.sandboxRules?.unlimitedActions;
+ if((!unlimited||apex)&&current.lastManeuverYear===state.currentYear)return 'Already executed a timeline steering maneuver this year.';
+ if(!unlimited&&state.actionsRemaining<1)return 'Requires 1 Action Point to steer a thread.';
+ const target=current.threads.find(t=>t.id===threadId&&threadExistsInEra(t.id,state.eraId));
+ if(!target)return 'Unknown causal thread.';
+ const cap=rank>=GALACTIC_SECTOR_IMPACT_MIN_TIER?100:REGIONAL_THREAD_PRESSURE_CAP;
+ if(target.progress>=cap&&(target.counterPressure??0)<=0)return target.label+' is already at your influence ceiling.';
+}
+
 export function steerDivergenceThread(
   state: CharacterState,
   catalog: GameCatalog,
   threadId: DivergenceThreadId
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) {
-    return { state, success: false, message: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return { state, success: false, message: 'Cannot steer timeline currents while imprisoned.' };
-  }
+  const lock=steerDivergenceLock(state,catalog,threadId);if(lock)return {state,success:false,message:lock};
   if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
     return {
       state,
