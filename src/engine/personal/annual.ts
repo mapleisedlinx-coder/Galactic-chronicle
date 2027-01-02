@@ -18,10 +18,15 @@ export function tickAnnualDeepLife(
   let traumaNote = dl.traumaNote;
   const logs: string[] = [];
 
-  // 1. Annual insurance premiums
+  // 1. Annual insurance premiums. Coverage cannot silently stay active
+  // after an unpaid renewal. The annual money receipt records only real debits.
   const premiumTotal = getAnnualInsurancePremiumTotal(state);
+  let activeInsuranceIds=[...new Set(dl.activeInsuranceIds)];
   if (premiumTotal > 0 && nextCredits >= premiumTotal) {
     nextCredits -= premiumTotal;
+  } else if(activeInsuranceIds.includes('medbay_life')){
+    activeInsuranceIds=activeInsuranceIds.filter(id=>id!=='medbay_life');
+    logs.push('Medical insurance lapsed: renewal premium was not paid. Treatment is no longer discounted; coverage may be purchased again when affordable.');
   }
 
   // 2. Active illnesses drain health/morale until treated (with natural immune recovery for non-terminal cases)
@@ -134,6 +139,7 @@ export function tickAnnualDeepLife(
     },
     deepLife: {
       ...dl,
+      activeInsuranceIds,
       activeIllnesses,
       vices: nextVices,
       stress: nextStress,

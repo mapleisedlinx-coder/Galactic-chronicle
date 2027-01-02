@@ -26,6 +26,8 @@ export function propertyIntegrityReason(raw:unknown,year?:number):string|undefin
  if(!Number.isSafeInteger(p.acquiredYear)||(year!==undefined&&p.acquiredYear>year)||!Number.isFinite(p.condition)||p.condition<0||p.condition>100||!Number.isFinite(p.tenantHappiness)||p.tenantHappiness<0||p.tenantHappiness>100)return 'Invalid acquisition chronology or property condition.';
 
 }
+export const habitableProperty=(p:OwnedPropertyRecord)=>p.condition>=45&&!propertyIntegrityReason(p);
+
 export function usablePropertyRecords(s:Pick<CharacterState,'realEstate'|'currentYear'>):OwnedPropertyRecord[]{
  const list=Array.isArray(s.realEstate?.properties)?s.realEstate!.properties:[];
  const seen=new Map<string,number>();for(const p of list)if(p&&typeof p.id==='string')seen.set(p.id,(seen.get(p.id)??0)+1);
@@ -49,12 +51,15 @@ export function restoreRealEstateState(raw:unknown,year:number,legacyHousing?:Ho
  const primary=properties.find(p=>p.id===b.primaryPropertyId&&p.mode==='residence');
  // Prior releases used the deed tier as a display surrogate. Only a different
  // existing tier can be an independent lease. Never create an unseen remote rent.
+ const wear=b.lastSiegeWear;
+ const wearIds=new Set<string>();
+ const lastSiegeWear=wear&&Number.isSafeInteger(wear.year)&&wear.year<=year&&Array.isArray(wear.entries)&&wear.entries.length<=96?{year:wear.year,entries:wear.entries.filter(e=>e&&text(e.propertyId)&&text(e.planetId)&&knownPropertyPlanet(e.planetId)&&text(e.causeId,300)&&e.causeId.startsWith('siege/')&&text(e.label)&&Number.isSafeInteger(e.loss)&&e.loss>0&&e.loss<=12&&!wearIds.has(e.propertyId)&&(wearIds.add(e.propertyId),true))}:undefined;
  const oldPrimary=primary??list.find(p=>p&&p.id===b.primaryPropertyId);
  const accommodation=tier(b.accommodationTier)?b.accommodationTier:tier(legacyHousing)&&(!oldPrimary||legacyHousing!==deedHousingTier(oldPrimary.tier))?legacyHousing:'spacer_berth';
  return {properties,primaryPropertyId:primary?.id??null,
  stewardAutoCollect:b.stewardAutoCollect===true,lastHouseholdActivityYear:Number.isSafeInteger(b.lastHouseholdActivityYear)&&b.lastHouseholdActivityYear!<=year?b.lastHouseholdActivityYear:null,
  sharedDinnersHosted:count(b.sharedDinnersHosted)?b.sharedDinnersHosted:0,totalRentCollected:typeof b.totalRentCollected==='number'&&Number.isFinite(b.totalRentCollected)&&b.totalRentCollected>=0?b.totalRentCollected:0,
- accommodationTier:accommodation,...(quarantine.length?{quarantinedProperties:quarantine}:{})};
+ accommodationTier:accommodation,...(lastSiegeWear?.entries.length?{lastSiegeWear}:{}),...(quarantine.length?{quarantinedProperties:quarantine}:{})};
 }
 
 export function deedSaleProceeds(p:OwnedPropertyRecord):number{
