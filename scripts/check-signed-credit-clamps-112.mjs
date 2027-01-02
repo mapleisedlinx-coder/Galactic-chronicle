@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {buildCatalogForEra,makeSeededRng} from '../src/engine/testCatalog.ts';
+import {withFixtureCurrentAppointment} from '../src/testing/careerProofFixture.ts';
+import {splinterInteractionQuote} from '../src/engine/divergence/splinters.ts';
 import {createCharacter,applyForJob} from '../src/engine/engine.ts';
 import {checkJobEligibility} from '../src/engine/simulation/employment.ts';
 import {createTacticalShowdownSession,resolveTacticalShowdownRound,applyTacticalShowdownOutcome,TACTICAL_SHOWDOWN_MOVES} from '../src/engine/forgeAndShowdowns.ts';
@@ -37,9 +39,12 @@ try{
  let positive=make(50),losing=createTacticalShowdownSession(positive,'senate');
  while(!losing.finished)losing=resolveTacticalShowdownRound(losing,player.id,()=>0);
  assert.equal(losing.won,false);const bounded=applyTacticalShowdownOutcome(positive,losing);assert.equal(bounded.creditsDelta,-50);assert.equal(bounded.state.credits,0);
- s=make();const splinters=spawnDivergenceSplinter(s,c,{threadId:'rim_independence',foundingCause:'Controlled actual source factory',posture:'contested'});
+ s=make();const role=c.jobs.find(j=>j.rankTier===6&&j.faction==='galactic_republic'&&!j.civilianInstitution);assert.ok(role);
+ s=withFixtureCurrentAppointment({...s,currentJobId:role.id,highestRankTier:role.rankTier,actionsRemaining:2},c);
+ const splinters=spawnDivergenceSplinter(s,c,{threadId:'rim_independence',homeworldId:s.currentPlanetId,foundingCause:'Controlled actual local source factory',posture:'contested'});
  s={...s,divergenceEngine:{...ensureReactiveDivergenceState(s),splinters}};
- const contain=interactWithDivergenceSplinter(s,c,splinters[0].id,'contain');assert.ok(contain.success);
+ const q=splinterInteractionQuote(s,c,splinters[0].id,'contain');assert.ok(q.eligible,q.reason);assert.equal(q.cost,0);
+ const contain=interactWithDivergenceSplinter(s,c,splinters[0].id,'contain',q.signature);assert.ok(contain.success,contain.message);assert.equal(contain.state.actionsRemaining,s.actionsRemaining-1);
  entry('divergence actual contain/no cost',s,contain.state,s.credits,{message:contain.message});
  s=make(360);Math.random=()=>0;let convoy=createHyperlaneConvoySession(s,c,'corellian_run',2,'none');assert.ok(convoy);assert.equal(convoy.cargoInvestment,s.credits);
  for(let j=0;j<20&&!convoy.completed;j++)convoy=advanceConvoyHop(convoy,s,'standard');

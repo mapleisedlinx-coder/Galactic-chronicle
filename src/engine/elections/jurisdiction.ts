@@ -11,7 +11,7 @@ export function civicResidence(s:CharacterState,c:GameCatalog){
 }
 export function civicController(s:CharacterState,c:GameCatalog,planetId:string){
  const p=c.planets.find(v=>v.id===planetId);
- return p&&resolvePlanetFactionController(p,s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.activeAlternateEra?.rulingFactionId);
+ return p&&resolvePlanetFactionController(p,s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides);
 }
 type Seat=Pick<ActiveElectionCampaign,'factionId'|'eraId'|'planetId'|'owner'|'route'>;
 const route=(s:CharacterState)=>s.timeline?.id??s.id;

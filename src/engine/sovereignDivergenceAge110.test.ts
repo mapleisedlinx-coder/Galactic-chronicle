@@ -5,8 +5,13 @@ import { AGE_GATES, getJobMinimumAge, isJobAgeEligible } from './ageAndRoleGates
 import { getTierAuthorityProfile } from './governance/authority';
 import { getGalacticDirectivesForCharacter } from './governance/directives';
 import { executeGalacticDirective } from './governance/executeDirective';
-import { createCharacter, applyForJob, getJobById, getTransitionOutcomeForCharacter, resolveEraTransition } from './engine';
+import { createCharacter, applyForJob, getJobById, getTransitionOutcomeForCharacter, resolveEraTransition,ageUpYear,executeJobOperation,getAvailableJobOperations } from './engine';
 import { checkJobEligibility } from './simulation/employment';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {historicalApexGate,historicalThroneCost} from './governance/historicalAuthority';
+import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
+import {readApexProof} from './governance/apexProof';
 import { enforceAttributeHardCaps } from './statGrowth';
 import { buildCatalogForEra, jobsForEra, makeSeededRng, TRANSITIONS } from './testCatalog';
 import type { CharacterState } from './types';
@@ -18,25 +23,44 @@ const job=getJobById(catalog,'fo_fleet_admiral_t15')!;
 // Disclosed controlled zero-service prior-rank fixture, matching the official
 // case11996 eligibility setup. The current appointment itself is actually hired
 // by the canonical resolver with personal caps enforced, not a fabricated title.
-function appointed(age:number,pending=true):CharacterState {
+function withClock<T>(fn:()=>T):T{const now=Date.now,random=Math.random;Date.now=()=>1711156000000;Math.random=makeSeededRng(205);try{return fn();}finally{Date.now=now;Math.random=random;}}
+function actualHire(age:number,year:number):CharacterState{
  const created=createCharacter(catalog,{name:'Controlled divergence fixture',eraId:'rise_of_first_order',factionId:'first_order',
-  startingAge:age,startingYear:transition.trigger_year,speciesId:'human'},makeSeededRng(3411750150));
- const qualified=enforceAttributeHardCaps({...created,stats:{...created.stats,intellect:100,combat:100,charisma:100,health:100},
-  factionRep:{...created.factionRep,first_order:100},credits:100000,
+  startingAge:age,startingYear:year,speciesId:'human',homeworld:'Corellia',livingGalaxy:true,sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+ const qualified=enforceAttributeHardCaps({...created,stats:{...created.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},
+  factionRep:{...created.factionRep,first_order:100},credits:2000000,
   careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:created.currentYear,endYear:created.currentYear,yearsServed:0}]});
  assert.equal(checkJobEligibility(qualified,job,catalog).eligible,true);
- const hired=applyForJob(qualified,job.id,catalog);
- assert.equal(hired.success,true,hired.message);
- const state={...hired.state,pendingTransitionId:pending?transition.id:null};
- assert.equal(state.age,age);assert.equal(state.currentYear,transition.trigger_year);
- assert.equal(getTierAuthorityProfile(state,catalog).rankTier,15);
- assert.equal(state.careerHistory.filter(h=>h.endYear===null).length,1);
- return state;
+ const hired=applyForJob(qualified,job.id,catalog);assert.equal(hired.success,true,hired.message);
+ return acknowledgeCareerCeremony(hired.state,catalog);
 }
+function annual(state:CharacterState):CharacterState{
+ const n=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(state,catalog,()=>.97),catalog));
+ assert.equal(n.currentYear,state.currentYear+1);assert.ok(n.alive);return n;
+}
+function work(s:CharacterState):CharacterState{
+ let n=s;const ops=getAvailableJobOperations(n,catalog);assert.ok(ops.length>=3);
+ for(const op of ops.slice(0,3)){const result=executeJobOperation(n,op.id,catalog,()=>.01);assert.ok(result.success&&result.passed,result.message);n=result.state;}
+ return n;
+}
+function appointed(age:number,pending=true):CharacterState{return withClock(()=>{
+ let state=actualHire(pending?age-1:age,transition.trigger_year-1);
+ if(pending)state=syncCareerNetwork(annual(state),catalog);
+ assert.equal(state.age,age);assert.equal(state.currentYear,pending?transition.trigger_year:transition.trigger_year-1);
+ assert.equal(state.pendingTransitionId,pending?transition.id:null);
+ assert.equal(getTierAuthorityProfile(state,catalog).rankTier,15);
+ assert.equal(state.careerHistory.filter(h=>h.endYear===null).length,1);return state;
+});}
+function earned(age:number,pending=true):CharacterState{return withClock(()=>{
+ let s=actualHire(age-(pending?2:1),transition.trigger_year-2);
+ s=work(s);s=annual(s);s=work(s);if(pending)s=annual(s);
+ assert.equal(s.age,age);assert.equal(s.pendingTransitionId,pending?transition.id:null);
+ assert.equal(historicalApexGate(s,catalog).lock,undefined);return s;
+});}
 const choices=(s:CharacterState)=>getTransitionOutcomeForCharacter(transition,s,catalog).choices;
 
 test('Exegol high-tier officers under 22 retain preservation but cannot open an ineligible sovereign appointment',()=>{
- const stale=choices(appointed(22)).find(c=>c.isTimelineDivergence)!;
+ const stale=choices(earned(22)).find(c=>c.isTimelineDivergence)!;
  assert.ok(stale);
  for(const age of [18,21]){
   const state=appointed(age), offered=choices(state);
@@ -66,13 +90,16 @@ test('Age18 lawful preservation and ordinary Exegol decisions remain usable',()=
 });
 
 test('Age22 lawful Exegol divergence creates an eligible scoped sovereign and rejects replay',()=>{
- const state=appointed(22),choice=choices(state).find(c=>c.isTimelineDivergence)!;
+ const passive=appointed(22);assert.ok(!choices(passive).some(c=>c.isTimelineDivergence));
+ const state=earned(22),choice=choices(state).find(c=>c.isTimelineDivergence)!;
  assert.ok(choice);
  assert.equal(transitionAuthorityReadiness(state.age,getTierAuthorityProfile(state,catalog).rankTier,choices(state)).divergenceText,'Offered now');
  const result=resolveEraTransition(state,choice.id,catalog,()=>.99);
  assert.equal(result.success,true);
  const next=result.state,sovereign=getJobById(catalog,next.currentJobId,next)!;
  assert.ok(sovereign?.id.startsWith('alt_sovereign_'));
+ assert.equal(next.credits,state.credits-historicalThroneCost(job));assert.equal(next.actionsRemaining,state.actionsRemaining-1);
+ assert.equal(next.yearsInCurrentJob,0);assert.equal(next.promotionMerit,0);assert.equal(readApexProof(next),undefined);assert.ok(actualCareerStation(next,catalog));
  assert.equal(getJobMinimumAge(sovereign),AGE_GATES.SOVEREIGN_DIVERGENCE);
  assert.equal(AGE_GATES.SOVEREIGN_DIVERGENCE,22);
  assert.equal(isJobAgeEligible(next.age,sovereign),true);
@@ -102,13 +129,16 @@ test('Sovereign Command uses the generated appointment age before any AP or cred
 });
 
 test('Age22 direct Sovereign Command lawfully creates the same scoped sovereign appointment',()=>{
- const state=appointed(22,false);
+ const passive=appointed(22,false);assert.ok(!getGalacticDirectivesForCharacter(passive,catalog).find(d=>d.id==='diverge_timeline')?.unlocked);
+ const state=earned(22,false);
  const directive=getGalacticDirectivesForCharacter(state,catalog).find(d=>d.id==='diverge_timeline')!;
  assert.equal(directive.unlocked,true);
  const result=executeGalacticDirective(state,'diverge_timeline',catalog,()=>.1);
  assert.equal(result.success,true,result.message);assert.equal(result.divergedTimeline,true);
  const next=result.state,sovereign=getJobById(catalog,next.currentJobId,next)!;
  assert.ok(sovereign?.id.startsWith('alt_sovereign_'));
+ assert.equal(next.credits,state.credits-historicalThroneCost(job));assert.equal(next.actionsRemaining,state.actionsRemaining-1);
+ assert.equal(next.yearsInCurrentJob,0);assert.equal(next.promotionMerit,0);assert.equal(readApexProof(next),undefined);assert.ok(actualCareerStation(next,catalog));
  assert.equal(getJobMinimumAge(sovereign),AGE_GATES.SOVEREIGN_DIVERGENCE);
  assert.equal(isJobAgeEligible(next.age,sovereign),true);
  assert.equal(getTierAuthorityProfile(next,catalog).rankTier,15);

@@ -409,7 +409,7 @@ export function inheritDivergenceEngineForHeir(
 
   const inheritedCompacts = (prev.regionalCompacts ?? []).map((c) => ({
     ...c,
-    annualDividend: Math.max(200, Math.round((c.annualDividend || 350) * 0.75)),
+    annualDividend: c.annualDividend, // historical terms only; no inherited private dividend
   }));
 
   return {

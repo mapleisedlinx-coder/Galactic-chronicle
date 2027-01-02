@@ -466,6 +466,8 @@ export interface AlternateEraState {
   crisisVector: string;
   salaryMultiplier: number;
   livingCostModifier: number;
+  /** Actual founded jurisdictions only. Historical unscoped eras confer no global market effect. */
+  foundingScope?:{sourceId:string;year:number;endsYear:number;eraId:string;factionId:string;worldIds:string[]};
   wartimeIntensity: 'peacetime_golden_age' | 'cold_war_standoff' | 'total_galactic_war';
   proceduralJobs: JobData[];
   proceduralEvents: EventData[];

@@ -1,3 +1,6 @@
+import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
+import {hasActionPoints} from '../actionPoints';
+import {foundingSiteIds} from './divergenceImpact';
 import type { CharacterState, EraTransition, GameCatalog, TransitionChoice } from '../types';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { getTierAuthorityProfile } from './authority';
@@ -17,7 +20,7 @@ export function getHighTierTransitionChoices(
   catalog: GameCatalog
 ): TransitionChoice[] {
   const profile = getTierAuthorityProfile(state, catalog);
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS || state.sandboxRules?.history === 'fixed' || profile.rankTier < 6) {
+  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS || state.sandboxRules?.history === 'fixed' || profile.rankTier < 6 || !historicalAppointment(state,catalog)) {
     return [];
   }
 
@@ -107,7 +110,9 @@ export function getHighTierTransitionChoices(
 
   // The new sovereign appointment itself requires age 22; an eligible young officer
   // can preserve the current role, but cannot claim an ineligible generated office.
-  if (profile.rankTier < 15 || !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
+  const gate=historicalApexGate(state,catalog),cost=historicalThroneCost(currentJob);
+  const scope=foundingSiteIds(state,catalog,gate.tier).length>0;
+  if (profile.rankTier < 15 || !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)||gate.lock||!scope||!hasActionPoints(state)||!Number.isFinite(state.credits)||state.credits<cost) {
     return [preservationChoice];
   }
 
@@ -125,7 +130,7 @@ export function getHighTierTransitionChoices(
       death_chance: 4,
       outcome_text: `Exercising your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you seize the Kaminoan and Geonosian conspiracy dossiers, expose Count Dooku's Sith master before the Senate floor, and avert the Clone Wars—ascending as Sovereign Architect of the Reformed Constitutional Republic!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
       divergenceScenarioId:
         state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_lr_reformed_republic',
     };
@@ -141,7 +146,7 @@ export function getHighTierTransitionChoices(
       death_chance: 5,
       outcome_text: `Exercising your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you lock down Coruscant's bio-chip broadcast relays, expose Darth Sidious before the Senate Guard and Jedi High Council, and prevent the rise of the Galactic Empire—ascending to lead the Ruusan Sovereign Republic!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
       divergenceScenarioId:
         state.factionId === 'jedi_order' ? 'div_cw_jedi_concordat' : 'div_cw_sovereign_republic',
     };
@@ -156,7 +161,7 @@ export function getHighTierTransitionChoices(
       death_chance: 6,
       outcome_text: `As ${roleLabel} (Tier ${profile.rankTier}), you sever Sidious's Mustafar override frequency and unleash reserve Bulwark battlecruisers against a divided Coruscant—winning the Clone Wars as Supreme Sovereign of the Confederate Rim Commonwealth!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
       divergenceScenarioId: 'div_cw_confederate_commonwealth',
     };
   } else if (
@@ -173,7 +178,7 @@ export function getHighTierTransitionChoices(
       death_chance: 4,
       outcome_text: `Using your supreme Tier ${profile.rankTier} authority as ${roleLabel}, you claim the Imperial Throne, supersede Tarkin's flawed superweapon obsession, deploy TIE Defender wings and Interdictor task forces, and forge the undefeated Chiss-Imperial Strategic Ascendancy!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
       divergenceScenarioId: 'div_imp_thrawn_ascendancy',
     };
   } else if (
@@ -190,7 +195,7 @@ export function getHighTierTransitionChoices(
       death_chance: 5,
       outcome_text: `Coordinating Alliance High Command and defecting Core sector fleets as ${roleLabel} (Tier ${profile.rankTier}), you liberate Coruscant years ahead of schedule and ascend as Supreme Chief of the Legends Galactic Federation of Free Alliances!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
       divergenceScenarioId: 'div_rebel_galactic_alliance',
     };
   } else {
@@ -204,9 +209,9 @@ export function getHighTierTransitionChoices(
       death_chance: 4,
       outcome_text: `Wielding your Tier ${profile.rankTier} apex standing as ${roleLabel} (${profile.impactPct}% Galactic Impact), you ascend to the Supreme Sovereign throne of ${facName} and rewrite predetermined history into a new alternate timeline!`,
       isTimelineDivergence: true,
-      minRankTier: 12,
+      minRankTier: 15,
     };
   }
 
-  return [divergenceChoice, preservationChoice];
+  return [{...divergenceChoice,label:divergenceChoice.label+' ('+cost.toLocaleString()+' cr implementation · 1 AP)'}, preservationChoice];
 }

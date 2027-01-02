@@ -1,4 +1,4 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildCatalogForEra} from './testCatalog';
@@ -87,13 +87,13 @@ function addPlayableChild(state: CharacterState, id: string, name: string): Char
   };
 }
 
-test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-up dividend, and inherits to heir', () => {
+test('Canon Divergence: genuine earned flashpoint, linked HoloNet headline, no private dividend, and factual heir history', () => {
   const allFlashpoints = getAllCanonFlashpoints();
   assert.ok(allFlashpoints.length >= 8, 'Expected at least 8 canon flashpoints in data catalog');
 
-  const appointment=buildCatalogForEra('clone_wars').jobs.find(j=>j.id==='cw_rep_clone_commander_t16')!;
-  const apexCatalog={...catalog,jobs:[appointment]};
-  const state=withFixtureAuthorityAppointment({...makeBaseCharacter({eraId:'clone_wars',factionId:'galactic_republic'}),age:50,currentJobId:appointment.id},apexCatalog);
+  const apexCatalog=buildCatalogForEra('clone_wars');
+  const appointment=apexCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;
+  const state=withFixtureEarnedHistoricalAuthority({...makeBaseCharacter({eraId:'clone_wars',factionId:'galactic_republic'}),age:50,currentPlanetId:'coruscant',currentJobId:appointment.id},apexCatalog);
   const statuses = getCanonFlashpointsForCharacter(state, apexCatalog);
   const order66 = statuses.find((s) => s.def.id === 'stop_order_66');
   assert.ok(order66, 'Expected stop_order_66 flashpoint');
@@ -116,7 +116,9 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   // Bonus summary reflects active divergence
   const summary = getCanonDivergenceBonusSummary(res.state);
   assert.equal(summary.count, 1);
-  assert.ok(summary.annualDividend > 0);
+  assert.equal(summary.annualDividend,0);
+  assert.equal(res.state.credits,state.credits-order66.def.costCredits);
+  assert.equal(res.state.actionsRemaining,state.actionsRemaining-1);
   assert.equal(summary.showdownCloutBonus, 4);
 
   // Age up preserves divergence record cleanly
@@ -129,6 +131,7 @@ test('Canon Divergence: triggers flashpoint, injects HoloNet headline, pays age-
   assert.equal(heirRes.success, true);
   assert.equal(heirRes.state.canonDivergences?.length, 1);
   assert.equal(heirRes.state.canonDivergences?.[0].flashpointId, 'stop_order_66');
+  assert.equal(getCanonDivergenceBonusSummary(heirRes.state).annualDividend,0);
 });
 
 test('Beskar Armor Forge & Starship Deck Modules: craft gear, boost smuggling dividend & cut heat, and inherit to heir', () => {

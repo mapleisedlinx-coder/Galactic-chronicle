@@ -1,3 +1,5 @@
+import {historicalCrossroadsView} from '../engine/historicalCrossroads';
+import {formatGalacticYear} from '../engine/enginePrimitives';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { chapterArt } from '../engine/starlanes';
 import { HubLocation } from './TabActionGrid';
@@ -37,6 +39,8 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
   const [reading, read] = useState('');
   const [answered, mark] = useState<string[]>([]);
   const agenda = useMemo(() => yearAgenda(s,c,answered), [s,c,answered]);
+  const crossroads=useMemo(()=>historicalCrossroadsView(s,c),[s,c]);
+  const historicalMoment=crossroads&&agenda.find(m=>m.story?.id==='historical-crossroads-'+crossroads.record.transitionId);
   const featured = useMemo(() => featuredYearMoments(agenda), [agenda]);
   const quietAdvance = useMemo(() => canAdvanceQuietYear(s,c,agenda), [s,c,agenda]);
   const plan = useMemo(() => freeTime(s,c), [s,c]);
@@ -113,6 +117,10 @@ function YearStory({ state:s, catalog:c, commit, onAgeUp }: StoryProps) {
         <span><strong>{Math.max(0,s.actionsRemaining)}</strong> AP left</span>
         {!reading&&agenda.length>1&&<button type="button" data-testid="browse-year-moments" onClick={()=>{const list=document.getElementById('year-agenda-list') as HTMLDetailsElement|null;if(list){list.open=true;list.querySelector('summary')?.focus({preventScroll:true});list.scrollIntoView({block:'start'});}}}>Browse moments ›</button>}
       </div>
+      {!reading&&crossroads&&historicalMoment&&<section data-testid="historical-crossroads-spotlight" className="rounded-lg border border-[#8A6525] p-3 space-y-2 text-xs text-[#CBD5E1]">
+        <strong className="block text-sm text-[#F4D18C]">{crossroads.title}</strong><p>Actual historical transition · your personal response is optional, through {formatGalacticYear(crossroads.record.expiresYear)}. No new title or political control.</p>
+        <button type="button" data-testid="review-historical-crossroads" className="min-h-[44px] w-full rounded border border-[#8A6525] px-3 text-left text-[#F4D18C] font-semibold" onClick={()=>jump(historicalMoment.id)}>Read the actual personal choices</button>
+      </section>}
       {!reading && featured.length > 0 && <section className="year-spotlight" aria-label="Featured year moments" data-testid="year-spotlight">
         <div className="year-spotlight-heading">
           <strong>{featured.some(yearMomentDue) ? 'Before the year ends' : 'Your next moments'}</strong>

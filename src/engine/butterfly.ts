@@ -1,3 +1,5 @@
+import {forkHistoricalCrossroads} from './historicalCrossroadsModel';
+import {forkEraPrologueRecords} from './eraPrologues';
 import {forkCareerDisruptions} from './careerDisruptionRecords';
 import { forkPromotionGoal } from './promotionGoal';
 import {forkCareerProjects} from './careerWork/projectModel';
@@ -97,6 +99,8 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if (!timeline) return;
   let life = structuredClone(before);
   life.timeline = timeline;
+  life.historicalCrossroads=forkHistoricalCrossroads(before,life);
+  life.eraPrologueDecisions=forkEraPrologueRecords(before,life);
   life.debtState=forkCreditDebt(before,life);
   if(before.guardianRescue){const rescued=forkGuardianRescue(before,life);life.guardianRescue=rescued.guardianRescue;life.pendingTurningPoint=rescued.pendingTurningPoint;}
   life = forkMobility(before,life);

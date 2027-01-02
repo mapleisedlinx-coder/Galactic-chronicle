@@ -81,7 +81,7 @@ function getEffectiveControllerRespectingCanon(
   const planet = catalog.planets.find((p) => p.id === planetId);
   const canonicalFactionId =
     planet?.controlling_faction_by_era?.[state.eraId] ??
-    state.factionId;
+    'independent_civilian';
 
   if (canonLocked) {
     return {
@@ -120,8 +120,8 @@ export function evaluateBorderShiftImpact(
 ): BorderShiftImpact {
   const gState = ensureGalacticTimelineState(state, catalog);
   const planet = catalog.planets.find((p) => p.id === planetId);
-  const planetName = planet?.name ?? state.homeworld ?? planetId;
-  const region = planet?.region ?? 'Outer Rim';
+  const planetName = planet?.name ?? 'Unresolved world';
+  const region = planet?.region ?? 'Unknown region';
 
   const {
     controllerFactionId,

@@ -1,3 +1,4 @@
+import {verifiedCareerStation} from '../careerStationCore';
 import { difficultyPolicy } from '../difficulty';
 import type { CharacterState,GameCatalog,JobData } from '../types';
 import {canonicalProofSource} from './apexProofSource';
@@ -40,8 +41,9 @@ export function readApexProof(s: CharacterState,catalog?:GameCatalog,job?:JobDat
  * Repeating the same task in the same year is never another receipt; later-year
  * service can demonstrate sustained work, but not a second distinct skill. */
 export function recordApexOutcome(s: CharacterState, rank: number, kind: ApexProofKind, id: string, substantial: boolean,catalog?:GameCatalog,job?:JobData,score?:number): CharacterState {
-  if(isScenarioCurrentJob(s)||rank<1 || rank>=20 || !s.alive || s.age<4 || s.prison || s.retirement || !s.currentJobId) return s;
+  if(isScenarioCurrentJob(s)||rank<1 || rank>20 || !s.alive || s.age<4 || s.prison || s.retirement || !s.currentJobId) return s;
   const actual=job??catalog?.jobs.find(j=>j.id===s.currentJobId);
+  if(rank>=14&&s.age>=18&&(!catalog||!actual||!verifiedCareerStation(s,catalog,actual)))return s;
   const source=canonicalProofSource(s,kind,id,actual,catalog),usage=source?s.annualApLedger?.actionUsage?.[source.actionKey]??0:0;
   if(!source||usage<1||source.substantial!==undefined&&source.substantial!==substantial||kind==='duty'&&(!Number.isFinite(score)||score!<0||score!>100||(score!>=90)!==substantial))return s;
   const evidence:ApexProofEvidence={owner:s.id,route:s.timeline?.id??s.id,jobId:s.currentJobId,startedYear:appointmentStart(s),year:s.currentYear,actionKey:source.actionKey,usage,...(score===undefined?{}:{score})};

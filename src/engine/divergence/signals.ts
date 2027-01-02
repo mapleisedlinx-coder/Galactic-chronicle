@@ -1,3 +1,7 @@
+import {historicalApexGate} from '../governance/historicalAuthority';
+import {actualCareerStation} from '../careerNetwork';
+import {lifeDecisionBusy} from '../lifeAvailability';
+import {getTierAuthorityProfile} from '../governance/authority';
 import {spendActionPoint} from '../actionPoints';
 import {apexMandate} from './apex';
 import { clampRange as clamp } from '../limits';
@@ -533,17 +537,30 @@ export function recordDivergenceInput(
   };
 }
 
+/** Exact read-only controls for the selected thread, shared with settlement. */
+export function steerDivergenceLock(state:CharacterState,catalog:GameCatalog,threadId:DivergenceThreadId):string|undefined{
+ if(!state.alive)return 'Character is deceased.';
+ if(state.prison)return 'Cannot steer timeline currents while imprisoned.';
+ if(state.age<AGE_GATES.SENATE_FLOOR_POLITICS)return 'Requires adult political age.';
+ if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return 'Resolve the current decision before steering.';
+ const rank=getEffectiveDivergenceRankTier(state,catalog),apex=apexMandate(rank);
+ if(rank<REGIONAL_INFLUENCE_MIN_TIER)return 'Requires Regional Influence (Tier '+REGIONAL_INFLUENCE_MIN_TIER+'+).';
+ if(apex){const lock=historicalApexGate(state,catalog).lock;if(lock)return lock;}
+ const current=ensureReactiveDivergenceState(state),unlimited=!!state.sandboxRules?.unlimitedActions;
+ if((!unlimited||apex)&&current.lastManeuverYear===state.currentYear)return 'Already executed a timeline steering maneuver this year.';
+ if(!unlimited&&state.actionsRemaining<1)return 'Requires 1 Action Point to steer a thread.';
+ const target=current.threads.find(t=>t.id===threadId&&threadExistsInEra(t.id,state.eraId));
+ if(!target)return 'Unknown causal thread.';
+ const cap=rank>=GALACTIC_SECTOR_IMPACT_MIN_TIER?100:REGIONAL_THREAD_PRESSURE_CAP;
+ if(target.progress>=cap&&(target.counterPressure??0)<=0)return target.label+' is already at your influence ceiling.';
+}
+
 export function steerDivergenceThread(
   state: CharacterState,
   catalog: GameCatalog,
   threadId: DivergenceThreadId
 ): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) {
-    return { state, success: false, message: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return { state, success: false, message: 'Cannot steer timeline currents while imprisoned.' };
-  }
+  const lock=steerDivergenceLock(state,catalog,threadId);if(lock)return {state,success:false,message:lock};
   if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
     return {
       state,
@@ -563,6 +580,8 @@ export function steerDivergenceThread(
   const current = ensureReactiveDivergenceState(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apex=apexMandate(rankTier);
+  const apexLock=apex?historicalApexGate(state,catalog).lock:undefined;
+  if(apexLock)return {state,success:false,message:apexLock};
   if ((!unlimited||apex) && current.lastManeuverYear === state.currentYear) {
     return {
       state,
@@ -635,74 +654,35 @@ export function steerDivergenceThread(
   };
 }
 
-export function enactRegionalCompact(
-  state: CharacterState,
-  catalog: GameCatalog,
-  threadId: DivergenceThreadId
-): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) {
-    return { state, success: false, message: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return { state, success: false, message: 'Cannot sign regional compacts while imprisoned.' };
-  }
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
-    return {
-      state,
-      success: false,
-      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to sign a Regional Compact.`,
-    };
-  }
-  if (state.sandboxRules?.history === 'fixed') {
-    return {
-      state,
-      success: false,
-      message: 'Historical timeline mode disables new Regional Compacts.',
-    };
-  }
-
-  const rankTier = getEffectiveDivergenceRankTier(state, catalog);
-  if (rankTier < REGIONAL_INFLUENCE_MIN_TIER) {
-    return {
-      state,
-      success: false,
-      message: `Requires Regional Influence (Tier ${REGIONAL_INFLUENCE_MIN_TIER}+) to sign Regional Compacts.`,
-    };
-  }
-
-  const current = ensureReactiveDivergenceState(state);
-  const target = current.threads.find((t) => t.id === threadId && threadExistsInEra(t.id,state.eraId));
-  if (!target) {
-    return { state, success: false, message: 'Unknown causal thread.' };
-  }
-  if (target.progress < 50) {
-    return {
-      state,
-      success: false,
-      message: `${target.label} needs at least 50% pressure before signing a Regional Compact (currently ${target.progress}%).`,
-    };
-  }
-  if (
-    target.regionalCompactYear !== null &&
-    target.regionalCompactYear !== undefined
-  ) {
-    return {
-      state,
-      success: false,
-      message: `A Regional Compact is already active on ${target.label}.`,
-    };
-  }
-
+/** One canonical lock shared by the actual action and visible control. */
+export function regionalCompactLock(state:CharacterState,catalog:GameCatalog,threadId:DivergenceThreadId):string|null{
+ if(lifeDecisionBusy(state)||state.pendingProceduralEvent||state.retirement||state.sandboxRules?.challenge!=null||state.sandboxRules?.history==='fixed')return 'Resolve current decisions; no active regional authority in this mode.';
+ if(state.age<AGE_GATES.SENATE_FLOOR_POLITICS)return 'Requires an adult regional appointment.';
+ const station=actualCareerStation(state,catalog),authority=getTierAuthorityProfile(state,catalog);
+ if(!station||station.employer.planetId!==state.currentPlanetId||station.job.faction!==state.factionId||state.factionId==='independent_civilian'||station.job.civilianInstitution||authority.effectiveAuthorityTier<REGIONAL_INFLUENCE_MIN_TIER||getEffectiveDivergenceRankTier(state,catalog)<REGIONAL_INFLUENCE_MIN_TIER)return 'Requires an actual local faction appointment with regional authority (Tier 6+).';
+ if(!catalog.planets.some(p=>p.id===state.currentPlanetId))return 'A documented local jurisdiction is required.';
+ const current=ensureReactiveDivergenceState(state),target=current.threads.find(t=>t.id===threadId&&threadExistsInEra(t.id,state.eraId));
+ if(!target)return 'Unknown causal thread in this era.';
+ if(target.progress<50)return `${target.label} needs at least 50% pressure (currently ${target.progress}%).`;
+ if(target.regionalCompactYear!=null||(current.regionalCompacts??[]).some(c=>c.threadId===threadId))return `A Regional Compact is already recorded on ${target.label}.`;
+ if(!state.sandboxRules?.unlimitedActions&&state.actionsRemaining<1)return 'Requires 1 Action Point.';
+ return null;
+}
+export function enactRegionalCompact(state:CharacterState,catalog:GameCatalog,threadId:DivergenceThreadId):{state:CharacterState;success:boolean;message:string}{
+ const lock=regionalCompactLock(state,catalog,threadId);if(lock)return {state,success:false,message:lock};
+ const paid=spendActionPoint(state,'divergence:regional-compact',1);if(!paid.allowed)return {state,success:false,message:paid.message};
+ const current=ensureReactiveDivergenceState(state);
   const meta = getThreadMeta(threadId);
   const hw = resolveValidSplinterHomeworld([state.currentPlanetId], state, catalog);
   const compact: DivergenceRegionalCompact = {
     id: `cmp_${threadId}_${state.currentYear}`,
     threadId,
     title: `${hw.name} ${meta.label} Compact`,
-    summary: `Regional coalition backing ${meta.label} across ${hw.name} (+350 cr/yr dividend, +1 standing sway).`,
+    summary: `Regional coalition backing ${meta.label} on ${hw.name} (local standing sway; no private household dividend).`,
     enactedYear: state.currentYear,
     homeworldName: hw.name,
-    annualDividend: 350,
+    annualDividend: 0,
+    eraId:state.eraId,planetId:hw.id,
     active: true,
     ownerId:state.id,
   };
@@ -720,6 +700,7 @@ export function enactRegionalCompact(
   const nextSplinters = spawnDivergenceSplinter(state, catalog, {
     threadId,
     foundingCause: `Regional Compact signed on ${hw.name} for ${meta.label}`,
+    homeworldId:hw.id,
     posture: 'allied',
     initialStrength: 45,
   });
@@ -746,7 +727,7 @@ export function enactRegionalCompact(
   };
 
   const nextState: CharacterState = {
-    ...state,
+    ...paid.state,
     factionRep: nextFactionRep,
     stats: {
       ...state.stats,
@@ -767,7 +748,7 @@ export function enactRegionalCompact(
           threadId,
           pressureDelta: 6,
           divergenceDelta: 4,
-          summary: compact.summary,
+          summary: compact.summary,planetId:hw.id,factionId:state.factionId,
         },
         ...current.inputLog,
       ].slice(0, 60),
@@ -789,6 +770,6 @@ export function enactRegionalCompact(
   return {
     state: nextState,
     success: true,
-    message: `Signed ${compact.title}! (+350 cr/yr dividend and allied regional network).`,
+    message: `Signed ${compact.title}! (local allied network; no household dividend).`,
   };
 }

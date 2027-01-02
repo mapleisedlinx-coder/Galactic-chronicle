@@ -1,6 +1,6 @@
 # Galactic Chronicle — roadmap to Definitive Edition 13.0
 
-**Design specification; not a release announcement.** This extends the approved [10.4–10.14 roadmap](roadmap-10.4-10.14.md), using the 10.11 Allegiances & Mobility candidate and its [contract](mobility-contract-10.11.md) as the planning baseline. At drafting, 10.10 was the verified Build401 release; 10.11 is undergoing exact release checks. The original 10.12–13.0 plan remains dependent on preceding verified releases and can be narrowed after playtest evidence. **Current verified baseline: 11.3.0 Build 446** (11.4 is the next planned release). The design sections distinguish intended scope from implementation and do not imply physical-device testing. See the implementation guides and actual release evidence below.
+**Design specification; not a release announcement.** This extends the approved [10.4–10.14 roadmap](roadmap-10.4-10.14.md), using the 10.11 Allegiances & Mobility candidate and its [contract](mobility-contract-10.11.md) as the planning baseline. At drafting, 10.10 was the verified Build401 release; 10.11 is undergoing exact release checks. The original 10.12–13.0 plan remains dependent on preceding verified releases and can be narrowed after playtest evidence. **Current verified baseline: 11.4.0 Build 448** (11.5 is the next planned release). The design sections distinguish intended scope from implementation and do not imply physical-device testing. See the implementation guides and actual release evidence below.
 
 ## Executive summary
 
@@ -139,6 +139,8 @@ Implementation contract: [Story Rhythm & Coverage](story-rhythm-10.13.md). The [
 
 **Gate:** Real low-resource, negative balance, layoff, family loss, dislocation, retirement and expensive enterprise seeds across modes/eras. Explicitly combine an actual away-from-station wage pause, regional disruption, signed household debt/obligations and a lawful return or rehire in matched Standard, Hard and Survival scenarios, including save/reload and no unsupported position or credit restoration. Measure p10/50/90 recovery years, debt persistence, mortality, income and purchasing power; no guarantee of success. Signed money/AP/obligation exactness, neutral choices, debt relief/retry, independent NPC consent, old saves, actual household and business separation. No blanket bailout, forced liquidation, invented loan or punitive difficulty without lawful alternative.
 
+**Delivered baseline (11.4.0 Build 448):** [Recovery & Rebuilding player guide](recovery-rebuilding-11.4.md), [personal recovery](personal-recovery-11.4.md), [pinned release sentinel](https://github.com/mapleisedlinx-coder/Galactic-chronicle/tree/8164197d24d1b9fa6623edee28f46efd8ae53d05/docs/audits/11.4-release-sentinel) and [independent matched recovery audit](https://github.com/mapleisedlinx-coder/Galactic-chronicle/blob/8013e1d6493e7d88b8834f84b8fa4fdabd3e0125/docs/audit/recovery114/README.md). 1,757 engine tests and all nine PR/main gates passed. The 90-life Standard sentinel and twelve controlled matched one-seed recovery scenarios are separate evidence; no claim that all lives recover or that bot runs establish enjoyment.
+
 ### 11.5 Historical Crossroads
 
 **Experience:** Era transitions and decisions genuinely change world conditions, available careers, family experience and meaningful opportunities, particularly apex tiers 15–20. A player can influence a documented historical fork where lawful, otherwise live through its consequences. Descendants remember facts but earn their own future.
@@ -148,6 +150,8 @@ Implementation contract: [Story Rhythm & Coverage](story-rhythm-10.13.md). The [
 **Gate:** Every 15-era transition lawful age/faction/role, catalog rehydration before choices, guaranteed untainted separate fork, true quiet/ordinary routes, genuine high-tier earned path vs passive denial, actual regional effect and budget receipts, expired authority, heirs/stale decisions. Paired historical choices with same seed and different commands; expected divergent outcomes, same commands deterministic. No whole-galaxy rewrite or invented control, no claim alternate histories are official lore.
 
 ### 11.6 Sovereign Mode: deep government and personal life
+
+**Priority for 11.6:** Audit the existing mythic sovereign powers and multi-stage alternate-era crisis campaign for public versus household accounting, actual regional jurisdiction, finite budget, and no arbitrary world-control sweeps or unsupported recurring/private payouts. Preserve existing settled historical receipts rather than retroactively rewriting a life.
 
 **Experience:** Start immediately as eligible Emperor/ruler from 10.12 or arrive organically. Run a real polity across years: public revenue/expenses, reserve, advisers' competing proposals, diplomacy, legitimacy, crises and personal relationships. A ruler can compromise, fail, be peacefully replaced, abdicate and retire. A dynasty can continue without controlling the state.
 

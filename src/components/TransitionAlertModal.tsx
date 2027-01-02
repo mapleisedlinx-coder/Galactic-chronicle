@@ -17,6 +17,8 @@ import { resolveEraTransitionScene } from '../engine/animatedEventScenes';
 import { AnimatedEventScene } from './AnimatedEventScene';
 import { SheetGrabHandle } from './UnifiedSheetModal';
 import { priorTransitionAppointment, transitionAuthorityReadiness, transitionCareerTerms } from '../engine/transitionTerms';
+import {historicalTransitionReadiness} from '../engine/governance/historicalBoundary';
+import {historicalApexGate,historicalThroneCost,historicalAppointment} from '../engine/governance/historicalAuthority';
 
 interface TransitionAlertModalProps {
   transition: EraTransition;
@@ -35,11 +37,16 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
   loading = false,
   onChoose,
 }) => {
-  const factionOutcome = getTransitionOutcomeForCharacter(transition, state, catalog);
+  const targetIds=new Set((targetEraJobs??[]).map(j=>j.id));
+  const hydratedCatalog=targetEraJobs?{...catalog,jobs:[...catalog.jobs.filter(j=>!targetIds.has(j.id)),...targetEraJobs]}:catalog;
+  const boundary=historicalTransitionReadiness(state,transition,hydratedCatalog,targetEraJobs);
+  const factionOutcome = getTransitionOutcomeForCharacter(transition,state,hydratedCatalog);
+  const apexGate=historicalApexGate(state,hydratedCatalog);
+  const throneCost=historicalThroneCost(historicalAppointment(state,hydratedCatalog)?.job);
   const tierAuthority = getTierAuthorityProfile(state, catalog);
   const currentFaction = getFactionById(catalog, state.factionId);
   const prior=priorTransitionAppointment(state,catalog);
-  const readiness=transitionAuthorityReadiness(state.age,tierAuthority.rankTier,factionOutcome.choices);
+  const readiness=transitionAuthorityReadiness(state.age,tierAuthority.rankTier,boundary.eligible?factionOutcome.choices:[]);
   const nextEra = getEraById(catalog, transition.to_era);
   const isMinor = state.age < ADULT_AGE;
   const guardianLed = state.age < MIN_DEFECTION_AGE;
@@ -120,6 +127,11 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             {transition.global_announcement}
           </p>
 
+          <aside data-testid="historical-boundary-status" className="rounded-lg border border-white/10 p-3 text-xs text-[#CBD5E1] space-y-1">
+            <b className="text-white">Historical era boundary · {formatGalacticYear(transition.trigger_year)}</b>
+            <p>Ordinary history moves from {getEraById(hydratedCatalog,transition.from_era)?.name??transition.from_era} to {nextEra?.name??transition.to_era}. Personal choices do not claim control over history. This must be settled before continuing. Ordinary continuation and preservation cost no extra personal cash or AP; actual alternate-era authority has a separate quoted fee.</p>
+            {!boundary.eligible&&<p role="status" className="text-[#F4D18C]">{boundary.reason??'Destination terms are not yet verified.'}</p>}
+          </aside>
           {/* Faction-Specific Situation Briefing */}
           <div className="rounded-xl border border-[#E0A43E]/45 bg-[#1B1315] p-4 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,7 +140,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 {currentFaction?.name ?? state.factionId} Directive
               </div>
               <span className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                {guardianLed ? 'Household safety · Guardian-led' : tierAuthority.effectiveAuthorityTier>0 ? `Current Tier ${tierAuthority.effectiveAuthorityTier} authority · ${tierAuthority.impactPct}% impact` : prior.title?'Current role · no political command':'No active appointment authority'}
+                {guardianLed ? 'Household safety · Guardian-led' : tierAuthority.effectiveAuthorityTier>0 ? `Current Tier ${tierAuthority.effectiveAuthorityTier} authority · ${tierAuthority.impactPct}% impact` : !prior.unverified&&prior.title?'Current role · no political command':'No verified appointment authority'}
               </span>
             </div>
             <p className="text-sm text-[#E2E8F0] leading-relaxed">
@@ -145,6 +157,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               <span className={readiness.divergence?'text-[#38BDF8]':'text-[#CBD5E1]'}>
                 True Supremacy (Tier 15+): <strong>{readiness.divergenceText}</strong>
               </span>
+              {apexGate.tier>=15&&apexGate.lock&&<p className="text-[#F4D18C] w-full">{apexGate.lock}</p>}
             </div>}
           </div>
 
@@ -164,7 +177,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
 
           {!guardianLed && <section data-testid="transition-prior-appointment" className="rounded-xl border border-white/10 bg-[#101B28] p-3 text-xs space-y-1 break-words">
             <h3 className="text-sm font-bold text-white">Your life before this decision</h3>
-            <p>{prior.title?`${prior.title}${prior.rank===undefined?'':` (Tier ${prior.rank})`}${prior.station?` · verified employer on ${prior.station}`:''}`:'No recorded active posting'}</p>
+            <p>{!prior.unverified&&prior.title?`${prior.title}${prior.rank===undefined?'':` (Tier ${prior.rank})`}${prior.station?` · verified employer on ${prior.station}`:''}`:'No documented appointment'}</p>
             <p>Current world: {catalog.planets.find(p=>p.id===state.currentPlanetId)?.name??'Not verified'}. Historical highest rank does not grant current command.</p>
           </section>}
           {/* Branching Survival / Allegiance / Timeline Divergence Choices */}
@@ -172,21 +185,24 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
             <div className="font-mono-tabular text-xs uppercase tracking-wider text-[#F4B860]">
               {guardianLed ? 'Continue with your household' : 'Choose Your Fate in the New Era'}
             </div>
-            {factionOutcome.choices.map((choice) => {
+            {(boundary.eligible?factionOutcome.choices:[]).map((choice) => {
               const targetFaction = getFactionById(catalog, choice.new_faction_id);
-              const highDeath = choice.death_chance >= 20;
+
               const isDivergence = Boolean(choice.isTimelineDivergence);
               const isPreservation = Boolean(choice.isFactionPreservation);
               const continuation = resolveTransitionContinuationJob(
                 state,
                 choice.new_job_id,
                 choice.new_faction_id,
-                catalog,
+                hydratedCatalog,
                 targetEraJobs,
-                transition.to_era
+                transition.to_era,choice.force_alignment_delta??0
               );
 
-              const terms=transitionCareerTerms(state,catalog,continuation);
+              const terms=transitionCareerTerms(state,hydratedCatalog,continuation);
+              const youthSafeguard=state.age<16||Boolean(choice.new_job_id&&state.age<continuation.minAge);
+              const showRisk=!isDivergence&&!isPreservation&&!youthSafeguard&&choice.death_chance>0;
+              const highDeath=choice.death_chance>=20;
               const throneTier = Math.max(15, tierAuthority.rankTier);
               const throneRoman =
                 throneTier >= 20
@@ -204,10 +220,10 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               let roleText = isMinor ? 'Youth Dependent' : 'No new appointment';
               let roleTone = 'text-[#E2E8F0]';
               if (isDivergence) {
-                roleText = `Sovereign Apex Command (Tier ${throneRoman} Throne)`;
+                roleText = `If you survive, new alternate-era Tier ${throneRoman} appointment; actual title settles with the result`;
                 roleTone = 'text-[#7DD3FC]';
               } else if (isPreservation) {
-                roleText = prior.title?`${prior.title} (Tier ${prior.rank??tierAuthority.rankTier} — Current Command Retained)`:`Current Command Retained (Tier ${tierAuthority.rankTier})`;
+                roleText = prior.title&&prior.station?`${prior.title} · Current verified appointment retained`:'Review actual appointment continuity';
                 roleTone = 'text-[#F8D07A]';
               } else if (choice.new_job_id) {
                 if (continuation.eligible && continuation.job) {
@@ -223,7 +239,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
               }
 
               const retainedYears =
-                (isDivergence || isPreservation) && state.currentJobId
+                isPreservation && prior.station
                   ? Math.max(0, state.yearsInCurrentJob ?? 0)
                   : continuation.eligible
                   ? continuation.preservedTenureYears
@@ -233,7 +249,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                 <button
                   key={choice.id}
                   type="button"
-                  disabled={loading}
+                  disabled={loading||!boundary.eligible}
                   onClick={() => onChoose(choice.id)}
                   data-testid={
                     isDivergence
@@ -254,14 +270,15 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#38BDF8]">
                         <GitBranch className="w-3.5 h-3.5 shrink-0" />
-                        Sovereign Throne Override · Tier {choice.minRankTier ?? 12}+ Supreme Authority
+                        Alternate Era · Tier {choice.minRankTier ?? 15}+ Verified Authority
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#F8D07A]">
                         <Crown className="w-3.5 h-3.5 shrink-0" />
-                        Claims Tier {throneRoman} Throne
+                        Proposed Tier {throneRoman} · on survival
                       </span>
                     </div>
                   )}
+                  {isDivergence&&<p className="mt-2 text-xs text-[#93D5FF]">This alters the current game worldline, not official history. Implementation {throneCost.toLocaleString()} cr · {state.sandboxRules?.unlimitedActions?0:1} AP. New appointment starts with fresh tenure/merit; no private payout. A separate timeline save must be made from the timelines archive.</p>}
                   {isPreservation && (
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#F4D18C]">
@@ -269,7 +286,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         Faction Survival · Tier {choice.minRankTier ?? 6}+ Command Continuity
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-[#7DD3FC]">
-                        Preserves current role · no new rank
+                        Preservation only · no new rank
                       </span>
                     </div>
                   )}
@@ -277,17 +294,18 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                     <span className="text-sm sm:text-base font-bold text-[#FFF6E5]">
                       {choice.label}
                     </span>
-                    {choice.death_chance > 0 && (
+                    {showRisk && (
                       <span
                         className={`inline-flex items-center gap-1 font-mono-tabular text-xs font-semibold shrink-0 ${
                           highDeath ? 'text-[#FF7878]' : 'text-[#E0A43E]'
                         }`}
                       >
                         <Skull className="w-3.5 h-3.5 shrink-0" />
-                        {choice.death_chance}% Fatality Risk
+                        {choice.death_chance}% {isMinor?'Danger (guardian response)':'Authored fatality roll'}
                       </span>
                     )}
                   </div>
+                  {youthSafeguard&&!isDivergence&&!isPreservation&&<p className="text-xs text-[#93D5FF]">Youth safeguard: adult fatality roll not applied.</p>}
                   <div className="font-mono-tabular text-xs text-[#C7B8B8] mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
                     <span>
                       {guardianLed ? 'Household affiliation' : 'Allegiance'} →{' '}
@@ -296,9 +314,9 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                       </strong>
                     </span>
                     <span>
-                      Role → <strong className={roleTone}>{roleText}</strong>
+                      Role → <strong className={roleTone}>{boundary.eligible?roleText:'Awaiting verified destination terms'}</strong>
                     </span>
-                    {(isDivergence||isPreservation)&&retainedYears > 0 && (
+                    {isPreservation&&retainedYears > 0 && (
                       <span className="text-[#6EE7B7]">
                         Retains {retainedYears} yr{retainedYears === 1 ? '' : 's'} tenure
                       </span>
@@ -335,7 +353,7 @@ export const TransitionAlertModal: React.FC<TransitionAlertModalProps> = ({
                         </span>
                       ))}
                   </div>
-                  {!isDivergence&&!isPreservation&&<div data-testid="transition-career-terms" className="mt-2 pt-2 border-t border-white/10 text-xs text-[#CBD5E1] space-y-1 break-words">
+                  {boundary.eligible&&!isDivergence&&!isPreservation&&<div data-testid="transition-career-terms" className="mt-2 pt-2 border-t border-white/10 text-xs text-[#CBD5E1] space-y-1 break-words">
                     <p className="text-[#93D5FF]">{terms.location}</p>
                     {!guardianLed&&terms.kind==='unassigned'&&<p>{terms.posting}</p>}
                     <p>{terms.terms}</p>{terms.authority&&<p>{terms.authority}</p>}

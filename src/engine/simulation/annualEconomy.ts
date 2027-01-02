@@ -99,10 +99,9 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const wagePct=(siteWageFactor-1)*100;
   const wageCause=challengeWage?.activeCondition;
   const wageSites=siteExposure(state,catalog,wagePlanet,'wage',wagePct,1,wageCause?{id:'condition/'+state.eraId+'/'+wagePlanet+'/'+wageCause.kind+'/'+wageCause.startedYear,label:wageCause.label}:undefined);
-  const alt=state.galacticState?.timelineMode==='divergent'?state.galacticState.activeAlternateEra:null;
-  const salaryMultiplier=alt && Number.isFinite(alt.salaryMultiplier)?Math.max(.5,Math.min(2,alt.salaryMultiplier)):1;
-  const costMultiplier=alt && Number.isFinite(alt.livingCostModifier)?Math.max(.5,Math.min(2,alt.livingCostModifier)):1;
-  const factor=salaryMultiplier*getOverhaulSalaryMultiplier(state)*worldPay(state)*siteWageFactor;
+  // Historical founding markets are already scoped through planetEconomy at
+  // the actual employer/residence/station. Never multiply unrelated sites.
+  const factor=getOverhaulSalaryMultiplier(state)*worldPay(state)*siteWageFactor;
   const supported=careerPayrollSupported(state,catalog,payJob);
   const companyPay=payJob&&supported&&isJobAgeEligible(state.age,payJob)&&getBusinessTierFromJobId(payJob.id)>0;
   const ownerReceipt=companyPay?(companyReceipt??computeBusinessEmpireSnapshot({...state,currentJobId:payJobId},catalog,state.currentYear+1,detained).operatingReceipt):undefined;
@@ -113,7 +112,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
   const salary=scenarioPay?(quoteSovereignAnnual(state,catalog,state.currentYear+1,detained)?.salaryPaid??0):detained || !basePay || away || !supported ? 0 : companyPay?ownerReceipt!.ownerCompensation : Math.max(0,Math.round(basePay *
     getEducationSalaryMultiplier(state,catalog) * careerCredentialMultiplier(state,catalog) * getActiveTempSalaryMultiplier(state) *
     factor * (1+senateLawFx.salaryPct) * (1+localIndustryPremium(state,catalog,payJob)/100) * workSchedulePayFactor(state,payJobId,catalog)));
-  // Use unmodified catalog base before the explicit alternate-era factor, even when the caller passed an already effective-era fallback.
+  // Use unmodified catalog base; actual site-dependent shocks are quoted below.
   const cost=getCurrentPlanet(state,catalog)?.cost_of_living ?? catalog.eras.find(e=>e.id===eraId)?.costOfLivingBase ?? baseCost;
   const residence=registeredResidenceId(state);
   const home=residence&&residence!==state.currentPlanetId?catalog.planets.find(p=>p.id===residence):undefined;
@@ -139,7 +138,7 @@ export function annualRates(state:CharacterState,catalog:GameCatalog,basePay:num
       : Math.max(0,rankTier-3)*650;
   const wealthLifestyle=age<ADULT_AGE || detained ? 0 :
     Math.round(Math.max(0,state.credits-250000)*0.03);
-  const raw=age<ADULT_AGE || detained ? 0 : costMultiplier*basicExpenses *
+  const raw=age<ADULT_AGE || detained ? 0 : basicExpenses *
     livingCostFactor(state)*getDistrictLivingCostMultiplier(state) +
     rankLifestyle + wealthLifestyle;
   const livingCost=Math.max(0,Math.round(raw*(1+senateLawFx.taxCostPct)));

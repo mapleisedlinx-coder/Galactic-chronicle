@@ -1,4 +1,8 @@
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureCurrentAppointment,doCareerOperation,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {historicalApexGate} from './governance/historicalAuthority';
+import {historicalEventImpactTier} from './governance/historicalEventAuthority';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import {readApexProof} from './governance/apexProof';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +34,7 @@ import { triggerCanonDivergence, getCanonFlashpointsForCharacter } from './canon
 import { getTierAuthorityProfile } from './proceduralLoreEngine';
 import { buildEffectiveAtmosphere, DEFAULT_GRAPHICS_PREFS } from './graphicsPreferences';
 import type { GalacticAtmosphere } from './visualAtmosphere';
-import type { EventData, GameCatalog, JobData } from './types';
+import type { CharacterState, EventData, GameCatalog, JobData } from './types';
 
 const SAMPLE_ATMOSPHERE: GalacticAtmosphere = {
   accentHex: '#4EA8DE',
@@ -295,67 +299,58 @@ test('Personal Decision Ripples: event choices schedule multi-year fallout that 
   );
 });
 
-test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic impact, Tier 12+ unlocks sector impact, Tier 14+ unlocks Canon Divergence', () => {
+test('Strict Very-High-Tier Galactic Impact Gate: real lower grades, Tier 14 sector impact and earned Tier 15+ canon authority', () => {
   const catalog = loadCatalogWithEra('clone_wars');
   const base = createCharacter(catalog, {
-    name: 'Tarin Vex',
-    eraId: 'clone_wars',
-    factionId: 'galactic_republic',
-    startingAge: 28,
-    forceSensitive: true,
-  });
+    name:'Tarin Vex',eraId:'clone_wars',factionId:'galactic_republic',homeworld:'Coruscant',speciesId:'human',startingAge:28,startingYear:-22,
+    forceSensitive:true,sandboxRules:{difficulty:'standard',instability:0},
+  },()=>.5);
+  function actual(rank:number):CharacterState{
+    const job=catalog.jobs.find(j=>j.rankTier===rank&&j.faction===base.factionId&&
+      !j.requirements.originId&&(!j.requirements.species?.length||j.requirements.species.includes(base.speciesId))&&!j.requirements.force.requiredSensitive);
+    assert.ok(job,'controlled authored grade '+rank);
+    return withFixtureCurrentAppointment({...base,age:Math.max(40,getJobMinimumAge(job)),currentJobId:job.id,highestRankTier:rank,
+      credits:2000000,yearsInCurrentJob:0,actionsRemaining:12,maxActionsPerYear:12,
+      factionRep:{...base.factionRep,galactic_republic:100},stats:{health:100,morale:100,intellect:100,combat:100,charisma:100}},catalog);
+  }
+  assert.equal(getTierAuthorityProfile(base,catalog).impactPct,0);
+  for(let rank=1;rank<=13;rank++){
+    // A few old era catalogs contain no ordinary Republic job at every grade.
+    // The central policy is exact across the complete tier range.
+    assert.equal(getDecisionImpactScope(rank).canAffectGalaxy,false);
+    if(catalog.jobs.some(j=>j.rankTier===rank&&j.faction===base.factionId&&!j.requirements.originId&&(!j.requirements.species?.length||j.requirements.species.includes(base.speciesId))&&!j.requirements.force.requiredSensitive)){
+      const s=actual(rank);assert.equal(getTierAuthorityProfile(s,catalog).impactPct,0,'real grade '+rank);
+    }
+  }
+  const tier5Char=actual(5),tier12Char=actual(12),sector=actual(GALACTIC_SECTOR_IMPACT_MIN_TIER);
+  assert.equal(GALACTIC_SECTOR_IMPACT_MIN_TIER,14);assert.equal(GALACTIC_CANON_IMPACT_MIN_TIER,15);
+  assert.equal(getTierAuthorityProfile(tier12Char,catalog).impactPct,0);
+  assert.equal(getTierAuthorityProfile(sector,catalog).impactPct,25);
+  assert.equal(getDecisionImpactScope(14).canAffectGalaxy,true);assert.equal(getDecisionImpactScope(14).canRewriteCanon,false);
+  for(const s of [tier12Char,sector]){
+    const blocked=triggerCanonDivergence(s,catalog,'stop_order_66');
+    assert.equal(blocked.success,false);assert.equal(blocked.state,s);
+  }
+  const apexJob=catalog.jobs.find(j=>j.id==='cw_rep_supreme_chancellor_t15')!;
+  assert.ok(apexJob);
+  const apex=withFixtureCurrentAppointment({...sector,currentJobId:apexJob.id,highestRankTier:15,age:40,yearsInCurrentJob:0},catalog);
+  assert.match(historicalApexGate(apex,catalog).lock??'',/Earn current-grade/);
+  assert.equal(triggerCanonDivergence(apex,catalog,'stop_order_66').state,apex);
+  const work=(s:CharacterState)=>doCareerOperation(doCareerOperation(doCareerOperation(s,catalog,'routine'),catalog,'tactical'),catalog,'high_stakes');
+  const first=work(apex),annual=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(first,catalog,()=>.97),catalog));
+  assert.equal(annual.currentYear,apex.currentYear+1);assert.equal(annual.yearsInCurrentJob,1);assert.ok(annual.alive);
+  assert.ok(historicalApexGate(annual,catalog).lock);
+  const earned=work(annual),gate=historicalApexGate(earned,catalog);
+  assert.equal(gate.lock,undefined);assert.equal(gate.years,2);assert.ok(gate.substantial);
+  assert.ok(readApexProof(earned,catalog,apexJob)?.outcomes.every(o=>!!o.evidence));
+  const order66=getCanonFlashpointsForCharacter(earned,catalog).find(f=>f.def.id==='stop_order_66');
+  assert.ok(order66?.eligible,order66?.unmetReasons.join('; '));
+  const allowed=triggerCanonDivergence(earned,catalog,'stop_order_66');
+  assert.ok(allowed.success,allowed.message);assert.equal(allowed.state.credits,earned.credits-order66.def.costCredits);
+  assert.equal(allowed.state.actionsRemaining,earned.actionsRemaining-1);
+  assert.equal(triggerCanonDivergence(allowed.state,catalog,'stop_order_66').state,allowed.state);
 
-  // Tiers 0..11 must have 0% galactic impact and personal/local scope only
-  const lowTierJob = catalog.jobs.find((j) => j.rankTier === 5)!;
-  const tier5Char = { ...base, age:Math.max(base.age,getJobMinimumAge(lowTierJob)), currentJobId: lowTierJob.id, highestRankTier: 5 };
-  assert.equal(getTierAuthorityProfile(tier5Char, catalog).impactPct, 0);
-  assert.equal(getDecisionImpactScope(5).canAffectGalaxy, false);
-  assert.equal(getDecisionImpactScope(11).canAffectGalaxy, false);
-
-  // Tier 12+ unlocks sector/galactic impact
-  const tier12Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_SECTOR_IMPACT_MIN_TIER&&j.faction===base.factionId)!;
-  const tier12Char = withFixtureAuthorityAppointment({
-    ...base,
-    age:Math.max(base.age,getJobMinimumAge(tier12Job)),
-    currentJobId: tier12Job.id,
-    highestRankTier: GALACTIC_SECTOR_IMPACT_MIN_TIER,
-  },catalog);
-  assert.ok(getTierAuthorityProfile(tier12Char, catalog).impactPct >= 25);
-  assert.equal(getDecisionImpactScope(GALACTIC_SECTOR_IMPACT_MIN_TIER).canAffectGalaxy, true);
-  assert.equal(getDecisionImpactScope(GALACTIC_SECTOR_IMPACT_MIN_TIER).canRewriteCanon, false);
-
-  // Canon Divergence is strictly blocked below Tier 14 (even at Tier 12)
-  const richTier12 = {
-    ...tier12Char,
-    credits: 100000,
-    factionRep: { ...tier12Char.factionRep, galactic_republic: 95 },
-    stats: { health: 95, morale: 95, intellect: 95, combat: 95, charisma: 95 },
-  };
-  const blockedDiv = triggerCanonDivergence(richTier12, catalog, 'stop_order_66');
-  assert.equal(
-    blockedDiv.success,
-    false,
-    'Tier 12 character must not be allowed to trigger Canon Divergence'
-  );
-
-  // Tier 14+ unlocks Canon Divergence
-  const tier14Job = catalog.jobs.find((j) => j.rankTier === GALACTIC_CANON_IMPACT_MIN_TIER&&j.faction===richTier12.factionId);
-  const richTier14 = withFixtureAuthorityAppointment({
-    ...richTier12,
-    age:Math.max(richTier12.age,tier14Job?getJobMinimumAge(tier14Job):richTier12.age),
-    currentJobId: tier14Job ? tier14Job.id : richTier12.currentJobId,
-    highestRankTier: GALACTIC_CANON_IMPACT_MIN_TIER,
-  },catalog);
-  const fpStatuses = getCanonFlashpointsForCharacter(richTier14, catalog);
-  const order66 = fpStatuses.find((f) => f.def.id === 'stop_order_66');
-  assert.ok(
-    order66?.eligible,
-    `Tier 14+ character should be eligible for stop_order_66 (unmet: ${order66?.unmetReasons.join(', ')})`
-  );
-  const allowedDiv = triggerCanonDivergence(richTier14, catalog, 'stop_order_66');
-  assert.equal(allowedDiv.success, true);
-
-  // Event choice with galactic stability & rival power shift is suppressed for Tier 5 but allowed for Tier 12+
+  // Personal rewards survive; genuine scoped sector effects and earned territory have distinct authority.
   const galacticEvent: EventData = {
     id: 'test_galactic_event',
     title: 'Sector Warfront Decision',
@@ -372,11 +367,12 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
         success_outcome: {
           text: 'Orders are transmitted across the sector.',
           stat_changes: {},
-          credits_delta: 0,
+          credits_delta: 150,
           reputation_delta: {},
           death_chance: 0,
           stability_delta: -12,
           rival_power_shift: 8,
+          rival_seize_planets:1,
         },
         fail_outcome: {
           text: 'Orders stall.',
@@ -390,29 +386,31 @@ test('Strict Very-High-Tier Galactic Impact Gate: Tiers 0-11 have 0% galactic im
   };
   const customCatalog: GameCatalog = { ...catalog, events: [...catalog.events, galacticEvent] };
 
-  const lowRes = resolveEventChoice(
-    { ...tier5Char, pendingEventId: galacticEvent.id },
-    'push_front',
-    customCatalog
-  );
-  assert.equal(lowRes.success, true);
-  assert.equal(
-    lowRes.state.galacticState?.galacticStability,
-    tier5Char.galacticState?.galacticStability,
-    'Tier 5 character should not mutate galacticStability'
-  );
-
-  const highRes = resolveEventChoice(
-    { ...tier12Char, pendingEventId: galacticEvent.id },
-    'push_front',
-    customCatalog
-  );
-  assert.equal(highRes.success, true);
-  assert.ok(
-    highRes.state.galacticState !== undefined &&
-      highRes.state.galacticState.galacticStability !== tier12Char.galacticState?.galacticStability,
-    'Tier 12+ character should mutate galacticStability'
-  );
+  const outcome=(s:CharacterState)=>resolveEventChoice({...s,pendingEventId:galacticEvent.id},'push_front',customCatalog,()=>.99);
+  const raw={...sector,careerHistory:[],careerNetwork:undefined};
+  const foreignPlanet=catalog.planets.find(p=>p.controlling_faction_by_era?.clone_wars==='cis_separatists')!;
+  assert.ok(foreignPlanet);
+  const unrelated={...sector,currentPlanetId:foreignPlanet.id};
+  for(const s of [tier5Char,tier12Char,raw,unrelated]){
+    const result=outcome(s);
+    assert.ok(result.success);assert.equal(result.state.credits,s.credits+150,'personal gains remain');
+    assert.equal(result.state.galacticState?.galacticStability,s.galacticState?.galacticStability);
+    assert.deepEqual(result.state.galacticState?.factionPowerBalance,s.galacticState?.factionPowerBalance);
+    assert.deepEqual(result.state.galacticState?.planetControlOverrides,s.galacticState?.planetControlOverrides);
+    assert.equal(getEventChoiceOutcomePreview(s,galacticEvent.choices[0],customCatalog,galacticEvent).impactScopeLabel,getDecisionImpactScope(historicalEventImpactTier(s,customCatalog)).label);
+  }
+  const lawful=outcome(sector);
+  assert.ok(lawful.success);assert.equal(lawful.state.credits,sector.credits+150);
+  assert.equal(lawful.state.galacticState?.galacticStability,sector.galacticState!.galacticStability-12);
+  assert.notDeepEqual(lawful.state.galacticState?.factionPowerBalance,sector.galacticState?.factionPowerBalance);
+  assert.deepEqual(lawful.state.galacticState?.planetControlOverrides,sector.galacticState?.planetControlOverrides,'Tier 14 cannot transfer territory');
+  assert.equal(getEventChoiceOutcomePreview(sector,galacticEvent.choices[0],customCatalog,galacticEvent).impactScopeLabel,getDecisionImpactScope(14).label);
+  const passive=outcome(apex);assert.deepEqual(passive.state.galacticState?.planetControlOverrides,apex.galacticState?.planetControlOverrides);
+  const major=outcome(earned);assert.ok(major.success);assert.equal(major.state.credits,earned.credits+150);
+  const newOverrides=Object.entries(major.state.galacticState?.planetControlOverrides??{}).filter(([id,f])=>earned.galacticState?.planetControlOverrides[id]!==f);
+  assert.equal(newOverrides.length,1);
+  assert.equal(newOverrides[0][0],earned.currentPlanetId,'Only the actual local scoped world can be affected first');
+  assert.equal(getEventChoiceOutcomePreview(earned,galacticEvent.choices[0],customCatalog,galacticEvent).impactScopeLabel,getDecisionImpactScope(15).label);
 });
 
 test('Job-Reactive Datapad UI Themes resolve per career track and respect Menu Classic override', () => {

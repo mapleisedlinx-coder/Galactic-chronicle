@@ -1,3 +1,4 @@
+import {readHistoricalCrossroads} from '../historicalCrossroadsModel';
 import {restoreCareerDisruptions} from '../careerDisruptionRecords';
 import { readPromotionGoal } from '../promotionGoal';
 import {readCreditDebt} from '../creditBook';
@@ -498,6 +499,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   // era registry. The hydrated-era recovery step will resolve or dismiss it.
   const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
   const safe = restoreGuardianRescue(sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps({...aligned.state,guardianRescueReceipts:readGuardianReceipts(parsed.guardianRescueReceipts,aligned.state)}),undefined,aligned.discarded)));
+  safe.historicalCrossroads=readHistoricalCrossroads(safe);
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

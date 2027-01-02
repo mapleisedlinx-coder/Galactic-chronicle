@@ -1,4 +1,5 @@
 import {isScenarioCurrentJob} from './sovereignScenario/model';
+import {historicalEventImpactTier} from './governance/historicalEventAuthority';
 import { difficultyPolicy } from './difficulty';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -585,7 +586,7 @@ export function buildDecisionRippleForChoice(
   checkPassed: boolean,
   catalog: GameCatalog
 ): DecisionRippleRecord | null {
-  const rankTier = getCharacterRankTier(state, catalog);
+  const rankTier = historicalEventImpactTier(state,catalog);
   const scopeInfo = getDecisionImpactScope(state.sandboxRules?.history === 'fixed' ? Math.min(11, rankTier) : rankTier);
 
   if (choice.personal_ripple) {

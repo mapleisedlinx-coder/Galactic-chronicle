@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import {execFileSync} from 'node:child_process';
 import { preview } from 'vite';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 const artifactDir = process.env.GC_BROWSER_ARTIFACT_DIR || 'ui-checks';
@@ -15,7 +16,9 @@ try {
   const fixture=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
   const base={...fixture,name:'Age Lock QA',age:2,eraId:'clone_wars',factionId:'galactic_republic',currentYear:-19,
     currentJobId:null,careerHistory:[],highestRankTier:1,pendingEventId:null,pendingProceduralEvent:null,
-    pendingPromotionOffer:null,pendingCareerMilestoneId:null,alive:true,prison:null,credits:500,actionsRemaining:3};
+    pendingPromotionOffer:null,pendingCareerMilestoneId:null,alive:true,prison:null,credits:500,actionsRemaining:3,
+    // Only historically earlier recorded triggers are valid at this source-era fixture.
+    triggeredTransitions:fixture.triggeredTransitions.filter(id=>['trans_3959_bby_star_forge','trans_22_bby_geonosis'].includes(id))};
   const open=async (state,controlled=false)=>{
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
@@ -41,6 +44,14 @@ try {
     assert.equal(result.factionId,'independent_civilian');assert.equal(result.eraId,'reign_of_empire');
     assert.equal(result.age,2);assert.equal(result.currentJobId,null);assert.equal(result.credits,base.credits);
     await page.close();
+  }
+  // Same event already settled: this legacy stale fixture must clear the old
+  // pending prompt without awarding a second era transition or changing money.
+  {
+    const stale=await open({...base,triggeredTransitions:[...base.triggeredTransitions,'trans_19_bby_order_66'],pendingTransitionId:'trans_19_bby_order_66'});
+    await stale.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.pendingTransitionId===null);
+    const settled=await read(stale);assert.equal(settled.eraId,base.eraId);assert.equal(settled.age,base.age);assert.equal(settled.credits,base.credits);
+    assert.equal(await stale.getByTestId('galactic-alert-modal').count(),0);await stale.close();
   }
   {
     const event={id:'age-qa-event',title:'A Broadcast at Home',category:'galactic',prompt:'Your guardians listen to the news.',weight:1,minAge:0,maxAge:12,choices:[
@@ -99,19 +110,54 @@ try {
     assert.ok(free.chronicle.some(e=>e.title.includes('Exegol')&&e.body.includes('No employment wages until a lawful new appointment')));
     await independent.close();
   }
-  // Controlled saved actual rank/Tier fixtures: readiness must mirror the offered
-  // sovereign choices, not infer authority from a rank threshold alone.
-  for(const age of [18,22]){
-    const job='fo_fleet_admiral_t15';const state={...base,age,currentYear:36,eraId:'rise_of_first_order',factionId:'first_order',
-      currentJobId:job,highestRankTier:15,yearsInCurrentJob:0,promotionMerit:0,careerNetwork:undefined,
-      careerHistory:[{jobId:job,title:'Supreme Armada Executor of the Galaxy',factionId:'first_order',rankTier:15,startYear:36,endYear:null,yearsServed:0}],
-      pendingTransitionId:'trans_36_aby_exegol',pendingTurningPoint:null,retirement:null,sandboxRules:{...base.sandboxRules,history:'adaptive',challenge:undefined},
-      homeworld:'Coruscant',birthPlanetId:'coruscant',currentPlanetId:'coruscant',activeSieges:[],fleetCommand:null,activeInjury:null,prison:null};
+  // Actual eligible current appointment, then genuine paid work in two
+  // years for the sovereign age gate. Same-grade passive and raw title controls
+  // cannot unlock a galactic historical mandate.
+  const sovereign=JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',`
+import assert from 'node:assert/strict';
+import {buildCatalogForEra,jobsForEra,makeSeededRng,TRANSITIONS} from './src/engine/testCatalog.ts';
+import {createCharacter,applyForJob,ageUpYear,executeJobOperation,getAvailableJobOperations,getTransitionOutcomeForCharacter} from './src/engine/engine.ts';
+import {enforceAttributeHardCaps} from './src/engine/statGrowth.ts';
+import {acknowledgeCareerCeremony} from './src/testing/careerProofFixture.ts';
+import {deferPromotionReminder} from './src/engine/simulation/promotionOffer.ts';
+import {historicalApexGate,historicalThroneCost} from './src/engine/governance/historicalAuthority.ts';
+import {syncCareerNetwork} from './src/engine/careerNetwork.ts';
+const tr=TRANSITIONS.find(t=>t.id==='trans_36_aby_exegol'),c=buildCatalogForEra(tr.from_era,jobsForEra(tr.to_era)),job=c.jobs.find(j=>j.id==='fo_fleet_admiral_t15');
+function fixture(age,work){const now=Date.now,random=Math.random;Date.now=()=>1711156000000;Math.random=makeSeededRng(205);try{
+ const start=createCharacter(c,{name:'Actual historical age gate '+age+' '+work,eraId:tr.from_era,factionId:'first_order',startingAge:age-(work?2:1),startingYear:tr.trigger_year-(work?2:1),speciesId:'human',homeworld:'Corellia',livingGalaxy:true,sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+ const qualified=enforceAttributeHardCaps({...start,stats:{...start.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},factionRep:{...start.factionRep,first_order:100},credits:2000000,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:start.currentYear,endYear:start.currentYear,yearsServed:0}]});
+ const hired=applyForJob(qualified,job.id,c);assert.ok(hired.success,hired.message);let s=acknowledgeCareerCeremony(hired.state,c);
+ for(let i=0;i<(work?2:1);i++){if(work)for(const op of getAvailableJobOperations(s,c).slice(0,3)){const r=executeJobOperation(s,op.id,c,()=>.01);assert.ok(r.success&&r.passed);s=r.state;}
+ const n=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(s,c,()=>.97),c));assert.equal(n.currentYear,s.currentYear+1);assert.ok(n.lastBudget.receipt.lines.some(l=>l.sourceId==='salary'&&l.amount>0));s=n;}
+ if(!work)s=syncCareerNetwork(s,c);
+ assert.equal(s.age,age);assert.equal(s.pendingTransitionId,tr.id);const gate=historicalApexGate(s,c);assert.equal(!gate.lock,work);const q=getTransitionOutcomeForCharacter(tr,s,c).choices;assert.equal(q.some(k=>k.isTimelineDivergence),work);assert.ok(q.some(k=>k.isFactionPreservation));return {s,work,fee:historicalThroneCost(job)};
+ }finally{Date.now=now;Math.random=random;}}
+console.log(JSON.stringify([fixture(18,false),fixture(22,false),fixture(22,true)]));
+`],{encoding:'utf8',maxBuffer:12*1024*1024}));
+  // Raw legacy title is inspected separately; it may show historical rank but
+  // cannot acquire authority through old fixture history.
+  const rawJob='fo_fleet_admiral_t15';
+  const rawState={...base,age:22,currentYear:36,eraId:'rise_of_first_order',factionId:'first_order',
+    currentJobId:rawJob,highestRankTier:15,yearsInCurrentJob:0,promotionMerit:0,careerNetwork:undefined,
+    careerHistory:[],
+    pendingTransitionId:'trans_36_aby_exegol',pendingTurningPoint:null,retirement:null,sandboxRules:{...base.sandboxRules,history:'adaptive',challenge:undefined},
+    homeworld:'Coruscant',birthPlanetId:'coruscant',currentPlanetId:'coruscant',activeSieges:[],fleetCommand:null,activeInjury:null,prison:null};
+  for(const {s:state,work,fee} of [...sovereign,{s:rawState,work:false,fee:0}]){
     const page=await open(state,true),alert=page.getByTestId('galactic-alert-modal');await alert.waitFor();
     const ready=alert.getByTestId('transition-tier-readiness');await ready.waitFor();
-    if(age===18){assert.match(await ready.innerText(),/True Supremacy[\s\S]*Requires Age 22/);assert.equal(await alert.getByTestId('transition-divergence-choice').count(),0);}
-    else {assert.match(await ready.innerText(),/True Supremacy[\s\S]*Offered now/);assert.equal(await alert.getByTestId('transition-divergence-choice').count(),1);}
-    assert.equal(await alert.getByTestId('transition-preservation-choice').count(),1);
+    // Await destination hydration for readiness, not just initial loading shell.
+    await page.waitForFunction(()=>Array.from(document.querySelectorAll('button[data-testid^="transition-choice-"]')).some(b=>!b.disabled));
+    if(state.age===18){assert.match(await ready.innerText(),/True Supremacy[\s\S]*Requires Age 22/);assert.equal(await alert.getByTestId('transition-divergence-choice').count(),0);}
+    else if(work){
+      assert.match(await ready.innerText(),/True Supremacy[\s\S]*Offered now/);
+      const founding=alert.getByTestId('transition-divergence-choice');assert.equal(await founding.count(),1);
+      assert.ok((await founding.innerText()).includes(fee.toLocaleString('en-US')+' cr'));
+      assert.equal(await alert.getByTestId('transition-preservation-choice').count(),1);
+      const before=await read(page);await founding.click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.currentJobId?.startsWith('alt_sovereign_'));
+      const after=await read(page);assert.equal(after.credits,before.credits-fee);assert.equal(after.actionsRemaining,before.actionsRemaining-1);assert.equal(after.yearsInCurrentJob,0);assert.equal(after.promotionMerit,0);
+      const scoped=after.galacticState.activeAlternateEra.foundingScope;assert.ok(scoped.worldIds.length>0);assert.ok(scoped.worldIds.includes('corellia'));
+    }else {assert.equal(await alert.getByTestId('transition-divergence-choice').count(),0);assert.doesNotMatch(await ready.innerText(),/True Supremacy \(Tier 15\+\): Offered now/);}
+    if(!work)assert.equal(await alert.getByTestId('transition-preservation-choice').count(),state===rawState?0:1);
     await page.close();
   }
   // Actual reported location archetype: a newborn must not even see the artisan prompt.

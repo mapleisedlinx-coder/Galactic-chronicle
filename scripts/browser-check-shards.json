@@ -45,7 +45,8 @@
     "check-replay-journeys-sovereign",
     "check-story-rhythm-credit113",
     "check-distinct-careers113",
-    "check-recovery-rebuilding114"
+    "check-recovery-rebuilding114",
+    "check-historical-crossroads115"
   ],
   "shards": {
     "reimagined": [
@@ -62,7 +63,8 @@
       "check-foldable-navigation",
       "check-service-obligations",
       "check-career-arcs",
-      "check-catalog-recovery"
+      "check-catalog-recovery",
+      "check-historical-crossroads115"
     ],
     "catalog-world": [
       "check-household-economy",

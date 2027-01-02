@@ -1,3 +1,5 @@
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -144,9 +146,11 @@ describe('Unified Divergence Engine Overhaul', () => {
     );
     assert.equal(officerThread?.progress, REGIONAL_THREAD_PRESSURE_CAP);
 
-    // Enact Regional Compact at >= 50%
+    // Controlled actual regional appointment for the institutional compact.
+    const regionalJob=apexJobs.find(j=>j.rankTier===8&&j.faction===officer.factionId&&!j.civilianInstitution)!;assert.ok(regionalJob);
+    officer=withFixtureCurrentAppointment({...officer,currentJobId:regionalJob.id,age:Math.max(officer.age,regionalJob.requirements.minAge??18),originId:regionalJob.requirements.originId as CharacterState['originId']??officer.originId,speciesId:regionalJob.requirements.species?.[0]??officer.speciesId,yearsInCurrentJob:2},TEST_CATALOG);
     const compactRes = enactRegionalCompact(officer, TEST_CATALOG, 'diplomatic_reform');
-    assert.equal(compactRes.success, true, compactRes.message);
+    assert.equal(compactRes.success, true, compactRes.message);assert.equal(compactRes.state.actionsRemaining,officer.actionsRemaining-1);assert.equal(compactRes.state.credits,officer.credits);
     const compactDiv = ensureReactiveDivergenceState(compactRes.state);
     assert.equal((compactDiv.regionalCompacts ?? []).length, 1);
     assert.equal((compactDiv.splinters ?? []).length, 1);
@@ -154,7 +158,7 @@ describe('Unified Divergence Engine Overhaul', () => {
 
     const worldFx = computeActiveDivergenceWorldEffects(compactRes.state);
     assert.equal(worldFx.regionalCompactCount, 1);
-    assert.ok(worldFx.annualRippleDividend >= 350, 'Regional Compact contributes dividend');
+    assert.equal(worldFx.annualRippleDividend,0,'A public Regional Compact does not create private household income');
   });
 
   it('builds counter-thread backlash on opposing threads and lets Regional steering ease tension', () => {
@@ -195,7 +199,7 @@ describe('Unified Divergence Engine Overhaul', () => {
   });
 
   it('spawns deduplicated splinters with valid catalog homeworlds, supports diplomacy, and carries across eras and heirs', () => {
-    let leader = makeCharacter(15, 36);
+    let leader = withFixtureEarnedHistoricalAuthority(makeCharacter(15, 36),TEST_CATALOG);
     const validIds = new Set(TEST_CATALOG.planets.map((p) => p.id));
 
     // Validate fallback homeworld resolution against catalog.planets
@@ -242,9 +246,11 @@ describe('Unified Divergence Engine Overhaul', () => {
       },
     };
 
-    // Diplomacy interaction (parley)
-    const parley = interactWithDivergenceSplinter(leader, TEST_CATALOG, firstSplinter.id, 'parley');
+    // Physical visit fixture: local parley is not a remote command or a dividend.
+    const localVisitor={...leader,currentPlanetId:firstSplinter.homeworldId};
+    const parley = interactWithDivergenceSplinter(localVisitor, TEST_CATALOG, firstSplinter.id, 'parley');
     assert.equal(parley.success, true, parley.message);
+    assert.equal(parley.state.credits,leader.credits);
     assert.equal(
       (ensureReactiveDivergenceState(parley.state).splinters ?? [])[0].lastInteractedYear,
       leader.currentYear
@@ -349,7 +355,7 @@ describe('Unified Divergence Engine Overhaul', () => {
   });
 
   it('traces live Oracle prompt ripples, butterfly cascades, flashpoint links, and unified ripple ledger', () => {
-    let leader = makeCharacter(15, 34);
+    let leader = withFixtureEarnedHistoricalAuthority(makeCharacter(15, 34),TEST_CATALOG);
     leader = recordDivergenceInput(
       leader,
       {

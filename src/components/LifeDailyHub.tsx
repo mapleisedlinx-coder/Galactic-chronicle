@@ -1,3 +1,4 @@
+import {threadExistsInEra} from '../engine/divergence/context';
 import {RecoveryOverview} from './RecoveryOverview';
 import {LocalInterestsCard} from './LocalInterestsCard';
 import { authorityAccountabilityStatus } from '../engine/powerAccountability';
@@ -25,7 +26,9 @@ import {
 import { buildPreYearLedger } from '../engine/preYearLedger';
 import { deriveCrossSystemRipples } from '../engine/crossSystemRipples';
 import { deriveYearlyDispatches } from '../engine/livingDrama';
-import { getActiveEraPrologue } from '../engine/eraPrologues';
+import { getActiveEraPrologue,getPendingEraPrologueCarryovers } from '../engine/eraPrologues';
+import {EraPrologueModal} from './EraPrologueModal';
+import {formatGalacticYear} from '../engine/enginePrimitives';
 import { getForceChildEraPrompt } from '../engine/dynastyPactsAndMilestones';
 import { getPromotionReviewSummary } from '../engine/workplaceStories';
 import {
@@ -84,6 +87,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   onSwitchToFullDatapad,
 }) => {
   const [spinning, setSpinning] = useState(false);
+  const [prologueOpen,setPrologueOpen]=useState(false);
 
   const momentum = useMemo(() => getMomentumState(state), [state]);
   const tier = useMemo(() => getStreakTierInfo(momentum.streak), [momentum.streak]);
@@ -92,6 +96,7 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   const ripples = useMemo(() => deriveCrossSystemRipples(state), [state]);
   const dispatches = useMemo(() => deriveYearlyDispatches(state), [state]);
   const activePrologue = useMemo(() => getActiveEraPrologue(state, catalog), [state, catalog]);
+  const pendingCarryovers=useMemo(()=>getPendingEraPrologueCarryovers(state),[state]);
   const hasForceChildPrompt = useMemo(() => {
     for (const rel of state.relationships ?? []) {
       if (rel.alive === false) continue;
@@ -105,7 +110,6 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
   const openDispatches = dispatches.filter((d) => !d.resolved).length;
   const readyRipples = ripples.availableCount;
   const urgentAlerts =
-    (activePrologue ? 1 : 0) +
     (hasForceChildPrompt ? 1 : 0) +
     (ledger.courtMartial.pending ? 1 : 0) +
     ledger.buybacks.length;
@@ -123,10 +127,8 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
     if (state.age < 13) return null;
     const divState = ensureReactiveDivergenceState(state);
     const gates = getReactiveDivergenceGateSummary(state,catalog);
-    const criticalThreads = divState.threads.filter((t) => t.progress >= 70).length;
-    const readyCompacts = gates.canEnactRegionalCompact
-      ? divState.threads.filter((t) => t.progress >= 50 && !t.regionalCompactYear).length
-      : 0;
+    const criticalThreads = divState.threads.filter(t=>threadExistsInEra(t.id,state.eraId)&&t.progress>=70).length;
+    const compactThreads=divState.threads.filter(t=>threadExistsInEra(t.id,state.eraId)&&t.progress>=50&&t.regionalCompactYear==null).length;
     const activeSplinters = (divState.splinters ?? []).length;
     const eligibleFlashpoints = getCanonFlashpointsForCharacter(state, catalog).filter(
       (fp) => fp.eligible && fp.eraMatches
@@ -140,10 +142,10 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
       callouts.push(`${eligibleFlashpoints} flashpoint${eligibleFlashpoints > 1 ? 's' : ''} ready`);
     }
     if (activeSplinters > 0) {
-      callouts.push(`${activeSplinters} splinter${activeSplinters > 1 ? 's' : ''} active`);
+      callouts.push(`${activeSplinters} splinter${activeSplinters > 1 ? 's' : ''} recorded`);
     }
-    if (readyCompacts > 0 && callouts.length < 2) {
-      callouts.push(`${readyCompacts} compact${readyCompacts > 1 ? 's' : ''} ready`);
+    if (compactThreads > 0 && callouts.length < 2) {
+      callouts.push(`${compactThreads} compact threshold${compactThreads > 1 ? 's' : ''} observed`);
     }
     return {
       branchTitle: divState.timelineBranchTitle,
@@ -239,6 +241,11 @@ export const LifeDailyHub: React.FC<LifeDailyHubProps> = ({
       className="col-span-full rounded-2xl border border-white/10 bg-[#0C1420]/95 p-3 sm:p-3.5 space-y-3"
       style={{ gridColumn: '1 / -1' }}
     >
+      {activePrologue&&<section data-testid="brief-era-prologue-spotlight" className="rounded-xl border border-[#8A6525] bg-[#171209] p-3 text-xs text-[#CBD5E1] space-y-2">
+        <h3 className="font-semibold text-[#F4D18C]">Historical turning point · {activePrologue.prologue.title}</h3><p>Optional personal response ends {formatGalacticYear(activePrologue.choices[0].deadlineYear)}. Free decline remains available.</p><button type="button" data-testid="open-era-prologue-modal" onClick={()=>setPrologueOpen(true)} className="min-h-[44px] w-full rounded border border-[#8A6525] px-3 text-left text-[#F4D18C] font-semibold">Review personal choices</button>
+      </section>}
+      {!activePrologue&&pendingCarryovers.length>0&&<p data-testid="brief-era-carryover-queued" className="rounded border border-[#4E82B3] p-2 text-xs text-[#CBD5E1]">Recorded personal response · reflection expected {formatGalacticYear(pendingCarryovers[0].carryoverYear)}; no cash or authority gain.</p>}
+      {prologueOpen&&activePrologue&&<EraPrologueModal open={prologueOpen} state={state} catalog={catalog} activePrologue={activePrologue} onCommitState={commit} onClose={()=>setPrologueOpen(false)}/>}
       <RecoveryOverview state={state} catalog={catalog} ledger={ledger} links={links} scope="life"/>
       <LocalInterestsCard state={state} catalog={catalog} run={r=>commit(r.state,r.message,r.success?'confirm':'hazard')}/>
       {authorityAccountabilityStatus(state,catalog).map(review=>(

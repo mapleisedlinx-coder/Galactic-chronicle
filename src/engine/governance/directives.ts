@@ -1,3 +1,5 @@
+import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
+import {foundingSiteIds} from './divergenceImpact';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -773,7 +775,7 @@ export function getGalacticDirectivesForCharacter(
           ? `Claim True Supremacy — Ascend to the Sovereign Throne`
           : tpl.divergeTitle,
       subtitle: isActiveSovereign
-        ? `Expand your active alternate era (${state.galacticState!.activeAlternateEra!.name}) without overwriting your reign, or select a new custom blueprint to pivot.`
+        ? `Reinforce existing verified charter worlds of ${state.galacticState!.activeAlternateEra!.name}; a new blueprint must establish a separate lawful founding scope.`
         : isPreservedPendingThrone
           ? `Your faction survived collapse—now wield Tier 15+ True Supremacy to claim the Sovereign Throne!`
           : tpl.divergeSub,
@@ -798,9 +800,22 @@ export function getGalacticDirectivesForCharacter(
     },
   ];
   return directives.map(d => {
+    if(d.id==='diverge_timeline'){
+      const gate=historicalApexGate(state,catalog);
+      const alt=state.galacticState?.activeAlternateEra;
+      const priorScope=(alt as (typeof alt&{foundingScope?:{worldIds:string[]}})|null|undefined)?.foundingScope;
+      const retained=priorScope?.worldIds.some(id=>getEffectivePlanetController(state,id,catalog)===state.factionId);
+      const scope=isActiveSovereign?!!retained:foundingSiteIds(state,catalog,gate.tier).length>0;
+      const used=(state.annualApLedger?.actionUsage?.['directive:diverge_timeline']??0)>0;
+      const reason=!isAgeInRange(state.age,AGE_GATES.SOVEREIGN_DIVERGENCE)?'Requires Age '+AGE_GATES.SOVEREIGN_DIVERGENCE+'+':gate.lock??(used?'One sovereign settlement per year.':!scope?'No verified controlled or contested founding site.':undefined);
+      return {...d,unlocked:!reason,lockReason:reason??null,costCredits:historicalThroneCost(job),rewardCredits:0,
+        subtitle:d.subtitle+' Actual implementation cost; no private dividend or earned work in a new appointment.'};
+    }
+    const minAge = d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
+    if(!isAgeInRange(state.age,minAge))return {...d,unlocked:false,lockReason:`Requires Age ${minAge}+`,...(d.id==='preserve_faction_regime'?{rewardCredits:0}:{})};
+    if(d.id==='preserve_faction_regime'){const used=(state.annualApLedger?.actionUsage?.['directive:preserve_faction_regime']??0)>0;const reason=!historicalAppointment(state,catalog)?'A verified current institutional appointment is required for faction preservation.':used?'One preservation action per year.':d.lockReason;return {...d,unlocked:d.unlocked&&!reason,lockReason:reason,rewardCredits:0};}
+    if(rawTier>=14&&!historicalAppointment(state,catalog))return {...d,unlocked:false,lockReason:'A verified current institutional appointment is required for galactic command.'};
     if(job?.civilianInstitution)return {...d,unlocked:false,lockReason:'Civilian employment does not grant galactic command. Use profession duties in your career station.'};
-    const minAge = d.id === 'diverge_timeline' ? AGE_GATES.SOVEREIGN_DIVERGENCE :
-      d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
-    return !isAgeInRange(state.age, minAge) ? {...d, unlocked:false, lockReason:`Requires Age ${minAge}+`} : d;
+    return d;
   });
 }

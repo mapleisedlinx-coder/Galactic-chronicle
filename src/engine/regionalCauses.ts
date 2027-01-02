@@ -1,6 +1,7 @@
 import type {CharacterState as Life, GameCatalog, PlanetData} from './types';
 import {activeWorldCondition} from './livingGalaxy/world';
 import {localShift,shifts} from './pulseModel';
+import {foundingMarketShock} from './divergence/foundingScope';
 import {localTimelineShock} from './divergence/context';
 
 export type RegionalCauseKind='supply'|'civic'|'recovery';
@@ -58,6 +59,8 @@ export function regionalCausesAt(s:Life,planet:string):RegionalCause[]{
  }
  const flipped=(s.sandboxRules?.history==='fixed'?[]:s.galacticState?.crisisHistory??[]).filter(v=>v.eraId===s.eraId&&year(v.resolvedYear)&&s.currentYear>=v.resolvedYear&&s.currentYear-v.resolvedYear<2&&v.flippedWorlds?.some(w=>w.planetId===planet)).sort((a,b)=>b.resolvedYear-a.resolvedYear||a.id.localeCompare(b.id))[0];
  if(flipped){const local=flipped.flippedWorlds.find(w=>w.planetId===planet)!;result.push(make(s,planet,'border','civic','border/'+flipped.id,'New administration',{pay:-4,cost:5,business:-8,cargo:5},{startedYear:flipped.resolvedYear,endsYear:flipped.resolvedYear+2,actorId:local.toFactionId}));}
+ const founding=foundingMarketShock(s,planet);
+ if(founding){const kind=founding.cost<=0&&founding.business>0?'recovery':'civic';result.push(make(s,planet,'timeline',kind,founding.id,founding.label,founding,{startedYear:founding.startedYear,endsYear:founding.endsYear,actorId:founding.actorId,severity:kind==='recovery'?0:pressure(founding)}));}
  const timeline=localTimelineShock(s,planet);
  if(timeline){
   const ripple=s.divergenceEngine?.ripples?.find(r=>'timeline/'+r.id===timeline.id);

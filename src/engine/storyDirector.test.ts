@@ -1,3 +1,4 @@
+import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BASE_CATALOG } from './catalog';
@@ -120,7 +121,7 @@ test('ordinary characters cannot turn routine choices into world-scale forks; au
  assert.equal(impossible,old);
 });
 test('Oracle what-if is advisory, actual directives once a year, retired characters cannot claim apex authority',()=>{
- const base=make(50);const job=c.jobs.find(j=>j.rankTier===15&&j.faction===base.factionId)!;const s={...base,highestRankTier:15,currentJobId:job.id,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]};
+ const base=make(50);const job=c.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;assert.ok(job);const s=withFixtureEarnedHistoricalAuthority({...base,speciesId:'human',highestRankTier:job.rankTier,currentJobId:job.id,credits:500000},c);
  const prompt='What if the Republic opened a sanctuary?';
  const preview=previewOracleDirectiveRipple(s,c,prompt)!;
  assert.equal(preview.projectedPrimaryDelta,0);

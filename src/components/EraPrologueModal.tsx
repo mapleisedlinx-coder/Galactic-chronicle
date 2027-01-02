@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { History, Sparkles, UserCheck, X } from 'lucide-react';
+import {createPortal} from 'react-dom';
+import { History, X } from 'lucide-react';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import {
   resolveEraPrologueChoice,
-  type ActiveEraPrologueView,
+  type ActiveEraPrologueView,type EraPrologueQuote,
 } from '../engine/eraPrologues';
 import { capture, recordAnswer } from '../engine/butterfly';
 import { getActiveSaveSlotId } from '../engine/saveSlots';
-import { formatGalacticYear } from '../engine/enginePrimitives';
 import { triggerDatapadHaptic } from '../engine/haptics';
 import { playDatapadTone } from '../engine/sound';
+import {useGameState} from '../context/GameStateContext';
+import {EraPrologueChoices} from './EraPrologueChoices';
 import { UnifiedSheetModal } from './UnifiedSheetModal';
 
 interface EraPrologueModalProps {
@@ -27,39 +29,23 @@ interface EraPrologueModalProps {
 
 export const EraPrologueModal: React.FC<EraPrologueModalProps> = ({
   open,
-  state,
   catalog,
   activePrologue,
   onCommitState,
   onClose,
 }) => {
   const [feedback, setFeedback] = useState<string | null>(null);
-  const hasActions = state.actionsRemaining > 0 || Boolean(state.sandboxRules?.unlimitedActions);
-  const carryoverYearLabel = formatGalacticYear(state.currentYear + 1);
-
-  const handleChoose = (choiceId: string) => {
-    const chosenOpt = activePrologue.choices.find((o) => o.id === choiceId);
-    const decision = {
-      kind: 'Era' as const,
-      key: activePrologue.prologue.id,
-      title: activePrologue.prologue.title,
-      choice: chosenOpt?.displayLabel ?? choiceId,
-    };
-    const res = resolveEraPrologueChoice(state, activePrologue.prologue.id, choiceId, catalog);
-    if (res.success) {
-      capture(getActiveSaveSlotId(), state, decision, () => {});
-      const committed = recordAnswer(res.state, decision);
-      playDatapadTone('holonet');
-      triggerDatapadHaptic('promote');
-      onCommitState(committed, res.message, 'confirm');
-      onClose();
-    } else {
-      setFeedback(res.message);
-      triggerDatapadHaptic('alert');
-    }
+  const {latestStateRef}=useGameState();
+  const handleChoose=(q:EraPrologueQuote)=>{
+    const latest=latestStateRef.current;
+    if(!latest){setFeedback('The life changed. Review the current year.');return;}
+    const decision={kind:'Era' as const,key:activePrologue.prologue.id,title:activePrologue.prologue.title,choice:q.displayLabel};
+    const res=resolveEraPrologueChoice(latest,activePrologue.prologue.id,q.id,catalog,q.ticket);
+    if(res.success){capture(getActiveSaveSlotId(),latest,decision,()=>{});onCommitState(recordAnswer(res.state,decision),res.message,'confirm');playDatapadTone('holonet');triggerDatapadHaptic('promote');onClose();}
+    else {setFeedback(res.message);triggerDatapadHaptic('alert');}
   };
 
-  return (
+  const sheet=(
     <UnifiedSheetModal
       open={open}
       onClose={onClose}
@@ -99,130 +85,12 @@ export const EraPrologueModal: React.FC<EraPrologueModalProps> = ({
           {activePrologue.tailoredBriefing}
         </p>
 
-        <div className="rounded-lg border border-white/[0.08] bg-[#101620] px-3 py-2 flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#9FB0C3]">
-          <span>
-            Immediate cost:{' '}
-            <strong className="text-white">
-              {state.sandboxRules?.unlimitedActions ? 'Unlimited AP' : '1 Annual Action'}
-            </strong>
-          </span>
-          <span className="text-[#7DD3FC]">
-            Carryover resolves in {carryoverYearLabel} ({activePrologue.prologue.nextEraLabel})
-          </span>
-        </div>
-
-        {!hasActions && (
-          <div className="rounded-lg border border-[#7F1D1D] bg-[#1F1215] px-3 py-2 text-xs text-[#FCA5A5]">
-            No actions left this year. Free an action or claim an Arcade Focus Surge before
-            advancing to {carryoverYearLabel}.
-          </div>
-        )}
-
-        {feedback && (
-          <div className="rounded-lg border border-[#3B4C66] bg-[#0F1724] px-3 py-2 text-xs text-[#E2E8F0]">
-            {feedback}
-          </div>
-        )}
-
-        <div className="space-y-2.5">
-          {activePrologue.choices.map((ch) => {
-            const cost = ch.costCredits ?? 0;
-            const disabled = !hasActions || !ch.canAfford;
-
-            const immParts: string[] = [];
-            if (cost > 0) immParts.push(`−${cost.toLocaleString()} cr`);
-            if (ch.immediate.credits) immParts.push(`+${ch.immediate.credits.toLocaleString()} cr`);
-            if (ch.immediate.morale) {
-              immParts.push(`${ch.immediate.morale > 0 ? '+' : ''}${ch.immediate.morale} Morale`);
-            }
-            if (ch.immediate.factionRep) {
-              immParts.push(
-                `${ch.immediate.factionRep > 0 ? '+' : ''}${ch.immediate.factionRep} Rep`
-              );
-            }
-            if (ch.immediate.heat) {
-              immParts.push(`${ch.immediate.heat > 0 ? '+' : ''}${ch.immediate.heat} Heat`);
-            }
-            if (ch.immediate.intellect) immParts.push(`+${ch.immediate.intellect} Intellect`);
-            if (ch.immediate.charisma) immParts.push(`+${ch.immediate.charisma} Charisma`);
-            if (ch.immediate.combat) immParts.push(`+${ch.immediate.combat} Combat`);
-
-            const carryParts: string[] = [];
-            if (ch.carryover.credits) {
-              carryParts.push(
-                `${ch.carryover.credits > 0 ? '+' : '−'}${Math.abs(ch.carryover.credits).toLocaleString()} cr`
-              );
-            }
-            if (ch.carryover.factionRep) {
-              carryParts.push(
-                `${ch.carryover.factionRep > 0 ? '+' : ''}${ch.carryover.factionRep} Rep`
-              );
-            }
-            if (ch.carryover.morale) {
-              carryParts.push(
-                `${ch.carryover.morale > 0 ? '+' : ''}${ch.carryover.morale} Morale`
-              );
-            }
-            if (ch.carryover.promotionMerit) {
-              carryParts.push(`+${ch.carryover.promotionMerit} Merit`);
-            }
-
-            return (
-              <button
-                key={ch.id}
-                type="button"
-                data-testid={`era-prologue-modal-choice-${ch.id}`}
-                disabled={disabled}
-                onClick={() => handleChoose(ch.id)}
-                className="w-full rounded-xl border border-[#26364D] bg-[#101722] hover:border-[#E0A43E] p-3.5 text-left space-y-2 transition-colors disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#E0A43E]"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-sm font-bold text-white">{ch.displayLabel}</span>
-                  {!ch.canAfford && cost > 0 && (
-                    <span className="font-mono-tabular text-[11px] text-[#FCA5A5]">
-                      Need {cost.toLocaleString()} cr
-                    </span>
-                  )}
-                </div>
-
-                <p className="text-xs text-[#A8B8CA] leading-relaxed">{ch.detail}</p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1.5 border-t border-white/[0.06] font-mono-tabular text-[11px]">
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                      Immediate
-                    </div>
-                    <div className="text-[#F4D18C]">
-                      {immParts.length > 0 ? immParts.join(' · ') : 'Records stance'}
-                    </div>
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="text-[10px] uppercase tracking-wider text-[#94A3B8] inline-flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-[#7DD3FC]" aria-hidden="true" />
-                      <span>Carryover ({carryoverYearLabel})</span>
-                    </div>
-                    <div className="text-[#7DD3FC]">
-                      {ch.carryover.headline.replace(/^.*?:\s*/, '')}
-                      {carryParts.length > 0 ? ` (${carryParts.join(', ')})` : ''}
-                    </div>
-                  </div>
-                </div>
-
-                {ch.carryover.npcMemory && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#CBD5E1] pt-1">
-                    <UserCheck className="w-3.5 h-3.5 text-[#4EBA87] shrink-0" aria-hidden="true" />
-                    <span>
-                      Witnessed by{' '}
-                      <strong className="text-white">{ch.carryover.npcMemory.npcName}</strong> (
-                      {ch.carryover.npcMemory.role})
-                    </span>
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        {feedback&&<p role="status" className="rounded-lg border border-[#3B4C66] p-3 text-xs text-[#E2E8F0]">{feedback}</p>}
+        <EraPrologueChoices active={activePrologue} modal onChoose={handleChoose}/>
       </div>
     </UnifiedSheetModal>
   );
+  // Story Focus has its own stacking context. A real modal must be above the
+  // fixed mobile dock so its final free choice remains reachable.
+  return typeof document==='undefined'?sheet:createPortal(sheet,document.body);
 };

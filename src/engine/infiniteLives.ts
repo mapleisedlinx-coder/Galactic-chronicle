@@ -1,3 +1,4 @@
+import {latestAncestorCrossroads,readAncestorCrossroads,type AncestorCrossroads} from './historicalCrossroadsModel';
 import { inheritThread } from './turningPoints/record';
 import { prependChronicle } from './chronicle/entries';
 import { inheritProject, readPass, readProject, type LegacyPass, type Project } from './commonGround';
@@ -25,7 +26,7 @@ export type Ambition = keyof typeof ambitions;
 export type Settlement = 'now' | 'heir';
 type RecordOfLife = {
   name: string; generation: number; year: number; age: number; title: string;
-  goal?: Ambition; reward?: Settlement; promise?: string;
+  goal?: Ambition; reward?: Settlement; promise?: string; crossroads?:AncestorCrossroads;
 };
 export type LifeLine = {
   project?: Project; legacyPass?: LegacyPass;
@@ -45,8 +46,10 @@ export function readLine(raw?: LifeLine, owner?: string, age?: number): LifeLine
     if (!item || typeof item.name !== 'string' || typeof item.title !== 'string' ||
         ![item.year,item.age,item.generation].every(Number.isSafeInteger) || item.age<0 || item.generation<1) continue;
     const { name,title,year,age,generation,goal,reward } = item;
+    const crossroads=readAncestorCrossroads(item.crossroads,year);
     history.push({name:name.slice(0,96),title:title.slice(0,120),year,age,generation,
       ...(typeof item.promise==='string'?{promise:item.promise.slice(0,240)}:{}),
+      ...(crossroads&&crossroads.sourceOwner!==owner?{crossroads}:{}),
       ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
   }
   const day = raw.lastActivity;
@@ -87,9 +90,10 @@ export function chapter(s: Life) {
 
 export function inheritLine(parent: Life, heir: Life): Life {
   const {goal,reward,history=[]} = parent.lifeLine ?? {};
+  const crossroads=latestAncestorCrossroads(parent);
   const record = {name:parent.name, generation:parent.generation ?? 1, age:parent.age, year:parent.currentYear,
-    title:chapter(parent),goal,reward};
-  return {...inheritThread(parent,heir),dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{legacyPass:inheritProject(parent),manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
+    title:chapter(parent),goal,reward,...(crossroads?{crossroads}:{})};
+  return {...inheritThread(parent,heir),historicalCrossroads:undefined,dock:inheritDock(parent,heir),postcards:undefined,commission:undefined,dispatches:undefined,familyTrait:'offered',lifeLine:{legacyPass:inheritProject(parent),manual:parent.lifeLine?.manual,history:[record,...history].slice(0,MAX_LIVES),grant:reward==='heir'}};
 }
 
 function note(s: Life, title:string, body:string): Life {
