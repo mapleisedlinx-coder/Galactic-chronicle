@@ -157,7 +157,7 @@ describe('Diplomatic Summit Mini-Game & Treaty Negotiation System', () => {
     const ds = ensureDiplomaticSummitState(next);
     assert.equal(ds.activeTreaties.length, 1);
     assert.equal(ds.summitsHostedThisYear, 1);
-    assert.ok(getAnnualTreatyDividendTotal(next) > 0);
+    assert.equal(getAnnualTreatyDividendTotal(next),0);assert.equal(committed.ratifiedTreaty?.annualDividend,0);
 
     // Diplomatic posture upgraded & active siege between CIS and Republic lifted by armistice
     if (cisCounterpart.faction.id === 'cis') {
@@ -165,13 +165,12 @@ describe('Diplomatic Summit Mini-Game & Treaty Negotiation System', () => {
       assert.equal(next.activeSieges?.length, 0);
     }
 
-    // Annual economy breakdown includes treaty dividends
+    // The valid negotiated accord remains a political fact, not a private income faucet.
     const ecoBefore = getAnnualEconomyBreakdown(senator, BASE_CATALOG);
     const ecoAfter = getAnnualEconomyBreakdown(next, BASE_CATALOG);
-    assert.ok(
-      ecoAfter.milestoneStipend >= ecoBefore.milestoneStipend + getAnnualTreatyDividendTotal(next),
-      'Annual economy stipend breakdown should include ratified treaty dividends'
-    );
+    assert.equal(ecoBefore.receipt.lines.some(l=>l.sourceId==='treaty-dividend'),false);
+    assert.equal(ecoAfter.receipt.lines.some(l=>l.sourceId==='treaty-dividend'),false);
+    assert.equal(ecoAfter.milestoneStipend,ecoBefore.milestoneStipend);
 
     // Linked Canon Divergence thread receives pressure
     const divThread = ensureReactiveDivergenceState(next).threads.find(

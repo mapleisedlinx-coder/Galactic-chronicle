@@ -1,5 +1,9 @@
 import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import {historicalApexGate,historicalThroneCost} from './governance/historicalAuthority';
+import {getSovereignTreasuryView,quoteSovereignPublicExpense,quoteSovereignAnnual} from './sovereignScenario/treasury';
+import {buildReplayLaunchOptions} from './replay/setup';
+import {publicDirective} from './governance/directives';
+import {getMaxCommandPoliciesForTier} from './commandHierarchy';
 import {actualCareerStation} from './careerNetwork';
 import {readApexProof} from './governance/apexProof';
 import {deferPromotionReminder} from './simulation/promotionOffer';
@@ -27,7 +31,6 @@ import {
   getDynasticSuccessionLaws,
   getEffectiveCommandTier,
   getEffectiveEraData,
-  getEffectivePlanets,
   getEventById,
   getGalacticDirectivesForCharacter,
   getJobById,
@@ -48,7 +51,7 @@ import {
 } from './engine';
 import { getMaxDoctrineSlotsForTier } from './doctrineChamber';
 import { getJobMinimumAge } from './ageAndRoleGates';
-import type { CharacterState,GameCatalog } from './types';
+import type { CharacterState,GameCatalog,GalacticCrisisRecord } from './types';
 
 async function loadFullEraCatalog(eraId: string): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, { fetcher: createLocalFileFetcher() });
@@ -67,6 +70,29 @@ function readyHistoricalFixture(s:CharacterState,c:GameCatalog):CharacterState {
  throw Error('Unresolved historical fixture decision');
 }
 
+
+/** Fund public administration only through actual annual settlements. */
+function nextPublicYear(s:CharacterState,c:GameCatalog):CharacterState{
+ const ready=readyHistoricalFixture(s,c),n=ageUpYear(ready,c,()=>.97);
+ assert.equal(n.currentYear,ready.currentYear+1);assert.equal(n.currentJobId,ready.currentJobId);assert.ok(n.sovereignTreasury?.history.some(r=>r.kind==='annual'&&r.year===n.currentYear));
+ return readyHistoricalFixture(n,c);
+}
+function fundPublic(s:CharacterState,c:GameCatalog,sourceId:string):CharacterState{
+ let n=readyHistoricalFixture(s,c);for(let i=0;i<9&&!quoteSovereignPublicExpense(n,c,sourceId)?.eligible;i++)n=nextPublicYear(n,c);
+ const q=quoteSovereignPublicExpense(n,c,sourceId);assert.ok(q?.eligible,q?.reason??'actual mandate unavailable: '+sourceId);return n;
+}
+function localContested(s:CharacterState,c:GameCatalog){
+ const target=c.planets.find(p=>p.controlling_faction_by_era?.[s.eraId]==='cis_separatists'&&p.id!==s.currentPlanetId);assert.ok(target);
+ const crisis:GalacticCrisisRecord={id:'qa-scoped-dispute',templateId:'controlled',title:'Local dispute',summary:'Controlled actual dated faction-connected dispute.',category:'annexation',eraId:s.eraId,startedYear:s.currentYear,yearsElapsed:0,totalYears:4,challengerFactionId:s.factionId,defenderFactionId:'cis_separatists',worldsAtStake:[{planetId:target.id,planetName:target.name}],escalation:20,playerStanceTakenThisYear:null,playerInterventionCount:0};
+ return {target,state:{...s,galacticState:{...s.galacticState!,activeCrises:[crisis]}}};
+}
+function foundForPublic(s:CharacterState,c:GameCatalog):CharacterState{
+ const f=executeGalacticDirective(s,'diverge_timeline',c,()=>.1);assert.ok(f.success,f.message);return f.state;
+}
+function directChancellor(c:GameCatalog):CharacterState{
+ const options=buildReplayLaunchOptions('sovereign_chancellor',11603,'casual','Public policy ruler',{situation:'established'})!;
+ const base=createCharacter(c,options);return {...base,stats:{...base.stats,intellect:95,charisma:95,combat:95},factionRep:{...base.factionRep,[base.factionId]:90}};
+}
 
 test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (0%) to Tier 20 (100%) across 13 core directives', async () => {
   const catalog = await loadFullEraCatalog('clone_wars');
@@ -110,14 +136,8 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (0
 
   const tier5Directives = getGalacticDirectivesForCharacter(tier5State, catalog);
   const unlockedTier5Ids = tier5Directives.filter((d) => d.unlocked).map((d) => d.id);
-  assert.deepEqual(unlockedTier5Ids, [
-    'field_operation',
-    'special_assignment',
-    'planetary_charter',
-    'establish_academy',
-    'sector_mobilization',
-    'annex_planet',
-  ]);
+  assert.deepEqual(unlockedTier5Ids,['field_operation','special_assignment']);
+  assert.ok(tier5Directives.filter(d=>publicDirective(d.id)).every(d=>!d.unlocked));
 
   // Tier 14 Threshold -> 25% galactic impact; Tier 15 True Supremacy -> 45% impact, all 13 core directives unlocked
   const thresholdState = withFixtureCurrentAppointment({
@@ -145,7 +165,9 @@ test('Tier Authority Profile scales galactic impact monotonically from Tier 1 (0
 
   const tier15Directives = getGalacticDirectivesForCharacter(chancellorState, catalog);
   assert.equal(tier15Directives.length, 13);
-  assert.equal(tier15Directives.every((d) => d.unlocked), true);
+  assert.ok(tier15Directives.find(d=>d.id==='diverge_timeline')?.unlocked);
+  assert.ok(!tier15Directives.find(d=>d.id==='annex_planet')?.unlocked);
+  for(const d of tier15Directives.filter(d=>publicDirective(d.id)&&d.id!=='supreme_decree'&&d.unlocked))assert.ok(quoteSovereignPublicExpense(chancellorState,catalog,'directive:'+d.id)?.eligible);
 
   // Tier 20 Cosmic Apex -> 100% impact
   const tier20Job = catalog.jobs.find((j) => j.id==='cw_rep_supreme_chancellor_t20')!;
@@ -161,10 +183,10 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
   const catalog = await loadFullEraCatalog('clone_wars');
   const baseChar = createCharacter(catalog, {
     name: 'Valen Tarkin',
-    eraId: 'clone_wars',
+    eraId: 'clone_wars',speciesId:'human',
     factionId: 'galactic_republic',
-    startingAge: 32,homeworld:'Coruscant',
-  });
+    startingAge:30,homeworld:'Coruscant',
+  },()=>.45);
 
   // Tier 1 Field Operation: minimal +1% hegemony shift
   const tier1Char = withFixtureCurrentAppointment({
@@ -202,43 +224,16 @@ test('Low-tier directives have minimal impact (+1% hegemony) while high-tier dir
     },
   },catalog);
 
-  // 1. Annex Planet flips a rival world's controlling_faction in effectivePlanets
-  const annexRes = executeGalacticDirective(supremeChar, 'annex_planet', catalog, () => 0.1);
-  assert.equal(annexRes.success, true);
-  const overrides = annexRes.state.galacticState?.planetControlOverrides ?? {};
-  assert.ok(Object.keys(overrides).length >= 1, 'Expected at least 1 planet controller flipped');
-  const flippedPlanetId = Object.keys(overrides)[0];
-  const effectivePlanets = getEffectivePlanets(annexRes.state, catalog);
-  const flippedPlanet = effectivePlanets.find((p) => p.id === flippedPlanetId);
-  assert.equal(flippedPlanet?.controlling_faction, 'galactic_republic');
-
-  // 2. Supreme Decree enacts a permanent Galactic Decree (positive Commerce or negative Martial upkeep)
-  const availDocs = getAvailableDecreeDoctrines(annexRes.state, catalog);
-  const commerceDoc = availDocs.find((d) => d.annualCreditModifier > 0) ?? availDocs[0];
-  const decreeRes = executeGalacticDirective(
-    { ...annexRes.state, actionsRemaining: 3 },
-    'supreme_decree',
-    catalog,
-    () => 0.1,
-    { doctrineId: commerceDoc.id }
-  );
-  assert.equal(decreeRes.success, true, decreeRes.message);
-  assert.equal(decreeRes.state.galacticState?.activeGalacticDecrees.length, 1);
-  const enactedDecree = decreeRes.state.galacticState!.activeGalacticDecrees[0];
-  assert.ok(enactedDecree.annualCreditModifier > 0);
-  const econ = getAnnualEconomyBreakdown(decreeRes.state, catalog);
-  assert.ok(econ.milestoneStipend >= enactedDecree.annualCreditModifier);
-
-  // 3. Diverge Timeline launches a procedural Canon/Legends Alternate Era, suspends predetermined transitions, and spawns procedural jobs & lore
-  const divergeRes = executeGalacticDirective(
-    { ...decreeRes.state, actionsRemaining: 3 },
-    'diverge_timeline',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(divergeRes.success,true,divergeRes.message);
-  assert.equal(divergeRes.state.credits,decreeRes.state.credits-historicalThroneCost(getJobById(catalog,decreeRes.state.currentJobId)!));
+  // Idle/unknown target never grants public territory. A fully earned, funded
+  // alternate office can act on an exact newly documented faction dispute.
+  const arbitrary=executeGalacticDirective(supremeChar,'annex_planet',catalog,()=>{throw Error('blocked target RNG')});assert.equal(arbitrary.state,supremeChar);
+  const divergeRes=executeGalacticDirective(supremeChar,'diverge_timeline',catalog,()=>.1);
+  assert.ok(divergeRes.success,divergeRes.message);assert.equal(divergeRes.state.credits,supremeChar.credits-historicalThroneCost(getJobById(catalog,supremeChar.currentJobId)!));
   assert.equal(divergeRes.state.yearsInCurrentJob,0);assert.equal(divergeRes.state.promotionMerit,0);assert.equal(readApexProof(divergeRes.state),undefined);assert.ok(actualCareerStation(divergeRes.state,catalog));
+  const earned=withFixtureEarnedHistoricalAuthority({...divergeRes.state,factionRep:{...divergeRes.state.factionRep,galactic_republic:90}},catalog);
+  let funded=earned;const office=getJobById(catalog,funded.currentJobId,funded)!;const annexCost=Math.max(2000,Math.round(office.salary*.35/100)*100);for(let i=0;i<6&&(getSovereignTreasuryView(funded,catalog)?.spendable??0)<annexCost;i++)funded=nextPublicYear(funded,catalog);const q=localContested(funded,catalog);
+  const annexRes=executeGalacticDirective(q.state,'annex_planet',catalog,()=>.1,{targetPlanetId:q.target.id});assert.ok(annexRes.success,annexRes.message);assert.equal(annexRes.state.credits,q.state.credits);
+  assert.deepEqual(annexRes.state.galacticState?.planetControlOverrides,{...q.state.galacticState?.planetControlOverrides,[q.target.id]:'galactic_republic'});
   assert.equal(divergeRes.state.galacticState?.timelineMode, 'divergent');
   assert.ok(divergeRes.state.galacticState?.activeAlternateEra);
   assert.equal(
@@ -477,82 +472,31 @@ test('Expanded Procedural Lore Engine supports selectable Decree Doctrines, Targ
   const scenarios = getAvailableDivergenceScenarios(primedChancellor, catalog);
   assert.ok(scenarios.length >= 4);
 
-  // 2. Selectable target planet annexation flips the specific chosen planet
-  const effectiveBefore = getEffectivePlanets(primedChancellor, catalog);
-  const targetPlanet = effectiveBefore.find(
-    (p) => p.controlling_faction !== 'galactic_republic'
-  );
-  assert.ok(targetPlanet);
-  const annexSpecific = executeGalacticDirective(
-    primedChancellor,
-    'annex_planet',
-    catalog,
-    () => 0.1,
-    { targetPlanetId: targetPlanet.id }
-  );
-  assert.equal(annexSpecific.success, true);
-  assert.equal(
-    annexSpecific.state.galacticState?.planetControlOverrides[targetPlanet.id],
-    'galactic_republic'
-  );
-
-  // 3. Selectable Supreme Decree Doctrine enacts the chosen doctrine
-  const chosenDoctrine = doctrines.find((d) => d.unlocked) ?? doctrines[1];
-  const decreeSpecific = executeGalacticDirective(
-    { ...annexSpecific.state, actionsRemaining: 3 },
-    'supreme_decree',
-    catalog,
-    () => 0.1,
-    { doctrineId: chosenDoctrine.id }
-  );
-  assert.equal(decreeSpecific.success, true, decreeSpecific.message);
-  const latestDecree = decreeSpecific.state.galacticState?.activeGalacticDecrees[0];
-  assert.ok(latestDecree);
-  assert.ok(latestDecree.title.includes(chosenDoctrine.title));
-
-  // 4. Black-Ops Deep Sabotage slashes rival faction hegemony
-  const rivalId =
-    Object.keys(decreeSpecific.state.galacticState?.factionPowerBalance ?? {}).find(
-      (fid) => fid !== 'galactic_republic'
-    ) ?? 'separatist_alliance';
-  const rivalBefore =
-    decreeSpecific.state.galacticState?.factionPowerBalance[rivalId] ?? 45;
-  const sabotageRes = executeGalacticDirective(
-    { ...decreeSpecific.state, actionsRemaining: 3 },
-    'black_ops_sabotage',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(sabotageRes.success, true);
-  const rivalAfter =
-    sabotageRes.state.galacticState?.factionPowerBalance[rivalId] ?? 45;
-  assert.ok(rivalAfter < rivalBefore, 'Black-ops sabotage must reduce rival faction hegemony');
-
-  // 5. Commission Sovereign Mega-Project unlocks a permanent command asset and decree stipend
-  const megaRes = executeGalacticDirective(
-    { ...sabotageRes.state, actionsRemaining: 3, credits: 500000 },
-    'commission_superproject',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(megaRes.success, true);
-  assert.ok(
-    (megaRes.state.ownedUniqueGear ?? []).some((g) => g.itemId.startsWith('superproject_')),
-    'Superproject directive must confer a permanent sovereign command asset'
-  );
-
+  // Exact public policy choices are exercised in separate actual funded direct
+  // constitutional starts; each spends its real public account, not private cash.
+  const ec=await loadFullEraCatalog('new_republic'),ruler=directChancellor(ec);
+  const available=getAvailableDecreeDoctrines(ruler,ec),chosen=available.find(d=>d.unlocked);assert.ok(chosen,available.map(x=>x.lockReasons).join(';'));
+  const decreeSpecific=executeGalacticDirective(ruler,'supreme_decree',ec,()=>.1,{doctrineId:chosen.id});assert.ok(decreeSpecific.success,decreeSpecific.message);
+  const latest=decreeSpecific.state.galacticState!.activeGalacticDecrees[0];assert.ok(latest.title.includes(chosen.title));assert.ok(latest.publicMandate);
+  assert.equal(decreeSpecific.state.credits,ruler.credits);
+  const fiscal=quoteSovereignAnnual(decreeSpecific.state,ec)!;assert.equal(fiscal.cabinetRevenue??0,Math.max(0,chosen.annualCreditModifier));assert.equal(fiscal.cabinetUpkeep??0,Math.max(0,-chosen.annualCreditModifier));
+  const econ=getAnnualEconomyBreakdown(decreeSpecific.state,ec);assert.ok(!econ.receipt.lines.some(l=>l.sourceId==='decree-revenue'||l.sourceId==='decree-upkeep'));
+  const unproven={...ruler,galacticState:{...ruler.galacticState!,activeGalacticDecrees:[latest]}};assert.equal(quoteSovereignAnnual(unproven,ec)?.cabinetRevenue??0,0);assert.equal(quoteSovereignAnnual(unproven,ec)?.cabinetUpkeep??0,0);
+  const sabotageRes=executeGalacticDirective(ruler,'black_ops_sabotage',ec,()=>.1);assert.ok(sabotageRes.success,sabotageRes.message);assert.equal(sabotageRes.state.credits,ruler.credits);
+  for(const [fid,value] of Object.entries(ruler.galacticState!.factionPowerBalance))if(fid!==ruler.factionId)assert.equal(sabotageRes.state.galacticState!.factionPowerBalance[fid],value);
+  const megaRes=executeGalacticDirective(ruler,'commission_superproject',ec,()=>.1);assert.ok(megaRes.success,megaRes.message);assert.deepEqual(megaRes.state.ownedUniqueGear,ruler.ownedUniqueGear);assert.equal(megaRes.state.credits,ruler.credits);assert.ok(megaRes.state.galacticState!.activeGalacticDecrees.some(d=>d.kind==='institution'&&d.annualCreditModifier===0&&d.publicMandate));
   // 6. Selectable procedural Divergence Scenario launches the chosen custom blueprint
   const customScenario = scenarios.find((s) => s.id.startsWith('proc_scen_imperium_'));
   assert.ok(customScenario);
   const divergeCustom = executeGalacticDirective(
-    { ...megaRes.state, actionsRemaining: 3, credits: 500000 },
+    { ...primedChancellor, actionsRemaining: 3, credits: 500000 },
     'diverge_timeline',
     catalog,
     () => 0.1,
     { scenarioId: customScenario.id }
   );
   assert.equal(divergeCustom.success,true,divergeCustom.message);
-  assert.equal(divergeCustom.state.credits,500000-historicalThroneCost(getJobById(catalog,megaRes.state.currentJobId)!));
+  assert.equal(divergeCustom.state.credits,500000-historicalThroneCost(getJobById(catalog,primedChancellor.currentJobId)!));
   assert.equal(divergeCustom.state.promotionMerit,0);assert.equal(readApexProof(divergeCustom.state),undefined);
   assert.equal(
     divergeCustom.state.galacticState?.activeAlternateEra?.name,
@@ -747,8 +691,8 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl3.sovereigntyLevel, 3);
   assert.equal(lvl3.sovereigntyRoman, 'III');
   assert.equal(lvl3.impactPct, 0);
-  assert.equal(lvl3.unlockedCount, 6);
-  assert.equal(lvl3.nextUnlockTier, 6);
+  assert.equal(lvl3.unlockedCount,2);
+  assert.ok(lvl3.nextUnlockTier===null||lvl3.nextUnlockTier>=3);
   assert.equal(lvl3.echelons[0].status, 'unlocked');
   assert.equal(lvl3.echelons[1].status, 'unlocked');
   assert.equal(lvl3.echelons[2].status, 'active');
@@ -824,8 +768,8 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(lvl7.tierActions.filter(a=>a.actionSource==='directive').length,13);
   for(const action of lvl7.tierActions.filter(a=>a.actionSource==='directive'))assert.equal(action.unlocked,getGalacticDirectivesForCharacter(lvl7Char,catalog).find(d=>d.id===action.directiveId)?.unlocked);
   assert.equal(getMaxDoctrineSlotsForTier(18), 5);
-  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxSubordinates, 6);
-  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxPolicies, 6);
+  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxSubordinates, 0);
+  assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxPolicies, 0,'Ruler uses scoped public government, not old private command controls');
   const laws=getDynasticSuccessionLaws(lvl7Char,catalog);assert.equal(laws.length,4);
   assert.ok(laws.every(l=>l.unlocked&&l.guaranteedHeirTier===1),'Actual ruler can record succession principles without automatically appointing an heir');
   assert.ok(getDynasticSuccessionLaws({...lvl7Char,currentPlanetId:'naboo'},catalog).every(l=>!l.unlocked),'Away from actual governing seat no private constitutional filing');
@@ -1183,115 +1127,36 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
   const impDocsAfterGear = getAvailableDecreeDoctrines(impGeared, gcwCatalog);
   const tarkinUnlocked = impDocsAfterGear.find((d) => d.id === 'doc_imp_tarkin_fear')!;
   assert.equal(tarkinUnlocked.effectiveStatValue >= 66, true);
-  assert.equal(tarkinUnlocked.unlocked, true, 'Equipped Combat gear must count toward doctrine stat gate');
+  assert.equal(tarkinUnlocked.unlocked,false,'Combat gear cannot substitute for current appointment and public funds');
+  assert.ok(tarkinUnlocked.effectiveStatValue>tarkinLocked.effectiveStatValue,'Equipped Combat gear still counts toward the actual stat gate');
 
-  // 2. Slot Cap at Tier 7-8 (1 slot), Institutional Charters don't consume Doctrine slots, and Negative Upkeep flows to economy
-  const tier7RepJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 7)!;
-  const tier7Char = {
-    ...createCharacter(cwCatalog, {
-      name: 'Admiral Orson Vale',
-      speciesId: 'human',
-      eraId: 'clone_wars',
-      factionId: 'galactic_republic',
-      startingAge: 36,
-    }),
-    currentJobId: tier7RepJob.id,
-    highestRankTier: 7,
-    factionRep: { galactic_republic: 60 },
-    credits: 350000,
-    actionsRemaining: 5,
-    stats: { health: 95, morale: 95, intellect: 88, combat: 88, charisma: 88 },
-  };
+  // Real constitutional office uses finite public funds and actual policy slots.
+  // The old low-tier capacity remains a catalog rule, not public account access.
+  assert.equal(getMaxDoctrineSlotsForTier(7),1);
+  const nc=await loadFullEraCatalog('new_republic'),ruler=directChancellor(nc);
+  const acadRes=executeGalacticDirective(ruler,'establish_academy',nc,()=>.1);assert.ok(acadRes.success,acadRes.message);
+  const cabAfterAcad=getDoctrineCabinetSummary(acadRes.state,nc);assert.equal(cabAfterAcad.maxSlots,3);assert.equal(cabAfterAcad.occupiedSlots,0);assert.equal(cabAfterAcad.activeInstitutions.length,1);assert.equal(acadRes.state.credits,ruler.credits);
+  const martialDoc=getAvailableDecreeDoctrines(acadRes.state,nc).find(d=>d.unlocked&&d.annualCreditModifier<0);assert.ok(martialDoc);
+  const enacted1=executeGalacticDirective(acadRes.state,'supreme_decree',nc,()=>.1,{doctrineId:martialDoc.id});assert.ok(enacted1.success&&enacted1.outcome==='success',enacted1.message);
+  assert.equal(enacted1.state.credits,acadRes.state.credits);assert.equal(enacted1.state.sovereignTreasury!.balance.cash,acadRes.state.sovereignTreasury!.balance.cash-martialDoc.enactmentCostCredits);
+  const cab1=getDoctrineCabinetSummary(enacted1.state,nc);assert.equal(cab1.occupiedSlots,1);assert.equal(cab1.cooldownRemainingYears,2);assert.ok(cab1.netAnnualUpkeep>=Math.abs(martialDoc.annualCreditModifier));
+  assert.equal(quoteSovereignAnnual(enacted1.state,nc)?.cabinetUpkeep,Math.abs(martialDoc.annualCreditModifier));
+  assert.ok(!getAnnualEconomyBreakdown(enacted1.state,nc).receipt.lines.some(l=>l.sourceId==='decree-upkeep'||l.sourceId==='decree-revenue'));
+  const other=getAvailableDecreeDoctrines(enacted1.state,nc).find(d=>d.id!==martialDoc.id&&!d.alreadyEnacted);assert.ok(other);
+  assert.strictEqual(executeGalacticDirective(enacted1.state,'supreme_decree',nc,()=>{throw Error('cooldown RNG')},{doctrineId:other.id}).state,enacted1.state);
+  let later=nextPublicYear(nextPublicYear(enacted1.state,nc),nc);assert.equal(getDoctrineCabinetSummary(later,nc).cooldownRemainingYears,0);
+  // Independent established office with a controlled migrated full cabinet:
+  // old laws can occupy capacity, but no legacy record creates public cash.
+  // Use actual opening funds rather than pretending the deficit office can pay.
+  const record=later.galacticState!.activeGalacticDecrees.find(d=>d.doctrineId===martialDoc.id)!;
+  later={...ruler,galacticState:{...ruler.galacticState!,activeGalacticDecrees:[{...record,publicMandate:undefined},...[1,2].map(i=>({...record,id:'legacy_slot_'+i,doctrineId:undefined,publicMandate:undefined,title:'Legacy archived cabinet record '+i,annualCreditModifier:0}))]}};
+  const chosen=getAvailableDecreeDoctrines(later,nc).find(d=>d.id!==martialDoc.id&&d.unlocked);assert.ok(chosen,'actual affordable replacement in independent full legacy cabinet');
+  assert.ok(getDoctrineCabinetSummary(later,nc).isFull);
+  assert.strictEqual(executeGalacticDirective(later,'supreme_decree',nc,()=>{throw Error('full cabinet RNG')},{doctrineId:chosen.id}).state,later);
+  const swapped=executeGalacticDirective(later,'supreme_decree',nc,()=>.1,{doctrineId:chosen.id,replaceDecreeId:record.id});assert.ok(swapped.success,swapped.message);assert.equal(getDoctrineCabinetSummary(swapped.state,nc).occupiedSlots,3);assert.equal(swapped.state.credits,later.credits);
+  const ready=readyHistoricalFixture(swapped.state,nc);const active=ready.galacticState!.activeGalacticDecrees.find(d=>d.doctrineId===chosen.id)!;
+  const repealed=repealGalacticDecree(ready,active.id,nc);assert.ok(repealed.success,repealed.message);assert.equal(getDoctrineCabinetSummary(repealed.state,nc).occupiedSlots,2);assert.equal(getDoctrineCabinetSummary(repealed.state,nc).cooldownRemainingYears,2);
 
-  // Enact an institution (Academy) first — must stay slot-free!
-  const acadRes = executeGalacticDirective(tier7Char, 'establish_academy', cwCatalog, () => 0.1);
-  assert.equal(acadRes.success, true);
-  const cabAfterAcad = getDoctrineCabinetSummary(acadRes.state, cwCatalog);
-  assert.equal(cabAfterAcad.maxSlots, 1);
-  assert.equal(cabAfterAcad.occupiedSlots, 0);
-  assert.equal(cabAfterAcad.activeInstitutions.length, 1);
-
-  // Enact negative-upkeep Martial doctrine (Ruusan & Grand Army Mobilization Act)
-  const repDocs = getAvailableDecreeDoctrines(acadRes.state, cwCatalog);
-  const martialDoc = repDocs.find((d) => d.id === 'doc_rep_military_creation')!;
-  assert.ok(martialDoc.annualCreditModifier < 0, 'Martial doctrine must impose annual fleet upkeep deficit');
-  const enacted1 = executeGalacticDirective(
-    acadRes.state,
-    'supreme_decree',
-    cwCatalog,
-    () => 0.1,
-    { doctrineId: martialDoc.id }
-  );
-  assert.equal(enacted1.success, true, enacted1.message);
-  assert.equal(enacted1.outcome, 'success');
-  assert.equal(
-    enacted1.state.credits,
-    acadRes.state.credits - martialDoc.enactmentCostCredits,
-    'Supreme decree must deduct enactment cost with zero cash windfall'
-  );
-  const cab1 = getDoctrineCabinetSummary(enacted1.state, cwCatalog);
-  assert.equal(cab1.occupiedSlots, 1);
-  assert.equal(cab1.isFull, true);
-  assert.equal(cab1.cooldownRemainingYears, 2);
-  assert.ok(cab1.netAnnualUpkeep >= Math.abs(martialDoc.annualCreditModifier));
-
-  const econ1 = getAnnualEconomyBreakdown(enacted1.state, cwCatalog);
-  assert.ok((econ1.decreeUpkeep ?? 0) >= Math.abs(martialDoc.annualCreditModifier));
-
-  // Immediate re-proposal blocked by 2-year Constitutional Cooldown
-  const blockedCd = executeGalacticDirective(
-    { ...enacted1.state, actionsRemaining: 3, pendingEventId: null },
-    'supreme_decree',
-    cwCatalog,
-    () => 0.1,
-    { doctrineId: 'doc_rep_hyperlane_free_trade' }
-  );
-  assert.equal(blockedCd.outcome, 'blocked');
-  assert.ok(blockedCd.message.includes('Cooldown'));
-
-  // Advance 2 years to expire cooldown; Cabinet is still full (1/1)
-  const y1 = ageUpYear({ ...enacted1.state, pendingEventId: null }, cwCatalog, () => 0.99);
-  const y2 = ageUpYear({ ...y1, pendingEventId: null }, cwCatalog, () => 0.99);
-  const cabReady = getDoctrineCabinetSummary(y2, cwCatalog);
-  assert.equal(cabReady.cooldownRemainingYears, 0);
-  assert.equal(cabReady.isFull, true);
-
-  // Proposal without replaceDecreeId is blocked
-  const blockedFull = executeGalacticDirective(
-    y2,
-    'supreme_decree',
-    cwCatalog,
-    () => 0.1,
-    { doctrineId: 'doc_rep_hyperlane_free_trade' }
-  );
-  assert.equal(blockedFull.outcome, 'blocked');
-  assert.ok(blockedFull.message.includes('full'));
-
-  // Repeal & Swap replaces old Martial doctrine with Commerce doctrine and applies Repeal Shock
-  const activeMartialId = cabReady.activeDoctrines[0].id;
-  const swapped = executeGalacticDirective(
-    y2,
-    'supreme_decree',
-    cwCatalog,
-    () => 0.1,
-    { doctrineId: 'doc_rep_hyperlane_free_trade', replaceDecreeId: activeMartialId }
-  );
-  assert.equal(swapped.success, true, swapped.message);
-  const cabSwapped = getDoctrineCabinetSummary(swapped.state, cwCatalog);
-  assert.equal(cabSwapped.occupiedSlots, 1);
-  assert.equal(cabSwapped.activeDoctrines[0].doctrineId, 'doc_rep_hyperlane_free_trade');
-
-  // Direct repealGalacticDecree frees slot and sets 2-year cooldown
-  const y3 = ageUpYear({ ...swapped.state, pendingEventId: null }, cwCatalog, () => 0.99);
-  const repealed = repealGalacticDecree(
-    { ...y3, pendingEventId: null, pendingTransitionId: null, pendingCareerMilestoneId: null },
-    cabSwapped.activeDoctrines[0].id,
-    cwCatalog
-  );
-  assert.equal(repealed.success, true, repealed.message);
-  const cabAfterRepeal = getDoctrineCabinetSummary(repealed.state, cwCatalog);
-  assert.equal(cabAfterRepeal.occupiedSlots, 0);
-  assert.equal(cabAfterRepeal.cooldownRemainingYears, 2);
 });
 
 test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma with impeachment, world seizure, and legacy migration', async () => {
@@ -1327,9 +1192,12 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
     stats: { health: 90, morale: 90, intellect: 80, combat: 45, charisma: 72 },
   },cwCatalog);
 
-  // Force ratification roll failure (rng = 0.99 > 92% max odds) using Emergency Executive Powers (crisisTheme: senate_coup)
+  // Fund a legitimate current earned office in the alternate timeline, then
+  // test its failed public ratification and actual opposition event.
+  const founding=foundForPublic(withFixtureEarnedHistoricalAuthority({...chancellor,currentYear:-22,yearsInCurrentJob:0},cwCatalog),cwCatalog);
+  const incumbent=fundPublic(founding,cwCatalog,'directive:supreme_decree:doc_rep_emergency_executive');
   const failedAttempt = executeGalacticDirective(
-    chancellor,
+    incumbent,
     'supreme_decree',
     cwCatalog,
     () => 0.99,
@@ -1358,17 +1226,19 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
     'Impeachment failure must demote or remove character from Tier 12 office'
   );
   const overrides = crisisResolved.state.galacticState?.planetControlOverrides ?? {};
-  assert.deepEqual(overrides, chancellor.galacticState?.planetControlOverrides ?? {}, 'A passive incumbent can face impeachment but cannot manufacture territorial loss.');
+  assert.deepEqual(overrides, incumbent.galacticState?.planetControlOverrides ?? {}, 'A passive incumbent can face impeachment but cannot manufacture territorial loss.');
+  assert.equal(failedAttempt.state.credits,incumbent.credits);
   // Independent, actually earned current-grade authority at the charted local
   // Republic seat: the same crisis can cause a documented local territorial loss.
-  const earnedChancellor=withFixtureEarnedHistoricalAuthority({...chancellor,currentYear:-22,yearsInCurrentJob:0},cwCatalog);
+  const earnedChancellor=fundPublic(withFixtureEarnedHistoricalAuthority({...founding,factionRep:{...founding.factionRep,galactic_republic:90}},cwCatalog),cwCatalog,'directive:supreme_decree:doc_rep_emergency_executive');
   const earnedFailure=executeGalacticDirective(earnedChancellor,'supreme_decree',cwCatalog,()=>.99,{doctrineId:'doc_rep_emergency_executive'});
   assert.equal(earnedFailure.outcome,'fail',earnedFailure.message);
   const earnedResolved=resolveEventChoice(earnedFailure.state,'crisis_coup_martial',cwCatalog,()=>.99);
   assert.equal(earnedResolved.success,true);assert.equal(earnedResolved.checkPassed,false);
   const earnedOverrides=earnedResolved.state.galacticState?.planetControlOverrides??{};
-  assert.ok(Object.values(earnedOverrides).some(fid=>fid!=='galactic_republic'),'An earned incumbent crisis can lose actual scoped territory.');
-  assert.ok(Object.keys(earnedOverrides).every(id=>cwCatalog.planets.find(p=>p.id===id)?.region===cwCatalog.planets.find(p=>p.id===earnedChancellor.currentPlanetId)?.region),'Territorial loss stays in the genuine local region.');
+  const priorOverrides=earnedFailure.state.galacticState?.planetControlOverrides??{};const changed=Object.keys(earnedOverrides).filter(id=>earnedOverrides[id]!==priorOverrides[id]);
+  assert.ok(changed.some(id=>earnedOverrides[id]!=='galactic_republic'),'An earned incumbent crisis can lose actual scoped territory.');
+  assert.ok(changed.every(id=>cwCatalog.planets.find(p=>p.id===id)?.region===cwCatalog.planets.find(p=>p.id===earnedChancellor.currentPlanetId)?.region),'New territorial loss stays in the genuine local region.');
 
   // Verify legacy activeGalacticDecrees migrate cleanly with kind & pillar
   const legacySave = {
@@ -1479,7 +1349,8 @@ test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 
   const t16Job = cwCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;
   assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: t6Job.id },cwCatalog), cwCatalog).maxPolicies, 2);
   assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: repTier12.id },cwCatalog), cwCatalog).maxPolicies, 4);
-  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: t16Job.id },cwCatalog), cwCatalog).maxPolicies, 5);
-  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: repTier18.id },cwCatalog), cwCatalog).maxPolicies, 6);
+  assert.equal(getMaxCommandPoliciesForTier(16),5);assert.equal(getMaxCommandPoliciesForTier(18),6);
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: t16Job.id },cwCatalog), cwCatalog).maxPolicies, 0);
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: repTier18.id },cwCatalog), cwCatalog).maxPolicies, 0);
 });
 

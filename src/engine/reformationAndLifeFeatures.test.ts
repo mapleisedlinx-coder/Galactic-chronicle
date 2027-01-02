@@ -4,6 +4,7 @@ import {createDiplomaticSummitSession,autoResolveDiplomaticSummit,commitDiplomat
 import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import {historicalApexGate,historicalThroneCost} from './governance/historicalAuthority';
+import {quoteSovereignPublicExpense} from './sovereignScenario/treasury';
 import {actualCareerStation} from './careerNetwork';
 import {readApexProof} from './governance/apexProof';
 import {deferPromotionReminder} from './simulation/promotionOffer';
@@ -198,6 +199,7 @@ test('Fix 2 & Fix 4: migrateCharacterState upgrades legacy Tier 10 alternate-era
   const legacyAlt = div.state.galacticState!.activeAlternateEra!;
   const legacyState: CharacterState = {
     ...div.state,
+    sovereignTreasury:undefined,sovereignCouncil:undefined, // pre-11.6 saves never had public receipt/council records
     highestRankTier: 10,
     careerHistory: [
       {
@@ -410,95 +412,46 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   const catalog = await loadFullEraCatalog('age_of_rebellion');
   let state=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','age_of_rebellion_imp_mythic_supreme_lord_admiral',true),'rel_child_ben','Ben',16);
   const div=executeGalacticDirective(state,'diverge_timeline',catalog,()=>.1);assertHistoricalFounding(state,div,catalog);
-  // Controlled local active siege with explicit real site, era and participants;
-  // existing Mythic action is tested here, not a claim of organically generated war.
-  let s:CharacterState={...div.state,activeSieges:[{id:'siege_test_1',eraId:div.state.eraId,planetId:'corellia',planetName:'Corellia',attackerFactionId:'rebel_alliance',defenderFactionId:state.factionId,
-    warfrontProgress:60,intensity:80,blockadeActive:true,startedYear:div.state.currentYear,yearsActive:1}]};
-  assert.equal(getTierAuthorityProfile(s,catalog).rankTier,15);
-  const mythicOpts = getMythicSovereignActions(s, catalog);
-  assert.equal(mythicOpts.length, 7);
-  assert.equal(mythicOpts.filter((m) => m.unlocked).length, 3);
-  assert.equal(mythicOpts.filter((m) => !m.unlocked).length, 4);
-
-  const concord = executeMythicSovereignAction(s, 'multi_system_concord', catalog, () => 0.1);
-  assert.equal(concord.success,true,concord.message);
-  assert.equal(concord.state.credits-s.credits,16000-mythicOpts.find(x=>x.id==='multi_system_concord')!.costCredits);
-  assert.equal(executeMythicSovereignAction(concord.state,'multi_system_concord',catalog,()=>.1).state,concord.state);
-  s = concord.state;
-
-  const heirInv = executeMythicSovereignAction(s, 'dynastic_heir_investiture', catalog, () => 0.1);
-  assert.equal(heirInv.success,true,heirInv.message);
-  assert.equal(s.credits-heirInv.state.credits,mythicOpts.find(x=>x.id==='dynastic_heir_investiture')!.costCredits);
-  assert.ok((heirInv.state.heirAppointedTier??1)<=1,'Historical family recognition does not appoint an heir to a public grade');
-  s = heirInv.state;
-
-  const armada = executeMythicSovereignAction(s, 'galactic_armada_mobilization', catalog, () => 0.1);
-  assert.equal(armada.success,true,armada.message);
-  assert.equal(armada.state.credits-s.credits,30000-mythicOpts.find(x=>x.id==='galactic_armada_mobilization')!.costCredits);
-  assert.equal(armada.state.activeSieges?.length ?? 0, 0, 'Active sieges cleared by Tier XV mobilization');
-  assert.ok(
-    armada.state.ownedUniqueGear.some((g) => g.milestoneId === 'mythic_tier_15_mobilization'),
-    'Mythic Sovereign Armada Signet granted'
-  );
-  s = armada.state;
-
-  // Losing an office, changing allegiance or inheriting a worldline does not
-  // inherit the right to spend public crisis authority or collect its rewards.
-  const activeEra = s.galacticState!.activeAlternateEra!;
-  const denied = [
-    { ...s, currentJobId: null, highestRankTier: 20 },
-    { ...s, factionId: catalog.factions.find(f => f.id !== s.factionId)!.id },
-    { ...s, galacticState: { ...s.galacticState!, activeAlternateEra: {
-      ...activeEra, preservedOnly: true, sovereignClaimed: false,
-    } } },
-    { ...s, pendingEventId: 'unresolved-alert' },
-    { ...s, age: 12 },
-  ];
-  for (const unauthorized of denied) {
-    const blocked = advanceAlternateEraCrisis(unauthorized, 'covert', catalog, () => 0.1);
-    assert.equal(blocked.success, false);
-    assert.equal(blocked.outcome, 'blocked');
-    assert.equal(blocked.state, unauthorized, 'No credits, AP, control, reward or stage can change without current authority');
+  // Fresh sovereign has no invented account or current-grade proof. Real
+  // annual settlement funds the new account; no private money is transferred.
+  const fresh=div.state;assert.equal(getMythicSovereignActions(fresh,catalog).length,7);assert.ok(getMythicSovereignActions(fresh,catalog).every(m=>!m.unlocked));
+  function nextYear(n:CharacterState):CharacterState{const ready=readyReformation(n,catalog),next=ageUpYear(ready,catalog,()=>.97);assert.equal(next.currentYear,ready.currentYear+1);assert.equal(next.currentJobId,ready.currentJobId);assert.ok(next.sovereignTreasury?.history.some(r=>r.kind==='annual'&&r.year===next.currentYear));return readyReformation(next,catalog);}
+  function fund(n:CharacterState,sourceId:string):CharacterState{for(let i=0;i<8&&!quoteSovereignPublicExpense(n,catalog,sourceId)?.eligible;i++)n=nextYear(n);assert.ok(quoteSovereignPublicExpense(n,catalog,sourceId)?.eligible,sourceId);return n;}
+  let s=earnFoundedGrade(fresh,catalog);s=fund(s,'mythic:multi_system_concord');for(let i=0;i<6&&(s.sovereignTreasury?.balance.cash??0)<40000;i++)s=nextYear(s);assert.ok((s.sovereignTreasury?.balance.cash??0)>=40000);
+  const local={id:'siege_test_1',eraId:s.eraId,planetId:'corellia',planetName:'Corellia',attackerFactionId:'rebel_alliance',defenderFactionId:s.factionId,warfrontProgress:60,intensity:80,blockadeActive:true,startedYear:s.currentYear,yearsActive:1};
+  const distant={...local,id:'siege_unrelated',planetId:'naboo',planetName:'Naboo'};
+  s={...s,activeSieges:[local,distant]};assert.equal(getTierAuthorityProfile(s,catalog).rankTier,15);
+  const concord=executeMythicSovereignAction(s,'multi_system_concord',catalog,()=>.1);assert.ok(concord.success,concord.message);assert.equal(concord.state.credits,s.credits);assert.equal(s.sovereignTreasury!.balance.cash-concord.state.sovereignTreasury!.balance.cash,9000);assert.strictEqual(executeMythicSovereignAction(concord.state,'multi_system_concord',catalog).state,concord.state);s=concord.state;
+  const heirInv=executeMythicSovereignAction(s,'dynastic_heir_investiture',catalog);assert.strictEqual(heirInv.state,s);assert.equal(s.heirAppointedTier??1,1);
+  s={...s,activeSieges:[{...local,startedYear:s.currentYear},{...distant,startedYear:s.currentYear}]};
+  const armada=executeMythicSovereignAction(s,'galactic_armada_mobilization',catalog);assert.ok(armada.success,armada.message);assert.equal(armada.state.credits,s.credits);assert.equal(s.sovereignTreasury!.balance.cash-armada.state.sovereignTreasury!.balance.cash,18000);assert.deepEqual(armada.state.activeSieges?.map(x=>x.id),['siege_unrelated']);assert.deepEqual(armada.state.ownedUniqueGear,s.ownedUniqueGear);s=armada.state;
+  const activeEra=s.galacticState!.activeAlternateEra!;
+  for(const unauthorized of [{...s,currentJobId:null,highestRankTier:20},{...s,factionId:'independent_civilian'},{...s,galacticState:{...s.galacticState!,activeAlternateEra:{...activeEra,preservedOnly:true,sovereignClaimed:false}}},{...s,pendingEventId:'unresolved-alert'},{...s,age:12}]){
+   const blocked=advanceAlternateEraCrisis(unauthorized,'covert',catalog,()=>{throw Error('blocked RNG')});assert.equal(blocked.outcome,'blocked');assert.strictEqual(blocked.state,unauthorized);
   }
-  const st1 = advanceAlternateEraCrisis(s, 'covert', catalog, () => 0.1);
-  assert.equal(st1.success,true,st1.message);assert.equal(st1.state.credits-s.credits,7500-4500);
-  assert.equal(st1.state.galacticState?.activeAlternateEra?.crisisCampaign?.stage, 1);
-
-  const st2 = advanceAlternateEraCrisis(st1.state, 'diplomatic', catalog, () => 0.1);
-  assert.equal(st2.success,true,st2.message);assert.equal(st2.state.credits-st1.state.credits,12000-7500);
-  assert.equal(st2.state.galacticState?.activeAlternateEra?.crisisCampaign?.stage, 2);
-
-  const st3 = advanceAlternateEraCrisis(st2.state, 'military', catalog, () => 0.1);
-  assert.equal(st3.success,true,st3.message);assert.equal(st3.state.credits-st2.state.credits,35000-12000);
-  const repeated=advanceAlternateEraCrisis(st3.state,'covert',catalog,()=>.1);assert.equal(repeated.success,false);assert.equal(repeated.state,st3.state);
-  const campaign = st3.state.galacticState?.activeAlternateEra?.crisisCampaign;
-  assert.equal(campaign?.stage, 3);
-  assert.equal(campaign?.status, 'resolved');
-  assert.ok(campaign?.rewardTitle?.includes('Conqueror of'));
-  assert.ok(
-    st3.state.ownedUniqueGear.some((g) => g.itemName === campaign?.rewardAssetName),
-    'Sovereign Flagship added to ownedUniqueGear'
-  );
-
-  const hof = buildHallOfFameEntry(st3.state, catalog, 5000);
-  assert.equal(hof.highestRankTier, 15);
-  assert.ok(hof.highestJobTitle.includes('Conqueror of'));
-
-  const heirRes = continueAsChild(st3.state, 'rel_child_ben', catalog, () => 0.5);
-  assert.equal(heirRes.success, true);
-  assert.equal(heirRes.state.highestRankTier,1,'Dynastic memories are not inherited career promotion eligibility');assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);assert.equal(heirRes.state.sovereignTreasury,undefined);
+  // Each actual stage consumes public cost once per year; advance through real
+  // annuals and preserve no private reward, flagship or inherited office.
+  for(const [idx,approach,cost] of [[1,'covert',4500],[2,'diplomatic',7500],[3,'military',12000]] as const){
+   if(idx>1)s=nextYear(s);s=fund(s,`crisis:${activeEra.id}:stage:${idx}`);
+   const before=s,result=advanceAlternateEraCrisis(s,approach,catalog,()=>.1);assert.ok(result.success,result.message);s=result.state;
+   assert.equal(s.credits,before.credits);assert.equal(before.sovereignTreasury!.balance.cash-s.sovereignTreasury!.balance.cash,cost);assert.equal(s.galacticState!.activeAlternateEra!.crisisCampaign?.stage,idx);assert.deepEqual(s.ownedUniqueGear,before.ownedUniqueGear);
+   assert.strictEqual(advanceAlternateEraCrisis(s,'covert',catalog,()=>{throw Error('repeat RNG')}).state,s);
+  }
+  const campaign=s.galacticState?.activeAlternateEra?.crisisCampaign;assert.equal(campaign?.stage,3);assert.equal(campaign?.status,'resolved');assert.ok(campaign?.rewardTitle?.includes('Crisis settlement'));assert.equal(campaign?.rewardAssetName,undefined);
+  const hof=buildHallOfFameEntry(s,catalog,5000);assert.equal(hof.highestRankTier,15);
+  const heirRes=continueAsChild(s,'rel_child_ben',catalog,()=>.5);assert.ok(heirRes.success);assert.equal(heirRes.state.highestRankTier,1);assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);assert.equal(heirRes.state.sovereignTreasury,undefined);
 
   // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
   const p20=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','gcw_imp_pol_grand_vizier_t20',true),'rel_child_ben','Ben',16);
   const founded20=executeGalacticDirective(p20,'diverge_timeline',catalog,()=>.1);assertHistoricalFounding(p20,founded20,catalog);
-  const t20State=founded20.state;
+  const t20State=nextYear(founded20.state);
   const mythicAll = getMythicSovereignActions(t20State, catalog);
   assert.equal(mythicAll.length, 7);
-  assert.ok(mythicAll.every((m) => m.unlocked), 'All 7 Mythic Powers unlocked at Tier 20');
+  assert.ok(mythicAll.find(m=>m.id==='multi_system_concord')?.unlocked);assert.ok(!mythicAll.find(m=>m.id==='dynastic_heir_investiture')?.unlocked);assert.ok(!mythicAll.find(m=>m.id==='transcendent_eternal_pax')?.unlocked,'new grade needs actual earned current proof');
 
   const lawRes = enactDynasticSuccessionLaw(t20State, 'syndicate_bloodline_pact', catalog);
-  assert.equal(lawRes.success,true,lawRes.message);
-  assert.equal(lawRes.state.dynasticSuccessionLaw,'syndicate_bloodline_pact');
+  assert.equal(lawRes.success, true);
+  assert.equal(lawRes.state.dynasticSuccessionLaw, 'syndicate_bloodline_pact');
   assert.equal(lawRes.state.heirAppointedTier,1);
   assert.equal(lawRes.state.credits,t20State.credits-32000);assert.equal(lawRes.state.actionsRemaining,t20State.actionsRemaining-1);assert.deepEqual(lawRes.state.sovereignTreasury,t20State.sovereignTreasury);assert.deepEqual(lawRes.state.stats,t20State.stats);
 

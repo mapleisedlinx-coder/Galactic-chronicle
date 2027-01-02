@@ -11,4 +11,3 @@ export function makeElectedOfficeJobId(
 export function isElectedOfficeJobId(jobId: string | null | undefined): boolean {
   return Boolean(jobId && jobId.startsWith('elected_'));
 }
-

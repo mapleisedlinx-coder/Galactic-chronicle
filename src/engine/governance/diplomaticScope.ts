@@ -2,7 +2,7 @@ import type {CharacterState,GameCatalog,DiplomaticPosture,RatifiedTreatyRecord} 
 import type {LocalDiplomaticReceipt} from '../model/sovereignty';
 import summitData from '../../data/diplomatic_summits.json';
 import {hasSovereignPublicExpenseReceipt} from '../sovereignScenario/treasuryModel';
-import {getEffectivePlanetController} from './timeline';
+import {resolvePlanetFactionController} from '../planetController';
 
 const cost={trade_pact:1800,ceasefire:2500,coalition:5500,declare_war:3500} as const;
 const posture={trade_pact:'trade_pact',ceasefire:'ceasefire',coalition:'allied',declare_war:'war'} as const;
@@ -26,7 +26,7 @@ export function ratifiedConsent(s:CharacterState,c:GameCatalog,target:string,nee
 export function validLocalDiplomaticReceipt(s:CharacterState,r:LocalDiplomaticReceipt,c?:GameCatalog):boolean{
  if(!r||r.owner!==s.id||r.route!==(s.timeline?.id??s.id)||r.eraId!==s.eraId||r.polity!==s.factionId||r.targetFactionId===r.polity||!r.siteId||!Number.isSafeInteger(r.year)||r.year>s.currentYear||r.expiresYear!==r.year+3||r.expiresYear<=s.currentYear||!Object.hasOwn(cost,r.actionId)||r.publicDebit!==cost[r.actionId]||r.posture!==posture[r.actionId])return false;
  if(!hasSovereignPublicExpenseReceipt(s,directDiplomaticSource(r.actionId,r.targetFactionId),r.year,r.siteId))return false;
- if(c&&(!c.planets.some(p=>p.id===r.siteId)||getEffectivePlanetController(s,r.siteId,c)!==r.polity||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(r.targetFactionId)))return false;
+ if(c){const world=c.planets.find(p=>p.id===r.siteId),overrides=s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides;if(!world||(!Object.hasOwn(world.controlling_faction_by_era??{},s.eraId)&&!Object.hasOwn(overrides??{},world.id))||resolvePlanetFactionController(world,s.eraId,overrides)!==r.polity||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(r.targetFactionId))return false;}
  if(r.actionId==='trade_pact'||r.actionId==='coalition'){
   if(!c)return false;
   const active=ratifiedConsent(s,c,r.targetFactionId,r.actionId==='coalition'?'allied':'trade_pact',r.consentTreatyId);
@@ -52,4 +52,13 @@ export function localDiplomaticPacts(s:CharacterState,siteId:string,c?:GameCatal
   }
  }
  return out;
+}
+
+/** Actual bilateral political consent for a specific era/year; raw old global
+ * posture labels and local unilateral policy do not alter unrelated wars. */
+export function ratifiedPoliticalPosture(s:CharacterState,c:GameCatalog,target:string,year=s.currentYear):DiplomaticPosture|undefined{
+ for(const p of ['allied','trade_pact','ceasefire'] as const){
+  for(const t of s.diplomaticSummitState?.activeTreaties??[]){if(t.postureGranted!==p||t.expiresYear!==null&&t.expiresYear<=year)continue;const treaty=ratifiedConsent(s,c,target,p,t.id);if(treaty)return treaty.postureGranted;}
+ }
+ return undefined;
 }

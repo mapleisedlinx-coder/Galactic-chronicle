@@ -4,8 +4,11 @@ import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,ageUpYear,migrateCharacterState,applyForJob,getEventById,resolveEventChoice,resignFromJob} from './engine';
 import {buildReplayLaunchOptions} from './replay/setup';
 import {getAnnualEconomyBreakdown} from './simulation/annualEconomy';
-import {getSovereignTreasuryView,executeSovereignTreasuryAction,quoteSovereignPublicExpense,spendSovereignPublicExpense,readSovereignTreasury,quoteSovereignAnnual,hasSovereignPublicExpenseReceipt,type PublicAnnualReceipt} from './sovereignScenario/treasury';
+import {getSovereignTreasuryView,executeSovereignTreasuryAction,quoteSovereignPublicExpense,spendSovereignPublicExpense,readSovereignTreasury,quoteSovereignAnnual,hasSovereignPublicExpenseReceipt,hasSovereignRatifiedDoctrine,type PublicAnnualReceipt} from './sovereignScenario/treasury';
 import {governingAppointment} from './governance/historicalAuthority';
+import {getAvailableDecreeDoctrines} from './governance/directives';
+import {executeGalacticDirective} from './governance/executeDirective';
+import {forkLife,present} from './butterfly';
 import {withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import {getJobMinimumAge} from './ageAndRoleGates';
 import {getRequiredPlanetsForJob} from './jobLocation';
@@ -142,4 +145,59 @@ test('source receipt guard independently rejects unauthorised rank, disabled and
  const opening=structuredClone(low.balance),closing={...opening,cash:opening.cash-30000};
  low.officeSalary=governingAppointment(s,nr)!.job.salary;low.history=[{kind:'expense',year:s.currentYear,sourceId:'mythic:transcendent_eternal_pax',publicDebit:30000,opening,closing}];low.balance=closing;
  assert.equal(readSovereignTreasury(low,s),undefined,'even arithmetic-correct unsupported rank receipt is invalid');
+});
+
+test('only actual successful ratification can establish recurring public policy after failed paid expense, migration and fork',()=>{
+ const base=launch(nr,'sovereign_chancellor','standard','established');
+ // Controlled attained-stat and standing thresholds; actual constitutional
+ // office, unchanged signed public opening reserve, and real engine resolver.
+ const s={...base,stats:{...base.stats,intellect:95,combat:95,charisma:95},factionRep:{...base.factionRep,[base.factionId]:95}};
+ const doc=getAvailableDecreeDoctrines(s,nr).find(d=>d.id==='doc_rep_hyperlane_free_trade');assert.ok(doc?.unlocked);
+ assert.equal(doc.enactmentCostCredits,61500);assert.equal(doc.annualCreditModifier,18204);
+ const failed=executeGalacticDirective(s,'supreme_decree',nr,()=>.999,{doctrineId:doc.id});
+ const passed=executeGalacticDirective(s,'supreme_decree',nr,()=>0,{doctrineId:doc.id});
+ assert.equal(failed.outcome,'fail');assert.equal(passed.outcome,'success');
+ const f=failed.state,p=passed.state;
+ assert.equal(f.credits,s.credits);assert.equal(p.credits,s.credits);
+ assert.equal(f.sovereignTreasury!.balance.cash,48500);assert.equal(p.sovereignTreasury!.balance.cash,48500);
+ const fReceipt=f.sovereignTreasury!.history.at(-1)!,pReceipt=p.sovereignTreasury!.history.at(-1)!;
+ assert.equal(fReceipt.kind,'expense');assert.equal(pReceipt.kind,'expense');
+ if(fReceipt.kind!=='expense'||pReceipt.kind!=='expense')assert.fail('Expected actual paid expense');
+ assert.equal(fReceipt.publicDebit,61500);assert.equal(pReceipt.publicDebit,61500);
+ assert.equal(fReceipt.ratifiedRecordId,undefined);assert.equal(fReceipt.ratifiedDoctrineId,undefined);
+ const active=p.galacticState!.activeGalacticDecrees.find(d=>d.doctrineId===doc.id)!;assert.ok(active);
+ assert.equal(pReceipt.ratifiedRecordId,active.id);assert.equal(pReceipt.ratifiedDoctrineId,doc.id);
+ assert.equal(hasSovereignRatifiedDoctrine(p,active),true);
+ assert.equal(hasSovereignRatifiedDoctrine(f,active),false);
+ // Exact malformed import: copy only the authentic matched successful record
+ // onto the failed paid attempt, leaving the entire signed ledger unchanged.
+ const malformed={...f,galacticState:{...f.galacticState!,activeGalacticDecrees:[active,...f.galacticState!.activeGalacticDecrees]}};
+ const imported=migrateCharacterState(JSON.parse(JSON.stringify(malformed)),false)!;assert.ok(imported);
+ assert.ok(readSovereignTreasury(imported.sovereignTreasury,imported));
+ const falseActive=imported.galacticState!.activeGalacticDecrees.find(d=>d.id===active.id)!;assert.ok(falseActive);assert.equal(hasSovereignRatifiedDoctrine(imported,falseActive),false);
+ const falseAnnual=quoteSovereignAnnual(imported,nr)!;check(falseAnnual);assert.equal(falseAnnual.cabinetRevenue,0);assert.equal(falseAnnual.closing.cash,68500);
+ const actual=quoteSovereignAnnual(p,nr)!;check(actual);assert.equal(actual.cabinetRevenue,18204);assert.equal(actual.closing.cash,86704);
+ const recovered=migrateCharacterState(JSON.parse(JSON.stringify(p)),false)!;assert.ok(recovered);
+ assert.equal(quoteSovereignAnnual(recovered,nr)!.cabinetRevenue,18204);
+ const genuineFork=forkLife(recovered,'slot_1',present(recovered),'Signed policy branch',{history:'adaptive'},'signed-policy-branch')!;
+ assert.ok(genuineFork);const genuineRecord=genuineFork.galacticState!.activeGalacticDecrees.find(d=>d.id===active.id)!;
+ assert.equal(genuineRecord.publicMandate?.route,'signed-policy-branch');assert.equal(hasSovereignRatifiedDoctrine(genuineFork,genuineRecord),true);
+ assert.equal(quoteSovereignAnnual(genuineFork,nr)!.cabinetRevenue,18204);
+ const falseFork=forkLife(imported,'slot_1',present(imported),'False policy branch',{history:'adaptive'},'false-policy-branch')!;
+ assert.ok(falseFork);const falseRecord=falseFork.galacticState!.activeGalacticDecrees.find(d=>d.id===active.id)!;
+ assert.notEqual(falseRecord.publicMandate?.route,'false-policy-branch');assert.equal(hasSovereignRatifiedDoctrine(falseFork,falseRecord),false);
+ assert.equal(quoteSovereignAnnual(falseFork,nr)!.cabinetRevenue,0);
+ function settlePending(x:CharacterState){
+   if(!x.pendingEventId)return x;
+   const e=getEventById(nr,x.pendingEventId,x)??x.pendingProceduralEvent;assert.ok(e);
+   for(const ch of e.choices){const r=resolveEventChoice(x,ch.id,nr,()=>.97);if(r.success&&!r.state.pendingEventId)return r.state;}
+   assert.fail('An actual offered decision must resolve the current ratification crisis');
+ }
+ const falseReady=settlePending(imported),genuineReady=settlePending(recovered);
+ const falseSettled=ageUpYear(falseReady,nr,()=>.97),genuineSettled=ageUpYear(genuineReady,nr,()=>.97);
+ assert.equal(falseSettled.currentYear,s.currentYear+1);assert.equal(genuineSettled.currentYear,s.currentYear+1);
+ const fr=falseSettled.sovereignTreasury!.history.at(-1) as PublicAnnualReceipt,pr=genuineSettled.sovereignTreasury!.history.at(-1) as PublicAnnualReceipt;
+ assert.equal(fr.kind,'annual');assert.equal(pr.kind,'annual');check(fr);check(pr);
+ assert.equal(fr.cabinetRevenue,0);assert.equal(pr.cabinetRevenue,18204);
+ assert.ok(migrateCharacterState(JSON.parse(JSON.stringify(genuineSettled)),false));
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,migrateCharacterState,applyForJob,checkJobEligibility} from './engine';
+import {createCharacter,migrateCharacterState,applyForJob,checkJobEligibility,ageUpYear} from './engine';
 import {buildReplayLaunchOptions} from './replay/setup';
 import {sovereignCouncilView,resolveSovereignCouncil,sovereignCouncilApproval} from './sovereignCouncil';
 import {historicalCouncilApprovalValid,readSovereignCouncil} from './sovereignCouncilModel';
@@ -92,4 +92,26 @@ test('11.6 duplicate stable identity and contact boundary deny actual public app
  }
  check(restored,2000);check(fork,2000);check({...restored,credits:500},2000);
  const pay=getSovereignTreasuryView(restored,emp)!.actions.find(q=>q.id==='restitute')!;const paid=executeSovereignTreasuryAction(restored,emp,pay);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,restored.credits-2000);assert.equal(sovereignRestitutionDue(paid.state),0);check(reload(paid.state),0);
+});
+
+test('11.6 actual later earned office preserves and repays the exact prior scenario account without using its successor reserve',()=>{
+ const original=launch(),div=getSovereignTreasuryView(original,emp)!.actions.find(q=>q.id==='divert')!;
+ const taken=executeSovereignTreasuryAction(original,emp,div);assert.ok(taken.success,taken.message);
+ const former=leaveSovereignOffice(taken.state,emp,sovereignOfficeExitQuote(taken.state,emp)!.ticket);assert.ok(former.success);
+ const preHireQuote=getSovereignTreasuryView(former.state,emp)!.actions.find(q=>q.id==='restitute')!;assert.ok(preHireQuote.eligible);
+ // Controlled earlier earned qualification, separate from the actual scenario
+ // commission; the later catalog appointment itself uses the real hire path.
+ const j=emp.jobs.find(j=>j.id==='re_imp_pol_grand_vizier_t20')!;
+ const qualified=withPreviouslyHeldJob({...former.state,credits:500000,stats:{health:95,morale:95,intellect:100,combat:100,charisma:100},factionRep:{...former.state.factionRep,galactic_empire:100},completedEducationIds:j.requirements.education?[j.requirements.education]:[]},j);
+ const hired=applyForJob(qualified,j.id,emp);assert.ok(hired.success,hired.message);const ruler=acknowledgeCareerCeremony(hired.state,emp);assert.equal(governingAppointment(ruler,emp)?.source,'earned');
+ const initial=getSovereignTreasuryView(ruler,emp)!;assert.equal(initial.archivedRestitutionDue,div.privateDelta);assert.equal(initial.restitutionDue,div.privateDelta);assert.ok(initial.actions.find(q=>q.id==='restitute')?.eligible);
+ assert.equal(executeSovereignTreasuryAction(ruler,emp,preHireQuote).state,ruler);
+ const settled=ageUpYear(ruler,emp,()=>.97);assert.equal(settled.sovereignTreasury?.source,'earned');assert.equal(settled.sovereignTreasury?.prior?.length,1);
+ const loaded=reload(settled);assert.ok(loaded,'A later real office and prior scenario history must reload');
+ const fork=forkLife(loaded,'slot_1',present(loaded),'Later public office',{history:'adaptive'},'later-public-office')!;assert.ok(fork);
+ const quote=getSovereignTreasuryView(loaded,emp)!.actions.find(q=>q.id==='restitute')!;assert.ok(quote.eligible,quote.reason);assert.equal(quote.privateDelta,-div.privateDelta);
+ for(const bad of [{...loaded,alive:false},{...loaded,credits:0},{...loaded,pendingEventId:'mandatory'},fork])assert.equal(executeSovereignTreasuryAction(bad,emp,quote).state,bad);
+ const head=loaded.sovereignTreasury!,old=head.prior![0];
+ const paid=executeSovereignTreasuryAction(loaded,emp,quote);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,loaded.credits-div.privateDelta);assert.deepEqual(paid.state.sovereignTreasury!.balance,head.balance);assert.deepEqual(paid.state.sovereignTreasury!.history,head.history);assert.equal(paid.state.sovereignTreasury!.prior![0].balance.cash,old.balance.cash+div.privateDelta);assert.equal(sovereignRestitutionDue(paid.state),0);assert.equal(executeSovereignTreasuryAction(paid.state,emp,quote).state,paid.state);assert.equal(getSovereignTreasuryView(reload(paid.state),emp)?.lastArchivedRestitution?.receipt.privateDelta,-div.privateDelta);
+ const secondExit=leaveSovereignOffice(loaded,emp,sovereignOfficeExitQuote(loaded,emp)!.ticket);assert.ok(secondExit.success,secondExit.message);assert.equal(secondExit.state.currentJobId,null);const afterExit=getSovereignTreasuryView(secondExit.state,emp)!;assert.equal(afterExit.active,false);assert.equal(afterExit.archivedRestitutionDue,div.privateDelta);const due=afterExit.actions.find(q=>q.id==='restitute')!;assert.ok(due.eligible);const final=executeSovereignTreasuryAction(secondExit.state,emp,due);assert.ok(final.success,final.message);assert.equal(sovereignRestitutionDue(final.state),0);
 });

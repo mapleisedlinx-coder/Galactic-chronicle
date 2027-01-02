@@ -2,7 +2,7 @@ import { clampInteger as clamp } from '../limits';
 import {
   buildDoctrineCabinetSummary,
   buildDoctrineCrisisEvent,
-  evaluateCabinetSynergiesAndFrictions,
+  getCatalogDoctrineDefs,
   inferDecreePillar,
 } from '../doctrineChamber';
 import type {
@@ -18,6 +18,7 @@ import type {
 import type { RngFn } from './rules';
 import { getTierAuthorityProfile } from './authority';
 import { governingAppointment } from './historicalAuthority';
+import {hasSovereignRatifiedDoctrine} from '../sovereignScenario/treasuryModel';
 import { findJobInStateOrCatalog } from './registry';
 import { ensureGalacticTimelineState } from './timeline';
 import { PROCEDURAL_CRISIS_VECTORS } from './alternateEras';
@@ -49,34 +50,33 @@ export function stepProceduralGalacticYear(
   dispatchEntries: ChronicleEntry[];
 } {
   const gState = ensureGalacticTimelineState(state, catalog);
-  const profile = getTierAuthorityProfile(state, catalog);
+  const governing = governingAppointment(state,catalog);
   const nextPower = { ...gState.factionPowerBalance };
   const nextOverrides = { ...gState.planetControlOverrides };
   const nextLoreLog = [...gState.proceduralLoreLog];
   const dispatchEntries: ChronicleEntry[] = [];
 
-  // 1. Signed Cabinet fiscal & political ripples from active Doctrines & Institutions
-  const cabinet = buildDoctrineCabinetSummary(state, gState, profile.effectiveAuthorityTier);
-  const synFric = evaluateCabinetSynergiesAndFrictions(cabinet.activeDoctrines);
-
-  const decreeRevenue = state.prison ? 0 : cabinet.netAnnualRevenue;
-  const decreeUpkeep = state.prison ? 0 : cabinet.netAnnualUpkeep;
+  // Annual political effects are scoped to an actual current appointment and
+  // a ratified public mandate from the same owner, route, office and site.
+  // Old historical decrees remain in the Chronicle/state; they don't create
+  // fresh annual authority, household cash or unsupported rival suppression.
+  const fundedDoctrines = governing ? gState.activeGalacticDecrees.flatMap(record=>{
+    const m=record.publicMandate;
+    if(record.kind!=='doctrine'||!m||m.owner!==state.id||m.route!==(state.timeline?.id??state.id)||m.office!==governing.job.id||m.siteId!==governing.siteId||m.polity!==governing.polity||record.factionId!==governing.polity||m.year!==record.enactedYear||m.year<governing.station.startedYear||m.year>state.currentYear||!hasSovereignRatifiedDoctrine(state,record))return [];
+    const def=getCatalogDoctrineDefs(catalog).find(d=>d.id===record.doctrineId&&m.sourceId==='directive:supreme_decree:'+d.id&&(d.eraIds.includes('all')||d.eraIds.includes(state.eraId))&&(d.factionIds.includes('all')||d.factionIds.includes(governing.polity)));
+    if(!def)return [];
+    return [{...record,annualCreditModifier:Math.round(def.annualCreditBase+governing.job.salary*def.salaryScaleFactor),annualHeatDelta:def.annualHeatDelta,annualCorruptionDelta:def.annualCorruptionDelta,annualStabilityDelta:def.annualStabilityDelta,statBonus:def.statBonus,pillar:def.pillar}];
+  }):[];
+  const cabinet = buildDoctrineCabinetSummary(state, {...gState,activeGalacticDecrees:fundedDoctrines}, governing?.tier??0);
+  const decreeRevenue = cabinet.netAnnualRevenue;
+  const decreeUpkeep = cabinet.netAnnualUpkeep;
   const decreeStipendTotal = decreeRevenue - decreeUpkeep;
-  const annualHeatDelta = state.prison ? 0 : cabinet.netAnnualHeatDelta;
-  const annualCorruptionDelta = state.prison ? 0 : cabinet.netAnnualCorruptionDelta;
-  const annualStabilityDelta = state.prison ? 0 : cabinet.netAnnualStabilityDelta;
+  const annualHeatDelta = cabinet.netAnnualHeatDelta;
+  const annualCorruptionDelta = cabinet.netAnnualCorruptionDelta;
+  const annualStabilityDelta = cabinet.netAnnualStabilityDelta;
 
-  if (!state.prison && synFric.rivalSuppressionPerYear > 0) {
-    for (const fid of Object.keys(nextPower)) {
-      if (fid !== state.factionId) {
-        nextPower[fid] = clamp(nextPower[fid] - synFric.rivalSuppressionPerYear, 5, 100);
-      }
-    }
-  }
-
-  // No passive appointment/rank power drift. A real office can act through
-  // paid decisions, not gain hegemony or territory simply by ageing.
-  const governing = governingAppointment(state,catalog);
+  // No rank-driven or cabinet-driven passive power sweep; actual public
+  // decisions and bounded regional events remain the source of political change.
 
   const nextStability = clamp(gState.galacticStability + annualStabilityDelta, 0, 100);
 
@@ -84,7 +84,7 @@ export function stepProceduralGalacticYear(
   let triggeredAnnualCrisisEventId: string | undefined;
   let triggeredAnnualCrisisEvent: EventData | undefined;
   if (
-    !state.prison &&
+    !!governing &&
     cabinet.activeDoctrines.length > 0 &&
     cabinet.scrutinyScore >= 68 &&
     rng() < (cabinet.scrutinyScore >= 82 ? 0.45 : 0.25)

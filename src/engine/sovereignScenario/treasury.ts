@@ -1,4 +1,4 @@
-import type {CharacterState as Life,GameCatalog,GalacticTimelineState} from '../types';
+import type {CharacterState as Life,GameCatalog,GalacticTimelineState,GalacticDecreeRecord} from '../types';
 import {getLifeDifficulty} from '../difficulty';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {makeChronicle,prependChronicle} from '../chronicle/entries';
@@ -9,9 +9,9 @@ import {governingAppointment,governingSiteIds,governingContestedSiteIds,historic
 import {buildAvailableDecreeDoctrines} from '../doctrineChamber';
 import {ensureGalacticTimelineState} from '../governance/timeline';
 import {sovereignCouncilApproval,initializeSovereignCouncil} from '../sovereignCouncil';
-import {actionMath,annualFrom,approvalValid,cfg,clone,currentFiscal,equalReceipt,expenseMath,ids,initial,mythicTerms,readSovereignTreasury,sameExpenseYear,sourceCost,yearActions,type CouncilApproval,type PublicAction,type PublicActionReceipt,type PublicAnnualReceipt,type PublicExpenseReceipt,type PublicExpenseQuote,type SovereignTreasury,type TreasuryQuote} from './treasuryModel';
+import {actionMath,annualFrom,approvalValid,cfg,clone,currentFiscal,equalReceipt,expenseMath,ids,initial,mythicTerms,hasSovereignRatifiedDoctrine,readSovereignTreasury,sameExpenseYear,sourceCost,yearActions,type CouncilApproval,type PublicAction,type PublicActionReceipt,type PublicAnnualReceipt,type PublicExpenseReceipt,type PublicExpenseQuote,type SovereignTreasury,type TreasuryQuote} from './treasuryModel';
 export type {PublicBalance,PublicAction,PublicAnnualReceipt,PublicActionReceipt,PublicExpenseReceipt,PublicReceipt,PublicExpenseQuote,SovereignTreasury,TreasuryQuote} from './treasuryModel';
-export {readSovereignTreasury,hasSovereignPublicExpenseReceipt,sovereignRestitutionDue} from './treasuryModel';
+export {readSovereignTreasury,hasSovereignPublicExpenseReceipt,hasSovereignRatifiedDoctrine,sovereignRestitutionDue} from './treasuryModel';
 
 export function initializeSovereignTreasury(s:Life):Life{
  const q=cfg(s);if(!q||s.sovereignTreasury!==undefined||s.currentYear!==q.r.startedYear)return s;
@@ -92,15 +92,41 @@ function actionQuote(s:Life,c:GameCatalog,id:PublicAction,t=readSovereignTreasur
  stabilityDelta:id==='fiscal-reform'?-Math.min(s.sovereignAgenda?.stabilityScore??s.galacticState?.galacticStability??0,{casual:6,standard:10,hard:14,survival:18}[q.mode]):id==='divert'&&s.sovereignAgenda?-Math.min(s.sovereignAgenda.stabilityScore,{casual:6,standard:8,hard:12,survival:16}[q.mode]):0,ap:0,
  signature:JSON.stringify([t.history.length,t.balance,s.credits,s.politicalCorruption,s.factionRep[q.r.factionId],s.sovereignAgenda?.stabilityScore,q.r.councilIds.map(i=>s.relationships.find(x=>x.id===i)),approval,clinic?.score,active])};
 }
+/** Only actual outstanding personal restitution crosses office boundaries.
+ * Select one deterministic validated debt source, never grant access to its reserve. */
+function restitutionTarget(t:SovereignTreasury){
+ if(t.balance.restitutionDue>0||t.source!=='earned')return {account:t,index:-1};
+ const index=t.prior?.findIndex(p=>p.balance.restitutionDue>0)??-1;
+ return index>=0?{account:t.prior![index],index}:undefined;
+}
+function restitutionQuote(s:Life,c:GameCatalog,t:SovereignTreasury){
+ const target=restitutionTarget(t);if(!target)return;
+ const a=target.account,q=actionQuote(s,c,'restitute',a,cfg(s,a));if(!q)return;
+ if(target.index<0)return q;
+ const polity=c.factions.find(f=>f.id===a.polity)?.name??a.polity,site=c.planets.find(p=>p.id===a.siteId)?.name??a.siteId;
+ return {...q,label:'Repay former office restitution',reason:q.reason+' Destination: former '+polity+' public account at '+site+'.',signature:JSON.stringify([q.signature,target.index,a.jobId,a.siteId,a.startedYear,t.jobId,t.startedYear,t.appointmentYear,t.history.length])};
+}
 export function getSovereignTreasuryView(s:Life,c:GameCatalog){
  const t=liveAccount(s,c)??readSovereignTreasury(s.sovereignTreasury,s),q=cfg(s,t);if(!t||!q)return;
- return {source:t.source==='earned'?'earned' as const:'scenario' as const,active:!!liveAccount(s,c),cash:t.balance.cash,arrears:t.balance.serviceArrears+t.balance.salaryArrears,serviceArrears:t.balance.serviceArrears,salaryArrears:t.balance.salaryArrears,restitutionDue:t.balance.restitutionDue,initialCash:t.initialCash,reserveFloor:q.floor,spendable:Math.max(0,t.balance.cash-q.floor-t.balance.serviceArrears-t.balance.salaryArrears),
- annual:quoteSovereignAnnual(s,c),lastAnnual:t.history.filter((r):r is PublicAnnualReceipt=>r.kind==='annual').at(-1),lastExpense:t.history.filter((r):r is PublicExpenseReceipt=>r.kind==='expense').at(-1),lastAction:t.history.filter((r):r is PublicActionReceipt=>r.kind==='action').at(-1),actions:q.earned?[actionQuote(s,c,'fiscal-reform',t,q)!]:ids.map(id=>actionQuote(s,c,id,t,q)!)};
+ const repay=restitutionQuote(s,c,t);
+ const lastArchivedRestitution=(t.prior??[]).flatMap(a=>a.history.filter((r):r is PublicActionReceipt=>r.kind==='action'&&r.id==='restitute').map(r=>({receipt:r,polity:a.polity,siteId:a.siteId}))).sort((a,b)=>b.receipt.year-a.receipt.year)[0];
+ return {source:t.source==='earned'?'earned' as const:'scenario' as const,active:!!liveAccount(s,c),cash:t.balance.cash,arrears:t.balance.serviceArrears+t.balance.salaryArrears,serviceArrears:t.balance.serviceArrears,salaryArrears:t.balance.salaryArrears,restitutionDue:t.balance.restitutionDue+(t.prior??[]).reduce((total,p)=>total+p.balance.restitutionDue,0),archivedRestitutionDue:(t.prior??[]).reduce((total,p)=>total+p.balance.restitutionDue,0),initialCash:t.initialCash,reserveFloor:q.floor,spendable:Math.max(0,t.balance.cash-q.floor-t.balance.serviceArrears-t.balance.salaryArrears),
+ annual:quoteSovereignAnnual(s,c),lastAnnual:t.history.filter((r):r is PublicAnnualReceipt=>r.kind==='annual').at(-1),lastExpense:t.history.filter((r):r is PublicExpenseReceipt=>r.kind==='expense').at(-1),lastAction:t.history.filter((r):r is PublicActionReceipt=>r.kind==='action').at(-1),lastArchivedRestitution,actions:q.earned?[actionQuote(s,c,'fiscal-reform',t,q)!,...(repay?[repay]:[])]:ids.map(id=>id==='restitute'?repay!:actionQuote(s,c,id,t,q)!)};
 }
 export function executeSovereignTreasuryAction(s:Life,c:GameCatalog,quote:TreasuryQuote):{state:Life;success:boolean;message:string}{
- const t=liveAccount(s,c)??readSovereignTreasury(s.sovereignTreasury,s),q=cfg(s,t),current=actionQuote(s,c,quote.id,t,q);
- if(!current||!t||!q||!current.eligible||!quote.eligible||t.history.length>=4096||Object.keys(current).some(k=>current[k as keyof TreasuryQuote]!==quote[k as keyof TreasuryQuote]))return {state:s,success:false,message:current?.eligible?'Terms changed. Review the current quote.':current?.reason??'Invalid public account.'};
+ const head=liveAccount(s,c)??readSovereignTreasury(s.sovereignTreasury,s);
+ const target=head&&quote.id==='restitute'?restitutionTarget(head):undefined;
+ const t=target?.account??head,q=cfg(s,t),current=head&&quote.id==='restitute'?restitutionQuote(s,c,head):actionQuote(s,c,quote.id,t,q);
+ if(!current||!head||!t||!q||!current.eligible||!quote.eligible||t.history.length>=4096||Object.keys(current).some(k=>current[k as keyof TreasuryQuote]!==quote[k as keyof TreasuryQuote]))return {state:s,success:false,message:current?.eligible?'Terms changed. Review the current quote.':current?.reason??'Invalid public account.'};
  const r=actionMath(s,t.balance,s.currentYear,quote.id,quote.serviceEffect,q,quote.id==='approve-compensation'?councilProof(s,c,q):undefined)!;
+ if(target&&target.index>=0){
+  const updated={...t,balance:clone(r.closing),history:[...t.history,r]};
+  const book={...head,prior:head.prior!.map((p,i)=>i===target.index?updated:p)};
+  const next={...s,credits:s.credits+r.privateDelta,sovereignTreasury:book};
+  if(!readSovereignTreasury(book,next))return {state:s,success:false,message:'Archived restitution source could not be reconciled.'};
+  const message=current.label+': '+current.reason;
+  return {state:{...next,chronicle:prependChronicle(makeChronicle(next,'public-treasury','life',current.label,message),next.chronicle)},success:true,message};
+ }
  let next=quote.id==='approve-compensation'?initializeSovereignCouncil(s,c):s;
  if(quote.id==='clinic-support'){const applied=applyPublicClinicGrant(s,c,q.r.siteId,r.serviceEffect);if(!applied)return {state:s,success:false,message:'Clinic circumstances changed.'};next=applied;}
  if(quote.id==='fiscal-reform'){
@@ -154,6 +180,19 @@ export function spendSovereignPublicExpense(s:Life,c:GameCatalog,quote:PublicExp
  return {state:{...s,sovereignTreasury:{...t,officeSalary:t.officeSalary??governingAppointment(s,c)!.job.salary,balance:clone(r.closing),history:[...t.history,r]}},success:true,message:'Public expenditure recorded; no household cash moved.'};
 }
 
+/** Called only by the actual successful ratification resolution. A failed
+ * payment is intentionally still a valid unmarked expense. */
+export function recordSovereignRatifiedDoctrine(s:Life,d:GalacticDecreeRecord):Life{
+ const t=readSovereignTreasury(s.sovereignTreasury,s),m=d.publicMandate;
+ if(!t||!m||d.kind!=='doctrine'||!d.doctrineId||m.sourceId!=='directive:supreme_decree:'+d.doctrineId||m.owner!==s.id||m.route!==t.route||m.office!==t.jobId||m.siteId!==t.siteId||m.polity!==t.polity||m.year!==s.currentYear||d.enactedYear!==m.year||d.factionId!==t.polity||
+    !(s.galacticState?.activeGalacticDecrees??[]).some(x=>x===d||x.id===d.id&&x.doctrineId===d.doctrineId&&JSON.stringify(x.publicMandate)===JSON.stringify(m)))return s;
+ const matches=t.history.filter(r=>r.kind==='expense'&&r.sourceId===m.sourceId&&r.year===m.year);
+ if(matches.length!==1||matches[0].kind!=='expense'||matches[0].ratifiedDoctrineId!==undefined||matches[0].ratifiedRecordId!==undefined)return s;
+ const history=t.history.map(r=>r===matches[0]?{...r,ratifiedDoctrineId:d.doctrineId,ratifiedRecordId:d.id}:r);
+ const next={...s,sovereignTreasury:{...t,history}};
+ return hasSovereignRatifiedDoctrine(next,d)?next:s;
+}
+
 /** A same-life fork rebinds only previously funded policy records, never a
  * fabricated imported mandate. The historical source receipt remains intact. */
 export function forkSovereignPublicMandates(before:Life,after:Life):GalacticTimelineState|undefined{
@@ -162,7 +201,7 @@ export function forkSovereignPublicMandates(before:Life,after:Life):GalacticTime
  type Mandate={owner:string;route:string;office:string;siteId:string;polity:string;sourceId:string;year:number};
  return {...g,activeGalacticDecrees:g.activeGalacticDecrees.map(d=>{
   const m=(d as typeof d&{publicMandate?:Mandate}).publicMandate;
-  if(!m||m.owner!==before.id||m.route!==t.route||![t,...(t.prior??[])].some(a=>a.jobId===m.office&&a.siteId===m.siteId&&a.polity===m.polity&&a.history.some(r=>r.kind==='expense'&&r.sourceId===m.sourceId&&r.year===m.year)))return d;
+  if(!m||m.owner!==before.id||m.route!==t.route||d.kind==='doctrine'&&!hasSovereignRatifiedDoctrine(before,d,true)||![t,...(t.prior??[])].some(a=>a.jobId===m.office&&a.siteId===m.siteId&&a.polity===m.polity&&a.history.some(r=>r.kind==='expense'&&r.sourceId===m.sourceId&&r.year===m.year)))return d;
   return {...d,publicMandate:{...m,route:after.timeline?.id??after.id}};
  })};
 }

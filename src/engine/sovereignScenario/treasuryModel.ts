@@ -1,7 +1,7 @@
 /** Pure public-account receipt math and historical validation. No regional,
  * settlement, command, or current-office UI imports: dependent economy/estate
  * readers use this lower layer without recursing through government actions. */
-import type { CharacterState as Life } from '../types';
+import type { CharacterState as Life,GalacticDecreeRecord } from '../types';
 import { getLifeDifficulty, difficultyPolicy, type LifeDifficulty } from '../difficulty';
 import { sovereignScenarioRecord, sovereignScenarioDefinition } from './model';
 import { agendaPublicCost } from '../sovereign/templates';
@@ -19,7 +19,7 @@ export type PublicAnnualReceipt={kind:'annual';year:number;opening:PublicBalance
 type CouncilMemberProof={id:string;affinity:number;identityKey?:string;appointmentYear?:number;role?:'advisor'|'comptroller'};
 export type CouncilApproval={officeKey?:string;councilRevision?:number;members:[CouncilMemberProof,CouncilMemberProof];standing:number;stability:number;corruption:number};
 export type PublicActionReceipt={kind:'action';year:number;id:PublicAction;opening:PublicBalance;closing:PublicBalance;publicDebit:number;privateDelta:number;serviceEffect:number;approved:number;approvalProof?:CouncilApproval};
-export type PublicExpenseReceipt={kind:'expense';year:number;sourceId:string;opening:PublicBalance;closing:PublicBalance;publicDebit:number};
+export type PublicExpenseReceipt={kind:'expense';year:number;sourceId:string;opening:PublicBalance;closing:PublicBalance;publicDebit:number;ratifiedDoctrineId?:string;ratifiedRecordId?:string};
 export type PublicReceipt=PublicAnnualReceipt|PublicActionReceipt|PublicExpenseReceipt;
 export type PublicExpenseQuote={owner:string;route:string;year:number;office:string;polity:string;siteId:string;sourceId:string;cost:number;eligible:boolean;reason:string;signature:string};
 
@@ -73,7 +73,7 @@ function proofEqual(a:CouncilApproval|undefined,b:CouncilApproval|undefined){ret
 export function equalReceipt(a:PublicReceipt,b:PublicReceipt):boolean {
  if(a.kind!==b.kind||a.year!==b.year||!eq(a.opening,b.opening)||!eq(a.closing,b.closing))return false;
  if(a.kind==='annual'&&b.kind==='annual')return a.revenue===b.revenue&&a.mandatory===b.mandatory&&a.serviceDue===b.serviceDue&&a.servicePaid===b.servicePaid&&a.salaryDue===b.salaryDue&&a.salaryPaid===b.salaryPaid&&a.discretionary===b.discretionary&&a.detained===b.detained&&a.away===b.away&&a.cabinetRevenue===b.cabinetRevenue&&a.cabinetUpkeep===b.cabinetUpkeep&&a.reformRevenue===b.reformRevenue&&a.reformSavings===b.reformSavings&&JSON.stringify(a.cabinet)===JSON.stringify(b.cabinet);
- if(a.kind==='expense'&&b.kind==='expense')return a.sourceId===b.sourceId&&a.publicDebit===b.publicDebit;
+ if(a.kind==='expense'&&b.kind==='expense')return a.sourceId===b.sourceId&&a.publicDebit===b.publicDebit&&a.ratifiedDoctrineId===b.ratifiedDoctrineId&&a.ratifiedRecordId===b.ratifiedRecordId;
  if(a.kind==='action'&&b.kind==='action')return a.id===b.id&&a.publicDebit===b.publicDebit&&a.privateDelta===b.privateDelta&&a.serviceEffect===b.serviceEffect&&a.approved===b.approved&&proofEqual(a.approvalProof,b.approvalProof);
  return false;
 }
@@ -115,17 +115,30 @@ function readFiscal(raw:unknown,t:SovereignTreasury,year:number,h:PublicReceipt[
  for(const x of raw){
   if(!x||typeof x.sourceId!=='string'||!Number.isSafeInteger(x.year)||x.year>=year||result.some(r=>r.sourceId===x.sourceId))return;
   const d=doctrineDefs.find(d=>'directive:supreme_decree:'+d.id===x.sourceId);
-  if(!d||!h.some(r=>r.kind==='expense'&&r.sourceId===x.sourceId&&r.year===x.year)||x.modifier!==Math.round(d.annualCreditBase+(t.officeSalary??0)*d.salaryScaleFactor))return;
+  if(!d||!h.some(r=>r.kind==='expense'&&r.sourceId===x.sourceId&&r.year===x.year&&r.ratifiedDoctrineId===d.id&&validRatifiedMarker(r))||x.modifier!==Math.round(d.annualCreditBase+(t.officeSalary??0)*d.salaryScaleFactor))return;
   result.push({sourceId:x.sourceId,year:x.year,modifier:x.modifier});
  }
  return result;
 }
+// A paid application is not policy enactment: failed ratification retains its
+// actual charge but cannot establish an active recurring fiscal receipt.
+function validRatifiedMarker(r:PublicExpenseReceipt):boolean{
+ return typeof r.ratifiedDoctrineId==='string'&&doctrineDefs.some(d=>d.id===r.ratifiedDoctrineId)&&r.sourceId==='directive:supreme_decree:'+r.ratifiedDoctrineId&&
+ typeof r.ratifiedRecordId==='string'&&r.ratifiedRecordId.startsWith('decree_'+r.year+'_')&&/^[1-9][0-9]*$/.test(r.ratifiedRecordId.slice(('decree_'+r.year+'_').length))&&r.ratifiedRecordId.length<80;
+}
+function confirmedDoctrine(s:Life,t:SovereignTreasury,d:GalacticDecreeRecord):boolean{
+ const m=d.publicMandate;
+ if(!m||d.kind!=='doctrine'||m.owner!==s.id||m.route!==t.route||m.office!==t.jobId||m.siteId!==t.siteId||m.polity!==t.polity||d.factionId!==t.polity||d.enactedYear!==m.year)return false;
+ const def=doctrineDefs.find(q=>'directive:supreme_decree:'+q.id===m.sourceId&&q.id===d.doctrineId&&q.eraIds.some(e=>e==='all'||e===s.eraId)&&q.factionIds.some(f=>f==='all'||f===t.polity));
+ return !!def&&t.history.some(r=>r.kind==='expense'&&r.sourceId===m.sourceId&&r.year===m.year&&r.ratifiedDoctrineId===def.id&&r.ratifiedRecordId===d.id&&validRatifiedMarker(r));
+}
+export function hasSovereignRatifiedDoctrine(s:Life,d:GalacticDecreeRecord,includePrior=false):boolean{
+ const t=readSovereignTreasury(s.sovereignTreasury,s);return !!t&&(includePrior?[t,...(t.prior??[])]:[t]).some(a=>confirmedDoctrine(s,a,d));
+}
 export function currentFiscal(s:Life,t:SovereignTreasury,year:number):PublicPolicyFiscal[]{
  const raw=(s.galacticState?.activeGalacticDecrees??[]).flatMap(d=>{
-   const m=(d as typeof d&{publicMandate?:{owner:string;route:string;office:string;siteId:string;polity:string;sourceId:string;year:number}}).publicMandate;
-   if(!m||m.owner!==s.id||m.route!==t.route||m.office!==t.jobId||m.siteId!==t.siteId||m.polity!==t.polity)return [];
-   const def=doctrineDefs.find(q=>'directive:supreme_decree:'+q.id===m.sourceId&&q.id===d.doctrineId&&q.eraIds.some(e=>e==='all'||e===s.eraId)&&q.factionIds.some(f=>f==='all'||f===t.polity));
-   if(!def||!t.history.some(r=>r.kind==='expense'&&r.sourceId===m.sourceId&&r.year===m.year))return [];
+   if(!confirmedDoctrine(s,t,d))return [];
+   const m=d.publicMandate!,def=doctrineDefs.find(q=>'directive:supreme_decree:'+q.id===m.sourceId)!;
    return [{sourceId:m.sourceId,year:m.year,modifier:Math.round(def.annualCreditBase+(t.officeSalary??0)*def.salaryScaleFactor)}];
  });
  return readFiscal(raw,t,year,t.history)??[];
@@ -148,7 +161,9 @@ export function readSovereignTreasury(raw:unknown,s:Life):SovereignTreasury|unde
    if(!r||!Number.isSafeInteger(r.year)||r.year<lastYear||r.year>s.currentYear||(q.r.endedYear!==undefined&&r.year>q.r.endedYear&&(r.kind!=='action'||r.id!=='restitute'))||!validBalance(r.opening)||!validBalance(r.closing)||!eq(r.opening,b))return;
    let expected:PublicReceipt|undefined;
    if(r.kind==='annual'){if(r.year!==lastAnnual+1||typeof r.detained!=='boolean'||r.away!==undefined&&r.away!==true)return;const fiscal=r.cabinet===undefined?undefined:readFiscal(r.cabinet,t,r.year,h);if(r.cabinet!==undefined&&!fiscal)return;expected=annualFrom(s,b,r.year,h,r.detained,q,fiscal,r.away===true);lastAnnual=r.year;}
-   else if(r.kind==='expense'){if(r.year!==lastAnnual||sameExpenseYear(h,r.year,r.sourceId))return;const cost=sourceCost(r.sourceId,t.officeSalary??0,t.rankTier??sovereignScenarioDefinition(sovereignScenarioRecord(s)?.templateId)?.rankTier??0,t.source==='earned');if(cost===undefined||cost!==r.publicDebit)return;expected=expenseMath(b,r.year,r.sourceId,cost,q);}
+   else if(r.kind==='expense'){if(r.year!==lastAnnual||sameExpenseYear(h,r.year,r.sourceId))return;const cost=sourceCost(r.sourceId,t.officeSalary??0,t.rankTier??sovereignScenarioDefinition(sovereignScenarioRecord(s)?.templateId)?.rankTier??0,t.source==='earned');if(cost===undefined||cost!==r.publicDebit)return;const expense=expenseMath(b,r.year,r.sourceId,cost,q);
+    if(r.ratifiedDoctrineId!==undefined||r.ratifiedRecordId!==undefined){if(!expense||!validRatifiedMarker(r))return;expected={...expense,ratifiedDoctrineId:r.ratifiedDoctrineId,ratifiedRecordId:r.ratifiedRecordId};}
+    else expected=expense;}
    else if(r.kind==='action'){if(q.earned&&r.id!=='fiscal-reform'||!ids.includes(r.id)||(r.id!=='restitute'&&r.year!==lastAnnual)||(perYear.get(r.year)??[]).some(x=>x.id===r.id)||r.id==='fiscal-reform'&&h.some(x=>x.kind==='action'&&x.id==='fiscal-reform'))return;if(r.id==='approve-compensation'&&(!r.approvalProof||!historicalCouncilApprovalValid(s,r.approvalProof,r.year)))return;expected=actionMath(s,b,r.year,r.id,r.serviceEffect,q,r.approvalProof);}
    if(!expected||!equalReceipt(expected,r))return;
    h.push(expected);if(expected.kind==='action')perYear.set(expected.year,[...(perYear.get(expected.year)??[]),expected]);b=expected.closing;lastYear=r.year;
@@ -166,4 +181,3 @@ export function hasSovereignPublicExpenseReceipt(s:Life,sourceId:string,year:num
 export function sovereignRestitutionDue(s:Life):number{
  const t=readSovereignTreasury(s.sovereignTreasury,s);return t?[t,...(t.prior??[])].reduce((total,a)=>total+a.balance.restitutionDue,0):0;
 }
-

@@ -672,9 +672,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       <div>
                         Term:{' '}
                         <strong>
-                          {session.status === 'historic_accord'&&!session.publicOffice
-                            ? 'Permanent (Dynastic)'
-                            : `${selectedTreaty?.durationYears ?? 8} Galactic Years`}
+                          {session.publicOffice?(selectedTreaty?selectedTreaty.durationYears+' Galactic Years':'Term confirmed on settlement'):'Actual term confirmed on settlement'}
                         </strong>
                       </div>
                       <div>
@@ -689,14 +687,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                         </strong>
                       </div>
                       <div>
-                        Divergence Ripple:{' '}
-                        <strong>
-                          +
-                          {session.status === 'historic_accord'
-                            ? session.projectedDivergenceBonus + 6
-                            : session.projectedDivergenceBonus}
-                          % Thread Pressure
-                        </strong>
+                        {session.publicOffice?'Actual local consent; implementation separately quoted':<>Divergence Ripple: <strong>+{session.status==='historic_accord'?session.projectedDivergenceBonus+6:session.projectedDivergenceBonus}% Thread Pressure</strong></>}
                       </div>
                     </div>
                   ) : (
@@ -1052,9 +1043,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                            {tr.grade === 'historic_accord'
-                              ? 'Permanent Historic Accord'
-                              : `${tr.remainingYears} yr remaining`}
+                            {tr.remainingYears===null?'Recorded perpetual legacy accord':tr.remainingYears+' yr remaining'}
                             {' · '}
                             {tr.targetFactionName}
                             {' · '}
