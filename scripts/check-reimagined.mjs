@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { mkdir, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 import { preview } from 'vite';
 
@@ -457,12 +458,32 @@ try {
   }
   // An 8.0 workplace record with no contact ID. Respond on My Life, then spend the reference in Career.
   {
-    const pilot=JSON.parse(await readFile('scripts/fixtures/fleet.json','utf8'));
+    // Preserve the old letter's intentionally absent actor/source. The current
+    // job and team, however, must be real and documented for a new case/raise.
+    const pilot=JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',`
+      import assert from 'node:assert/strict';
+      import {readFileSync} from 'node:fs';
+      import {buildCatalogForEra} from './src/engine/testCatalog.ts';
+      import {applyForJob} from './src/engine/engine.ts';
+      import {actualCareerStation,localCareerContacts} from './src/engine/careerNetwork.ts';
+      import {meetWorkplaceTeam} from './src/engine/workplace/team.ts';
+      const original=JSON.parse(readFileSync('scripts/fixtures/fleet.json','utf8'));
+      const catalog=buildCatalogForEra(original.eraId);
+      const hired=applyForJob({...original,age:original.age-1,currentYear:original.currentYear-1},'gcw_reb_cell_courier',catalog);
+      assert.ok(hired.success,hired.message);
+      const elapsed={...hired.state,age:original.age,currentYear:original.currentYear};
+      const met=meetWorkplaceTeam(elapsed,catalog);
+      assert.ok(met.success,met.message);
+      const station=actualCareerStation(met.state,catalog);
+      assert.ok(station);assert.equal(station.startedYear,original.currentYear-1);
+      assert.equal(station.employer.planetId,original.currentPlanetId);
+      assert.equal(localCareerContacts(met.state,catalog).length,3);
+      console.log(JSON.stringify(met.state));
+    `],{encoding:'utf8',maxBuffer:12*1024*1024}));
     page = await newTouchPage({ timeout: 12000 });
     await page.addInitScript(state=>{
       Math.random=()=>.96;
       const key='sw_life_sim_save_slots_v2';
-      state.currentJobId='gcw_reb_cell_courier';
       state.yearsInCurrentJob=1;
       state.promotionMerit=12;
       state.workplace={
@@ -533,22 +554,41 @@ try {
     assert.equal(await byId('wm-toggle').getAttribute('aria-expanded'),'true');
     await byId('wm-bold').waitFor();
     await tap('wm-next');
+    const readWorkState=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
+    const beforeReply=await readWorkState();
     await tap('wm-crew');
     assert.match(await byId('wm-result').innerText(),/Raise reference/);
     await tap('wm-done');
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.workplace.memories[0]?.reply?.action==='crew');
+    const afterReply=await readWorkState();
+    assert.equal(afterReply.credits,beforeReply.credits);
+    assert.equal(afterReply.actionsRemaining,beforeReply.actionsRemaining-1);
+    assert.equal(afterReply.promotionMerit,beforeReply.promotionMerit);
     await tap('wm-collaborate');
     await page.waitForFunction(()=>{
       const wp=JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.workplace;
       return wp.memories[0]?.reply?.action==='crew' && wp.activeArc?.choice==='collaborate';
     });
+    const afterCase=await readWorkState();
+    assert.equal(afterCase.credits,afterReply.credits);
+    assert.equal(afterCase.actionsRemaining,afterReply.actionsRemaining);
+    const actor=afterCase.relationships.find(r=>r.id===afterCase.workplace.activeArc.counterpartId);
+    assert.ok(actor?.alive&&actor.currentPlanetId===afterCase.currentPlanetId);
+    assert.equal(actor.workplaceEmployer,afterCase.careerNetwork.active.id);
+    assert.equal(afterCase.workplace.activeArc.appointment.jobId,afterCase.currentJobId);
     await page.reload();
     await tap('title-continue-btn');
     await tap('mobile-tab-path');
     await tap('path-subtab-duty');
     assert.match(await byId('raise-forecast').innerText(),/1 reference/);
+    const beforeRaise=await readWorkState();
     await tap('workplace-negotiate-raise');
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state.workplace.memories[0].reply.used);
     assert.ok(await byId('workplace-negotiate-raise').isDisabled());
+    const afterRaise=await readWorkState();
+    assert.equal(afterRaise.actionsRemaining,beforeRaise.actionsRemaining-1);
+    assert.equal(afterRaise.credits,beforeRaise.credits); // fixed .96 roll declines the raise
+    assert.equal(afterRaise.promotionMerit,beforeRaise.promotionMerit);
     await byId('workplace-memories').locator('summary').tap();
     assert.match(await byId('record-credit_theft').innerText(),/cadet/);
     await page.close();

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { preview } from 'vite';
 const { chromium } = createRequire(process.env.BROWSER_DEPS || import.meta.url)('playwright-core');
 const port = Number(process.env.PORT || 4268);
@@ -16,6 +17,24 @@ const heldHistory=(state,job,years)=>{
   assert.ok(!job.requirements.planetIds?.length||job.requirements.planetIds.includes(state.currentPlanetId));
   return [{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:state.currentYear-years,endYear:null,yearsServed:years}];
 };
+// These are deliberately accelerated appointments, not organic promotions.
+// Canonical test helper establishes the exact existing local station without
+// adding career work, operation receipts, merit, funds or qualifying progress.
+const documented=(state)=>JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',`
+  import assert from 'node:assert/strict';
+  import {readFileSync} from 'node:fs';
+  import {buildCatalogForEra} from './src/engine/testCatalog.ts';
+  import {withFixtureCurrentAppointment} from './src/testing/careerProofFixture.ts';
+  import {actualCareerStation} from './src/engine/careerNetwork.ts';
+  const before=JSON.parse(readFileSync(0,'utf8')),catalog=buildCatalogForEra(before.eraId);
+  const after=withFixtureCurrentAppointment(before,catalog),station=actualCareerStation(after,catalog);
+  assert.ok(station);assert.equal(station.job.id,before.currentJobId);
+  assert.equal(station.employer.planetId,before.currentPlanetId);
+  assert.deepEqual(after.careerHistory,before.careerHistory);
+  assert.equal(after.credits,before.credits);assert.equal(after.promotionMerit,before.promotionMerit);
+  assert.equal(after.actionsRemaining,before.actionsRemaining);assert.deepEqual(after.apexPromotionProof,before.apexPromotionProof);
+  console.log(JSON.stringify(after));
+`],{input:JSON.stringify(state),encoding:'utf8',maxBuffer:12*1024*1024}));
 const baseJob=apexJobs.find(j=>j.id==='gcw_reb_alliance_general');
 const life = {
   ...fixture, name: 'Career Navigation QA', age: 38, currentJobId: 'gcw_reb_alliance_general',
@@ -33,7 +52,7 @@ try {
   await ctx.addInitScript(state => {
     localStorage.setItem('sw_life_sim_save_slots_v2', JSON.stringify({ slot_1: { slotId: 'slot_1', updatedAt: new Date().toISOString(), state } }));
     localStorage.setItem('gc_nav_prefs_v2', JSON.stringify({ initialized: true, lastSubTabs: { path: 'supremacy' }, simpleMode: true }));
-  }, life);
+  }, documented(life));
   const page = await ctx.newPage(); page.setDefaultTimeout(25000); page.on('pageerror', e => errors.push(e.message));
   const id = n => page.getByTestId(n);
   async function selected(n) { assert.equal(await id(n).getAttribute('aria-selected'), 'true', n + ' should remain selected'); }
@@ -101,7 +120,7 @@ try {
   await apexContext.addInitScript(state=>{
     localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
-  },apexLife);
+  },documented(apexLife));
   const apexPage=await apexContext.newPage();apexPage.setDefaultTimeout(25000);
   apexPage.on('pageerror',e=>errors.push(e.message));
   const aid=n=>apexPage.getByTestId(n);
@@ -126,7 +145,7 @@ try {
   await midContext.addInitScript(state=>{
     localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
-  },{...apexLife,currentJobId:mid.id,highestRankTier:mid.rankTier,careerHistory:heldHistory(apexLife,mid,12),acknowledgedSupremacyTier:0});
+  },documented({...apexLife,currentJobId:mid.id,highestRankTier:mid.rankTier,careerHistory:heldHistory(apexLife,mid,12),acknowledgedSupremacyTier:0}));
   const midPage=await midContext.newPage();midPage.setDefaultTimeout(25000);midPage.on('pageerror',e=>errors.push(e.message));
   const midId=n=>midPage.getByTestId(n);
   await midPage.goto(base);await midId('title-continue-btn').click();await midId('mobile-tab-path').click();
@@ -166,7 +185,7 @@ try {
       // Seed only once; a later reload must retain the actual earned work.
       if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
       localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
-    },state);
+    },documented(state));
     const p=await ctx.newPage();p.setDefaultTimeout(25000);p.on('pageerror',e=>errors.push(e.message));
     const id=n=>p.getByTestId(n);
     async function openCareer(){await id('title-continue-btn').click();await id('mobile-tab-path').click();if(!(await id('promotion-branches-section').count()))await id('path-subtab-duty').click();}
@@ -222,7 +241,7 @@ try {
   await capContext.addInitScript(state=>{
     if(!localStorage.getItem('sw_life_sim_save_slots_v2'))localStorage.setItem('sw_life_sim_save_slots_v2',JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state}}));
     localStorage.setItem('gc_nav_prefs_v2',JSON.stringify({initialized:true,lastSubTabs:{path:'assignment'},simpleMode:true}));
-  },capLife);
+  },documented(capLife));
   const capPage=await capContext.newPage();capPage.setDefaultTimeout(25000);capPage.on('pageerror',e=>errors.push(e.message));
   const capId=n=>capPage.getByTestId(n),readCap=()=>capPage.evaluate(()=>JSON.parse(localStorage.getItem('sw_life_sim_save_slots_v2')).slot_1.state);
   const capMessage=/Personal ceiling 55; required 60\+.*Ordinary training alone cannot reach it/;
