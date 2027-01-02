@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig,type Plugin} from 'vite';
+import {createHash} from 'node:crypto';
+import {createOfflineAssetManifest} from './scripts/offline-asset-manifest.mjs';
+import {installedCacheName,offlineShellCacheId,OFFLINE_SHELL_MANIFEST_PATH,OFFLINE_SHELL_WORKER_PATH,type OfflineShellFile,type OfflineShellManifest} from './src/engine/offlineCatalogContract';
 
 const ENGINE_SYSTEMS_CHUNK = new Set([
   'acePerksEngine',
@@ -47,12 +50,59 @@ const ENGINE_SYSTEMS_CHUNK = new Set([
   'youthEngine',
 ]);
 
+// Only ordinary UI/gameplay chunks and their real static dependency closure
+// are core. Explicit heavy optional roots remain lazy unless some ordinary
+// module actually needs them as a static import.
+const isOptionalShellRoot=(file:string)=>/\/(?:vendor-three|GalaxyHolomap3DModal|engine-minigames|MinigameModal|Practice)-/i.test(file);
+function offlineCoreShellPlugin(id:string):Plugin{
+ return {
+  name:'galactic-offline-core-shell',
+  apply:'build',
+  enforce:'post',
+  generateBundle(_opts,bundle){
+   const required=new Set<string>();
+   const visit=(file:string)=>{
+    if(required.has(file))return;
+    const entry=bundle[file];if(!entry)throw Error('Missing required offline shell dependency '+file);
+    required.add(file);
+    if(entry.type==='chunk'){
+     entry.imports.forEach(visit);
+     const metadata=(entry as typeof entry&{viteMetadata?:{importedCss?:Set<string>}}).viteMetadata;
+     metadata?.importedCss?.forEach(visit);
+    }
+   };
+   for(const entry of Object.values(bundle)){
+    if(entry.type==='chunk'&&(entry.isEntry||!isOptionalShellRoot('/'+entry.fileName)))visit(entry.fileName);
+    else if(entry.type==='asset'&&(/\.css$/i.test(entry.fileName)||entry.fileName==='index.html'))visit(entry.fileName);
+   }
+   if(!required.has('index.html'))throw Error('The exact core shell HTML was not emitted.');
+   const files:OfflineShellFile[]=[...required].sort().map(file=>{
+    const item=bundle[file];
+    const raw=item.type==='chunk'?item.code:item.source;
+    const bytes=typeof raw==='string'?Buffer.from(raw,'utf8'):Buffer.from(raw);
+    const sha256=createHash('sha256').update(bytes).digest('hex');
+    return {path:file,sha256,bytes:bytes.length};
+   });
+   const manifest:OfflineShellManifest={schema:1,id,files};
+   this.emitFile({type:'asset',fileName:OFFLINE_SHELL_MANIFEST_PATH,source:JSON.stringify(manifest)});
+   // Imported by generated Workbox SW; exact active controller can identify
+   // itself without inspecting an unstable Workbox cache name from another build.
+   this.emitFile({type:'asset',fileName:OFFLINE_SHELL_WORKER_PATH,source:'self.addEventListener("message",function(event){if(event.data&&event.data.type==="GC_OFFLINE_SHELL_ID"&&event.ports&&event.ports[0])event.ports[0].postMessage({type:"GC_OFFLINE_SHELL_ID",id:'+JSON.stringify(id)+'});});'});
+  },
+ };
+}
+
 export default defineConfig(() => {
+  const offlineManifest=createOfflineAssetManifest(import.meta.dirname);
+  const installedCache=installedCacheName(offlineManifest.id);
+  const scopedRuntime=(name:string)=>'galactic-chronicle-'+name+'-'+offlineManifest.id;
   return {
+    define:{__GC_OFFLINE_MANIFEST__:JSON.stringify(offlineManifest)},
     base: './',
     plugins: [
       react(),
       tailwindcss(),
+      offlineCoreShellPlugin(offlineManifest.id),
       VitePWA({
         registerType: 'prompt',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
@@ -89,42 +139,44 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          cacheId: 'galactic-chronicle-v411',
-          cleanupOutdatedCaches: true,
+          cacheId: offlineShellCacheId(offlineManifest.id),
+          importScripts:[OFFLINE_SHELL_WORKER_PATH],
+          // Workbox's default cleanup removes every prior scoped shell
+          // during activate. Retain rollback version until actual playReady.
+          cleanupOutdatedCaches: false,
           clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          // Precache only the lean boot shell, icons, and core gameplay runtime;
-          // lazy modals, 3D maps, minigame packs, and scene art cache offline on first visit.
+          // Build output determines the exact ordinary core shell. Workbox
+          // receives the generated closure list, plus installation icons.
           globPatterns: [
-            'index.html',
-            'manifest.webmanifest',
-            'icon.svg',
-            'pwa-*.png',
-            'apple-touch-icon.png',
-            'assets/index-*.{js,css}',
-            'assets/vendor-react-*.js',
-            'assets/vendor-icons-*.js',
-            'assets/vendor-capacitor-*.js',
-            'assets/TitleScreen-*.js',
-            'assets/LifePanel-*.js',
-            'assets/CharacterAvatar-*.js',
-            'assets/VitalsSidebar-*.js',
-            'assets/TacticalVitalsRibbon-*.js',
-            'assets/engine-*.js',
-            'assets/catalog-factions-eras-*.js',
-            'assets/catalog-life-*.js',
+            'index.html','manifest.webmanifest','icon.svg','pwa-*.png','apple-touch-icon.png',
+            OFFLINE_SHELL_MANIFEST_PATH,OFFLINE_SHELL_WORKER_PATH,'assets/*.js','assets/*.css',
           ],
-          globIgnores: [
-            '**/vendor-three-*',
-            '**/GalaxyHolomap3DModal-*',
-            '**/engine-minigames-*',
-          ],
+          manifestTransforms:[async entries=>{
+            const dist=path.resolve(import.meta.dirname,'dist'),shellPath=path.join(dist,OFFLINE_SHELL_MANIFEST_PATH);
+            const shell=JSON.parse(fs.readFileSync(shellPath,'utf8')) as OfflineShellManifest;
+            // Vite's late import-analysis/preload transforms can alter chunk
+            // bytes after our dependency closure was gathered. Hash actual
+            // emitted files here, before Workbox serializes its revision list.
+            const finalShell={...shell,files:shell.files.map(file=>{
+               const bytes=fs.readFileSync(path.join(dist,file.path));
+               return {path:file.path,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length};
+            })};
+            const finalBytes=JSON.stringify(finalShell);
+            fs.writeFileSync(shellPath,finalBytes);
+            const core=new Set(shell.files.map(f=>f.path));
+            const all=new Set(entries.map(e=>e.url.replace(/^\.\//,'')));
+            if([...core].some(p=>!all.has(p))||!all.has(OFFLINE_SHELL_MANIFEST_PATH))throw Error('Workbox must precache every required core shell file.');
+            const revision=createHash('sha256').update(finalBytes).digest('hex');
+            const filtered=entries.filter(e=>{const name=e.url.replace(/^\.\//,'');return !name.startsWith('assets/')||core.has(name);}).map(e=>e.url.replace(/^\.\//,'')===OFFLINE_SHELL_MANIFEST_PATH?{...e,revision}:e);
+            return {manifest:filtered,warnings:[]};
+          }],
           runtimeCaching: [
             {
               urlPattern: /\/assets\/.*\.(?:js|css)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'galactic-chronicle-lazy-chunks-v1',
+                cacheName: scopedRuntime('lazy-chunks'),
                 expiration: {
                   maxEntries: 180,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -137,7 +189,7 @@ export default defineConfig(() => {
               urlPattern: /\/art\/.*\.webp$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'galactic-chronicle-art-webp-v1',
+                cacheName: scopedRuntime('art-webp'),
                 expiration: {
                   maxEntries: 360,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -146,11 +198,24 @@ export default defineConfig(() => {
                 cacheableResponse: { statuses: [0, 200] },
               },
             },
+            // Exact versioned catalog requests and stamped authored banners
+            // use the same durable namespace as the manual installer. No
+            // age/entry/quota purge policy silently evicts an installed pack.
+            // Installer fetches explicitly bypass both this and runtime
+            // routes, and verifies bytes before writing canonical keys.
             {
-              urlPattern: /\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i,
+              urlPattern: ({url,sameOrigin})=>sameOrigin&&!url.searchParams.has('__gc_install')&&(
+                /\/data\/[^/]+\.json$/i.test(url.pathname)&&url.searchParams.has('gc')||
+                /\/src\/assets\/images\/era_[a-z0-9_]+\.jpg$/i.test(url.pathname)
+              ),
+              handler:'CacheFirst',
+              options:{cacheName:installedCache,cacheableResponse:{statuses:[200]}},
+            },
+            {
+              urlPattern: ({url,sameOrigin})=>sameOrigin&&!url.searchParams.has('__gc_install')&&/\/(?:src\/)?assets\/.*\.(?:png|jpg|jpeg|svg|webp)$/i.test(url.pathname),
               handler: 'CacheFirst',
               options: {
-                cacheName: 'galactic-chronicle-starbound-art',
+                cacheName: scopedRuntime('starbound-art'),
                 expiration: {
                   maxEntries: 96,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -160,10 +225,10 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\/data\/.*\.json$/i,
+              urlPattern: ({url,sameOrigin})=>sameOrigin&&!url.searchParams.has('__gc_install')&&/\/data\/.*\.json$/i.test(url.pathname),
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'galactic-chronicle-data-cache-v2',
+                cacheName: scopedRuntime('legacy-data'),
                 networkTimeoutSeconds: 5,
                 expiration: {
                   maxEntries: 80,
