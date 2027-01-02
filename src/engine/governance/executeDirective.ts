@@ -37,9 +37,8 @@ import {
   selectTargetPlanetForAnnexation,getDirectiveAuthorityProfile,publicDirective,getDirectivePublicExpenseSignature,
 } from './directives';
 import { generatePreservedRegimeAlternateEra, generateProceduralAlternateEra } from './alternateEras';
-import { quoteSovereignPublicExpense,spendSovereignPublicExpense } from '../sovereignScenario/treasury';
+import { quoteSovereignPublicExpense,spendSovereignPublicExpense,recordSovereignRatifiedDoctrine } from '../sovereignScenario/treasury';
 import { lifeDecisionBusy } from '../lifeAvailability';
-import {recordSovereignRatifiedDoctrine} from '../sovereignScenario/treasuryModel';
 
 /**
  * Executes a tier-scaled Galactic Command & Sovereignty Directive.
@@ -627,12 +626,7 @@ export function executeGalacticDirective(
       nextStats[directive.primaryStat] = clamp(nextStats[directive.primaryStat] + 2, 0, 100);
     }
 
-    return {
-      success: true,
-      outcome: 'success',
-      triggeredCrisisEventId: pyrrhicEventId,
-      message: `Ratified "${chosenDoc.title}" (${fiscalText}).${swapText}${pyrrhicNote ? ' Regime Scrutiny sparked a Crisis!' : ''}`,
-      state: recordSovereignRatifiedDoctrine({
+    const nextState:CharacterState={
         ...apDir.state,
         credits: postCostCredits,
         factionRep: workingRep,
@@ -650,8 +644,11 @@ export function executeGalacticDirective(
         },
         galacticState: postGalacticState,
         chronicle: prependChronicle(okEntry, workingChronicle),
-      },decreeRecord),
     };
+    const marked=recordSovereignRatifiedDoctrine(nextState,decreeRecord);
+    if(marked===nextState)return {state,success:false,outcome:'blocked',message:'Public ratification could not be recorded. No change was committed.'};
+    return {success:true,outcome:'success',triggeredCrisisEventId:pyrrhicEventId,
+      message:`Ratified "${chosenDoc.title}" (${fiscalText}).${swapText}${pyrrhicNote?' Regime Scrutiny sparked a Crisis!':''}`,state:marked};
   }
 
   // Standard & High-Tier Directives
