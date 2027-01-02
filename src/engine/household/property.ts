@@ -2,6 +2,9 @@ import type { RngFn } from '../enginePrimitives';
 import { clampRange as clamp } from '../limits';
 import {lifeDecisionBusy} from '../lifeAvailability';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
+import { governingAppointment, isGoverningRuler } from '../governance/historicalAuthority';
+import { quoteSovereignPublicExpense, spendSovereignPublicExpense } from '../sovereignScenario/treasury';
+import { spendActionPoint } from '../actionPoints';
 import {getTierAuthorityProfile} from '../governance/authority';
 import {findJobInStateOrCatalog} from '../governance/registry';
 import {isElectedOfficeJobId,isPoliticalCatalogJob,makeElectedOfficeJobId} from '../elections/office';
@@ -21,15 +24,17 @@ import { OVERHAUL_CATALOG, appendChronicle, ensureLivingOverhaulState } from './
 // 5. POLITICS 2.0 — AUTHORITARIAN STATECRAFT & REGIME DECREES (TIER 12+)
 // ============================================================================
 
-/** Legacy statecraft remains an ordinary appointment feature, not a shortcut
- * into a scenario-owned public treasury or a reward from historical rank.
+/** Executive statecraft requires a verified ruling appointment and public funds,
+ * not a historical title or household cash.
  * The same quote guards both the visible controls and actual settlement. */
 export function getRegimeDecreeOverview(state:CharacterState,catalog:GameCatalog) {
   const unavailable=(reason:string)=>({rankTier:0,eligible:false,reason});
   const office=(()=>{
     if(!state.alive||state.prison||state.retirement)return unavailable('An active, living office holder is required.');
     if(state.age<AGE_GATES.SENATE_FLOOR_POLITICS)return unavailable(`Executive regime decrees require Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`);
-    if(isScenarioCurrentJob(state))return unavailable('Use the Sovereign Room and its actual public treasury. Legacy private regime decrees are unavailable in a scenario office.');
+    const appointment=governingAppointment(state,catalog);
+    if(!appointment||!isGoverningRuler(state,catalog))return unavailable('Requires a verified ruling appointment at the lawful seat.');
+    if(isScenarioCurrentJob(state))return unavailable('Use the Sovereign Room and its public statecraft.');
     if(lifeDecisionBusy(state)||state.pendingProceduralEvent)return unavailable('Resolve the current required decision before issuing a decree.');
     const job=findJobInStateOrCatalog(state,catalog,state.currentJobId);
     const noOffice='Requires a current eligible political office at Tier XII+. A former title or historical rank does not confer authority.';
@@ -57,13 +62,13 @@ export function getRegimeDecreeOverview(state:CharacterState,catalog:GameCatalog
   })();
   const ovh=ensureLivingOverhaulState(state);
   const choices=OVERHAUL_CATALOG.regimeDecrees.map(decree=>{
-    // This legacy route owns no public treasury account. Ordinary political
-    // decrees may charge a real private fee, never invent a public transfer.
-    const reason=office.reason??(decree.id==='siphon_sector_treasury'||decree.creditsGain>0?'No public treasury is owned by this legacy route. Use the Sovereign Room when an actual public account is available.'
+    const publicQuote=quoteSovereignPublicExpense(state,catalog,`regime-decree:${decree.id}`);
+    const ap=spendActionPoint(state,`regime-decree:${decree.id}`);
+    const reason=office.reason??(decree.id==='siphon_sector_treasury'||decree.creditsGain>0?'Public reserves cannot be converted into personal wealth.'
       :office.rankTier<decree.minTier?`Requires current Rank Tier ${decree.minTier}+.`
       :ovh.lastDecreeYear===state.currentYear?'Already enacted an executive regime decree this year.'
-      :!Number.isFinite(state.credits)||state.credits<decree.costCredits?`Need ${decree.costCredits.toLocaleString()} cr to execute ${decree.title}.`:null);
-    return {decree,eligible:reason===null,reason};
+      :!ap.allowed?ap.message:!publicQuote?.eligible?publicQuote?.reason??'No available public appropriation.':null);
+    return {decree,eligible:reason===null,reason,signature:publicQuote?.signature};
   });
   return {office,choices};
 }
@@ -72,10 +77,17 @@ export function executeRegimeDecree(
   state: CharacterState,
   decreeId: RegimeDecreeId,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random, expectedSignature?: string
 ): { state: CharacterState; ok: boolean; coupTriggered: boolean; message: string } {
   const quote=getRegimeDecreeOverview(state,catalog).choices.find(q=>q.decree.id===decreeId);
   if(!quote?.eligible)return {state,ok:false,coupTriggered:false,message:quote?.reason??'Regime decree not found.'};
+  if(expectedSignature!==undefined&&quote.signature!==expectedSignature)return {state,ok:false,coupTriggered:false,message:'The public decree offer changed.'};
+  const publicQuote=quoteSovereignPublicExpense(state,catalog,`regime-decree:${decreeId}`);
+  if(!publicQuote?.eligible)return {state,ok:false,coupTriggered:false,message:publicQuote?.reason??'No available public appropriation.'};
+  const spent=spendSovereignPublicExpense(state,catalog,publicQuote);
+  if(!spent.success)return {state,ok:false,coupTriggered:false,message:spent.message};
+  const ap=spendActionPoint(spent.state,`regime-decree:${decreeId}`);
+  if(!ap.allowed)return {state,ok:false,coupTriggered:false,message:ap.message};
   const decree=quote.decree,ovh=ensureLivingOverhaulState(state);
 
   const nextAuthority = clamp(ovh.regimeAuthority + decree.authorityDelta, 0, 100);
@@ -94,11 +106,10 @@ export function executeRegimeDecree(
           : 'Constitutional';
 
   const currentRep = state.factionRep[state.factionId] ?? 50;
-  let nextCredits = state.credits - decree.costCredits;
   let nextMorale = clamp(state.stats.morale + decree.moraleDelta, 0, 100);
   let nextRep = clamp(currentRep + decree.factionRepDelta, 0, 100);
   let coupTriggered = false;
-  let msg = `Enacted ${decree.title}! Paid ${decree.costCredits.toLocaleString()} cr in household fees; no public funds were credited to your household. Regime is now ${nextTitle} (Authority ${nextAuthority}/100, Coup Risk ${nextCoupRisk}%).`;
+  let msg = `Enacted ${decree.title}! Paid ${decree.costCredits.toLocaleString()} cr from public appropriation; household funds unchanged. Regime is now ${nextTitle} (Authority ${nextAuthority}/100, Coup Risk ${nextCoupRisk}%).`;
 
   if (nextCoupRisk >= 55 && rng() < (nextCoupRisk - 40) / 100) {
     coupTriggered = true;
@@ -107,23 +118,20 @@ export function executeRegimeDecree(
       nextCoupRisk = Math.max(15, nextCoupRisk - 25);
       msg = `Enacted ${decree.title} — loyalist guards crushed a rival coup plot! Regime holds firm as ${nextTitle}.`;
     } else {
-      const penalty = Math.min(nextCredits, 25000);
-      nextCredits -= penalty;
       nextMorale = clamp(nextMorale - 14, 0, 100);
       nextRep = clamp(nextRep - 18, 0, 100);
       nextCoupRisk = Math.max(20, nextCoupRisk - 30);
-      msg = `Backlash! ${decree.title} sparked a sector revolt & censure — lost ${penalty.toLocaleString()} cr and -18 Faction Standing!`;
+      msg = `Backlash! ${decree.title} sparked a sector revolt & censure — lost 18 Faction Standing!`;
     }
   }
 
-  if(coupTriggered)msg+=` Household decree fee ${decree.costCredits.toLocaleString()} cr; no public funds credited.`;
+  if(coupTriggered)msg+=` Public decree cost ${decree.costCredits.toLocaleString()} cr; household funds unchanged.`;
   return {
     ok: true,
     coupTriggered,
     message: msg,
     state: {
-      ...state,
-      credits: nextCredits,
+      ...ap.state,
       stats: { ...state.stats, morale: nextMorale },
       factionRep: {
         ...state.factionRep,

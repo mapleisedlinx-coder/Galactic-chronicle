@@ -88,6 +88,10 @@ const targeted=[
  'src/engine/historicalAuthority115.test.ts',
  'src/engine/livingHistory.test.ts',
  'src/engine/apexReactiveDivergence.test.ts',
+ 'src/engine/sovereigntyActions.test.ts',
+ 'src/engine/sovereignPublicTreasury116.test.ts',
+ 'src/engine/sovereignAuthority116.test.ts',
+ 'src/engine/regimeDecreeAuthority113.test.ts',
 ];
 function run(argv,label){
  const started=performance.now();

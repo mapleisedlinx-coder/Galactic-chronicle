@@ -20,6 +20,15 @@ export interface SovereignAgendaHistoryEntry {
   choiceLabel: string;
   stabilityDelta: number;
   outcomeSummary: string;
+  /** Exact public docket receipt context; older narrative rows remain history only. */
+  owner?: string;
+  route?: string;
+  termId?: string;
+  siteId?: string;
+  polity?: string;
+  eraId?: string;
+  publicDebit?: number;
+  deferred?: boolean;
 }
 
 export interface SovereignAgendaState {
@@ -44,6 +53,9 @@ export interface SovereignAgendaChoice {
   heatDelta: number;
   moraleDelta: number;
   affordable: boolean;
+  lockReason?: string;
+  actionCost: number;
+  signature: string;
   previewParts: string[];
 }
 
@@ -61,6 +73,10 @@ export interface YearlySovereignAgendaSnapshot {
   unlocked: boolean;
   unlockReason: string | null;
   effectiveTier: number;
+  siteId?: string;
+  termId?: string;
+  publicBalance?: number;
+  deadlineYear?:number;
   stabilityScore: number;
   stabilityBand: SovereignStabilityBand;
   stableYearsStreak: number;

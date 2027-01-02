@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Compass,
+  Crown,
   FolderOpen,
   HelpCircle,
   Play,
@@ -86,6 +87,7 @@ export function LandingView({ panel }: { panel: Props }) {
   } = panel;
   const [practice, setPractice] = useState(false);
   const [scenariosOpen, setScenariosOpen] = useState(false);
+  const [rulerFirst,setRulerFirst]=useState(false);
   const jump = (id: string) => {
     const target = document.getElementById(id);
     target?.focus({preventScroll: true});
@@ -173,7 +175,7 @@ export function LandingView({ panel }: { panel: Props }) {
                   data-testid="open-scenarios-btn"
                   onClick={() => {
                     playDatapadTone('nav');
-                    setScenariosOpen(true);
+                    setRulerFirst(false);setScenariosOpen(true);
                   }}
                   className="w-full min-h-[46px] rounded-xl border border-[#E0A43E]/45 bg-[#121A28] hover:border-[#FCD34D] hover:bg-[#192334] px-4 text-xs sm:text-sm font-semibold text-[#FDE68A] inline-flex items-center justify-between gap-2 transition-colors"
                 >
@@ -183,10 +185,13 @@ export function LandingView({ panel }: { panel: Props }) {
                   </span>
                   <span className="font-mono-tabular text-[11px] text-[#CBD5E1]">6 journeys · 2 ruler starts · more</span>
                 </button>
+                <button type="button" data-testid="open-ruler-mode-btn" onClick={()=>{playDatapadTone('nav');setRulerFirst(true);setScenariosOpen(true);}} className="w-full min-h-[46px] rounded-xl border border-[#41617A] bg-[#101B29] px-4 text-xs sm:text-sm font-semibold text-[#93D5FF] inline-flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2"><Crown className="w-4 h-4" aria-hidden="true"/>Optional Sovereign Mode</span><span className="text-[11px] text-[#CBD5E1]">Choose a polity · 3 situations</span>
+                </button>
               </div>
               <nav className="sb-index" aria-label="Start options">
                 <button type="button" onClick={() => jump('eras')}>Eras</button>
-                <button type="button" onClick={() => setScenariosOpen(true)}>Scenarios</button>
+                <button type="button" onClick={() => {setRulerFirst(false);setScenariosOpen(true);}}>Scenarios</button>
                 <button type="button" data-testid="open-arcade" onClick={() => setPractice(true)}>Arcade</button>
                 {lightbox && <button type="button" data-testid="jump-gallery" onClick={() => jump('gallery')}>Gallery</button>}
                 <button type="button" data-testid="title-save-slots-nav" onClick={() => setSlotsOpen(true)}>Saves</button>
@@ -201,6 +206,7 @@ export function LandingView({ panel }: { panel: Props }) {
                   <ScenariosModal
                     open={scenariosOpen}
                     suspended={launchChooserOpen}
+                    rulerFirst={rulerFirst}
                     catalog={catalog}
                     onLaunchScenario={(id) => {
                       handleLaunchScenario(id);

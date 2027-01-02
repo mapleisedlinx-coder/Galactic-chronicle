@@ -59,7 +59,7 @@ export function rival(f: Company) {
   );
 }
 export function tender(s: Life, f: Company, board: Board, term: number) {
-  const { activeWars, activeSieges } = getWarAndDiplomacyEconomyModifiers(s);
+  const { activeWars, activeSieges } = getWarAndDiplomacyEconomyModifiers(s,board.hq.id);
   const emergency = activeWars + activeSieges > 0;
   const limit = Math.min(
     3600,

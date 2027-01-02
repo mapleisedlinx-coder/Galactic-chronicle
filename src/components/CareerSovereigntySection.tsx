@@ -1,3 +1,7 @@
+import {governingAppointment,governingContestedSiteIds} from '../engine/governance/historicalAuthority';
+import {publicDirective} from '../engine/governance/directives';
+import {getMythicSovereignActions} from '../engine/engine';
+import {useGameState} from '../context/GameStateContext';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
 import React, { useMemo, useState } from 'react';
 import {
@@ -69,7 +73,7 @@ interface CareerSovereigntySectionProps {
     options?: GalacticDirectiveExecutionOptions
   ) => void;
   onCommitExpansionState?: ExpansionCommitFn;
-  onMythicAction: (actionId: MythicSovereignActionId) => void;
+  onMythicAction: (actionId: MythicSovereignActionId,signature?:string) => void;
   /** When embedded inside SovereignCommandRoom, omits outer collapsible wrapper and duplicate sovereignty banner */
   embedded?: boolean;
 }
@@ -93,6 +97,8 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
   onMythicAction,
   embedded = false,
 }) => {
+  const {latestStateRef}=useGameState();
+  const governing=governingAppointment(state,catalog);
   const [openSovereignty, toggleSovereignty] = useCollapsiblePreference('path_career_sovereignty', true);
   const [openCommandHierarchy, toggleCommandHierarchy] = useCollapsiblePreference(
     'path_career_command_hierarchy',
@@ -114,9 +120,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
   );
   const annexablePlanets = useMemo(
     () =>
-      (catalog.planets ?? []).filter(
-        (p) => getEffectivePlanetController(state, p.id, catalog) !== state.factionId
-      ),
+      (catalog.planets??[]).filter(p=>governingContestedSiteIds(state,catalog).includes(p.id)),
     [catalog, state]
   );
 
@@ -137,7 +141,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
   const activeAnnexPlanetId =
     selectedAnnexPlanetId && annexablePlanets.some((p) => p.id === selectedAnnexPlanetId)
       ? selectedAnnexPlanetId
-      : annexablePlanets[0]?.id ?? catalog.planets[0]?.id ?? 'coruscant';
+      : annexablePlanets[0]?.id??'';
 
   const activeDoctrineId =
     selectedDoctrineId && decreeDoctrines.some((d) => d.id === selectedDoctrineId)
@@ -335,7 +339,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
       )}
 
         {/* 1. Expanded Subordinate Council & Delegation Desk */}
-        {onCommitExpansionState && (
+        {onCommitExpansionState&&!governing&& (
           <div
             data-testid="command-hierarchy-section"
             className="rounded-xl border border-[#263547] bg-[#0D141E] p-4 space-y-3"
@@ -707,8 +711,8 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                     </div>
                     <div className="font-mono-tabular text-[11px] text-[#A7F3D0]">
                       {activeDoctrine.annualCreditModifier >= 0
-                        ? `Treasury Dividend: +${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`
-                        : `Permanent Upkeep: ${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`}
+                        ? `Public annual revenue: +${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`
+                        : `Public annual upkeep: ${activeDoctrine.annualCreditModifier.toLocaleString()} cr/yr`}
                     </div>
                   </div>
 
@@ -811,7 +815,6 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                     dutyDisabled ||
                     !activeDoctrine.unlocked ||
                     doctrineCabinet.cooldownRemainingYears > 0 ||
-                    state.credits < activeDoctrine.enactmentCostCredits ||
                     (doctrineCabinet.isFull && !activeReplaceDecreeId)
                   }
                   onClick={() =>
@@ -826,19 +829,18 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                     ? `Constitutional Cooldown (${doctrineCabinet.cooldownRemainingYears} yr remaining)`
                     : !activeDoctrine.unlocked
                       ? activeDoctrine.lockReasons[0] ?? 'Requirements Not Met'
-                      : state.credits < activeDoctrine.enactmentCostCredits
-                        ? `Need ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr`
-                        : doctrineCabinet.isFull
-                          ? `Swap Slot & Propose (${activeDoctrine.ratificationOdds}% Odds · ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr)`
-                          : `Propose Decree (${activeDoctrine.ratificationOdds}% Odds · ${activeDoctrine.enactmentCostCredits.toLocaleString()} cr)`}
+                      : doctrineCabinet.isFull
+                          ? 'Swap Slot & Propose ('+activeDoctrine.ratificationOdds+'% odds · Public '+activeDoctrine.enactmentCostCredits.toLocaleString()+' cr)'
+                          : 'Propose Decree ('+activeDoctrine.ratificationOdds+'% odds · Public '+activeDoctrine.enactmentCostCredits.toLocaleString()+' cr)'}
                 </button>
               </div>
             )}
           </div>
         )}
 
+        {governing&&<p data-testid="sovereign-legacy-command-suspended" className="rounded border border-white/15 p-3 text-xs text-[#CBD5E1]">Private command policies and subordinate payouts are suspended during an active governing term. Use the actual public agenda, council and signed Statecraft decisions.</p>}
         {/* 3. High-Command Policy Charters & Conflict Instigation Console */}
-        {onCommitExpansionState && (
+        {onCommitExpansionState&&!governing&& (
           <div
             data-testid="policy-and-conflict-console"
             className="rounded-xl border border-[#2B374B] bg-[#0D141E] p-4 space-y-3.5"
@@ -1069,7 +1071,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                   onChange={(e) => setSelectedAnnexPlanetId(e.target.value)}
                   className="min-h-[44px] w-full rounded-md border border-[#2C3A4F] bg-[#0B1018] px-2.5 py-2 text-xs text-white focus:border-[#E0A43E] focus:outline-none"
                 >
-                  {(annexablePlanets.length > 0 ? annexablePlanets : catalog.planets).map((p) => {
+                  {annexablePlanets.map((p) => {
                     const ctrl = getEffectivePlanetController(state, p.id, catalog);
                     const ctrlFac = getFactionById(catalog, ctrl);
                     return (
@@ -1134,16 +1136,12 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                 (Boolean(activeDoctrine?.unlocked) &&
                   doctrineCabinet.cooldownRemainingYears === 0 &&
                   (!doctrineCabinet.isFull || Boolean(activeReplaceDecreeId)));
-              const canAfford = state.credits >= effectiveCost;
-              const canExecuteNow = isDynasty
-                ? Boolean(currentJob) && item.unlocked
-                : isMythic
-                  ? Boolean(currentJob) && item.unlocked && !dutyDisabled && canAfford && !item.usedThisYear
-                  : Boolean(currentJob) &&
-                    item.unlocked &&
-                    !dutyDisabled &&
-                    canAfford &&
-                    doctrineReady;
+              const publicMoney=isMythic||(!isDynasty&&publicDirective((item.directiveId??item.id) as GalacticDirectiveId));
+              const mythicQuote=isMythic?getMythicSovereignActions(state,catalog).find(q=>q.id===item.mythicActionId):undefined;
+              const canAfford=publicMoney||state.credits>=effectiveCost;
+              const canExecuteNow=isDynasty?Boolean(currentJob)&&item.unlocked:
+                isMythic?!!mythicQuote?.unlocked&&!!mythicQuote.publicExpenseSignature:
+                item.unlocked&&canAfford&&doctrineReady&&(item.id!=='annex_planet'||!!activeAnnexPlanetId)&&(!publicMoney?!dutyDisabled:true);
               return (
                 <div
                   key={item.id}
@@ -1195,8 +1193,8 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                       {' · '}
                       <span>
                         {effectiveCost > 0
-                          ? `${effectiveCost.toLocaleString()} cr`
-                          : `+${item.rewardCredits.toLocaleString()} cr`}
+                          ? (publicMoney?'Public ':'Private ')+effectiveCost.toLocaleString()+' cr'
+                          : publicMoney?'No household payout':'Private '+item.rewardCredits.toLocaleString()+' cr'}
                       </span>
                     </div>
 
@@ -1206,12 +1204,13 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                         data-testid={`sovereignty-quick-exec-${item.id}`}
                         disabled={!canExecuteNow}
                         onClick={() => {
+                          if(latestStateRef.current!==state)return;
                           if (isDynasty) {
                             onOpenSupremacy();
                             return;
                           }
                           if (isMythic && item.mythicActionId) {
-                            onMythicAction(item.mythicActionId);
+                            onMythicAction(item.mythicActionId,mythicQuote?.publicExpenseSignature);
                             return;
                           }
                           onExecuteDirective((item.directiveId ?? item.id) as GalacticDirectiveId, {

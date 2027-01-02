@@ -1,3 +1,4 @@
+import {useGameState} from '../../context/GameStateContext';
 import { isOutOfActions } from '../../engine/actionPoints';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Briefcase, Building2, Crown, Landmark, Rocket, Route } from 'lucide-react';
@@ -143,6 +144,7 @@ export function useCareerPanel({
   onCallElectionVote,
   rallyCelebration = null,
 }: CareerPanelProps) {
+  const {latestStateRef}=useGameState();
   const [localSubTab, setLocalSubTab] = useState<CareerSubTabId>(() =>
     controlledSubTab ?? requestedSubTab?.tab ?? 'duty'
   );
@@ -283,7 +285,7 @@ export function useCareerPanel({
   const readyStatecraftCount = useMemo(
     () =>
       getSovereigntyStatecraftOptions(state, catalog).filter(
-        (opt) => opt.unlocked && !opt.usedThisYear && opt.cooldownRemainingYears === 0
+        (opt) => opt.unlocked&&!opt.lockReason
       ).length,
     [state, catalog]
   );
@@ -318,9 +320,10 @@ export function useCareerPanel({
     [state, catalog]
   );
 
-  const handleMythicAction = (actionId: MythicSovereignActionId) => {
+  const handleMythicAction = (actionId: MythicSovereignActionId,signature?:string) => {
     if (!onCommitExpansionState) return;
-    const res = executeMythicSovereignAction(state, actionId, catalog);
+    const latest=latestStateRef.current;if(!latest||!signature)return;
+    const res = executeMythicSovereignAction(latest,actionId,catalog,undefined,signature);
     onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
   };
 

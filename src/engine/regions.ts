@@ -128,12 +128,11 @@ export const percent = (n: number) => (n > 0 ? '+' : '') + n + '%';
 const events: [string, string, number, number][] =
   modulesLore.tradeWinds.events as unknown as [string, string, number, number][];
 export function tickRegions(s: Life, c: GameCatalog, w: Winds) {
-  const { activeTradePacts, activeWars } = getWarAndDiplomacyEconomyModifiers(s);
-  const recovery = Math.min(6, activeTradePacts * 2),
-    drag = Math.min(6, activeWars * 2);
   const intensity = Math.min(2, Math.max(0, s.sandboxRules?.instability ?? 1));
   const planets = new Map(c.planets.map((p) => [p.id, p]));
   const regions = w.regions.map((r) => {
+    const {activeTradePacts,activeWars}=getWarAndDiplomacyEconomyModifiers(s,r.port,c);
+    const recovery=Math.min(6,activeTradePacts*2),drag=Math.min(6,activeWars*2);
     const local = (s.activeSieges ?? []).filter((b) => planets.get(b.planetId)?.region === r.name&&(!b.eraId||b.eraId===s.eraId)&&Number.isSafeInteger(b.startedYear)&&b.startedYear<=s.currentYear);
     const conflict = local.find((b) => b.blockadeActive) ?? local[0];
     const selected = events[roll(seedKey(s) + '/' + s.currentYear + '/' + r.name) % events.length];

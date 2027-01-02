@@ -1,4 +1,5 @@
 import {isScenarioCurrentJob} from './sovereignScenario/model';
+import {isGoverningRuler} from './governance/historicalAuthority';
 import { AGE_GATES, isJobAgeEligible } from './ageAndRoleGates';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
@@ -426,7 +427,7 @@ export function getEffectiveCommandTier(
 
   const activeEntry = state.careerHistory.find((e) => e.endYear === null);
   const rawTier=currentJob?.rankTier??activeEntry?.rankTier??0;
-  const activeTier = isScenarioCurrentJob(state)||state.age < AGE_GATES.FRONT_LINE_OP || (currentJob && !isJobAgeEligible(state.age,currentJob)) ? 0 :
+  const activeTier = !state.alive||state.prison||state.retirement||!currentJob||!activeEntry||activeEntry.jobId!==currentJob.id||currentJob.faction!==state.factionId||isGoverningRuler(state,catalog)||isScenarioCurrentJob(state)||state.age < AGE_GATES.FRONT_LINE_OP || (currentJob && !isJobAgeEligible(state.age,currentJob)) ? 0 :
     rawTier>=14?getTierAuthorityProfile(state,catalog).effectiveAuthorityTier:rawTier;
   const track = classifyCareerAuthorityTrack(currentJob).trackCategory;
 
@@ -977,10 +978,7 @@ export function instigateGalacticConflict(
     };
   }
 
-  const planet =
-    catalog.planets.find((p) => p.id === targetPlanetId) ??
-    catalog.planets.find((p) => p.id === state.currentPlanetId) ??
-    catalog.planets[0];
+  const planet = catalog.planets.find((p) => p.id === targetPlanetId);
 
   if (!planet) {
     return { state, success: false, message: 'Target planetary system not found.' };
@@ -1103,6 +1101,7 @@ export function tickCommandHierarchyYear(
 ): CharacterState {
   if (!state.alive || state.prison) return state;
   const cmdInfo = getEffectiveCommandTier(state, catalog);
+  if (!cmdInfo.canDelegate && !cmdInfo.canEnactPolicies) return state;
   const cmd = ensureCommandHierarchyState(state);
   if (cmd.subordinates.length === 0 && cmd.activePolicyIds.length === 0) {
     return state;
@@ -1118,7 +1117,7 @@ export function tickCommandHierarchyYear(
   const statMods: Record<string, number> = {};
   const summaryParts: string[] = [];
 
-  const updatedSubs = cmd.subordinates.map((sub) => {
+  const updatedSubs = cmdInfo.canDelegate ? cmd.subordinates.map((sub) => {
     const effFactor = (sub.skill * 0.7 + sub.loyalty * 0.3) / 100;
     let nextSkill = sub.skill;
     switch (sub.standingTask) {
@@ -1158,7 +1157,7 @@ export function tickCommandHierarchyYear(
       ...sub,
       skill: nextSkill,
     };
-  });
+  }) : cmd.subordinates;
 
   if (updatedSubs.length > 0 && cmdInfo.canDelegate) {
     summaryParts.push(

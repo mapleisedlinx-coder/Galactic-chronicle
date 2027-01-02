@@ -3,6 +3,7 @@ import {careerPayrollSupported} from '../careerStationCore';
 import {childHazardAt,queueGuardianRescue,restoreGuardianRescue,type ChildHazard} from '../childMortality';
 import {reconcileSovereignAppointment} from '../sovereignScenario/exit';
 import {settleSovereignAnnual} from '../sovereignScenario/treasury';
+import {settleNeglectedSovereignAgenda} from '../sovereignAgenda';
 import {hasPendingMobility} from '../lifeAvailability';
 import {replayAnnualRng} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
@@ -922,8 +923,7 @@ export function ageUpYear(
       rng
     );
     if (annualReaction) {
-      nextGalaxyReaction = annualReaction;
-      change("sovereign-tribute","Sovereign faction tribute or obligation",annualReaction.tributeDelta);
+      nextGalaxyReaction = {...annualReaction,tributeDelta:0,summary:"Institutional reaction recorded; no personal or unverified public cash was transferred."};
       finalGalacticState = {
         ...finalGalacticState,
         galacticStability: clamp(
@@ -935,7 +935,7 @@ export function ageUpYear(
       pushLog(
         'faction',
         `Galaxy Reaction: ${annualReaction.headline}`,
-        annualReaction.summary
+        nextGalaxyReaction.summary
       );
     }
   }
@@ -1105,6 +1105,7 @@ export function ageUpYear(
   if(archived.lastBudget) archived={...archived,lastBudget:{...archived.lastBudget,actual:archived.credits-state.credits,receipt}};
   archived=recordOverdraftYear(state,archived);
   archived=recordRegionalCauses(state,archived,catalog);
+  archived=settleNeglectedSovereignAgenda(state,archived,catalog);
   archived=reconcileSovereignAppointment(archived,catalog);
   archived=tickReplayProgress(archived);
   if(archived.guardianRescue)archived=restoreGuardianRescue(archived,catalog);

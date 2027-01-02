@@ -1,4 +1,7 @@
-import { isOutOfActions } from '../engine/actionPoints';
+import {SovereignPublicMandates} from './SovereignPublicMandates';
+import {quoteSovereignPublicExpense} from '../engine/sovereignScenario/treasury';
+import {checkDiplomaticSummitAccess} from '../engine/ageAndRoleGates';
+import {useGameState} from '../context/GameStateContext';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronRight,
@@ -38,7 +41,6 @@ import {
   getApexJobLadderForCharacter,
   getDynasticSuccessionLaws,
   getEffectiveJobSalaryWithTempEvent,
-  getMythicSovereignActions,
   getRegimeStabilitySummary,
   getSovereigntyStatecraftOptions,
   getSovereigntySummaryForCharacter,
@@ -79,9 +81,9 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
   onPromote,
   onSelectAction,
   onCommitExpansionState,
-  onMythicAction,
   viewMode = 'full',
 }) => {
+  const {latestStateRef}=useGameState();
   const [openSupremacy, toggleSupremacy] = useCollapsiblePreference('path_career_supremacy', true);
   const [apexExplorerKey, setApexExplorerKey] = useState<string>('mine');
 
@@ -103,10 +105,6 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
     () => getAllFactionApexLaddersForEra(state, catalog),
     [state, catalog]
   );
-  const mythicActions = useMemo(
-    () => getMythicSovereignActions(state, catalog),
-    [state, catalog]
-  );
   const regimeStability = useMemo(
     () => getRegimeStabilitySummary(state, catalog),
     [state, catalog]
@@ -122,13 +120,15 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
 
   const handleFortifySectorStability = () => {
     if (!onCommitExpansionState) return;
-    const res = executeRegimeStabilityAction(state, catalog);
+    const latest=latestStateRef.current;if(!latest||!regimeStability.fortifySignature)return;
+    const res = executeRegimeStabilityAction(latest,catalog,undefined,regimeStability.fortifySignature);
     onCommitExpansionState(res.state, res.message, res.success ? 'victory' : 'alert');
   };
 
-  const handleExecuteStatecraftAction = (actionId: SovereigntyStatecraftActionId) => {
+  const handleExecuteStatecraftAction = (actionId: SovereigntyStatecraftActionId,signature:string) => {
     if (!onCommitExpansionState) return;
-    const res = executeSovereigntyStatecraftAction(state, actionId, catalog);
+    const latest=latestStateRef.current;if(!latest)return;
+    const res = executeSovereigntyStatecraftAction(latest, actionId, catalog,undefined,signature);
     onCommitExpansionState(
       res.state,
       res.message,
@@ -136,9 +136,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
     );
   };
 
-  const handleCrisisStrike = (approach: CrisisApproach) => {
+  const handleCrisisStrike = (approach: CrisisApproach,signature?:string) => {
     if (!onCommitExpansionState) return;
-    const res = advanceAlternateEraCrisis(state, approach, catalog);
+    const latest=latestStateRef.current;if(!latest||!signature)return;
+    const res = advanceAlternateEraCrisis(latest,approach,catalog,undefined,signature);
     onCommitExpansionState(
       res.state,
       res.message,
@@ -660,9 +661,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               type="button"
               data-testid="fortify-sector-stability-btn"
               disabled={
-                !regimeStability.canFortifySector ||
-                dutyDisabled ||
-                state.credits < regimeStability.fortifyCost
+                !regimeStability.canFortifySector||!regimeStability.fortifySignature
               }
               onClick={handleFortifySectorStability}
               className={`min-h-[44px] px-3.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
@@ -671,9 +670,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                   : 'border border-[#253142] bg-[#141C28] text-[#64748B] cursor-not-allowed'
               }`}
             >
-              {regimeStability.canFortifySector
-                ? `Fortify Sector (${regimeStability.fortifyCost.toLocaleString()} cr)`
-                : 'Sector Fortify (Tier VI+)'}
+              {regimeStability.canFortifySector?'Fortify Sector (Public '+regimeStability.fortifyCost.toLocaleString()+' cr)':regimeStability.fortifyLockReason??'Sector Fortify unavailable'}
             </button>
           )}
         </div>
@@ -701,6 +698,8 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
             <button
               type="button"
               data-testid="career-open-diplomatic-summit-btn"
+              disabled={!checkDiplomaticSummitAccess(state,catalog).allowed}
+              title={checkDiplomaticSummitAccess(state,catalog).reason}
               onClick={() => onSelectAction('diplomatic_summit')}
               className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] whitespace-nowrap shrink-0 transition-colors"
             >
@@ -713,10 +712,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
         {showReign && onCommitExpansionState && (
           <SovereigntyStatecraftDeck
             options={statecraftOptions}
-            credits={state.credits}
-            actionsRemaining={state.actionsRemaining}
-            unlimitedActions={Boolean(state.sandboxRules?.unlimitedActions)}
-            disabled={dutyDisabled}
+            catalog={catalog}
             onExecute={handleExecuteStatecraftAction}
           />
         )}
@@ -731,7 +727,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#7DD3FC]">
                   <Scale className="w-4 h-4 text-[#E0A43E] shrink-0" aria-hidden="true" />
-                  Dynastic Succession Laws &amp; Automatic Heir Investiture (Tier XV–XX)
+                  Private Succession Records &amp; Family Recognition
                 </div>
                 <p className="text-[11px] text-[#94A3B8] mt-0.5">
                   Reaching True Supremacy (Tier XV+) automatically invests heirs with a Dynastic Title and Tier V+ standing (Tier VIII+ at Tier XVIII, Tier XII+ at Tier XX). Ratify a Constitutional Succession Law below for additional Dynasty Vault protection.
@@ -740,14 +736,8 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               <span className="font-mono-tabular text-[11px] text-[#E0A43E]">
                 Active Law:{' '}
                 <strong>
-                  {dynastyLaws.find((l) => l.enacted)?.title ??
-                    (tierAuthority.rankTier >= 20
-                      ? 'Auto Tier XII Floor'
-                      : tierAuthority.rankTier >= 18
-                        ? 'Auto Tier VIII Floor'
-                        : tierAuthority.rankTier >= 15
-                          ? 'Auto Tier V Floor'
-                          : 'Unenacted (Tier XV+)')}
+                  {dynastyLaws.find(l=>l.enacted)?.title??'No current family law record'}
+
                 </strong>
               </span>
             </div>
@@ -755,11 +745,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               {dynastyLaws.map((law) => {
                 const canEnact =
-                  law.unlocked &&
-                  !law.enacted &&
-                  state.alive &&
-                  !state.prison &&
-                  state.credits >= law.costCredits;
+                  law.unlocked&&!law.enacted&&!law.lockReason;
                 return (
                   <div
                     key={law.id}
@@ -798,12 +784,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                       }`}
                     >
                       {law.enacted
-                        ? `Enacted · Auto Tier ${law.guaranteedHeirTier} Heir`
+                        ? 'Recorded · no inherited office'
                         : !law.unlocked
                           ? law.lockReason ?? `Requires Tier ${law.tierRoman}`
-                          : state.credits < law.costCredits
-                            ? `Need ${law.costCredits.toLocaleString()} cr`
-                            : `Ratify Law (${law.costCredits.toLocaleString()} cr)`}
+                          : 'Record Law (Private '+law.costCredits.toLocaleString()+' cr · 1 AP)'}
                     </button>
                   </div>
                 );
@@ -812,65 +796,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
           </div>
         )}
 
-        {/* Tier XIII–XX Mythic & Transcendent Sovereign Powers */}
-        {showReign && onCommitExpansionState && tierAuthority.rankTier >= 10 && (
-          <div
-            data-testid="mythic-sovereign-powers"
-            className="rounded-xl border border-[#E0A43E]/40 bg-[#141410] p-4 space-y-3"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-xs font-bold text-[#F4D18C]">
-                Mythic &amp; Transcendent Sovereign Powers (Tier XIII–XX)
-              </span>
-              <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                Current Rank: Tier {tierAuthority.rankTier}/20
-              </span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {mythicActions.map((act) => {
-                const disabled =
-                  !act.unlocked ||
-                  act.usedThisYear ||
-                  !state.alive ||
-                  Boolean(state.prison) ||
-                  isOutOfActions(state) ||
-                  state.credits < act.costCredits;
-                return (
-                  <div
-                    key={act.id}
-                    data-testid={`mythic-power-card-${act.id}`}
-                    className="rounded-lg border border-[#2C2A1E] bg-[#0E1014] p-3 flex flex-col justify-between gap-2.5"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-baseline justify-between gap-1">
-                        <span className="text-xs font-semibold text-white">{act.title}</span>
-                        <span className="font-mono-tabular text-[10px] text-[#E0A43E]">
-                          Tier {act.tierRoman}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#9FB0C3] leading-snug">{act.subtitle}</p>
-                      <div className="font-mono-tabular text-[10px] text-[#7DD3FC]">
-                        {act.rewardSummary}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => onMythicAction(act.id)}
-                      className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] px-3 text-xs font-bold text-[#0B0F14] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B]"
-                    >
-                      {act.usedThisYear
-                        ? 'Enacted This Year'
-                        : !act.unlocked
-                          ? act.lockReason ?? `Requires Tier ${act.tierRoman}`
-                          : `Enact (${act.costCredits.toLocaleString()} cr)`}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {showReign&&onCommitExpansionState&&tierAuthority.rankTier>=10&&<SovereignPublicMandates state={state} catalog={catalog} commit={onCommitExpansionState}/>}
 
         {/* Active Divergent Timeline / Preserved Regime Banner & Playable 3-Stage Crisis Campaign */}
         {showReign && galacticState.activeAlternateEra && (
@@ -922,9 +848,10 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                   stageLog: [],
                 };
                 const nextStage = campaign.stage + 1;
-                const stageCost = nextStage === 1 ? 4500 : nextStage === 2 ? 7500 : 12000;
+                const alt=galacticState.activeAlternateEra!;
+                const crisisQuote=quoteSovereignPublicExpense(state,catalog,'crisis:'+alt.id+':stage:'+nextStage);
                 const crisisBlockReason = getAlternateEraCrisisBlockReason(state, catalog);
-                const busy = Boolean(crisisBlockReason) || isOutOfActions(state);
+                const busy=Boolean(crisisBlockReason)||!crisisQuote?.eligible;
                 return (
                   <div
                     data-testid="alternate-era-crisis-campaign"
@@ -941,12 +868,12 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                       >
                         {campaign.status === 'resolved'
                           ? `Resolved · ${campaign.rewardTitle ?? 'Golden Age Secured'}`
-                          : `Next Op Cost: ${stageCost.toLocaleString()} cr`}
+                          : 'Public next stage '+(crisisQuote?crisisQuote.cost.toLocaleString()+' cr · 1 AP':'unavailable')}
                       </span>
                     </div>
                     {campaign.status === 'resolved' ? (
                       <p className="text-xs text-[#86EFAC]">
-                        {campaign.rewardAssetName} commissioned and recorded in your Hall of Fame legacy.
+                        {campaign.stageLog.at(-1)??'Actual crisis settlement retained.'} No new private asset or inherited office.
                       </p>
                     ) : crisisBlockReason ? (
                       <p className="text-xs text-[#F4D18C]" data-testid="alternate-crisis-command-locked">{crisisBlockReason}</p>
@@ -954,24 +881,24 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <button
                           type="button"
-                          disabled={busy || state.credits < stageCost}
-                          onClick={() => handleCrisisStrike('military')}
+                          disabled={busy}
+                          onClick={() => handleCrisisStrike('military',crisisQuote?.signature)}
                           className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#211318] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] disabled:opacity-40"
                         >
                           Military Strike (CBM)
                         </button>
                         <button
                           type="button"
-                          disabled={busy || state.credits < stageCost}
-                          onClick={() => handleCrisisStrike('diplomatic')}
+                          disabled={busy}
+                          onClick={() => handleCrisisStrike('diplomatic',crisisQuote?.signature)}
                           className="min-h-[44px] rounded-lg border border-[#3B526E] bg-[#122030] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-40"
                         >
                           Coalition Accord (CHR)
                         </button>
                         <button
                           type="button"
-                          disabled={busy || state.credits < stageCost}
-                          onClick={() => handleCrisisStrike('covert')}
+                          disabled={busy}
+                          onClick={() => handleCrisisStrike('covert',crisisQuote?.signature)}
                           className="min-h-[44px] rounded-lg border border-[#4E4224] bg-[#1E190E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                         >
                           Covert Sabotage (INT)

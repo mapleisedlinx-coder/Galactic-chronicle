@@ -1,6 +1,5 @@
-import {historicalAppointment,historicalApexGate} from './historicalAuthority';
+import {historicalAppointment,historicalApexGate,governingAppointment,governingContestedSiteIds,governingSiteIds} from './historicalAuthority';
 import {recordCareerPromotion} from '../careerNetwork';
-import {GEAR_STIPEND} from '../gearStipendTerms';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { recordApexOutcome } from './apexProof';
 import { foundingImpact,foundingSiteIds } from './divergenceImpact';
@@ -27,20 +26,19 @@ import type {
   GalacticTimelineState,
   GameCatalog,
   LoreEntry,
-  UnlockedMilestoneItem,
 } from '../types';
 import { formatYear } from './rules';
 import type { RngFn } from './rules';
-import { getTierAuthorityProfile } from './authority';
 import { findJobInStateOrCatalog,catalogForCharacter } from './registry';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './timeline';
 import {
-  TRACK_DIRECTIVE_TEMPLATES,
   getAvailableDecreeDoctrines,
   getGalacticDirectivesForCharacter,
-  selectTargetPlanetForAnnexation,
+  selectTargetPlanetForAnnexation,getDirectiveAuthorityProfile,publicDirective,getDirectivePublicExpenseSignature,
 } from './directives';
 import { generatePreservedRegimeAlternateEra, generateProceduralAlternateEra } from './alternateEras';
+import { quoteSovereignPublicExpense,spendSovereignPublicExpense } from '../sovereignScenario/treasury';
+import { lifeDecisionBusy } from '../lifeAvailability';
 
 /**
  * Executes a tier-scaled Galactic Command & Sovereignty Directive.
@@ -63,7 +61,7 @@ export function executeGalacticDirective(
       message: 'Galactic directives are unavailable while incarcerated.',
     };
   }
-  if (state.pendingTransitionId || state.pendingEventId || state.pendingCareerMilestoneId) {
+  if (lifeDecisionBusy(state)) {
     return {
       state,
       success: false,
@@ -76,7 +74,7 @@ export function executeGalacticDirective(
   if (directiveId === 'diverge_timeline' && !isAgeInRange(state.age, AGE_GATES.SOVEREIGN_DIVERGENCE)) {
     return { state, success: false, outcome: 'blocked', message: `Requires Age ${AGE_GATES.SOVEREIGN_DIVERGENCE}+ to claim the sovereign appointment.` };
   }
-  const apDir = spendActionPoint(state, `directive:${directiveId}`);
+  let apDir = spendActionPoint(state, `directive:${directiveId}`);
   if (!apDir.allowed) {
     return {
       state,
@@ -99,7 +97,9 @@ export function executeGalacticDirective(
       message: directive.lockReason ?? `Requires Rank Tier ${directive.minTier}+`,
     };
   }
-  if (directiveId !== 'supreme_decree' && state.credits < directive.costCredits) {
+  const isPublic=publicDirective(directiveId);
+  if(isPublic&&options?.publicExpenseSignature!==undefined&&options.publicExpenseSignature!==getDirectivePublicExpenseSignature(state,catalog,directiveId,options))return {state,success:false,outcome:'blocked',message:'Public directive terms changed; review current quote.'};
+  if (!isPublic && state.credits < directive.costCredits) {
     return {
       state,
       success: false,
@@ -108,8 +108,7 @@ export function executeGalacticDirective(
     };
   }
 
-  const profile = getTierAuthorityProfile(state, catalog);
-  const tpl = TRACK_DIRECTIVE_TEMPLATES[profile.trackCategory];
+  const profile = getDirectiveAuthorityProfile(state, catalog);
   const currentJob = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
   const facName = currentFaction?.shortName ?? state.factionId;
@@ -126,7 +125,26 @@ export function executeGalacticDirective(
     const consolidation=gState.timelineMode==='divergent'&&existing&&existing.sovereignClaimed!==false&&!options?.scenarioId;
     if(!consolidation&&!foundingSiteIds(state,catalog,profile.rankTier).length)return {state,success:false,outcome:'blocked',message:'No verified controlled or contested founding site.'};
   }
-  const roll = rng() * 100;
+  const appointment=governingAppointment(state,catalog);
+  const targets=governingContestedSiteIds(state,catalog);
+  const chosenTarget=directiveId==='annex_planet'?selectTargetPlanetForAnnexation(state,catalog,options?.targetPlanetId):undefined;
+  if(directiveId==='annex_planet'&&!chosenTarget||directiveId==='theater_offensive'&&!targets.length)return {state,success:false,outcome:'blocked',message:'No verified current contested target in your earned jurisdiction.'};
+  let publicMandate:GalacticDecreeRecord['publicMandate'];
+  const spendPublic=(sourceId:string)=>{
+    const q=quoteSovereignPublicExpense(state,catalog,sourceId);
+    if(!q?.eligible)return q?.reason??'No verified public expense.';
+    const paid=spendSovereignPublicExpense(state,catalog,q);if(!paid.success)return paid.message;
+    const ap=spendActionPoint(paid.state,`directive:${directiveId}`);if(!ap.allowed)return ap.message;
+    apDir=ap;
+    publicMandate={owner:q.owner,route:q.route,office:q.office,siteId:q.siteId,polity:q.polity,sourceId:q.sourceId,year:q.year};
+    return undefined;
+  };
+  if(isPublic&&directiveId!=='supreme_decree'){
+    const reason=spendPublic('directive:'+directiveId);if(reason)return {state,success:false,outcome:'blocked',message:reason};
+  }
+  // Supreme-decree selection validates its exact doctrine, slot and spending
+  // before the actual ratification roll. No blocked action consumes RNG.
+  const roll = directiveId==='supreme_decree'?0:rng()*100;
   const succeeded = roll <= directive.successChance;
 
   // Tier 6+ Faction Preservation: keeps faction alive without claiming Emperor / Sovereign Throne
@@ -400,15 +418,6 @@ export function executeGalacticDirective(
         message: chosenDoc.lockReasons[0] ?? `Doctrine "${chosenDoc.title}" requirements not met.`,
       };
     }
-    if (state.credits < chosenDoc.enactmentCostCredits) {
-      return {
-        state,
-        success: false,
-        outcome: 'blocked',
-        message: `Need ${chosenDoc.enactmentCostCredits.toLocaleString()} credits to fund ratification of "${chosenDoc.title}".`,
-      };
-    }
-
     let workingDecrees = [...nextDecrees];
     let workingStability = gState.galacticStability;
     let workingRep = { ...nextRep };
@@ -447,7 +456,9 @@ export function executeGalacticDirective(
       swappedTitle = repealRes.removed.title;
     }
 
-    const postCostCredits = state.credits - chosenDoc.enactmentCostCredits;
+    const expenseReason=spendPublic('directive:supreme_decree:'+chosenDoc.id);
+    if(expenseReason)return {state,success:false,outcome:'blocked',message:expenseReason};
+    const postCostCredits = state.credits;
     const docRoll = rng() * 100;
     const docPassed = docRoll <= chosenDoc.ratificationOdds;
     let nextHeat = state.galactic_heat ?? 0;
@@ -465,23 +476,9 @@ export function executeGalacticDirective(
       nextCorruption = clamp(nextCorruption + 10, 0, 100);
       nextHeat = clamp(nextHeat + 8, 0, 100);
 
-      // Rival retaliation on failed decree
-      let seizedWorldNote = '';
-      const rivalId =
-        currentFaction?.rivals.find((rid) => typeof nextPower[rid] === 'number') ??
-        Object.keys(nextPower).find((fid) => fid !== state.factionId);
-      if (rivalId && (rng() * 100 < chosenDoc.rivalRetaliationChance || workingStability <= 38)) {
-        nextPower[rivalId] = clamp((nextPower[rivalId] ?? 40) + 6, 5, 100);
-        const lostWorld = catalog.planets.find(
-          (p) =>
-            p.id !== state.currentPlanetId &&
-            getEffectivePlanetController(state, p.id, catalog) === state.factionId
-        );
-        if (lostWorld) {
-          nextOverrides[lostWorld.id] = rivalId;
-          seizedWorldNote = ` Rival coalition seized ${lostWorld.name} amid the legislative crisis!`;
-        }
-      }
+      // A failed ratification can spark an authored opposition crisis. It
+      // never cedes an unrelated world or fabricates a rival territorial victory.
+      const seizedWorldNote = '';
 
       const crisisEvent = buildDoctrineCrisisEvent({
         theme: chosenDoc.crisisTheme,
@@ -500,14 +497,14 @@ export function executeGalacticDirective(
         age: state.age,
         type: 'warning',
         title: `Ratification Collapsed: ${chosenDoc.title}`,
-        body: `[${chosenDoc.ratificationOdds}% Odds] High Command & sector blocs blocked "${chosenDoc.title}" (-${chosenDoc.enactmentCostCredits.toLocaleString()} cr, -8 Stability, -10 Standing, +10 Corruption).${seizedWorldNote} Immediate crisis triggered: ${crisisEvent.title}.`,
+        body: `[${chosenDoc.ratificationOdds}% Odds] High Command & sector blocs blocked "${chosenDoc.title}" (public cost ${chosenDoc.enactmentCostCredits.toLocaleString()} cr, -8 Stability, -10 Standing, +10 Corruption).${seizedWorldNote} Immediate crisis triggered: ${crisisEvent.title}.`,
       };
 
       return {
         success: true,
         outcome: 'fail',
         triggeredCrisisEventId: crisisEvent.id,
-        message: `Ratification collapsed for "${chosenDoc.title}" (-${chosenDoc.enactmentCostCredits.toLocaleString()} cr). Crisis: ${crisisEvent.title}!`,
+        message: `Ratification collapsed for "${chosenDoc.title}" (public cost ${chosenDoc.enactmentCostCredits.toLocaleString()} cr). Crisis: ${crisisEvent.title}!`,
         state: {
           ...apDir.state,
           credits: postCostCredits,
@@ -535,29 +532,19 @@ export function executeGalacticDirective(
     }
 
     // Passed Ratification
-    const effectivePowerShift = Math.max(directive.factionPowerShift, chosenDoc.hegemonyBoost);
+    const effectivePowerShift = Math.min(5,Math.max(directive.factionPowerShift, chosenDoc.hegemonyBoost));
     nextPower[state.factionId] = clamp(
       (nextPower[state.factionId] ?? 45) + effectivePowerShift,
       5,
       100
     );
-    if (currentFaction) {
-      for (const rivId of currentFaction.rivals) {
-        if (typeof nextPower[rivId] === 'number') {
-          nextPower[rivId] = clamp(
-            nextPower[rivId] - Math.max(2, Math.round(effectivePowerShift * 0.55)),
-            5,
-            100
-          );
-        }
-      }
-    }
 
     const decreeRecord: GalacticDecreeRecord = {
       id: `decree_${state.currentYear}_${workingDecrees.length + 1}`,
       title: `${directive.title}: ${chosenDoc.title}`,
       kind: 'doctrine',
       doctrineId: chosenDoc.id,
+      publicMandate,
       pillar: chosenDoc.pillar,
       loreReference: chosenDoc.loreReference,
       enactedYear: state.currentYear,
@@ -619,8 +606,8 @@ export function executeGalacticDirective(
 
     const fiscalText =
       chosenDoc.annualCreditModifier >= 0
-        ? `+${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr revenue`
-        : `${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr fleet/ministry upkeep`;
+        ? `+${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr public revenue`
+        : `${chosenDoc.annualCreditModifier.toLocaleString()} cr/yr public ministry upkeep`;
     const swapText = swappedTitle ? ` Replaced "${swappedTitle}".` : '';
 
     const okEntry: ChronicleEntry = {
@@ -650,7 +637,7 @@ export function executeGalacticDirective(
         factionRep: workingRep,
         politicalCorruption: nextCorruption,
         galactic_heat: nextHeat,
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 18, 0, 100),
+        promotionMerit: appointment?.source==='scenario'?state.promotionMerit:clamp((state.promotionMerit ?? 0) + 18, 0, 100),
         pendingEventId: state.pendingEventId ?? pyrrhicEventId ?? null,
         pendingProceduralEvent: state.pendingEventId ? state.pendingProceduralEvent : pyrrhicPayload ?? null,
         stats: {
@@ -669,7 +656,7 @@ export function executeGalacticDirective(
   // Standard & High-Tier Directives
   if (!succeeded) {
     const minorLoss = Math.round(directive.costCredits);
-    const nextCredits = state.credits - minorLoss;
+    const nextCredits = isPublic?state.credits:state.credits - minorLoss;
     nextRep[state.factionId] = clamp(
       (nextRep[state.factionId] ?? 0) - (directive.minTier >= 7 ? 6 : 2),
       -100,
@@ -686,12 +673,12 @@ export function executeGalacticDirective(
     return {
       success: true,
       outcome: 'fail',
-      message: `${directive.title} met heavy resistance and stalled (-${minorLoss.toLocaleString()} cr).`,
+      message: `${directive.title} met heavy resistance and stalled (${isPublic?'public expenditure ':'personal cost '}${minorLoss.toLocaleString()} cr).`,
       state: {
         ...apDir.state,
         credits: nextCredits,
         factionRep: nextRep,
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 5, 0, 100),
+        promotionMerit: appointment?.source==='scenario'?state.promotionMerit:clamp((state.promotionMerit ?? 0) + 5, 0, 100),
         stats: {
           ...apDir.state.stats,
           morale: clamp(apDir.state.stats.morale - 4, 0, 100),
@@ -710,147 +697,40 @@ export function executeGalacticDirective(
   }
 
   // Success path: apply tier-scaled galactic impact
-  let effectivePowerShift = directive.factionPowerShift;
+  let effectivePowerShift = isPublic?Math.min(3,directive.factionPowerShift):directive.factionPowerShift;
   nextPower[state.factionId] = clamp(
     (nextPower[state.factionId] ?? 45) + effectivePowerShift,
     5,
     100
   );
-  // Reduce rival faction power proportionally at Tier 5+
-  if (profile.effectiveAuthorityTier >= 5 && currentFaction) {
-    for (const rivId of currentFaction.rivals) {
-      if (typeof nextPower[rivId] === 'number') {
-        const rivPenalty =
-          directiveId === 'black_ops_sabotage'
-            ? 15
-            : Math.max(2, Math.round(effectivePowerShift * 0.65));
-        nextPower[rivId] = clamp(nextPower[rivId] - rivPenalty, 5, 100);
-      }
-    }
-  }
-
   let extraNarrative = '';
   let nextCorruption = state.politicalCorruption ?? 0;
   let nextHeat = state.galactic_heat ?? 0;
   let nextStability = gState.galacticStability;
-  let nextOwnedUniqueGear = [...(state.ownedUniqueGear ?? [])];
+  const nextOwnedUniqueGear = [...(state.ownedUniqueGear ?? [])];
 
-  if (directiveId === 'annex_planet') {
-    const chosenTarget = selectTargetPlanetForAnnexation(
-      state,
-      catalog,
-      options?.targetPlanetId ?? directive.targetPlanetId ?? undefined
-    );
-    nextOverrides[chosenTarget.planetId] = state.factionId;
-    extraNarrative = ` Planetary sovereignty of ${chosenTarget.planetName} has flipped to ${facName}!`;
-    nextStability = clamp(nextStability + 4, 0, 100);
-  } else if (directiveId === 'establish_academy') {
-    const currentPlanet =
-      catalog.planets.find((p) => p.id === state.currentPlanetId) ?? catalog.planets[0];
-    const academyDecree: GalacticDecreeRecord = {
-      id: `decree_acad_${state.currentYear}_${nextDecrees.length + 1}`,
-      title: `${tpl.academyTitle} (${currentPlanet?.name ?? 'Capital World'})`,
-      kind: 'institution',
-      loreReference: directive.loreReference,
-      enactedYear: state.currentYear,
-      enactedByTitle: currentJob?.title ?? 'Director',
-      factionId: state.factionId,
-      rankTier: profile.rankTier,
-      impactPct: profile.impactPct,
-      summary: `Endowed on ${currentPlanet?.name ?? 'your world'} (${directive.loreReference}).`,
-      annualCreditModifier: Math.max(1200, Math.round((currentJob?.salary ?? 8000) * 0.14)),
-      statBonus: { intellect: 3, charisma: 2, morale: 4 },
-    };
-    nextDecrees.unshift(academyDecree);
-    extraNarrative = ` Founded permanent institution on ${currentPlanet?.name ?? 'Capital'} (+${academyDecree.annualCreditModifier.toLocaleString()} cr/yr endowment)!`;
-    nextStability = clamp(nextStability + 5, 0, 100);
-  } else if (directiveId === 'black_ops_sabotage') {
-    // Also reduce any other non-allied faction power in the active balance
-    for (const fid of Object.keys(nextPower)) {
-      if (fid !== state.factionId) {
-        nextPower[fid] = clamp(nextPower[fid] - 10, 5, 100);
-      }
-    }
-    extraNarrative = ` Covert operation crippled rival faction hegemony across the sector (-15% Rival Power)!`;
-  } else if (directiveId === 'theater_offensive') {
-    const captured: string[] = [];
-    for (const p of catalog.planets) {
-      if (captured.length >= 3) break;
-      if (getEffectivePlanetController(state, p.id, catalog) !== state.factionId) {
-        nextOverrides[p.id] = state.factionId;
-        captured.push(p.name);
-      }
-    }
-    if (captured.length > 0) {
-      extraNarrative = ` Multi-system offensive brought ${captured.join(', ')} under ${facName} control!`;
-    }
-    nextStability = clamp(nextStability + 7, 0, 100);
-  } else if (directiveId === 'purge_high_command') {
-    nextCorruption = 0;
-    nextHeat = 0;
-    nextStability = clamp(nextStability + 10, 0, 100);
-    extraNarrative = ` Purged rival saboteurs, resetting Scandal Risk and Galactic Heat to 0%!`;
-  } else if (directiveId === 'commission_superproject') {
-    const annualTribute = Math.max(12000, Math.round((currentJob?.salary ?? 25000) * 0.45));
-    const superDecree: GalacticDecreeRecord = {
-      id: `decree_super_${state.currentYear}_${nextDecrees.length + 1}`,
-      title: tpl.superprojectTitle,
-      kind: 'institution',
-      loreReference: tpl.superprojectLore,
-      enactedYear: state.currentYear,
-      enactedByTitle: currentJob?.title ?? 'Supreme Sovereign',
-      factionId: state.factionId,
-      rankTier: profile.rankTier,
-      impactPct: profile.impactPct,
-      summary: `${tpl.superprojectSub} (${tpl.superprojectLore})`,
-      annualCreditModifier: annualTribute,
-      statBonus: { intellect: 5, combat: 5, charisma: 5, morale: 12 },
-    };
-    nextDecrees.unshift(superDecree);
-
-    const superItemId = `superproject_${profile.trackCategory}_${state.eraId}`;
-    if (!nextOwnedUniqueGear.some((g) => g.itemId === superItemId)) {
-      const newGear: UnlockedMilestoneItem = {
-        milestoneId: `ms_${superItemId}`,
-        path:
-          profile.trackCategory === 'political'
-            ? 'political'
-            : profile.trackCategory === 'force'
-              ? 'force'
-              : 'military',
-        rewardType: 'estate_charter',
-        itemId: superItemId,
-        itemName: tpl.superprojectItemName,
-        itemDescription: `${tpl.superprojectSub} (${tpl.superprojectLore})`,
-        annualStipend: GEAR_STIPEND.superproject,
-        passiveBonus: {
-          type: 'all_checks',
-          value: 10,
-          summary: '+10 to all Galactic Command & Stat Checks from Sovereign Superproject',
-        },
-        unlockedYear: state.currentYear,
-        unlockedJobTitle: currentJob?.title ?? 'Supreme Sovereign',
-      };
-      nextOwnedUniqueGear = [newGear, ...nextOwnedUniqueGear];
-    }
-
-    const superLore: LoreEntry = {
-      id: `lore_super_${state.currentYear}_${nextLoreLog.length + 1}`,
-      title: `${tpl.superprojectTitle} (${formatYear(state.currentYear)})`,
-      category: 'galactic_society',
-      subtitle: `${tpl.superprojectLore} · Commissioned by ${state.name}`,
-      eraIds: [state.eraId],
-      factionIds: [state.factionId],
-      summary: `${state.name} (${currentJob?.title ?? 'Supreme Leader'}) commissioned ${tpl.superprojectItemName}, reshaping galactic power balance (+${effectivePowerShift}% Hegemony).`,
-      body: `Drawing upon the deep treasuries and shipyards of ${facName}, ${state.name} completed ${tpl.superprojectTitle}. The mega-project permanently shifted galactic hegemony and established an annual sovereign tribute of ${annualTribute.toLocaleString()} credits.`,
-      keyFigures: [state.name],
-    };
-    nextLoreLog.unshift(superLore);
-    extraNarrative = ` Commissioned "${tpl.superprojectItemName}" (+${annualTribute.toLocaleString()} cr/yr tribute & +10 All Checks)!`;
-    nextStability = clamp(nextStability + 10, 0, 100);
+  if(directiveId==='annex_planet'&&chosenTarget){
+    nextOverrides[chosenTarget.planetId]=state.factionId;
+    extraNarrative=` Documented contested world ${chosenTarget.planetName} realigned to ${facName}.`;
+    nextStability=clamp(nextStability+2,0,100);
+  }else if(directiveId==='theater_offensive'){
+    const captured=targets.slice(0,3);
+    for(const id of captured)nextOverrides[id]=state.factionId;
+    extraNarrative=` Actual contested sites realigned: ${captured.map(id=>catalog.planets.find(p=>p.id===id)?.name??id).join(', ')}.`;
+    nextStability=clamp(nextStability+4,0,100);
+  }else if(directiveId==='establish_academy'||directiveId==='commission_superproject'){
+    const site=catalog.planets.find(p=>p.id===appointment?.siteId);
+    const institution:GalacticDecreeRecord={
+      id:`decree_public_${state.currentYear}_${nextDecrees.length+1}`,title:directive.title+' ('+(site?.name??'documented seat')+')',kind:'institution',
+      loreReference:directive.loreReference,enactedYear:state.currentYear,enactedByTitle:currentJob?.title??'Institutional office',factionId:state.factionId,
+      rankTier:profile.rankTier,impactPct:profile.impactPct,publicMandate,summary:'Publicly funded institution at the documented governing seat. No personal ownership or annual cash.',annualCreditModifier:0,statBonus:{}};
+    nextDecrees.unshift(institution);extraNarrative=` Public institution recorded at ${site?.name??'the documented seat'}. No household payout or private asset.`;
+    nextStability=clamp(nextStability+3,0,100);
+  }else if(isPublic){
+    extraNarrative=` Policy implemented in ${governingSiteIds(state,catalog).map(id=>catalog.planets.find(p=>p.id===id)?.name??id).join(', ')}. No unscoped territory change or automatic pardon.`;
   }
 
-  const meritEarned =
+  const meritEarned = appointment?.source==='scenario'?0:
     directiveId === 'special_assignment'
       ? 25
       : directive.minTier >= 5
@@ -858,7 +738,7 @@ export function executeGalacticDirective(
         : 18;
   const repDelta = clamp(Math.round(4 + effectivePowerShift * 0.75), 4, 22);
   nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + repDelta, -100, 100);
-  const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
+  const netCredits = isPublic?state.credits:state.credits - directive.costCredits + directive.rewardCredits;
   const statGain = directive.minTier >= 7 ? 4 : directive.minTier >= 5 ? 3 : 2;
 
   const entry: ChronicleEntry = {
@@ -867,7 +747,7 @@ export function executeGalacticDirective(
     age: state.age,
     type: directive.minTier >= 7 ? 'milestone' : 'career',
     title: `${directive.title} (${profile.impactPct}% Galactic Impact)`,
-    body: `[Tier ${profile.rankTier} · ${directive.loreReference}] ${directive.subtitle}${extraNarrative} ${facName} Hegemony +${effectivePowerShift}%, Standing +${repDelta}, Promotion Merit +${meritEarned}, Net +${(directive.rewardCredits - directive.costCredits).toLocaleString()} cr.`,
+    body: `[Tier ${profile.rankTier} · ${directive.loreReference}] ${directive.subtitle}${extraNarrative} ${facName} Hegemony +${effectivePowerShift}%, Standing +${repDelta}, Promotion Merit +${meritEarned}, ${isPublic?'Public expenditure '+directive.costCredits.toLocaleString()+' cr; no personal cash.':'Net '+(directive.rewardCredits-directive.costCredits).toLocaleString()+' cr.'}`,
   };
 
   const nextStats = { ...state.stats };
@@ -885,8 +765,8 @@ export function executeGalacticDirective(
   return {
     success: true,
     outcome: 'success',
-    message: `${directive.title} succeeded!${extraNarrative} (${facName} Hegemony +${effectivePowerShift}%, +${meritEarned} Merit, +${directive.rewardCredits.toLocaleString()} cr)`,
-    state: recordApexOutcome({
+    message: `${directive.title} succeeded!${extraNarrative} ${isPublic?'Public expenditure; no household payout.':'+'+meritEarned+' Merit, +'+directive.rewardCredits.toLocaleString()+' cr.'}`,
+    state: (appointment?.source==='scenario'?(n:CharacterState)=>n:(n:CharacterState)=>recordApexOutcome(n,profile.rankTier,'directive',directive.id,directive.minTier>=7,catalog))({
       ...apDir.state,
       credits: netCredits,
       peakCredits: Math.max(state.peakCredits, netCredits),
@@ -915,6 +795,6 @@ export function executeGalacticDirective(
         proceduralLoreLog: nextLoreLog.slice(0, 20),
       },
       chronicle: prependChronicle(entry, state.chronicle),
-    },profile.rankTier,'directive',directive.id,directive.minTier>=7,catalog),
+    }),
   };
 }
