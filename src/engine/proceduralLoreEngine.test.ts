@@ -826,8 +826,10 @@ test('getSovereigntySummaryForCharacter computes visual Sovereignty Echelon (0-V
   assert.equal(getMaxDoctrineSlotsForTier(18), 5);
   assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxSubordinates, 6);
   assert.equal(getEffectiveCommandTier(lvl7Char, catalog).maxPolicies, 6);
-  assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).length, 4);
-  assert.equal(getDynasticSuccessionLaws(lvl7Char, catalog).every((l) => l.unlocked), true);
+  const laws=getDynasticSuccessionLaws(lvl7Char,catalog);assert.equal(laws.length,4);
+  assert.ok(laws.every(l=>l.unlocked&&l.guaranteedHeirTier===1),'Actual ruler can record succession principles without automatically appointing an heir');
+  assert.ok(getDynasticSuccessionLaws({...lvl7Char,currentPlanetId:'naboo'},catalog).every(l=>!l.unlocked),'Away from actual governing seat no private constitutional filing');
+  assert.ok(getDynasticSuccessionLaws({...lvl7Char,credits:0},catalog).every(l=>!l.unlocked),'Actual private filing must be affordable');
 });
 
 test('Imperial Commodore (Tier 9) and Tier 10-11 officers cannot claim throne; verified Tier 6+ preservation and earned Tier 15 route remain distinct', async () => {

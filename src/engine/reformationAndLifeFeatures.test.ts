@@ -426,7 +426,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   const heirInv = executeMythicSovereignAction(s, 'dynastic_heir_investiture', catalog, () => 0.1);
   assert.equal(heirInv.success,true,heirInv.message);
   assert.equal(s.credits-heirInv.state.credits,mythicOpts.find(x=>x.id==='dynastic_heir_investiture')!.costCredits);
-  assert.equal(heirInv.state.heirAppointedTier, 5);
+  assert.ok((heirInv.state.heirAppointedTier??1)<=1,'Historical family recognition does not appoint an heir to a public grade');
   s = heirInv.state;
 
   const armada = executeMythicSovereignAction(s, 'galactic_armada_mobilization', catalog, () => 0.1);
@@ -483,7 +483,7 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
 
   const heirRes = continueAsChild(st3.state, 'rel_child_ben', catalog, () => 0.5);
   assert.equal(heirRes.success, true);
-  assert.ok((heirRes.state.highestRankTier ?? 0) >= 5, 'Heir inherits Tier V career eligibility from Dynastic Investiture');assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);
+  assert.equal(heirRes.state.highestRankTier,1,'Dynastic memories are not inherited career promotion eligibility');assert.equal(heirRes.state.currentJobId,null);assert.equal(getTierAuthorityProfile(heirRes.state,catalog).effectiveAuthorityTier,0);assert.equal(heirRes.state.sovereignTreasury,undefined);
 
   // Tier 20 Sovereign unlocks all 7 Mythic Powers & Tier 18-20 Dynastic Succession Laws
   const p20=knownHistoricalChild(await historicalFeatureOfficer(catalog,'age_of_rebellion','gcw_imp_pol_grand_vizier_t20',true),'rel_child_ben','Ben',16);
@@ -494,13 +494,14 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   assert.ok(mythicAll.every((m) => m.unlocked), 'All 7 Mythic Powers unlocked at Tier 20');
 
   const lawRes = enactDynasticSuccessionLaw(t20State, 'syndicate_bloodline_pact', catalog);
-  assert.equal(lawRes.success, true);
-  assert.equal(lawRes.state.dynasticSuccessionLaw, 'syndicate_bloodline_pact');
-  assert.equal(lawRes.state.heirAppointedTier, 12);
+  assert.equal(lawRes.success,true,lawRes.message);
+  assert.equal(lawRes.state.dynasticSuccessionLaw,'syndicate_bloodline_pact');
+  assert.equal(lawRes.state.heirAppointedTier,1);
+  assert.equal(lawRes.state.credits,t20State.credits-32000);assert.equal(lawRes.state.actionsRemaining,t20State.actionsRemaining-1);assert.deepEqual(lawRes.state.sovereignTreasury,t20State.sovereignTreasury);assert.deepEqual(lawRes.state.stats,t20State.stats);
 
   const autoHeir = continueAsChild(lawRes.state, 'rel_child_ben', catalog, () => 0.5);
   assert.equal(autoHeir.success, true);
-  assert.equal(autoHeir.state.highestRankTier,12,'Tier20 Dynastic Law grants Tier XII eligibility');assert.equal(autoHeir.state.currentJobId,null);assert.equal(getTierAuthorityProfile(autoHeir.state,catalog).effectiveAuthorityTier,0);
+  assert.equal(autoHeir.state.highestRankTier,1,'A constitutional family record grants no automatic government grade');assert.equal(autoHeir.state.currentJobId,null);assert.equal(getTierAuthorityProfile(autoHeir.state,catalog).effectiveAuthorityTier,0);assert.equal(autoHeir.state.sovereignTreasury,undefined);
 });
 
 test('Feature 3 & 4: Active Faction Diplomacy & War-Driven Galactic Economy', async () => {
