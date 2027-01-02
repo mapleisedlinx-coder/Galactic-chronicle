@@ -1,0 +1,3793 @@
+{
+  "src": {
+    "commit": "98a376bd50e9b9b0079771c48e33228a853ff9c6",
+    "tree": "88d77b21b842b96472d77f7ac6876dd348fd9a83"
+  },
+  "policy": {
+    "ages": "controlled prior-year age 2,13,29 natural annual increment",
+    "factions": "civilian and one era-authored active faction",
+    "rng": 0.99,
+    "source": "actual ageUp and resolver; starting-year controlled checkpoint, not natural lifetime simulation",
+    "terminal": "only one endYear+1 quiet witness each era without authored outgoing edge"
+  },
+  "rows": [
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_3959_bby_star_forge",
+      "before": {
+        "id": "char_1711265003000_5464",
+        "year": -3959,
+        "age": 3,
+        "era": "mandalorian_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265003000_5464",
+        "year": -3959,
+        "age": 3,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_3959_bby_star_forge"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265003000_5464",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 3,
+      "faction": "galactic_republic",
+      "choice": "guardian_follow_trans_3959_bby_star_forge",
+      "before": {
+        "id": "char_1711265003000_5464",
+        "year": -3959,
+        "age": 3,
+        "era": "mandalorian_wars",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265003000_5464",
+        "year": -3959,
+        "age": 3,
+        "era": "jedi_civil_war",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_3959_bby_star_forge"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265003000_5464",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "jcw_def_neutral",
+      "before": {
+        "id": "char_1711265014000_7375",
+        "year": -3959,
+        "age": 14,
+        "era": "mandalorian_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265014000_7375",
+        "year": -3959,
+        "age": 14,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "jcw_def_republic",
+        "jcw_def_exchange",
+        "jcw_def_neutral"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265014000_7375",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 14,
+      "faction": "galactic_republic",
+      "choice": "jcw_rep_resign",
+      "before": {
+        "id": "char_1711265014000_7375",
+        "year": -3959,
+        "age": 14,
+        "era": "mandalorian_wars",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265014000_7375",
+        "year": -3959,
+        "age": 14,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "jcw_rep_hold",
+        "jcw_rep_resign"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265014000_7375",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "jcw_def_neutral",
+      "before": {
+        "id": "char_1711265030000_2722",
+        "year": -3959,
+        "age": 30,
+        "era": "mandalorian_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265030000_2722",
+        "year": -3959,
+        "age": 30,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "jcw_def_republic",
+        "jcw_def_exchange",
+        "jcw_def_neutral"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265030000_2722",
+        "openingCredits": 50000,
+        "closingCredits": 45710,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2640,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_3959_bby_star_forge",
+      "from": "mandalorian_wars",
+      "to": "jedi_civil_war",
+      "age": 30,
+      "faction": "galactic_republic",
+      "choice": "jcw_rep_resign",
+      "before": {
+        "id": "char_1711265030000_2722",
+        "year": -3959,
+        "age": 30,
+        "era": "mandalorian_wars",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": "trans_3959_bby_star_forge",
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265030000_2722",
+        "year": -3959,
+        "age": 30,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": "jcw_civ_kolto_diver",
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "jcw_rep_hold",
+        "jcw_rep_resign"
+      ],
+      "annual": {
+        "year": -3959,
+        "ownerId": "char_1711265030000_2722",
+        "openingCredits": 50000,
+        "closingCredits": 45710,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2640,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -3959
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3959
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_22_bby_geonosis",
+      "before": {
+        "id": "char_1711265013000_1747",
+        "year": -22,
+        "age": 3,
+        "era": "late_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265013000_1747",
+        "year": -22,
+        "age": 3,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_22_bby_geonosis"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265013000_1747",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 3,
+      "faction": "galactic_republic",
+      "choice": "guardian_follow_trans_22_bby_geonosis",
+      "before": {
+        "id": "char_1711265013000_1747",
+        "year": -22,
+        "age": 3,
+        "era": "late_republic",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265013000_1747",
+        "year": -22,
+        "age": 3,
+        "era": "clone_wars",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_22_bby_geonosis"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265013000_1747",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "geo_def_stay",
+      "before": {
+        "id": "char_1711265024000_7345",
+        "year": -22,
+        "age": 14,
+        "era": "late_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265024000_7345",
+        "year": -22,
+        "age": 14,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "geo_def_republic",
+        "geo_def_cis",
+        "geo_def_stay"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265024000_7345",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 14,
+      "faction": "galactic_republic",
+      "choice": "geo_rep_neutral",
+      "before": {
+        "id": "char_1711265024000_7345",
+        "year": -22,
+        "age": 14,
+        "era": "late_republic",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265024000_7345",
+        "year": -22,
+        "age": 14,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "geo_rep_enlist",
+        "geo_rep_secede",
+        "geo_rep_neutral"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265024000_7345",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "geo_def_stay",
+      "before": {
+        "id": "char_1711265040000_1715",
+        "year": -22,
+        "age": 30,
+        "era": "late_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46430,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265040000_1715",
+        "year": -22,
+        "age": 30,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46430,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "geo_def_republic",
+        "geo_def_cis",
+        "geo_def_stay"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265040000_1715",
+        "openingCredits": 50000,
+        "closingCredits": 46430,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2420,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_22_bby_geonosis",
+      "from": "late_republic",
+      "to": "clone_wars",
+      "age": 30,
+      "faction": "galactic_republic",
+      "choice": "geo_rep_neutral",
+      "before": {
+        "id": "char_1711265040000_1715",
+        "year": -22,
+        "age": 30,
+        "era": "late_republic",
+        "faction": "galactic_republic",
+        "planet": "coruscant",
+        "credits": 46430,
+        "job": null,
+        "alive": true,
+        "pending": "trans_22_bby_geonosis",
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265040000_1715",
+        "year": -22,
+        "age": 30,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46430,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "geo_rep_enlist",
+        "geo_rep_secede",
+        "geo_rep_neutral"
+      ],
+      "annual": {
+        "year": -22,
+        "ownerId": "char_1711265040000_1715",
+        "openingCredits": 50000,
+        "closingCredits": 46430,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2420,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -22
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -22
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_19_bby_order_66",
+      "before": {
+        "id": "char_1711265023000_8243",
+        "year": -19,
+        "age": 3,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265023000_8243",
+        "year": -19,
+        "age": 3,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_19_bby_order_66"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265023000_8243",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 3,
+      "faction": "jedi_order",
+      "choice": "guardian_follow_trans_19_bby_order_66",
+      "before": {
+        "id": "char_1711265023000_8030",
+        "year": -19,
+        "age": 3,
+        "era": "clone_wars",
+        "faction": "jedi_order",
+        "planet": "coruscant",
+        "credits": 50688,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265023000_8030",
+        "year": -19,
+        "age": 3,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50688,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_19_bby_order_66"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265023000_8030",
+        "openingCredits": 50000,
+        "closingCredits": 50688,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "o66_def_comply",
+      "before": {
+        "id": "char_1711265034000_9941",
+        "year": -19,
+        "age": 14,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265034000_9941",
+        "year": -19,
+        "age": 14,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "o66_def_comply",
+        "o66_def_empire",
+        "o66_def_rebel"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265034000_9941",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 14,
+      "faction": "jedi_order",
+      "choice": "o66_jedi_hide",
+      "before": {
+        "id": "char_1711265034000_9941",
+        "year": -19,
+        "age": 14,
+        "era": "clone_wars",
+        "faction": "jedi_order",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265034000_9941",
+        "year": -19,
+        "age": 14,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "o66_jedi_hide",
+        "o66_jedi_fight"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265034000_9941",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "o66_def_comply",
+      "before": {
+        "id": "char_1711265050000_824",
+        "year": -19,
+        "age": 30,
+        "era": "clone_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265050000_824",
+        "year": -19,
+        "age": 30,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "o66_def_comply",
+        "o66_def_empire",
+        "o66_def_rebel"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265050000_824",
+        "openingCredits": 50000,
+        "closingCredits": 45710,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2640,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_19_bby_order_66",
+      "from": "clone_wars",
+      "to": "reign_of_empire",
+      "age": 30,
+      "faction": "jedi_order",
+      "choice": "o66_jedi_hide",
+      "before": {
+        "id": "char_1711265050000_6715",
+        "year": -19,
+        "age": 30,
+        "era": "clone_wars",
+        "faction": "jedi_order",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": null,
+        "alive": true,
+        "pending": "trans_19_bby_order_66",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265050000_6715",
+        "year": -19,
+        "age": 30,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45710,
+        "job": "re_civ_scrapper",
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "o66_jedi_hide",
+        "o66_jedi_fight"
+      ],
+      "annual": {
+        "year": -19,
+        "ownerId": "char_1711265050000_6715",
+        "openingCredits": 50000,
+        "closingCredits": 45710,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2640,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -19
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -19
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_0_bby_yavin",
+      "before": {
+        "id": "char_1711265033000_4313",
+        "year": 0,
+        "age": 3,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265033000_4313",
+        "year": 0,
+        "age": 3,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_0_bby_yavin"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265033000_4313",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 3,
+      "faction": "galactic_empire",
+      "choice": "guardian_follow_trans_0_bby_yavin",
+      "before": {
+        "id": "char_1711265033000_6244",
+        "year": 0,
+        "age": 3,
+        "era": "reign_of_empire",
+        "faction": "galactic_empire",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265033000_6244",
+        "year": 0,
+        "age": 3,
+        "era": "age_of_rebellion",
+        "faction": "galactic_empire",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_0_bby_yavin"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265033000_6244",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "yav_def_neutral",
+      "before": {
+        "id": "char_1711265044000_6224",
+        "year": 0,
+        "age": 14,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265044000_6224",
+        "year": 0,
+        "age": 14,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "yav_def_rebel",
+        "yav_def_smuggle",
+        "yav_def_neutral"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265044000_6224",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 14,
+      "faction": "galactic_empire",
+      "choice": "yav_imp_bounty",
+      "before": {
+        "id": "char_1711265044000_6501",
+        "year": 0,
+        "age": 14,
+        "era": "reign_of_empire",
+        "faction": "galactic_empire",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265044000_6501",
+        "year": 0,
+        "age": 14,
+        "era": "age_of_rebellion",
+        "faction": "bounty_hunters_guild",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "yav_imp_loyal",
+        "yav_imp_defect",
+        "yav_imp_bounty"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265044000_6501",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "yav_def_neutral",
+      "before": {
+        "id": "char_1711265060000_3738",
+        "year": 0,
+        "age": 30,
+        "era": "reign_of_empire",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46034,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265060000_3738",
+        "year": 0,
+        "age": 30,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46034,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "yav_def_rebel",
+        "yav_def_smuggle",
+        "yav_def_neutral"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265060000_3738",
+        "openingCredits": 50000,
+        "closingCredits": 46034,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2816,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_0_bby_yavin",
+      "from": "reign_of_empire",
+      "to": "age_of_rebellion",
+      "age": 30,
+      "faction": "galactic_empire",
+      "choice": "yav_imp_bounty",
+      "before": {
+        "id": "char_1711265060000_1326",
+        "year": 0,
+        "age": 30,
+        "era": "reign_of_empire",
+        "faction": "galactic_empire",
+        "planet": "coruscant",
+        "credits": 46034,
+        "job": null,
+        "alive": true,
+        "pending": "trans_0_bby_yavin",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265060000_1326",
+        "year": 0,
+        "age": 30,
+        "era": "age_of_rebellion",
+        "faction": "bounty_hunters_guild",
+        "planet": "coruscant",
+        "credits": 46034,
+        "job": "gcw_bhg_imperial_contractor",
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "yav_imp_loyal",
+        "yav_imp_defect",
+        "yav_imp_bounty"
+      ],
+      "annual": {
+        "year": 0,
+        "ownerId": "char_1711265060000_1326",
+        "openingCredits": 50000,
+        "closingCredits": 46034,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2816,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 0
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 0
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_4_aby_endor",
+      "before": {
+        "id": "char_1711265043000_5599",
+        "year": 4,
+        "age": 3,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50688,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265043000_5599",
+        "year": 4,
+        "age": 3,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50688,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_4_aby_endor"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265043000_5599",
+        "openingCredits": 50000,
+        "closingCredits": 50688,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 3,
+      "faction": "rebel_alliance",
+      "choice": "guardian_follow_trans_4_aby_endor",
+      "before": {
+        "id": "char_1711265043000_596",
+        "year": 4,
+        "age": 3,
+        "era": "age_of_rebellion",
+        "faction": "rebel_alliance",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265043000_596",
+        "year": 4,
+        "age": 3,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_4_aby_endor"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265043000_596",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "end_def_civ",
+      "before": {
+        "id": "char_1711265054000_2507",
+        "year": 4,
+        "age": 14,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265054000_2507",
+        "year": 4,
+        "age": 14,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "end_def_nr",
+        "end_def_guild",
+        "end_def_civ"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265054000_2507",
+        "openingCredits": 50000,
+        "closingCredits": 50870,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 14,
+      "faction": "rebel_alliance",
+      "choice": "end_reb_retire",
+      "before": {
+        "id": "char_1711265054000_898",
+        "year": 4,
+        "age": 14,
+        "era": "age_of_rebellion",
+        "faction": "rebel_alliance",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265054000_898",
+        "year": 4,
+        "age": 14,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "end_reb_nr",
+        "end_reb_retire"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265054000_898",
+        "openingCredits": 50000,
+        "closingCredits": 50870,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "end_def_civ",
+      "before": {
+        "id": "char_1711265070000_9681",
+        "year": 4,
+        "age": 30,
+        "era": "age_of_rebellion",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45600,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265070000_9681",
+        "year": 4,
+        "age": 30,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45600,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "end_def_nr",
+        "end_def_guild",
+        "end_def_civ"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265070000_9681",
+        "openingCredits": 50000,
+        "closingCredits": 45600,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2750,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_4_aby_endor",
+      "from": "age_of_rebellion",
+      "to": "new_republic",
+      "age": 30,
+      "faction": "rebel_alliance",
+      "choice": "end_reb_retire",
+      "before": {
+        "id": "char_1711265070000_9681",
+        "year": 4,
+        "age": 30,
+        "era": "age_of_rebellion",
+        "faction": "rebel_alliance",
+        "planet": "coruscant",
+        "credits": 45600,
+        "job": null,
+        "alive": true,
+        "pending": "trans_4_aby_endor",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265070000_9681",
+        "year": 4,
+        "age": 30,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45600,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "end_reb_nr",
+        "end_reb_retire"
+      ],
+      "annual": {
+        "year": 4,
+        "ownerId": "char_1711265070000_9681",
+        "openingCredits": 50000,
+        "closingCredits": 45600,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2750,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 4
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 4
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_34_aby_hosnian",
+      "before": {
+        "id": "char_1711265053000_4277",
+        "year": 34,
+        "age": 3,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265053000_4277",
+        "year": 34,
+        "age": 3,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_34_aby_hosnian"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265053000_4277",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 3,
+      "faction": "new_republic",
+      "choice": "guardian_follow_trans_34_aby_hosnian",
+      "before": {
+        "id": "char_1711265053000_4277",
+        "year": 34,
+        "age": 3,
+        "era": "new_republic",
+        "faction": "new_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265053000_4277",
+        "year": 34,
+        "age": 3,
+        "era": "rise_of_first_order",
+        "faction": "new_republic",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_34_aby_hosnian"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265053000_4277",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "hos_def_scav",
+      "before": {
+        "id": "char_1711265064000_4195",
+        "year": 34,
+        "age": 14,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265064000_4195",
+        "year": 34,
+        "age": 14,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "hos_def_res",
+        "hos_def_hutt",
+        "hos_def_scav"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265064000_4195",
+        "openingCredits": 50000,
+        "closingCredits": 50870,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 14,
+      "faction": "new_republic",
+      "choice": "hos_nr_surrender",
+      "before": {
+        "id": "char_1711265064000_4195",
+        "year": 34,
+        "age": 14,
+        "era": "new_republic",
+        "faction": "new_republic",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265064000_4195",
+        "year": 34,
+        "age": 14,
+        "era": "rise_of_first_order",
+        "faction": "first_order",
+        "planet": "coruscant",
+        "credits": 50870,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "hos_nr_resistance",
+        "hos_nr_defense",
+        "hos_nr_surrender"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265064000_4195",
+        "openingCredits": 50000,
+        "closingCredits": 50870,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "hos_def_scav",
+      "before": {
+        "id": "char_1711265080000_8150",
+        "year": 34,
+        "age": 30,
+        "era": "new_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46760,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265080000_8150",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46760,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "hos_def_res",
+        "hos_def_hutt",
+        "hos_def_scav"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265080000_8150",
+        "openingCredits": 50000,
+        "closingCredits": 46760,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2090,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_34_aby_hosnian",
+      "from": "new_republic",
+      "to": "rise_of_first_order",
+      "age": 30,
+      "faction": "new_republic",
+      "choice": "hos_nr_surrender",
+      "before": {
+        "id": "char_1711265080000_8150",
+        "year": 34,
+        "age": 30,
+        "era": "new_republic",
+        "faction": "new_republic",
+        "planet": "coruscant",
+        "credits": 46760,
+        "job": null,
+        "alive": true,
+        "pending": "trans_34_aby_hosnian",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265080000_8150",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "faction": "first_order",
+        "planet": "coruscant",
+        "credits": 46760,
+        "job": "fo_fn_stormtrooper",
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "hos_nr_resistance",
+        "hos_nr_defense",
+        "hos_nr_surrender"
+      ],
+      "annual": {
+        "year": 34,
+        "ownerId": "char_1711265080000_8150",
+        "openingCredits": 50000,
+        "closingCredits": 46760,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2090,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 34
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 34
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 3,
+      "faction": "independent_civilian",
+      "choice": "guardian_follow_trans_36_aby_exegol",
+      "before": {
+        "id": "char_1711265063000_3161",
+        "year": 36,
+        "age": 3,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265063000_3161",
+        "year": 36,
+        "age": 3,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_36_aby_exegol"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265063000_3161",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 3,
+      "faction": "resistance",
+      "choice": "guardian_follow_trans_36_aby_exegol",
+      "before": {
+        "id": "char_1711265063000_3161",
+        "year": 36,
+        "age": 3,
+        "era": "rise_of_first_order",
+        "faction": "resistance",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265063000_3161",
+        "year": 36,
+        "age": 3,
+        "era": "new_jedi_order",
+        "faction": "resistance",
+        "planet": "coruscant",
+        "credits": 50188,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "guardian_follow_trans_36_aby_exegol"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265063000_3161",
+        "openingCredits": 50000,
+        "closingCredits": 50188,
+        "lines": [
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 188,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 14,
+      "faction": "independent_civilian",
+      "choice": "exg_def_civ",
+      "before": {
+        "id": "char_1711265074000_501",
+        "year": 36,
+        "age": 14,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265074000_501",
+        "year": 36,
+        "age": 14,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "exg_def_nr",
+        "exg_def_civ"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265074000_501",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 14,
+      "faction": "resistance",
+      "choice": "exg_res_civ",
+      "before": {
+        "id": "char_1711265074000_501",
+        "year": 36,
+        "age": 14,
+        "era": "rise_of_first_order",
+        "faction": "resistance",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265074000_501",
+        "year": 36,
+        "age": 14,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 51370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "exg_res_nr",
+        "exg_res_civ"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265074000_501",
+        "openingCredits": 50000,
+        "closingCredits": 51370,
+        "lines": [
+          {
+            "sourceId": "child-allowance",
+            "reason": "Childhood annual allowance",
+            "amount": 120,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 30,
+      "faction": "independent_civilian",
+      "choice": "exg_def_civ",
+      "before": {
+        "id": "char_1711265090000_4808",
+        "year": 36,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46122,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265090000_4808",
+        "year": 36,
+        "age": 30,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46122,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "exg_def_nr",
+        "exg_def_civ"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265090000_4808",
+        "openingCredits": 50000,
+        "closingCredits": 46122,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2728,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "edge": "trans_36_aby_exegol",
+      "from": "rise_of_first_order",
+      "to": "new_jedi_order",
+      "age": 30,
+      "faction": "resistance",
+      "choice": "exg_res_civ",
+      "before": {
+        "id": "char_1711265090000_4808",
+        "year": 36,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "faction": "resistance",
+        "planet": "coruscant",
+        "credits": 46122,
+        "job": null,
+        "alive": true,
+        "pending": "trans_36_aby_exegol",
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "after": {
+        "id": "char_1711265090000_4808",
+        "year": 36,
+        "age": 30,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46122,
+        "job": "njo_civ_starport_tech",
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "opts": [
+        "exg_res_nr",
+        "exg_res_civ"
+      ],
+      "annual": {
+        "year": 36,
+        "ownerId": "char_1711265090000_4808",
+        "openingCredits": 50000,
+        "closingCredits": 46122,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2728,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 36
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": 36
+          }
+        ],
+        "revised": true
+      }
+    }
+  ],
+  "quiet": [
+    {
+      "era": "dawn_of_jedi",
+      "year": -24900,
+      "after": {
+        "id": "char_1711265200000_2298",
+        "year": -24899,
+        "age": 26,
+        "era": "dawn_of_jedi",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46370,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -24899,
+        "ownerId": "char_1711265200000_2298",
+        "openingCredits": 50000,
+        "closingCredits": 46370,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -1980,
+            "owner": "household",
+            "year": -24899
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -24899
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -24899
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "great_hyperspace_war",
+      "year": -4980,
+      "after": {
+        "id": "char_1711265201000_3472",
+        "year": -4979,
+        "age": 26,
+        "era": "great_hyperspace_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45754,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -4979,
+        "ownerId": "char_1711265201000_3472",
+        "openingCredits": 50000,
+        "closingCredits": 45754,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2596,
+            "owner": "household",
+            "year": -4979
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -4979
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -4979
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "jedi_civil_war",
+      "year": -3950,
+      "after": {
+        "id": "char_1711265202000_1276",
+        "year": -3949,
+        "age": 26,
+        "era": "jedi_civil_war",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46166,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -3949,
+        "ownerId": "char_1711265202000_1276",
+        "openingCredits": 50000,
+        "closingCredits": 46166,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2684,
+            "owner": "household",
+            "year": -3949
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -3949
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3949
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -3949
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "old_republic",
+      "year": -3640,
+      "after": {
+        "id": "char_1711265203000_8187",
+        "year": -3639,
+        "age": 26,
+        "era": "old_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46474,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -3639,
+        "ownerId": "char_1711265203000_8187",
+        "openingCredits": 50000,
+        "closingCredits": 46474,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2376,
+            "owner": "household",
+            "year": -3639
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -3639
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -3639
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -3639
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "new_sith_wars",
+      "year": -980,
+      "after": {
+        "id": "char_1711265204000_8873",
+        "year": -979,
+        "age": 26,
+        "era": "new_sith_wars",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45578,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -979,
+        "ownerId": "char_1711265204000_8873",
+        "openingCredits": 50000,
+        "closingCredits": 45578,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2772,
+            "owner": "household",
+            "year": -979
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -979
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -979
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "high_republic",
+      "year": -132,
+      "after": {
+        "id": "char_1711265205000_2009",
+        "year": -131,
+        "age": 26,
+        "era": "high_republic",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 46870,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": -131,
+        "ownerId": "char_1711265205000_2009",
+        "openingCredits": 50000,
+        "closingCredits": 46870,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -1980,
+            "owner": "household",
+            "year": -131
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": -131
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": -131
+          },
+          {
+            "sourceId": "world-events",
+            "reason": "Other Living Galaxy annual outcomes",
+            "amount": 500,
+            "owner": "household",
+            "year": -131
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "new_jedi_order",
+      "year": 60,
+      "after": {
+        "id": "char_1711265206000_1052",
+        "year": 61,
+        "age": 26,
+        "era": "new_jedi_order",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45380,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": 61,
+        "ownerId": "char_1711265206000_1052",
+        "openingCredits": 50000,
+        "closingCredits": 45380,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2970,
+            "owner": "household",
+            "year": 61
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 61
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 61
+          }
+        ],
+        "revised": true
+      }
+    },
+    {
+      "era": "legacy_era",
+      "year": 145,
+      "after": {
+        "id": "char_1711265207000_516",
+        "year": 146,
+        "age": 26,
+        "era": "legacy_era",
+        "faction": "independent_civilian",
+        "planet": "coruscant",
+        "credits": 45578,
+        "job": null,
+        "alive": true,
+        "pending": null,
+        "triggered": [
+          "trans_3959_bby_star_forge",
+          "trans_22_bby_geonosis",
+          "trans_19_bby_order_66",
+          "trans_0_bby_yavin",
+          "trans_4_aby_endor",
+          "trans_34_aby_hosnian",
+          "trans_36_aby_exegol"
+        ],
+        "galaxyMode": "canonical",
+        "override": {},
+        "proof": null
+      },
+      "annual": {
+        "year": 146,
+        "ownerId": "char_1711265207000_516",
+        "openingCredits": 50000,
+        "closingCredits": 45578,
+        "lines": [
+          {
+            "sourceId": "living-cost",
+            "reason": "Annual groceries, utilities and living costs",
+            "amount": -2772,
+            "owner": "household",
+            "year": 146
+          },
+          {
+            "sourceId": "district",
+            "reason": "Neighborhood rent and annual effects",
+            "amount": -2400,
+            "owner": "household",
+            "year": 146
+          },
+          {
+            "sourceId": "era-dispatch",
+            "reason": "Era event dispatch",
+            "amount": 750,
+            "owner": "household",
+            "year": 146
+          }
+        ],
+        "revised": true
+      }
+    }
+  ],
+  "errors": []
+}
