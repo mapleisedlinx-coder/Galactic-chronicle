@@ -17,3 +17,16 @@ Separate controlled pension/enterprise exposures (3/3 modes each): actual pensio
 The actual authored Perlemian annual event applied +8 career merit while away and entirely unpaid. Standard merit reached 24 at the third observed away year, passing the <20 involuntary-closure threshold without occupational work. The 11.4 implementation should preserve factual ambient monetary/stat effects but stop unsupported occupational merit/fast-track. The independent candidate comparison is recorded separately once exact final source is available.
 ## Limits
 One matched seed; nearest-rank p10/p50/p90 are identical to single observations and are not population estimates. Controlled initial facts and annual RNG deliberately isolate effects; no claims that all natural births, eras, careers or human play will recover. No claims that debt is erased or company/retirement automatically yields solvency. The return route pays a real fare after earnings; this tests achievable recovery, not a requirement that every insolvent household must move.
+
+## Current 11.4 comparison (exact executed source)
+Candidate source 03f9b18b3fd52ebb760875c342d607c21e8ae15c, tree c01b943e2bb32bcd4140f8181ed6767f12aeee7c. Actual `TSX_DISABLE_CACHE=1 node --import tsx scripts/audit-recovery114.mjs --seeds=1` exit 0, six complete paired strategy runs and six separate exposure cases. The raw report is `candidate-03f9b18-seed114001.json`. Runtime source is unchanged during this isolated run, not a claim about later untested runtime edits.
+
+| Mode | Filing before → after | First positive years (both) | Local ending | Paid return ending | Remaining note (both) | Original appointment closure |
+|---|---:|---:|---:|---:|---:|---|
+| Standard | −8214 → −7601.50 | 3 | 15788.50 | 11849.50 | 1000 | −3670 |
+| Hard | −10553 → −9954.85 | 4 | 8585.15 | 5412.15 | 2119 | −3671 |
+| Survival | −12880 → −12336.25 | 7 | 1955 | 1077 | 3121.25 | −3671 |
+
+All four unpaid away annuals now show dispatch merit **0**, actual wages **0**, and ambient dispatch credit **750** across all modes: the source guard corrects the baseline casual career progression without removing the actual ambient economic consequence. Standard legally loses the appointment in the third away annual rather than retaining it on unearned merit. It still reaches positive annual cash in three active-work years and pays its actual travel fare; bankruptcy does not erase remaining debt. Hard and Survival exact matched cash/closure outcomes unchanged; all six routes complete with 16 real successful routine/tactical operations each (96 across runs), 84 signed annual receipts, plus actual no-cash-in restructure and paid travel receipts. Retirement and enterprise exposures unchanged, all six pass: 9 extra household annual receipts. This guards against an artificial wealth solution or general bailout. A severe controlled pension/enterprise case remains signed negative after the bounded window, not a false claim of recovery.
+
+No new failure observed in the 12 current controlled cases. This is a **single matched seed**; the displayed percentile fields are descriptive only and not population-level estimates.
