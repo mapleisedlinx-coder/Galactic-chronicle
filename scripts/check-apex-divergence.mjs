@@ -1,6 +1,7 @@
 // Browser contract for real, already-held apex ranks; isolated synthetic save slots only.
 import {createRequire} from 'node:module';
-import {readFileSync,mkdirSync} from 'node:fs';
+import {mkdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const require=createRequire(process.env.BROWSER_DEPS||import.meta.url);
 const {chromium}=require('playwright-core');
@@ -9,36 +10,54 @@ const port=Number(process.env.PORT || 4289),origin='http://127.0.0.1:'+port;
 const artifactDir=process.env.GC_BROWSER_ARTIFACT_DIR||'ui-checks';mkdirSync(artifactDir,{recursive:true});
 const server=await preview({preview:{host:'127.0.0.1',port,strictPort:true}});
 let browser;
-const fixture=JSON.parse(readFileSync('scripts/fixtures/fleet.json','utf8'));
-const jobs=JSON.parse(readFileSync('public/data/jobs_age_of_rebellion.json','utf8'));
+// Actual controlled eligible local rehire, then legally settled work in two
+// service years. The critical thread is a controlled pressure scenario, not
+// invented work, authority, receipt or faction control.
+const fixtures=JSON.parse(execFileSync(process.execPath,['--import','tsx','--input-type=module','-e',`
+import assert from 'node:assert/strict';
+import {buildCatalogForEra,jobsForEra,makeSeededRng,TRANSITIONS} from './src/engine/testCatalog.ts';
+import {createCharacter,ageUpYear,applyForJob,getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,checkEventChoiceAvailable,migrateCharacterState} from './src/engine/engine.ts';
+import {enforceAttributeHardCaps} from './src/engine/statGrowth.ts';
+import {deferPromotionReminder} from './src/engine/simulation/promotionOffer.ts';
+import {acknowledgeCareerCeremony} from './src/testing/careerProofFixture.ts';
+import {historicalApexGate} from './src/engine/governance/historicalAuthority.ts';
+import {previewReactiveApexFork} from './src/engine/divergence/forks.ts';
+import {threadExistsInEra} from './src/engine/divergence/context.ts';
+import {ensureReactiveDivergenceState} from './src/engine/divergence/threads.ts';
+const tr=TRANSITIONS.find(t=>t.id==='trans_36_aby_exegol'),c=buildCatalogForEra(tr.from_era,jobsForEra(tr.to_era));
+Math.random=makeSeededRng(205);let now=1711156000000;Date.now=()=>now++;
+function ready(s){for(let i=0;i<10;i++){if(s.pendingPromotionOffer){s=deferPromotionReminder(s);continue;}if(s.pendingCareerMilestoneId){s=acknowledgeCareerCeremony(s,c);continue;}if(s.pendingEventId){const e=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;const choice=e?.choices.filter(x=>checkEventChoiceAvailable(s,x,c,e).eligible).sort((a,b)=>(Math.max(a.success_outcome?.credits_delta??a.effects?.credits??0,a.fail_outcome?.credits_delta??0))-(Math.max(b.success_outcome?.credits_delta??b.effects?.credits??0,b.fail_outcome?.credits_delta??0)))[0];assert.ok(choice,'actual pending choice '+s.pendingEventId);const r=resolveEventChoice(s,choice.id,c,()=>.99);assert.ok(r.success,r.message);s=r.state;continue;}assert.ok(!s.pendingTurningPoint&&!s.pendingTransitionId&&!s.guardianRescue&&s.alive);return s;}throw Error('bounded decision watchdog');}
+function pressure(s){const d=ensureReactiveDivergenceState(s),t=d.threads.find(x=>x.id==='diplomatic_reform'&&threadExistsInEra(x.id,s.eraId));assert.ok(t);return {...s,divergenceEngine:{...d,ripples:[],threads:d.threads.map(x=>({...x,progress:x.id===t.id?70:0,stage:x.id===t.id?'critical':'latent',forkChoice:null,forkYear:null}))}}}
+function one(tier,work){let job=c.jobs.find(j=>j.id==='fo_fleet_admiral_t'+tier),raw=createCharacter(c,{name:'Apex QA Tier '+tier+' '+(work?'worked':'passive'),eraId:tr.from_era,startingAge:30,startingYear:34,speciesId:'human',factionId:job.faction,homeworld:'Corellia',sandboxRules:{difficulty:'standard',instability:0},livingGalaxy:true},makeSeededRng(6));
+const pre=enforceAttributeHardCaps({...raw,credits:2000000,peakCredits:2000000,stats:{...raw.stats,intellect:100,combat:100,charisma:100,health:100,morale:100},factionRep:{...raw.factionRep,[job.faction]:100},careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:raw.currentYear,yearsServed:0}]});
+const hired=applyForJob(pre,job.id,c);assert.ok(hired.success,hired.message);let s=ready(hired.state);
+for(let i=0;i<2;i++){if(work)for(const op of getAvailableJobOperations(s,c)){const r=executeJobOperation(s,op.id,c,()=>.01);assert.ok(r.success&&r.passed,r.message);s=r.state;}if(i===0){s=ready(ageUpYear(s,c,()=>.97));assert.ok(s.lastBudget.receipt.lines.some(l=>l.sourceId==='salary'&&l.amount>0));}}
+s=migrateCharacterState(JSON.parse(JSON.stringify(pressure(s))),false);const gate=historicalApexGate(s,c),q=previewReactiveApexFork(s,c,'diplomatic_reform','fracture_open');assert.equal(gate.tier,tier);assert.equal(!q.blocked,work,q.blocked);assert.ok(q.worldIds.length);assert.ok(s.yearsInCurrentJob>=1);assert.equal(gate.years,work?2:0);return {life:s,q};}
+console.log(JSON.stringify([15,20].flatMap(t=>[false,true].map(w=>one(t,w)))));
+`],{encoding:'utf8',maxBuffer:12*1024*1024}));
 const key='sw_life_sim_save_slots_v2',results=[];
 try{
  browser=await chromium.launch({headless:true,...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:'chrome'}),args:['--no-sandbox','--disable-dev-shm-usage']});
- for(const tier of [15,20]){
+ for(const {life,q} of fixtures){
+  const tier=q.rank,active=!q.blocked;
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin||r.request().url().startsWith('data:')?r.continue():r.abort());
-  const t={id:'diplomatic_reform',label:'Diplomatic Reform',domainSummary:'Civic reform',progress:70,stage:'critical',forkChoice:null,forkYear:null,keynoteShift:'Verified pressure',counterPressure:0};
-  const job=jobs.find(j=>j.id==='age_of_rebellion_rebel_alliance_tier12_sovereign_t'+tier);
-  assert.ok(job&&job.rankTier===tier&&job.faction===fixture.factionId&&job.era.includes(fixture.eraId));
-  // Controlled already-held appointment; no earned work or earlier promotion is invented.
-  const history=[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:fixture.currentYear,endYear:null,yearsServed:0}];
-  const life={...fixture,name:'Apex QA Tier '+tier,age:48,currentJobId:job.id,highestRankTier:tier,acknowledgedSupremacyTier:tier,credits:100000,peakCredits:100000,actionsRemaining:5,maxActionsPerYear:5,careerHistory:history,yearsInCurrentJob:0,apexPromotionProof:undefined,retirement:null,livingGalaxy5:undefined,activeInjury:null,fleetCommand:null,activeSieges:[],relationships:[],pendingEventId:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingProceduralEvent:null,pendingTurningPoint:null,chronicle:[],alive:true,prison:null,divergenceEngine:{divergenceIndex:20,timelineBranchTitle:'QA trajectory',threads:[t],ripples:[],inputLog:[],lastAftermathYear:null,aftermathCount:0}};
   await context.addInitScript(({key,life})=>{Math.random=()=>.99;if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({slot_1:{slotId:'slot_1',updatedAt:new Date().toISOString(),state:life}}));},{key,life});
   const page=await context.newPage();page.setDefaultTimeout(45000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin);await page.getByTestId('title-continue-btn').click();await page.getByTestId('life-story').waitFor();
   await page.getByTestId('mobile-tab-galaxy').click();await page.getByTestId('factions-subtab-timeline').click();
   const mandate=page.getByTestId('apex-mandate-preview');await mandate.waitFor();let txt=await mandate.innerText();assert.match(txt,new RegExp('Tier '+tier));
   const raw=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key);
-  assert.equal(raw.credits,100000);assert.match(txt,new RegExp(tier===15?'5,600 cr':'27,000 cr'));assert.match(txt,new RegExp(tier===15?'2 worlds':'32 worlds'));
-  for(const width of [320,390,960]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width);}
+  assert.equal(raw.credits,life.credits);assert.ok(txt.includes(q.fee.toLocaleString('en-US')+' cr'));assert.ok(txt.includes(q.worldIds.length+' worlds'));
+  for(const width of [320,390,690,844,960,1280]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width);}
   await page.setViewportSize({width:390,height:844});
-  await mandate.scrollIntoViewIfNeeded();await page.screenshot({path:artifactDir+'/apex-mandate-tier-'+tier+'.png'});
-  const btn=page.getByTestId('divergence-fork-fracture');assert.equal(await btn.isEnabled(),true);await btn.click();
+  await mandate.scrollIntoViewIfNeeded();await page.screenshot({path:artifactDir+'/apex-mandate-tier-'+tier+'-'+active+'.png'});
+  const btn=page.getByTestId('divergence-fork-fracture');assert.equal(await btn.isEnabled(),active);if(!active){assert.match(txt,/Earn current-grade historical mandate work/);assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key),raw);assert.deepEqual(errors,[]);results.push({tier,active,blocked:q.blocked});await context.close();continue;}await btn.click();
   await page.waitForFunction(({key,tier})=>JSON.parse(localStorage.getItem(key)).slot_1.state.divergenceEngine?.ripples?.some(r=>r.id.startsWith('rip_apex'+tier+'_')),{key,tier});
-  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key);assert.equal(saved.credits,tier===15?94400:73000);
-  assert.equal(saved.divergenceEngine.ripples[0].affectedPlanetIds.length,tier===15?2:32);
+  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).slot_1.state,key);assert.equal(saved.credits,raw.credits-q.fee);assert.equal(saved.actionsRemaining,raw.actionsRemaining-q.actionCost);
+  assert.deepEqual([...saved.divergenceEngine.ripples.find(r=>r.id.startsWith('rip_apex'+tier+'_')).affectedPlanetIds].sort(),[...q.worldIds].sort());
   assert.equal(await btn.isEnabled(),false);assert.deepEqual(errors,[]);
-  results.push({tier,credits:saved.credits,worlds:saved.divergenceEngine.ripples[0].affectedPlanetIds.length,preview:txt.slice(0,250)});
+  results.push({tier,active,credits:saved.credits,worlds:saved.divergenceEngine.ripples[0].affectedPlanetIds.length,preview:txt.slice(0,250)});
   await context.close();
  }
  console.log(JSON.stringify(results,null,2));

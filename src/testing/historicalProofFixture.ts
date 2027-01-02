@@ -8,7 +8,7 @@ import {historicalApexGate} from '../engine/governance/historicalAuthority';
 /** Controlled existing role for structural historical-action tests. All mandate
  * proof still comes from real successful local operations and annual settlement. */
 export function withFixtureEarnedHistoricalAuthority(s:CharacterState,c:GameCatalog):CharacterState{
- let current=withFixtureCurrentAppointment({...s,actionsRemaining:15,maxActionsPerYear:15,credits:Math.max(s.credits,2000000),
+ let current:CharacterState=withFixtureCurrentAppointment({...s,actionsRemaining:15,maxActionsPerYear:15,credits:Math.max(s.credits,2000000),
   stats:{health:100,morale:100,intellect:100,combat:100,charisma:100},forceLevel:100,
   factionRep:{...s.factionRep,[s.factionId]:100},pendingEventId:null,pendingTransitionId:null,pendingPromotionOffer:null,pendingCareerMilestoneId:null,pendingProceduralEvent:null,pendingTurningPoint:null},c);
  const jobId=current.currentJobId;
