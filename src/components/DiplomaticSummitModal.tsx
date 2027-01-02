@@ -1,4 +1,5 @@
-import { isOutOfActions } from '../engine/actionPoints';
+import {useGameState} from '../context/GameStateContext';
+import {governingAppointment} from '../engine/governance/historicalAuthority';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -33,6 +34,7 @@ import {
   canUseHighMandateTactic,
   commitDiplomaticSummitOutcome,
   createDiplomaticSummitSession,
+  quoteDiplomaticSummitHost,
   ensureDiplomaticSummitState,
   getAllTreatyBlueprints,
   getAllTreatyClauses,
@@ -81,6 +83,8 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
   onClose,
   breadcrumbBar,
 }) => {
+  const {latestStateRef}=useGameState();
+  const publicAppointment=governingAppointment(state,catalog);
   const [activeTab, setActiveTab] = useState<'negotiate' | 'treaties' | 'archive'>('negotiate');
   const [pillarFilter, setPillarFilter] = useState<TreatyPillar | 'all'>('all');
   const [selectedFactionId, setSelectedFactionId] = useState<string>('');
@@ -119,7 +123,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
     () => catalog.jobs.find((j) => j.id === state.currentJobId),
     [catalog, state.currentJobId]
   );
-  const playerRankTier = Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
+  const playerRankTier=publicAppointment?.tier??Math.max(state.highestRankTier??1,activeJob?.rankTier??0);
 
   // Sync default counterpart when modal opens or era factions change
   useEffect(() => {
@@ -140,6 +144,9 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
     [counterparts, selectedFactionId]
   );
 
+  const hostQuote=selectedCounterpart&&selectedTreaty?quoteDiplomaticSummitHost(state,catalog,selectedCounterpart.faction.id,selectedTreaty.id,selectedClauseIds):undefined;
+  const publicHost=!!hostQuote?.publicOffice||!!publicAppointment;
+  const projectedDividendQuote=hostQuote?.projectedAnnualDividend;
   const visibleTreaties = useMemo(() => {
     if (pillarFilter === 'all') return allTreaties;
     return allTreaties.filter((t) => t.pillar === pillarFilter);
@@ -164,18 +171,14 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
         selectedCounterpart.startingGoodwill + chosen.reduce((s, c) => s + c.goodwillDelta, 0)
       )
     );
-    const projectedDividend = Math.max(
-      2000,
-      selectedTreaty.baseAnnualDividend + chosen.reduce((s, c) => s + c.annualDividendDelta, 0)
-    );
     const divergenceWeight = 6 + chosen.reduce((s, c) => s + c.divergenceBonus, 0);
     return {
       targetConsensus,
       startingGoodwill,
-      projectedDividend,
+      projectedDividend:projectedDividendQuote??0,
       divergenceWeight,
     };
-  }, [selectedTreaty, selectedCounterpart, allClauses, selectedClauseIds]);
+  }, [selectedTreaty, selectedCounterpart, allClauses, selectedClauseIds,publicHost,projectedDividendQuote]);
 
   if (!open) return null;
 
@@ -203,8 +206,9 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
 
   const handleConveneSummit = () => {
     if (!selectedCounterpart || !selectedTreaty) return;
+    const latest=latestStateRef.current;if(latest!==state||!hostQuote?.eligible){setNotice('Terms changed. Review the current summit terms.');return;}
     const res = createDiplomaticSummitSession(
-      state,
+      latest,
       catalog,
       selectedCounterpart.faction.id,
       selectedTreaty.id,
@@ -222,7 +226,8 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
 
   const handlePlayTactic = (tacticId: DiplomaticTacticId) => {
     if (!session || session.status !== 'in_progress') return;
-    const res = playDiplomaticSummitRound(session, tacticId, state, catalog);
+    const latest=latestStateRef.current;if(!latest)return;
+    const res = playDiplomaticSummitRound(session,tacticId,latest,catalog);
     if (res.error) {
       playDatapadTone('alert');
       setNotice(res.error);
@@ -244,7 +249,8 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
 
   const handleAutoResolve = () => {
     if (!session || session.status !== 'in_progress') return;
-    const resolved = autoResolveDiplomaticSummit(session, state, catalog);
+    const latest=latestStateRef.current;if(!latest)return;
+    const resolved = autoResolveDiplomaticSummit(session,latest,catalog);
     setSession(resolved);
     setNotice(null);
     if (resolved.status === 'historic_accord' || resolved.status === 'ratified') {
@@ -256,7 +262,8 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
 
   const handleCommitOutcome = () => {
     if (!session || session.status === 'in_progress') return;
-    const res = commitDiplomaticSummitOutcome(state, catalog, session);
+    const latest=latestStateRef.current;if(!latest)return;
+    const res = commitDiplomaticSummitOutcome(latest,catalog,session);
     setNotice(res.message);
     if (res.success) {
       playDatapadTone('hyperspace');
@@ -291,29 +298,8 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
     }
   };
 
-  const canConveneNow =
-    summitGate.allowed &&
-    state.actionsRemaining > 0 &&
-    summitState.summitsHostedThisYear < MAX_SUMMITS_PER_YEAR &&
-    Boolean(selectedCounterpart) &&
-    Boolean(selectedTreaty) &&
-    playerRankTier >= (selectedTreaty?.minRankTier ?? 5) &&
-    state.credits >= (selectedTreaty?.costCredits ?? 0);
-
-  let conveneButtonLabel = selectedTreaty
-    ? `Convene Summit (${selectedTreaty.costCredits.toLocaleString()} cr · 1 Action)`
-    : 'Convene Summit';
-  if (!summitGate.allowed) {
-    conveneButtonLabel = 'High Political Rank Required';
-  } else if (summitState.summitsHostedThisYear >= MAX_SUMMITS_PER_YEAR) {
-    conveneButtonLabel = `Annual Limit Reached (${MAX_SUMMITS_PER_YEAR}/${MAX_SUMMITS_PER_YEAR})`;
-  } else if (isOutOfActions(state)) {
-    conveneButtonLabel = 'No Annual Actions Remaining';
-  } else if (selectedTreaty && playerRankTier < selectedTreaty.minRankTier) {
-    conveneButtonLabel = `Requires Rank Tier ${selectedTreaty.minRankTier}+`;
-  } else if (selectedTreaty && state.credits < selectedTreaty.costCredits) {
-    conveneButtonLabel = `Need ${selectedTreaty.costCredits.toLocaleString()} cr`;
-  }
+  const canConveneNow=!!hostQuote?.eligible;
+  const conveneButtonLabel=canConveneNow&&hostQuote?'Convene Summit ('+(publicHost?'Public ':'Private ')+hostQuote.cost.toLocaleString()+' cr · '+hostQuote.actionCost+' AP)':hostQuote?.reason??'No verified summit terms';
 
   return (
     <div
@@ -333,8 +319,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
         <header className="shrink-0 border-b border-[#1C2736] bg-[#0F1622] px-4 py-3.5 sm:px-5 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="font-mono-tabular text-[11px] text-[#E0A43E] truncate">
-              {envoyRankTitle} · {summitState.activeTreaties.length} Active Treaties · +
-              {annualDividend.toLocaleString()} cr/yr
+              {envoyRankTitle} · {summitState.activeTreaties.length} active treaties · Actual private dividend {annualDividend.toLocaleString()} cr/yr
             </div>
             <h2 className="font-display text-lg font-bold tracking-wide text-white truncate">
               Diplomatic Summit &amp; Treaty Chamber
@@ -539,7 +524,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                         </strong>
                       </span>
                       <span>
-                        Projected: +{session.projectedAnnualDividend.toLocaleString()} cr/yr
+                        No private dividend{session.publicOffice?' · public hosting':''}
                       </span>
                     </div>
                   </div>
@@ -682,22 +667,12 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                   {session.status === 'historic_accord' || session.status === 'ratified' ? (
                     <div className="border-t border-white/10 pt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono-tabular text-xs text-[#D1FAE5]">
                       <div>
-                        Annual Dividend:{' '}
-                        <strong>
-                          +
-                          {Math.round(
-                            session.projectedAnnualDividend *
-                              (session.status === 'historic_accord' ? 1.25 : 1)
-                          ).toLocaleString()}{' '}
-                          cr/yr
-                        </strong>
+                        <strong>{session.publicOffice?'Public treaty · ':''}No private dividend</strong>
                       </div>
                       <div>
                         Term:{' '}
                         <strong>
-                          {session.status === 'historic_accord'
-                            ? 'Permanent (Dynastic)'
-                            : `${selectedTreaty?.durationYears ?? 8} Galactic Years`}
+                          {session.publicOffice?(selectedTreaty?selectedTreaty.durationYears+' Galactic Years':'Term confirmed on settlement'):'Actual term confirmed on settlement'}
                         </strong>
                       </div>
                       <div>
@@ -712,14 +687,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                         </strong>
                       </div>
                       <div>
-                        Divergence Ripple:{' '}
-                        <strong>
-                          +
-                          {session.status === 'historic_accord'
-                            ? session.projectedDivergenceBonus + 6
-                            : session.projectedDivergenceBonus}
-                          % Thread Pressure
-                        </strong>
+                        {session.publicOffice?'Actual local consent; implementation separately quoted':<>Divergence Ripple: <strong>+{session.status==='historic_accord'?session.projectedDivergenceBonus+6:session.projectedDivergenceBonus}% Thread Pressure</strong></>}
                       </div>
                     </div>
                   ) : (
@@ -809,13 +777,13 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#7DD3FC]">
                   <span className="inline-flex items-center gap-1.5">
                     <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{venue.name}</span>
+                    <span>{publicHost?'Actual governing chamber':venue.name}</span>
                   </span>
                   <span>
-                    {venue.planetName} · Tier {playerRankTier} · {state.actionsRemaining} Actions
+                    {publicHost&&hostQuote?.siteId?(catalog.planets.find(p=>p.id===hostQuote.siteId)?.name??hostQuote.siteId):venue.planetName} · Tier {playerRankTier} · {state.actionsRemaining} Actions
                   </span>
                 </div>
-                <p className="text-xs text-[#9FB0C3] leading-relaxed">{venue.atmosphere}</p>
+                <p className="text-xs text-[#9FB0C3] leading-relaxed">{publicHost?'Current verified public appointment; host expenses are institutional.':venue.atmosphere}</p>
               </section>
 
               {/* Step 1: Select Counterpart Delegation */}
@@ -939,15 +907,15 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                             {POSTURE_LABELS[t.postureUpgrade]}
                           </span>
                           <span className="text-[#6EE7B7] font-bold">
-                            +{t.baseAnnualDividend.toLocaleString()} cr/yr
+                            No private dividend
                           </span>
                         </div>
                         <div className="text-xs font-bold text-white">{t.title}</div>
                         <p className="text-[11px] text-[#94A3B8] leading-snug line-clamp-2">
-                          {t.summary}
+                          {publicHost?'Review this finite negotiated agreement. Actual public implementation is quoted separately.':t.summary}
                         </p>
                         <div className="font-mono-tabular text-[10px] text-[#94A3B8]">
-                          Cost {t.costCredits.toLocaleString()} cr · {t.durationYears} yr
+                          {publicHost?'Public host terms confirmed on selection':'Private cost '+t.costCredits.toLocaleString()+' cr'} · {t.durationYears} yr
                           {linkedThread ? ` · Feeds ${linkedThread.label}` : ''}
                         </div>
                       </button>
@@ -963,7 +931,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                     3. Customize Treaty Clauses ({selectedClauseIds.length}/{MAX_SELECTED_CLAUSES})
                   </h3>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    Balance difficulty vs dividends
+                    Balance negotiated tradeoffs and actual consent
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -989,7 +957,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                         </div>
                         <p className="text-[11px] text-[#94A3B8] leading-snug">{clause.summary}</p>
                         <div className="font-mono-tabular text-[10px] text-[#CBD5E1]">
-                          {clause.annualDividendDelta !== 0 &&
+                          {!publicHost&&clause.annualDividendDelta !== 0 &&
                             `${clause.annualDividendDelta > 0 ? '+' : ''}${clause.annualDividendDelta.toLocaleString()} cr/yr · `}
                           {clause.goodwillDelta !== 0 &&
                             `${clause.goodwillDelta > 0 ? '+' : ''}${clause.goodwillDelta} Goodwill · `}
@@ -1018,19 +986,20 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#94A3B8]">Annual Dividend</div>
+                      <div className="text-[10px] text-[#94A3B8]">{publicHost?'Household dividend':'Private annual dividend'}</div>
                       <div className="font-bold text-[#6EE7B7]">
-                        +{draftPreview.projectedDividend.toLocaleString()} cr/yr
+                        {draftPreview.projectedDividend>0?draftPreview.projectedDividend.toLocaleString()+' cr/yr':'None'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-[#94A3B8]">Canon Ripple</div>
+                      <div className="text-[10px] text-[#94A3B8]">{publicHost?'Actual venue':'Canon Ripple'}</div>
                       <div className="font-bold text-[#C4B5FD]">
-                        +{draftPreview.divergenceWeight}% Pressure
+                        {publicHost?(catalog.planets.find(p=>p.id===hostQuote?.siteId)?.name??'No verified site'):'+'+draftPreview.divergenceWeight+'% Pressure'}
                       </div>
                     </div>
                   </div>
 
+                  {hostQuote&&<p data-testid="summit-exact-host-terms" className="text-xs text-[#CBD5E1]">{publicHost?'Public treasury':'Personal cash'} · {hostQuote.cost.toLocaleString()} cr · {hostQuote.actionCost} AP. {hostQuote.reason}</p>}
                   <button
                     type="button"
                     data-testid="summit-convene-btn"
@@ -1074,9 +1043,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="font-mono-tabular text-[11px] text-[#7DD3FC]">
-                            {tr.grade === 'historic_accord'
-                              ? 'Permanent Historic Accord'
-                              : `${tr.remainingYears} yr remaining`}
+                            {tr.remainingYears===null?'Recorded perpetual legacy accord':tr.remainingYears+' yr remaining'}
                             {' · '}
                             {tr.targetFactionName}
                             {' · '}
@@ -1089,7 +1056,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                         </div>
                         <div className="font-mono-tabular text-right shrink-0">
                           <div className="text-xs font-bold text-[#6EE7B7]">
-                            +{tr.annualDividend.toLocaleString()} cr/yr
+                            {tr.publicSource?'Public treaty · ':''}No private dividend
                           </div>
                           <div className="text-[10px] text-[#94A3B8]">
                             Signed {formatGalacticYear(tr.signedYear)}
@@ -1108,7 +1075,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                           Venue: {tr.venueName}
                         </span>
                         <div className="flex items-center gap-2">
-                          {tr.remainingYears !== null && (
+                          {tr.remainingYears!==null&&!tr.publicSource&&!publicHost&& (
                             <button
                               type="button"
                               data-testid={`renew-treaty-${tr.treatyId}`}
@@ -1120,7 +1087,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                               <span>Renew (+6 yr · 3,500 cr)</span>
                             </button>
                           )}
-                          {confirming ? (
+                          {tr.publicSource||publicHost?<span className="text-xs text-[#CBD5E1]">Public treaty: use actual summit for renegotiation.</span>:confirming ? (
                             <button
                               type="button"
                               data-testid={`confirm-abrogate-${tr.treatyId}`}
@@ -1189,7 +1156,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       </div>
                       {h.annualDividend > 0 && (
                         <div className="text-[10px] text-[#6EE7B7]">
-                          +{h.annualDividend.toLocaleString()} cr/yr
+                          Historical recorded amount {h.annualDividend.toLocaleString()} cr/yr · not future income
                         </div>
                       )}
                     </div>
@@ -1209,7 +1176,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                   Historic Accords
                 </span>
               </span>
-              <span>Active dividends pay automatically each galactic year</span>
+              <span>Signed diplomatic terms and local implementation, never automatic private dividends.</span>
             </div>
           )}
         </div>

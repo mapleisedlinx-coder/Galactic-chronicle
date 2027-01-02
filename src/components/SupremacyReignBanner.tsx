@@ -50,8 +50,8 @@ export const SupremacyReignBanner: React.FC<SupremacyReignBannerProps> = ({
           </div>
           <div className="font-mono-tabular text-[11px] text-[#94A3B8]">
             {isTrueSupremacy
-              ? `+${thronePerks.annualStipendCredits.toLocaleString()} cr/yr · +${thronePerks.bonusAp} AP/yr · Heir: ${thronePerks.heirTitle}`
-              : 'Tier 14 · 25% Impact · Promote to Tier 15 for Throne income, +1 AP & Galaxy Reactions'}
+              ? (thronePerks.annualStipendCredits>0?thronePerks.annualStipendCredits.toLocaleString()+' cr/yr · ':'')+'Actual AP bonus '+thronePerks.bonusAp+'/yr · no inherited office'
+              : 'Tier 14 · historical career threshold; actual mandate evidence and jurisdiction still required'}
           </div>
         </div>
         {onOpenCharter && isTrueSupremacy && (
@@ -95,7 +95,7 @@ export const SupremacyReignBanner: React.FC<SupremacyReignBannerProps> = ({
 
           <p className="font-mono-tabular text-xs text-[#CBD5E1]">
             {isTrueSupremacy
-              ? `+${thronePerks.annualStipendCredits.toLocaleString()} cr/yr ${thronePerks.stipendName} · +${thronePerks.bonusAp} AP/yr · Heir Title: ${thronePerks.heirTitle} (Tier ${thronePerks.heirStartingTier} Start)`
+              ? (thronePerks.annualStipendCredits>0?thronePerks.annualStipendCredits.toLocaleString()+' cr/yr '+thronePerks.stipendName+' · ':'')+'Actual AP bonus '+thronePerks.bonusAp+'/yr · private family legacy, no inherited office'
               : thronePerks.perkSummary}
           </p>
         </div>

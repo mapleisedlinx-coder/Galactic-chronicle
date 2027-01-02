@@ -9,6 +9,7 @@ import { playDatapadTone } from '../engine/sound';
 interface ScenariosModalProps {
   open: boolean;
   suspended?:boolean;
+  rulerFirst?:boolean;
   catalog: GameCatalog;
   onLaunchScenario: (scenarioId: string) => void;
   onLaunchReplay: (options: CreateCharacterOptions,fingerprint?:string) => void;
@@ -18,7 +19,7 @@ interface ScenariosModalProps {
 type DifficultyFilter = 'all' | 'Standard' | 'Hard';
 
 export const ScenariosModal: React.FC<ScenariosModalProps> = ({
-  open,suspended=false,
+  open,suspended=false,rulerFirst=false,
   catalog,
   onLaunchScenario,onLaunchReplay,
   onClose,
@@ -56,7 +57,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
       aria-hidden={suspended||undefined}
       role="dialog"
       aria-modal={!suspended}
-      aria-label="Curated Scenarios"
+      aria-label={rulerFirst?"Optional Sovereign Mode":"Curated Scenarios"}
       data-testid="scenarios-modal"
       onClick={onClose}
     >
@@ -71,10 +72,10 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
               <span>Curated Scenarios · {scenarios.length} Playable Runs</span>
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">
-              Step Directly Into a Defining Chapter
+              {rulerFirst?"Choose a lawful governing office":"Step Directly Into a Defining Chapter"}
             </h2>
             <p className="text-xs text-[#94A3B8]">
-              Choose a seeded starting life or one of the existing authored scenarios. Ordinary birth remains the main game.
+              {rulerFirst?"Start immediately in a supported office with public obligations and finite authority. Ordinary birth remains the main game.":"Choose a seeded starting life or one of the existing authored scenarios. Ordinary birth remains the main game."}
             </p>
           </div>
           <button
@@ -93,7 +94,7 @@ export const ScenariosModal: React.FC<ScenariosModalProps> = ({
 
         {/* Scenario Cards Grid */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <ReplayTemplatesPanel catalog={catalog} onLaunch={(options,fingerprint)=>{remember();onLaunchReplay(options,fingerprint);}}/>
+          <ReplayTemplatesPanel catalog={catalog} rulerFirst={rulerFirst} onLaunch={(options,fingerprint)=>{remember();onLaunchReplay(options,fingerprint);}}/>
           <h3 className="font-semibold text-sm text-[#CBD5E1] mb-3">Existing curated scenarios</h3>
         {/* Interactive Difficulty Filter Bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0C1420] px-4 py-2.5 sm:px-6">

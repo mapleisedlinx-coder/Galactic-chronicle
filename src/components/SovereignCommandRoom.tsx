@@ -1,10 +1,14 @@
+import {SovereignTreasuryActions} from './SovereignTreasuryActions';
+import {SovereignDiplomacyPanel} from './SovereignDiplomacyPanel';
 import {SovereignScenarioPanel} from './SovereignScenarioPanel';
+import {SovereignGovernmentAgenda} from './SovereignGovernmentAgenda';
+import {SovereignCouncilPanel} from './SovereignCouncilPanel';
+import {SovereignPublicAccount} from './SovereignPublicAccount';
+import {governingAppointment,governingSiteIds} from '../engine/governance/historicalAuthority';
+import {SovereignOfficeExitPanel} from './SovereignOfficeExitPanel';
 import React, { useMemo } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
   Crown,
-  ScrollText,
   Shield,
   Users,
 } from 'lucide-react';
@@ -33,7 +37,6 @@ import {
   getSwornBandChartersList,
   getTierAuthorityProfile,
   getYearlySovereignAgenda,
-  resolveYearlySovereignAgenda,
 } from '../engine/engine';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 import type { GameActionId } from './ActionLauncherGrid';
@@ -66,7 +69,7 @@ interface SovereignCommandRoomProps {
     options?: GalacticDirectiveExecutionOptions
   ) => void;
   onCommitExpansionState?: ExpansionCommitFn;
-  onMythicAction: (actionId: MythicSovereignActionId) => void;
+  onMythicAction: (actionId: MythicSovereignActionId,signature?:string) => void;
 }
 
 const STABILITY_TONE_STYLES = {
@@ -138,17 +141,8 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
   const activeLaw = dynastyLaws.find((l) => l.enacted);
   const stabilityStyle = STABILITY_TONE_STYLES[agendaSnapshot.stabilityBand.tone];
 
-  const handleEnactAgendaChoice = (choiceId: string) => {
-    if (!onCommitExpansionState) return;
-    const res = resolveYearlySovereignAgenda(state, catalog, choiceId);
-    onCommitExpansionState(
-      res.state,
-      res.message,
-      res.success ? (res.stabilityDelta >= 0 ? 'victory' : 'alert') : 'hazard'
-    );
-  };
-
-  const agendaPending = agendaSnapshot.unlocked && !agendaSnapshot.resolvedThisYear;
+  const authority=governingAppointment(state,catalog),sites=authority?governingSiteIds(state,catalog):[];
+  const agendaPending=agendaSnapshot.actionable;
 
   const lenses: Array<{
     id: SovereignLensId;
@@ -174,7 +168,7 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
       id: 'staff',
       label: 'Staff & Decrees',
       shortLabel: 'Staff',
-      meta: `${commandHierarchy.subordinates.length}/${commandProfile.maxSubordinates} Staff`,
+      meta: authority?'Council & public policies':`${commandHierarchy.subordinates.length}/${commandProfile.maxSubordinates} Staff`,
       icon: <Shield className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />,
     },
     {
@@ -182,7 +176,7 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
       label: 'Dynasty',
       shortLabel: 'Dynasty',
       meta: activeLaw
-        ? `T${activeLaw.guaranteedHeirTier} Law`
+        ? 'Family law record'
         : `${livingChildren.length} ${livingChildren.length === 1 ? 'Heir' : 'Heirs'}`,
       icon: <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />,
     },
@@ -213,10 +207,10 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
               data-testid="sovereign-room-title"
               className="font-display text-xl sm:text-2xl font-bold tracking-wide text-white leading-tight"
             >
-              {sovereigntySummary.jobTitle}
+              {authority?.job.title??'Recorded career · governing authority unavailable'}
             </h3>
             <p className="text-xs text-[#9FB0C3]">
-              {sovereigntySummary.sovereigntyTitle} · {currentFaction?.name ?? state.factionId}
+              {authority?sovereigntySummary.sovereigntyTitle+' · '+(currentFaction?.name??state.factionId):'No verified current local governing appointment. Public decisions remain locked.'}
             </p>
           </div>
 
@@ -228,11 +222,15 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
               {formatGalacticYear(state.currentYear)}
             </div>
             <div className="text-[11px] text-[#94A3B8]">
-              {state.credits.toLocaleString()} cr
+              Personal cash {state.credits.toLocaleString()} cr
             </div>
           </div>
         </div>
 
+        {authority&&<p data-testid="sovereign-governing-scope" className="text-xs text-[#CBD5E1] break-words">Current governing office · {catalog.planets.find(p=>p.id===authority.siteId)?.name??authority.siteId}. Actual jurisdiction: {sites.map(id=>catalog.planets.find(p=>p.id===id)?.name??id).join(', ')||'No recorded sites'}. Public funds never belong to your household.</p>}
+        <SovereignPublicAccount state={state} catalog={catalog}/>
+        <SovereignTreasuryActions state={state} catalog={catalog} commit={onCommitExpansionState}/>
+        <SovereignOfficeExitPanel state={state} catalog={catalog} commit={onCommitExpansionState}/>
         {/* Unified 3-Metric Telemetry Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/[0.07]">
           {/* 1. Regime Stability */}
@@ -344,151 +342,9 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
       {/* LENS 1: REIGN & CRISES */}
       {activeLens === 'reign' && (
         <div className="space-y-4" data-testid="sovereign-panel-reign">
-          {/* Yearly Sovereign Agenda Card */}
-          <div
-            data-testid="yearly-sovereign-agenda-card"
-            className={`rounded-xl border p-4 space-y-3.5 ${
-              agendaSnapshot.agenda?.isEmergency && !agendaSnapshot.resolvedThisYear
-                ? 'border-[#E05252]/65 bg-[#191015]'
-                : agendaPending
-                  ? 'border-[#E0A43E]/55 bg-[#121721]'
-                  : 'border-[#243245] bg-[#0D131D]'
-            }`}
-          >
-            {!agendaSnapshot.unlocked ? (
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="space-y-0.5">
-                  <div className="font-mono-tabular text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
-                    Yearly Sovereign Agenda · Unlocks at Tier X
-                  </div>
-                  <p className="text-xs text-[#CBD5E1]">{agendaSnapshot.unlockReason}</p>
-                </div>
-                <span className="font-mono-tabular text-xs font-bold text-[#E0A43E]">
-                  Tier {agendaSnapshot.effectiveTier}/10
-                </span>
-              </div>
-            ) : agendaSnapshot.resolvedThisYear ? (
-              <div data-testid="yearly-sovereign-agenda-resolved" className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="inline-flex items-center gap-2 text-xs font-bold text-[#6EE7B7]">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    <span>Yearly Sovereign Agenda Enacted ({formatGalacticYear(state.currentYear)})</span>
-                  </div>
-                  <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
-                    Next docket opens next year
-                  </span>
-                </div>
-                {agendaSnapshot.resolvedOutcomeSummary && (
-                  <p className="text-xs text-[#E2E8F0] leading-relaxed">
-                    {agendaSnapshot.resolvedOutcomeSummary}
-                  </p>
-                )}
-                {agendaSnapshot.recentHistory.length > 1 && (
-                  <div className="pt-2 border-t border-white/[0.07] space-y-1">
-                    <div className="font-mono-tabular text-[10px] uppercase tracking-wider text-[#7D8FA3]">
-                      Recent Rulings
-                    </div>
-                    {agendaSnapshot.recentHistory.slice(1, 3).map((item) => (
-                      <div
-                        key={`${item.year}:${item.agendaId}`}
-                        className="flex flex-wrap items-center justify-between gap-2 font-mono-tabular text-[11px] text-[#94A3B8]"
-                      >
-                        <span className="truncate">
-                          {formatGalacticYear(item.year)} · {item.agendaTitle}: {item.choiceLabel}
-                        </span>
-                        <span
-                          className={
-                            item.stabilityDelta >= 0 ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'
-                          }
-                        >
-                          {item.stabilityDelta >= 0 ? '+' : ''}
-                          {item.stabilityDelta} Stability
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : agendaSnapshot.agenda ? (
-              <>
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="space-y-1 min-w-0">
-                    <div className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] font-bold uppercase tracking-wider">
-                      {agendaSnapshot.agenda.isEmergency ? (
-                        <AlertTriangle
-                          className="w-3.5 h-3.5 text-[#FCA5A5] shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ScrollText
-                          className="w-3.5 h-3.5 text-[#E0A43E] shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span
-                        className={
-                          agendaSnapshot.agenda.isEmergency ? 'text-[#FCA5A5]' : 'text-[#E0A43E]'
-                        }
-                      >
-                        {agendaSnapshot.agenda.kicker}
-                      </span>
-                      <span className="text-[#475569]" aria-hidden="true">·</span>
-                      <span className="text-[#94A3B8]">{formatGalacticYear(state.currentYear)}</span>
-                    </div>
-                    <h4 className="font-display text-lg font-bold text-white leading-snug">
-                      {agendaSnapshot.agenda.title}
-                    </h4>
-                  </div>
-                  <span className="font-mono-tabular text-[11px] text-[#94A3B8] shrink-0">
-                    0 AP · 1 ruling per year
-                  </span>
-                </div>
-
-                <p className="text-xs sm:text-sm text-[#CBD5E1] leading-relaxed">
-                  {agendaSnapshot.agenda.briefing}
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                  {agendaSnapshot.agenda.choices.map((choice) => (
-                    <div
-                      key={choice.id}
-                      data-testid={`sovereign-agenda-choice-${choice.id}`}
-                      className="rounded-lg border border-[#243245] bg-[#0B1018] p-3 flex flex-col justify-between gap-3"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="font-mono-tabular text-[10px] font-bold uppercase tracking-wider text-[#E0A43E]">
-                          {choice.stance}
-                        </div>
-                        <div className="text-sm font-bold text-white leading-snug">
-                          {choice.label}
-                        </div>
-                        <p className="text-xs text-[#9FB0C3] leading-relaxed">{choice.detail}</p>
-                        <div className="pt-1 font-mono-tabular text-[11px] text-[#CBD5E1] leading-snug">
-                          {choice.previewParts.join(' · ')}
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        data-testid={`enact-sovereign-agenda-${choice.id}`}
-                        disabled={!choice.affordable || !state.alive || Boolean(state.prison)}
-                        onClick={() => handleEnactAgendaChoice(choice.id)}
-                        className={`min-h-[44px] w-full rounded-lg px-3 text-xs font-bold transition-colors ${
-                          choice.affordable
-                            ? 'bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61]'
-                            : 'bg-[#17202C] text-[#64748B] cursor-not-allowed'
-                        }`}
-                      >
-                        {choice.affordable
-                          ? 'Enact Ruling'
-                          : `Need ${Math.abs(choice.creditDelta).toLocaleString()} cr`}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
+          <SovereignGovernmentAgenda state={state} catalog={catalog} snapshot={agendaSnapshot} commit={onCommitExpansionState}/>
+          <SovereignCouncilPanel state={state} catalog={catalog} commit={onCommitExpansionState}/>
+          {authority&&<SovereignDiplomacyPanel state={state} catalog={catalog} commit={onCommitExpansionState} onOpenSummit={onSelectAction?()=>onSelectAction('diplomatic_summit'):undefined}/>}
 
           {/* Sworn Band Charters Ledger Strip */}
           {swornBandCharters.length > 0 && (() => {
@@ -624,12 +480,10 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
                 {livingChildren.length} Living {livingChildren.length === 1 ? 'Heir' : 'Heirs'}
               </div>
               <div className="text-sm font-bold text-white">
-                {activeLaw
-                  ? `${activeLaw.title} Active (Guaranteed Tier ${activeLaw.guaranteedHeirTier} Heir)`
-                  : tierAuthority.rankTier >= 15
-                    ? `Automatic Heir Investiture Active (Tier ${tierAuthority.rankTier >= 20 ? 12 : tierAuthority.rankTier >= 18 ? 8 : 5}+ Floor)`
-                    : 'Ratify Succession Laws at Tier XV+ to Guarantee Heir Standing'}
+                {activeLaw?activeLaw.title+' · retained succession record':'Private family and future succession'}
+
               </div>
+              <p className="text-xs text-[#9FB0C3]">Family relationships and private estate remain distinct from governing office. No office passes automatically to a child.</p>
               {state.sovereignHorizon?.testament?.motto && (
                 <div className="text-xs text-[#9FB0C3] italic">
                   &ldquo;{state.sovereignHorizon.testament.motto}&rdquo;
@@ -675,4 +529,4 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
 };
 
 /** A scenario office uses its owning public account, never generic private rank powers. */
-export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = props=>props.state.sovereignScenario?<SovereignScenarioPanel state={props.state} catalog={props.catalog} commit={props.onCommitExpansionState}/>:<LegacySovereignCommandRoom {...props}/>;
+export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = props=>props.state.sovereignScenario?<SovereignScenarioPanel state={props.state} catalog={props.catalog} commit={props.onCommitExpansionState} onSelectAction={props.onSelectAction}/>:<LegacySovereignCommandRoom {...props}/>;

@@ -18,4 +18,5 @@ export {
   getYearlySovereignAgenda,
   resolveYearlySovereignAgenda,
   applyRegimeStabilityBoost,
+  settleNeglectedSovereignAgenda,
 } from './sovereign/agenda';

@@ -114,7 +114,7 @@ test('executives set pay and bid limits, and signed prices survive reload and ex
     ...director,
     galacticState: { ...director.galacticState!, diplomaticPacts: { rival: 'war' as const } },
   };
-  assert.equal(tender(atWar, firm(atWar), board(atWar), 3).limit, 1800);
+  assert.equal(tender(atWar, firm(atWar), board(atWar), 3).limit, 1400,'Unverified global war label cannot alter an unrelated local HQ tender.');
   assert.equal(menu(director).perform('chief0').success, false);
   assert.equal(tender(director, firm(director), board(director), 3).limit, 1400);
   const signed = act(director, 'sign', { price: 1400 });

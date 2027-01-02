@@ -7,8 +7,10 @@ import { AGE_GATES } from './ageAndRoleGates';
 import { spendActionPoint } from './actionPoints';
 import { makeUniqueChronicleId } from './chronicleIds';
 import { getCrewPassiveBonuses } from './expandedSystems';
-import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
-import { getTierAuthorityProfile } from './governance/authority';
+import { ensureGalacticTimelineState } from './governance/timeline';
+import { governingAppointment, governingSiteIds, isGoverningRuler } from './governance/historicalAuthority';
+import { lifeDecisionBusy } from './lifeAvailability';
+import { quoteSovereignPublicExpense, spendSovereignPublicExpense } from './sovereignScenario/treasury';
 import { getLoadoutCheckBonuses } from './sandbox/loadouts';
 import { applyScaledStatMods } from './statGrowth';
 import type {
@@ -59,16 +61,17 @@ function classifyRegimePosture(state: CharacterState): RegimePosture {
   return 'civic';
 }
 
-function countFactionControlledWorlds(state: CharacterState, catalog: GameCatalog): number {
-  let count = 0;
-  for (const planet of catalog.planets) {
-    if (getEffectivePlanetController(state, planet.id, catalog) === state.factionId) {
-      count += 1;
-    }
-  }
-  return Math.max(1, count);
+/** Only real, unique, current crises inside the exact governing jurisdiction. */
+function scopedSieges(state:CharacterState,catalog:GameCatalog,sites:readonly string[]):SectorSiegeRecord[]{
+  const records=Array.isArray(state.activeSieges)?state.activeSieges:[];
+  const counts=new Map<string,number>();
+  for(const record of records) counts.set(record.id,(counts.get(record.id)??0)+1);
+  const active=catalog.eras.find(e=>e.id===state.eraId)?.activeFactions??[];
+  return records.filter(s=>counts.get(s.id)===1&&sites.includes(s.planetId)&&s.defenderFactionId===state.factionId&&
+    s.attackerFactionId!==s.defenderFactionId&&active.includes(s.attackerFactionId)&&active.includes(s.defenderFactionId)&&
+    (!s.eraId||s.eraId===state.eraId)&&Number.isSafeInteger(s.startedYear)&&s.startedYear<=state.currentYear&&
+    Number.isFinite(s.warfrontProgress)&&s.warfrontProgress>=0&&s.warfrontProgress<=100);
 }
-
 function computeActionSuccessOdds(
   def: SovereigntyStatecraftActionDef,
   state: CharacterState,
@@ -93,18 +96,18 @@ function computeActionSuccessOdds(
 }
 
 /**
- * Returns the 6 exclusive Sovereignty Statecraft Actions tailored to the character's
- * regime posture, authority tier, controlled worlds, and active cooldowns.
+ * Returns current public statecraft offers from the actual governing appointment,
+ * jurisdiction, finite appropriation and available annual actions.
  */
 export function getSovereigntyStatecraftOptions(
   state: CharacterState,
   catalog: GameCatalog
 ): SovereigntyStatecraftOption[] {
-  const profile = getTierAuthorityProfile(state, catalog);
-  const effectiveTier = profile.effectiveAuthorityTier;
-  const hasActiveRole = Boolean(state.currentJobId);
+  const appointment = governingAppointment(state, catalog);
+  const effectiveTier = appointment?.tier ?? 0;
+  const hasActiveRole = isGoverningRuler(state, catalog);
   const posture = classifyRegimePosture(state);
-  const controlledWorlds = countFactionControlledWorlds(state, catalog);
+  const affectedSiteIds = hasActiveRole ? governingSiteIds(state, catalog) : [];
   const usedSet = new Set(state.sovereigntyActionsUsedThisYear ?? []);
   const cooldowns = state.sovereigntyActionCooldowns ?? {};
 
@@ -122,33 +125,38 @@ export function getSovereigntyStatecraftOptions(
           ? def.underworldSubtitle
           : def.subtitle;
 
-    const costCredits =
-      def.baseCostCredits > 0
-        ? def.baseCostCredits + Math.max(0, effectiveTier - def.minTier) * def.tierCostScale
-        : 0;
-
-    const projectedPayoutCredits =
-      def.creditPayoutBase !== undefined
-        ? Math.min(
-            def.creditPayoutMax ?? 50_000,
-            def.creditPayoutBase + controlledWorlds * (def.creditPayoutPerWorld ?? 0)
-          )
-        : 0;
-
+    const sourceId = `sovereignty:${def.id}`;
+    const quote = quoteSovereignPublicExpense(state, catalog, sourceId);
+    const costCredits = quote?.cost ?? (def.baseCostCredits > 0
+      ? def.baseCostCredits + Math.max(0, effectiveTier - def.minTier) * def.tierCostScale : 0);
     const cooldownUntil = cooldowns[def.id] ?? -999_999;
     const cooldownRemainingYears = Math.max(0, cooldownUntil - state.currentYear);
     const usedThisYear = usedSet.has(def.id);
     const ageEligible = state.age >= AGE_GATES.SENATE_FLOOR_POLITICS;
-    const unlocked = ageEligible && hasActiveRole && effectiveTier >= def.minTier;
+    const ap = spendActionPoint(state, sourceId);
+    const successChance = computeActionSuccessOdds(def, state, effectiveTier);
 
     let lockReason: string | null = null;
-    if (!ageEligible) {
-      lockReason = `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to exercise sovereign statecraft`;
-    } else if (!hasActiveRole) {
-      lockReason = 'Commission into a career to exercise sovereign statecraft';
-    } else if (effectiveTier < def.minTier) {
+    if (!state.alive || state.prison || state.retirement || !ageEligible)
+      lockReason = 'Requires a living, eligible adult in office.';
+    else if (lifeDecisionBusy(state) || state.pendingProceduralEvent)
+      lockReason = 'Resolve the current mandatory decision first.';
+    else if (!hasActiveRole || !appointment || !affectedSiteIds.length)
+      lockReason = 'Requires a verified current governing appointment at its lawful seat.';
+    else if (effectiveTier < def.minTier)
       lockReason = `Requires Echelon ${def.echelonRoman} (Tier ${def.minTier}+)`;
-    }
+    else if (usedThisYear)
+      lockReason = 'Already enacted this year.';
+    else if (cooldownRemainingYears > 0)
+      lockReason = `Statecraft cooldown: ${cooldownRemainingYears} yr remaining.`;
+    else if (!ap.allowed)
+      lockReason = ap.message;
+    else if (!quote?.eligible)
+      lockReason = quote?.reason || 'No available public appropriation.';
+    const localSieges=def.siegeReductionPct ? scopedSieges(state,catalog,affectedSiteIds).map(s=>[s.id,s.planetId,s.attackerFactionId,s.defenderFactionId,s.startedYear,s.warfrontProgress]) : [];
+    const signature = JSON.stringify([state.id,state.timeline?.id??state.id,state.currentYear,appointment?.job.id,
+      affectedSiteIds,localSieges,def.trimsDoctrineCooldownYears?state.galacticState?.decreeCooldownUntilYear:null,
+      def.id,quote?.signature,state.actionsRemaining,usedThisYear,cooldownUntil,successChance,lockReason]);
 
     return {
       id: def.id,
@@ -163,12 +171,17 @@ export function getSovereigntyStatecraftOptions(
       gainsSummary: def.gainsSummary,
       tradeoffSummary: def.tradeoffSummary,
       costCredits,
-      projectedPayoutCredits,
-      successChance: computeActionSuccessOdds(def, state, effectiveTier),
+      publicCostCredits: costCredits,
+      projectedPayoutCredits: 0,
+      affectedSiteIds,
+      actionCost: 1,
+      expiresYear: state.currentYear,
+      signature,
+      successChance,
       cooldownYears: def.cooldownYears,
       cooldownRemainingYears,
       usedThisYear,
-      unlocked,
+      unlocked: lockReason === null,
       lockReason,
     };
   });
@@ -183,82 +196,26 @@ export function executeSovereigntyStatecraftAction(
   state: CharacterState,
   actionId: SovereigntyStatecraftActionId,
   catalog: GameCatalog,
-  rng: RngFn = Math.random
+  rng: RngFn = Math.random,
+  expectedSignature?: string
 ): SovereigntyStatecraftResult {
-  if (!state.alive) {
-    return { state, success: false, outcome: 'blocked', message: 'Character is deceased.' };
-  }
-  if (state.prison) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: 'Sovereign statecraft is suspended while incarcerated.',
-    };
-  }
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: `Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+ to exercise sovereign statecraft.`,
-    };
-  }
-  const apPrecheck = spendActionPoint(state, `sovereignty:${actionId}`);
-  if (!apPrecheck.allowed) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: apPrecheck.message,
-    };
-  }
-
-  const def = SOVEREIGNTY_ACTIONS_CATALOG.find((a) => a.id === actionId);
-  const opt = getSovereigntyStatecraftOptions(state, catalog).find((a) => a.id === actionId);
-  if (!def || !opt) {
-    return { state, success: false, outcome: 'blocked', message: 'Unknown statecraft action.' };
-  }
-  if (!opt.unlocked) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: opt.lockReason ?? `Requires Tier ${def.minTier}+ authority.`,
-    };
-  }
-  if (opt.usedThisYear) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: `${opt.title} has already been enacted this year.`,
-    };
-  }
-  if (opt.cooldownRemainingYears > 0) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: `${opt.title} is on statecraft cooldown (${opt.cooldownRemainingYears} yr remaining).`,
-    };
-  }
-  if (state.credits < opt.costCredits) {
-    return {
-      state,
-      success: false,
-      outcome: 'blocked',
-      message: `Requires ${opt.costCredits.toLocaleString()} cr in treasury funds.`,
-    };
-  }
-
+  const def = SOVEREIGNTY_ACTIONS_CATALOG.find(a => a.id === actionId);
+  const opt = getSovereigntyStatecraftOptions(state, catalog).find(a => a.id === actionId);
+  const reject = (message: string): SovereigntyStatecraftResult => ({ state, success:false, outcome:'blocked', message });
+  if (!def || !opt) return reject('Unknown statecraft action.');
+  if (!opt.unlocked) return reject(opt.lockReason ?? 'Statecraft unavailable.');
+  if (expectedSignature !== undefined && expectedSignature !== opt.signature)
+    return reject('The statecraft offer changed. Review the current appropriation.');
+  const sourceId = `sovereignty:${actionId}`;
+  const quote = quoteSovereignPublicExpense(state, catalog, sourceId);
+  if (!quote?.eligible) return reject(quote?.reason || 'No available public appropriation.');
+  const spent = spendSovereignPublicExpense(state, catalog, quote);
+  if (!spent.success) return reject(spent.message);
+  const apPrecheck = spendActionPoint(spent.state, sourceId, opt.actionCost);
+  if (!apPrecheck.allowed) return reject(apPrecheck.message);
   const gState = ensureGalacticTimelineState(state, catalog);
   const passed = rng() * 100 < opt.successChance;
   const bundle = passed ? def.successEffects : def.failEffects;
-
-  // Credits & payout
-  const payout = passed ? opt.projectedPayoutCredits : 0;
-  const nextCredits = Math.max(0, state.credits - opt.costCredits + payout);
 
   // Stats
   const scaled = applyScaledStatMods(state, bundle.statMods);
@@ -271,27 +228,14 @@ export function executeSovereigntyStatecraftAction(
     100
   );
 
-  let rivalNote = '';
-  if (passed && def.rivalHegemonyDrain && def.rivalHegemonyDrain > 0) {
-    const rivalEntry = Object.entries(nextPower)
-      .filter(([fid]) => fid !== state.factionId && fid !== 'independent_civilian')
-      .sort((a, b) => b[1] - a[1])[0];
-    if (rivalEntry) {
-      const [rivalId, rivalVal] = rivalEntry;
-      nextPower[rivalId] = clamp(rivalVal - def.rivalHegemonyDrain, 5, 100);
-      const rivalName =
-        catalog.factions.find((f) => f.id === rivalId)?.shortName ?? rivalId;
-      rivalNote = ` Sapped -${def.rivalHegemonyDrain}% Hegemony from ${rivalName}.`;
-    }
-  }
-
   // Optional siege rollback for Orbital Defense Grid
   let nextSieges: SectorSiegeRecord[] | undefined = state.activeSieges;
   let siegeNote = '';
   if (passed && def.siegeReductionPct && def.siegeReductionPct > 0 && Array.isArray(state.activeSieges) && state.activeSieges.length > 0) {
     let pushedBack = 0;
+    const valid=new Set(scopedSieges(state,catalog,opt.affectedSiteIds).map(s=>s.id));
     nextSieges = state.activeSieges.map((s) => {
-      if (s.defenderFactionId === state.factionId) {
+      if (valid.has(s.id)) {
         pushedBack += 1;
         return {
           ...s,
@@ -340,8 +284,7 @@ export function executeSovereigntyStatecraftAction(
   }
 
   const detailBits: string[] = [];
-  if (payout > 0) detailBits.push(`+${payout.toLocaleString()} cr treasury yield`);
-  if (opt.costCredits > 0) detailBits.push(`-${opt.costCredits.toLocaleString()} cr outlay`);
+  if (opt.costCredits > 0) detailBits.push(`-${opt.costCredits.toLocaleString()} cr public appropriation`);
   if (bundle.stabilityDelta !== 0) {
     detailBits.push(`${bundle.stabilityDelta > 0 ? '+' : ''}${bundle.stabilityDelta} Stability`);
   }
@@ -356,7 +299,7 @@ export function executeSovereigntyStatecraftAction(
   }
 
   const summaryLine = passed
-    ? `${opt.title} succeeded (${detailBits.join(', ')}).${rivalNote}${siegeNote}${cdNote}`
+    ? `${opt.title} succeeded (${detailBits.join(', ')}).${siegeNote}${cdNote}`
     : `${opt.title} met sector resistance (${detailBits.join(', ')}).`;
 
   const entry: ChronicleEntry = {
@@ -374,8 +317,8 @@ export function executeSovereigntyStatecraftAction(
     message: summaryLine,
     state: {
       ...apPrecheck.state,
-      credits: nextCredits,
-      peakCredits: Math.max(state.peakCredits, nextCredits),
+      credits: state.credits,
+      peakCredits: state.peakCredits,
       promotionMerit: nextMerit,
       factionRep: nextRep,
       galactic_heat: nextHeat,
@@ -391,7 +334,7 @@ export function executeSovereigntyStatecraftAction(
       },
       sovereigntyActionsUsedThisYear: nextUsedThisYear,
       sovereigntyActionCooldowns: nextCooldowns,
-      chronicle: prependChronicle(entry, state.chronicle),
+      chronicle: prependChronicle(entry, apPrecheck.state.chronicle),
     },
   };
 }

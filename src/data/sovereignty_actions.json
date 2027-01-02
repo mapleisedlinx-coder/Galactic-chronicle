@@ -13,9 +13,9 @@
     "title": "Convene Sector Assembly",
     "authoritarianTitle": "Summon Regional War Council",
     "underworldTitle": "Call Shadow Syndicate Conclave",
-    "subtitle": "Gather regional delegates and sector liaisons to stabilize planetary governance, calm galactic unrest, and consolidate public legitimacy.",
-    "authoritarianSubtitle": "Convene garrison commanders and sector governors to enforce compliance, suppress dissident chatter, and tighten regional command.",
-    "underworldSubtitle": "Assemble sector lieutenants and shadow brokers to arbitrate turf disputes and quiet Imperial or Republic heat.",
+    "subtitle": "Convene local delegates to discuss the seat’s priorities and legitimacy.",
+    "authoritarianSubtitle": "Convene the local council to review public order and legitimacy.",
+    "underworldSubtitle": "Gather local representatives to settle disputes and review standing.",
     "loreReference": "Corellian & Mid Rim Sector Assemblies",
     "gainsSummary": "+5 Stability · +5 Standing · -5 Heat · +2 Cha",
     "tradeoffSummary": "Costs treasury credits; fractured council drops -2 Stability",
@@ -26,7 +26,10 @@
       "heatDelta": -5,
       "corruptionDelta": -2,
       "meritDelta": 4,
-      "statMods": { "charisma": 2, "morale": 3 }
+      "statMods": {
+        "charisma": 2,
+        "morale": 3
+      }
     },
     "failEffects": {
       "stabilityDelta": -2,
@@ -35,7 +38,9 @@
       "heatDelta": 3,
       "corruptionDelta": 0,
       "meritDelta": 1,
-      "statMods": { "morale": -2 }
+      "statMods": {
+        "morale": -2
+      }
     }
   },
   {
@@ -52,15 +57,12 @@
     "title": "Charter Hyperlane Trade Compact",
     "authoritarianTitle": "Impose Imperial Tariff Mandate",
     "underworldTitle": "Establish Smuggler Toll Corridor",
-    "subtitle": "Sign a sovereign hyperspace customs charter anchored on your current world, returning a scaled tariff rebate from every controlled system.",
-    "authoritarianSubtitle": "Enforce mandatory sector transit tariffs across imperialized hyperlanes, channeling customs revenue straight into command coffers.",
-    "underworldSubtitle": "Lock down hidden hyperspace jump beacons and collect protection tolls from every freighter crossing syndicate space.",
+    "subtitle": "Review a proposed customs framework at your governing seat. No automatic treaty or tariff cash is granted.",
+    "authoritarianSubtitle": "Review a local customs mandate without automatic revenue or foreign consent.",
+    "underworldSubtitle": "Review local corridor rules without collecting invented tolls.",
     "loreReference": "Perlemian & Corellian Run Trade Charters",
     "gainsSummary": "+3% Hegemony · +4 Standing · +2 Int",
     "tradeoffSummary": "+4 Galactic Heat; audit backlash on failure",
-    "creditPayoutBase": 2800,
-    "creditPayoutPerWorld": 650,
-    "creditPayoutMax": 9500,
     "successEffects": {
       "stabilityDelta": 1,
       "hegemonyDelta": 3,
@@ -68,7 +70,10 @@
       "heatDelta": 4,
       "corruptionDelta": 2,
       "meritDelta": 5,
-      "statMods": { "intellect": 2, "charisma": 1 }
+      "statMods": {
+        "intellect": 2,
+        "charisma": 1
+      }
     },
     "failEffects": {
       "stabilityDelta": -2,
@@ -77,7 +82,9 @@
       "heatDelta": 6,
       "corruptionDelta": 4,
       "meritDelta": 0,
-      "statMods": { "morale": -2 }
+      "statMods": {
+        "morale": -2
+      }
     }
   },
   {
@@ -94,11 +101,11 @@
     "title": "Commission Orbital Defense Grid",
     "authoritarianTitle": "Deploy Golan Orbital Bastions",
     "underworldTitle": "Fortify Asteroid Shadow Docks",
-    "subtitle": "Deploy planetary shield arrays and orbital defense platforms to fortify sector stability and push back active enemy sieges.",
-    "authoritarianSubtitle": "Anchor Golan battle stations in high orbit over core holdings, crushing active insurgent sieges and projecting sector dominance.",
-    "underworldSubtitle": "Seed concealed defense mines and automated turret rings around syndicate worlds to repel rival raids and patrols.",
+    "subtitle": "Authorize public protection of verified governing sites; only active local crises can be affected.",
+    "authoritarianSubtitle": "Authorize public protection of verified governing sites; only active local crises can be affected.",
+    "underworldSubtitle": "Authorize public protection of verified governing sites; only active local crises can be affected.",
     "loreReference": "Golan Defense Platforms & Planetary Shield Grids",
-    "gainsSummary": "+6 Stability · +4% Hegemony · -18% Enemy Siege Progress · +6 Merit",
+    "gainsSummary": "+6 Stability · +4% Hegemony · -18% Local Siege Progress · +6 Merit",
     "tradeoffSummary": "Heavy defense outlay; supply shortfalls stall deployment on fail",
     "siegeReductionPct": 18,
     "successEffects": {
@@ -108,7 +115,11 @@
       "heatDelta": -3,
       "corruptionDelta": 0,
       "meritDelta": 6,
-      "statMods": { "combat": 2, "intellect": 1, "morale": 2 }
+      "statMods": {
+        "combat": 2,
+        "intellect": 1,
+        "morale": 2
+      }
     },
     "failEffects": {
       "stabilityDelta": -1,
@@ -117,7 +128,9 @@
       "heatDelta": 4,
       "corruptionDelta": 2,
       "meritDelta": 1,
-      "statMods": { "morale": -3 }
+      "statMods": {
+        "morale": -3
+      }
     }
   },
   {
@@ -134,13 +147,12 @@
     "title": "Dispatch Sovereign Plenipotentiary Envoy",
     "authoritarianTitle": "Issue Imperial Ultimatum Dispatch",
     "underworldTitle": "Broker Cartel Non-Aggression Accord",
-    "subtitle": "Send high-ranking diplomatic envoys across rival sectors to erode enemy hegemony, clear scandal pressure, and extract neutral concessions.",
-    "authoritarianSubtitle": "Deliver a Star Destroyer-backed diplomatic ultimatum to rival worlds, sapping their regional influence and silencing internal inquiry.",
-    "underworldSubtitle": "Buy off rival syndicate lieutenants behind closed doors, weakening competing power blocs while washing heat off your ledger.",
+    "subtitle": "Fund a diplomatic outreach initiative. It cannot bind foreign governments or award a treaty without consent.",
+    "authoritarianSubtitle": "Fund a diplomatic outreach initiative. It cannot bind foreign governments or award a treaty without consent.",
+    "underworldSubtitle": "Fund a diplomatic outreach initiative. It cannot bind foreign governments or award a treaty without consent.",
     "loreReference": "Coruscant Diplomatic Corps & Sector Plenipotentiaries",
-    "gainsSummary": "+5% Hegemony (-4% Top Rival) · -6 Heat · -6 Corrupt · +6 Standing",
+    "gainsSummary": "+5% Hegemony · -6 Heat · -6 Corrupt · +6 Standing",
     "tradeoffSummary": "Leaked dispatches on failure add +8 Heat and -4 Standing",
-    "rivalHegemonyDrain": 4,
     "successEffects": {
       "stabilityDelta": 3,
       "hegemonyDelta": 5,
@@ -148,7 +160,10 @@
       "heatDelta": -6,
       "corruptionDelta": -6,
       "meritDelta": 5,
-      "statMods": { "charisma": 2, "intellect": 2 }
+      "statMods": {
+        "charisma": 2,
+        "intellect": 2
+      }
     },
     "failEffects": {
       "stabilityDelta": -3,
@@ -157,7 +172,9 @@
       "heatDelta": 8,
       "corruptionDelta": 4,
       "meritDelta": 0,
-      "statMods": { "morale": -3 }
+      "statMods": {
+        "morale": -3
+      }
     }
   },
   {
@@ -174,15 +191,12 @@
     "title": "Issue Sovereign War Bond Levy",
     "authoritarianTitle": "Enact Imperial Sector Tithe",
     "underworldTitle": "Collect Grand Syndicate Tribute",
-    "subtitle": "Tap sector reserve vaults and float war bonds across every controlled world to fund Supreme Doctrines, annexations, or crisis campaigns.",
-    "authoritarianSubtitle": "Levy an emergency sector-wide credit tithe across every imperialized world to bankroll fleets and high-tier doctrines.",
-    "underworldSubtitle": "Demand an immediate tribute sweep from every shadow outpost and front business under your syndicate banner.",
+    "subtitle": "Debate a public funding resolution. No new credits are issued without an actual financing transaction.",
+    "authoritarianSubtitle": "Debate a public funding resolution. No new credits are issued without an actual financing transaction.",
+    "underworldSubtitle": "Debate a public funding resolution. No new credits are issued without an actual financing transaction.",
     "loreReference": "Galactic Reserve War Bonds & Oversector Tithes",
-    "gainsSummary": "World-Scaled Treasury Yield · +3% Hegemony · +2 Int",
+    "gainsSummary": "+3% Hegemony · +2 Int",
     "tradeoffSummary": "-4 Stability · +8 Heat · +5 Corruption · 2-yr Cooldown",
-    "creditPayoutBase": 8000,
-    "creditPayoutPerWorld": 3800,
-    "creditPayoutMax": 45000,
     "successEffects": {
       "stabilityDelta": -4,
       "hegemonyDelta": 3,
@@ -190,7 +204,9 @@
       "heatDelta": 8,
       "corruptionDelta": 5,
       "meritDelta": 4,
-      "statMods": { "intellect": 2 }
+      "statMods": {
+        "intellect": 2
+      }
     },
     "failEffects": {
       "stabilityDelta": -7,
@@ -199,7 +215,9 @@
       "heatDelta": 10,
       "corruptionDelta": 8,
       "meritDelta": 0,
-      "statMods": { "morale": -4 }
+      "statMods": {
+        "morale": -4
+      }
     }
   },
   {
@@ -216,9 +234,9 @@
     "title": "Proclaim Galactic Amnesty & Accord",
     "authoritarianTitle": "Execute Imperial Security Consolidation",
     "underworldTitle": "Enforce Cartel Blood-Oath Purge",
-    "subtitle": "Exercise supreme sovereign clemency to reset galactic heat and corruption, restore regime stability, and shorten Doctrine Chamber cooldowns.",
-    "authoritarianSubtitle": "Deploy sovereign security bureaus to purge disloyal bureaucrats, lock in +10% Hegemony, and expedite Doctrine Chamber ratification.",
-    "underworldSubtitle": "Eliminate informants across every sector house, erasing heat trails while cementing ironclad syndicate loyalty and doctrine leverage.",
+    "subtitle": "Review clemency policy at your governing seat to reduce political heat and corruption.",
+    "authoritarianSubtitle": "Review clemency policy at your governing seat to reduce political heat and corruption.",
+    "underworldSubtitle": "Review clemency policy at your governing seat to reduce political heat and corruption.",
     "loreReference": "Supreme Executive Clemency & Imperial Security Directives",
     "gainsSummary": "-22 Heat · -18 Corrupt · +8 Stability · +8% Hegemony · -1 yr Doctrine CD",
     "tradeoffSummary": "Heavy sovereign cost · 2-yr Cooldown · Backlash raises Scrutiny on fail",
@@ -230,7 +248,10 @@
       "heatDelta": -22,
       "corruptionDelta": -18,
       "meritDelta": 8,
-      "statMods": { "charisma": 3, "morale": 5 }
+      "statMods": {
+        "charisma": 3,
+        "morale": 5
+      }
     },
     "failEffects": {
       "stabilityDelta": -5,
@@ -239,7 +260,9 @@
       "heatDelta": 10,
       "corruptionDelta": 6,
       "meritDelta": 0,
-      "statMods": { "morale": -5 }
+      "statMods": {
+        "morale": -5
+      }
     }
   },
   {
@@ -256,16 +279,12 @@
     "title": "Charter Tributary Sector Vassal",
     "authoritarianTitle": "Subjugate Sector Vassal Tributary",
     "underworldTitle": "Exact Shadow Sector Vassalage",
-    "subtitle": "Compel contested Mid and Outer Rim systems into binding vassal treaties—expanding faction hegemony while extracting substantial tributary revenue.",
-    "authoritarianSubtitle": "Bind defeated sector governors into ironclad Imperial vassalage, extracting planetary tribute and projecting overwhelming regional dominance.",
-    "underworldSubtitle": "Force rival spaceport syndicates into permanent tributary protectorates, funneling their spice and tariff tributes straight to your treasury.",
+    "subtitle": "Assert your existing jurisdiction. No new territory, tribute, or binding treaty is awarded.",
+    "authoritarianSubtitle": "Assert your existing jurisdiction. No new territory, tribute, or binding treaty is awarded.",
+    "underworldSubtitle": "Assert your existing jurisdiction. No new territory, tribute, or binding treaty is awarded.",
     "loreReference": "Hutt Protectorates & Oversector Tributary Charters",
-    "gainsSummary": "World-Scaled Tribute · +10% Hegemony (-6% Rival) · +8 Standing",
+    "gainsSummary": "+10% Hegemony · +8 Standing",
     "tradeoffSummary": "+6 Heat · +4 Corruption · 2-yr Cooldown · -4 Stability on fail",
-    "creditPayoutBase": 18000,
-    "creditPayoutPerWorld": 2400,
-    "creditPayoutMax": 58000,
-    "rivalHegemonyDrain": 6,
     "successEffects": {
       "stabilityDelta": 2,
       "hegemonyDelta": 10,
@@ -273,7 +292,10 @@
       "heatDelta": 6,
       "corruptionDelta": 4,
       "meritDelta": 8,
-      "statMods": { "combat": 3, "charisma": 2 }
+      "statMods": {
+        "combat": 3,
+        "charisma": 2
+      }
     },
     "failEffects": {
       "stabilityDelta": -4,
@@ -282,7 +304,9 @@
       "heatDelta": 9,
       "corruptionDelta": 5,
       "meritDelta": 1,
-      "statMods": { "morale": -4 }
+      "statMods": {
+        "morale": -4
+      }
     }
   },
   {
@@ -299,14 +323,13 @@
     "title": "Commission Starhawk & Orbital Super-Array",
     "authoritarianTitle": "Deploy Superweapon Orbital Deterrent",
     "underworldTitle": "Activate Eclipse Siege Super-Platform",
-    "subtitle": "Position a sector-defining super-capital deterrent array above contested hyperlanes, shattering active sieges and deterring rival offensives.",
-    "authoritarianSubtitle": "Unveil an orbital superweapon deterrent above rebellious worlds—liquidating enemy sieges and draining rival hegemony across the galaxy.",
-    "underworldSubtitle": "Bring a black-budget Dreadnought super-laser platform online in deep space, intimidating every rival cartel into compliance.",
+    "subtitle": "Authorize a high-tier fictional crisis policy within your existing jurisdiction; no foreign territory changes.",
+    "authoritarianSubtitle": "Authorize a high-tier fictional crisis policy within your existing jurisdiction; no foreign territory changes.",
+    "underworldSubtitle": "Authorize a high-tier fictional crisis policy within your existing jurisdiction; no foreign territory changes.",
     "loreReference": "Star Forge, Sun Crusher & Centerpoint Deterrence",
-    "gainsSummary": "+14% Hegemony (-8% Rival) · -45% Siege Progress · +3 Int/Cbm",
+    "gainsSummary": "+14% Hegemony · -45% Local Siege Progress · +3 Int/Cbm",
     "tradeoffSummary": "28k+ cr outlay · +12 Heat · 3-yr Cooldown · -6 Stability on fail",
     "siegeReductionPct": 45,
-    "rivalHegemonyDrain": 8,
     "successEffects": {
       "stabilityDelta": 5,
       "hegemonyDelta": 14,
@@ -314,7 +337,10 @@
       "heatDelta": 12,
       "corruptionDelta": 4,
       "meritDelta": 10,
-      "statMods": { "intellect": 3, "combat": 3 }
+      "statMods": {
+        "intellect": 3,
+        "combat": 3
+      }
     },
     "failEffects": {
       "stabilityDelta": -6,
@@ -323,7 +349,9 @@
       "heatDelta": 14,
       "corruptionDelta": 6,
       "meritDelta": 0,
-      "statMods": { "morale": -6 }
+      "statMods": {
+        "morale": -6
+      }
     }
   },
   {
@@ -340,9 +368,9 @@
     "title": "Convene Grand Galactic Force Conclave",
     "authoritarianTitle": "Summon Dark Side Citadel Conclave",
     "underworldTitle": "Host Pan-Galactic Shadow Council",
-    "subtitle": "Unite sector sages, high generals, and planetary delegates in an apex conclave—healing regime instability and unlocking rapid doctrinal legislation.",
-    "authoritarianSubtitle": "Compel every Moff, Grand Admiral, and Inquisitor to swear binding fealty, eliminating corruption leaks and accelerating doctrine ratification.",
-    "underworldSubtitle": "Gather the supreme bosses of every rim syndicate at an orbital neutral station, cementing blood-oath peace and sweeping heat clean.",
+    "subtitle": "Invite a governing-seat policy conclave to review legitimacy and doctrine. No automatic external consent.",
+    "authoritarianSubtitle": "Invite a governing-seat policy conclave to review legitimacy and doctrine. No automatic external consent.",
+    "underworldSubtitle": "Invite a governing-seat policy conclave to review legitimacy and doctrine. No automatic external consent.",
     "loreReference": "Ossus Great Convocation & Dark Council Citadels",
     "gainsSummary": "+12 Stability · +12% Hegemony · -18 Heat · -15 Corrupt · -2 yr Doctrine CD",
     "tradeoffSummary": "High summit cost · 2-yr Cooldown · Factional schism if rejected",
@@ -354,7 +382,11 @@
       "heatDelta": -18,
       "corruptionDelta": -15,
       "meritDelta": 10,
-      "statMods": { "charisma": 4, "intellect": 3, "morale": 8 }
+      "statMods": {
+        "charisma": 4,
+        "intellect": 3,
+        "morale": 8
+      }
     },
     "failEffects": {
       "stabilityDelta": -5,
@@ -363,7 +395,9 @@
       "heatDelta": 8,
       "corruptionDelta": 5,
       "meritDelta": 1,
-      "statMods": { "morale": -4 }
+      "statMods": {
+        "morale": -4
+      }
     }
   },
   {
@@ -380,14 +414,13 @@
     "title": "Proclaim Eternal Galactic Pax",
     "authoritarianTitle": "Inaugurate Eternal Cosmic Hegemony",
     "underworldTitle": "Declare Immortal Syndicate Dominion",
-    "subtitle": "Wield Tier XX cosmic authority to proclaim an enduring galactic golden age—anchoring stability, crushing sieges, and draining rival coalitions.",
-    "authoritarianSubtitle": "Proclaim eternal cosmic supremacy from the Imperial Throne—breaking all remaining resistance and locking in pan-galactic hegemony.",
-    "underworldSubtitle": "Crown your syndicate as the unchallenged shadow sovereign of known space—extracting universal tribute and clearing active blockades.",
+    "subtitle": "Assert the prestige of your current office and review existing local crises. No new territory or universal tribute.",
+    "authoritarianSubtitle": "Assert the prestige of your current office and review existing local crises. No new territory or universal tribute.",
+    "underworldSubtitle": "Assert the prestige of your current office and review existing local crises. No new territory or universal tribute.",
     "loreReference": "Cosmic Balance of the Whills & Eternal Galactic Pax",
-    "gainsSummary": "+18% Hegemony (-10% Rival) · +16 Stability · -60% Sieges · +15 Standing",
-    "tradeoffSummary": "35k+ cr sovereign outlay · 3-yr Cooldown · Galaxy-wide shock on fail",
+    "gainsSummary": "+18% Hegemony · +16 Stability · -60% Local Sieges · +15 Standing",
+    "tradeoffSummary": "35k+ cr sovereign outlay · 3-yr Cooldown · Political backlash on fail",
     "siegeReductionPct": 60,
-    "rivalHegemonyDrain": 10,
     "trimsDoctrineCooldownYears": 2,
     "successEffects": {
       "stabilityDelta": 16,
@@ -396,7 +429,12 @@
       "heatDelta": -15,
       "corruptionDelta": -12,
       "meritDelta": 12,
-      "statMods": { "charisma": 5, "intellect": 4, "combat": 4, "morale": 12 }
+      "statMods": {
+        "charisma": 5,
+        "intellect": 4,
+        "combat": 4,
+        "morale": 12
+      }
     },
     "failEffects": {
       "stabilityDelta": -8,
@@ -405,7 +443,9 @@
       "heatDelta": 12,
       "corruptionDelta": 6,
       "meritDelta": 2,
-      "statMods": { "morale": -6 }
+      "statMods": {
+        "morale": -6
+      }
     }
   }
 ]

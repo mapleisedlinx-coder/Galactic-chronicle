@@ -10,8 +10,10 @@ import { answerErrand } from './dockside';
 import { liveLegend, pitch } from './legends';
 import { act, options } from './galaxyPulse';
 import { executeRegimeDecree } from './household/property';
-import {withFixtureAuthorityAppointment,withFixtureCurrentAppointment} from '../testing/careerProofFixture';
-import {getJobMinimumAge} from './ageAndRoleGates';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
+import {buildReplayLaunchOptions} from './replay/setup';
+import {getSovereigntyStatecraftOptions,executeSovereigntyStatecraftAction} from './sovereigntyActions';
+import {getSovereignTreasuryView} from './sovereignScenario/treasury';
 import { contacts } from './letters';
 import { dispatch, loads, quote } from './freight';
 import type { CharacterState } from './types';
@@ -119,7 +121,7 @@ test('guild-funded relief spends exactly one AP and no credits',()=>{
   assert.equal(dispatch(sent,catalog,'tatooine',loads[0],'relief'),sent);
 });
 
-test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and authorized executive decrees charge their actual fee but no AP',()=>{
+test('sandbox AP waiver preserves explicit Galaxy Pulse prices and real public appropriations without personal cash or AP',()=>{
   const s={...make(),credits:1000,sandboxRules:{...make().sandboxRules,unlimitedActions:true}};
   const move=options(s,catalog).find(m=>m.id==='seat');
   assert.ok(move);
@@ -128,16 +130,20 @@ test('sandbox AP waiver preserves explicitly priced Galaxy Pulse activities, and
   assert.notEqual(next,s);
   assert.equal(next.actionsRemaining,0);
   assert.equal(next.credits,760);
-  const job=catalog.jobs.find(j=>j.id==='cw_rep_supreme_chancellor')!;
-  assert.ok(job);
-  const sovereign=withFixtureAuthorityAppointment({...make(),age:Math.max(44,getJobMinimumAge(job)),credits:6000,currentJobId:job.id,highestRankTier:job.rankTier},catalog);
-  const decree=executeRegimeDecree(sovereign,'declare_emergency_powers',catalog,()=>.999);
-  assert.equal(decree.ok,true,decree.message);
+  const c=buildCatalogForEra('reign_of_empire');
+  const opts=buildReplayLaunchOptions('sovereign_emperor',11602,'standard','Sandbox public QA',{situation:'established'})!;
+  const ruler=createCharacter(c,opts);
+  const sovereign={...ruler,credits:-6000,actionsRemaining:0,sandboxRules:{...ruler.sandboxRules,unlimitedActions:true}};
+  const terms=getSovereigntyStatecraftOptions(sovereign,c).find(q=>q.id==='convene_sector_assembly')!;
+  assert.ok(terms.unlocked,terms.lockReason??'');
+  const opening=getSovereignTreasuryView(sovereign,c)!.cash;
+  const decree=executeSovereigntyStatecraftAction(sovereign,terms.id,c,()=>0,terms.signature);
+  assert.ok(decree.success,decree.message);
   assert.equal(decree.state.actionsRemaining,0);
-  assert.equal(decree.state.credits,0,'the authorized decree pays its exact private fee, no payout');
-  const repeat=executeRegimeDecree(decree.state,'declare_emergency_powers',catalog,()=>.999);
-  assert.equal(repeat.state,decree.state);
+  assert.equal(decree.state.credits,-6000,'the actual appropriation never draws from household cash');
+  assert.equal(getSovereignTreasuryView(decree.state,c)!.cash,opening-terms.publicCostCredits);
+  assert.equal(executeSovereigntyStatecraftAction(decree.state,terms.id,c,()=>0).state,decree.state);
   const historic={...sovereign,currentJobId:null,careerHistory:sovereign.careerHistory.map(h=>({...h,endYear:sovereign.currentYear}))};
-  assert.equal(executeRegimeDecree(historic,'siphon_sector_treasury',catalog,()=>.999).state,historic,'historical rank never authorizes a private levy');
-  assert.equal(executeRegimeDecree(sovereign,'siphon_sector_treasury',catalog,()=>.999).state,sovereign,'even a current office cannot draw from an unowned public treasury');
+  assert.equal(executeRegimeDecree(historic,'siphon_sector_treasury',c,()=>.999).state,historic);
+  assert.equal(executeRegimeDecree(sovereign,'siphon_sector_treasury',c,()=>.999).state,sovereign);
 });

@@ -2,6 +2,12 @@ import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampRange as clamp } from './limits';
 import diplomaticSummitsJson from '../data/diplomatic_summits.json';
+import {lifeDecisionBusy} from './lifeAvailability';
+import {governingAppointment} from './governance/historicalAuthority';
+import {quoteSovereignPublicExpense,spendSovereignPublicExpense} from './sovereignScenario/treasury';
+import {applyRegimeStabilityBoost} from './sovereign/agenda';
+import {ensureGalacticTimelineState} from './governance/timeline';
+import {localDiplomaticPacts,ratifiedPoliticalPosture} from './governance/diplomaticScope';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { checkDiplomaticSummitAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -35,6 +41,20 @@ interface DiplomaticSummitCatalogData {
 }
 
 const SUMMIT_DATA = diplomaticSummitsJson as unknown as DiplomaticSummitCatalogData;
+// The existing summit is transient modal state. Public negotiations must be
+// issued and progressed by the actual session engine, not supplied as a fake
+// completed object or reused after an office, route, year or quote changed.
+const publicSessions=new WeakMap<DiplomaticSummitSession,{signature:string;fingerprint:string}>();
+const summitSource=(id:string,target:string)=>`summit:${id}:${target}`;
+function verifyPublicSession(s:CharacterState,c:GameCatalog|undefined,session:DiplomaticSummitSession){
+ const issued=publicSessions.get(session),source=session.publicOffice;
+ if(!issued||!source||!c||issued.fingerprint!==JSON.stringify(session)||lifeDecisionBusy(s)||isOutOfActions(s)||source.owner!==s.id||source.route!==(s.timeline?.id??s.id)||source.year!==s.currentYear||source.eraId!==s.eraId)return;
+ const a=governingAppointment(s,c);if(!a||a.tier<10||a.job.id!==source.jobId||a.polity!==source.polity||a.siteId!==source.siteId)return;
+ const q=quoteSovereignPublicExpense(s,c,source.sourceId);
+ if(!q?.eligible||q.signature!==issued.signature||q.cost!==session.hostCostCredits)return;
+ return q;
+}
+
 
 export const MAX_SUMMITS_PER_YEAR = 2;
 export const MAX_SELECTED_CLAUSES = 3;
@@ -74,7 +94,7 @@ export const DIPLOMATIC_TACTICS: DiplomaticTacticMeta[] = [
     label: 'Strategic Concession',
     shortLabel: 'Concede',
     statHint: 'Guaranteed Goodwill',
-    description: 'Yield minor trade terms to restore +18–24 Goodwill and stop walkout threats (-12% dividend).',
+    description: 'Yield minor trade terms to restore +18–24 Goodwill and stop walkout threats.',
     leverageCost: 0,
     creditCost: 0,
   },
@@ -115,11 +135,11 @@ export function getAllDiplomaticVenues(): DiplomaticVenueDef[] {
 }
 
 export function getAllTreatyBlueprints(): TreatyBlueprintDef[] {
-  return SUMMIT_DATA.treaties;
+  return SUMMIT_DATA.treaties.map(t=>({...t,baseAnnualDividend:0}));
 }
 
 export function getAllTreatyClauses(): TreatyClauseDef[] {
-  return SUMMIT_DATA.clauses;
+  return SUMMIT_DATA.clauses.map(c=>({...c,annualDividendDelta:0,summary:c.summary.replace(' and lifting annual dividends','').replace('lucrative and decisive','strategically valuable')}));
 }
 
 export function getDiplomaticVenueForEra(eraId: string): DiplomaticVenueDef {
@@ -168,11 +188,8 @@ export function ensureDiplomaticSummitState(state: CharacterState): DiplomaticSu
   };
 }
 
-export function getAnnualTreatyDividendTotal(state: CharacterState): number {
-  const ds = state.diplomaticSummitState;
-  if (!ds || ds.activeTreaties.length === 0) return 0;
-  return ds.activeTreaties.reduce((sum, t) => sum + Math.max(0, t.annualDividend ?? 0), 0);
-}
+/** Legacy treaty amounts describe historical terms only, not supported recurring household income. */
+export function getAnnualTreatyDividendTotal(_state:CharacterState):number {return 0;}
 
 export interface SummitCounterpartSummary {
   faction: FactionData;
@@ -192,13 +209,13 @@ export function getEligibleSummitCounterparts(
   const activeFactions = catalog.factions.filter(
     (f) => f.id !== state.factionId && (!f.eras || f.eras.length === 0 || f.eras.includes(state.eraId))
   );
-  const pacts = state.galacticState?.diplomaticPacts ?? {};
+  const pacts=localDiplomaticPacts(state,state.currentPlanetId,catalog);
   const ds = ensureDiplomaticSummitState(state);
 
   return activeFactions
     .map((faction) => {
       const reputation = state.factionRep?.[faction.id] ?? 0;
-      const posture: DiplomaticPosture = pacts[faction.id] ?? 'neutral';
+      const posture: DiplomaticPosture = pacts[faction.id]??ratifiedPoliticalPosture(state,catalog,faction.id)??'neutral';
       const archetype = getEnvoyArchetypeForFaction(faction.id);
 
       let targetModifier = 0;
@@ -258,6 +275,17 @@ function pickNextCrisis(
   return pool[Math.floor(rng() * pool.length)] ?? pool[0];
 }
 
+/** Read-only host terms; the exact create/settle paths revalidate the same
+ * public or ordinary source before consuming AP or treasury cash. */
+export function quoteDiplomaticSummitHost(state:CharacterState,catalog:GameCatalog,targetFactionId:string,treatyId:string,_selectedClauseIds:string[]=[]){
+ const d=SUMMIT_DATA.treaties.find(t=>t.id===treatyId),a=governingAppointment(state,catalog),publicOffice=!!a&&a.tier>=10,gate=checkDiplomaticSummitAccess(state,catalog),ds=ensureDiplomaticSummitState(state);
+ const q=publicOffice?quoteSovereignPublicExpense(state,catalog,summitSource(treatyId,targetFactionId)):undefined;
+ const tier=publicOffice?a!.tier:Math.max(state.highestRankTier??1,catalog.jobs.find(j=>j.id===state.currentJobId)?.rankTier??0);
+ const counterpart=getEligibleSummitCounterparts(state,catalog).find(x=>x.faction.id===targetFactionId),cost=q?.cost??d?.costCredits??0;
+ const reason=!gate.allowed?gate.reason??'Diplomacy unavailable.':lifeDecisionBusy(state)?'Resolve the current life decision.':isOutOfActions(state)?'No annual actions remaining.':ds.summitsHostedThisYear>=MAX_SUMMITS_PER_YEAR?'Diplomatic calendar is full this year.':!d?'Unknown treaty blueprint.':!counterpart?'That faction is not available for diplomacy.':tier<d.minRankTier?`Requires Tier ${d.minRankTier}+. `:publicOffice&&!q?.eligible?q?.reason??'No verified public reserve.':!publicOffice&&state.credits<cost?'Insufficient personal hosting funds.':'';
+ return {eligible:!reason,reason,cost,siteId:publicOffice?a?.siteId:undefined,publicOffice,actionCost:state.sandboxRules?.unlimitedActions?0:1,projectedAnnualDividend:0};
+}
+
 export function createDiplomaticSummitSession(
   state: CharacterState,
   catalog: GameCatalog,
@@ -266,6 +294,7 @@ export function createDiplomaticSummitSession(
   selectedClauseIds: string[],
   rng: RngFn = Math.random
 ): { session: DiplomaticSummitSession | null; error: string | null } {
+  const host=quoteDiplomaticSummitHost(state,catalog,targetFactionId,treatyId,selectedClauseIds);if(!host.eligible)return {session:null,error:host.reason};
   const gate = checkDiplomaticSummitAccess(state, catalog);
   if (!gate.allowed) {
     return { session: null, error: gate.reason ?? 'Not eligible to convene a diplomatic summit.' };
@@ -288,7 +317,11 @@ export function createDiplomaticSummitSession(
   }
 
   const activeJob = catalog.jobs.find((j) => j.id === state.currentJobId);
-  const rankTier = Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
+  const government=governingAppointment(state,catalog);
+  const publicOffice=government&&government.tier>=10?government:undefined;
+  const publicQuote=publicOffice?quoteSovereignPublicExpense(state,catalog,summitSource(treatyId,targetFactionId)):undefined;
+  if(publicOffice&&(!publicQuote?.eligible||lifeDecisionBusy(state)))return {session:null,error:publicQuote?.reason??'No verified public account or current decision pending.'};
+  const rankTier = publicOffice?.tier??Math.max(state.highestRankTier ?? 1, activeJob?.rankTier ?? 0);
   if (rankTier < treaty.minRankTier) {
     return {
       session: null,
@@ -296,7 +329,7 @@ export function createDiplomaticSummitSession(
     };
   }
 
-  if (state.credits < treaty.costCredits) {
+  if (!publicOffice&&state.credits < treaty.costCredits) {
     return {
       session: null,
       error: `Requires ${treaty.costCredits.toLocaleString()} cr to host this delegation summit.`,
@@ -314,13 +347,13 @@ export function createDiplomaticSummitSession(
     .map((cid) => SUMMIT_DATA.clauses.find((c) => c.id === cid))
     .filter((c): c is TreatyClauseDef => Boolean(c));
 
-  const venue = getDiplomaticVenueForEra(state.eraId);
+  const seat=publicOffice?catalog.planets.find(p=>p.id===publicOffice.siteId):undefined;
+  const venue=seat?{id:`governing:${seat.id}`,name:`${seat.name} governing chamber`,planetName:seat.name,eraIds:[state.eraId],atmosphere:'Local verified governing seat'}:getDiplomaticVenueForEra(state.eraId);
   const seed = Math.abs(state.currentYear * 17 + targetFactionId.length * 31 + Math.floor(rng() * 100));
   const envoyName = `Envoy ${ENVOY_FIRST_NAMES[seed % ENVOY_FIRST_NAMES.length]} ${ENVOY_SURNAMES[(seed * 3) % ENVOY_SURNAMES.length]}`;
 
   const clauseTargetDelta = uniqueClauses.reduce((s, c) => s + c.targetDelta, 0);
   const clauseGoodwillDelta = uniqueClauses.reduce((s, c) => s + c.goodwillDelta, 0);
-  const clauseDividendDelta = uniqueClauses.reduce((s, c) => s + c.annualDividendDelta, 0);
   const clauseRepDelta = uniqueClauses.reduce((s, c) => s + c.repBonusDelta, 0);
   const clauseCorruptionDelta = uniqueClauses.reduce((s, c) => s + c.corruptionDelta, 0);
   const clauseHeatDelta = uniqueClauses.reduce((s, c) => s + c.heatDelta, 0);
@@ -369,19 +402,21 @@ export function createDiplomaticSummitSession(
     goodwill: startingGoodwill,
     leverage: startingLeverage,
     maxLeverage: 5,
-    projectedAnnualDividend: Math.max(2000, treaty.baseAnnualDividend + clauseDividendDelta),
+    projectedAnnualDividend: 0,
     projectedRepBonus: Math.max(8, treaty.ratificationRepBonus + clauseRepDelta),
     projectedCorruptionDelta: clauseCorruptionDelta,
     projectedHeatDelta: clauseHeatDelta,
     projectedDivergenceBonus: 6 + clauseDivBonus,
     concessionsMade: 0,
-    hostCostCredits: treaty.costCredits,
+    hostCostCredits: publicQuote?.cost??treaty.costCredits,
+    ...(publicOffice&&publicQuote?{publicOffice:{owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,eraId:state.eraId,siteId:publicOffice.siteId,jobId:publicOffice.job.id,polity:publicOffice.polity,sourceId:publicQuote.sourceId}}:{}),
     currentCrisis: firstCrisis,
     usedCrisisIds: [firstCrisis.id],
     roundLog: [],
     status: 'in_progress',
   };
 
+  if(publicQuote&&session.publicOffice)publicSessions.set(session,{signature:publicQuote.signature,fingerprint:JSON.stringify(session)});
   return { session, error: null };
 }
 
@@ -392,6 +427,7 @@ export function playDiplomaticSummitRound(
   catalog?: GameCatalog,
   rng: RngFn = Math.random
 ): { session: DiplomaticSummitSession; error: string | null } {
+  if(session.publicOffice&&!verifyPublicSession(state,catalog,session))return {session,error:'Public summit terms changed; reopen the current negotiation.'};
   if (session.status !== 'in_progress') {
     return { session, error: 'This diplomatic summit has already concluded.' };
   }
@@ -429,7 +465,6 @@ export function playDiplomaticSummitRound(
   let consensusDelta = 0;
   let goodwillDelta = 0;
   let leverageDelta = -tacticMeta.leverageCost;
-  let dividendAdjustment = 0;
   let corruptionAdd = 0;
   let heatAdd = 0;
   let concessionsAdd = 0;
@@ -455,7 +490,6 @@ export function playDiplomaticSummitRound(
       goodwillDelta = Math.round(20 + rng() * 4);
       leverageDelta += 1;
       concessionsAdd = 1;
-      dividendAdjustment = -Math.round(session.projectedAnnualDividend * 0.12);
       narration = `You offered targeted trade concessions to ${session.targetFactionName}, restoring goodwill and earning +1 Diplomatic Leverage.`;
       break;
     }
@@ -504,7 +538,7 @@ export function playDiplomaticSummitRound(
   const nextConsensus = clamp(session.consensus + consensusDelta, 0, 100);
   const nextGoodwill = clamp(session.goodwill + goodwillDelta, 0, 100);
   const nextLeverage = clamp(session.leverage + leverageDelta, 0, session.maxLeverage);
-  const nextDividend = Math.max(1500, session.projectedAnnualDividend + dividendAdjustment);
+  const nextDividend = 0;
 
   const logEntry = {
     round: session.round,
@@ -545,8 +579,7 @@ export function playDiplomaticSummitRound(
     nextUsedCrisisIds.push(nextCrisis.id);
   }
 
-  return {
-    session: {
+  const progressed:DiplomaticSummitSession={
       ...session,
       round: nextRound,
       consensus: nextConsensus,
@@ -560,9 +593,9 @@ export function playDiplomaticSummitRound(
       usedCrisisIds: nextUsedCrisisIds,
       roundLog: [...session.roundLog, logEntry],
       status: nextStatus,
-    },
-    error: null,
   };
+  if(session.publicOffice){const issued=publicSessions.get(session)!;publicSessions.set(progressed,{signature:issued.signature,fingerprint:JSON.stringify(progressed)});publicSessions.delete(session);}
+  return {session:progressed,error:null};
 }
 
 export function autoResolveDiplomaticSummit(
@@ -624,6 +657,7 @@ export function commitDiplomaticSummitOutcome(
     };
   }
 
+  if(session.publicOffice||((governingAppointment(state,catalog)?.tier??0)>=10))return commitPublicSummit(state,catalog,session);
   const ds = ensureDiplomaticSummitState(state);
   const treatyDef = SUMMIT_DATA.treaties.find((t) => t.id === session.treatyId);
   if (!treatyDef) {
@@ -634,9 +668,11 @@ export function commitDiplomaticSummitOutcome(
   const succeeded = grade === 'ratified' || grade === 'historic_accord';
   const isHistoric = grade === 'historic_accord';
 
-  const nextCredits = Math.max(0, state.credits - session.hostCostCredits);
+  if(!checkDiplomaticSummitAccess(state,catalog).allowed||lifeDecisionBusy(state)||state.credits<session.hostCostCredits||ds.history.some(h=>h.id===session.id))return {state,success:false,grade:session.status,message:'Diplomatic hosting terms no longer permit signing.'};
+  const nextCredits = state.credits - session.hostCostCredits;
   const apSpend = spendActionPoint(state, `summit:${session.treatyId}`);
-  const spentState = apSpend.allowed ? apSpend.state : state;
+  if(!apSpend.allowed)return {state,success:false,grade:session.status,message:apSpend.message};
+  const spentState = apSpend.state;
   const nextActions = spentState.actionsRemaining;
 
   const clauseLabels = session.selectedClauseIds
@@ -652,9 +688,7 @@ export function commitDiplomaticSummitOutcome(
     grade,
     finalConsensus: session.consensus,
     targetConsensus: session.targetConsensus,
-    annualDividend: succeeded
-      ? Math.round(session.projectedAnnualDividend * (isHistoric ? 1.25 : 1))
-      : 0,
+    annualDividend: 0,
   };
 
   if (!succeeded) {
@@ -724,9 +758,7 @@ export function commitDiplomaticSummitOutcome(
   }
 
   // RATIFIED OR HISTORIC ACCORD!
-  const finalAnnualDividend = Math.round(
-    session.projectedAnnualDividend * (isHistoric ? 1.25 : 1)
-  );
+  const finalAnnualDividend = 0;
   const finalRepGain = Math.round(session.projectedRepBonus * (isHistoric ? 1.25 : 1));
   const ownFactionRepGain = isHistoric ? 14 : 9;
   const meritGain = isHistoric ? 20 : 13;
@@ -813,7 +845,7 @@ export function commitDiplomaticSummitOutcome(
     : `TREATY RATIFIED: ${treatyDef.shortLabel} Signed With ${session.targetFactionName} at ${session.venue.planetName}`;
   const siegeNote = siegesLifted > 0 ? ` ${siegesLifted} active sector siege(s) immediately lifted!` : '';
   const durationNote = isHistoric ? 'Permanent Historic Accord' : `${treatyDef.durationYears}-year pact`;
-  const msg = `${isHistoric ? 'Historic Accord' : 'Treaty Ratified'}! "${treatyDef.title}" signed with ${session.targetFactionName} (${durationNote}, +${finalAnnualDividend.toLocaleString()} cr/yr dividend, +${finalRepGain} Rep, +${meritGain} Merit).${siegeNote}`;
+  const msg = `${isHistoric ? 'Historic Accord' : 'Treaty Ratified'}! "${treatyDef.title}" signed with ${session.targetFactionName} (${durationNote}, no household dividend, +${finalRepGain} Rep, +${meritGain} Merit).${siegeNote}`;
 
   const newsItem: HoloNetNewsItem = {
     id: `hn_summit_win_${session.id}_${Math.floor(rng() * 1000)}`,
@@ -880,6 +912,24 @@ export function commitDiplomaticSummitOutcome(
   };
 }
 
+/** Settle real public negotiation outcomes separately from the historical
+ * personal diplomatic career minigame. Never award office, merit or dividends. */
+function commitPublicSummit(state:CharacterState,catalog:GameCatalog,session:DiplomaticSummitSession):CommitSummitResult{
+ const q=verifyPublicSession(state,catalog,session),source=session.publicOffice,def=SUMMIT_DATA.treaties.find(t=>t.id===session.treatyId),ds=ensureDiplomaticSummitState(state);
+ const reject=(message:string):CommitSummitResult=>({state,success:false,grade:'deadlock',message});
+ if(!q||!source||!def||session.status==='in_progress'||ds.history.some(h=>h.id===session.id)||ds.summitsHostedThisYear>=MAX_SUMMITS_PER_YEAR)return reject('No current genuine completed public summit; review the current terms.');
+ const paid=spendSovereignPublicExpense(state,catalog,q);if(!paid.success)return reject(paid.message);
+ const ap=spendActionPoint(paid.state,`public-summit:${def.id}`);if(!ap.allowed)return reject(ap.message);
+ publicSessions.delete(session);
+ const grade=session.status,ok=grade==='ratified'||grade==='historic_accord';
+ const history={id:session.id,treatyTitle:def.title,targetFactionId:session.targetFactionId,targetFactionName:session.targetFactionName,year:state.currentYear,grade,finalConsensus:session.consensus,targetConsensus:session.targetConsensus,annualDividend:0};
+ const record:RatifiedTreatyRecord|undefined=ok?{id:`treaty_${session.id}`,treatyId:def.id,title:def.title,shortLabel:def.shortLabel,pillar:def.pillar,targetFactionId:session.targetFactionId,targetFactionName:session.targetFactionName,venueName:session.venue.name,signedYear:state.currentYear,expiresYear:state.currentYear+def.durationYears,remainingYears:def.durationYears,annualDividend:0,clauseLabels:session.selectedClauseIds.map(id=>SUMMIT_DATA.clauses.find(c=>c.id===id)?.label).filter((s):s is string=>!!s),postureGranted:def.postureUpgrade,grade:grade as RatifiedTreatyRecord['grade'],linkedDivergenceThreadId:def.linkedDivergenceThreadId,publicSource:source}:undefined;
+ const g=ensureGalacticTimelineState(state,catalog),nextPacts=record?{...g.diplomaticPacts,[record.targetFactionId]:record.postureGranted}:g.diplomaticPacts;
+ const msg=ok?`Ratified ${def.title} at ${session.venue.planetName} for ${def.durationYears} years. ${q.cost.toLocaleString()} public credits paid; no household dividend or territory transfer. Local implementation is a separate quoted decision.`:`Negotiation ${grade} at ${session.venue.planetName}. ${q.cost.toLocaleString()} public hosting credits spent; no treaty established.`;
+ const next={...ap.state,sovereignAgenda:applyRegimeStabilityBoost(ap.state,catalog,ok?2:-2),galacticState:{...g,diplomaticPacts:nextPacts},diplomaticSummitState:{...ds,activeTreaties:record?[record,...ds.activeTreaties.filter(t=>t.targetFactionId!==record.targetFactionId||t.treatyId!==record.treatyId)].slice(0,48):ds.activeTreaties,history:[history,...ds.history].slice(0,24),summitsHostedCount:ds.summitsHostedCount+1,summitsHostedThisYear:ds.summitsHostedThisYear+1,lastSummitYear:state.currentYear,treatiesRatifiedCount:ds.treatiesRatifiedCount+Number(ok),historicAccordsCount:ds.historicAccordsCount+Number(grade==='historic_accord')},chronicle:prependChronicle({id:makeMonotonicChronicleId('public_summit',state.currentYear,state.age,ap.state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction' as const,title:ok?'Public agreement ratified':'Public negotiation concluded',body:msg},ap.state.chronicle)};
+ return {state:next,success:ok,grade,ratifiedTreaty:record,message:msg};
+}
+
 export function renewActiveTreaty(
   state: CharacterState,
   catalog: GameCatalog,
@@ -894,6 +944,7 @@ export function renewActiveTreaty(
   if (!existing) {
     return { state, success: false, message: 'Active treaty not found.' };
   }
+  if(existing.publicSource)return {state,success:false,message:'Public treaty terms must be renegotiated through the actual governing summit; no private renewal or abrogation.'};
   if (existing.remainingYears === null) {
     return { state, success: false, message: `"${existing.shortLabel}" is already a permanent Historic Accord.` };
   }
@@ -948,6 +999,7 @@ export function abrogateActiveTreaty(
   if (!existing) {
     return { state, success: false, message: 'Active treaty not found.' };
   }
+  if(existing.publicSource)return {state,success:false,message:'Public treaty terms must be renegotiated through the actual governing summit; no private renewal or abrogation.'};
 
   const nextTreaties = ds.activeTreaties.filter((t) => t.id !== treatyRecordId);
   const nextPacts = { ...(state.galacticState?.diplomaticPacts ?? {}) };
@@ -1045,10 +1097,10 @@ export function inheritDiplomaticSummitsForHeir(
   if (!existing) return undefined;
 
   const inheritedTreaties = existing.activeTreaties
-    .filter((t) => t.grade === 'historic_accord' || (t.remainingYears ?? 0) >= 3)
+    .filter((t) => !t.publicSource&&(t.grade === 'historic_accord' || (t.remainingYears ?? 0) >= 3))
     .map((t) => ({
       ...t,
-      annualDividend: Math.round(t.annualDividend * 0.65),
+      annualDividend: 0,
       inherited: true,
     }));
 

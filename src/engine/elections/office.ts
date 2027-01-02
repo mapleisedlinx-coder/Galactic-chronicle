@@ -2,11 +2,12 @@ import { clampRange as clamp } from '../limits';
 import type {
   CharacterState,
   ElectionTierDef,
-  ElectionTierId,
   GameCatalog,
   HeldPoliticalOffice,
   JobData,
 } from '../types';
+import {makeElectedOfficeJobId,isElectedOfficeJobId} from './officeId';
+export {makeElectedOfficeJobId,isElectedOfficeJobId} from './officeId';
 import { heldOfficeJurisdictionLock } from './jurisdiction';
 import { ADULT_POLITICAL_FLOOR_AGE, NON_POLITICAL_CAREER_FACTIONS, getElectionCatalog } from './rules';
 
@@ -18,18 +19,6 @@ export const TIER_EXECUTIVE_SALARY_FLOOR: Record<number, number> = {
   5: 90000,
   6: 180000,
 };
-
-export function makeElectedOfficeJobId(
-  tierId: ElectionTierId,
-  factionId: string,
-  eraId: string
-): string {
-  return `elected_${tierId}_${factionId}_${eraId}`;
-}
-
-export function isElectedOfficeJobId(jobId: string | null | undefined): boolean {
-  return Boolean(jobId && jobId.startsWith('elected_'));
-}
 
 // Compatibility helper: the elected role is persisted on the holding character, never globally registered.
 export function registerElectedOfficeJob(job: JobData): JobData { return job; }

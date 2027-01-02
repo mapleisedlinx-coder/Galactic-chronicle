@@ -131,20 +131,10 @@ export const SupremacyAscensionModal: React.FC<SupremacyAscensionModalProps> = (
           </div>
         </div>
 
-        {/* Dynasty Heir Prestige */}
-        {perks.heirTitle && (
-          <div className="mt-4 border-t border-[#1E2937] pt-3.5 text-xs space-y-1">
-            <div className="font-mono-tabular font-bold uppercase tracking-wider text-[#F4D18C]">
-              Dynasty Heir Prestige
-            </div>
-            <p className="text-[#CBD5E1] leading-relaxed">
-              Your heirs automatically claim the title{' '}
-              <strong className="text-[#F8FAFC]">{perks.heirTitle}</strong> and begin their career
-              eligible for <strong className="text-[#F8FAFC]">Tier {perks.heirStartingTier}</strong>{' '}
-              offices.
-            </p>
-          </div>
-        )}
+        <div className="mt-4 border-t border-[#1E2937] pt-3.5 text-xs space-y-1">
+          <div className="font-semibold text-[#F4D18C]">Private family legacy</div>
+          <p className="text-[#CBD5E1]">Your family can retain actual relationships, private assets and historical memories. No public office or career rank passes automatically to an heir.</p>
+        </div>
 
         {/* Live Galaxy Reaction */}
         {previewReaction && (

@@ -40,6 +40,8 @@ export interface DynastyInheritancePreview {
   dynastyName: string;
   nextGeneration: number;
   inheritedCredits: number;
+  reservedLiabilities: number;
+  publicRestitution: number;
   inheritedCreditPct: number;
   inheritedRepPct: number;
   carriedFactionCount: number;

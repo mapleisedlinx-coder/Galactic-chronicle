@@ -1,4 +1,5 @@
-import type { CharacterState, GalacticDecreeRecord } from './types';
+import {localDiplomaticPacts} from './governance/diplomaticScope';
+import type { CharacterState, GalacticDecreeRecord,GameCatalog } from './types';
 
 function inferDecreeKind(dec: GalacticDecreeRecord): 'doctrine' | 'institution' {
   if (dec.kind === 'doctrine' || dec.kind === 'institution') {
@@ -19,7 +20,7 @@ function inferDecreeKind(dec: GalacticDecreeRecord): 'doctrine' | 'institution' 
  * Computes war-driven and decree-driven economic multipliers for the Galactic Exchange
  * and Planetary Trade / Contraband markets.
  */
-export function getWarAndDiplomacyEconomyModifiers(state: CharacterState): {
+export function getWarAndDiplomacyEconomyModifiers(state: CharacterState,siteId?:string,catalog?:GameCatalog): {
   activeWars: number;
   activeTradePacts: number;
   activeSieges: number;
@@ -30,7 +31,7 @@ export function getWarAndDiplomacyEconomyModifiers(state: CharacterState): {
   legalCargoMultiplier: number;
   summaryLabel: string;
 } {
-  const pactEntries = Object.entries(state.galacticState?.diplomaticPacts ?? {}).filter(
+  const pactEntries = Object.entries(siteId?localDiplomaticPacts(state,siteId,catalog):{}).filter(
     ([fid]) => fid !== state.factionId
   );
   const pacts = pactEntries.map(([, posture]) => posture);

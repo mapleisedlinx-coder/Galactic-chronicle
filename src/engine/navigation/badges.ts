@@ -129,7 +129,7 @@ export function computeTabBadges(
   const urgentFrontline = Boolean(frontPriority(state)?.urgent);
   const sovereignAgendaSnap = getYearlySovereignAgenda(state, catalog);
   const sovereignAgendaPending = Boolean(
-    sovereignAgendaSnap.unlocked && !sovereignAgendaSnap.resolvedThisYear
+    sovereignAgendaSnap.actionable
   );
   const sovereignAgendaAlert = Boolean(
     sovereignAgendaPending &&

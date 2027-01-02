@@ -20,6 +20,15 @@ export interface SovereignAgendaHistoryEntry {
   choiceLabel: string;
   stabilityDelta: number;
   outcomeSummary: string;
+  /** Exact public docket receipt context; older narrative rows remain history only. */
+  owner?: string;
+  route?: string;
+  termId?: string;
+  siteId?: string;
+  polity?: string;
+  eraId?: string;
+  publicDebit?: number;
+  deferred?: boolean;
 }
 
 export interface SovereignAgendaState {
@@ -30,6 +39,7 @@ export interface SovereignAgendaState {
   resolvedOutcomeSummary: string | null;
   stableYearsStreak: number;
   history: SovereignAgendaHistoryEntry[];
+  fiscalPressure?:{year:number;owner:string;route:string;siteId:string;termId:string;serviceArrears:number;salaryArrears:number;delta:number};
 }
 
 export interface SovereignAgendaChoice {
@@ -44,6 +54,9 @@ export interface SovereignAgendaChoice {
   heatDelta: number;
   moraleDelta: number;
   affordable: boolean;
+  lockReason?: string;
+  actionCost: number;
+  signature: string;
   previewParts: string[];
 }
 
@@ -59,8 +72,13 @@ export interface YearlySovereignAgendaItem {
 
 export interface YearlySovereignAgendaSnapshot {
   unlocked: boolean;
+  actionable:boolean;
   unlockReason: string | null;
   effectiveTier: number;
+  siteId?: string;
+  termId?: string;
+  publicBalance?: number;
+  deadlineYear?:number;
   stabilityScore: number;
   stabilityBand: SovereignStabilityBand;
   stableYearsStreak: number;
@@ -157,6 +175,7 @@ export function readSovereignAgendaState(
         ? Math.floor(obj.stableYearsStreak)
         : 0,
     history,
+    fiscalPressure:obj.fiscalPressure&&Number.isSafeInteger(obj.fiscalPressure.year)&&typeof obj.fiscalPressure.owner==='string'&&typeof obj.fiscalPressure.route==='string'&&typeof obj.fiscalPressure.siteId==='string'&&typeof obj.fiscalPressure.termId==='string'&&[obj.fiscalPressure.serviceArrears,obj.fiscalPressure.salaryArrears].every(x=>Number.isSafeInteger(x)&&x>=0)&&Number.isSafeInteger(obj.fiscalPressure.delta)&&obj.fiscalPressure.delta<=0&&obj.fiscalPressure.delta>=-12?obj.fiscalPressure:undefined,
   };
 }
 

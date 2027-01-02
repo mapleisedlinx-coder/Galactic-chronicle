@@ -124,18 +124,20 @@ test('buildFleetSupplyChainMatrix computes all 5 canon convoy routes, active tra
   assert.equal(corellian.originName, 'Coruscant');
   assert.equal(corellian.terminusName, 'Ryloth');
 
-  // Trade standings reflect live diplomatic posture and war blockade vs trade pact
+  // Raw unsupported diplomacy labels cannot fabricate a blockade or trade corridor. Actual standing still shapes neutral customs.
   const cisStanding = matrix.standings.find((s) => s.factionId === 'cis_separatists');
   assert.ok(cisStanding);
-  assert.equal(cisStanding.posture, 'war');
-  assert.equal(cisStanding.corridorStatus, 'Blockaded');
+  assert.equal(cisStanding.posture, 'neutral');
+  assert.equal(cisStanding.corridorStatus, 'High Tariff');
   assert.ok(cisStanding.tariffDeltaPct < 0);
 
   const huttStanding = matrix.standings.find((s) => s.factionId === 'hutt_cartel');
   assert.ok(huttStanding);
-  assert.equal(huttStanding.posture, 'trade_pact');
-  assert.equal(huttStanding.corridorStatus, 'Open Corridor');
+  assert.equal(huttStanding.posture, 'neutral');
+  assert.equal(huttStanding.corridorStatus, 'Standard Customs');
   assert.ok(huttStanding.tariffDeltaPct > 0);
+  const unsigned=buildFleetSupplyChainMatrix({...armedState,galacticState:{...armedState.galacticState!,diplomaticPacts:{}}},catalog);
+  assert.deepEqual(matrix.standings,unsigned.standings);assert.deepEqual(matrix.routes,unsigned.routes);assert.deepEqual(matrix.regions,unsigned.regions);
 
   // Summary totals match live fleet and convoy records
   assert.equal(matrix.summary.hasFlagship, true);

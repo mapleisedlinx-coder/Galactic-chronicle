@@ -404,7 +404,6 @@ export function continueAsChild(
     ? Math.min(childForceLevel + (mentorBonus.forceLevel ?? 0), childStatProfile.caps.forceLevel)
     : 0;
 
-  const parentBestTier = parentState.highestRankTier ?? 1;
   const parentSupremacyPerks = getSupremacyThronePerks(parentState, catalog);
   // Current command ceases at death. An already acknowledged, genuinely earned
   // appointment can still explain a historical heir title without restoring power.
@@ -413,12 +412,7 @@ export function continueAsChild(
   const historicalTrack=earnedTitleJob&&earnedTitleJob.rankTier===earnedTitleSource?.rankTier&&earnedTitleJob.faction===earnedTitleSource.factionId
     ?getSupremacyTrackProfile(classifyCareerAuthorityTrack(earnedTitleJob).trackCategory,parentState.forceAlignment):undefined;
   const historicalTitle=historicalTrack?(earnedTitleSource!.rankTier>=18?historicalTrack.heirTitleApex:historicalTrack.heirTitleBase):null;
-  const inheritedApexTier = Math.max(
-    1,
-    parentState.heirAppointedTier ?? 1,
-    parentSupremacyPerks.heirStartingTier,
-    parentBestTier >= 20 ? 12 : parentBestTier >= 18 ? 8 : parentBestTier >= 15 ? 5 : 1
-  );
+  const inheritedApexTier=1;
   const inheritedSupremacyTitle =
     parentSupremacyPerks.heirTitle ?? historicalTitle ?? parentState.inheritedSupremacyTitle ?? null;
 
@@ -437,9 +431,6 @@ export function continueAsChild(
         }`) +
       (inheritedSupremacyTitle
         ? ` Inherited Dynasty Title: ${inheritedSupremacyTitle}.`
-        : '') +
-      (inheritedApexTier >= 5
-        ? ` Dynastic Prestige grants Tier ${inheritedApexTier} starting commission eligibility.`
         : '') +
       ` Innate Aptitude: ${formatStatProfileSummary(childStatProfile, childForceSensitive)}.`,
   };

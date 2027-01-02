@@ -1,3 +1,4 @@
+import {localDiplomaticPacts} from './governance/diplomaticScope';
 import { adjustment, percent, regionAt,planetEconomy } from './regions';
 import { activeRegionalCause,regionalEmergency } from './regionalCauses';
 import { settlementEconomy } from './settlements/model';
@@ -378,7 +379,7 @@ export function computePlanetMarketDemand(
   }
 
   // 4. Galactic Diplomacy, Wars, Decrees & Alternate Era Wartime Intensity
-  const pacts = Object.entries(state.galacticState?.diplomaticPacts ?? {})
+  const pacts = Object.entries(localDiplomaticPacts(state,planet.id,catalog))
     .filter(([fid]) => fid !== state.factionId)
     .map(([, posture]) => posture);
   const activeWars = pacts.filter((p) => p === 'war').length;

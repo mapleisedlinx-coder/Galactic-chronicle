@@ -224,8 +224,9 @@ export interface SuccessionReadinessPreview {
   reconciledWill: ReconciledWillState;
   grossCredits: number;
   parentBalance: EstateBalanceDisclosure;
-  /** Outstanding recorded loan principal, not the already-signed overdraft. */
+  /** Outstanding recorded loan principal and verified public restitution, not the already-signed overdraft. */
   totalDebt: number;
+  publicRestitution: number;
   netEstate: number;
   institutionEndowmentGift: number;
   institutionName: string | null;

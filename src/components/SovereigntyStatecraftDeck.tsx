@@ -1,18 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Lock, Scale } from 'lucide-react';
 import type {
+  GameCatalog,
   SovereigntyStatecraftActionId,
   SovereigntyStatecraftOption,
 } from '../engine/types';
+import {formatGalacticYear} from '../engine/enginePrimitives';
 import { CollapsibleSection } from './CollapsibleSection';
 
 interface SovereigntyStatecraftDeckProps {
   options: SovereigntyStatecraftOption[];
-  credits: number;
-  actionsRemaining: number;
-  unlimitedActions?: boolean;
-  disabled: boolean;
-  onExecute: (actionId: SovereigntyStatecraftActionId) => void;
+  catalog: GameCatalog;
+  defaultOpen?:boolean;
+  onExecute: (actionId: SovereigntyStatecraftActionId,signature:string) => void;
 }
 
 const STAT_SHORT_LABEL: Record<string, string> = {
@@ -25,10 +25,8 @@ const STAT_SHORT_LABEL: Record<string, string> = {
 
 export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps> = ({
   options,
-  credits,
-  actionsRemaining,
-  unlimitedActions = false,
-  disabled,
+  catalog,
+  defaultOpen=true,
   onExecute,
 }) => {
   const [filter, setFilter] = useState<'all' | 'ready' | 'locked'>('all');
@@ -36,24 +34,24 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
   const readyCount = useMemo(
     () =>
       options.filter(
-        (opt) => opt.unlocked && !opt.usedThisYear && opt.cooldownRemainingYears === 0
+        (opt) => opt.unlocked&&!opt.lockReason
       ).length,
     [options]
   );
 
   const lockedCount = useMemo(
-    () => options.filter((opt) => !opt.unlocked).length,
+    () => options.filter((opt) => !opt.unlocked||!!opt.lockReason).length,
     [options]
   );
 
   const filteredOptions = useMemo(() => {
     if (filter === 'ready') {
       return options.filter(
-        (opt) => opt.unlocked && !opt.usedThisYear && opt.cooldownRemainingYears === 0
+        (opt) => opt.unlocked&&!opt.lockReason
       );
     }
     if (filter === 'locked') {
-      return options.filter((opt) => !opt.unlocked);
+      return options.filter((opt) => !opt.unlocked||!!opt.lockReason);
     }
     return options;
   }, [options, filter]);
@@ -62,10 +60,10 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
     <CollapsibleSection
       id="sovereignty-statecraft-deck"
       sectionKey="path_sovereignty_deck"
-      defaultOpen
+      defaultOpen={defaultOpen}
       testId="sovereignty-statecraft-section"
-      title="Sovereign Statecraft Prerogatives"
-      subtitle="Exclusive galactic governance actions reserved for the Sovereignty chamber."
+      title="Public Statecraft Policies"
+      subtitle="Current legal public choices, exact costs and affected sites; no household payout."
       meta={`${readyCount} Ready / ${options.length}`}
       metaAccentClass="text-[#D98A2B]"
       icon={<Scale className="h-4 w-4 text-[#D98A2B] shrink-0" aria-hidden="true" />}
@@ -84,7 +82,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
             role="tab"
             aria-selected={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               filter === 'all'
                 ? 'bg-[#E0A43E] text-[#090D12]'
                 : 'text-[#94A3B8] hover:text-white'
@@ -97,7 +95,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
             role="tab"
             aria-selected={filter === 'ready'}
             onClick={() => setFilter('ready')}
-            className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               filter === 'ready'
                 ? 'bg-[#4EBA87] text-[#090D12]'
                 : 'text-[#94A3B8] hover:text-white'
@@ -110,7 +108,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
             role="tab"
             aria-selected={filter === 'locked'}
             onClick={() => setFilter('locked')}
-            className={`min-h-[36px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+            className={`min-h-[44px] rounded-md px-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               filter === 'locked'
                 ? 'bg-[#38BDF8] text-[#090D12]'
                 : 'text-[#94A3B8] hover:text-white'
@@ -131,34 +129,13 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
           className="grid grid-cols-1 md:grid-cols-2 gap-3"
         >
           {filteredOptions.map((opt) => {
-            const canAfford = credits >= opt.costCredits;
-            const onCooldown = opt.cooldownRemainingYears > 0;
-            const noActions = !unlimitedActions && actionsRemaining <= 0;
-            const isBlocked =
-              disabled ||
-              !opt.unlocked ||
-              opt.usedThisYear ||
-              onCooldown ||
-              !canAfford ||
-              noActions;
-
-            let buttonLabel = `Enact (${opt.successChance}% Odds)`;
-            if (!opt.unlocked) {
-              buttonLabel = `Requires Tier ${opt.minTier}+`;
-            } else if (opt.usedThisYear) {
-              buttonLabel = 'Enacted This Year';
-            } else if (onCooldown) {
-              buttonLabel = `Cooldown (${opt.cooldownRemainingYears} yr)`;
-            } else if (!canAfford) {
-              buttonLabel = `Need ${opt.costCredits.toLocaleString()} cr`;
-            } else if (noActions) {
-              buttonLabel = 'No Actions Left';
-            }
+            const isBlocked=!opt.unlocked||!!opt.lockReason;
+            const buttonLabel=isBlocked?'Unavailable':`Enact (${opt.successChance}% odds)`;
 
             return (
               <article
                 key={opt.id}
-                data-testid={`sovereignty-statecraft-card-${opt.id}`}
+                data-testid={`sovereignty-statecraft-card-${opt.id}`} data-public-cost={opt.publicCostCredits} data-action-cost={opt.actionCost}
                 className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                   opt.unlocked
                     ? 'border-[#28394E] bg-[#101824]'
@@ -196,16 +173,14 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
                   <div className="border-t border-[#1C2736] pt-2 space-y-1 text-[11px] font-mono-tabular">
                     <div className="text-[#86EFAC]">
                       <span className="text-[#64748B]">Outcome: </span>
-                      {opt.projectedPayoutCredits > 0
-                        ? `+${opt.projectedPayoutCredits.toLocaleString()} cr projected · ${opt.gainsSummary}`
-                        : opt.gainsSummary}
+                      {opt.gainsSummary}
                     </div>
                     <div className="text-[#FCA5A5]">
                       <span className="text-[#64748B]">Risk / Cost: </span>
-                      {opt.costCredits > 0
-                        ? `${opt.costCredits.toLocaleString()} cr · ${opt.tradeoffSummary}`
-                        : opt.tradeoffSummary}
+                      Public {opt.publicCostCredits.toLocaleString()} cr · {opt.actionCost} AP · {opt.tradeoffSummary}
                     </div>
+                    <p className="text-[#93D5FF]">Affected sites: {opt.affectedSiteIds.map(id=>catalog.planets.find(p=>p.id===id)?.name??id).join(', ')||'No verified scope'}. Expires {formatGalacticYear(opt.expiresYear)}.</p>
+                    {opt.lockReason&&<p className="text-[#F4D18C]">{opt.lockReason}</p>}
                   </div>
                 </div>
 
@@ -219,7 +194,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
                     data-testid={`sovereignty-statecraft-btn-${opt.id}`}
                     aria-label={`${buttonLabel} — ${opt.title}`}
                     disabled={isBlocked}
-                    onClick={() => onExecute(opt.id)}
+                    onClick={() => onExecute(opt.id,opt.signature)}
                     className={`w-full min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 transition-colors ${
                       !isBlocked
                         ? 'bg-[#E0A43E] text-[#090D12] hover:bg-[#EBBA61] active:scale-[0.98]'
