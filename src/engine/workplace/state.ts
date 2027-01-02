@@ -106,8 +106,12 @@ export function sanitizeWorkplaceState(raw: unknown): WorkplaceState | undefined
     }
   }
 
+  const review=src.lastPromotionReview;
+  const bounded=(v:unknown)=>typeof v==='string'&&v.length>0&&v.length<=512;
+  const validReview=review&&[review.owner,review.route,review.jobId,review.employerId,review.newJobId,review.newEmployerId].every(bounded)&&[review.year,review.grade,review.historyIndex,review.startedYear,review.newGrade,review.ap,review.extraCredits,review.salaryBonusDelta].every(Number.isSafeInteger)&&review.grade>=1&&review.newGrade>=review.grade&&review.newGrade<=20&&review.historyIndex>=0&&review.startedYear<=review.year&&['record','negotiate','mandate'].includes(review.approach)&&['recorded','approved','declined'].includes(review.outcome)&&review.ap>=0&&review.ap<=1&&review.extraCredits>=0&&review.salaryBonusDelta>=0&&review.salaryBonusDelta<=6&&(!review.actorId&&!review.actorKey||bounded(review.actorId)&&bounded(review.actorKey));
   return {
     salaryBonusPct,
+    ...(validReview?{lastPromotionReview:{...review}}:{}),
     ...(Number.isSafeInteger(src.lastRaiseYear) ? { lastRaiseYear: src.lastRaiseYear } : {}),
     ...(Number.isSafeInteger(src.lastSupportYear) ? { lastSupportYear: src.lastSupportYear } : {}),
     ...(Number.isSafeInteger(src.lastSalaryBonusPaidYear)

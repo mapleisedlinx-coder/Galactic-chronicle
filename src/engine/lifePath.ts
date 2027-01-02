@@ -1,4 +1,6 @@
-import { activeEmployer } from './careerNetwork';
+import {actualCareerStation,localCareerContacts} from './careerNetwork';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {catalogForCharacter} from './governance/registry';
 import { identityFor, recordPersonInteraction } from './people/personality';
 import { schoolRecommendationMentor, hasSchoolRecommendation } from './schoolBenefits';
 import { custodySupportQuote, familyRealismStories } from './familyRealism';
@@ -12,7 +14,7 @@ import { lifeDecisionBusy } from './lifeAvailability';
 import { localSchoolFocus, planetIdentity } from './planetIdentity';
 import { schoolOptions, study } from './fieldNotes';
 import { applyScaledStatMods } from './statGrowth';
-import { hasActionPoints } from './actionPoints';
+import { hasActionPoints,spendActionPoint } from './actionPoints';
 import { mentorDynastyChild,mentorDynastyChildLock } from './dynasty/mentorship';
 
 export const schoolFocuses = {
@@ -30,7 +32,7 @@ export const householdPlans: Record<Budget,{label:string;perChild:number;summary
   enrichment:{label:'Learning & family time',perChild:300,summary:'Lessons, books and outings · +4 bond per child'},
   flexible:{label:'Flexible household',perChild:200,summary:'Balanced spending · +2 bond per child'},
 };
-type Case = { jobId:string; job:string; profession:Profession; year:number; choice:CareerChoice; contact?:string; closed?:boolean };
+type Case = { jobId:string; job:string; profession:Profession; year:number; choice:CareerChoice; contact?:string; contactKey?:string; ap?:number; merit?:number; closed?:boolean; appointment?:{owner:string;route:string;employerId?:string;historyIndex:number;startedYear:number;planetId:string} };
 export type LifePath = {
   focus?:SchoolFocus; schoolYear?:number; schoolProjectYear?:number; graduation?:'scholarship'|'reference'; benefitUsed?:boolean;
   cases?:Case[]; budget?:Budget; budgetYear?:number; familySettledYear?:number;
@@ -131,30 +133,47 @@ export function useSchoolReference(s:Life,job:JobData):Life {
   return log({...s,lifePath:{...p,benefitUsed:true},promotionMerit:(s.promotionMerit??0)+gain},'Your school reference',
     'The recorded written recommendation supported your matching application. +'+gain+' promotion merit.','career');
 }
-function professionJob(s:Life,c:GameCatalog) {
-  const job=getJobById(c,s.currentJobId);
-  return enabled(s)&&job&&s.age>=16&&isJobAgeEligible(s.age,job)&&s.yearsInCurrentJob>=0&&
-    (s.age>=18||!['underworld','military','flight','force','civic'].includes(professionFor(job)))?job:undefined;
+function professionContext(s:Life,raw:GameCatalog){
+  const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId);
+  if(!enabled(s)||!job||s.age<16||!isJobAgeEligible(s.age,job)||s.yearsInCurrentJob<0||!c.planets.some(p=>p.id===s.currentPlanetId))return;
+  const station=actualCareerStation(s,c),route=s.timeline?.id??s.id;
+  if(s.age>=18){
+    if(!station||station.employer.planetId!==s.currentPlanetId)return;
+    const actor=localCareerContacts(s,c,station).find(r=>r.role!=='Rival');
+    return {job,actor,appointment:{owner:s.id,route,employerId:station.employer.id,historyIndex:station.historyIndex,startedYear:station.startedYear,planetId:s.currentPlanetId}};
+  }
+  if(['underworld','military','flight','force','civic'].includes(professionFor(job)))return;
+  const open=s.careerHistory.map((h,i)=>({h,i})).filter(x=>x.h.endYear===null),row=open[0];
+  if(open.length!==1||row.h.jobId!==job.id||row.h.title!==job.title||row.h.factionId!==job.faction||row.h.rankTier!==job.rankTier||
+    !Number.isSafeInteger(row.h.startYear)||row.h.startYear>s.currentYear||!job.era.includes(s.eraId)||
+    (job.requirements.species?.length&&!job.requirements.species.includes(s.speciesId))||(job.requirements.originId&&job.requirements.originId!==s.originId)||
+    ((job.requirements.force.requiredSensitive||job.requirements.force_sensitivity)&&!s.forceSensitive))return;
+  const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===s.currentPlanetId))return;
+  return {job,actor:undefined,appointment:{owner:s.id,route,historyIndex:row.i,startedYear:row.h.startYear,planetId:s.currentPlanetId}};
 }
-function availableCase(s:Life,c:GameCatalog) {
-  const job=professionJob(s,c);
-  if(!job||path(s).cases?.some(x=>x.year===s.currentYear)||path(s).cases?.some(x=>x.profession===professionFor(job)&&s.currentYear-x.year<4)) return;
-  return job;
+function availableCase(s:Life,c:GameCatalog){
+ const ctx=professionContext(s,c);if(!ctx||path(s).cases?.some(x=>x.year===s.currentYear)||path(s).cases?.some(x=>x.profession===professionFor(ctx.job)&&s.currentYear-x.year<4))return;
+ return ctx;
 }
-export function decideProfession(s:Life,c:GameCatalog,jobId:string,choice:CareerChoice):Life {
-  const job=availableCase(s,c);
-  if(!job||job.id!==jobId||!['quality','team','balance'].includes(choice))return s;
-  const employer=activeEmployer(s,c);
-  const profession=professionFor(job), def=professions[profession], id='profession/'+job.id+'/'+s.id+'/'+(employer?.id??'local');
-  const existing=s.relationships.find(r=>r.id===id);
-  let next=addPerson(s,{id,name:['Neri Varo','Talen Senn','Kaia Pell','Jori Venn'][Math.abs(s.currentYear)%4],role:'Coworker',species:s.speciesName,age:Math.max(s.age,16),affinity:54,alive:true,occupation:job.title,currentPlanetId:employer?.planetId??s.currentPlanetId,workplaceEmployer:employer?.id});
-  const gain=choice==='quality'?8:choice==='team'?5:2;
-  next=stats(next,choice==='quality'?{[def.stat]:2,morale:-2}:choice==='team'?{charisma:2}:{morale:3});
-  const bond=choice==='team'?8:choice==='quality'?3:1;
-  next={...next,relationships:next.relationships.map(r=>r.id===id&&r.alive!==false?{...r,affinity:clamp(r.affinity+bond,0,100)}:r),
-    promotionMerit:clamp((next.promotionMerit??0)+gain,0,100),
-    lifePath:{...path(s),cases:[...(path(s).cases??[]).slice(-29),{jobId:job.id,job:job.title,profession,year:s.currentYear,choice,contact:existing?.id??id}]}};
-  return log(next,def.title,(choice==='quality'?def.quality:choice==='team'?def.team:'Set a sustainable workload')+'. Up to +'+gain+' merit. You will hear what happened next year.','career');
+function professionCaseTicket(s:Life,ctx:NonNullable<ReturnType<typeof availableCase>>,choice:CareerChoice){
+ return JSON.stringify([ctx.appointment,s.currentYear,ctx.job.id,choice,choice==='team'?ctx.actor?.id:undefined,choice==='team'&&ctx.actor?identityFor(ctx.actor).key:undefined,s.actionsRemaining]);
+}
+function professionCaseLock(s:Life,ctx:NonNullable<ReturnType<typeof availableCase>>,choice:CareerChoice){
+ return choice==='team'&&!ctx.actor?'No verified local workplace partner is currently available.':choice!=='balance'&&!hasActionPoints(s)?'Needs 1 AP':undefined;
+}
+export function decideProfession(s:Life,c:GameCatalog,jobId:string,choice:CareerChoice,expectedTicket?:string):Life {
+ const ctx=availableCase(s,c);
+ if(!ctx||ctx.job.id!==jobId||!['quality','team','balance'].includes(choice)||professionCaseLock(s,ctx,choice)||expectedTicket!==undefined&&expectedTicket!==professionCaseTicket(s,ctx,choice))return s;
+ const {job,appointment}=ctx,profession=professionFor(job),def=professions[profession],actor=choice==='team'?ctx.actor:undefined;
+ const payment=choice==='balance'?undefined:spendActionPoint(s,'life-path:profession:'+profession+':'+choice);if(payment&&!payment.allowed)return s;
+ let next=payment?.state??s;
+ const gain=Math.min(Math.max(0,100-(s.promotionMerit??0)),choice==='quality'?4:choice==='team'?3:0);
+ next=stats(next,choice==='quality'?{[def.stat]:2,morale:-2}:choice==='team'?{charisma:2}:{morale:3});
+ const phrase=choice==='quality'?def.quality:choice==='team'?def.team:'Set a sustainable workload';
+ next={...next,relationships:actor?next.relationships.map(r=>r.id===actor.id&&identityFor(r).key===identityFor(actor).key?recordPersonInteraction(s,{...r,affinity:clamp(r.affinity+8,0,100)},'support',phrase+' together at the actual workplace.'):r):next.relationships,
+   promotionMerit:clamp((next.promotionMerit??0)+gain,0,100),
+   lifePath:{...path(s),cases:[...(path(s).cases??[]).slice(-29),{jobId:job.id,job:job.title,profession,year:s.currentYear,choice,appointment,ap:payment?.spentCost??0,merit:gain,...(actor?{contact:actor.id,contactKey:identityFor(actor).key}:{})}]}};
+ return log(next,def.title,phrase+(actor?' with '+actor.name:'')+'. '+(gain?'Recorded preparation: +'+gain+' merit, not successful promotion-duty proof.':'No promotion merit or new work claimed.')+' Your choice remains part of your professional history.','career');
 }
 export function dependentChildren(s:Life):RelationshipRecord[] {
   return s.relationships.filter(r=>isChildRelationship(r)&&r.alive!==false&&(r.age??18)<18);
@@ -206,10 +225,8 @@ export function tickLifePath(before:Life,end:Life):Life {
   const p=path(end); let next=end;
   const due=p.cases?.filter(x=>!x.closed&&x.year<end.currentYear)??[];
   for(const record of due) {
-    const still=next.currentJobId===record.jobId&&!next.prison;
-    const gain=still&&record.choice!=='balance'?3:0;
-    next={...next,promotionMerit:clamp((next.promotionMerit??0)+gain,0,100)};
-    next=log(next,record.job+' · One year later',professions[record.profession].follow+(gain?' +3 merit in your continuing role.':' The experience remains in your career history.'),'career');
+    const def=professions[record.profession],action=record.choice==='quality'?def.quality:record.choice==='team'?def.team:'Set a sustainable workload';
+    next=log(next,record.job+' · One year later','You remembered your earlier choice: '+action+'. It remains part of your professional history. No new outcome, appointment credit or promotion merit is claimed.','career');
   }
   if(due.length)next={...next,lifePath:{...p,cases:p.cases?.map(x=>due.includes(x)?{...x,closed:true}:x)}};
   const q=familyBudgetQuote(before);
@@ -229,8 +246,12 @@ export function lifePathStories(s:Life,c:GameCatalog):Story[] {
   if(schools.length)out.push({id:'school-apprentice',title:'Choose an apprenticeship',text:'Spend a school term learning from a real mentor. It may help when applying for your first job.',priority:2,choices:schools.map(d=>({id:d.id,label:d.title,detail:'1 AP · '+d.trade,lock:hasActionPoints(s)?undefined:'Need 1 AP',run:()=>study(s,c,d.id)}))});
   const graduationMentor=schoolRecommendationMentor(s);
   if(s.age>=16&&s.age<=17&&p.focus&&!p.graduation&&graduationMentor&&graduationMentor.alive!==false&&!graduationMentor.detained&&!(graduationMentor.sharedLife?.owner===s.id&&graduationMentor.sharedLife.estranged))out.push({id:'school-graduation',title:'Your graduation recommendation',text:'Choose one advantage for the next stage of your life. No job or education requirements are bypassed.',priority:2,choices:[{id:'scholarship',label:'Reserve a scholarship',detail:'300 cr off one eligible program',run:()=>chooseGraduation(s,'scholarship')},{id:'reference',label:'Ask for a work reference',detail:'Up to +8 merit on first matching entry-level job',run:()=>chooseGraduation(s,'reference')}]});
-  const job=availableCase(s,c);
-  if(job){const def=professions[professionFor(job)];out.push({id:'profession-case',title:def.title,text:job.title+' · '+def.situation,priority:2,choices:[{id:'quality',label:def.quality,detail:'Free · up to +8 merit · −2 morale',run:()=>decideProfession(s,c,job.id,'quality')},{id:'team',label:def.team,detail:'Free · up to +5 merit · coworker bond',run:()=>decideProfession(s,c,job.id,'team')},{id:'balance',label:'Set a sustainable workload',detail:'Free · up to +2 merit · +3 morale',run:()=>decideProfession(s,c,job.id,'balance')}]});}
+  const professional=availableCase(s,c);
+  if(professional){const {job,actor}=professional,def=professions[professionFor(job)];
+    const options=(['quality','team','balance'] as const).map(id=>({id,label:id==='quality'?def.quality:id==='team'?def.team:'Set a sustainable workload',
+      detail:id==='quality'?'1 AP · up to +4 preparation merit · −2 morale':id==='team'?(actor?actor.name+' · ':'')+'1 AP · up to +3 preparation merit · actual partner bond':'Free · +3 morale · no promotion merit',
+      lock:professionCaseLock(s,professional,id),run:(latest=s)=>decideProfession(latest,c,job.id,id,professionCaseTicket(s,professional,id))}));
+    out.push({id:'profession-case',title:def.title,text:job.title+' · '+def.situation+' Choices are professional preparation, not completed promotion duties.',priority:2,choices:options});}
   const kids=dependentChildren(s);
   if(s.age>=18&&kids.length&&p.budgetYear!==s.currentYear)out.push({id:'household-budget',title:'Plan the household year',text:kids.map(r=>r.name).join(', ')+' depend on you. Pick a recurring budget, or leave your current plan unchanged.',priority:3,choices:[...Object.entries(householdPlans).map(([id,d])=>({id,label:d.label,detail:(()=>{const q=familyBudgetQuote({...s,lifePath:{...p,budget:id as Budget}});return (q.amount+q.support).toLocaleString()+' cr/year total with custody · '+d.summary;})(),run:()=>setHouseholdPlan(s,id as Budget)})),...(p.budget?[{id:'pause',label:'Pause the extra allocation',detail:'0 optional allocation · '+custodySupportQuote(s).amount.toLocaleString()+' cr/year custody obligation remains',run:()=>pauseHouseholdPlan(s)}]:[])]});
   const child=kids.find(r=>!mentorDynastyChildLock(s,r.id,c,'diplomacy'));

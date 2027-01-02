@@ -15,20 +15,25 @@ export function canonicalCareerEmployerKey(job:JobData,planetId:string):Omit<Emp
 }
 /** The caller supplies the resolved current job from its catalog. All active
  * station checks are shared with low-level minigame and high-level career views. */
-export function verifiedCareerStation(s:Life,c:GameCatalog,job:JobData|undefined):CareerStation|undefined{
- const n=s.careerNetwork;
- if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return;
- const employer=n.active;
- if(!job||job.id!==s.currentJobId||!employer||!s.alive||!isJobAgeEligible(s.age,job)||!job.era.includes(s.eraId)||!c.planets.some(p=>p.id===employer.planetId)||
+/** Exact current appointment history, before checking its physical employer. */
+export function verifiedOpenCareerRow(s:Life,job:JobData|undefined):{historyIndex:number;startedYear:number}|undefined{
+ if(!job||job.id!==s.currentJobId||!s.alive||!isJobAgeEligible(s.age,job)||!job.era.includes(s.eraId)||
   (job.requirements.species?.length&&!job.requirements.species.includes(s.speciesId))||(job.requirements.originId&&job.requirements.originId!==s.originId)||((job.requirements.force.requiredSensitive||job.requirements.force_sensitivity)&&!s.forceSensitive))return;
- const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===employer.planetId))return;
  const rows=s.careerHistory.map((h,i)=>({h,i})).filter(x=>x.h.endYear==null);
  const row=rows[0];
  if(rows.length!==1||!row||row.h.jobId!==job.id||row.h.title!==job.title||row.h.factionId!==job.faction||row.h.rankTier!==job.rankTier||
-  !Number.isSafeInteger(row.h.startYear)||row.h.startYear>s.currentYear||!Number.isSafeInteger(n.assignedYear)||n.assignedYear!>s.currentYear||n.assignedYear!<s.currentYear-s.age)return;
+  !Number.isSafeInteger(row.h.startYear)||row.h.startYear>s.currentYear)return;
+ return {historyIndex:row.i,startedYear:row.h.startYear};
+}
+export function verifiedCareerStation(s:Life,c:GameCatalog,job:JobData|undefined):CareerStation|undefined{
+ const n=s.careerNetwork;
+ if(!n||n.owner!==s.id||!Array.isArray(n.records)||!n.serviceReceipts||typeof n.serviceReceipts!=='object')return;
+ const employer=n.active,row=verifiedOpenCareerRow(s,job);
+ if(!job||!row||!employer||!c.planets.some(p=>p.id===employer.planetId)||!Number.isSafeInteger(n.assignedYear)||n.assignedYear!>s.currentYear||n.assignedYear!<s.currentYear-s.age)return;
+ const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===employer.planetId))return;
  const expected=canonicalCareerEmployerKey(job,employer.planetId);
  if(expected.id!==employer.id||expected.specialty!==employer.specialty||expected.factionId!==employer.factionId||expected.civilianLineId!==employer.civilianLineId)return;
- return {job,employer,historyIndex:row.i,startedYear:row.h.startYear};
+ return {job,employer,...row};
 }
 /** This low-level rule cannot call the catalog index: the already resolved job
  * is supplied by each caller. No state or destination is changed by a quote. */

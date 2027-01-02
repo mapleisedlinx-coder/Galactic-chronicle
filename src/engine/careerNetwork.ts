@@ -1,4 +1,4 @@
-import {canonicalCareerEmployerKey,verifiedCareerStation,careerAttendanceForJob,type CareerStation} from './careerStationCore';
+import {canonicalCareerEmployerKey,verifiedCareerStation,verifiedOpenCareerRow,careerAttendanceForJob,type CareerStation} from './careerStationCore';
 import {getRequiredPlanetsForJob} from './jobLocation';
 import {catalogForCharacter} from './governance/registry';
 import {difficultyPolicy} from './difficulty';
@@ -16,7 +16,7 @@ import { makeChronicle, prependChronicle } from './chronicle/entries';
 import { planetEconomy } from './regions';
 import { hasActionPoints, spendActionPoint } from './actionPoints';
 import type { Story } from './lifeStories';
-import { recordPersonInteraction } from './people/personality';
+import { identityFor,personalBoundaryFor,recordPersonInteraction } from './people/personality';
 import { familyReferralCandidates, validFamilyReferral, familyReferralRedeemed, readFamilyReferralReceipt, FAMILY_REFERRAL_AP_KEY, type FamilyReferralTicket, type FamilyReferralReceipt } from './familyReferral';
 
 const institutions:Record<MeritSpecialty,string> = {
@@ -63,11 +63,16 @@ export function employerFor(s:Life,c:GameCatalog,job:JobData,continuing=false):E
  * promotions and scripted hires which bypass the job registry application. */
 export function syncCareerNetwork(s:Life,c:GameCatalog):Life {
  if(s.age<18||!s.alive||s.sandboxRules?.challenge!=null)return s;
- const n=careerNetwork(s), job=getJobById(c,s.currentJobId);
- if(!job||!isJobAgeEligible(s.age,job))return clearCareerAppointment(s);
+ const n=careerNetwork(s), job=getJobById(c,s.currentJobId),row=verifiedOpenCareerRow(s,job);
+ if(!job||!row)return clearCareerAppointment(s);
  const required=getRequiredPlanetsForJob(job,c),currentAllowed=!required.length||required.some(p=>p.id===s.currentPlanetId),priorAllowed=required.some(p=>p.id===n.active?.planetId);
- if(!currentAllowed&&!priorAllowed)return clearCareerAppointment(s);
- const stationState=!currentAllowed&&priorAllowed?{...s,currentPlanetId:n.active!.planetId}:s;
+ // Confirm a legacy appointment only from its exact open history; do not adopt
+ // a visitor's location after known travel when the employer has no fixed site.
+ const travelled=(s.expansionState?.travelHistory??[]).some(v=>v.year>=row.startedYear&&v.mode!=='birth'&&v.mode!=='stationed'&&!!v.fromPlanetId);
+ if(!n.active&&travelled&&required.length!==1)return s;
+ if(!currentAllowed&&!priorAllowed&&!(required.length===1&&!n.active))return clearCareerAppointment(s);
+ const stationState=!n.active&&required.length===1?{...s,currentPlanetId:required[0].id}:!currentAllowed&&priorAllowed?{...s,currentPlanetId:n.active!.planetId}:s;
+ if(!c.planets.some(p=>p.id===stationState.currentPlanetId))return s;
  const employer=employerFor(stationState,c,job,true);
  if(n.active?.id===employer.id){
    if(!available(s))return s;
@@ -130,6 +135,16 @@ export function actualCareerStation(s:Life,raw:GameCatalog):CareerStation|undefi
 export function careerAttendance(s:Life,raw:GameCatalog,destinationId=s.currentPlanetId){
  const c=catalogForCharacter(raw,s),job=getJobById(c,s.currentJobId);
  return careerAttendanceForJob(s,c,job,destinationId);
+}
+/** An employer link is historical identity, not proof that a colleague is
+ * currently present or willing. Physical work and team choices use this list. */
+export function localCareerContacts(s:Life,c:GameCatalog,station=actualCareerStation(s,c)){
+ if(!station||s.currentPlanetId!==station.employer.planetId)return [];
+ const ids=new Map<string,number>(),keys=new Map<string,number>();
+ for(const r of s.relationships){const key=identityFor(r).key;ids.set(r.id,(ids.get(r.id)??0)+1);keys.set(key,(keys.get(key)??0)+1);}
+ return s.relationships.filter(r=>r.id!==s.id&&r.alive!==false&&!r.detained&&(r.age??0)>=18&&r.currentPlanetId===station.employer.planetId&&
+   (r.workplaceEmployer===station.employer.id&&/^(Boss|Coworker|Rival|Professional mentor)$/i.test(r.role)||r.role==='Service comrade'&&activeServiceComrade(s,c,r))&&
+   ids.get(r.id)===1&&keys.get(identityFor(r).key)===1&&!(r.sharedLife?.owner===s.id&&r.sharedLife.estranged)&&!personalBoundaryFor(s,r)).sort((a,b)=>b.affinity-a.affinity||a.id.localeCompare(b.id));
 }
 export function activeEmployer(s:Life,c:GameCatalog):Employer|undefined {
  const job=getJobById(c,s.currentJobId); if(!job)return;
@@ -194,6 +209,18 @@ export function recordCareerHire(before:Life,after:Life,c:GameCatalog,job:JobDat
  ...(family&&bonus?{familyReferralUsed:true,familyReferralReceipt:{owner:before.id,year:before.currentYear,jobId:job.id,contactId:family.person.id,merit:bonus}}:{}),
  records:[...n.records,text].slice(-50)},
  chronicle:after.chronicle.map((e,i)=>i===0&&e.type==='career'?{...e,body:e.body+' '+text}:e)};
+}
+/** A service institution's actual assignment creates an employer without a
+ * private interview, bonus, rank or invented travel. The service resolver has
+ * already verified the obligation and selected its lawful site. */
+export function recordAssignedServiceAppointment(s:Life,c:GameCatalog,job:JobData,planetId:string):Life{
+ const o=s.serviceObligation,row=verifiedOpenCareerRow(s,job),site=c.planets.find(p=>p.id===planetId);
+ if(!o||o.status!=='active'||s.factionId!==o.factionId||job.faction!==o.factionId||!row||!site||!Number.isSafeInteger(o.assignedYear)||o.assignedYear!>s.currentYear||o.assignedYear!>row.startedYear)return s;
+ const required=getRequiredPlanetsForJob(job,c);if(required.length&&!required.some(p=>p.id===planetId))return s;
+ const n=careerNetwork(s),employer=employerFor({...s,currentPlanetId:planetId},c,job);
+ const next={...s,relationships:scopeRelations(s,employer.id),workplace:s.workplace&&n.active?.id!==employer.id?{...s.workplace,salaryBonusPct:0}:s.workplace,
+  careerNetwork:{...n,active:employer,assignedYear:row.startedYear,notice:undefined,records:[...n.records,employer.name+' recorded the institutional assignment as '+job.title+'.'].slice(-50)}};
+ return verifiedCareerStation(next,c,job)?next:s;
 }
 // A real promotion adopts its legal posting without moving an unbound lawful station.
 export function recordCareerPromotion(before:Life,after:Life,c:GameCatalog,job:JobData):Life {

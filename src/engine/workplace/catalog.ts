@@ -48,6 +48,11 @@ export interface WorkplaceMemory {
   reputationTag: WorkplaceReputationStyle;
 }
 
+/** A review records the actual old and new appointment; it is not fresh work proof. */
+export interface PromotionReviewReceipt {
+ owner:string;route:string;year:number;jobId:string;grade:number;historyIndex:number;startedYear:number;employerId:string;
+ newJobId:string;newGrade:number;newEmployerId:string;approach:PromotionReviewApproach;outcome:'recorded'|'approved'|'declined';ap:number;extraCredits:number;salaryBonusDelta:number;actorId?:string;actorKey?:string;
+}
 export interface WorkplaceState {
   salaryBonusPct: number;
   lastRaiseYear?: number;
@@ -58,6 +63,7 @@ export interface WorkplaceState {
   memories: WorkplaceMemory[];
   reputationStyle?: WorkplaceReputationStyle;
   reviewsPassed: number;
+  lastPromotionReview?:PromotionReviewReceipt;
 }
 
 export interface WorkplaceArcChoiceSpec {
