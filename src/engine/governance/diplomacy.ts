@@ -7,7 +7,7 @@ import type {LocalDiplomaticReceipt} from '../model/sovereignty';
 import type {RngFn} from './rules';
 import {governingAppointment} from './historicalAuthority';
 import {ensureGalacticTimelineState} from './timeline';
-import {directDiplomaticCost,directDiplomaticSource,localDiplomaticPacts,localDiplomaticPosture,ratifiedConsent,validLocalDiplomaticReceipt} from './diplomaticScope';
+import {activeCounterpart,directDiplomaticCost,directDiplomaticSource,localDiplomaticPacts,localDiplomaticPosture,ratifiedConsent,validLocalDiplomaticReceipt} from './diplomaticScope';
 import {quoteSovereignPublicExpense,spendSovereignPublicExpense} from '../sovereignScenario/treasury';
 import {applyRegimeStabilityBoost} from '../sovereign/agenda';
 
@@ -32,7 +32,7 @@ export function getFactionDiplomacyOptions(state:CharacterState,targetFactionId:
   const consent=id==='trade_pact'||id==='coalition'?ratifiedConsent(state,catalog,targetFactionId,id==='coalition'?'allied':'trade_pact'):undefined;
   const requested=localDiplomaticPosture(id);
   const localAlready=rawRows.some(r=>r?.siteId===site&&r.targetFactionId===targetFactionId&&r.posture===requested&&validLocalDiplomaticReceipt(state,r,catalog));
-  const lock=!a||a.tier<10?'Requires a current verified Tier X+ governing appointment.':lifeDecisionBusy(state)?'Resolve the current life decision first.':!catalog.eras.find(e=>e.id===state.eraId)?.activeFactions.includes(targetFactionId)||state.world?.collapsed.includes(targetFactionId)?'That faction is not active in this era.':!hasActionPoints(state)?'No annual actions remaining.':already?'A policy toward this faction is already settled this year.':(id==='trade_pact'||id==='coalition')&&!consent?'No current ratified agreement. Negotiate an actual summit first.':localAlready?'This local implementation is already active.':id==='ceasefire'&&posture!=='war'?'No active local hostile policy to stand down.':(id==='trade_pact'||id==='coalition')&&posture==='war'?'Stand down your local hostile policy first.':!q?.eligible?q?.reason??'No verified public account.':null;
+  const lock=!a||a.tier<10?'Requires a current verified Tier X+ governing appointment.':lifeDecisionBusy(state)?'Resolve the current life decision first.':!activeCounterpart(state,catalog,targetFactionId)?'That faction is not active in this era.':!hasActionPoints(state)?'No annual actions remaining.':already?'A policy toward this faction is already settled this year.':(id==='trade_pact'||id==='coalition')&&!consent?'No current ratified agreement. Negotiate an actual summit first.':localAlready?'This local implementation is already active.':id==='ceasefire'&&posture!=='war'?'No active local hostile policy to stand down.':(id==='trade_pact'||id==='coalition')&&posture==='war'?'Stand down your local hostile policy first.':!q?.eligible?q?.reason??'No verified public account.':null;
   const signature=JSON.stringify([state.id,state.timeline?.id??state.id,state.eraId,state.currentYear,a?.job.id,a?.station.startedYear,site,targetFactionId,id,posture,consent?.id,q?.signature]);
   return {id,targetFactionId,targetFactionName:target.name,currentPosture:posture,title:labels[id],description:details(id,catalog.planets.find(p=>p.id===site)?.name??'your verified governing seat',target.shortName),costCredits:directDiplomaticCost(id),minTier:10,unlocked:!lock,lockReason:lock,annualTradeIncomeDelta:0,hegemonyDelta:0,siteId:site,signature,actionCost:state.sandboxRules?.unlimitedActions?0:1,expiresYear:state.currentYear+3};
  });

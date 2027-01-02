@@ -33,6 +33,7 @@ import {
   autoResolveDiplomaticSummit,
   canUseHighMandateTactic,
   commitDiplomaticSummitOutcome,
+  summitOutcomeTerms,
   createDiplomaticSummitSession,
   quoteDiplomaticSummitHost,
   ensureDiplomaticSummitState,
@@ -260,6 +261,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
     }
   };
 
+  const outcome=session?summitOutcomeTerms(session):undefined;
   const handleCommitOutcome = () => {
     if (!session || session.status === 'in_progress') return;
     const latest=latestStateRef.current;if(!latest)return;
@@ -650,7 +652,7 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                     <div>
                       <h4 className="font-display text-base font-bold text-white">
                         {session.status === 'historic_accord'
-                          ? 'Historic Accord Achieved — Permanent Treaty'
+                          ? (outcome?.permanent?'Historic Accord Achieved — Permanent Treaty':'Historic Accord Achieved')
                           : session.status === 'ratified'
                             ? 'Treaty Ratified by Both Delegations'
                             : session.status === 'walkout'
@@ -672,28 +674,19 @@ export const DiplomaticSummitModal: React.FC<DiplomaticSummitModalProps> = ({
                       <div>
                         Term:{' '}
                         <strong>
-                          {session.publicOffice?(selectedTreaty?selectedTreaty.durationYears+' Galactic Years':'Term confirmed on settlement'):'Actual term confirmed on settlement'}
+                          {outcome?.permanent?'Permanent':outcome?.years+' Galactic Years'}
                         </strong>
                       </div>
-                      <div>
-                        Standing Gain:{' '}
-                        <strong>
-                          +
-                          {Math.round(
-                            session.projectedRepBonus *
-                              (session.status === 'historic_accord' ? 1.25 : 1)
-                          )}{' '}
-                          {session.targetFactionName} Rep
-                        </strong>
-                      </div>
+                      {!session.publicOffice&&<div>
+                        Standing Gain: <strong>+{outcome?.repGain} {session.targetFactionName} Rep</strong>
+                      </div>}
                       <div>
                         {session.publicOffice?'Actual local consent; implementation separately quoted':<>Divergence Ripple: <strong>+{session.status==='historic_accord'?session.projectedDivergenceBonus+6:session.projectedDivergenceBonus}% Thread Pressure</strong></>}
                       </div>
                     </div>
                   ) : (
                     <p className="text-xs text-[#FECACA] leading-relaxed">
-                      Talks concluded without a signed treaty. Your delegation retains +1 Charisma
-                      from chamber negotiations, though counterpart standing suffered.
+                       {session.publicOffice?'No agreement. Settlement charges the public hosting cost and reduces stability by 2.':'Talks concluded without a signed treaty. Your delegation retains +1 Charisma from chamber negotiations, though counterpart standing suffered.'}
                     </p>
                   )}
 

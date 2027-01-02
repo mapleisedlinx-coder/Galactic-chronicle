@@ -1,3 +1,4 @@
+import {forkDiplomacy} from './governance/diplomaticScope';
 import {forkSovereignCouncil} from './sovereignCouncilModel';
 import {forkHistoricalCrossroads} from './historicalCrossroadsModel';
 import {forkEraPrologueRecords} from './eraPrologues';
@@ -118,6 +119,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   life.sovereignCouncil=forkSovereignCouncil(before,life);
   life.sovereignTreasury=forkSovereignTreasury(before,life);
   life.galacticState=forkSovereignPublicMandates(before,life);
+  forkDiplomacy(before,life);
   life.apexPromotionProof=forkCareerProof(before,life);
   life.professionMastery=forkProfessionMastery(before,life);
   life.careerProject=forkCareerProjects(before,life);

@@ -58,12 +58,12 @@ test('direct Survival inherited crisis has finite public arrears and only actual
  assert.equal(household.lines.find(l=>l.sourceId==='salary')?.amount,100);
  assert.ok(!household.lines.some(l=>['decree-revenue','decree-upkeep','sovereign-tribute','supremacy-stipend','treaty-dividend'].includes(l.sourceId)&&l.amount!==0));
 });
-function earned(){
+function earned(jobId?:string){
  const qualified=(job:JobData)=>{
    const b=createCharacter(empire,{name:'Actual earned governance QA',eraId:'reign_of_empire',speciesId:'human',factionId:job.faction,homeworld:getRequiredPlanetsForJob(job,empire)[0]?.name??'Coruscant',startingAge:30,sandboxRules:{instability:0}},makeSeededRng(481213));
    return withPreviouslyHeldJob({...b,age:Math.max(44,getJobMinimumAge(job)),credits:100000,stats:{health:95,morale:95,intellect:95,combat:95,charisma:95},factionRep:{...b.factionRep,[job.faction]:98},forceLevel:90},job);
  };
- for(const job of empire.jobs.filter(j=>j.faction==='galactic_empire'&&j.rankTier>=15&&!j.civilianInstitution)){
+ for(const job of empire.jobs.filter(j=>j.faction==='galactic_empire'&&(jobId?j.id===jobId:j.rankTier>=15)&&!j.civilianInstitution)){
   const b=qualified(job);if(!checkJobEligibility(b,job,empire).eligible)continue;
   const hired=applyForJob(b,job.id,empire);if(!hired.success)continue;
   let s=acknowledgeCareerCeremony(hired.state,empire);
@@ -200,4 +200,15 @@ test('only actual successful ratification can establish recurring public policy 
  assert.equal(fr.kind,'annual');assert.equal(pr.kind,'annual');check(fr);check(pr);
  assert.equal(fr.cabinetRevenue,0);assert.equal(pr.cabinetRevenue,18204);
  assert.ok(migrateCharacterState(JSON.parse(JSON.stringify(genuineSettled)),false));
+});
+
+test('11.6.1 a Sector Moff without public spending authority cannot neglect a locked docket',async()=>{
+ const {getYearlySovereignAgenda}=await import('./sovereign/agenda');
+ const s=earned('imp_sector_moff');
+ assert.equal(governingAppointment(s,empire)?.tier,10);
+ assert.equal(getYearlySovereignAgenda(s,empire).unlocked,false);
+ const next=ageUpYear(s,empire,()=>.99);
+ assert.equal(next.currentYear,s.currentYear+1);
+ assert.equal(next.currentJobId,s.currentJobId);
+ assert.ok(!next.sovereignAgenda?.history.some(h=>h.year===s.currentYear&&h.choiceId==='neglected'));
 });

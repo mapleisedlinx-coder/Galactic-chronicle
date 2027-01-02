@@ -4,6 +4,12 @@ import summitData from '../../data/diplomatic_summits.json';
 import {hasSovereignPublicExpenseReceipt} from '../sovereignScenario/treasuryModel';
 import {resolvePlanetFactionController} from '../planetController';
 
+export function activeCounterpart(s:CharacterState,c:GameCatalog,target:string):boolean{
+ return target!==s.factionId && !s.world?.collapsed.includes(target)
+  && !!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(target)
+  && c.factions.some(f=>f.id===target&&(!f.eras?.length||f.eras.includes(s.eraId)));
+}
+
 const cost={trade_pact:1800,ceasefire:2500,coalition:5500,declare_war:3500} as const;
 const posture={trade_pact:'trade_pact',ceasefire:'ceasefire',coalition:'allied',declare_war:'war'} as const;
 export const directDiplomaticCost=(id:keyof typeof cost)=>cost[id];
@@ -13,8 +19,9 @@ export const localDiplomaticPosture=(id:keyof typeof posture)=>posture[id];
 /** Actual active consent from the existing ratification path, not guessed
  * from a personal reputation score or the old raw political posture map. */
 export function ratifiedConsent(s:CharacterState,c:GameCatalog,target:string,needed:'trade_pact'|'allied'|'ceasefire',expectedId?:string):RatifiedTreatyRecord|undefined {
+ if(!activeCounterpart(s,c,target))return;
  return s.diplomaticSummitState?.activeTreaties.find(t=>{
-  if(!t||expectedId&&t.id!==expectedId||t.inherited||t.targetFactionId!==target||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(target)||!Number.isSafeInteger(t.signedYear)||t.signedYear>s.currentYear||t.expiresYear!==null&&(!Number.isSafeInteger(t.expiresYear)||t.expiresYear<=s.currentYear)||!['ratified','historic_accord'].includes(t.grade))return false;
+  if(!t||expectedId&&t.id!==expectedId||t.inherited||t.targetFactionId!==target||!Number.isSafeInteger(t.signedYear)||t.signedYear>s.currentYear||t.expiresYear!==null&&(!Number.isSafeInteger(t.expiresYear)||t.expiresYear<=s.currentYear)||!['ratified','historic_accord'].includes(t.grade))return false;
   const blueprint=summitData.treaties.find(b=>b.id===t.treatyId),publicSource=t.publicSource;
   const publicSeat=publicSource?c.planets.find(p=>p.id===publicSource.siteId):undefined;
   const venueValid=publicSource?!!publicSeat&&publicSource.owner===s.id&&publicSource.route===(s.timeline?.id??s.id)&&publicSource.eraId===s.eraId&&publicSource.polity===s.factionId&&publicSource.year===t.signedYear&&publicSource.sourceId===`summit:${t.treatyId}:${target}`&&t.venueName===`${publicSeat.name} governing chamber`&&hasSovereignPublicExpenseReceipt(s,publicSource.sourceId,publicSource.year,publicSource.siteId):summitData.venues.some(v=>v.name===t.venueName&&v.eraIds.includes(s.eraId));
@@ -24,9 +31,9 @@ export function ratifiedConsent(s:CharacterState,c:GameCatalog,target:string,nee
  });
 }
 export function validLocalDiplomaticReceipt(s:CharacterState,r:LocalDiplomaticReceipt,c?:GameCatalog):boolean{
- if(!r||r.owner!==s.id||r.route!==(s.timeline?.id??s.id)||r.eraId!==s.eraId||r.polity!==s.factionId||r.targetFactionId===r.polity||!r.siteId||!Number.isSafeInteger(r.year)||r.year>s.currentYear||r.expiresYear!==r.year+3||r.expiresYear<=s.currentYear||!Object.hasOwn(cost,r.actionId)||r.publicDebit!==cost[r.actionId]||r.posture!==posture[r.actionId])return false;
+ if(!r||s.world?.collapsed.includes(r.targetFactionId)||r.owner!==s.id||r.route!==(s.timeline?.id??s.id)||r.eraId!==s.eraId||r.polity!==s.factionId||r.targetFactionId===r.polity||!r.siteId||!Number.isSafeInteger(r.year)||r.year>s.currentYear||r.expiresYear!==r.year+3||r.expiresYear<=s.currentYear||!Object.hasOwn(cost,r.actionId)||r.publicDebit!==cost[r.actionId]||r.posture!==posture[r.actionId])return false;
  if(!hasSovereignPublicExpenseReceipt(s,directDiplomaticSource(r.actionId,r.targetFactionId),r.year,r.siteId))return false;
- if(c){const world=c.planets.find(p=>p.id===r.siteId),overrides=s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides;if(!world||(!Object.hasOwn(world.controlling_faction_by_era??{},s.eraId)&&!Object.hasOwn(overrides??{},world.id))||resolvePlanetFactionController(world,s.eraId,overrides)!==r.polity||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(r.targetFactionId))return false;}
+ if(c){const world=c.planets.find(p=>p.id===r.siteId),overrides=s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides;if(!world||(!Object.hasOwn(world.controlling_faction_by_era??{},s.eraId)&&!Object.hasOwn(overrides??{},world.id))||resolvePlanetFactionController(world,s.eraId,overrides)!==r.polity||!activeCounterpart(s,c,r.targetFactionId))return false;}
  if(r.actionId==='trade_pact'||r.actionId==='coalition'){
   if(!c)return false;
   const active=ratifiedConsent(s,c,r.targetFactionId,r.actionId==='coalition'?'allied':'trade_pact',r.consentTreatyId);
@@ -61,4 +68,24 @@ export function ratifiedPoliticalPosture(s:CharacterState,c:GameCatalog,target:s
   for(const t of s.diplomaticSummitState?.activeTreaties??[]){if(t.postureGranted!==p||t.expiresYear!==null&&t.expiresYear<=year)continue;const treaty=ratifiedConsent(s,c,target,p,t.id);if(treaty)return treaty.postureGranted;}
  }
  return undefined;
+}
+
+/** Only move a same-life, paid record from the parent route. Catalog, consent
+ * and local control are checked again when the new route reads the record. */
+export function forkDiplomacy(before:CharacterState,after:CharacterState){
+ if(before.id!==after.id||before.currentYear!==after.currentYear)return;
+ const parent=before.timeline?.id??before.id,route=after.timeline?.id??after.id;
+ const paid=(owner:string,from:string,era:string,source:string,year:number,site:string)=>
+  owner===before.id&&from===parent&&era===before.eraId&&hasSovereignPublicExpenseReceipt(before,source,year,site);
+ const ds=after.diplomaticSummitState;
+ if(Array.isArray(ds?.activeTreaties))ds.activeTreaties=ds.activeTreaties.map(t=>{
+  const p=t?.publicSource;
+  if(!p||p.year!==t.signedYear||p.sourceId!==`summit:${t.treatyId}:${t.targetFactionId}`||
+     !paid(p.owner,p.route,p.eraId,p.sourceId,p.year,p.siteId))return t;
+  return {...t,publicSource:{...p,route}};
+ });
+ const g=after.galacticState;
+ if(Array.isArray(g?.localDiplomaticReceipts))g.localDiplomaticReceipts=g.localDiplomaticReceipts.map(r=>
+  r&&paid(r.owner,r.route,r.eraId,directDiplomaticSource(r.actionId,r.targetFactionId),r.year,r.siteId)
+   ?{...r,route}:r);
 }

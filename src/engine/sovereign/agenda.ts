@@ -1,5 +1,5 @@
 import {simulationIdentityKey} from '../replay/model';
-import { governingAppointment } from '../governance/historicalAuthority';
+import { governingAppointment, isGoverningRuler } from '../governance/historicalAuthority';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { hasActionPoints, spendActionPoint } from '../actionPoints';
 import { getSovereignTreasuryView,quoteSovereignPublicExpense,spendSovereignPublicExpense,readSovereignTreasury } from '../sovereignScenario/treasury';
@@ -95,8 +95,8 @@ export function getYearlySovereignAgenda(
   const stabilityBand = getSovereignStabilityBand(agendaState.stabilityScore);
   const treasury=actual?getSovereignTreasuryView(state,catalog):undefined;
   const term=actual?termId(actual):undefined;
-  const lockReason=!actual||effectiveTier<SOVEREIGN_AGENDA_MIN_TIER
-    ? 'Requires a verified, current local governing appointment at Tier X or above.'
+  const lockReason=!actual||effectiveTier<SOVEREIGN_AGENDA_MIN_TIER||!isGoverningRuler(state,catalog)
+    ? 'Requires a current ruling appointment at its governing seat.'
     :lifeDecisionBusy(state)?'Resolve the current life decision before governing.':undefined;
   if(lockReason){
     const unlockReason=lockReason;
@@ -338,7 +338,9 @@ export function settleNeglectedSovereignAgenda(previous:CharacterState,after:Cha
       after={...after,sovereignAgenda:current,chronicle:prependChronicle(entry,after.chronicle)};
     }
   }
-  if(lifeDecisionBusy(previous)||old.resolvedYear===previous.currentYear||current.history.some(h=>h.year===previous.currentYear))return after;
+  if(old.resolvedYear===previous.currentYear||current.history.some(h=>h.year===previous.currentYear))return after;
+  // Fiscal arrears still matter, but an inaccessible docket cannot be neglected.
+  if(!getYearlySovereignAgenda(previous,catalog).actionable)return after;
   const {template,isEmergency}=pickAgendaTemplate(previous,classifyCareerAuthorityTrack(a.job).trackCategory,old.stabilityScore,old.history[0]?.agendaId??null);
   const delta=deferralDelta(isEmergency),next=clamp(current.stabilityScore+delta,0,100);
   const summary=`No action on ${template.title}; unresolved local pressure reduced stability by ${Math.abs(next-current.stabilityScore)}. No spending was approved.`;

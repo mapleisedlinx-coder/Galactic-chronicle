@@ -1,3 +1,4 @@
+import {forkLife,present} from './butterfly';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
@@ -9,7 +10,7 @@ import {readSovereignTreasury} from './sovereignScenario/treasury';
 import {getFactionDiplomacyOptions,executeFactionDiplomacy} from './governance/diplomacy';
 import {localDiplomaticPacts,ratifiedPoliticalPosture} from './governance/diplomaticScope';
 import {getWarAndDiplomacyEconomyModifiers} from './economyModifiers';
-import {quoteDiplomaticSummitHost,createDiplomaticSummitSession,autoResolveDiplomaticSummit,commitDiplomaticSummitOutcome,getAnnualTreatyDividendTotal} from './diplomaticSummit';
+import {summitOutcomeTerms,quoteDiplomaticSummitHost,createDiplomaticSummitSession,autoResolveDiplomaticSummit,commitDiplomaticSummitOutcome,getAnnualTreatyDividendTotal} from './diplomaticSummit';
 import type {CharacterState} from './types';
 const c=buildCatalogForEra('reign_of_empire'),nr=buildCatalogForEra('new_republic');
 function launch(id:'sovereign_emperor'|'sovereign_chancellor'='sovereign_emperor',situation:'established'|'fragile'|'inherited-crisis'='fragile',mode:'standard'|'survival'='standard'){
@@ -59,10 +60,29 @@ test('actual public summit earns consent, quotes finite local implementation, an
  const forged={...started.session,status:'ratified' as const,consensus:100};assert.strictEqual(commitDiplomaticSummitOutcome(s,c,forged).state,s);
  const finished=autoResolveDiplomaticSummit(started.session,s,c,()=>.99);assert.ok(['historic_accord','ratified'].includes(finished.status),finished.status);assert.equal(finished.projectedAnnualDividend,0);
  const remote={...s,currentPlanetId:'naboo'};assert.strictEqual(commitDiplomaticSummitOutcome(remote,c,finished).state,remote);
+ const collapsed=(x:CharacterState)=>({...x,world:{...x.world!,collapsed:[target]}});
+ const gone=collapsed(s);
+ assert.equal(quoteDiplomaticSummitHost(gone,c,target,finished.treatyId,[]).eligible,false);
+ assert.equal(commitDiplomaticSummitOutcome(gone,c,finished).state,gone);
+ assert.equal(finished.status,'historic_accord');
+ assert.deepEqual(summitOutcomeTerms(finished),{permanent:false,years:8,repGain:0});
  const hosted=commitDiplomaticSummitOutcome(s,c,finished,()=>.99);assert.ok(hosted.success,hosted.message);assert.equal(hosted.state.credits,s.credits);assert.equal(hosted.state.sovereignTreasury!.balance.cash,s.sovereignTreasury!.balance.cash-host.cost);assert.equal(hosted.ratifiedTreaty?.annualDividend,0);assert.equal(getAnnualTreatyDividendTotal(hosted.state),0);assert.equal(ratifiedPoliticalPosture(hosted.state,c,target),'trade_pact');assert.equal(ratifiedPoliticalPosture(hosted.state,c,target,hosted.ratifiedTreaty!.expiresYear!),undefined);assert.equal(hosted.state.promotionMerit,s.promotionMerit);assert.deepEqual(hosted.state.galacticState?.planetControlOverrides,s.galacticState?.planetControlOverrides);assert.strictEqual(commitDiplomaticSummitOutcome(hosted.state,c,finished).state,hosted.state);
+ assert.equal(hosted.ratifiedTreaty?.remainingYears,summitOutcomeTerms(finished).years);
+ assert.equal(hosted.state.factionRep[target],s.factionRep[target]);
  const q=trade(hosted.state);assert.ok(q.unlocked,q.lockReason??'');assert.equal(q.siteId,'coruscant');assert.equal(q.annualTradeIncomeDelta,0);
  const implemented=executeFactionDiplomacy(hosted.state,target,'trade_pact',c,undefined,q.signature);assert.ok(implemented.success,implemented.message);const after=implemented.state;
  assert.equal(after.credits,s.credits);assert.equal(after.sovereignTreasury!.balance.cash,hosted.state.sovereignTreasury!.balance.cash-q.costCredits);assert.equal(localDiplomaticPacts(after,'coruscant',c)[target],'trade_pact');assert.equal(localDiplomaticPacts(after,'naboo',c)[target],undefined);assert.equal(getWarAndDiplomacyEconomyModifiers(after,'coruscant',c).activeTradePacts,1);assert.equal(getWarAndDiplomacyEconomyModifiers(after,'naboo',c).activeTradePacts,0);assert.equal(getWarAndDiplomacyEconomyModifiers(after).activeTradePacts,0);assert.deepEqual(after.galacticState?.planetControlOverrides,s.galacticState?.planetControlOverrides);assert.strictEqual(executeFactionDiplomacy(after,target,'trade_pact',c,undefined,q.signature).state,after);
  const imported=migrateCharacterState(JSON.parse(JSON.stringify(after)));assert.ok(imported);assert.equal(localDiplomaticPacts(imported,'coruscant',c)[target],'trade_pact');
+ assert.equal(ratifiedPoliticalPosture(collapsed(after),c,target),undefined);
+ assert.equal(getWarAndDiplomacyEconomyModifiers(collapsed(after),'coruscant',c).activeTradePacts,0);
+ const branch=(x:CharacterState)=>forkLife(x,'slot_1',present(x),'Signed agreement',{history:'adaptive'},'diplomatic-fork')!;
+ const fork=branch(after);
+ for(const x of [fork,migrateCharacterState(JSON.parse(JSON.stringify(fork)))!,after]){
+  assert.equal(ratifiedPoliticalPosture(x,c,target),'trade_pact');
+  assert.equal(getWarAndDiplomacyEconomyModifiers(x,'coruscant',c).activeTradePacts,1);
+  assert.equal(x.sovereignTreasury!.balance.cash,after.sovereignTreasury!.balance.cash);
+  assert.equal(trade(x).unlocked,false);
+ }
  const foreign={...after,galacticState:{...after.galacticState!,localDiplomaticReceipts:after.galacticState!.localDiplomaticReceipts!.map(r=>({...r,owner:'foreign'}))}};assert.equal(localDiplomaticPacts(foreign,'coruscant',c)[target],undefined);
+ assert.equal(localDiplomaticPacts(branch(foreign),'coruscant',c)[target],undefined);
 });

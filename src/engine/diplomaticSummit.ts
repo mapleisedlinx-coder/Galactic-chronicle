@@ -7,7 +7,7 @@ import {governingAppointment} from './governance/historicalAuthority';
 import {quoteSovereignPublicExpense,spendSovereignPublicExpense} from './sovereignScenario/treasury';
 import {applyRegimeStabilityBoost} from './sovereign/agenda';
 import {ensureGalacticTimelineState} from './governance/timeline';
-import {localDiplomaticPacts,ratifiedPoliticalPosture} from './governance/diplomaticScope';
+import {activeCounterpart,localDiplomaticPacts,ratifiedPoliticalPosture} from './governance/diplomaticScope';
 import { isOutOfActions, spendActionPoint } from './actionPoints';
 import { checkDiplomaticSummitAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -55,6 +55,14 @@ function verifyPublicSession(s:CharacterState,c:GameCatalog|undefined,session:Di
  return q;
 }
 
+
+export function summitOutcomeTerms(session:DiplomaticSummitSession){
+ const historic=session.status==='historic_accord';
+ const permanent=historic&&!session.publicOffice;
+ const duration=SUMMIT_DATA.treaties.find(t=>t.id===session.treatyId)?.durationYears;
+ const repGain=session.publicOffice||!(historic||session.status==='ratified')?0:Math.round(session.projectedRepBonus*(historic?1.25:1));
+ return {permanent,years:permanent?null:duration,repGain};
+}
 
 export const MAX_SUMMITS_PER_YEAR = 2;
 export const MAX_SELECTED_CLAUSES = 3;
@@ -207,7 +215,7 @@ export function getEligibleSummitCounterparts(
   catalog: GameCatalog
 ): SummitCounterpartSummary[] {
   const activeFactions = catalog.factions.filter(
-    (f) => f.id !== state.factionId && (!f.eras || f.eras.length === 0 || f.eras.includes(state.eraId))
+    (f) => activeCounterpart(state,catalog,f.id)
   );
   const pacts=localDiplomaticPacts(state,state.currentPlanetId,catalog);
   const ds = ensureDiplomaticSummitState(state);
@@ -668,7 +676,7 @@ export function commitDiplomaticSummitOutcome(
   const succeeded = grade === 'ratified' || grade === 'historic_accord';
   const isHistoric = grade === 'historic_accord';
 
-  if(!checkDiplomaticSummitAccess(state,catalog).allowed||lifeDecisionBusy(state)||state.credits<session.hostCostCredits||ds.history.some(h=>h.id===session.id))return {state,success:false,grade:session.status,message:'Diplomatic hosting terms no longer permit signing.'};
+  if(!activeCounterpart(state,catalog,session.targetFactionId)||!checkDiplomaticSummitAccess(state,catalog).allowed||lifeDecisionBusy(state)||state.credits<session.hostCostCredits||ds.history.some(h=>h.id===session.id))return {state,success:false,grade:session.status,message:'Diplomatic hosting terms no longer permit signing.'};
   const nextCredits = state.credits - session.hostCostCredits;
   const apSpend = spendActionPoint(state, `summit:${session.treatyId}`);
   if(!apSpend.allowed)return {state,success:false,grade:session.status,message:apSpend.message};
@@ -759,7 +767,7 @@ export function commitDiplomaticSummitOutcome(
 
   // RATIFIED OR HISTORIC ACCORD!
   const finalAnnualDividend = 0;
-  const finalRepGain = Math.round(session.projectedRepBonus * (isHistoric ? 1.25 : 1));
+  const finalRepGain = summitOutcomeTerms(session).repGain;
   const ownFactionRepGain = isHistoric ? 14 : 9;
   const meritGain = isHistoric ? 20 : 13;
 
@@ -923,9 +931,10 @@ function commitPublicSummit(state:CharacterState,catalog:GameCatalog,session:Dip
  publicSessions.delete(session);
  const grade=session.status,ok=grade==='ratified'||grade==='historic_accord';
  const history={id:session.id,treatyTitle:def.title,targetFactionId:session.targetFactionId,targetFactionName:session.targetFactionName,year:state.currentYear,grade,finalConsensus:session.consensus,targetConsensus:session.targetConsensus,annualDividend:0};
- const record:RatifiedTreatyRecord|undefined=ok?{id:`treaty_${session.id}`,treatyId:def.id,title:def.title,shortLabel:def.shortLabel,pillar:def.pillar,targetFactionId:session.targetFactionId,targetFactionName:session.targetFactionName,venueName:session.venue.name,signedYear:state.currentYear,expiresYear:state.currentYear+def.durationYears,remainingYears:def.durationYears,annualDividend:0,clauseLabels:session.selectedClauseIds.map(id=>SUMMIT_DATA.clauses.find(c=>c.id===id)?.label).filter((s):s is string=>!!s),postureGranted:def.postureUpgrade,grade:grade as RatifiedTreatyRecord['grade'],linkedDivergenceThreadId:def.linkedDivergenceThreadId,publicSource:source}:undefined;
+ const years=summitOutcomeTerms(session).years??def.durationYears;
+ const record:RatifiedTreatyRecord|undefined=ok?{id:`treaty_${session.id}`,treatyId:def.id,title:def.title,shortLabel:def.shortLabel,pillar:def.pillar,targetFactionId:session.targetFactionId,targetFactionName:session.targetFactionName,venueName:session.venue.name,signedYear:state.currentYear,expiresYear:state.currentYear+years,remainingYears:years,annualDividend:0,clauseLabels:session.selectedClauseIds.map(id=>SUMMIT_DATA.clauses.find(c=>c.id===id)?.label).filter((s):s is string=>!!s),postureGranted:def.postureUpgrade,grade:grade as RatifiedTreatyRecord['grade'],linkedDivergenceThreadId:def.linkedDivergenceThreadId,publicSource:source}:undefined;
  const g=ensureGalacticTimelineState(state,catalog),nextPacts=record?{...g.diplomaticPacts,[record.targetFactionId]:record.postureGranted}:g.diplomaticPacts;
- const msg=ok?`Ratified ${def.title} at ${session.venue.planetName} for ${def.durationYears} years. ${q.cost.toLocaleString()} public credits paid; no household dividend or territory transfer. Local implementation is a separate quoted decision.`:`Negotiation ${grade} at ${session.venue.planetName}. ${q.cost.toLocaleString()} public hosting credits spent; no treaty established.`;
+ const msg=ok?`Ratified ${def.title} at ${session.venue.planetName} for ${years} years. ${q.cost.toLocaleString()} public credits paid; no household dividend or territory transfer. Local implementation is a separate quoted decision.`:`Negotiation ${grade} at ${session.venue.planetName}. ${q.cost.toLocaleString()} public hosting credits spent; no treaty established.`;
  const next={...ap.state,sovereignAgenda:applyRegimeStabilityBoost(ap.state,catalog,ok?2:-2),galacticState:{...g,diplomaticPacts:nextPacts},diplomaticSummitState:{...ds,activeTreaties:record?[record,...ds.activeTreaties.filter(t=>t.targetFactionId!==record.targetFactionId||t.treatyId!==record.treatyId)].slice(0,48):ds.activeTreaties,history:[history,...ds.history].slice(0,24),summitsHostedCount:ds.summitsHostedCount+1,summitsHostedThisYear:ds.summitsHostedThisYear+1,lastSummitYear:state.currentYear,treatiesRatifiedCount:ds.treatiesRatifiedCount+Number(ok),historicAccordsCount:ds.historicAccordsCount+Number(grade==='historic_accord')},chronicle:prependChronicle({id:makeMonotonicChronicleId('public_summit',state.currentYear,state.age,ap.state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction' as const,title:ok?'Public agreement ratified':'Public negotiation concluded',body:msg},ap.state.chronicle)};
  return {state:next,success:ok,grade,ratifiedTreaty:record,message:msg};
 }
@@ -944,6 +953,7 @@ export function renewActiveTreaty(
   if (!existing) {
     return { state, success: false, message: 'Active treaty not found.' };
   }
+  if(!activeCounterpart(state,catalog,existing.targetFactionId))return {state,success:false,message:"Counterpart no longer active."};
   if(existing.publicSource)return {state,success:false,message:'Public treaty terms must be renegotiated through the actual governing summit; no private renewal or abrogation.'};
   if (existing.remainingYears === null) {
     return { state, success: false, message: `"${existing.shortLabel}" is already a permanent Historic Accord.` };
