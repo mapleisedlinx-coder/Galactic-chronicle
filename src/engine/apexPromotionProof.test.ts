@@ -8,7 +8,7 @@ import { getEffectivePlanetController } from './governance/timeline';
 import { getApexPromotionGate, readApexProof } from './governance/apexProof';
 import { foundingImpact } from './governance/divergenceImpact';
 import { generateProceduralAlternateEra } from './governance/alternateEras';
-import type { CharacterState, GameCatalog, JobData, CharacterOriginId } from './types';
+import type { CharacterState, GameCatalog, JobData, CharacterOriginId, GalacticCrisisRecord } from './types';
 import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 function fixture(c:GameCatalog,j:JobData,eraId:string):CharacterState {
  const b=createCharacter(c,{name:'Apex QA',startingAge:45,eraId,factionId:j.faction,forceSensitive:true,speciesId:j.requirements.species?.[0]??'human',originId:j.requirements.originId as CharacterOriginId|undefined},()=>.5);
@@ -59,12 +59,16 @@ test('actual high-tier field work unlocks progression; passive merit, repeats, s
  }
  assert.ok(tested>=3);
 });
+function contestedFixture(s:CharacterState,c:GameCatalog,ids:string[]){
+ const crisis:GalacticCrisisRecord={id:'qa-faction-connected-crisis',templateId:'controlled',title:'Actual local dispute',summary:'Controlled active faction-connected jurisdiction dispute',category:'annexation',eraId:s.eraId,startedYear:s.currentYear,yearsElapsed:0,totalYears:4,challengerFactionId:s.factionId,defenderFactionId:'cis_separatists',worldsAtStake:ids.map(id=>({planetId:id,planetName:c.planets.find(p=>p.id===id)!.name})),escalation:20,playerStanceTakenThisYear:null,playerInterventionCount:0};
+ return {...s,galacticState:{...s.galacticState!,activeCrises:[crisis]}};
+}
 test('founding era actual settlements are tier-scaled with fiscal and stability tradeoffs',()=>{
  const c=buildCatalogForEra('clone_wars'),j=c.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier===15)!;
- const s=fixture(c,j,'clone_wars'),alt=generateProceduralAlternateEra(s,c,undefined,()=>0);
+ const initial=fixture(c,j,'clone_wars'),ids=c.planets.filter(p=>Object.hasOwn(p.controlling_faction_by_era,'clone_wars')&&getEffectivePlanetController(initial,p.id,c)!==initial.factionId).slice(0,9).map(p=>p.id),s=contestedFixture(initial,c,ids),alt=generateProceduralAlternateEra(s,c,undefined,()=>0);
  const low=foundingImpact(s,c,{...alt,wartimeIntensity:'peacetime_golden_age'},15),high=foundingImpact(s,c,{...alt,wartimeIntensity:'peacetime_golden_age'},20),war=foundingImpact(s,c,{...alt,wartimeIntensity:'total_galactic_war'},20);
- assert.ok(high.worlds.length>low.worlds.length);assert.ok(high.annual>low.annual);assert.ok(high.power>low.power);assert.ok(war.annual<0&&war.stability<0);
- assert.ok(high.alt.summary.includes('Founding consequences (Tier 20)'));assert.ok(war.alt.summary.includes('obligation'));
+ assert.ok(high.worlds.length>low.worlds.length);assert.equal(high.annual,0);assert.equal(low.annual,0);assert.equal(war.annual,0);assert.ok(high.power>low.power);assert.ok(war.stability<0);assert.ok(high.alt.foundingScope!.endsYear>low.alt.foundingScope!.endsYear);
+ assert.ok(high.alt.summary.includes('Founding consequences (Tier 20)'));assert.ok(war.alt.summary.includes('no household treasury revenue'));
 });
 
 test('real Next Year can accumulate passive tenure or merit but not earned apex outcomes',()=>{
@@ -80,8 +84,8 @@ test('real Next Year can accumulate passive tenure or merit but not earned apex 
 test('founding prioritizes the actual current contested jurisdiction and generated ladder is reachable',()=>{
  const c=buildCatalogForEra('clone_wars'),j=c.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier===15)!;
  let s=fixture(c,j,'clone_wars');
- const contested=c.planets.find(p=>getEffectivePlanetController(s,p.id,c)!==s.factionId)!;
- s={...s,currentPlanetId:contested.id};
+ const contested=c.planets.find(p=>Object.hasOwn(p.controlling_faction_by_era,'clone_wars')&&getEffectivePlanetController(s,p.id,c)!==s.factionId)!;
+ s=contestedFixture({...s,currentPlanetId:contested.id},c,[contested.id]);
  const alt=generateProceduralAlternateEra(s,c,undefined,()=>0);
  assert.equal(foundingImpact(s,c,alt,15).worlds[0].id,contested.id);
  for(const job of alt.proceduralJobs.filter(job=>job.rankTier>=14&&job.rankTier<20)){
