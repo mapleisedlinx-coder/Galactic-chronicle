@@ -1,21 +1,45 @@
 {
-  "version": "11.6.0",
-  "codename": "Sovereign Mode",
-  "releasedLabel": "Version 11.6.0",
-  "summary": "Take the optional throne or earn a real ruling appointment. Govern with finite public funds, real advisers, scoped authority and personal consequences; your household and private inheritance remain separate from the government.",
+  "version": "12.0.0",
+  "codename": "Player’s Galaxy: Unity",
+  "releasedLabel": "Version 12.0.0",
+  "summary": "A smoother, more dependable way to live your galaxy. Find the right next decision, understand what is actually available, install verified offline content, and protect your saved life during updates.",
   "roadmap": [
-    {
-      "version": "12.0",
-      "title": "Player’s Galaxy: Unity",
-      "goal": "Integrate existing navigation and dependable offline expansion access without replacing natural life or adding unnecessary feature clutter."
-    },
     {
       "version": "12.1",
       "title": "Scenario Studio",
       "goal": "Create validated local data-only scenarios and stories using existing life systems."
+    },
+    {
+      "version": "12.2",
+      "title": "Dynasty Campaigns",
+      "goal": "Pursue meaningful family and multigenerational goals without inheriting public office or invented wealth."
     }
   ],
   "highlights": [
+    {
+      "id": "v120_navigation",
+      "category": "life",
+      "title": "Find the right next action",
+      "metric": "One shared readiness · urgent decisions first",
+      "summary": "See genuinely actionable priorities and reach existing controls with fewer menus. Review-only, locked and mandatory decisions remain clearly distinct.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v120_offline",
+      "category": "upgrades",
+      "title": "Know when your offline galaxy is ready",
+      "metric": "Verified complete pack · exact source · cold access",
+      "summary": "Required installed data is verified before readiness is shown. Unavailable, incomplete and outdated content never silently replaces a valid world or save.",
+      "jumpTarget": "settings"
+    },
+    {
+      "id": "v120_saves",
+      "category": "upgrades",
+      "title": "Keep your life safe while updating",
+      "metric": "Save confirmation · occupied slots · recoverable failure",
+      "summary": "Updates and rollback protect pending saved progress and warn when safe persistence is unavailable. Existing lives, decisions and slots are preserved.",
+      "jumpTarget": "settings"
+    },
     {
       "id": "v116_ruler",
       "category": "life",

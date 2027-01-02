@@ -6,8 +6,9 @@ import { HoloSceneSchematic, type HoloSchematicKey } from './HoloSceneSchematics
 import { playDatapadTone } from '../engine/sound';
 import { SheetGrabHandle } from './UnifiedSheetModal';
 
-type ReleaseCategory = 'all' | 'careers' | 'upgrades' | 'artwork' | 'events';
-export type ReleaseJumpTarget = 'career' | 'life' | 'activities' | 'factions' | 'chronicle' | 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy' | 'lookout' | 'lives';
+type ReleaseCategory = 'all' | 'life' | 'careers' | 'upgrades' | 'artwork' | 'events' | 'combat';
+import { visibleReleaseHighlights, type ReleaseJumpTarget } from '../engine/navigation/releaseBriefing';
+export type { ReleaseJumpTarget } from '../engine/navigation/releaseBriefing';
 
 interface ReleaseHighlight {
   id: string;
@@ -32,13 +33,17 @@ const RELEASE_DATA = releaseNotesJson as ReleaseNotesData;
 
 const FILTER_TABS: Array<{ id: ReleaseCategory; label: string }> = [
   { id: 'all', label: 'All Updates' },
+  { id: 'life', label: 'Life & Stories' },
   { id: 'careers', label: 'Work & Politics' },
   { id: 'upgrades', label: 'Upgrades' },
   { id: 'artwork', label: 'Artwork' },
   { id: 'events', label: 'Events & Perks' },
+  { id: 'combat', label: 'Conflict' },
 ];
 
 const CATEGORY_LABELS: Record<Exclude<ReleaseCategory, 'all'>, string> = {
+  life: 'Life & Stories',
+  combat: 'Conflict',
   careers: 'Work & Politics',
   upgrades: 'Progression Upgrades',
   artwork: 'Family Archive',
@@ -76,14 +81,17 @@ interface ReleaseBriefingModalProps {
   open: boolean;
   onClose: () => void;
   onJumpToTab?: (tab: ReleaseJumpTarget) => void;
+  jumpLockReason?: (tab: ReleaseJumpTarget) => string|null;
 }
 
 export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
   open,
   onClose,
   onJumpToTab,
+  jumpLockReason,
 }) => {
   const [activeCategory, setActiveCategory] = useState<ReleaseCategory>('all');
+  const [showOlder, setShowOlder] = useState(false);
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [shipyardImgFailed, setShipyardImgFailed] = useState(false);
 
@@ -104,6 +112,8 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
     return RELEASE_DATA.highlights.filter((item) => item.category === activeCategory);
   }, [activeCategory]);
 
+  useEffect(()=>{if(open)setShowOlder(false);},[open]);
+  const visibleHighlights=visibleReleaseHighlights(filteredHighlights,showOlder);
   if (!open) return null;
 
   const showArtworkShowcase = activeCategory === 'all' || activeCategory === 'artwork';
@@ -174,8 +184,9 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                   onClick={() => {
                     playDatapadTone('nav');
                     setActiveCategory(tab.id);
+                    setShowOlder(false);
                   }}
-                  className={`min-h-[40px] px-3.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[44px] px-3.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     isActive
                       ? 'bg-[#D98A2B] text-[#090B0E]'
                       : 'bg-[#151C28] text-[#96A3B3] hover:text-[#ECEFF4]'
@@ -285,9 +296,11 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
 
           {/* Hairline-Separated Feature Highlights */}
           <section className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
-            {filteredHighlights.map((item) => (
+            {visibleHighlights.map((item) => (
               <div
                 key={item.id}
+                data-testid="release-highlight"
+                data-highlight-id={item.id}
                 className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
@@ -306,12 +319,17 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                   </p>
                 </div>
 
-                {onJumpToTab && (
+                {onJumpToTab && jumpLockReason?.(item.jumpTarget) && (
+                  <p className="text-[11px] text-[#CBD5E1] max-w-[180px]">
+                    {jumpLockReason(item.jumpTarget)}
+                  </p>
+                )}
+                {onJumpToTab && !jumpLockReason?.(item.jumpTarget) && (
                   <button
                     type="button"
+                    data-testid={'release-explore-'+item.id}
                     onClick={() => {
                       playDatapadTone('confirm');
-                      onClose();
                       onJumpToTab(item.jumpTarget);
                     }}
                     className="min-h-[44px] px-4 rounded-lg border border-white/[0.14] bg-[#141C29] text-xs font-semibold text-[#ECEFF4] hover:border-[#D98A2B] inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
@@ -322,6 +340,16 @@ export const ReleaseBriefingModal: React.FC<ReleaseBriefingModalProps> = ({
                 )}
               </div>
             ))}
+            {visibleHighlights.length < filteredHighlights.length && (
+              <div className="py-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-[#CBD5E1]" aria-live="polite">
+                  Showing {visibleHighlights.length} of {filteredHighlights.length} highlights.
+                </p>
+                <button type="button" data-testid="release-show-older" onClick={()=>setShowOlder(true)} className="min-h-[44px] px-4 rounded-lg border border-white/20 text-sm font-semibold text-white">
+                  Show all {filteredHighlights.length} highlights
+                </button>
+              </div>
+            )}
           </section>
         </div>
 

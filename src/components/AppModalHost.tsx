@@ -15,6 +15,8 @@ import { resolveTurningPointChoice } from '../engine/dramaticPacing';
 import type { ActiveMinigameConfig } from './MinigameModal';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
 import type { ReleaseJumpTarget } from './ReleaseBriefingModal';
+import { releaseNoteJumpStatus } from '../engine/navigation/releaseBriefing';
+import { getVisiblePrimaryTabs } from '../engine/navigation/tabs';
 import type { CombatLootDrop } from '../engine/combatOverhaul';
 import type { GraphicsPreferences } from '../engine/graphicsPreferences';
 import type { PrimaryTabId } from '../engine/navigation';
@@ -909,24 +911,18 @@ export const AppModalHost: React.FC<AppModalHostProps> = ({
           <ReleaseBriefingModal
             open={modalFlags.releaseNotes}
             onClose={() => closeAllNavigationModals(true)}
+            jumpLockReason={(tab)=>releaseNoteJumpStatus(tab,getVisiblePrimaryTabs(state,showAllUnlocked),quickJumpDestinations,!!state.prison).lockReason}
             onJumpToTab={(tab: ReleaseJumpTarget) => {
-              closeAllNavigationModals(true);
-              if (tab === 'legends' || tab === 'last-light' || tab === 'destinies' || tab === 'atlas' || tab === 'studio' || tab === 'decks' || tab === 'redline' || tab === 'signal' || tab === 'starhaven' || tab === 'odyssey' || tab === 'bloodlines' || tab === 'frontlines' || tab === 'horizons' || tab === 'board' || tab === 'butterfly' || tab === 'shadows' || tab === 'ascendancy' || tab === 'lookout' || tab === 'lives') {
-                const target = quickJumpDestinations.find((item) => item.id === 'jump-' + tab);
-                if (target && !target.locked) visit(target);
-                else showFeedback(target?.locked ?? 'Opens at age 6.');
-              } else {
-                const tabMap: Record<
-                  Exclude<ReleaseJumpTarget, 'legends' | 'last-light' | 'destinies' | 'atlas' | 'studio' | 'decks' | 'redline' | 'signal' | 'starhaven' | 'odyssey' | 'bloodlines' | 'frontlines' | 'horizons' | 'board' | 'butterfly' | 'shadows' | 'ascendancy' | 'lookout' | 'lives'>,
-                  PrimaryTabId
-                > = {
-                  chronicle: 'chronicle',
-                  life: 'self',
-                  career: 'path',
-                  activities: 'path',
-                  factions: 'galaxy',
-                };
-                handleSwitchTab(tabMap[tab], tab==='life' ? {targetSubTab:'overview'} : tab==='career' ? {targetSubTab:'duty'} : tab==='chronicle' ? {targetSubTab:'feed'} : undefined);
+              const {destination,lockReason}=releaseNoteJumpStatus(tab,getVisiblePrimaryTabs(state,showAllUnlocked),quickJumpDestinations,!!state.prison);
+              if(!destination||lockReason){showFeedback(lockReason??'This destination is currently unavailable.');return;}
+              if(destination.kind==='directory'){
+                const target=quickJumpDestinations.find(item=>item.id===destination.id);
+                if(!target||target.locked){showFeedback(target?.locked??'This destination is currently unavailable.');return;}
+                closeAllNavigationModals(true);
+                visit(target);
+              }else{
+                closeAllNavigationModals(true);
+                handleSwitchTab(destination.tab,destination.subTab?{targetSubTab:destination.subTab}:undefined);
               }
             }}
           />

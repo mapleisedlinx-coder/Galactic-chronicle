@@ -389,6 +389,16 @@ try {
     await byId('release-roadmap').locator('summary').tap();
     assert.ok((await byId('release-roadmap').innerText()).includes(JSON.parse(await readFile('src/data/release_notes.json','utf8')).roadmap[0].title));
     assert.doesNotMatch(await byId('release-roadmap').innerText(),/8\.9\s*·\s*Living Galaxy/);
+    const authoredRelease=JSON.parse(await readFile('src/data/release_notes.json','utf8'));
+    assert.equal(await byId('release-highlight').count(),Math.min(24,authoredRelease.highlights.length));
+    if(authoredRelease.highlights.length>24){
+      await byId('release-show-older').tap();
+      assert.equal(await byId('release-highlight').count(),authoredRelease.highlights.length);
+    }
+    await byId('release-filter-life').tap();
+    const lifeHighlights=authoredRelease.highlights.filter(h=>h.category==='life');
+    assert.equal(await byId('release-highlight').count(),Math.min(24,lifeHighlights.length));
+
     await tap('release-briefing-close-btn');
     await tap('title-continue-btn');
     await byId('turning-points').locator('summary').tap();
