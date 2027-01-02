@@ -5,7 +5,7 @@ import { isScenarioCurrentJob } from '../sovereignScenario/model';
 import { difficultyPolicy } from '../difficulty';
 import { getApexPromotionGate, getEarnedCareerPromotionGate } from '../governance/apexProof';
 import { catalogForCharacter } from '../governance/registry';
-import { authorityReappointmentLock } from '../reappointment';
+import { authorityReappointmentLock,regionalReappointmentLock } from '../reappointment';
 import { settleBusinessCareerExit } from '../businessExit';
 import { getJobMinimumAge, isJobAgeEligible } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -90,7 +90,8 @@ function evaluateSinglePromotionTarget(
   if (state.prison) reasons.push('Unavailable while incarcerated');
   // The promotion reminder itself is a valid route to accept an earned offer.
   if(hasPendingRoutineDecision(state)||state.pendingProceduralEvent||(state.fleetCommand?.activeBattle&&state.fleetCommand.activeBattle.phase<=3)) reasons.push('Resolve the current decision before changing appointments');
-  if (catalog) { const lock=authorityReappointmentLock(state,catalog,targetJob,true); if(lock)reasons.push(lock); }
+  if (catalog) { const lock=authorityReappointmentLock(state,catalog,targetJob,true); if(lock)reasons.push(lock);
+    const regional=regionalReappointmentLock(state,catalog,targetJob,true);if(regional)reasons.push(regional); }
   if (!targetJob.era.includes(state.eraId)) {
     reasons.push('Rank unavailable in current era');
     checklist.push({
