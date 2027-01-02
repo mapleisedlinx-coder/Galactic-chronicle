@@ -17,6 +17,7 @@ import type {
 } from '../types';
 import type { RngFn } from './rules';
 import { getTierAuthorityProfile } from './authority';
+import { governingAppointment } from './historicalAuthority';
 import { findJobInStateOrCatalog } from './registry';
 import { ensureGalacticTimelineState } from './timeline';
 import { PROCEDURAL_CRISIS_VECTORS } from './alternateEras';
@@ -25,7 +26,7 @@ import { getHighTierTransitionChoices } from './transitions';
 /**
  * Advances the procedural galactic timeline state by 1 year during `ageUpYear`:
  * - Pays annual stipends from enacted Supreme Galactic Decrees
- * - Applies tier-scaled passive faction hegemony drift (Tier 1-2 = 0, Tier 7-10 = +2..+4/yr)
+ * - Reports actual current institutional context without passive territorial/command gains
  * - In divergent timelines (or when holding Tier 7+ office), generates dynamic Canon/Legends
  *   World-State Dispatches and planetary front updates.
  */
@@ -73,30 +74,9 @@ export function stepProceduralGalacticYear(
     }
   }
 
-  // 2. Tier-scaled annual faction hegemony influence across all 20 tiers:
-  // Tiers 1-2: 0; Tiers 3-4: +1; Tiers 5-7: +2; Tiers 8-11: +3; Tiers 12-15: +4; Tiers 16-18: +5; Tiers 19-20: +6
-  const annualTierDrift =
-    profile.effectiveAuthorityTier >= 19
-      ? 6
-      : profile.effectiveAuthorityTier >= 16
-        ? 5
-        : profile.effectiveAuthorityTier >= 12
-          ? 4
-          : profile.effectiveAuthorityTier >= 8
-            ? 3
-            : profile.effectiveAuthorityTier >= 5
-              ? 2
-              : profile.effectiveAuthorityTier >= 3
-                ? 1
-                : 0;
-
-  if (annualTierDrift > 0 && !state.prison) {
-    nextPower[state.factionId] = clamp(
-      (nextPower[state.factionId] ?? 45) + annualTierDrift,
-      5,
-      100
-    );
-  }
+  // No passive appointment/rank power drift. A real office can act through
+  // paid decisions, not gain hegemony or territory simply by ageing.
+  const governing = governingAppointment(state,catalog);
 
   const nextStability = clamp(gState.galacticStability + annualStabilityDelta, 0, 100);
 
@@ -132,42 +112,18 @@ export function stepProceduralGalacticYear(
     triggeredAnnualCrisisEventId = auditEvent.id;
   }
 
-  // 4. Procedural World-State Dispatches in Divergent Timelines or at Tier 7+ Command
+  // Contextual dispatches describe documented current office/alternate history;
+  // an ambient headline never realigns an arbitrary catalog world.
   const alt = gState.activeAlternateEra;
-  if (
-    (gState.timelineMode === 'divergent' && alt) ||
-    profile.effectiveAuthorityTier >= 7
-  ) {
+  if ((gState.timelineMode === 'divergent' && alt) || (governing?.tier??0) >= 7) {
     const yearOffset = Math.abs(nextYear - (alt?.divergedYear ?? 0));
     if (yearOffset > 0 && yearOffset % 2 === 0 && rng() < 0.75) {
-      const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
-      const facName = currentFaction?.shortName ?? state.factionId;
-      const planet =
-        catalog.planets[(Math.abs(nextYear) + nextAge) % Math.max(1, catalog.planets.length)];
-
-      if (planet && profile.effectiveAuthorityTier >= 7 && rng() < 0.5) {
-        nextOverrides[planet.id] = state.factionId;
-        dispatchEntries.push({
-          id: `proc_disp_${nextYear}_${nextAge}`,
-          year: nextYear,
-          age: nextAge,
-          type: 'faction',
-          title: `Galactic Front Dispatch: ${planet.name} Realigned`,
-          body: `[${alt ? alt.name : 'High Command Dispatch'} · Tier ${profile.rankTier} Authority] Under your strategic doctrine, ${planet.name} (${planet.region}) formally aligned with ${facName} as defenses fortified against the ${alt?.crisisVector ?? 'sector crisis'}.`,
-        });
-      } else {
-        const crisisName =
-          alt?.crisisVector ??
-          PROCEDURAL_CRISIS_VECTORS[Math.abs(nextYear) % PROCEDURAL_CRISIS_VECTORS.length];
-        dispatchEntries.push({
-          id: `proc_disp_${nextYear}_${nextAge}`,
-          year: nextYear,
-          age: nextAge,
-          type: 'faction',
-          title: `HoloNet Strategic Chronicle — ${alt ? alt.shortName : facName}`,
-          body: `[Canon/Legends Procedural Lore] Fleet intelligence reports shifting hyperlane activity tied to the ${crisisName}. Your Tier ${profile.rankTier} authority (${profile.impactPct}% Galactic Impact) keeps ${facName} Hegemony at ${nextPower[state.factionId] ?? 50}%.`,
-        });
-      }
+      const facName = catalog.factions.find(f => f.id === (governing?.polity??alt?.rulingFactionId))?.shortName ?? 'Regional authorities';
+      const crisisName = alt?.crisisVector ?? PROCEDURAL_CRISIS_VECTORS[Math.abs(nextYear) % PROCEDURAL_CRISIS_VECTORS.length];
+      const seat = governing&&catalog.planets.find(p=>p.id===governing.siteId)?.name;
+      dispatchEntries.push({id:`proc_disp_${nextYear}_${nextAge}`,year:nextYear,age:nextAge,type:'faction',
+        title:`HoloNet Strategic Chronicle — ${alt?.shortName??facName}`,
+        body:`Fleet intelligence reports shifting hyperlane activity tied to ${crisisName}.${seat?' Your documented command remains at '+seat+'.':''} No new territorial settlement is reported.`});
     }
   }
 

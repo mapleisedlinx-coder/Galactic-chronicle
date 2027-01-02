@@ -437,6 +437,8 @@ export interface GalacticDecreeRecord {
   title: string;
   kind?: 'doctrine' | 'institution';
   doctrineId?: string;
+  /** New public policies bind to a signed expense, not inherited personal wealth. */
+  publicMandate?: {owner:string;route:string;office:string;siteId:string;polity:string;sourceId:string;year:number};
   pillar?: DoctrinePillar;
   loreReference: string;
   enactedYear: number;

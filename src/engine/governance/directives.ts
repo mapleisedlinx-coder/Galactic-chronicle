@@ -1,4 +1,4 @@
-import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
+import {historicalAppointment,historicalApexGate,historicalThroneCost,governingAppointment,governingContestedSiteIds} from './historicalAuthority';
 import {foundingSiteIds} from './divergenceImpact';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
@@ -18,7 +18,9 @@ import type {
   GameCatalog,
   ProceduralDivergenceScenario,
 } from '../types';
-import { getTierAuthorityProfile } from './authority';
+import { getTierAuthorityProfile,classifyCareerAuthorityTrack } from './authority';
+import { quoteSovereignPublicExpense } from '../sovereignScenario/treasury';
+import { lifeDecisionBusy } from '../lifeAvailability';
 import { findJobInStateOrCatalog } from './registry';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './timeline';
 import { CANON_LEGENDS_DIVERGENCE_MATRICES } from './scenarios';
@@ -267,35 +269,18 @@ export const TRACK_DIRECTIVE_TEMPLATES: Record<CareerAuthorityTrack, TrackDirect
   },
 };
 
-export function selectTargetPlanetForAnnexation(
-  state: CharacterState,
-  catalog: GameCatalog,
-  preferredPlanetId?: string
-): { planetId: string; planetName: string } {
-  if (preferredPlanetId) {
-    const chosen = catalog.planets.find((p) => p.id === preferredPlanetId);
-    if (chosen) {
-      return { planetId: chosen.id, planetName: chosen.name };
-    }
-  }
-  const currentPlanet =
-    catalog.planets.find((p) => p.id === state.currentPlanetId) ?? catalog.planets[0];
-  if (
-    currentPlanet &&
-    getEffectivePlanetController(state, currentPlanet.id, catalog) !== state.factionId
-  ) {
-    return { planetId: currentPlanet.id, planetName: currentPlanet.name };
-  }
-  const rivalPlanet = catalog.planets.find(
-    (p) => getEffectivePlanetController(state, p.id, catalog) !== state.factionId
-  );
-  if (rivalPlanet) {
-    return { planetId: rivalPlanet.id, planetName: rivalPlanet.name };
-  }
-  return {
-    planetId: currentPlanet?.id ?? 'coruscant',
-    planetName: currentPlanet?.name ?? 'Coruscant',
-  };
+/** Only the exact active, faction-connected contested sites can be selected. */
+export function selectTargetPlanetForAnnexation(state:CharacterState,catalog:GameCatalog,preferredPlanetId?:string):{planetId:string;planetName:string}|undefined{
+ const ids=governingContestedSiteIds(state,catalog),id=preferredPlanetId??ids[0];
+ const p=id&&ids.includes(id)&&catalog.planets.find(p=>p.id===id);
+ return p?{planetId:p.id,planetName:p.name}:undefined;
+}
+export const publicDirective=(id:GalacticDirectiveOption['id'])=>!['field_operation','special_assignment','preserve_faction_regime','diverge_timeline'].includes(id);
+/** Direct scenario office has a distinct lawful governance rank; do not grant
+ * ordinary career privileges, historical progress or unlimited galaxy impact. */
+export function getDirectiveAuthorityProfile(state:CharacterState,catalog:GameCatalog){
+ const p=getTierAuthorityProfile(state,catalog),a=governingAppointment(state,catalog);
+ return a?.source==='scenario'?{...p,...classifyCareerAuthorityTrack(a.job),rankTier:a.tier,effectiveAuthorityTier:a.tier,maxTrackTier:a.tier,isTrackApex:false,impactPct:0,scopeLabel:'Documented governing seat',tierDescription:'Actual constitutional appointment; no inherited earned rank.'}:p;
 }
 
 /**
@@ -308,7 +293,7 @@ export function getAvailableDecreeDoctrines(
 ): DecreeDoctrineOption[] {
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const baseSal = job?.salary ?? 12000;
-  const profile = getTierAuthorityProfile(state, catalog);
+  const profile = getDirectiveAuthorityProfile(state, catalog);
   const gState = ensureGalacticTimelineState(state, catalog);
   const options = buildAvailableDecreeDoctrines(
     state,
@@ -317,7 +302,11 @@ export function getAvailableDecreeDoctrines(
     profile.effectiveAuthorityTier,
     baseSal
   );
-  return state.age < AGE_GATES.SENATE_FLOOR_POLITICS ? options.map(o=>({...o,unlocked:false,lockReasons:[`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`,...o.lockReasons]})) : options;
+  return options.map(o=>{
+  const a=governingAppointment(state,catalog),expense=quoteSovereignPublicExpense(state,catalog,'directive:supreme_decree:'+o.id),ap=spendActionPoint(state,'directive:supreme_decree');
+  const reason=state.age<AGE_GATES.SENATE_FLOOR_POLITICS?`Requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+`:!a?'Verified local governing appointment required.':lifeDecisionBusy(state)?'Resolve the pending decision first.':!ap.allowed?ap.message:!expense?.eligible?expense?.reason??'No verified public budget.':undefined;
+  return {...o,unlocked:o.unlocked&&!reason,lockReasons:reason?[reason,...o.lockReasons]:o.lockReasons};
+ });
 }
 
 /**
@@ -329,7 +318,7 @@ export function getDoctrineCabinetSummary(
   state: CharacterState,
   catalog: GameCatalog
 ): DoctrineCabinetSummary {
-  const profile = getTierAuthorityProfile(state, catalog);
+  const profile = getDirectiveAuthorityProfile(state, catalog);
   const gState = ensureGalacticTimelineState(state, catalog);
   return buildDoctrineCabinetSummary(state, gState, profile.effectiveAuthorityTier);
 }
@@ -359,6 +348,8 @@ export function repealGalacticDecree(
   }
 
   const gState = ensureGalacticTimelineState(state, catalog);
+  const appointment=governingAppointment(state,catalog),record=gState.activeGalacticDecrees.find(d=>d.id===decreeId);
+  if(!appointment||appointment.tier<7||!record||record.factionId!==appointment.polity||record.publicMandate&&record.publicMandate.siteId!==appointment.siteId) return {state,success:false,message:'No current lawful cabinet jurisdiction for that doctrine.'};
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
   const facShort = currentFaction?.shortName ?? state.factionId;
   const repealRes = applyRepealShockAndCooldown(state, gState, decreeId, facShort);
@@ -486,7 +477,7 @@ export function getGalacticDirectivesForCharacter(
   state: CharacterState,
   catalog: GameCatalog
 ): GalacticDirectiveOption[] {
-  const profile = getTierAuthorityProfile(state, catalog);
+  const profile = getDirectiveAuthorityProfile(state, catalog);
   const tpl = TRACK_DIRECTIVE_TEMPLATES[profile.trackCategory];
   const job = findJobInStateOrCatalog(state, catalog, state.currentJobId);
   const currentFaction = catalog.factions.find((f) => f.id === state.factionId);
@@ -622,7 +613,7 @@ export function getGalacticDirectivesForCharacter(
     },
     {
       id: 'annex_planet',
-      title: `${tpl.annexTitle}: ${targetPlanet.planetName}`,
+      title: `${tpl.annexTitle}: ${targetPlanet?.planetName??"No verified contested site"}`,
       subtitle: tpl.annexSub,
       loreReference: tpl.annexLore,
       minTier: 5,
@@ -637,8 +628,8 @@ export function getGalacticDirectivesForCharacter(
       factionPowerShift: annexShift,
       successChance: computeOdds(5, 62),
       primaryStat: tpl.primaryStat,
-      targetPlanetId: targetPlanet.planetId,
-      targetPlanetName: targetPlanet.planetName,
+      targetPlanetId: targetPlanet?.planetId??null,
+      targetPlanetName: targetPlanet?.planetName??null,
     },
     {
       id: 'black_ops_sabotage',
@@ -814,6 +805,18 @@ export function getGalacticDirectivesForCharacter(
     const minAge = d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;
     if(!isAgeInRange(state.age,minAge))return {...d,unlocked:false,lockReason:`Requires Age ${minAge}+`,...(d.id==='preserve_faction_regime'?{rewardCredits:0}:{})};
     if(d.id==='preserve_faction_regime'){const used=(state.annualApLedger?.actionUsage?.['directive:preserve_faction_regime']??0)>0;const reason=!historicalAppointment(state,catalog)?'A verified current institutional appointment is required for faction preservation.':used?'One preservation action per year.':d.lockReason;return {...d,unlocked:d.unlocked&&!reason,lockReason:reason,rewardCredits:0};}
+    const a=governingAppointment(state,catalog);
+    if(publicDirective(d.id)){
+      const doc=d.id==='supreme_decree'?getAvailableDecreeDoctrines(state,catalog).find(x=>x.unlocked):undefined;
+      const expense=d.id==='supreme_decree'?(doc?quoteSovereignPublicExpense(state,catalog,'directive:supreme_decree:'+doc.id):undefined):quoteSovereignPublicExpense(state,catalog,'directive:'+d.id);
+      const scope=d.id==='annex_planet'||d.id==='theater_offensive';
+      const ap=spendActionPoint(state,'directive:'+d.id);
+      const reason=!a?'Verified local governing appointment required.':lifeDecisionBusy(state)?'Resolve the pending decision first.':!ap.allowed?ap.message:scope&&!targetPlanet?'No verified current contested site and earned Apex authority.':!expense?.eligible?expense?.reason??'No eligible public mandate or verified budget.':d.lockReason;
+      return {...d,unlocked:d.unlocked&&!reason,lockReason:reason??null,rewardCredits:0,costCredits:expense?.cost??d.costCredits,
+        subtitle:scope?'Only documented current faction-connected contested sites; public expenditure, no private payout.':'Documented current jurisdiction. Public expenditure; no personal dividend, title or private asset.',
+        impactScaleLabel:'Scoped public policy · No household payout'};
+    }
+    if(a?.source==='scenario')return {...d,unlocked:false,lockReason:'Use your lawful public governing decisions, not the ordinary career ladder.',rewardCredits:0};
     if(rawTier>=14&&!historicalAppointment(state,catalog))return {...d,unlocked:false,lockReason:'A verified current institutional appointment is required for galactic command.'};
     if(job?.civilianInstitution)return {...d,unlocked:false,lockReason:'Civilian employment does not grant galactic command. Use profession duties in your career station.'};
     return d;

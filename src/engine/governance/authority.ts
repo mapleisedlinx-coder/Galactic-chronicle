@@ -94,22 +94,22 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
   14: {
     pct: 25,
     scope: 'Tier 14 · Threshold of Supremacy (25% Galactic Impact)',
-    desc: 'First rank with true galactic-scale sector impact. Unlocks Heir Investiture; one more rank claims True Supremacy.',
+    desc: 'Current verified sector command can influence documented jurisdictions. Higher rank alone does not grant inherited office.',
   },
   15: {
     pct: 45,
     scope: 'Tier 15 · True Supremacy Sovereign (45% Galactic Impact)',
-    desc: 'Full Sovereign Seat unlocked: Throne stipend, +1 bonus annual AP, live Galaxy Reactions, Canon Divergence, and Heir Prestige.',
+    desc: 'Actual current command can undertake scoped public governance and earn historical authority. Public funds and family legacy remain separate.',
   },
   16: {
     pct: 60,
     scope: 'Tier 16 · Oversector Vassal Suzerain & Hegemon (60% Galactic Impact)',
-    desc: 'Echelon VI Galactic Hegemon compelling rival star systems into tributary vassalage with 5 Policy Charter slots.',
+    desc: 'Broader policy opportunities require an actual appointment, documented local scope and finite public budget.',
   },
   17: {
     pct: 72,
     scope: 'Tier 17 · Orbital Superweapon & Deterrence Architect (72% Galactic Impact)',
-    desc: 'Commander of star-system deterrence arrays capable of shattering hostile coalitions across entire sectors.',
+    desc: 'Regional defense decisions require verified jurisdiction and finite public spending.',
   },
   18: {
     pct: 84,
@@ -124,7 +124,7 @@ const TIER_IMPACT_TABLE: Record<number, { pct: number; scope: string; desc: stri
   20: {
     pct: 100,
     scope: 'Tier 20 · Eternal Cosmic Sovereign of the Galaxy (100% Galactic Impact)',
-    desc: 'Absolute Tier XX pinnacle across all 15 Star Wars eras—100% Galactic Impact, Eternal Galactic Pax, and Tier XII heir investiture.',
+    desc: 'Highest career grade; lawful historical interventions still require current evidence and documented jurisdiction. No automatic heir office or payout.',
   },
 };
 
