@@ -13,6 +13,7 @@ import {getRequiredPlanetsForJob} from './jobLocation';
 import {getAvailableJobOperations,executeJobOperation} from './simulation/jobOperations';
 import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import {readApexProof} from './governance/apexProof';
+import {deferPromotionReminder} from './simulation/promotionOffer';
 import {identityFor,rememberPersonalBoundary} from './people/personality';
 import {syncServicePosting} from './serviceObligations';
 import type {CharacterState as Life} from './types';
@@ -53,6 +54,10 @@ function earned(){return withFixtureClock(()=>{
  const freePromotion=conductPromotionReview(s,c,'record',job.promotionPath.nextJobId!,undefined,()=>{throw Error('free record drew RNG')},record.ticket);
  assert.ok(freePromotion.success,freePromotion.message);assert.equal(freePromotion.state.actionsRemaining,s.actionsRemaining);
  assert.equal(freePromotion.state.currentJobId,job.promotionPath.nextJobId);
+ // The annual earned promotion reminder must be lawfully dismissed before onboarding.
+ assert.ok(s.pendingPromotionOffer);const deferred=deferPromotionReminder(s);
+ assert.equal(deferred.pendingPromotionOffer,null);assert.equal(deferred.actionsRemaining,s.actionsRemaining);
+ assert.equal(deferred.credits,s.credits);assert.deepEqual(readApexProof(deferred,c,job),readApexProof(s,c,job));s=deferred;
  // Explicitly meet the new available local supervisor at the real employer, free of AP,
  // cash and earned career proof. The former supervisor stays on Alderaan.
  const met=meetWorkplaceTeam(s,c);assert.ok(met.success,met.message);
