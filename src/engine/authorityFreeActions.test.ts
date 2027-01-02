@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalogForEra } from './testCatalog';
 import { createCharacter } from './engine';
-import { WORKPLACE_ARCS, meetWorkplaceTeam, startWorkplaceArc, resolveWorkplaceArcChoice, claimWorkplaceConsequence, performWorkplaceAction } from './workplaceStories';
+import { WORKPLACE_ARCS, meetWorkplaceTeam, startWorkplaceArc, resolveWorkplaceArcChoice, claimWorkplaceConsequence, performWorkplaceAction, getLocalWorkplaceRoster } from './workplaceStories';
 import { ensureWorkplaceState, type WorkplaceChoiceId } from './workplaceStories';
 import { triggerCourtMartialNotice, resolveCourtMartialAppeal } from './recoveryArcs';
 import { executeSenatePolicyWarTactic } from './districtAndSenateOps';
@@ -10,7 +10,7 @@ import { answerErrand } from './dockside';
 import { liveLegend, pitch } from './legends';
 import { act, options } from './galaxyPulse';
 import { executeRegimeDecree } from './household/property';
-import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
+import {withFixtureAuthorityAppointment,withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import {getJobMinimumAge} from './ageAndRoleGates';
 import { contacts } from './letters';
 import { dispatch, loads, quote } from './freight';
@@ -24,9 +24,14 @@ function make():CharacterState{
   return {...s,currentJobId:job.id,highestRankTier:job.rankTier,actionsRemaining:0,credits:0,relationships:[{id:'pal',name:'Lee',age:42,alive:true,role:'Friend',species:'human',affinity:85}]};
 }
 test('all eighteen workplace story branches remain genuinely free at zero AP and credits, and claim once',()=>{
-  const s=make();
+  const appointment=withFixtureCurrentAppointment({...make(),actionsRemaining:1,credits:1000},catalog);
+  const s={...appointment,actionsRemaining:0,credits:0};
   const met=meetWorkplaceTeam(s,catalog);
-  assert.equal(met.success,true);
+  assert.equal(met.success,true,met.message);
+  const roster=getLocalWorkplaceRoster(met.state,catalog);
+  assert.equal(roster.teamCount,3);
+  assert.equal(new Set([roster.boss?.id,roster.coworker?.id,roster.rival?.id]).size,3);
+  assert.ok([roster.boss,roster.coworker,roster.rival].every(person=>person?.currentPlanetId===s.currentPlanetId&&person.workplaceEmployer===s.careerNetwork?.active?.id));
   assert.equal(met.state.credits,0);
   assert.equal(met.state.actionsRemaining,0);
   assert.equal(performWorkplaceAction(met.state,catalog,'back_team').success,false);
