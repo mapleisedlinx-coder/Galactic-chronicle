@@ -6,7 +6,7 @@ import {forkCareerProjects} from './careerWork/projectModel';
 import {forkCreditDebt} from './creditBook';
 import {forkGuardianRescue} from './childMortality';
 import {forkSovereignScenario} from './sovereignScenario/model';
-import {forkSovereignTreasury} from './sovereignScenario/treasury';
+import {forkSovereignTreasury,forkSovereignPublicMandates} from './sovereignScenario/treasury';
 import {forkProfessionMastery} from './professionMastery';
 import {forkCareerProof} from './governance/apexProof';
 import {forkElectionJurisdiction} from './elections/jurisdiction';
@@ -115,6 +115,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   if(replay)life.replay={...replay,route:timeline.id};
   life.sovereignScenario=forkSovereignScenario(before,life);
   life.sovereignTreasury=forkSovereignTreasury(before,life);
+  life.galacticState=forkSovereignPublicMandates(before,life);
   life.apexPromotionProof=forkCareerProof(before,life);
   life.professionMastery=forkProfessionMastery(before,life);
   life.careerProject=forkCareerProjects(before,life);

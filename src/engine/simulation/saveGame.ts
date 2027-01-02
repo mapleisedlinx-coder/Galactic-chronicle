@@ -485,7 +485,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     restored.highestRankTier=Math.max(1,...restored.careerHistory.filter(h=>h.source!=='sovereign-scenario').map(h=>h.rankTier));
     const treasury=readSovereignTreasury(parsed.sovereignTreasury,restored);if(!treasury)return null;
     restored.sovereignTreasury=treasury;
-  }else if(parsed.sovereignTreasury!==undefined||restored.careerHistory.some(h=>h.source==='sovereign-scenario')||(['sovereign_emperor','sovereign_chancellor'].includes(restored.replay?.templateId??'')&&restored.replay?.mode!=='free'))return null;
+  }else if(restored.careerHistory.some(h=>h.source==='sovereign-scenario')||(['sovereign_emperor','sovereign_chancellor'].includes(restored.replay?.templateId??'')&&restored.replay?.mode!=='free'))return null;
+  else if(parsed.sovereignTreasury!==undefined){const treasury=readSovereignTreasury(parsed.sovereignTreasury,restored);if(!treasury||treasury.source!=='earned')return null;restored.sovereignTreasury=treasury;}
   if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);

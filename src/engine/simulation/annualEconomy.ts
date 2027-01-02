@@ -12,7 +12,6 @@ import { hardAnnualContributionBreakdown } from '../difficulty';
 import { quoteDebtCollections } from '../creditSinks';
 import { addAnnualLine, buildAnnualReceipt, receiptTotal } from '../annualReceipt';
 import { computeBandCharterAnnualEffects } from '../bandThresholdDilemmas';
-import { getSupremacyThronePerks } from '../governance/supremacy';
 import { catalogForCharacter } from '../governance/registry';
 import { employerWagePlanetId, localIndustryPremium } from '../planetIdentity';
 import { careerCredentialMultiplier } from '../lifeSaga/career';
@@ -33,10 +32,8 @@ import { getAnnualYouthClubProgression } from '../youthEngine';
 import { getAnnualInsurancePremiumTotal } from '../deepLifeEngine';
 import { getEraAdjustedLivingCost } from '../livingHistory';
 import type { AnnualEconomyBreakdown, AnnualReceiptLine, CharacterState, GameCatalog, EconomicExposure } from '../types';
-import { getAnnualTreatyDividendTotal } from '../diplomaticSummit';
 import { districtBill } from '../everydayExpanded';
 import { getActiveTempSalaryMultiplier } from './eraCycle.js';
-import { getDoctrineCabinetSummary } from '../governance/directives';
 import { quoteSpouseIncome, getEligibleYouthTrack } from '../everydayLife';
 import { getCrewPassiveBonuses } from '../expandedSystems';
 import { getDailyRoutines, getEffectiveAnnualHousingCost } from '../dailyLife';
@@ -160,13 +157,12 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   const companyReceipt=companyOpening?computeBusinessEmpireSnapshot({...state,currentJobId:payJobId,businessEmpire:companyOpening},catalog,year,detained).operatingReceipt:undefined;
   const rates=annualRates(state,catalog,activeJob?.salary,detained,eraId,baseCost,age,payJobId,companyReceipt);
   const scenario=isScenarioCurrentJob(state);
-  const publicReceipt=scenario?quoteSovereignAnnual(state,catalog,Math.max(year,state.currentYear+1),detained):undefined;
+  const publicReceipt=quoteSovereignAnnual(state,catalog,Math.max(year,state.currentYear+1),detained);
   const {senateLawFx,regional,livingCost,baseLiving,wageSites,costSites}=rates;
   const salary=scenario?publicReceipt?.salaryPaid??0:rates.salary;
   const pension=detained||scenario?0:getAnnualPensionTotal(state);
-  const cabinet=getDoctrineCabinetSummary(state,catalog);
-  const decreeRevenue=detained||scenario?0:params.decreeRevenue??cabinet.netAnnualRevenue;
-  const decreeUpkeep=detained||scenario?0:params.decreeUpkeep??cabinet.netAnnualUpkeep;
+  const decreeRevenue=0; // Public policies settle in the signed public account, never household cash.
+  const decreeUpkeep=0;
   let milestoneStipend=0, assetIncome=0, assetUpkeep=0;
   const stipend=(id:string,label:string,amount:number)=>{if(!detained&&!scenario){milestoneStipend+=amount;add(id,label,amount);}};
   const asset=(id:string,label:string,amount:number,causes?:EconomicExposure[])=>{if(!detained){if(amount>=0)assetIncome+=amount;else assetUpkeep-=amount;add(id,label,amount,causes);}};
@@ -175,10 +171,9 @@ export function quoteRecurringHousehold(state:CharacterState,catalog:GameCatalog
   stipend('milestone-stipends','Career and milestone stipends',getMilestoneAnnualStipendTotal(state,catalog));
   stipend('decree-revenue','Authorized personal decree receipts',decreeRevenue);
   stipend('senate-stipend','Senate and active law stipends',(state.senateChamberState?.annualSenateStipendBonus??0)+senateLawFx.annualStipendDelta);
-  stipend('treaty-dividend','Diplomatic treaty dividend',getAnnualTreatyDividendTotal(state));
+  // Diplomatic receipts are institutional; they cannot create personal income.
   stipend('office-stipend','Elected office stipend',getAnnualOfficeStipend(state,catalog));
-  const supremacy=getSupremacyThronePerks(state,catalog);
-  stipend('supremacy-stipend','Sovereign appointment stipend',supremacy?.isActive?supremacy.annualStipendCredits:0);
+  // Actual documented salary is paid exactly once; title-based tribute is not a private stipend.
   const charter=computeBandCharterAnnualEffects(state);
   stipend('charter-stipend','Sworn charter salary bonus',Math.round(salary*charter.annualStipendBonusPct/100));
   const holdings=annualHoldings(state,catalog),crew=getCrewPassiveBonuses(state),stronghold=getStrongholdAnnualEconomy(state);
