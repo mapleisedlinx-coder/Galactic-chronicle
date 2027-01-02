@@ -19,7 +19,7 @@ The actual authored Perlemian annual event applied +8 career merit while away an
 One matched seed; nearest-rank p10/p50/p90 are identical to single observations and are not population estimates. Controlled initial facts and annual RNG deliberately isolate effects; no claims that all natural births, eras, careers or human play will recover. No claims that debt is erased or company/retirement automatically yields solvency. The return route pays a real fare after earnings; this tests achievable recovery, not a requirement that every insolvent household must move.
 
 ## Current 11.4 comparison (exact executed source)
-Candidate source 03f9b18b3fd52ebb760875c342d607c21e8ae15c, tree c01b943e2bb32bcd4140f8181ed6767f12aeee7c. Actual `TSX_DISABLE_CACHE=1 node --import tsx scripts/audit-recovery114.mjs --seeds=1` exit 0, six complete paired strategy runs and six separate exposure cases. The raw report is `candidate-03f9b18-seed114001.json`. Runtime source is unchanged during this isolated run, not a claim about later untested runtime edits.
+Candidate local source 03f9b18b3fd52ebb760875c342d607c21e8ae15c, exact GitHub commit 8fb0e336715bf7d0e2a128dafd3eef4566b4bdba (same tree, distinct commit metadata), tree c01b943e2bb32bcd4140f8181ed6767f12aeee7c. Actual `TSX_DISABLE_CACHE=1 node --import tsx scripts/audit-recovery114.mjs --seeds=1` exit 0, six complete paired strategy runs and six separate exposure cases. The raw report is `candidate-03f9b18-seed114001.json`. Runtime source is unchanged during this isolated run, not a claim about later untested runtime edits.
 
 | Mode | Filing before → after | First positive years (both) | Local ending | Paid return ending | Remaining note (both) | Original appointment closure |
 |---|---:|---:|---:|---:|---:|---|
