@@ -5,7 +5,8 @@ import { getVenueTransferOffer } from '../../engine/companions/venues';
 import { worldMenu } from '../../engine/worldActions';
 import { urgent, industries } from '../../engine/companies';
 import type { CharacterState, GameCatalog } from '../../engine/types';
-import { checkBusinessEmpireAccess, getCompanyMarketAdjustment } from '../../engine/businessEmpire';
+import { useGameState } from '../../context/GameStateContext';
+import { checkBusinessEmpireAccess, getCompanyMarketAdjustment, withdrawBusinessGovernmentContract } from '../../engine/businessEmpire';
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { isOutOfActions } from '../../engine/actionPoints';
 import {
@@ -126,6 +127,8 @@ export function BusinessView({
     setActiveSubTab,
   } = panel;
 
+  const {latestStateRef}=useGameState();
+  const [tenderNotice,setTenderNotice]=useState('');
   const activeBusinessTier = getBusinessTierFromJobId(state.currentJobId);
   const hasCompany =
     Boolean(state.businessEmpire) || activeBusinessTier > 0;
@@ -140,6 +143,7 @@ export function BusinessView({
   useEffect(() => {
     setDraftName(empire?.companyName ?? '');
   }, [empire?.companyName, state.id]);
+  useEffect(()=>setTenderNotice(''),[state.id,state.currentYear,state.timeline?.id]);
 
   // Compact shortcut card inside "Current Role" so Current Role stays focused while Company HQ lives in its own Career menu
   if (mode === 'banner') {
@@ -375,6 +379,27 @@ export function BusinessView({
       : BUSINESS_PERKS.filter((p) => p.category === perkFilter);
 
   const govContract = getBusinessGovernmentContractPreview(state, catalog);
+  const tenderAction=(withdraw:boolean)=>{
+    const latest=latestStateRef.current;
+    if(!latest||latest!==state){setTenderNotice('Tender or company terms changed. Review the current quote.');return;}
+    const result=withdraw?withdrawBusinessGovernmentContract(latest,catalog,govContract):runBusinessGovernmentContract(latest,catalog,govContract);
+    setTenderNotice(result.message);if(result.success)commitAction(result,'credits');
+  };
+  const tenderCard=<section className="rounded-xl border border-[#253142] bg-[#111720] p-3.5 sm:p-5 space-y-3 min-w-0" data-testid="business-gov-contract-card" data-phase={govContract.phase} data-branch-id={govContract.branchId} data-contract-id={govContract.contractId}>
+    <div className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[#95E3CF] inline-flex items-center gap-1.5"><FileSignature size={15} aria-hidden="true" /> Sector government tender · {snapshot.contractsFulfilled} delivered</div>
+    <h3 className="text-sm font-bold text-white">{govContract.agencyName}</h3>
+    <p className="text-xs text-[#CBD5E1] break-words">{govContract.deliverable} · {catalog.planets.find(p=>p.id===govContract.planetId)?.name??'Recorded tender location'} · actual company branch required.</p>
+    <p className="text-xs leading-relaxed text-[#CBD5E1]" data-testid="business-tender-quote">{govContract.phase==='bid'?'Procure using '+govContract.cost.toLocaleString()+' cr from company reserve and '+(state.sandboxRules?.unlimitedActions?0:1)+' AP. Later lawful delivery may earn '+govContract.payout.toLocaleString()+' cr for the company.':'Delivery due '+(govContract.dueYear===undefined?'in the recorded due year':formatGalacticYear(govContract.dueYear))+'. Receive '+govContract.payout.toLocaleString()+' cr in the company reserve upon lawful delivery, no second procurement fee, '+(state.sandboxRules?.unlimitedActions?0:1)+' AP.'} No immediate household payout.</p>
+    <p className="text-xs text-[#CBD5E1]">Company reserve {govContract.companyCash.toLocaleString()} cr · outstanding arrears {govContract.companyArrears.toLocaleString()} cr.</p>
+    <p data-testid="business-tender-margin" className="text-xs text-[#CBD5E1]">Expected company contract margin if lawfully delivered: {govContract.netMargin.toLocaleString()} cr (payout less procurement; excludes general annual overhead).</p>
+    <p data-testid="business-tender-readiness" className="text-xs text-[#A9CBDB] break-words">{govContract.readiness}{govContract.operationYear!==undefined?' · Actual operating evidence: '+formatGalacticYear(govContract.operationYear):''}</p>
+    {govContract.lockedReason&&<p data-testid="business-tender-lock" className="text-xs text-[#F4D18C]">{govContract.lockedReason}</p>}
+    <button type="button" data-testid="business-fulfill-contract-btn" disabled={!onCommitExpansionState||!govContract.canFulfill} onClick={()=>tenderAction(false)} className="w-full min-h-[44px] px-3 rounded-lg border border-[#2A5A46] bg-[#0D1A15] text-sm font-semibold text-[#86EFAC] disabled:opacity-60">
+      {govContract.phase==='bid'?'Accept tender · '+govContract.cost.toLocaleString()+' cr company reserve':'Deliver tender · '+actionCostLabel(state,1,0)}
+    </button>
+    {govContract.phase==='delivery'&&<><button type="button" data-testid="business-withdraw-contract-btn" disabled={!govContract.canWithdraw||!onCommitExpansionState} onClick={()=>tenderAction(true)} className="min-h-[44px] w-full rounded border border-white/15 p-2 text-xs font-semibold text-[#CBD5E1] disabled:opacity-55">Withdraw tender · no refund, payout or AP cost</button>{govContract.withdrawReason&&<p className="text-xs text-[#F4D18C]">{govContract.withdrawReason}</p>}</>}
+    {tenderNotice&&<p data-testid="business-tender-feedback" role="status" className="text-xs text-[#95E3CF] break-words">{tenderNotice}</p>}
+  </section>;
   const houseClout = state.tycoonEmpire?.houseClout ?? 0;
 
   const sectionTabs: Array<{
@@ -408,6 +433,7 @@ export function BusinessView({
   return (
     <div id="business-empire-hq" className="space-y-4" data-testid="business-company-hq">
         <HoldingDecisions state={state} catalog={catalog} commit={onCommitExpansionState} />
+        {govContract.phase==='delivery'&&tenderCard}
       {/* Persistent Company HQ Header + 5-Section Switcher */}
       <div className="rounded-xl border border-[#3B3021] bg-[#111720] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -1232,19 +1258,7 @@ export function BusinessView({
       {/* SECTION 4: GOVERNMENT TENDERS, C-SUITE HIRES, RIVAL BUYOUTS & CORPORATE PR */}
       {section === 'ops' && (
         <div className="space-y-4" data-testid="business-ops-panel">
-          {/* Two-stage government tender, quoting actual company funds. */}
-          <section className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3" data-testid="business-gov-contract-card">
-            <div className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[#95E3CF] inline-flex items-center gap-1.5"><FileSignature size={15} aria-hidden="true" /> Sector government tender · {snapshot.contractsFulfilled} delivered</div>
-            <h3 className="text-sm font-bold text-white">{govContract.agencyName}</h3>
-            <p className="text-xs text-[#CBD5E1]">{govContract.deliverable} · {catalog.planets.find(p=>p.id===govContract.planetId)?.name??'Recorded tender location'}</p>
-            <p className="text-xs leading-relaxed text-[#CBD5E1]" data-testid="business-tender-quote">{govContract.phase==='bid'?`Procure using ${govContract.cost.toLocaleString()} cr from company reserve and ${state.sandboxRules?.unlimitedActions?0:1} AP. Delivery next year may earn ${govContract.payout.toLocaleString()} cr for the company.`:`Delivery due ${govContract.dueYear===undefined?'in the recorded due year':formatGalacticYear(govContract.dueYear)}. Receive ${govContract.payout.toLocaleString()} cr in the company reserve upon lawful delivery, no second procurement fee, ${state.sandboxRules?.unlimitedActions?0:1} AP.`} No immediate household payout.</p>
-            {govContract.lockedReason&&<p className="text-xs text-[#F4D18C]">{govContract.lockedReason}</p>}
-            <button type="button" data-testid="business-fulfill-contract-btn" disabled={actionsDisabled||!govContract.canFulfill}
-              onClick={()=>commitAction(runBusinessGovernmentContract(state,catalog,govContract),'credits')}
-              className="w-full min-h-[44px] px-3 rounded-lg border border-[#2A5A46] bg-[#0D1A15] text-sm font-semibold text-[#86EFAC] disabled:opacity-60">
-              {govContract.phase==='bid'?`Accept tender · ${govContract.cost.toLocaleString()} cr company reserve`:`Deliver tender · ${actionCostLabel(state,1,0)}`}
-            </button>
-          </section>
+          {govContract.phase==='bid'&&tenderCard}
 
           {/* C-Suite Executive Board */}
           <div className="rounded-xl border border-[#253142] bg-[#111720] p-4 sm:p-5 space-y-3.5">

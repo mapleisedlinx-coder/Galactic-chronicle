@@ -1,6 +1,7 @@
 import { scaleRewardByMultiplier } from '../../engine/actionPoints';
 import { getBusinessTierFromJobId } from '../../engine/businessEmpire';
 import { getAnnualEconomyBreakdown } from '../../engine/simulation/annualEconomy';
+import { quoteJobOperation } from '../../engine/simulation/jobOperations';
 import { getJobMinigameRewardPreview } from '../../engine/simulation/minigameRewards';
 import { quoteServiceExit, serviceExitText } from '../../engine/serviceObligations';
 import { quoteBusinessExit } from '../../engine/businessExit';
@@ -666,12 +667,12 @@ export function AssignmentView({ panel }: { panel: Props }) {
                     <Swords className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {isJediYounglingJob(currentJob)
                       ? `Temple Youngling Drills (${jobOperations.length} Assignments · 1 Action)`
-                      : `Active Field Ops & Merit Activities (${jobOperations.length} Assignments · 1 Action)`}
+                      : `Role-specific field assignments (${jobOperations.length} · 1 Action each)`}
                   </div>
                   <span className="font-mono-tabular text-[11px] text-[#94A3B8]">
                     {isJediYounglingJob(currentJob)
                       ? 'Build Force Attunement, Order Standing & Merit toward Padawan at Age 12'
-                      : currentJob.title + ' · Earn Credits, Standing & Merit'}
+                      : currentJob.title + ' · Successful actual assignments create promotion evidence; merit alone is not a promotion.'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -745,12 +746,14 @@ export function AssignmentView({ panel }: { panel: Props }) {
                         />
                         {(() => {
                           const opPreview = getActionRepeatPreview(state, `job_op:${op.id}`);
+                          const opQuote=quoteJobOperation(state,catalog,op.id);
                           return (
                             <button
                               type="button"
-                              disabled={dutyDisabled}
+                              disabled={!!opQuote.lock||!opQuote.operation}
                               onClick={() => onExecuteJobOperation(op.id)}
                               data-testid={`job-op-btn-${op.riskTier}`}
+                              data-operation-id={op.id}
                               aria-label={
                                 opPreview.multiplier < 1
                                   ? `${op.title} (${opPreview.pct}% gain)`
@@ -786,7 +789,7 @@ export function AssignmentView({ panel }: { panel: Props }) {
 
                               <div className="pt-1 border-t border-[#1E2937]/80 space-y-0.5 font-mono-tabular text-[10px] w-full">
                                 <div className="text-[#4EBA87]">
-                                  +{scaleRewardByMultiplier(op.creditReward,opPreview.multiplier).toLocaleString()} cr · +{scaleRewardByMultiplier(op.meritReward,opPreview.multiplier)} Merit · +{scaleRewardByMultiplier(op.repReward,opPreview.multiplier)} Rep
+                                  On success: +{scaleRewardByMultiplier(op.creditReward,opPreview.multiplier).toLocaleString()} cr · +{scaleRewardByMultiplier(op.meritReward,opPreview.multiplier)} Merit · +{scaleRewardByMultiplier(op.repReward,opPreview.multiplier)} Rep
                                 </div>
                                 <div className="flex items-center justify-between gap-1">
                                   <span className="text-[#CBD5E1]">{opPreview.multiplier<1?opPreview.pct+"% base skill rewards":op.statDeltaSummary}</span>
@@ -798,7 +801,8 @@ export function AssignmentView({ panel }: { panel: Props }) {
                                     <span className="text-[#7DD3FC]">Safe</span>
                                   )}
                                 </div>
-                                {op.setback && op.statCheck && <p className="text-[#C5A996]">Setback: {op.setback.healthLoss ? `${op.setback.healthLoss} Health · ` : ''}{op.setback.moraleLoss} Morale</p>}
+                                {opQuote.lock&&<p data-testid={'job-operation-lock-'+op.id} className="text-[#F4D18C] break-words">{opQuote.lock}</p>}
+                                {op.setback && op.statCheck && <p className="text-[#C5A996]">Possible setback: {op.setback.healthLoss ? `${op.setback.healthLoss} Health · ` : ''}{op.setback.moraleLoss} Morale</p>}
                               </div>
                             </button>
                           );
