@@ -1,6 +1,7 @@
 import {hasPendingMobility} from './engine/lifeAvailability';
 import {describeReplayStart} from './engine/replay';
 import {sovereignAppointment} from './engine/sovereignScenario/model';
+import {isGoverningRuler} from './engine/governance/historicalAuthority';
 import { PlayingSaveBadge } from './components/PlayingSaveBadge';
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { MenuDirectory } from './components/MenuDirectory';
@@ -8,7 +9,7 @@ import { BookOpen, ChevronDown } from 'lucide-react';
 import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
-import { DirectoryContext, focusPanel, revealSection, useDirectory } from './components/wayfinding';
+import { DirectoryContext, focusPanel, takeWayfinderOrigin, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
@@ -217,7 +218,7 @@ function AppInner({ resume }: { resume: boolean }) {
     handleToggleSimpleMode,
     handleToggleDisableTabSwipe,
     handleToggleBookmarkPlanet,
-    seek,
+    seek,routeStatus,cancelRoute,
     handleSwitchTab,
     handleSubTabChange,
     handleChronicleSubTabChange,
@@ -399,7 +400,7 @@ function AppInner({ resume }: { resume: boolean }) {
     requestedResume.current = openPriority ? resumeFocus(target)?.key : undefined;
     if(!setState(target,revision)){setLaunchError('The save is intact, but the session changed. Choose the slot again.');return;}
     setSavedState(target);
-    const resumeRuler=target.alive&&!openPriority&&!!sovereignAppointment(target,hydrated);
+    const resumeRuler=target.alive&&!openPriority&&isGoverningRuler(target,hydrated);
     setActiveTab(target.alive?(resumeRuler?'path':'self'):'chronicle');
     setNavPrefs(prev=>resumeRuler?saveLastSubTab(prev,'path','supremacy'):saveLastSubTab(prev,'self','overview'));
     if(resumeRuler)setLastCareerSubTab('supremacy');
@@ -561,6 +562,7 @@ function AppInner({ resume }: { resume: boolean }) {
   useSessionInput(navigation, modals, games, handleAgeUp);
 
   const handleNavBack = useCallback(() => {
+    cancelRoute();
     const { popped, nextStack } = popNavFrame(navStack);
     setNavStack(nextStack);
     if (!popped) {
@@ -580,12 +582,13 @@ function AppInner({ resume }: { resume: boolean }) {
         preserveNavStack: nextStack.length > 0,
         targetSubTab: popped.subTab,
         scrollY: popped.scrollY,
+        focusReturn:popped.focusReturn,
       });
       return;
     }
     closeAllNavigationModals(false);
     setInlineJumpLabel(null);
-  }, [navStack, closeAllNavigationModals, handleSwitchTab]);
+  }, [navStack, closeAllNavigationModals, handleSwitchTab,cancelRoute]);
 
   const renderModalBreadcrumb = useCallback(
     (currentTitle: string) => {
@@ -618,6 +621,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const openNotes = useCallback(() => setReleaseBriefingOpen(true), [setReleaseBriefingOpen]);
   const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string, inventory?: InventoryTarget) => {
+    const focusReturn=takeWayfinderOrigin();
     if (tab === 'menu') {
       setPhase('paused');
       if (anchor) seek(anchor);
@@ -625,21 +629,21 @@ function AppInner({ resume }: { resume: boolean }) {
     }
     const origin = {
       kind: 'tab' as const, tab: activeTab, subTab: currentView(),
-      scrollY: window.scrollY, label: inlineJumpLabel || lifeStageProfile?.tabLabels[activeTab] || PRIMARY_TAB_LABELS[activeTab],
+      scrollY: window.scrollY, focusReturn, label: inlineJumpLabel || lifeStageProfile?.tabLabels[activeTab] || PRIMARY_TAB_LABELS[activeTab],
     };
     setNavStack(prev => pushNavFrame(prev, origin));
     setInlineJumpLabel(label);
     handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor, inventory});
   }, [activeTab, currentView, handleSwitchTab, seek, inlineJumpLabel, lifeStageProfile]);
   const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
-    handleGalacticHubAction, visitSection, openNotes);
+    handleGalacticHubAction, visitSection, openNotes,catalogReady);
   useEffect(() => {
     const key = requestedResume.current;
-    if (!key || phase !== 'playing' || !state || !quickJumpDestinations.length) return;
+    if (!key || phase !== 'playing' || !state || !catalogReady || !quickJumpDestinations.length) return;
     requestedResume.current = undefined;
     const dest = quickJumpDestinations.find(d => d.id === 'jump-' + key && !d.locked);
     dest?.action();
-  }, [phase, state, quickJumpDestinations]);
+  }, [phase, state, catalogReady,quickJumpDestinations]);
   const remember = (id: string, pin=false) => setShortcuts(updateShortcuts(shortcuts, id, pin));
   const visit = (dest: QuickJumpDestination) => {
     if (dest.locked) return;
@@ -1206,6 +1210,7 @@ function AppInner({ resume }: { resume: boolean }) {
             <header className="hc-section-heading" data-testid="current-section">
               <div>
                 <span className="hc-eyebrow">{formatGalacticYear(state.currentYear)} · Age {state.age}</span>
+                {routeStatus&&<p role="status" data-testid="wayfinder-route-status" className="text-xs text-[#A4B6C7]">{routeStatus.status==='loading'?'Opening requested section…':'The requested section did not appear. Use Find to try again.'}</p>}
                 <h1>{stageTabLabels[activeTab]}</h1>
                 <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Read, create and export your life story'})[activeTab]}</p>
               </div>
@@ -1223,7 +1228,7 @@ function AppInner({ resume }: { resume: boolean }) {
                     playDatapadTone('nav');
                     const local = ids.map(id => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)).find(Boolean);
                     if (local) focusPanel(local);
-                    else revealSection(ids[ids.length - 1], false, () => showFeedback('Sections are still loading. Try again in a moment.'));
+                    else seek(ids[ids.length - 1],{tab:activeTab,view:currentView()});
                   }}>
                   Sections <ChevronDown size={16} aria-hidden="true" />
                 </button>

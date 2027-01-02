@@ -64,7 +64,7 @@ export function LifeScene({ state: s, catalog, title, focus, children }: Props) 
             </div>}
         </div>
         <div className="ri-vistas" role="group" aria-label="Change view">
-          <button type="button" aria-label="Open Lookout and postcards" data-testid="lookout" onClick={()=>toggle(true)}>
+          <button type="button" aria-label="Open Lookout and postcards" data-testid="lookout" data-wf-launch="lookout" onClick={()=>toggle(true)}>
             <Aperture size={18}/>
           </button>
           {places.map(v => (

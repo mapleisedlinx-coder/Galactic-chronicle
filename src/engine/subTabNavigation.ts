@@ -1,4 +1,6 @@
 import {sovereignAppointment,scenarioOfficeActive} from './sovereignScenario/model';
+import {governingAppointment,isGoverningRuler} from './governance/historicalAuthority';
+import {migrateLegacyTabId,routedTab} from './navigation/tabs';
 import type { CharacterState, GameCatalog } from './types';
 import type { PrimaryTabId } from './navigation';
 import {
@@ -164,8 +166,8 @@ export function getUnlockedPathOperations(
     'sovereignty',
     'supremacy',
   ];
-  const scopedOffice=!!sovereignAppointment(state,catalog)||scenarioOfficeActive(state);
-  return candidates.filter((id) => showAllUnlocked || gates[id].unlocked || (id==='supremacy'&&scopedOffice));
+  const appointment=governingAppointment(state,catalog),scopedOffice=!!sovereignAppointment(state,catalog)||scenarioOfficeActive(state)||isGoverningRuler(state,catalog);
+  return candidates.filter((id) => showAllUnlocked || gates[id].unlocked || (id==='supremacy'&&scopedOffice)||(id==='sovereignty'&&!!appointment&&appointment.tier>=4));
 }
 
 export function isPathOperationsUnlocked(
@@ -291,4 +293,16 @@ export function getCanonicalSubTabLabel(
       return 'Senate';
     }
   }
+}
+
+/** Canonical requested surface routing shared by directory and tab lifecycle.
+ * Keep named Path desks in the request so Operations can select the real lens. */
+export function resolveNavigationTarget(input:PrimaryTabId|string,view:string|undefined,state:Pick<CharacterState,'age'|'prison'>|null,showAll=false):{tab:PrimaryTabId;view:string|undefined}{
+ let requested=migrateLegacyTabId(input);let target=view;
+ if(requested==='chronicle'){
+  if(target==='play'||target==='adventures'){requested='self';target='adventures';}
+  else if(target==='dispatch'||target==='news'||target==='lore_codex'||target==='codex'){requested='galaxy';target=target==='dispatch'||target==='news'?'news':'codex';}
+ }
+ if(requested==='galaxy'&&['news','codex'].includes(target??'')&&state&&!showAll&&(state.age<13||state.prison))requested='self';
+ return {tab:routedTab(requested,target),view:target};
 }

@@ -36,6 +36,7 @@ export type NavFrame =
       tab: PrimaryTabId;
       subTab?: string;
       scrollY: number;
+      focusReturn?:{id?:string;testId?:string};
       label: string;
     }
   | {

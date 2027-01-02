@@ -68,7 +68,7 @@ export function Destinies({ state: s, commit }: { state: Life; commit: Expansion
   return (
     <>
       <button
-        data-testid="destinies"
+        data-testid="destinies" data-wf-launch="destinies"
         className="gc-destiny"
         onClick={() => {
           select(eligible ?? pin ?? 'wing');

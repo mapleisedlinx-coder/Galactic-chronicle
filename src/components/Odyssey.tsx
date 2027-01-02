@@ -33,7 +33,7 @@ export function Odyssey(props: Props) {
   const destination = c.planets.find((p) => p.id === stop?.id);
   return (
     <>
-      <button className="od-launch" data-testid="odyssey" type="button" onClick={() => show(true)}>
+      <button className="od-launch" data-testid="odyssey" data-wf-launch="odyssey" type="button" onClick={() => show(true)}>
         <Panorama id={stop?.id ?? 'bespin'} />
         <span>
           <small>4.9 · Travel journal</small>

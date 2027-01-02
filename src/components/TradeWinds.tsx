@@ -428,7 +428,7 @@ export function TradeWinds(props: Props) {
   if (props.crisisId && !open) return null;
   return (
     <>
-      <button className="tw-banner" data-testid="trade-winds" onClick={() => setOpen(true)}>
+      <button className="tw-banner" data-testid="trade-winds" data-wf-launch="trade-winds" onClick={() => setOpen(true)}>
         <ChartNoAxesCombined size={24} />
         <div>
           <b>Trade Winds</b>
