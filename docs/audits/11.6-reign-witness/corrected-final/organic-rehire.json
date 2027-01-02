@@ -1,0 +1,333 @@
+{
+  "source": {
+    "commit": "0f64be7366d6d1da7973ac7e102cee29f7c955c7",
+    "tree": "40a6b48bda5a3311b4a91dfe03d385982744f6e5"
+  },
+  "initial": {
+    "year": 34,
+    "job": "fo_fleet_admiral_t15",
+    "station": {
+      "id": "first_order/corellia/service",
+      "planetId": "corellia",
+      "factionId": "first_order",
+      "specialty": "service",
+      "name": "First Order · Corellia Service Cooperative"
+    },
+    "tenure": 0,
+    "credits": 2000000,
+    "creditsBeforeRehire": 2000000,
+    "rehireDelta": 0
+  },
+  "work": [
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 34
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_routine",
+      "year": 35
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_tactical",
+      "year": 35
+    },
+    {
+      "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+      "year": 35
+    }
+  ],
+  "annual": [
+    {
+      "year": 35,
+      "ownerId": "char_1711169000000_6713",
+      "openingCredits": 2106039,
+      "closingCredits": 2103037,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 156400,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -102851,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -54901,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": 35
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": 35
+        }
+      ],
+      "revised": true
+    }
+  ],
+  "founder": {
+    "job": "alt_sovereign_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "rank": 15,
+    "scope": "alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "public": {
+      "source": "earned",
+      "active": true,
+      "cash": 0,
+      "arrears": 0,
+      "serviceArrears": 0,
+      "salaryArrears": 0,
+      "restitutionDue": 0,
+      "archivedRestitutionDue": 0,
+      "initialCash": 0,
+      "reserveFloor": 5500,
+      "spendable": 0,
+      "annual": {
+        "kind": "annual",
+        "year": 36,
+        "opening": {
+          "cash": 0,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "closing": {
+          "cash": 20000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "revenue": 75000,
+        "mandatory": 55000,
+        "serviceDue": 55000,
+        "servicePaid": 55000,
+        "salaryDue": 0,
+        "salaryPaid": 0,
+        "discretionary": 0,
+        "detained": false,
+        "cabinet": [],
+        "cabinetRevenue": 0,
+        "cabinetUpkeep": 0
+      },
+      "lastExpense": {
+        "kind": "expense",
+        "year": 35,
+        "sourceId": "agenda:quiet_settlement",
+        "opening": {
+          "cash": 0,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "closing": {
+          "cash": 0,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "publicDebit": 0
+      },
+      "actions": [
+        {
+          "owner": "char_1711169000000_6713",
+          "route": "char_1711169000000_6713",
+          "year": 35,
+          "office": "alt_sovereign_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+          "id": "fiscal-reform",
+          "label": "Adopt emergency fiscal reform",
+          "reason": "Insufficient uncommitted public reserve or no outstanding obligation.",
+          "eligible": false,
+          "cost": 0,
+          "privateDelta": 0,
+          "approved": 0,
+          "serviceEffect": 0,
+          "publicDelta": 0,
+          "restitutionDelta": 0,
+          "corruptionDelta": 0,
+          "standingDelta": -12,
+          "stabilityDelta": -10,
+          "ap": 0,
+          "signature": "[1,{\"cash\":0,\"serviceArrears\":0,\"salaryArrears\":0,\"restitutionDue\":0},2115276,0,100,79,[],null,45,true]"
+        }
+      ]
+    },
+    "creditBefore": 2209076,
+    "creditAfter": 2115276,
+    "annualPublic": {
+      "kind": "annual",
+      "year": 36,
+      "opening": {
+        "cash": 0,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "closing": {
+        "cash": 20000,
+        "serviceArrears": 0,
+        "salaryArrears": 0,
+        "restitutionDue": 0
+      },
+      "revenue": 75000,
+      "mandatory": 55000,
+      "serviceDue": 55000,
+      "servicePaid": 55000,
+      "salaryDue": 0,
+      "salaryPaid": 0,
+      "discretionary": 0,
+      "detained": false,
+      "cabinet": [],
+      "cabinetRevenue": 0,
+      "cabinetUpkeep": 0
+    },
+    "annualPrivate": {
+      "year": 36,
+      "ownerId": "char_1711169000000_6713",
+      "openingCredits": 2115276,
+      "closingCredits": 2281417,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 382623,
+          "owner": "household",
+          "year": 36,
+          "causes": [
+            {
+              "planetId": "corellia",
+              "sourceId": "timeline/founding/alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+              "label": "Sith Imperium founding market settlement",
+              "eraId": "rise_of_first_order",
+              "openingYear": 35,
+              "channel": "wage",
+              "percent": 48,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -103237,
+          "owner": "household",
+          "year": 36,
+          "causes": [
+            {
+              "planetId": "corellia",
+              "sourceId": "timeline/founding/alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+              "label": "Sith Imperium founding market settlement",
+              "eraId": "rise_of_first_order",
+              "openingYear": 35,
+              "channel": "cost",
+              "percent": 5.000000000000004,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -111595,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": 36
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": 36
+        }
+      ],
+      "revised": true
+    },
+    "agenda": {
+      "unlocked": true,
+      "choice": {
+        "id": "quiet_settlement",
+        "label": "Negotiate Sealed Rebates",
+        "stance": "Pragmatic Settlement",
+        "detail": "Negotiate Sealed Rebates as a restrictive policy; no revenue is booked or paid to the household.",
+        "creditDelta": 0,
+        "stabilityDelta": 6,
+        "hegemonyDelta": 0,
+        "repDelta": 0,
+        "heatDelta": 2,
+        "moraleDelta": 0,
+        "affordable": true,
+        "actionCost": 1,
+        "signature": "[\"char_1711169000000_6713\",\"char_1711169000000_6713\",35,\"[\\\"earned\\\",\\\"alt_sovereign_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713\\\",\\\"first_order\\\",\\\"corellia\\\",35]\",\"senate_audit_inquiry\",\"quiet_settlement\",73,100,0,100,\"[35,0,{\\\"cash\\\":0,\\\"serviceArrears\\\":0,\\\"salaryArrears\\\":0,\\\"restitutionDue\\\":0},\\\"alt_sovereign_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713\\\",\\\"corellia\\\",\\\"corellia\\\",\\\"first_order\\\",true,false,0,35,\\\"agenda:quiet_settlement\\\"]\",1]",
+        "previewParts": [
+          "+6 Stability",
+          "+2 Heat"
+        ]
+      },
+      "success": true,
+      "privateDelta": 0
+    }
+  },
+  "heir": {
+    "owner": "char_1711169000001_5000",
+    "job": null,
+    "rank": 0,
+    "scope": "alt_era_rise_of_first_order_first_order_1_char%5F1711169000000%5F6713",
+    "agendaUnlocked": false,
+    "success": false,
+    "privateDelta": 0,
+    "stabilityBefore": null,
+    "stabilityAfter": null,
+    "powerBefore": {
+      "first_order": 94,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    },
+    "powerAfter": {
+      "first_order": 94,
+      "resistance": 82,
+      "new_republic": 82,
+      "mandalorians": 80,
+      "chiss_ascendancy": 40,
+      "corporate_sector_authority": 32,
+      "hutt_cartel": 56,
+      "bounty_hunters_guild": 32,
+      "independent_civilian": 82
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "source": {
+    "commit": "0f64be7366d6d1da7973ac7e102cee29f7c955c7",
+    "tree": "40a6b48bda5a3311b4a91dfe03d385982744f6e5"
+  },
+  "policy": "Controlled contact record variations on real direct opening Emperor; no actual identity/family reconstruction. Canonical actual approval quote and resolver.",
+  "outcomes": [
+    {
+      "label": "actual-opening",
+      "eligible": true,
+      "reason": "Council authorization only; any actual amount is paid from available public cash at the next annual settlement.",
+      "success": true,
+      "changed": true,
+      "receipt": {
+        "kind": "action",
+        "year": -14,
+        "id": "approve-compensation",
+        "opening": {
+          "cash": 160000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "closing": {
+          "cash": 160000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "publicDebit": 0,
+        "privateDelta": 0,
+        "serviceEffect": 0,
+        "approved": 2000,
+        "approvalProof": {
+          "officeKey": "[\"scenario\",\"re_imp_pol_grand_vizier_t20\",\"galactic_empire\",\"coruscant\",-14,0]",
+          "councilRevision": 0,
+          "members": [
+            {
+              "id": "council_116001_advisor",
+              "identityKey": "person/council_116001_advisor",
+              "appointmentYear": -14,
+              "role": "advisor",
+              "affinity": 64
+            },
+            {
+              "id": "council_116001_comptroller",
+              "identityKey": "person/council_116001_comptroller",
+              "appointmentYear": -14,
+              "role": "comptroller",
+              "affinity": 64
+            }
+          ],
+          "standing": 25,
+          "stability": 82,
+          "corruption": 0
+        }
+      }
+    },
+    {
+      "label": "dead-advisor",
+      "eligible": false,
+      "reason": "Actual local council and comptroller approval are required; legitimacy and clean accounts matter.",
+      "success": false,
+      "changed": false,
+      "receipt": null
+    },
+    {
+      "label": "remote-advisor",
+      "eligible": false,
+      "reason": "Actual local council and comptroller approval are required; legitimacy and clean accounts matter.",
+      "success": false,
+      "changed": false,
+      "receipt": null
+    },
+    {
+      "label": "duplicate-id",
+      "eligible": false,
+      "reason": "Actual local council and comptroller approval are required; legitimacy and clean accounts matter.",
+      "success": false,
+      "changed": false,
+      "receipt": null
+    },
+    {
+      "label": "same-personality-key-two-ids",
+      "eligible": false,
+      "reason": "Actual local council and comptroller approval are required; legitimacy and clean accounts matter.",
+      "success": false,
+      "changed": false,
+      "receipt": null
+    },
+    {
+      "label": "active-contact-boundary",
+      "eligible": false,
+      "reason": "Actual local council and comptroller approval are required; legitimacy and clean accounts matter.",
+      "success": false,
+      "changed": false,
+      "receipt": null
+    }
+  ]
+}

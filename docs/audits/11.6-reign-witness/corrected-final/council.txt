@@ -1,0 +1,1733 @@
+{
+  "source": {
+    "commit": "0f64be7366d6d1da7973ac7e102cee29f7c955c7",
+    "tree": "40a6b48bda5a3311b4a91dfe03d385982744f6e5"
+  },
+  "policy": "Actual direct starters, actual council/hear/talk/release/appointment quote where available; controlled dead/remote/missing/foreign actor tickets denied. Actual adopted child and voluntary exit do not inherit public office. No fabricated replacement if no qualifying contact."
+}
+{
+  "results": [
+    {
+      "template": "sovereign_emperor",
+      "opening": [
+        {
+          "role": "advisor",
+          "id": "council_116001_advisor",
+          "name": "Jagged Pellaeon",
+          "record": {
+            "role": "advisor",
+            "id": "council_116001_advisor",
+            "identityKey": "person/council_116001_advisor",
+            "name": "Jagged Pellaeon",
+            "source": "authored",
+            "appointedYear": -14,
+            "appointedRevision": 0
+          },
+          "proposal": "Protect local civilian services"
+        },
+        {
+          "role": "comptroller",
+          "id": "council_116001_comptroller",
+          "name": "Kaelen Vanto",
+          "record": {
+            "role": "comptroller",
+            "id": "council_116001_comptroller",
+            "identityKey": "person/council_116001_comptroller",
+            "name": "Kaelen Vanto",
+            "source": "authored",
+            "appointedYear": -14,
+            "appointedRevision": 0
+          },
+          "proposal": "Transparent accounts and independent review"
+        }
+      ],
+      "actions": [
+        {
+          "id": "hear",
+          "quote": {
+            "id": "hear",
+            "label": "Hear available council proposals",
+            "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],4]"
+          },
+          "message": "Heard Jagged Pellaeon and Kaelen Vanto; the proposals do not change law or public money.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "polity": "galactic_empire",
+              "siteId": "coruscant",
+              "startedYear": -14,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"re_imp_pol_grand_vizier_t20\",\"galactic_empire\",\"coruscant\",-14,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "role": "Council advisor",
+                  "occupation": "Imperial Advisory Council",
+                  "age": 40,
+                  "birthYear": -54,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 52,
+                  "birthYear": -66,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Jagged Pellaeon",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Kaelen Vanto",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              }
+            ],
+            "revision": 0,
+            "lastReview": {
+              "year": -14,
+              "revision": 0,
+              "action": "hear",
+              "actorIds": [
+                "council_116001_advisor",
+                "council_116001_comptroller"
+              ],
+              "proposals": [
+                "Protect local civilian services",
+                "Transparent accounts and independent review"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 4
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 3
+          }
+        },
+        {
+          "id": "talk:advisor",
+          "quote": {
+            "id": "talk:advisor",
+            "label": "Talk privately with Jagged Pellaeon",
+            "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+          },
+          "message": "You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "polity": "galactic_empire",
+              "siteId": "coruscant",
+              "startedYear": -14,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"re_imp_pol_grand_vizier_t20\",\"galactic_empire\",\"coruscant\",-14,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "role": "Council advisor",
+                  "occupation": "Imperial Advisory Council",
+                  "age": 40,
+                  "birthYear": -54,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  },
+                  "personality": {
+                    "key": "person/council_116001_advisor",
+                    "traits": {
+                      "sociability": 31,
+                      "empathy": 67,
+                      "ambition": 24,
+                      "caution": 32,
+                      "principle": 43,
+                      "loyalty": 72
+                    },
+                    "values": [
+                      "family",
+                      "freedom"
+                    ],
+                    "style": "appreciation",
+                    "goal": "belonging",
+                    "confidenceId": 9
+                  },
+                  "personalBond": {
+                    "owner": "char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715",
+                    "contactId": "council_116001_advisor",
+                    "identityKey": "person/council_116001_advisor",
+                    "trust": 68,
+                    "grievance": 0,
+                    "lastMeaningfulYear": -14,
+                    "confidenceKnown": false,
+                    "goalSupport": 0,
+                    "memory": [
+                      {
+                        "year": -14,
+                        "kind": "listen",
+                        "text": "You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "anchors": []
+                  },
+                  "sharedLife": {
+                    "owner": "char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715",
+                    "moments": [
+                      {
+                        "age": 45,
+                        "text": "You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "mail": {}
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 52,
+                  "birthYear": -66,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Jagged Pellaeon",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "reason": "Already spoke privately this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":-14,\"kind\":\"listen\",\"text\":\"You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Kaelen Vanto",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              }
+            ],
+            "revision": 0,
+            "lastReview": {
+              "year": -14,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 3
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          }
+        },
+        {
+          "id": "release:advisor",
+          "quote": {
+            "id": "release:advisor",
+            "label": "Release Policy adviser",
+            "detail": "End only this public council membership; the person keeps their own life and memories.",
+            "ap": 0,
+            "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+          },
+          "message": "Policy adviser membership ended. No personal relationship, payment or new office was created.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "polity": "galactic_empire",
+              "siteId": "coruscant",
+              "startedYear": -14,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"re_imp_pol_grand_vizier_t20\",\"galactic_empire\",\"coruscant\",-14,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "available": false,
+                "reason": "Vacant seat; no invented adviser."
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 52,
+                  "birthYear": -66,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "appoint:advisor:council_116001_advisor",
+                "label": "Invite Jagged Pellaeon as Policy adviser",
+                "detail": "A willing local contact with documented independent experience. No personal/public payment, no new allegiance.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",1,\"appoint:advisor:council_116001_advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":-14,\"kind\":\"listen\",\"text\":\"You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",1,\"release:comptroller\",null,[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Kaelen Vanto",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",1,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",1,\"hear\",null,[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              }
+            ],
+            "revision": 1,
+            "lastReview": {
+              "year": -14,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          }
+        },
+        {
+          "id": "appoint:advisor:council_116001_advisor",
+          "quote": {
+            "id": "appoint:advisor:council_116001_advisor",
+            "label": "Invite Jagged Pellaeon as Policy adviser",
+            "detail": "A willing local contact with documented independent experience. No personal/public payment, no new allegiance.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",1,\"appoint:advisor:council_116001_advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":-14,\"kind\":\"listen\",\"text\":\"You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+          },
+          "message": "Jagged Pellaeon accepted the policy adviser appointment. Their personal relationships and occupation remain separate.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "re_imp_pol_grand_vizier_t20",
+              "polity": "galactic_empire",
+              "siteId": "coruscant",
+              "startedYear": -14,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"re_imp_pol_grand_vizier_t20\",\"galactic_empire\",\"coruscant\",-14,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "source": "voluntary",
+                  "appointedYear": -14,
+                  "appointedRevision": 2
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Jagged Pellaeon",
+                  "role": "Council advisor",
+                  "occupation": "Imperial Advisory Council",
+                  "age": 40,
+                  "birthYear": -54,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  },
+                  "personality": {
+                    "key": "person/council_116001_advisor",
+                    "traits": {
+                      "sociability": 31,
+                      "empathy": 67,
+                      "ambition": 24,
+                      "caution": 32,
+                      "principle": 43,
+                      "loyalty": 72
+                    },
+                    "values": [
+                      "family",
+                      "freedom"
+                    ],
+                    "style": "appreciation",
+                    "goal": "belonging",
+                    "confidenceId": 9
+                  },
+                  "personalBond": {
+                    "owner": "char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715",
+                    "contactId": "council_116001_advisor",
+                    "identityKey": "person/council_116001_advisor",
+                    "trust": 68,
+                    "grievance": 0,
+                    "lastMeaningfulYear": -14,
+                    "confidenceKnown": false,
+                    "goalSupport": 0,
+                    "memory": [
+                      {
+                        "year": -14,
+                        "kind": "listen",
+                        "text": "You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "anchors": []
+                  },
+                  "sharedLife": {
+                    "owner": "char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715",
+                    "moments": [
+                      {
+                        "age": 45,
+                        "text": "You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "mail": {}
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "source": "authored",
+                  "appointedYear": -14,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Kaelen Vanto",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 52,
+                  "birthYear": -66,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "galactic_empire",
+                    "loyalty": 65,
+                    "controller": "galactic_empire",
+                    "lastYear": -14,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",2,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"voluntary\",\"appointedYear\":-14,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Jagged Pellaeon",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "reason": "Already spoke privately this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",2,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":-14,\"kind\":\"listen\",\"text\":\"You and Jagged Pellaeon agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"voluntary\",\"appointedYear\":-14,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",2,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"voluntary\",\"appointedYear\":-14,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Kaelen Vanto",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",2,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":-14,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"voluntary\",\"appointedYear\":-14,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",\"char_replay_1798859951886_050ed585-b9e8-48b0-a7cd-17e36d206715\",-14,\"[\\\"scenario\\\",\\\"re_imp_pol_grand_vizier_t20\\\",\\\"galactic_empire\\\",\\\"coruscant\\\",-14,0]\",2,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Jagged Pellaeon\",\"source\":\"voluntary\",\"appointedYear\":-14,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Kaelen Vanto\",\"source\":\"authored\",\"appointedYear\":-14,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              }
+            ],
+            "revision": 2,
+            "lastReview": {
+              "year": -14,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 160000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 1
+          }
+        }
+      ],
+      "replacement": "appoint:advisor:council_116001_advisor",
+      "heir": {
+        "id": "char_replay_1798859952103_351882ce-009f-4195-87a9-3d5027cb6272",
+        "age": 2,
+        "job": null,
+        "agenda": false,
+        "public": null
+      },
+      "exit": {
+        "year": -14,
+        "personal": 3000,
+        "public": {
+          "cash": 160000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "endingJob": null,
+        "endingAgenda": false
+      }
+    },
+    {
+      "template": "sovereign_chancellor",
+      "opening": [
+        {
+          "role": "advisor",
+          "id": "council_116001_advisor",
+          "name": "Atton Kestis",
+          "record": {
+            "role": "advisor",
+            "id": "council_116001_advisor",
+            "identityKey": "person/council_116001_advisor",
+            "name": "Atton Kestis",
+            "source": "authored",
+            "appointedYear": 5,
+            "appointedRevision": 0
+          },
+          "proposal": "Protect local civilian services"
+        },
+        {
+          "role": "comptroller",
+          "id": "council_116001_comptroller",
+          "name": "Wedge Kestis",
+          "record": {
+            "role": "comptroller",
+            "id": "council_116001_comptroller",
+            "identityKey": "person/council_116001_comptroller",
+            "name": "Wedge Kestis",
+            "source": "authored",
+            "appointedYear": 5,
+            "appointedRevision": 0
+          },
+          "proposal": "Transparent accounts and independent review"
+        }
+      ],
+      "actions": [
+        {
+          "id": "hear",
+          "quote": {
+            "id": "hear",
+            "label": "Hear available council proposals",
+            "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],4]"
+          },
+          "message": "Heard Atton Kestis and Wedge Kestis; the proposals do not change law or public money.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "nr_pol_supreme_chancellor",
+              "polity": "new_republic",
+              "siteId": "coruscant",
+              "startedYear": 5,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"nr_pol_supreme_chancellor\",\"new_republic\",\"coruscant\",5,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "role": "Council advisor",
+                  "occupation": "New Republic Council",
+                  "age": 40,
+                  "birthYear": -35,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 49,
+                  "birthYear": -44,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Atton Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Wedge Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+              }
+            ],
+            "revision": 0,
+            "lastReview": {
+              "year": 5,
+              "revision": 0,
+              "action": "hear",
+              "actorIds": [
+                "council_116001_advisor",
+                "council_116001_comptroller"
+              ],
+              "proposals": [
+                "Protect local civilian services",
+                "Transparent accounts and independent review"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 4
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 3
+          }
+        },
+        {
+          "id": "talk:advisor",
+          "quote": {
+            "id": "talk:advisor",
+            "label": "Talk privately with Atton Kestis",
+            "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],3]"
+          },
+          "message": "You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "nr_pol_supreme_chancellor",
+              "polity": "new_republic",
+              "siteId": "coruscant",
+              "startedYear": 5,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"nr_pol_supreme_chancellor\",\"new_republic\",\"coruscant\",5,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "role": "Council advisor",
+                  "occupation": "New Republic Council",
+                  "age": 40,
+                  "birthYear": -35,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  },
+                  "personality": {
+                    "key": "person/council_116001_advisor",
+                    "traits": {
+                      "sociability": 31,
+                      "empathy": 67,
+                      "ambition": 24,
+                      "caution": 32,
+                      "principle": 43,
+                      "loyalty": 72
+                    },
+                    "values": [
+                      "family",
+                      "freedom"
+                    ],
+                    "style": "appreciation",
+                    "goal": "belonging",
+                    "confidenceId": 9
+                  },
+                  "personalBond": {
+                    "owner": "char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025",
+                    "contactId": "council_116001_advisor",
+                    "identityKey": "person/council_116001_advisor",
+                    "trust": 68,
+                    "grievance": 0,
+                    "lastMeaningfulYear": 5,
+                    "confidenceKnown": false,
+                    "goalSupport": 0,
+                    "memory": [
+                      {
+                        "year": 5,
+                        "kind": "listen",
+                        "text": "You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "anchors": []
+                  },
+                  "sharedLife": {
+                    "owner": "char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025",
+                    "moments": [
+                      {
+                        "age": 36,
+                        "text": "You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "mail": {}
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 49,
+                  "birthYear": -44,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Atton Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "reason": "Already spoke privately this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":5,\"kind\":\"listen\",\"text\":\"You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Wedge Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              }
+            ],
+            "revision": 0,
+            "lastReview": {
+              "year": 5,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 3
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          }
+        },
+        {
+          "id": "release:advisor",
+          "quote": {
+            "id": "release:advisor",
+            "label": "Release Policy adviser",
+            "detail": "End only this public council membership; the person keeps their own life and memories.",
+            "ap": 0,
+            "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",0,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+          },
+          "message": "Policy adviser membership ended. No personal relationship, payment or new office was created.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "nr_pol_supreme_chancellor",
+              "polity": "new_republic",
+              "siteId": "coruscant",
+              "startedYear": 5,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"nr_pol_supreme_chancellor\",\"new_republic\",\"coruscant\",5,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "available": false,
+                "reason": "Vacant seat; no invented adviser."
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 49,
+                  "birthYear": -44,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "appoint:advisor:council_116001_advisor",
+                "label": "Invite Atton Kestis as Policy adviser",
+                "detail": "A willing local contact with documented independent experience. No personal/public payment, no new allegiance.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",1,\"appoint:advisor:council_116001_advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":5,\"kind\":\"listen\",\"text\":\"You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",1,\"release:comptroller\",null,[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Wedge Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",1,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",1,\"hear\",null,[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+              }
+            ],
+            "revision": 1,
+            "lastReview": {
+              "year": 5,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          }
+        },
+        {
+          "id": "appoint:advisor:council_116001_advisor",
+          "quote": {
+            "id": "appoint:advisor:council_116001_advisor",
+            "label": "Invite Atton Kestis as Policy adviser",
+            "detail": "A willing local contact with documented independent experience. No personal/public payment, no new allegiance.",
+            "ap": 1,
+            "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",1,\"appoint:advisor:council_116001_advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":5,\"kind\":\"listen\",\"text\":\"You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[null,\"Vacant seat; no invented adviser.\",null,null],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],2]"
+          },
+          "message": "Atton Kestis accepted the policy adviser appointment. Their personal relationships and occupation remain separate.",
+          "view": {
+            "office": {
+              "source": "scenario",
+              "jobId": "nr_pol_supreme_chancellor",
+              "polity": "new_republic",
+              "siteId": "coruscant",
+              "startedYear": 5,
+              "historyIndex": 0,
+              "key": "[\"scenario\",\"nr_pol_supreme_chancellor\",\"new_republic\",\"coruscant\",5,0]"
+            },
+            "seats": [
+              {
+                "role": "advisor",
+                "label": "Policy adviser",
+                "record": {
+                  "role": "advisor",
+                  "id": "council_116001_advisor",
+                  "identityKey": "person/council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "source": "voluntary",
+                  "appointedYear": 5,
+                  "appointedRevision": 2
+                },
+                "person": {
+                  "id": "council_116001_advisor",
+                  "name": "Atton Kestis",
+                  "role": "Council advisor",
+                  "occupation": "New Republic Council",
+                  "age": 40,
+                  "birthYear": -35,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_advisor",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  },
+                  "personality": {
+                    "key": "person/council_116001_advisor",
+                    "traits": {
+                      "sociability": 31,
+                      "empathy": 67,
+                      "ambition": 24,
+                      "caution": 32,
+                      "principle": 43,
+                      "loyalty": 72
+                    },
+                    "values": [
+                      "family",
+                      "freedom"
+                    ],
+                    "style": "appreciation",
+                    "goal": "belonging",
+                    "confidenceId": 9
+                  },
+                  "personalBond": {
+                    "owner": "char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025",
+                    "contactId": "council_116001_advisor",
+                    "identityKey": "person/council_116001_advisor",
+                    "trust": 68,
+                    "grievance": 0,
+                    "lastMeaningfulYear": 5,
+                    "confidenceKnown": false,
+                    "goalSupport": 0,
+                    "memory": [
+                      {
+                        "year": 5,
+                        "kind": "listen",
+                        "text": "You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "anchors": []
+                  },
+                  "sharedLife": {
+                    "owner": "char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025",
+                    "moments": [
+                      {
+                        "age": 36,
+                        "text": "You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty."
+                      }
+                    ],
+                    "mail": {}
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Protect local civilian services"
+              },
+              {
+                "role": "comptroller",
+                "label": "Treasury comptroller",
+                "record": {
+                  "role": "comptroller",
+                  "id": "council_116001_comptroller",
+                  "identityKey": "person/council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "source": "authored",
+                  "appointedYear": 5,
+                  "appointedRevision": 0
+                },
+                "person": {
+                  "id": "council_116001_comptroller",
+                  "name": "Wedge Kestis",
+                  "role": "Treasury comptroller",
+                  "occupation": "Public Treasury Comptroller",
+                  "age": 49,
+                  "birthYear": -44,
+                  "species": "Human",
+                  "speciesId": "human",
+                  "alive": true,
+                  "affinity": 64,
+                  "currentPlanetId": "coruscant",
+                  "currentHomeworld": "Coruscant",
+                  "birthPlanetId": "coruscant",
+                  "birthHomeworld": "Coruscant",
+                  "autonomousLife": {
+                    "contactId": "council_116001_comptroller",
+                    "track": "civic",
+                    "careerStep": 0,
+                    "yearsInRole": 0,
+                    "income": 0,
+                    "lastIncome": 0,
+                    "savings": 0,
+                    "factionId": "new_republic",
+                    "loyalty": 65,
+                    "controller": "new_republic",
+                    "lastYear": 5,
+                    "children": 0,
+                    "history": []
+                  }
+                },
+                "available": true,
+                "reason": "",
+                "proposal": "Transparent accounts and independent review"
+              }
+            ],
+            "choices": [
+              {
+                "id": "release:advisor",
+                "label": "Release Policy adviser",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",2,\"release:advisor\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"voluntary\",\"appointedYear\":5,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "talk:advisor",
+                "label": "Talk privately with Atton Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "reason": "Already spoke privately this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",2,\"talk:advisor\",[\"council_116001_advisor\",\"person/council_116001_advisor\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"trust\":68,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[{\"year\":5,\"kind\":\"listen\",\"text\":\"You and Atton Kestis agreed to spend ordinary time talking. No institutional obligation or forced loyalty.\"}],\"anchors\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"voluntary\",\"appointedYear\":5,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "release:comptroller",
+                "label": "Release Treasury comptroller",
+                "detail": "End only this public council membership; the person keeps their own life and memories.",
+                "ap": 0,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",2,\"release:comptroller\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"voluntary\",\"appointedYear\":5,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "talk:comptroller",
+                "label": "Talk privately with Wedge Kestis",
+                "detail": "An optional ordinary conversation, no institutional payment or forced loyalty.",
+                "ap": 1,
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",2,\"talk:comptroller\",[\"council_116001_comptroller\",\"person/council_116001_comptroller\",\"coruscant\",true,null,64,{\"owner\":\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"contactId\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"trust\":65,\"grievance\":0,\"lastMeaningfulYear\":5,\"confidenceKnown\":false,\"goalSupport\":0,\"memory\":[]}],[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"voluntary\",\"appointedYear\":5,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              },
+              {
+                "id": "hear",
+                "label": "Hear available council proposals",
+                "detail": "Record their independent priorities; no law, money or territory changes automatically.",
+                "ap": 1,
+                "reason": "Already heard proposals this year.",
+                "ticket": "[\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",\"char_replay_1798859952291_fa4a1a70-1fd1-45c9-9d3e-d1a9e692a025\",5,\"[\\\"scenario\\\",\\\"nr_pol_supreme_chancellor\\\",\\\"new_republic\\\",\\\"coruscant\\\",5,0]\",2,\"hear\",null,[[{\"role\":\"advisor\",\"id\":\"council_116001_advisor\",\"identityKey\":\"person/council_116001_advisor\",\"name\":\"Atton Kestis\",\"source\":\"voluntary\",\"appointedYear\":5,\"appointedRevision\":2},\"\",\"person/council_116001_advisor\",64],[{\"role\":\"comptroller\",\"id\":\"council_116001_comptroller\",\"identityKey\":\"person/council_116001_comptroller\",\"name\":\"Wedge Kestis\",\"source\":\"authored\",\"appointedYear\":5,\"appointedRevision\":0},\"\",\"person/council_116001_comptroller\",64]],1]"
+              }
+            ],
+            "revision": 2,
+            "lastReview": {
+              "year": 5,
+              "revision": 0,
+              "action": "talk",
+              "actorIds": [
+                "council_116001_advisor"
+              ],
+              "proposals": [
+                "Protect local civilian services"
+              ],
+              "ap": 1
+            }
+          },
+          "before": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 2
+          },
+          "after": {
+            "cash": 3000,
+            "public": {
+              "cash": 110000,
+              "serviceArrears": 0,
+              "salaryArrears": 0,
+              "restitutionDue": 0
+            },
+            "ap": 1
+          }
+        }
+      ],
+      "replacement": "appoint:advisor:council_116001_advisor",
+      "heir": {
+        "id": "char_replay_1798859952372_9da2dc26-8c27-4c0d-ab02-e95afa23a0b9",
+        "age": 2,
+        "job": null,
+        "agenda": false,
+        "public": null
+      },
+      "exit": {
+        "year": 5,
+        "personal": 3000,
+        "public": {
+          "cash": 110000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "endingJob": null,
+        "endingAgenda": false
+      }
+    }
+  ]
+}
