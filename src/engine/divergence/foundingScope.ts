@@ -3,7 +3,7 @@ import {namedWorldIdentity} from '../planetIdentityLore';
 
 /** Keep the actual bounded founding record, not legacy guessed territory. A
  * later occupation change may end local exposure without erasing the history. */
-export function readFoundingScope(alt:AlternateEraState|undefined){
+export function readFoundingScope(alt:AlternateEraState|null|undefined){
  const r=alt?.foundingScope;
  if(!alt||!r||r.sourceId!==alt.id||r.year!==alt.divergedYear||r.eraId!==alt.baseEraId||r.factionId!==alt.rulingFactionId||
   !Number.isSafeInteger(r.year)||!Number.isSafeInteger(r.endsYear)||r.endsYear-r.year<12||r.endsYear-r.year>27||(r.endsYear-r.year-12)%3!==0||
