@@ -9,7 +9,8 @@ import { getJobMinimumAge } from './ageAndRoleGates';
 import { interviewBrief, activeEmployer, careerNetwork,syncCareerNetwork } from './careerNetwork';
 import { getJobById, checkJobMinigameEligibility } from './catalogIndex';
 import {getRequiredPlanetsForJob} from './jobLocation';
-import type { CharacterState } from './types';
+import {canonicalCareerEmployerKey} from './careerStationCore';
+import type { CharacterState,GameCatalog,JobData } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');
 const base=createCharacter(catalog,{name:'Craft QA',startingAge:30,eraId:'clone_wars',factionId:'galactic_republic'},()=>.5);
@@ -22,6 +23,21 @@ function documentedRole(id:string,age=30):CharacterState{
  const p=getRequiredPlanetsForJob(job,catalog)[0]?.id??raw.currentPlanetId;
  const s:CharacterState={...raw,age,currentPlanetId:p,factionId:job.faction,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:raw.currentYear,endYear:null,yearsServed:0}]};
  return age>=18?syncCareerNetwork(s,catalog):s;
+}
+/** Matrix-only controlled existing appointment; every row uses its own
+ * canonical legal station, species/origin and dated history. No grade or
+ * successful operation is injected; this checks the actual available slates. */
+function matrixRole(job:JobData,c:GameCatalog,eraId:string,age:number):CharacterState{
+ const era=c.eras.find(e=>e.id===eraId)!;
+ const planet=getRequiredPlanetsForJob(job,c)[0]??c.planets.find(p=>p.id==='coruscant')??c.planets[0];
+ assert.ok(planet,job.id);
+ const raw=role(job.id);
+ const sp=era.speciesPool.find(x=>job.requirements.species?.includes(x.id))??era.speciesPool.find(x=>x.id==='human')??era.speciesPool[0];
+ const speciesId=job.requirements.species?.length?(job.requirements.species.includes(sp.id)?sp.id:job.requirements.species[0]):sp.id;
+ const s:CharacterState={...raw,eraId:era.id,currentYear:era.startYear,age,currentPlanetId:planet.id,birthPlanetId:planet.id,homeworld:planet.name,speciesId,speciesName:sp.name,originId:job.requirements.originId??raw.originId,factionId:job.faction,
+ careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:era.startYear,endYear:null,yearsServed:0}],careerNetwork:undefined};
+ if(age<18)return s;
+ return {...s,careerNetwork:{owner:s.id,records:[],serviceReceipts:{},assignedYear:s.currentYear,active:{...canonicalCareerEmployerKey(job,planet.id),name:'Documented catalog fixture'}}};
 }
 const fill=(state:CharacterState,count=1)=>{
  let s=state;
@@ -69,10 +85,11 @@ test('all era registries have matching specialty and rank-band qualification pla
  for(const era of BASE_CATALOG.eras){
   const c=buildCatalogForEra(era.id);
   for(const job of c.jobs){
-   const s={...role(job.id),eraId:era.id,age:Math.max(30,job.requirements.minAge??job.requirements.min_age??18)};
+   const s=matrixRole(job,c,era.id,Math.max(30,job.requirements.minAge??job.requirements.min_age??18));
    const q=getProfessionMastery(s,c);
    if(!q)continue;
    count++;titles.add(q.title);specialties.add(q.specialty);
+   assert.ok(q.appointmentConfirmed,job.id+' no documented actual assessment station');
    assert.equal(q.jobId,job.id);assert.equal(q.cases.length,2);
    assert.ok(q.required>=2&&q.required<=6);
    assert.ok(q.cases[1].threshold>q.cases[0].threshold);
@@ -82,7 +99,8 @@ test('all era registries have matching specialty and rank-band qualification pla
    assert.ok(ops.length>0&&games.length>0,job.id);
    if(job.rankTier>=6)assert.ok(q.missing.some(s=>s.includes('Exemplary')));
    if(getJobMinimumAge(job)<18){
-     const trainee={...s,age:getJobMinimumAge(job)};const y=getProfessionMastery(trainee,c)!;youthCount++;
+     const trainee=matrixRole(job,c,era.id,getJobMinimumAge(job));const y=getProfessionMastery(trainee,c)!;youthCount++;
+     assert.ok(y?.appointmentConfirmed,job.id+' no documented supervised training');
      assert.ok(y?.youth&&y.key.startsWith('youth:'),job.id);
      assert.ok(y.cases.every(option=>option.failRep===0&&option.label.includes('instructor')),job.id);
      const youthGames=getMinigamesForJob(job,c).filter(game=>checkJobMinigameEligibility(trainee,game,c).eligible);
@@ -91,7 +109,7 @@ test('all era registries have matching specialty and rank-band qualification pla
    }
   }
  }
- assert.ok(count>9500,count.toString());assert.ok(titles.size>=90,titles.size.toString());assert.equal(specialties.size,30);
+ assert.equal(count,12652);assert.equal(youthCount,866);assert.ok(titles.size>=90,titles.size.toString());assert.equal(specialties.size,30);
  const authored=new Set<string>();
  for(const specialty of specialties)for(let band=0;band<5;band++){
    const c=getMasteryCase(specialty,band);assert.ok(c.situation.length>35&&c.review.length>10&&c.demonstration.length>10);
