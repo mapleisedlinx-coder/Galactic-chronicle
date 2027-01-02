@@ -7,6 +7,7 @@ import { makeWorldCondition } from '../livingGalaxy/world';
 import { ensureLivingGalaxy5 } from '../livingGalaxy/initialState';
 import { sovereignScenarioDefinition, sovereignAppointment, validSovereignSituation, type SovereignScenarioRecord, type SovereignTemplateId, type SovereignSituationId } from './model';
 import { initializeSovereignTreasury } from './treasury';
+import {initializeSovereignCouncil} from '../sovereignCouncil';
 
 /** Explicit scenario constitution. No earned career history, reward, tenure, or election is invented. */
 export function finishSovereignReplayStart(s:CharacterState,c:GameCatalog,templateId:SovereignTemplateId,situation:SovereignSituationId,rng:RngFn):CharacterState{
@@ -40,5 +41,5 @@ export function finishSovereignReplayStart(s:CharacterState,c:GameCatalog,templa
   chronicle:prependChronicle(entry,s.chronicle)};
  next=recordCareerHire(s,next,c,job);
  if(!sovereignAppointment(next,c))throw Error('The current office is not lawful at the scenario seat.');
- return initializeSovereignTreasury(next);
+ return initializeSovereignTreasury(initializeSovereignCouncil(next,c));
 }

@@ -42,12 +42,10 @@ export function getDynastyInheritancePreview(
   const inheritedCreditPct = Math.min(95, 60 + lawVaultBonus);
   const inheritedRepPct = 50;
   const rawInheritedCredits = Math.round(Math.max(0, state.credits) * (inheritedCreditPct / 100));
-  const inheritedCredits =
-    state.credits >= 500 ? Math.max(500, rawInheritedCredits) : rawInheritedCredits;
+  const inheritedCredits = Math.min(Math.max(0,state.credits),rawInheritedCredits);
 
   const inheritedItems = exp.forgedArsenal.filter((item) => item.vaultedAsHeirloom);
-  const flagshipId =
-    exp.dynastyVault.vaultedFlagshipId ?? state.ownedStarshipIds?.[0] ?? null;
+  const flagshipId = (exp.dynastyVault.vaultedFlagshipId&&state.ownedStarshipIds.includes(exp.dynastyVault.vaultedFlagshipId)?exp.dynastyVault.vaultedFlagshipId:state.ownedStarshipIds?.[0])??null;
   const flagshipDef = flagshipId
     ? catalog.starships.find((s) => s.id === flagshipId)
     : null;
@@ -148,13 +146,13 @@ export function createHeirFromDynastyVault(
   const willPlan = parentState.everydayExpanded?.estateWillPlan;
   const eldestBonus =
     willPlan === 'eldest_heir_vault' ? Math.round(preview.inheritedCredits * 0.15) : 0;
-  const finalCredits = preview.inheritedCredits + eldestBonus;
+  const finalCredits = Math.min(Math.max(0,parentState.credits),preview.inheritedCredits + eldestBonus);
   const inheritedInst = (() => {
     const base = inheritLegacyInstitutionForHeir(parentState);
     if (!base) return undefined;
-    return willPlan === 'institution_endowment'
-      ? { ...base, treasury: base.treasury + 10000 }
-      : base;
+    // The hypothetical branch may carry an existing private institution, not
+    // fabricate a public/private endowment from an unallocated balance.
+    return base;
   })();
 
   const heirState: CharacterState = {
@@ -230,15 +228,7 @@ export function createHeirFromDynastyVault(
     learnedForcePowerIds: [],
     currentJobId: null,
     yearsInCurrentJob: 0,
-    highestRankTier: Math.max(
-      1,
-      parentState.heirAppointedTier ?? 1,
-      (parentState.highestRankTier ?? 1) >= 20
-        ? 10
-        : (parentState.highestRankTier ?? 1) >= 18
-          ? 8
-          : 1
-    ),
+    highestRankTier: 1,
     retirement: null,
     careerHistory: [],
     activeEducation: null,
@@ -279,6 +269,11 @@ export function createHeirFromDynastyVault(
     sovereigntyActionsUsedThisYear: [],
     sovereigntyActionCooldowns: {},
     heirAppointedTier: undefined,
+    dynasticSuccessionLaw:undefined,
+    sovereignScenario:undefined,
+    sovereignTreasury:undefined,
+    sovereignCouncil:undefined,
+    sovereignAgenda:undefined,
     crimeNotoriety: 0,
     criminalRecord: 0,
     politicalCorruption: 0,

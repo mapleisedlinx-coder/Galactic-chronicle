@@ -17,6 +17,7 @@ import { getEraAdjustedTravelCost } from './livingHistory';
 import { regionalPassengerRestriction } from './simulation/travel';
 import { assessWorldRegime } from './worldStoryEngine';
 import {sovereignScenarioRecord} from './sovereignScenario/model';
+import {readSovereignCouncil,councilMemberAt} from './sovereignCouncilModel';
 import {activePredecessorDetention,readPredecessorDetention} from './dynasty/predecessorDetention';
 
 const tracks = {
@@ -76,7 +77,9 @@ export function documentedContactAffiliation(s:Life,c:GameCatalog,r:Person):stri
   const service=r.serviceIdentity;
   if(service&&['ready','wounded'].includes(service.status)&&service.tours>0&&service.factionId&&(!profile||profile.factionId===service.factionId)&&eraFaction(s,c,service.factionId)&&service.factionId!=='independent_civilian')return service.factionId;
   const council=sovereignScenarioRecord(s);
-  if(council&&council.endedYear===undefined&&council.councilIds.some((id,i)=>id===r.id&&r.role===(i===0?'Council advisor':'Treasury comptroller'))&&r.currentPlanetId===council.siteId&&profile?.factionId===council.factionId&&eraFaction(s,c,council.factionId))return council.factionId;
+  const councilEpisode=readSovereignCouncil(s)?.episodes.find(e=>e.office.source==='scenario'&&e.office.jobId===council?.jobId);
+  const actualAuthored=councilEpisode?(['advisor','comptroller'] as const).some(role=>{const m=councilMemberAt(councilEpisode,role);return m?.source==='authored'&&m.id===r.id&&m.identityKey===identityFor(r).key;}):s.sovereignCouncil===undefined&&!!council?.councilIds.some((id,i)=>id===r.id&&r.role===(i===0?'Council advisor':'Treasury comptroller'));
+  if(council&&council.endedYear===undefined&&actualAuthored&&r.currentPlanetId===council.siteId&&profile?.factionId===council.factionId&&eraFaction(s,c,council.factionId))return council.factionId;
 }
 const nonHuman=(r:Person)=>r.speciesId==='droid'||r.species?.toLowerCase()==='droid';
 function readOrCreate(s:Life,r:Person,c:GameCatalog,planetId:string,age:number):ContactLife {

@@ -1,3 +1,4 @@
+import {sanitizeSovereignCouncil} from '../sovereignCouncilModel';
 import {readHistoricalCrossroads} from '../historicalCrossroadsModel';
 import {restoreCareerDisruptions} from '../careerDisruptionRecords';
 import { readPromotionGoal } from '../promotionGoal';
@@ -500,6 +501,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
   const safe = restoreGuardianRescue(sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps({...aligned.state,guardianRescueReceipts:readGuardianReceipts(parsed.guardianRescueReceipts,aligned.state)}),undefined,aligned.discarded)));
   safe.historicalCrossroads=readHistoricalCrossroads(safe);
+  safe.sovereignCouncil=sanitizeSovereignCouncil(safe);
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

@@ -105,6 +105,7 @@ import type { RealEstateState, UnderworldCantinaState, YouthFocusTrackId } from 
 import type { ActiveScenarioProgress, DeepLifeState, SandboxRulesConfig, WorldStoryState } from './world';
 
 export interface CharacterState {
+  sovereignCouncil?: import('../sovereignCouncilModel').SovereignCouncilBook;
   sovereignScenario?: import("../sovereignScenario/model").SovereignScenarioRecord;
   replay?: import("../replay/model").ReplayRun;
   unwrittenPaths?: import("../unwritten/model").UnwrittenBook;

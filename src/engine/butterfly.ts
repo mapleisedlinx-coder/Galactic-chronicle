@@ -1,3 +1,4 @@
+import {forkSovereignCouncil} from './sovereignCouncilModel';
 import {forkHistoricalCrossroads} from './historicalCrossroadsModel';
 import {forkEraPrologueRecords} from './eraPrologues';
 import {forkCareerDisruptions} from './careerDisruptionRecords';
@@ -114,6 +115,7 @@ export function forkLife(current: Life, source: SaveSlotId, point: Checkpoint, n
   const replay=replayRun(before);
   if(replay)life.replay={...replay,route:timeline.id};
   life.sovereignScenario=forkSovereignScenario(before,life);
+  life.sovereignCouncil=forkSovereignCouncil(before,life);
   life.sovereignTreasury=forkSovereignTreasury(before,life);
   life.apexPromotionProof=forkCareerProof(before,life);
   life.professionMastery=forkProfessionMastery(before,life);
