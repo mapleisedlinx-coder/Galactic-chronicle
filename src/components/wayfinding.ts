@@ -6,6 +6,7 @@ import { createContext, useMemo } from 'react';
 import { actionLocations } from '../engine/locations';
 import type { CharacterState, GameCatalog } from '../engine/types';
 import { canAdoptOuterRimAlias } from '../engine/recoveryArcs';
+import {activeAssetBuybacks} from '../engine/assetBuybackQuote';
 import { routes } from '../engine/wayfinder';
 import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation';
 import { classifyMilitaryCareer, getJobById } from '../engine/engine';
@@ -129,7 +130,7 @@ export function useDirectory(
           if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
           if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
           if (key === 'frontlines' && !(s.frontlines || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16))) return 'Join active service at age 16+';
-          if (key === 'recovery' && !s.pendingCourtMartial && !s.pendingAssetBuybacks?.length &&
+          if (key === 'recovery' && !s.pendingCourtMartial && !activeAssetBuybacks(s).length &&
             !s.lastingScars?.length && !s.outerRimAlias?.active && !canAdoptOuterRimAlias(s).eligible)
             return 'No active recovery options';
           if (key === 'tribunal' && !s.pendingCourtMartial) return 'No pending summons';

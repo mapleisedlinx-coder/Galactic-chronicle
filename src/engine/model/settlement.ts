@@ -86,6 +86,8 @@ export interface RealEstateState {
   lastHouseholdActivityYear: number | null;
   sharedDinnersHosted: number;
   totalRentCollected: number;
+  /** Latest settled siege wear, source-bound and bounded per existing deed. */
+  lastSiegeWear?: {year:number;entries:Array<{propertyId:string;planetId:string;causeId:string;label:string;loss:number}>};
 }
 
 export interface ShipRoomUpgradeDef {

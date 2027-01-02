@@ -1,6 +1,10 @@
 import {creditDebt,debtShape,newCreditLoan,recordCreditTransaction,creditTotal,creditMoney,creditRoute,creditRecoveryPolicy,MAX_CREDIT_CASH,overdraftReview,overdraftCovered} from './creditBook';
 import {getLifeDifficulty} from './difficulty';
 import {lifeDecisionBusy} from './lifeAvailability';
+import {sanitizeAnnualReceipt} from './annualReceipt';
+import {verifiedCareerStation} from './careerStationCore';
+import {catalogForCharacter} from './governance/registry';
+import {getJobCatalogIndices} from './catalogJobLookup';
 import { prependChronicle } from './chronicle/entries';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
@@ -15,6 +19,7 @@ import type {
   CreditSinkActionId,
   DebtAndCreditSinkState,
   EventData,
+  GameCatalog,
   LoanOfferDef,
   LoanOfferId,
 } from './types';
@@ -282,7 +287,22 @@ export interface LoanOfferStatus {
   alreadyActive: boolean;
 }
 
-export function getLoanOffersForCharacter(state: CharacterState): LoanOfferStatus[] {
+function creditActionBusy(s:CharacterState){return lifeDecisionBusy(s)||!!s.pendingProceduralEvent;}
+/** Only personal signed annual earnings or an actual current catalog appointment
+ * can support commercial credit. A title, duplicate history row or foreign
+ * employer does not certify two years of employment. */
+function commercialCreditEvidence(s:CharacterState,raw?:GameCatalog){
+ const b=s.lastBudget,r=b?.year===s.currentYear?sanitizeAnnualReceipt(b.receipt,s.id,s.currentYear,b.actual):undefined;
+ const earned=r?.lines.filter(l=>['salary','pension','business-dividend'].includes(l.sourceId)).reduce((n,l)=>n+Math.max(0,l.amount),0)??0;
+ const c=raw?catalogForCharacter(raw,s):undefined;
+ const job=c&&s.currentJobId?getJobCatalogIndices(c.jobs).jobsById.get(s.currentJobId):undefined;
+ const station=c?verifiedCareerStation(s,c,job):undefined;
+ const row=station?s.careerHistory[station.historyIndex]:undefined;
+ const service=!!row&&row.source!=='sovereign-scenario'&&Number.isSafeInteger(row.yearsServed)&&row.yearsServed>=2&&
+   s.yearsInCurrentJob>=2&&row.yearsServed<=s.currentYear-row.startYear&&s.yearsInCurrentJob<=s.currentYear-row.startYear;
+ return {earned,service,station:station?{jobId:station.job.id,employerId:station.employer.id,startedYear:station.startedYear,historyIndex:station.historyIndex}:undefined};
+}
+export function getLoanOffersForCharacter(state: CharacterState,catalog?:GameCatalog): LoanOfferStatus[] {
   const debt = creditDebt(state);
   const currentRep = state.factionRep[state.factionId] ?? 0;
   return getLoanCatalog().map((offer) => {
@@ -290,12 +310,11 @@ export function getLoanOffersForCharacter(state: CharacterState): LoanOfferStatu
     const alreadyActive = debt.activeLoans.some((l) => l.source!=='emergency-war-bond'&&l.offerId === offer.id);
     if (!state.alive) reasons.push('Character is deceased');
     if(!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH||state.credits+offer.principal>MAX_CREDIT_CASH)reasons.push('Invalid household balance.');
-    if (lifeDecisionBusy(state)) reasons.push('Resolve the current mandatory decision before borrowing.');
+    if (creditActionBusy(state)) reasons.push('Resolve the current mandatory decision before borrowing.');
     if (debt.quarantinedLoans?.length) reasons.push('Unverified credit records require review.');
     if (offer.id==='coronet_merchant_note') {
-      const r=state.lastBudget?.receipt,earned=r?.ownerId===state.id&&r.year===state.currentYear?r.lines.filter(l=>['salary','pension','business-dividend'].includes(l.sourceId)).reduce((n,l)=>n+Math.max(0,l.amount),0):0;
-      const actualService=state.careerHistory.some(h=>h.source!=='sovereign-scenario'&&h.jobId===state.currentJobId&&h.endYear===null&&h.yearsServed>=2);
-      if(earned<5000&&!actualService)reasons.push('Requires documented recent private earnings or two actual years in the current career.');
+      const evidence=commercialCreditEvidence(state,catalog);
+      if(evidence.earned<5000&&!evidence.service)reasons.push('Requires documented recent private earnings or two actual years in the current career.');
       if(debt.activeLoans.some(l=>l.restructure||l.yearsElapsed>=3))reasons.push('Resolve outstanding recovery or delinquency first.');
     }
     const last=debt.creditBook?.lastRestructureYear??state.deepLife?.lastBankruptcyYear;
@@ -327,24 +346,24 @@ export interface LoanActionQuote {
 function quoteIdentity(s:CharacterState,debt:DebtAndCreditSinkState){
  return {owner:s.id,route:creditRoute(s),year:s.currentYear,serial:debt.creditBook!.revision,openingCredits:creditMoney(s.credits),openingPrincipal:creditTotal(debt.activeLoans)};
 }
-function creditSignature(s:CharacterState,debt:DebtAndCreditSinkState){
- return JSON.stringify([debt.creditBook!.nextIssue,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.totalPaid,l.annualInterestRate,l.yearsElapsed,l.restructure]),s.credits,s.factionId,s.factionRep[s.factionId],s.age,getLifeDifficulty(s),lifeDecisionBusy(s),debt.quarantinedLoans?.length??0]);
+function creditSignature(s:CharacterState,debt:DebtAndCreditSinkState,catalog?:GameCatalog,commercial=false){
+ return JSON.stringify([debt.creditBook!.nextIssue,debt.activeLoans.map(l=>[l.loanId,l.principalRemaining,l.totalPaid,l.annualInterestRate,l.yearsElapsed,l.restructure]),s.credits,s.factionId,s.factionRep[s.factionId],s.age,getLifeDifficulty(s),creditActionBusy(s),debt.quarantinedLoans?.length??0,commercial?commercialCreditEvidence(s,catalog):null]);
 }
-export function quoteTakeLoan(s:CharacterState,offerId:LoanOfferId):LoanActionQuote{
- const d=creditDebt(s),i=quoteIdentity(s,d),offer=getLoanOffersForCharacter(s).find(o=>o.offer.id===offerId);
+export function quoteTakeLoan(s:CharacterState,offerId:LoanOfferId,catalog?:GameCatalog):LoanActionQuote{
+ const d=creditDebt(s),i=quoteIdentity(s,d),offer=getLoanOffersForCharacter(s,catalog).find(o=>o.offer.id===offerId);
  const amount=offer?.offer.principal??0,eligible=!!offer?.eligible;
- return {...i,kind:'borrow',offerId,amount,closingCredits:creditMoney(i.openingCredits+amount),closingPrincipal:creditMoney(i.openingPrincipal+amount),eligible,reason:eligible?null:offer?.reasons[0]??'Loan unavailable.',signature:creditSignature(s,d)};
+ return {...i,kind:'borrow',offerId,amount,closingCredits:creditMoney(i.openingCredits+amount),closingPrincipal:creditMoney(i.openingPrincipal+amount),eligible,reason:eligible?null:offer?.reasons[0]??'Loan unavailable.',signature:creditSignature(s,d,catalog,offerId==='coronet_merchant_note')};
 }
 export function quoteRepayLoan(s:CharacterState,loanId:string,mode:'quarter'|'full'):LoanActionQuote{
  const d=creditDebt(s),i=quoteIdentity(s,d),target=d.activeLoans.find(l=>l.loanId===loanId);
  const validMode=mode==='quarter'||mode==='full';
  const amount=!target||!validMode?0:mode==='full'?target.principalRemaining:Math.min(target.principalRemaining,Math.max(250,Math.ceil(target.principalRemaining*.25)));
- const reason=!Number.isFinite(s.credits)||Math.abs(s.credits)>MAX_CREDIT_CASH?'Invalid household balance.':lifeDecisionBusy(s)?'Resolve the current mandatory decision before servicing loans.':!target?'Active loan not found.':!validMode?'Unknown repayment option.':s.credits<amount?`Need ${amount.toLocaleString()} credits to make this payment.`:null;
+ const reason=!Number.isFinite(s.credits)||Math.abs(s.credits)>MAX_CREDIT_CASH?'Invalid household balance.':creditActionBusy(s)?'Resolve the current mandatory decision before servicing loans.':s.age<18?'Loan servicing requires Age 18+.':!target?'Active loan not found.':!validMode?'Unknown repayment option.':s.credits<amount?`Need ${amount.toLocaleString()} credits to make this payment.`:null;
  return {...i,kind:'repay',loanId,mode,amount,closingCredits:creditMoney(i.openingCredits-amount),closingPrincipal:creditMoney(i.openingPrincipal-amount),eligible:!reason,reason,signature:creditSignature(s,d)};
 }
 function sameQuote(a:LoanActionQuote,b:LoanActionQuote){return Object.keys(a).every(k=>a[k as keyof LoanActionQuote]===b[k as keyof LoanActionQuote]);}
-export function takeLoan(state:CharacterState,offerId:LoanOfferId,expected?:LoanActionQuote):{state:CharacterState;success:boolean;message:string}{
- const q=quoteTakeLoan(state,offerId),debt=creditDebt(state),loan=newCreditLoan(state,'ordinary-note',offerId,debt);
+export function takeLoan(state:CharacterState,offerId:LoanOfferId,expected?:LoanActionQuote,catalog?:GameCatalog):{state:CharacterState;success:boolean;message:string}{
+ const q=quoteTakeLoan(state,offerId,catalog),debt=creditDebt(state),loan=newCreditLoan(state,'ordinary-note',offerId,debt);
  if(!q.eligible||!loan||expected&&!sameQuote(q,expected))return {state,success:false,message:q.reason??'Loan terms changed. Review the current quote.'};
  const nextCredits=q.closingCredits;
  const msg=`Borrowed ${q.amount.toLocaleString()} credits via ${loan.title} (${Math.round(loan.annualInterestRate*100)}% APR).`;
@@ -373,12 +392,18 @@ export interface CreditSinkActionStatus {
   eligible: boolean;
   reasons: string[];
   usedThisYear: boolean;
+  maximumCost:number;
+  protectedReserve:number;
 }
 
 export function getCreditSinkActionsForCharacter(
   state: CharacterState
 ): CreditSinkActionStatus[] {
-  const debt = ensureDebtState(state);
+  const debt = creditDebt(state);
+  const recovery=getCreditRecovery(state);
+  const last=debt.creditBook?.lastRestructureYear??state.deepLife?.lastBankruptcyYear;
+  const protectedReserve=state.age>=18&&(recovery.delinquent>0||recovery.restructured>0||recovery.quarantined>0||
+    recovery.overdraftCoveredRemaining>0||last!=null&&state.currentYear-last<5)?recovery.protectedReserve:0;
   const stage: 'childhood' | 'adulthood' = state.age < 18 ? 'childhood' : 'adulthood';
   return getCreditSinkActionsCatalog()
     .filter((a) => a.stage === stage)
@@ -390,15 +415,18 @@ export function getCreditSinkActionsForCharacter(
       if (state.prison) reasons.push('Unavailable while incarcerated');
       if (state.age < action.minAge) reasons.push(`Requires Age ${action.minAge}+`);
       if (state.age > action.maxAge) reasons.push(`Youth-only (Ages ${action.minAge}–${action.maxAge})`);
+      if (creditActionBusy(state)) reasons.push('Resolve the current mandatory decision before optional spending.');
       if (usedThisYear) reasons.push('Done this year');
-      if (state.credits < action.cost) {
-        reasons.push(`Need ${action.cost.toLocaleString()} cr`);
+      const maximumCost=action.cost+(action.riskChance>0?Math.max(0,action.extraLossMax):0);
+      if(!Number.isFinite(state.credits)||Math.abs(state.credits)>MAX_CREDIT_CASH)reasons.push('Invalid household balance.');
+      else if(state.credits<maximumCost+protectedReserve){
+        reasons.push(`Need ${maximumCost.toLocaleString()} cr for the maximum risk${protectedReserve?' and '+protectedReserve.toLocaleString()+' cr protected hardship reserve':''}.`);
       }
       return {
         action,
         eligible: reasons.length === 0,
         reasons,
-        usedThisYear,
+        usedThisYear,maximumCost,protectedReserve,
       };
     });
 }
@@ -430,22 +458,24 @@ export function executeCreditSinkAction(
 
   const action = status.action;
   const debt = ensureDebtState(state);
-  const riskTriggered = rng() * 100 < action.riskChance;
+  // Bound provider draws to their documented domain, including test/replay sources.
+  const draw=()=>{const n=rng();return Number.isFinite(n)?Math.max(0,Math.min(1-Number.EPSILON,n)):0;};
+  const riskTriggered = draw() * 100 < action.riskChance;
   const extraSpan = Math.max(0, action.extraLossMax - action.extraLossMin);
   const extraLoss = riskTriggered
-    ? action.extraLossMin + Math.floor(rng() * (extraSpan + 1))
+    ? action.extraLossMin + Math.floor(draw() * (extraSpan + 1))
     : 0;
 
   let payout = 0;
   let outcome: 'win' | 'loss' | 'spent' = riskTriggered ? 'loss' : 'spent';
   if (!riskTriggered && action.winPayoutMin && action.winPayoutMax) {
     const winSpan = Math.max(0, action.winPayoutMax - action.winPayoutMin);
-    payout = action.winPayoutMin + Math.floor(rng() * (winSpan + 1));
+    payout = action.winPayoutMin + Math.floor(draw() * (winSpan + 1));
     outcome = 'win';
   }
 
   const creditsDelta = payout - action.cost - extraLoss;
-  const nextCredits = state.credits + creditsDelta;
+  const nextCredits = creditMoney(state.credits + creditsDelta);
   const sinkScaled = applyScaledStatMods(state, {
     morale: riskTriggered
       ? -Math.max(3, Math.ceil((action.moraleDelta ?? 4) / 2))

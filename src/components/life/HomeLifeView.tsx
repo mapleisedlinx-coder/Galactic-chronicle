@@ -8,15 +8,17 @@ import {
   getAnnualEconomyBreakdown,
   getSpouseCareerInfo,
   getSpouseHouseholdIncome,
-  selectHousingTier,
   quoteHousingTierChange,
 } from '../../engine/engine';
+import {propertyResidencePlanet} from '../../engine/propertyIntegrity';
+import {useGameState} from '../../context/GameStateContext';
+import {executeHousingTierChange} from '../../engine/simulation/housingQuote';
 import { CollapsibleSection } from '../CollapsibleSection';
 import { RealEstateAndHouseholdSection } from '../RealEstateAndHouseholdSection';
 import { HousingIllustration } from '../HousingIllustration';
 import { AnnualReceiptCard } from '../AnnualReceiptCard';
 import { HomeShowcase } from '../HomeShowcase';
-import { getPropertyAnnualYieldAndBonuses,housingPressureQuote } from '../../engine/realEstateHousehold';
+import { getPropertyAnnualYieldAndBonuses,housingPressureQuote,ensureRealEstateState } from '../../engine/realEstateHousehold';
 import { LifeHealthSection } from '../LifeHealthSection';
 import { PlanetaryLivingAlmanacCard } from '../PlanetaryLivingAlmanacCard';
 import { LocalChapterCard } from '../LocalChapterCard';
@@ -50,7 +52,10 @@ export function HomeLifeView({ panel }: { panel: Props }) {
     clinicCard,
   } = panel;
 
+  const {latestStateRef}=useGameState();
   const primaryHome = getPropertyAnnualYieldAndBonuses(state).primaryHome;
+  const re=ensureRealEstateState(state);
+  const designatedHome=re.properties.find(p=>p.id===re.primaryPropertyId&&p.mode==='residence'&&p.planetId===propertyResidencePlanet(state));
   const housingPressure=housingPressureQuote(state);
   const budget = activeTile==='living' && state.age>=ADULT_AGE ? getAnnualEconomyBreakdown(state,catalog,true) : undefined;
 
@@ -136,10 +141,10 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                     <HousingIllustration listingId={primaryHome?.listingId} tierId={housingTier.id} label={primaryHome?.name ?? housingTier.name} compact />
                     <span className="text-xs text-[#CBD5E1]">{primaryHome?.name ?? housingTier.name}</span>
                   </div>
-                  {primaryHome&&<p className="text-xs text-[#A9B9CB]">This listing at your household address is a recorded deed or lease. A visit does not transfer the household address; other property locations do not replace the household rent. Review its actual terms in Real Estate &amp; Homes; changing your housing tier alone does not automatically sell or terminate it.</p>}
+                  {primaryHome&&<p className="text-xs text-[#A9B9CB]">This listing at your household address is a recorded deed or lease. A visit does not transfer the household address; other property locations do not replace the household rent. Review its actual terms in Real Estate &amp; Homes; choosing independent accommodation leaves the current occupancy but does not sell or terminate the deed or lease.</p>}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                     {HOUSING_TIERS.map((tier) => {
-                      const active = (state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth')===tier.id;
+                      const active = !designatedHome&&(state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth')===tier.id;
                       const quote = quoteHousingTierChange(state,tier.id,catalog);
                       const disabled = active || !quote.eligible;
                       const rentDelta = quote.projectedAnnualHousing - quote.currentAnnualHousing;
@@ -149,7 +154,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                           type="button"
                           data-testid={`housing-tier-${tier.id}`}
                           disabled={disabled}
-                          onClick={() => runExpansion(selectHousingTier(state, tier.id, catalog), 'credits')}
+                          onClick={() => {const latest=latestStateRef.current;if(latest)runExpansion(executeHousingTierChange(latest,quote,catalog),'credits');}}
                           className={`min-h-[44px] rounded-lg border p-2.5 text-left transition-colors ${
                             active
                               ? 'border-[#E0A43E] bg-[#1D180F] text-white'
@@ -169,6 +174,7 @@ export function HomeLifeView({ panel }: { panel: Props }) {
                           {!active && (
                             <div className={`font-mono-tabular text-[10px] mt-0.5 ${!quote.eligible ? 'text-[#FCA5A5]' : rentDelta <= 0 ? 'text-[#86EFAC]' : 'text-[#F4D18C]'}`}>
                               <p>{!quote.eligible?quote.reason:quote.deposit===0?'No move-in deposit':`Move-in deposit: ${quote.deposit.toLocaleString()} cr`}</p>
+                              {designatedHome&&quote.eligible&&<p>Choose independent accommodation; current deed/lease retained.</p>}
                               {quote.eligible&&<p>{rentDelta===0?'Same annual tier rent':`${rentDelta>0?'+':''}${rentDelta.toLocaleString()} cr/yr tier rent`}</p>}
                               {quote.retainsProperty&&<p className="text-[#A9B9CB]">Existing property commitments remain; property net {quote.separatePropertyNet.toLocaleString()} cr/yr.</p>}
                             </div>

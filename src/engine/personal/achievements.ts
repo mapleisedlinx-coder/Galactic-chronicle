@@ -1,3 +1,4 @@
+import {hasActiveMedicalInsurance} from './insuranceCoverage';
 import {isReplayLife} from '../replay/model';
 import {tickReplayProgress} from '../replay/progress';
 import type { ActiveScenarioProgress, CharacterState, DeepLifeState, SandboxRulesConfig } from '../types';
@@ -188,7 +189,7 @@ export function evaluateLifetimeAchievements(
   check('ach_titled_legend', Boolean(dl.equippedEpithetId));
   check('ach_plague_survivor', dl.curedIllnessCount >= 1);
   check('ach_clean_slate', dl.rehabCompletedCount >= 1 || (dl.lastWellnessYear !== null && dl.stress <= 15));
-  check('ach_insured_mogul', dl.activeInsuranceIds.length >= 1);
+  check('ach_insured_mogul', hasActiveMedicalInsurance(state));
   check('ach_phoenix_bankruptcy', dl.bankruptciesFiled >= 1);
   check('ach_guided_heir', Object.keys(dl.childFocusById).length >= 1);
   check('ach_family_keeper', dl.parentCareCount >= 1 || dl.siblingReconcileCount >= 1);

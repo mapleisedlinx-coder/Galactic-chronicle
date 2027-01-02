@@ -1,3 +1,4 @@
+import { assetSaleQuote } from '../engine/simulation/assets';
 import { InventoryItemArt } from './InventoryItemArt';
 import { relationshipOffer } from '../engine/yearChoices';
 import { FreeAlternative } from './FreeAlternative';
@@ -417,7 +418,7 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
               {catalog.life.assets
                 .filter((a) => state.ownedAssetIds.includes(a.id) && (assetFilter === 'all' || a.type === assetFilter))
                 .map((asset) => {
-                  const resale = Math.round(asset.price * 0.72);
+                  const sale=assetSaleQuote(state,asset.id,catalog),resale=sale.salePrice;
                   return (
                     <div key={asset.id} className="rounded-xl border border-[#223042] bg-[#0D131B] p-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-start min-w-0 gap-2 flex-1">
@@ -433,11 +434,12 @@ export const ExpansionPanels: React.FC<ExpansionPanelsProps> = ({
                       {asset.price > 0 && (
                         <button
                           type="button"
-                          disabled={Boolean(state.prison) || !state.alive || state.age < (asset.minAge ?? 0)}
+                          disabled={!sale.eligible}
+                          title={sale.reason||undefined}
                           onClick={() => runAction(sellAsset(state, asset.id, catalog), 'credits')}
                           className="min-h-[34px] rounded-lg border border-[#5A2D35] bg-[#261619] px-3 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40"
                         >
-                          {state.age < (asset.minAge ?? 0) ? `In trust until Age ${asset.minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
+                          {sale.lien?'Title lien — redeem first':state.age < (asset.minAge ?? 0) ? `In trust until Age ${asset.minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
                         </button>
                       )}
                     </div>

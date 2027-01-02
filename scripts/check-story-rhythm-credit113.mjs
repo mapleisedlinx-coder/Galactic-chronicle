@@ -14,7 +14,9 @@ function legalEvent(s,c){if(!s.pendingEventId)return s;const ev=getEventById(c,s
 const old=buildCatalogForEra('old_republic');
 const base=(name)=>createCharacter(old,{name,eraId:'old_republic',startingYear:-3675,startingAge:28,factionId:'independent_civilian',speciesId:'human',homeworld:'Coruscant',sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(113001));
 // Explicit controlled cash stress only; no synthetic note or term aging.
-const borrow={...base('Credit review QA'),credits:0};
+// Controlled opening liquidity permits the existing actual speculative debit
+// even at its full 6,500 cr downside; no note or transaction is fabricated.
+const borrow={...base('Credit review QA'),credits:2000};
 let seasoned=takeLoan({...base('Credit recovery QA'),credits:0},'igbc_citizen_loan').state;
 assert.equal(seasoned.debtState.activeLoans[0].principalRemaining,5000);
 for(let i=0;i<3;i++){assert.ok(!lifeDecisionBusy(seasoned));seasoned=legalEvent(ageUpYear(seasoned,old,()=>.97),old);}

@@ -1,3 +1,4 @@
+import { assetSaleQuote } from '../engine/simulation/assets';
 import { treasuryOf } from '../engine/businessTreasury';
 import { VenueDeedMarket } from './VenueDeedMarket';
 import { getUniqueVenues } from '../engine/venuePortfolio';
@@ -156,7 +157,7 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
             const minAge = asset.minAge ?? 0;
             const ageLocked = state.age < minAge;
             const canBuy = !owned && check.eligible;
-            const resale = Math.round(asset.price * 0.72);
+            const sale=assetSaleQuote(state,asset.id,catalog),resale=sale.salePrice;
 
             return (
               <div
@@ -202,11 +203,12 @@ export const LifePossessionsAndVenuesSection: React.FC<LifePossessionsAndVenuesS
                 {owned && asset.price > 0 && onCommitExpansionState ? (
                   <button
                     type="button"
-                    disabled={Boolean(state.prison) || !state.alive || ageLocked}
+                    disabled={!sale.eligible}
+                    title={sale.reason||undefined}
                     onClick={() => onRunExpansion(sellAsset(state, asset.id, catalog), 'credits')}
                     className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#261619] px-4 text-xs font-bold text-[#F4A6A6] hover:bg-[#3A1E24] disabled:opacity-40 whitespace-nowrap shrink-0"
                   >
-                    {ageLocked ? `In trust until Age ${minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
+                    {sale.lien?'Title lien — redeem first':ageLocked ? `In trust until Age ${minAge}+` : `Sell (+${resale.toLocaleString()} cr)`}
                   </button>
                 ) : (
                   <button

@@ -260,7 +260,7 @@ test('Deep romance (prenup + divorce), child upbringing, aging parent care, ward
     relationships: [
       { id: 'rel_partner', name: 'Sora Vane', role: 'Partner', species: 'Human', affinity: 75, alive: true },
       { id: 'rel_child', name: 'Jaro Sol', role: 'Child', species: 'Human', affinity: 60, alive: true, isChild: true, age: 10 },
-      { id: 'rel_parent', name: 'Maren Sol', role: 'Mother', species: 'Human', affinity: 65, alive: true, age: 62 },
+      { id: 'rel_parent', name: 'Maren Sol', role: 'Mother', species: 'Human', affinity: 65, alive: true, age: 62, currentPlanetId: char.currentPlanetId },
     ],
   };
 

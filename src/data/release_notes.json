@@ -1,13 +1,13 @@
 {
-  "version": "11.3.0",
-  "codename": "Institutions & Distinct Careers",
-  "releasedLabel": "Version 11.3.0",
-  "summary": "Every career has its own responsibilities, evidence and choices. Work through genuine projects and reviews for your actual appointment, earn specialized qualifications from real outcomes, and run businesses with accountable costs and receipts.",
+  "version": "11.4.0",
+  "codename": "Recovery & Rebuilding",
+  "releasedLabel": "Version 11.4.0",
+  "summary": "Setbacks are part of a life, not a reset. Recover from damaged housing, disrupted work, debt and family hardship through real choices, costs and consequences. Urgent recovery information appears where you already manage your life.",
   "roadmap": [
     {
-      "version": "11.4",
-      "title": "Recovery & Rebuilding",
-      "goal": "Make debt, job loss, separation and displacement hard but recoverable through lawful choices and actual consequences."
+      "version": "11.5",
+      "title": "Historical Crossroads",
+      "goal": "Make era transitions and lawful historical divergences meaningfully affect actual worlds, institutions, households and personal goals, with truthful legacy consequences."
     },
     {
       "version": "11.6",
@@ -16,6 +16,46 @@
     }
   ],
   "highlights": [
+    {
+      "id": "v114_recovery",
+      "category": "life",
+      "title": "Rebuild after real setbacks",
+      "metric": "Actual obligations · lawful alternatives · lasting consequences",
+      "summary": "Understand the consequences of hard times and decide how to recover through available local work, housing, family and financial options. A setback does not reset debt, property or earned career history.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v114_housing",
+      "category": "upgrades",
+      "title": "A damaged home needs real repair",
+      "metric": "Actual condition · paid repair · retained deeds",
+      "summary": "Genuine property damage affects accommodation. Repair a local home at a disclosed cost or choose another available arrangement; your owned property is not automatically sold or restored.",
+      "jumpTarget": "assets"
+    },
+    {
+      "id": "v114_employment",
+      "category": "careers",
+      "title": "Find a lawful way back to work",
+      "metric": "Actual closure · real severance · earned rehire",
+      "summary": "A position lost to a serious local disruption cannot be instantly reclaimed while that actual closure remains active. Another employer or meaningful retraining may be available, and an absent worker cannot gain unearned occupational merit.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v114_personal",
+      "category": "life",
+      "title": "Care, grief and rebuilding trust",
+      "metric": "Actual person · consent · genuine costs",
+      "summary": "Offer practical or low-cost support to available family members, remember a real loss and respect boundaries. Actual debts, custody decisions and valid title liens remain connected to their sources.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v114_finance",
+      "category": "life",
+      "title": "Plan for hardship before spending",
+      "metric": "Signed cash · real coverage · finite downside",
+      "summary": "Understand the real cost of optional spending, insurance and borrowing. Debt remains difficult but legitimate recovery stays possible, with no unsupported benefits or instant cash bailout.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v113_projects",
       "category": "careers",

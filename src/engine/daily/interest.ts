@@ -1,3 +1,4 @@
+import {activeAssetBuybacks} from '../assetBuybackQuote';
 import { lifeDecisionBusy } from '../lifeAvailability';
 import { checkHobbyAccess } from '../ageAndRoleGates';
 import { isOutOfActions, spendActionPoint, scaleRewardByMultiplier } from '../actionPoints';
@@ -14,7 +15,7 @@ type Result = {state:CharacterState;success:boolean;message:string};
 const fail=(state:CharacterState,message:string):Result=>({state,success:false,message});
 export const readAnnualInterest=(state:CharacterState)=>ensureDailyLifeState(state).annualInterest;
 export function localLeisureBlock(state:CharacterState):string|undefined {
-  if(lifeDecisionBusy(state)||state.pendingCourtMartial||(state.pendingAssetBuybacks?.length??0)>0) return 'Finish the current decision first.';
+  if(lifeDecisionBusy(state)||state.pendingCourtMartial||activeAssetBuybacks(state).length>0) return 'Finish the current decision first.';
   if((state.activeSieges??[]).some(v=>v.planetId===state.currentPlanetId)) return 'Ordinary leisure is suspended during siege.';
   if(state.stats.health<=38||state.stats.morale<=10||state.activeInjury) return 'Critical health, morale or injury needs attention first.';
   return undefined;

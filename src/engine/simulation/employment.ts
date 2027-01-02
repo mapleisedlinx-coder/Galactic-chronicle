@@ -5,7 +5,7 @@ import {careerWorkDismissalLock} from '../careerWork/model';
 import { getJobArchetype } from '../careerCategories';
 import { getMeritSpecialty } from './jobMeritProfiles';
 import { catalogForCharacter } from '../governance/registry';
-import { authorityReappointmentLock } from '../reappointment';
+import { authorityReappointmentLock,regionalReappointmentLock } from '../reappointment';
 import { clearCareerAppointment, recordCareerHire, savePreparedInterview, type InterviewApproach } from '../careerNetwork';
 import { quoteServiceExit, serviceExitText, settleServiceExit } from '../serviceObligations';
 import { isGarCloneJob } from '../serviceJobCatalog';
@@ -139,6 +139,8 @@ function inspectJobEligibility(
   if(workReview)add('work_review','Performance separation','Under review','Eligible',false,workReview);
   const reappointment=authorityReappointmentLock(state,catalog,job);
   if(reappointment)add('authority_reappointment','Institutional review','Restricted','Eligible',false,reappointment);
+  const regionalReappointment=regionalReappointmentLock(state,catalog,job);
+  if(regionalReappointment)add('regional_reappointment','Local employment recovery','Abolished post','Open position',false,regionalReappointment);
   const minAge = getJobMinimumAge(job);
   add('age','Age',String(state.age),`${minAge}+`,state.age>=minAge,`Requires Age ${minAge}+`,`Unlocks in ${minAge-state.age} yr`);
   const requiredSpecies=isGarCloneJob(job)?['clone']:job.requirements.species;
