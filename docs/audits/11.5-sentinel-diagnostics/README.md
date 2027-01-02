@@ -1,0 +1,3 @@
+# 11.5 current-source sentinel interruption
+
+Exact source faa0ef6d62e4c88b84d7884a6aade59a1504e0b9 tree e9a566e9684061acad2a722e8d7f42bdf930c885. The 90-life run did not pass: 52 terminal ordered rows completed before case 52 (seed 82052 / ambient 197000052, Clone Wars criminal, age 56 in New Republic) failed repeated interruption. This raw prefix is diagnostic evidence only; it must not be counted as a completed 90-case release sentinel. No report was written. Investigate actual pending decision resolution and rerun the full ordered sentinel on corrected exact source before merge. Historical official audits remain separate and unchanged.
