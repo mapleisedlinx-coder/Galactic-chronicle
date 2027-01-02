@@ -197,6 +197,9 @@ export interface RegimeStabilitySummary {
   isSupremeSovereign: boolean;
   canFortifySector: boolean;
   fortifyCost: number;
+  fortifySignature?:string;
+  fortifyLockReason?:string;
+  siteId?:string;
   activePoliciesCount: number;
   rankTier: number;
 }

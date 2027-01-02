@@ -83,7 +83,10 @@ export interface SummitRoundLogEntry {
   narration: string;
 }
 
+export interface PublicSummitSource {owner:string;route:string;year:number;eraId:string;siteId:string;jobId:string;polity:string;sourceId:string;}
+
 export interface DiplomaticSummitSession {
+  publicOffice?:PublicSummitSource;
   id: string;
   treatyId: string;
   treatyTitle: string;
@@ -116,6 +119,7 @@ export interface DiplomaticSummitSession {
 }
 
 export interface RatifiedTreatyRecord {
+  publicSource?:PublicSummitSource;
   id: string;
   treatyId: string;
   title: string;

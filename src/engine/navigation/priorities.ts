@@ -242,7 +242,7 @@ export function computePrioritySuggestions(
 
   // 1b. Yearly Sovereign Agenda awaiting ruling decision (Tier 10+)
   const sovereignAgendaSnap = getYearlySovereignAgenda(state, catalog);
-  if (sovereignAgendaSnap.unlocked && !sovereignAgendaSnap.resolvedThisYear && sovereignAgendaSnap.agenda) {
+  if (sovereignAgendaSnap.actionable && sovereignAgendaSnap.agenda) {
     const isCrisis = sovereignAgendaSnap.agenda.isEmergency || sovereignAgendaSnap.stabilityScore < 55;
     push({
       id: 'yearly_sovereign_agenda',

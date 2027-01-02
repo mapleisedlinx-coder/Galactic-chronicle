@@ -1,3 +1,6 @@
+import {localDiplomaticPacts} from './governance/diplomaticScope';
+import {buildReplayLaunchOptions} from './replay/setup';
+import {createDiplomaticSummitSession,autoResolveDiplomaticSummit,commitDiplomaticSummitOutcome} from './diplomaticSummit';
 import {withFixtureEarnedHistoricalAuthority} from '../testing/historicalProofFixture';
 import {acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import {historicalApexGate,historicalThroneCost} from './governance/historicalAuthority';
@@ -503,72 +506,33 @@ test('Feature 1 & 2: Tier XIII–XV Mythic Sovereign Powers and 3-Stage Alternat
   assert.equal(autoHeir.state.highestRankTier,12,'Tier20 Dynastic Law grants Tier XII eligibility');assert.equal(autoHeir.state.currentJobId,null);assert.equal(getTierAuthorityProfile(autoHeir.state,catalog).effectiveAuthorityTier,0);
 });
 
-test('Feature 3 & 4: Active Faction Diplomacy & War-Driven Galactic Economy', async () => {
-  const catalog = await loadFullEraCatalog('age_of_rebellion');
-  const apexJob =
-    catalog.jobs.find((j) => j.rankTier >= 8 && j.faction === 'rebel_alliance') ??
-    catalog.jobs.find((j) => j.rankTier >= 8)!;
-  let state = createCharacter(catalog, {
-    name: 'Mon Organa',
-    eraId: 'age_of_rebellion',
-    speciesId: 'human',
-    factionId: apexJob.faction,
-  });
-  state = {
-    ...state,
-    age: 35,
-    credits: 100000,
-    actionsRemaining: 6,
-    currentJobId: apexJob.id,
-    highestRankTier: apexJob.rankTier,
-    stats: { ...state.stats, charisma: 85, intellect: 80, combat: 75 },
-  };
-
-  const targetFaction = catalog.factions.find((f) => f.id !== state.factionId && f.id !== 'independent')!;
-  const opts = getFactionDiplomacyOptions(state, targetFaction.id, catalog);
-  assert.ok(opts.length >= 3);
-
-  const pact = executeFactionDiplomacy(state, targetFaction.id, 'trade_pact', catalog, () => 0.1);
-  assert.equal(pact.success, true);
-  assert.equal(pact.state.galacticState?.diplomaticPacts?.[targetFaction.id], 'trade_pact');
-  const modsPeace = getWarAndDiplomacyEconomyModifiers(pact.state);
-  assert.equal(modsPeace.activeTradePacts, 1);
-  assert.ok(modsPeace.commerceStockMultiplier > 1);
-  assert.ok(modsPeace.legalCargoMultiplier > 1);
-
-  const quotesPeace = getPlanetCommodityQuotes(pact.state, pact.state.currentPlanetId, catalog);
-  const spicePeace = quotesPeace.find((q) => q.commodityId === 'spice_ryll')!;
-
-  const war = executeFactionDiplomacy(
-    { ...pact.state, actionsRemaining: 6 },
-    targetFaction.id,
-    'declare_war',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(war.success, true);
-  assert.equal(war.state.galacticState?.diplomaticPacts?.[targetFaction.id], 'war');
-  const modsWar = getWarAndDiplomacyEconomyModifiers(war.state);
-  assert.equal(modsWar.activeWars, 1);
-  assert.ok(modsWar.defenseStockMultiplier > 1);
-  assert.ok(modsWar.contrabandPriceMultiplier > 1);
-
-  const quotesWar = getPlanetCommodityQuotes(war.state, war.state.currentPlanetId, catalog);
-  const spiceWar = quotesWar.find((q) => q.commodityId === 'spice_ryll')!;
-  assert.ok(
-    spiceWar.price > spicePeace.price,
-    `Wartime contraband price (${spiceWar.price}) > peacetime (${spicePeace.price})`
-  );
-
-  const cease = executeFactionDiplomacy(
-    { ...war.state, actionsRemaining: 6 },
-    targetFaction.id,
-    'ceasefire',
-    catalog,
-    () => 0.1
-  );
-  assert.equal(cease.success, true);
-  assert.equal(cease.state.galacticState?.diplomaticPacts?.[targetFaction.id], 'ceasefire');
+test('Feature 3 & 4: actual public diplomacy & locally scoped war-driven economy', async () => {
+  const catalog=await loadFullEraCatalog('reign_of_empire');
+  const opts=buildReplayLaunchOptions('sovereign_emperor',774032,'standard','Mon Organa',{situation:'established'});assert.ok(opts);
+  const state=createCharacter(catalog,opts,()=>.44);
+  const target=catalog.eras.find(e=>e.id===state.eraId)!.activeFactions.find(id=>id!==state.factionId&&id!=='independent_civilian'&&catalog.factions.some(f=>f.id===id))!;assert.ok(target);
+  const option=(s:typeof state,id:'trade_pact'|'declare_war'|'ceasefire')=>getFactionDiplomacyOptions(s,target,catalog).find(o=>o.id===id)!;
+  assert.ok(getFactionDiplomacyOptions(state,target,catalog).length>=3);
+  assert.equal(option(state,'trade_pact').unlocked,false,'No invented bilateral consent');
+  const prepared=createDiplomaticSummitSession(state,catalog,target,'hyperlane_free_trade_accord',[],()=>.75);assert.ok(prepared.session,prepared.error??'');
+  const concluded=autoResolveDiplomaticSummit(prepared.session,state,catalog,()=>.99);
+  const ratified=commitDiplomaticSummitOutcome(state,catalog,concluded,()=>.99);assert.ok(ratified.success,ratified.message);
+  const trade=option(ratified.state,'trade_pact');assert.ok(trade.unlocked,trade.lockReason??'');
+  const pact=executeFactionDiplomacy(ratified.state,target,'trade_pact',catalog,undefined,trade.signature);assert.ok(pact.success,pact.message);
+  assert.equal(localDiplomaticPacts(pact.state,state.currentPlanetId,catalog)[target],'trade_pact');
+  const modsPeace=getWarAndDiplomacyEconomyModifiers(pact.state,state.currentPlanetId,catalog);assert.equal(modsPeace.activeTradePacts,1);assert.ok(modsPeace.commerceStockMultiplier>1);assert.ok(modsPeace.legalCargoMultiplier>1);
+  const spicePeace=getPlanetCommodityQuotes(pact.state,state.currentPlanetId,catalog).find(q=>q.commodityId==='spice_ryll')!;
+  // Same original year/seed, independent real unilateral war policy at the verified governing seat.
+  const warOption=option(state,'declare_war');assert.ok(warOption.unlocked,warOption.lockReason??'');
+  const war=executeFactionDiplomacy(state,target,'declare_war',catalog,undefined,warOption.signature);assert.ok(war.success,war.message);assert.equal(localDiplomaticPacts(war.state,state.currentPlanetId,catalog)[target],'war');assert.deepEqual(war.state.galacticState?.diplomaticPacts,state.galacticState?.diplomaticPacts);
+  const modsWar=getWarAndDiplomacyEconomyModifiers(war.state,state.currentPlanetId,catalog);assert.equal(modsWar.activeWars,1);assert.ok(modsWar.defenseStockMultiplier>1);assert.ok(modsWar.contrabandPriceMultiplier>1);
+  const spiceWar=getPlanetCommodityQuotes(war.state,state.currentPlanetId,catalog).find(q=>q.commodityId==='spice_ryll')!;assert.ok(spiceWar.price>spicePeace.price,`Wartime local contraband (${spiceWar.price}) > peace (${spicePeace.price})`);
+  const unrelated=catalog.planets.find(p=>p.id!==state.currentPlanetId)!.id;assert.equal(getWarAndDiplomacyEconomyModifiers(war.state,unrelated,catalog).activeWars,0);assert.equal(getWarAndDiplomacyEconomyModifiers(pact.state,unrelated,catalog).activeTradePacts,0);assert.equal(getWarAndDiplomacyEconomyModifiers(war.state).activeWars,0);
+  assert.equal(war.state.credits,state.credits);assert.equal(pact.state.credits,state.credits);assert.deepEqual(war.state.galacticState?.planetControlOverrides,state.galacticState?.planetControlOverrides);
+  assert.equal(option(war.state,'ceasefire').unlocked,false,'No changing the local policy repeatedly in one year');
+  const next=ageUpYear(war.state,catalog,()=>.99);assert.equal(next.currentYear,state.currentYear+1);
+  const ceaseOption=option(next,'ceasefire');assert.ok(ceaseOption.unlocked,ceaseOption.lockReason??'');
+  const ceased=executeFactionDiplomacy(next,target,'ceasefire',catalog,undefined,ceaseOption.signature);assert.ok(ceased.success,ceased.message);assert.equal(localDiplomaticPacts(ceased.state,next.currentPlanetId,catalog)[target],'ceasefire');assert.deepEqual(ceased.state.galacticState?.diplomaticPacts,next.galacticState?.diplomaticPacts);assert.equal(getWarAndDiplomacyEconomyModifiers(ceased.state,next.currentPlanetId,catalog).activeWars,0);assert.equal(ceased.state.credits,next.credits);
 });
 
 test('Feature 5: Everyday Life (Housing Tiers, Youth Tracks, Spouse Career Income, Med-Bay Bacta vs Cybernetic)', async () => {

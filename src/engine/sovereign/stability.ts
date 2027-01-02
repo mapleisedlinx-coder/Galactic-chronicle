@@ -71,6 +71,7 @@ export interface YearlySovereignAgendaItem {
 
 export interface YearlySovereignAgendaSnapshot {
   unlocked: boolean;
+  actionable:boolean;
   unlockReason: string | null;
   effectiveTier: number;
   siteId?: string;
