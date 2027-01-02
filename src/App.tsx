@@ -1,6 +1,7 @@
-import {hasPendingMobility} from './engine/lifeAvailability';
+import {annualAdvancementBlock} from './engine/lifeAvailability';
 import {describeReplayStart} from './engine/replay';
 import {sovereignAppointment} from './engine/sovereignScenario/model';
+import {isGoverningRuler} from './engine/governance/historicalAuthority';
 import { PlayingSaveBadge } from './components/PlayingSaveBadge';
 import { evaluateAgeUpPromotionCheck, isPromotionReminderDeferred } from './engine/simulation/promotionOffer';
 import { MenuDirectory } from './components/MenuDirectory';
@@ -9,7 +10,7 @@ import './components/reimagined.css';
 import { designFor } from './engine/starlight';
 import type { InventoryTarget } from './engine/inventory';
 import {NavigationSnapshotContext} from './components/navigationSnapshotContext';
-import { DirectoryContext, focusPanel, revealSection, useDirectory } from './components/wayfinding';
+import { DirectoryContext, focusPanel, takeWayfinderOrigin, useDirectory } from './components/wayfinding';
 import { readShortcuts, updateShortcuts } from './engine/wayfinder';
 import { inStory } from './engine/lifeFlow';
 import { deadlines } from './engine/dockside';
@@ -163,7 +164,7 @@ function AppInner({ resume }: { resume: boolean }) {
     setActiveEventSignal,
     setUnreadEventNotice,
     storageWarning,
-    playingSaveStatus,saveInventoryStatus,saveInventoryMessage,retrySaveInventory,updateReloadLocked,
+    playingSaveStatus,saveInventoryStatus,saveInventoryMessage,retrySaveInventory,updateReloadLocked,canUseCurrentNavigation,
     setStorageWarning,
     announceLive,
     showFeedback,
@@ -217,7 +218,7 @@ function AppInner({ resume }: { resume: boolean }) {
     handleToggleSimpleMode,
     handleToggleDisableTabSwipe,
     handleToggleBookmarkPlanet,
-    seek,
+    seek,routeStatus,cancelRoute,
     handleSwitchTab,
     handleSubTabChange,
     handleChronicleSubTabChange,
@@ -295,6 +296,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const launchRequestRef = useRef(0);
   const [launchError, setLaunchError] = useState<string | null>(null);
   const catalogReady = Boolean(state && loadedEraId === state.eraId && !eraLoading);
+  const navigationReady=catalogReady&&saveInventoryStatus==='ready'&&!updateReloadLocked&&phase!=='title';
 
   const [launchDraft,setLaunchDraft] = useState<{options:CreateCharacterOptions;fingerprint?:string;slots:LaunchSlotSnapshot[];defaultSlot:SaveSlotId}|null>(null);
   const [launchBusy,setLaunchBusy]=useState(false);
@@ -400,7 +402,7 @@ function AppInner({ resume }: { resume: boolean }) {
     requestedResume.current = openPriority ? resumeFocus(target)?.key : undefined;
     if(!setState(target,revision)){setLaunchError('The save is intact, but the session changed. Choose the slot again.');return;}
     setSavedState(target);
-    const resumeRuler=target.alive&&!openPriority&&!!sovereignAppointment(target,hydrated);
+    const resumeRuler=target.alive&&!openPriority&&isGoverningRuler(target,hydrated);
     setActiveTab(target.alive?(resumeRuler?'path':'self'):'chronicle');
     setNavPrefs(prev=>resumeRuler?saveLastSubTab(prev,'path','supremacy'):saveLastSubTab(prev,'self','overview'));
     if(resumeRuler)setLastCareerSubTab('supremacy');
@@ -443,7 +445,7 @@ function AppInner({ resume }: { resume: boolean }) {
     handleFastForward,
     handleResolveOpportunity,
   } = useTurnController({
-    state: catalogReady ? state : null,
+    state: navigationReady ? state : null,
     catalog,
     activeTab,
     commitState,
@@ -460,7 +462,7 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const [review, setReview] = useState<Reminder[]|Reminder>();
   const handleAgeUp = useCallback(() => {
-    if (!catalogReady || !state || review || state.electionState?.pendingResolution) return;
+    if (!navigationReady || !state || !canUseCurrentNavigation(state,catalog) || review || state.electionState?.pendingResolution) return;
     if (inStory(state) && !state.prison) {
       if (state.pendingEventId || state.pendingTransitionId || state.pendingCareerMilestoneId) return;
       advanceOneYear();
@@ -470,7 +472,7 @@ function AppInner({ resume }: { resume: boolean }) {
     const list=deadlines(state,promotion.qualified && !isPromotionReminderDeferred(state,promotion.offer));
     if(list.length) setReview(list);
     else advanceOneYear();
-  }, [catalogReady,state,catalog,review,advanceOneYear]);
+  }, [navigationReady,state,catalog,review,advanceOneYear,canUseCurrentNavigation]);
 
   const {
     transitionResolving,
@@ -562,6 +564,7 @@ function AppInner({ resume }: { resume: boolean }) {
   useSessionInput(navigation, modals, games, handleAgeUp);
 
   const handleNavBack = useCallback(() => {
+    cancelRoute();
     const { popped, nextStack } = popNavFrame(navStack);
     setNavStack(nextStack);
     if (!popped) {
@@ -581,12 +584,13 @@ function AppInner({ resume }: { resume: boolean }) {
         preserveNavStack: nextStack.length > 0,
         targetSubTab: popped.subTab,
         scrollY: popped.scrollY,
+        focusReturn:popped.focusReturn,
       });
       return;
     }
     closeAllNavigationModals(false);
     setInlineJumpLabel(null);
-  }, [navStack, closeAllNavigationModals, handleSwitchTab]);
+  }, [navStack, closeAllNavigationModals, handleSwitchTab,cancelRoute]);
 
   const renderModalBreadcrumb = useCallback(
     (currentTitle: string) => {
@@ -619,6 +623,7 @@ function AppInner({ resume }: { resume: boolean }) {
   const [shortcuts, setShortcuts] = useState(readShortcuts);
   const openNotes = useCallback(() => setReleaseBriefingOpen(true), [setReleaseBriefingOpen]);
   const visitSection = useCallback((tab: PrimaryTabId | 'menu', view: string, label: string, anchor?: string, inventory?: InventoryTarget) => {
+    const focusReturn=takeWayfinderOrigin();
     if (tab === 'menu') {
       setPhase('paused');
       if (anchor) seek(anchor);
@@ -626,21 +631,21 @@ function AppInner({ resume }: { resume: boolean }) {
     }
     const origin = {
       kind: 'tab' as const, tab: activeTab, subTab: currentView(),
-      scrollY: window.scrollY, label: inlineJumpLabel || lifeStageProfile?.tabLabels[activeTab] || PRIMARY_TAB_LABELS[activeTab],
+      scrollY: window.scrollY, focusReturn, label: inlineJumpLabel || lifeStageProfile?.tabLabels[activeTab] || PRIMARY_TAB_LABELS[activeTab],
     };
     setNavStack(prev => pushNavFrame(prev, origin));
     setInlineJumpLabel(label);
     handleSwitchTab(tab, {targetSubTab:view, preserveNavStack:true, scrollTargetId:anchor, inventory});
   }, [activeTab, currentView, handleSwitchTab, seek, inlineJumpLabel, lifeStageProfile]);
   const quickJumpDestinations = useDirectory(state, catalog, Boolean(navPrefs.showAllUnlocked),
-    handleGalacticHubAction, visitSection, openNotes);
+    handleGalacticHubAction, visitSection, openNotes,navigationReady,()=>!!state&&canUseCurrentNavigation(state,catalog));
   useEffect(() => {
     const key = requestedResume.current;
-    if (!key || phase !== 'playing' || !state || !quickJumpDestinations.length) return;
+    if (!key || phase !== 'playing' || !state || !navigationReady || !canUseCurrentNavigation(state,catalog) || !quickJumpDestinations.length) return;
     requestedResume.current = undefined;
     const dest = quickJumpDestinations.find(d => d.id === 'jump-' + key && !d.locked);
     dest?.action();
-  }, [phase, state, quickJumpDestinations]);
+  }, [phase, state, catalog, navigationReady,canUseCurrentNavigation,quickJumpDestinations]);
   const remember = (id: string, pin=false) => setShortcuts(updateShortcuts(shortcuts, id, pin));
   const visit = (dest: QuickJumpDestination) => {
     if (dest.locked) return;
@@ -680,8 +685,8 @@ function AppInner({ resume }: { resume: boolean }) {
   );
 
   const navigationSnapshot=useMemo(
-    ()=>state&&catalogReady?computeNavigationSnapshot(state,catalog,unreadEventNotice):null,
-    [state,catalog,catalogReady,unreadEventNotice]);
+    ()=>state&&navigationReady?computeNavigationSnapshot(state,catalog,unreadEventNotice):null,
+    [state,catalog,navigationReady,unreadEventNotice]);
   const tabBadges=navigationSnapshot?.badges??null;
   const activeTabBadge=tabBadges?.[activeTab]??null;
   const nextTurnDirective=navigationSnapshot?.directive??null;
@@ -689,18 +694,18 @@ function AppInner({ resume }: { resume: boolean }) {
 
   const handleJumpToBadgeItem = useCallback(
     (item: TabBadgeItem) => {
-      if(!state||latestStateRef.current!==state||!tabBadges?.[item.targetTab]?.items.some(current=>current.text===item.text&&current.targetSubTab===item.targetSubTab&&current.scrollTargetId===item.scrollTargetId&&current.status===item.status))return;
+      if(!state||!navigationReady||!canUseCurrentNavigation(state,catalog)||!tabBadges?.[item.targetTab]?.items.some(current=>current.text===item.text&&current.targetSubTab===item.targetSubTab&&current.scrollTargetId===item.scrollTargetId&&current.status===item.status))return;
       handleSwitchTab(item.targetTab, {
         targetSubTab: item.targetSubTab,
         scrollTargetId: item.scrollTargetId,
       });
     },
-    [handleSwitchTab,state,latestStateRef,tabBadges]
+    [handleSwitchTab,state,navigationReady,canUseCurrentNavigation,catalog,tabBadges]
   );
 
   const handleExecuteTurnDirective = useCallback(
     (directive: TurnDirective) => {
-      if(!state||latestStateRef.current!==state||!navigationSnapshot)return;
+      if(!state||!navigationReady||!canUseCurrentNavigation(state,catalog)||!navigationSnapshot)return;
       const current=currentNavigationDirective(navigationSnapshot,directive);if(!current)return;
       directive=current;
       if (directive.actionKind === 'age_up') {
@@ -716,7 +721,7 @@ function AppInner({ resume }: { resume: boolean }) {
         });
       }
     },
-    [handleAgeUp, handleMedbayTreat, handleSwitchTab,state,navigationSnapshot,latestStateRef]
+    [handleAgeUp,handleMedbayTreat,handleSwitchTab,state,navigationSnapshot,navigationReady,canUseCurrentNavigation,catalog]
   );
 
   if((phase==='title'||!state)&&saveInventoryStatus!=='ready'){
@@ -779,13 +784,8 @@ function AppInner({ resume }: { resume: boolean }) {
   }
 
   const nextMilestone = currentEra?.galacticMilestones.find((m) => m.year > state.currentYear);
-  const turnBlocked = Boolean(
-    hasPendingMobility(state) || state.pendingEventId ||
-      state.pendingTransitionId ||
-      state.pendingCareerMilestoneId ||
-      state.pendingTurningPoint ||
-      state.electionState?.pendingResolution
-  );
+  const hardAnnualBlock=annualAdvancementBlock(state);
+  const turnBlocked=!navigationReady||Boolean(hardAnnualBlock&&hardAnnualBlock!=='deceased');
   const dramaticFocusActive = isDramaticFocusActive({
     state,
     pendingEvent,
@@ -1197,6 +1197,7 @@ function AppInner({ resume }: { resume: boolean }) {
             <header className="hc-section-heading" data-testid="current-section">
               <div>
                 <span className="hc-eyebrow">{formatGalacticYear(state.currentYear)} · Age {state.age}</span>
+                {routeStatus&&<p role="status" data-testid="wayfinder-route-status" className="text-xs text-[#A4B6C7]">{routeStatus.status==='loading'?'Opening requested section…':'The requested section did not appear. Use Find to try again.'}</p>}
                 <h1>{stageTabLabels[activeTab]}</h1>
                 <p>{({self: 'People, decisions and everyday life', path: 'Your calling, duties and progression', galaxy: 'Worlds, factions and events', assets: 'Credits, possessions and investments', chronicle: 'Read, create and export your life story'})[activeTab]}</p>
               </div>
@@ -1214,7 +1215,7 @@ function AppInner({ resume }: { resume: boolean }) {
                     playDatapadTone('nav');
                     const local = ids.map(id => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)).find(Boolean);
                     if (local) focusPanel(local);
-                    else revealSection(ids[ids.length - 1], false, () => showFeedback('Sections are still loading. Try again in a moment.'));
+                    else seek(ids[ids.length - 1],{tab:activeTab,view:currentView()});
                   }}>
                   Sections <ChevronDown size={16} aria-hidden="true" />
                 </button>

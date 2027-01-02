@@ -49,11 +49,13 @@
     "check-historical-crossroads115",
     "check-sovereign-mode116",
     "check-unity-navigation120",
-    "check-unity-offline120"
+    "check-unity-offline120",
+    "check-update-save-safety120"
   ],
   "shards": {
     "reimagined": [
-      "check-reimagined"
+      "check-reimagined",
+      "check-update-save-safety120"
     ],
     "catalog-core": [
       "check-catalog-artwork",

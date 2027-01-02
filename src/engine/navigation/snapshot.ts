@@ -19,3 +19,11 @@ export type NavigationSnapshot=ReturnType<typeof computeNavigationSnapshot>;
 export function currentNavigationDirective(snapshot:NavigationSnapshot,directive:TurnDirective):TurnDirective|undefined {
  return [snapshot.directive,...snapshot.suggestions.map(s=>s.directive)].find(current=>current.attentionKey===directive.attentionKey&&current.status===directive.status&&current.detail===directive.detail&&current.id===directive.id&&current.actionKind===directive.actionKind&&current.targetTab===directive.targetTab&&current.targetSubTab===directive.targetSubTab&&current.scrollTargetId===directive.scrollTargetId);
 }
+
+/** Undefined is an isolated consumer without a provider. Explicit null is a
+ * deliberately unavailable live snapshot (catalog loading, save inventory
+ * unverified, restart guard); do not compute from stale props in that case. */
+export function navigationLifePriorities(snapshot:NavigationSnapshot|null|undefined,s:CharacterState,c:GameCatalog,available:(key:string)=>boolean=()=>true){
+ if(snapshot===undefined)return lifePriorities(s,c,available);
+ return snapshot?.life===s&&snapshot.catalog===c?snapshot.lifePriorities(available):[];
+}

@@ -117,7 +117,7 @@ export function GalaxyPulse({ state: s, catalog: c, commit }: Props) {
       <button
         type="button"
         className="gp-open"
-        data-testid="galaxy-pulse"
+        data-testid="galaxy-pulse" data-wf-launch="galaxy-pulse"
         onClick={() => {
           switchTo(shift ? 'Worlds' : 'People');
           toggle(true);

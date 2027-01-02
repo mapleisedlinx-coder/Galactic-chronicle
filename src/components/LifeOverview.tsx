@@ -58,7 +58,7 @@ import {
   type Invitation,
 } from '../engine/homecoming';
 import {NavigationSnapshotContext} from './navigationSnapshotContext';
-import { lifePriorities } from '../engine/lifePriorities';
+import { navigationLifePriorities } from '../engine/navigation/snapshot';
 import { LifeDailyHub } from './LifeDailyHub';
 import { FormativeDigest } from './life/FormativeDigest';
 import './lifeOverview.css';
@@ -485,7 +485,7 @@ export function LifeOverview(props: Props & { travel:(id:string)=>void }) {
   const snapshot=useContext(NavigationSnapshotContext);
   const routeAvailable=(key:string)=>links.has('jump-'+key);
   const [focus, ...priorities] = orderPriorities(s,
-    snapshot?.life===s&&snapshot.catalog===c?snapshot.lifePriorities(routeAvailable):lifePriorities(s,c,routeAvailable));
+    navigationLifePriorities(snapshot,s,c,routeAvailable));
   const title =
     getJobById(c, s.currentJobId)?.title ??
     (s.age < 6

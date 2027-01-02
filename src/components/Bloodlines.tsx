@@ -24,7 +24,7 @@ export function Bloodlines(props: Props) {
   const h = s.bloodlines;
   const due = housePriority(s);
   return <>
-    <button type="button" data-testid="bloodlines" className="bl-launch" onClick={() => show(true)}>
+    <button type="button" data-testid="bloodlines" data-wf-launch="bloodlines" className="bl-launch" onClick={() => show(true)}>
       <HouseSkyline house={h} />
       <span>
         <small>{h ? 'House ' + h.name : 'Family estate · 5.2'}</small>

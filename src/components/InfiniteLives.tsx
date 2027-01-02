@@ -123,7 +123,7 @@ export function InfiniteLives({state:s,commit}:{state:Life;commit:ExpansionCommi
     s.dock?.errand?'An unfinished promise':s.dock?.port&&!s.dock.port.ending?'Dockside · Year '+s.dock.port.year:s.familyTrait==='offered'?'Family trait available':grant?'Collect your family grant':s.stats.health<30?'Low health · Recovery':
     reward?'Family history':goal?ambitions[goal].name+(ready(s,goal)?' · Claim':''):'Choose a life goal';
   return <>
-    <button data-testid="lives" className="il-launch" aria-haspopup="dialog" onClick={()=>toggle(true)}>
+    <button data-testid="lives" data-wf-launch="lives" className="il-launch" aria-haspopup="dialog" onClick={()=>toggle(true)}>
       <Loop size={24}/><strong>Infinite Lives</strong><span>{cue}</span><ChevronRight size={16}/>
     </button>
     {open && <Ledger s={s} commit={commit} close={()=>toggle(false)}/>}

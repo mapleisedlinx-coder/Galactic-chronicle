@@ -279,7 +279,7 @@ function Studio({ life, close }: { life: Life; close: () => void }) {
 export function Butterfly({ life }: { life: Life }) {
   const [open, toggle] = useState(false);
   return <>
-    <button className="bf-launch" data-testid="butterfly" onClick={() => toggle(true)}>
+    <button className="bf-launch" data-testid="butterfly" data-wf-launch="butterfly" onClick={() => toggle(true)}>
       <GitBranch size={20} /><span><b>Timelines</b>
         <small>{life.timeline?.name ?? 'Butterfly Effect'} · {histories[historyMode(life)][0]}</small></span>
       <ArrowRight size={17}/>

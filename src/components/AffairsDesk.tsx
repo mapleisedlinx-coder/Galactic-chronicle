@@ -17,11 +17,11 @@ export function AffairsDesk({life, catalog}:Props) {
   const t = a?.seat;
   return <>
     <div className="sa-start">
-      <button data-testid="shadows" onClick={() => open('Shadows')}>
+      <button data-testid="shadows" data-wf-launch="shadows" onClick={() => open('Shadows')}>
         <RadioTower size={20} aria-hidden/><span>Shadows<small>{alert ? 'Source exposed' :
           a?.crew.length ? a.crew.length+(a.crew.length===1 ? ' source' : ' sources')+' · '+a.intel+(a.intel===1 ? ' lead' : ' leads') : 'Intel & bounties'}</small></span>
       </button>
-      <button data-testid="ascendancy" onClick={() => open('Ascendancy')}>
+      <button data-testid="ascendancy" data-wf-launch="ascendancy" onClick={() => open('Ascendancy')}>
         <Landmark size={20} aria-hidden/><span>Ascendancy<small>{!t ? 'Run for council' :
           t.remaining ? t.name+' · '+t.remaining+' yr' : 'Vote due'}</small></span>
       </button>

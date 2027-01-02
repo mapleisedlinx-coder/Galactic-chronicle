@@ -670,7 +670,7 @@ export function LivingGalaxy(props: Props) {
     <>
       <button
         type="button"
-        data-testid="living-galaxy"
+        data-testid="living-galaxy" data-wf-launch={s.world?'living-galaxy':undefined}
         disabled={blocked}
         className="world-launch"
         onClick={() => {

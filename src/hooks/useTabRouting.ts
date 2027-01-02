@@ -1,6 +1,8 @@
 import { checkSoloTravelAccess } from '../engine/ageAndRoleGates';
 import type { InventoryTarget } from '../engine/inventory';
-import { revealSection } from '../components/wayfinding';
+import { cancelActiveReveal,revealSection,restoreWayfinderFocus,type WayfinderFocusTarget } from '../components/wayfinding';
+import {directoryRouteScope} from '../engine/wayfinder';
+import {resolveNavigationTarget,resolvePathSubTab,resolveSelfSubTab,resolveGalaxySubTab,resolveStorySubTab} from '../engine/subTabNavigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { playDatapadTone } from '../engine/sound';
@@ -11,8 +13,6 @@ import type { FactionsSubTabId } from '../components/FactionsPanel';
 import type { LifeSubTabId } from '../components/LifePanel';
 import {
   loadNavigationPrefs,
-  migrateLegacyTabId,
-  routedTab,
   saveLastSubTab,
   saveNavigationPrefs,
   toggleBookmarkedPlanet,
@@ -22,9 +22,9 @@ import type { LegacyTabId, NavFrame, NavigationPrefs, PrimaryTabId } from '../en
 import type { PathHubMode } from '../components/PathHubPanel';
 
 export function useTabRouting() {
-  const { state, setUnreadEventNotice, showFeedback } = useGameState();
+  const { state, playingSlotId, latestStateRef, setUnreadEventNotice, showFeedback } = useGameState();
 
-  const [activeTab, setActiveTab] = useState<PrimaryTabId>('chronicle');
+  const [activeTab, setActiveTabRaw] = useState<PrimaryTabId>('chronicle');
   const [navPrefs, setNavPrefs] = useState<NavigationPrefs>(() => loadNavigationPrefs());
   const [navStack, setNavStack] = useState<NavFrame[]>([]);
   const [inlineJumpLabel, setInlineJumpLabel] = useState<string | null>(null);
@@ -62,6 +62,21 @@ export function useTabRouting() {
   const [focusedLoreId, setFocusedLoreId] = useState<string | null>(null);
 
   const scrollCacheRef = useRef<Record<string, number>>({});
+  const requestNonce=useRef(0);
+  const scrollFrame=useRef(0),seekSeq=useRef(0),cancelSeek=useRef<(()=>void)|undefined>(undefined),pendingTarget=useRef<{tab:PrimaryTabId;view?:string}|undefined>(undefined);
+  const slotRef=useRef(playingSlotId);slotRef.current=playingSlotId;
+  const scope=directoryRouteScope(state,playingSlotId),previousScope=useRef(scope);
+  const [routeStatus,setRouteStatus]=useState<{label:string;status:'loading'|'unavailable'}|null>(null);
+  const cancelRoute=useCallback(()=>{
+    seekSeq.current++;cancelSeek.current?.();cancelSeek.current=undefined;cancelActiveReveal();pendingTarget.current=undefined;
+    if(scrollFrame.current){cancelAnimationFrame(scrollFrame.current);scrollFrame.current=0;}
+    setRouteStatus(null);
+  },[]);
+  const setActiveTab=useCallback((tab:PrimaryTabId|((prev:PrimaryTabId)=>PrimaryTabId))=>{cancelRoute();setActiveTabRaw(tab);},[cancelRoute]);
+  useEffect(()=>()=>{seekSeq.current++;cancelSeek.current?.();cancelActiveReveal();if(scrollFrame.current)cancelAnimationFrame(scrollFrame.current);},[]);
+  useEffect(()=>{if(previousScope.current===scope)return;previousScope.current=scope;cancelRoute();setNavStack([]);setInlineJumpLabel(null);setChronicleSubTabRequest(null);setCareerSubTabRequest(null);setFactionsSubTabRequest(null);setLifeSubTabRequest(null);setActivitiesSubTabRequest(null);setPathModeRequest(null);scrollCacheRef.current={};},[scope,cancelRoute]);
+  const latestScope=useCallback(()=>directoryRouteScope(latestStateRef.current,slotRef.current),[latestStateRef]);
+
 
   const restoreScrollForPosition = useCallback((targetY: number) => {
     if (typeof window === 'undefined') return;
@@ -81,12 +96,10 @@ export function useTabRouting() {
         document.body.scrollTop = targetY;
       }
     };
-    applyScroll();
-    window.requestAnimationFrame(() => {
-      applyScroll();
-      window.requestAnimationFrame(applyScroll);
-    });
-  }, []);
+    if(scrollFrame.current)cancelAnimationFrame(scrollFrame.current);
+    const requestScope=latestScope();applyScroll();
+    scrollFrame.current=window.requestAnimationFrame(()=>{if(latestScope()!==requestScope)return;applyScroll();scrollFrame.current=window.requestAnimationFrame(()=>{scrollFrame.current=0;if(latestScope()===requestScope)applyScroll();});});
+  }, [latestScope]);
 
   const handleToggleShowAllUnlocked = useCallback(() => {
     playDatapadTone('nav');
@@ -116,14 +129,13 @@ export function useTabRouting() {
     setNavPrefs((prev) => toggleBookmarkedPlanet(prev, planetId));
   }, []);
 
-  const cancelSeek = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => cancelSeek.current?.(), []);
-  const seek = useCallback((id: string) => {
-    cancelSeek.current?.();
-    cancelSeek.current = revealSection(id, !!state?.world, () => {
-      showFeedback('This feature is unavailable in your current situation.');
-    });
-  }, [state?.world, showFeedback]);
+  const seek = useCallback((id:string,target?:{tab:PrimaryTabId;view?:string})=>{
+    seekSeq.current++;cancelSeek.current?.();const seq=seekSeq.current,sourceScope=latestScope();pendingTarget.current=target;
+    const isCurrent=()=>seq===seekSeq.current&&latestScope()===sourceScope;
+    cancelSeek.current=revealSection(id,!!latestStateRef.current?.world,()=>{
+      if(!isCurrent())return;setRouteStatus({label:id,status:'unavailable'});showFeedback('This destination did not appear. It may still be loading or unavailable in this life.');
+    },{isCurrent,onStatus:status=>{if(!isCurrent())return;if(status==='loading')setRouteStatus({label:id,status:'loading'});else if(status==='arrived'){pendingTarget.current=undefined;setRouteStatus(null);}else if(status==='unavailable')setRouteStatus({label:id,status:'unavailable'});}});
+  },[latestScope,latestStateRef,showFeedback]);
 
   const handleSwitchTab = useCallback(
     (
@@ -134,21 +146,13 @@ export function useTabRouting() {
         scrollY?: number;
         scrollTargetId?: string;
         inventory?: InventoryTarget;
+        focusReturn?:WayfinderFocusTarget;
       }
     ) => {
-      cancelSeek.current?.();
-      let requestedTab = migrateLegacyTabId(tabInput);
-      const target = options?.targetSubTab;
-      if (requestedTab === 'chronicle') {
-        if (target === 'play' || target === 'adventures') {
-          requestedTab = 'self'; options = { ...options, targetSubTab: 'adventures' };
-        } else if (target === 'dispatch' || target === 'news' || target === 'lore_codex' || target === 'codex') {
-          requestedTab = 'galaxy'; options = { ...options, targetSubTab: target === 'dispatch' || target === 'news' ? 'news' : 'codex' };
-        }
-      }
-      if (requestedTab === 'galaxy' && ['news', 'codex'].includes(options?.targetSubTab ?? '') &&
-          state && !navPrefs.showAllUnlocked && (state.age < 13 || state.prison)) requestedTab = 'self';
-      const tab = routedTab(requestedTab, options?.targetSubTab);
+      cancelRoute();
+      const target=resolveNavigationTarget(tabInput,options?.targetSubTab,state,navPrefs.showAllUnlocked);
+      const tab=target.tab;
+      if(target.view!==options?.targetSubTab)options={...options,targetSubTab:target.view};
       playDatapadTone('nav');
       if (
         document.activeElement instanceof HTMLElement &&
@@ -166,13 +170,13 @@ export function useTabRouting() {
       }
       if (tabInput === 'career') {
         const mapped = options?.targetSubTab ?? 'duty';
-        setPathModeRequest({ mode: 'career', subTab: mapped, nonce: Date.now() });
+        setPathModeRequest({ mode: 'career', subTab: mapped, nonce: ++requestNonce.current });
         if (!options?.targetSubTab) {
           setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
         }
       } else if (tabInput === 'activities') {
         const mapped = options?.targetSubTab ?? 'planet';
-        setPathModeRequest({ mode: 'ops', subTab: mapped, nonce: Date.now() });
+        setPathModeRequest({ mode: 'ops', subTab: mapped, nonce: ++requestNonce.current });
         if (!options?.targetSubTab) {
           setNavPrefs((prev) => saveLastSubTab(prev, 'path', mapped));
         }
@@ -180,7 +184,7 @@ export function useTabRouting() {
       if (options?.targetSubTab) {
         if (tab === 'chronicle') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: Date.now() });
+          setChronicleSubTabRequest({ tab: options.targetSubTab as ChronicleSubTabId, nonce: ++requestNonce.current });
         } else if (
           tabInput === 'career' ||
           (tab === 'path' &&
@@ -202,53 +206,53 @@ export function useTabRouting() {
                 ? 'jobs'
                 : (options.targetSubTab as CareerSubTabId);
           setNavPrefs((prev) => saveLastSubTab(prev, 'path', mappedCareerTab));
-          setPathModeRequest({ mode: 'career', subTab: mappedCareerTab, nonce: Date.now() });
-          setCareerSubTabRequest({ tab: mappedCareerTab, nonce: Date.now() });
+          setPathModeRequest({ mode: 'career', subTab: mappedCareerTab, nonce: ++requestNonce.current });
+          setCareerSubTabRequest({ tab: mappedCareerTab, nonce: ++requestNonce.current });
           setLastCareerSubTab(mappedCareerTab);
         } else if (tabInput === 'activities' || tab === 'path') {
           setNavPrefs((prev) => saveLastSubTab(prev, 'path', options.targetSubTab!));
-          setPathModeRequest({ mode: 'ops', subTab: options.targetSubTab, nonce: Date.now() });
-          setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: Date.now() });
+          setPathModeRequest({ mode: 'ops', subTab: options.targetSubTab, nonce: ++requestNonce.current });
+          setActivitiesSubTabRequest({ tab: options.targetSubTab as ActivitiesSubTabId, nonce: ++requestNonce.current });
           setLastActivitiesSubTab(options.targetSubTab as ActivitiesSubTabId);
         } else if (tab === 'galaxy') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: Date.now() });
+          setFactionsSubTabRequest({ tab: options.targetSubTab as FactionsSubTabId, nonce: ++requestNonce.current });
         } else if (tab === 'self' || tab === 'assets') {
           setNavPrefs((prev) => saveLastSubTab(prev, tab, options.targetSubTab!));
-          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, inventory: options.inventory, nonce: Date.now() });
+          setLifeSubTabRequest({ tab: options.targetSubTab as LifeSubTabId, inventory: options.inventory, nonce: ++requestNonce.current });
         }
       }
-      setActiveTab(tab);
+      setActiveTabRaw(tab);
       if (tab === 'chronicle') {
         setUnreadEventNotice(null);
       }
       if (options?.scrollTargetId) {
         restoreScrollForPosition(0);
-        seek(options.scrollTargetId);
+        seek(options.scrollTargetId,{tab,view:options.targetSubTab});
       } else {
         const targetY = options?.scrollY ?? 0;
         restoreScrollForPosition(targetY);
+        if(options?.focusReturn){const seq=++seekSeq.current,requestScope=latestScope();cancelSeek.current=restoreWayfinderFocus(options.focusReturn,{isCurrent:()=>seq===seekSeq.current&&latestScope()===requestScope});}
       }
     },
-    [activeTab, navPrefs.lastSubTabs, navPrefs.showAllUnlocked, state, restoreScrollForPosition, seek]
+    [activeTab, navPrefs.lastSubTabs, navPrefs.showAllUnlocked, state, restoreScrollForPosition, seek,cancelRoute,latestScope,setUnreadEventNotice]
   );
 
   const handleSubTabChange = useCallback(
     (tab: PrimaryTabId, nextSubTab: string) => {
       const prevSubTab = navPrefs.lastSubTabs[tab] ?? 'default';
       if (prevSubTab === nextSubTab) return;
+      const expected=pendingTarget.current;
+      const canonical=(raw:string|undefined)=>tab==='path'?resolvePathSubTab(raw,true):tab==='galaxy'?resolveGalaxySubTab(raw,true):tab==='chronicle'?resolveStorySubTab(raw):resolveSelfSubTab(raw,!!state?.prison);
+      const matching=expected?.tab===tab&&canonical(expected.view)===canonical(nextSubTab);
       if (tab === 'self' || tab === 'assets') setLifeSubTabRequest(null);
-      if (inlineJumpLabel) {
-        setInlineJumpLabel(null);
-        setNavStack([]);
-      }
-      if (typeof window !== 'undefined') {
-        scrollCacheRef.current[`${tab}:${prevSubTab}`] = window.scrollY;
-      }
+      if(!matching){cancelRoute();if(inlineJumpLabel){setInlineJumpLabel(null);setNavStack([]);}}
+      if (typeof window !== 'undefined') scrollCacheRef.current[`${tab}:${prevSubTab}`]=window.scrollY;
       setNavPrefs((prev) => saveLastSubTab(prev, tab, nextSubTab));
+      if(matching)return;
       restoreScrollForPosition(0);
     },
-    [navPrefs.lastSubTabs, restoreScrollForPosition, inlineJumpLabel]
+    [navPrefs.lastSubTabs, restoreScrollForPosition, inlineJumpLabel,cancelRoute,state?.prison]
   );
 
   const handleChronicleSubTabChange = useCallback(
@@ -310,9 +314,11 @@ export function useTabRouting() {
     [handleSwitchTab]
   );
 
-  const currentView = useCallback(() =>
-    document.querySelector<HTMLElement>('main .wf-views')?.dataset.currentView ??
-    navPrefs.lastSubTabs[activeTab], [activeTab, navPrefs.lastSubTabs]);
+  const currentView=useCallback(()=>{
+    const current=document.querySelector<HTMLElement>('main .wf-views')?.dataset.currentView??navPrefs.lastSubTabs[activeTab];
+    if(activeTab==='path'&&current==='ops'&&lastCareerSubTab&&['syndicate','fleet_covert','sovereignty','supremacy'].includes(lastCareerSubTab))return lastCareerSubTab;
+    return current;
+  },[activeTab,navPrefs.lastSubTabs,lastCareerSubTab]);
 
   return {
     activeTab,
@@ -341,7 +347,7 @@ export function useTabRouting() {
     handleToggleSimpleMode,
     handleToggleDisableTabSwipe,
     handleToggleBookmarkPlanet,
-    seek,
+    seek,routeStatus,cancelRoute,
     handleSwitchTab,
     handleSubTabChange,
     handleChronicleSubTabChange,

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,ageUpYear,applyForJob,getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice} from './engine';
 import {computeNavigationSnapshot,currentNavigationDirective} from './navigation';
+import {navigationLifePriorities} from './navigation/snapshot';
 import {declareCandidacy,runCampaignAction} from './elections/campaign';
 import {annualAdvancementBlock} from './lifeAvailability';
 import {queueGuardianRescue} from './childMortality';
@@ -105,3 +106,9 @@ test('direct ruler top optional agenda uses the existing actual public quote, ac
  const closed=resolveYearlySovereignAgenda(ruler,cat,defer.id,defer.signature);assert.ok(closed.success);const after=computeNavigationSnapshot(closed.state,cat);assert.notEqual(after.directive.id,n.directive.id);assert.equal(currentNavigationDirective(after,n.directive),undefined);
  const away={...ruler,currentPlanetId:'naboo'};const lost=computeNavigationSnapshot(away,cat);assert.ok(!lost.attention.agenda?.actionable);assert.notEqual(lost.directive.id,n.directive.id);
 });
+
+ test('explicit suspended snapshot never computes Life priorities from stale props; isolated no-provider fallback remains',()=>{
+  const s=fresh(),snapshot=computeNavigationSnapshot(s,c);assert.ok(snapshot.lifePriorities().length>0);
+  assert.deepEqual(navigationLifePriorities(null,s,c),[]);assert.deepEqual(navigationLifePriorities(snapshot,{...s},c),[]);assert.deepEqual(navigationLifePriorities(snapshot,s,{...c}),[]);
+  assert.deepEqual(navigationLifePriorities(snapshot,s,c),snapshot.lifePriorities());assert.deepEqual(navigationLifePriorities(undefined,s,c),snapshot.lifePriorities());
+ });

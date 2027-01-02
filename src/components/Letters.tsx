@@ -348,7 +348,7 @@ export function Letters({ state: s, commit, reminder }: Props) {
           {lettersAvailable && (
             <button
               className="lt-banner"
-              data-testid="letters"
+              data-testid="letters" data-wf-launch="letters"
               data-due={!!waiting}
               onClick={() => {
                 choose(active?.id ?? '');
@@ -367,7 +367,7 @@ export function Letters({ state: s, commit, reminder }: Props) {
           {hasLegends && (
             <button
               type="button"
-              data-testid="legends"
+              data-testid="legends" data-wf-launch="legends"
               className="lt-banner lg39-launch"
               data-due={needsAnswer || favorDue}
               aria-haspopup="dialog"

@@ -1,478 +1,191 @@
-import { AGE_GATES } from '../engine/ageAndRoleGates';
+import { AGE_GATES,checkDiplomaticSummitAccess } from '../engine/ageAndRoleGates';
 import { contactAmbition } from '../engine/contactLives';
-import { socialLock } from '../engine/closeTies';
 import type { InventoryTarget } from '../engine/inventory';
-import { createContext, useMemo } from 'react';
+import { createContext, useMemo,useRef } from 'react';
 import { actionLocations } from '../engine/locations';
 import type { CharacterState, GameCatalog } from '../engine/types';
-import { canAdoptOuterRimAlias } from '../engine/recoveryArcs';
-import {activeAssetBuybacks} from '../engine/assetBuybackQuote';
-import { routes } from '../engine/wayfinder';
-import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation';
-import { classifyMilitaryCareer, getJobById } from '../engine/engine';
-import { contacts } from '../engine/letters';
-import { adventureBlocked } from '../engine/adventureAvailability';
-import { isActiveJediYouthApprentice } from '../engine/jediYounglingRecruitment';
-import {
-  ALL_GAME_ACTION_IDS,
-  GAME_ACTION_CATALOG,
-  getActionLockTag,
-  type GameActionId,
-} from './ActionLauncherGrid';
+import { canNavigateDirectory,routes,type DirectoryReadiness } from '../engine/wayfinder';
+import { getLifeStageProfile, type PrimaryTabId } from '../engine/navigation/tabs';
+import {identityFor} from '../engine/people/personality';
+import {lifeDecisionBusy} from '../engine/lifeAvailability';
+import {resolveDirectoryRoute} from '../engine/wayfinderReadiness';
+import {isActiveJediYouthApprentice} from '../engine/jediYounglingRecruitment';
+import {ALL_GAME_ACTION_IDS,GAME_ACTION_CATALOG,getActionLockTag,type GameActionId} from './ActionLauncherGrid';
 import type { QuickJumpDestination } from './DatapadQuickJumpModal';
-
-import { evaluateAllStrategicGates } from '../engine/progressiveGates';
-import { getCanonicalSubTabLabel, isGalaxySenateUnlocked } from '../engine/subTabNavigation';
-import {
-  resolveLifeConsoleTargetForAnchor,
-  resolveOverviewLensForAnchor,
-} from '../engine/lifeWorkspace';
+import { getCanonicalSubTabLabel,resolveNavigationTarget } from '../engine/subTabNavigation';
+import {resolveLifeConsoleTargetForAnchor,resolveOverviewLensForAnchor} from '../engine/lifeWorkspace';
 
 export const DirectoryContext = createContext<QuickJumpDestination[]>([]);
-
-const selfGroups: Record<string, ReturnType<typeof getLifeStageProfile>['visibleSelfSubTabs'][number]> =
-  {
-    overview: 'family_daily',
-    year: 'family_daily',
-    adventures: 'family_daily',
-    news: 'family_daily',
-    codex: 'family_daily',
-    living: 'family_daily',
-    home: 'family_daily',
-    health: 'family_daily',
-    wealth: 'trade_market',
-    crime: 'trade_market',
-    family: 'family_daily',
-    daily: 'family_daily',
-    shop: 'trade_market',
-    ships: 'travel_fleet',
-    gear: 'gear_force_crime',
-    legacy: 'fame_legacy',
-  };
-
+const blocked=(readiness:DirectoryReadiness)=>canNavigateDirectory(readiness.status)?undefined:readiness.reason??'Unavailable';
 export function useDirectory(
-  s: CharacterState | null,
-  c: GameCatalog,
-  all: boolean,
+  s: CharacterState | null,c: GameCatalog,all: boolean,
   select: (id: GameActionId) => void,
-  visit: (
-    tab: PrimaryTabId | 'menu',
-    view: string,
-    title: string,
-    anchor?: string,
-    inventory?: InventoryTarget,
-  ) => void,
-  notes: () => void,
+  visit: (tab: PrimaryTabId | 'menu',view: string,title: string,anchor?: string,inventory?: InventoryTarget) => void,
+  notes: () => void,catalogReady=true,isCurrent?:()=>boolean,
 ) {
+  const latest=useRef({s,c,all,catalogReady,isCurrent});latest.current={s,c,all,catalogReady,isCurrent};
   return useMemo<QuickJumpDestination[]>(() => {
     if (!s) return [];
-    const profile = getLifeStageProfile(s, all);
-    const jedi = isActiveJediYouthApprentice(s, c);
-    const blocked = adventureBlocked(s);
-    const gates = all ? null : evaluateAllStrategicGates(s, c, false);
-    const military = s.serviceRecord || classifyMilitaryCareer(getJobById(c, s.currentJobId));
-    const items: QuickJumpDestination[] = routes.flatMap(
-      ([key, category, label, tab, view, hint, anchor]) => {
-        if (['free-activities','year','circle','conditions','people-of-the-galaxy','local-world'].includes(key) && s.sandboxRules?.challenge != null) return [];
-        if ((key === 'cell' && !s.prison) || (key === 'youth' && s.age >= 18)) return [];
-        if (key === 'last-seat' && !s.world) return [];
-        if (key === 'winds' && !profile.visibleSelfSubTabs.includes('trade_market') && !s.prison) {
-          tab = 'self';
-          view = 'news';
-        }
-        if (['dispatch', 'codex'].includes(key) && (s.age < 13 || s.prison) && !all) tab = 'self';
-        if (key === 'bacta' && (s.activeInjury || s.stats.health < 75)) {
-          hint = 'Treat injuries with bacta therapy or a prosthetic';
-        }
-        const lock = () => {
-          if (key === 'free-activities') return socialLock(s);
-          if (key === 'local-world' && s.prison) return 'Available outside detention';
-          if (['year','circle','conditions','galaxy-of-stories','people-of-the-galaxy'].includes(key) && !s.alive) return 'This life has ended';
-          if ((key === 'shadows' || key === 'ascendancy') && s.age < 18) return 'Age 18+';
-          if (key === 'odyssey' || key === 'bloodlines') {
-            if (s.prison) return 'In prison';
-            if (s.age < 16) return 'Age 16+';
-          }
-          if (key === 'workshop' && s.age < 14) return 'Age 14+';
-          if (key === 'garage') {
-            if (s.prison) return 'In prison';
-            if (s.age < 16) return 'Later in life';
-          }
-          if (
-            s.prison &&
-            (((tab === 'self' || tab === 'assets') && !['cell','dispatch','codex','year-plans'].includes(key)) ||
-              ['adventures', 'shadows', 'ascendancy', 'frontlines', 'destinies', 'legends', 'letters', 'board', 'auto', 'farshore', 'world'].includes(key))
-          )
-            return 'In prison';
-          if (
-            (tab === 'self' || tab === 'assets') &&
-            !['cell','dispatch','codex','year-plans'].includes(key) &&
-            !profile.visibleSelfSubTabs.includes(selfGroups[view])
-          )
-            return 'Later in life';
-          if (
-            key === 'legends' &&
-            (s.age < 6 || (!contacts(s).length && !s.legends?.active && !s.legends?.history.length && !s.legends?.inherited.length))
-          )
-            return s.age < 6 ? 'Age 6+' : 'No contacts yet';
-          if (
-            key === 'letters' &&
-            (s.age < 6 || (!contacts(s).length && !s.mail?.history.length && !s.mail?.album.length))
-          )
-            return s.age < 6 ? 'Age 6+' : 'No contacts yet';
-          if (['world', 'board', 'farshore'].includes(key) && blocked)
-            return 'Resolve the current decision first';
-          if (key === 'board' && s.age < 16) return 'Company management opens at age 16';
-          if ((key === 'desk' || key === 'farshore') && s.age < 16) return 'Age 16+';
-          if (['residence', 'debt'].includes(key) && s.age < 18) return 'Age 18+';
-          if (['story-saga','life-path','galaxy-of-stories'].includes(key) && (s.age<6 || s.sandboxRules?.challenge!=null || s.prison)) return 'Available in ordinary lives from age 6';
-          if (key === 'night' && s.age < 18) return 'Age 18+';
-          if (key === 'powers' && !s.forceSensitive) return 'Requires Force sensitivity';
-          if (key === 'history' && !s.careerHistory.length) return 'No previous roles yet';
-          if (key === 'frontlines' && !(s.frontlines || (classifyMilitaryCareer(getJobById(c,s.currentJobId)) && s.age>=16))) return 'Join active service at age 16+';
-          if (key === 'recovery' && !s.pendingCourtMartial && !activeAssetBuybacks(s).length &&
-            !s.lastingScars?.length && !s.outerRimAlias?.active && !canAdoptOuterRimAlias(s).eligible)
-            return 'No active recovery options';
-          if (key === 'tribunal' && !s.pendingCourtMartial) return 'No pending summons';
-          if (key === 'service' && !military) return 'Join the military first';
-          if (gates) {
-            if (
-              (view === 'syndicate' ||
-                view === 'fleet_covert' ||
-                view === 'sovereignty' ||
-                view === 'supremacy') &&
-              !gates[view].unlocked
-            ) {
-              return gates[view].requirementLabel;
-            }
-            if (tab === 'galaxy' && view === 'senate' && !isGalaxySenateUnlocked(s, c, false)) {
-              return 'Tier 4+';
-            }
-            if (
-              tab === 'path' &&
-              s.age <= 15 &&
-              view !== 'planet' &&
-              view !== 'missions' &&
-              !(view === 'duty' && (jedi || s.currentJobId)) &&
-              !(s.age >= 6 && ['jobs', 'force_stories'].includes(view))
-            )
-              return 'Age 16+';
-            if (tab === 'galaxy' && view === 'timeline' && s.age <= 12) return 'Age 13+';
-          }
-        };
-        const sub = tab === 'menu' ? 'menu' : profile.tabLabels[tab];
-        const caption = tab === 'menu' ? 'Menu' :
-          tab === 'path' && view === 'duty' && jedi ? 'Temple' :
-          getCanonicalSubTabLabel(tab, view, s, all);
-        return [
-          {
-            id: 'jump-' + key,
-            category,
-            tab, view,
-            label,
-            hint: (tab === 'menu' ? 'Menu' : sub + ' › ' + caption) + ' · ' + hint,
-            keywords: [
-              sub,
-              tab === 'assets' ? 'assets empire' : tab === 'chronicle' ? 'story chronicle' : '',
-              view,
-              key,
-              hint,
-              key === 'jobs'
-                ? 'army navy officer rank soldier recruit'
-                : key === 'bacta'
-                  ? 'heal vitals critical injury hospital medbay clinic treatment bacteria tank'
-                  : '',
-            ].join(' '),
-            locked: lock(),
-            action: () => visit(tab, view, label, anchor),
-          },
-        ];
-      },
-    );
-    const shopLock = items.find((entry) => entry.id === 'jump-market')?.locked;
-    for (const asset of c.life.assets) {
-      const owned = s.ownedAssetIds.includes(asset.id);
-      const price = asset.price.toLocaleString() + ' cr';
-      items.push({
-        id: 'item-' + asset.id,
-        label: asset.name,
-        category: 'Items',
-        tab: 'assets', view:'wealth',
-        keywords: asset.type,
-        hint: asset.type + ' · ' + (owned ? 'Owned' : price) + ' · Assets › Wealth',
-        locked: shopLock,
-        action: () => visit('assets', 'wealth', asset.name, 'life-shop', { itemId: asset.id }),
-      });
-    }
-    if(s.alive&&!s.prison&&s.sandboxRules?.challenge==null){
-      for (const person of s.relationships.filter(p=>p.alive!==false||p.autonomousLife)){
-        items.push({id:'person-'+person.id,category:'People',tab:'self',view:'overview',label:person.name,
-          hint:[profile.tabLabels.self+' › Your circle',person.role,person.occupation,person.currentHomeworld].filter(Boolean).join(' · '),
-          keywords:[person.name,person.role,'relationship friend NPC contact',person.occupation,person.currentHomeworld,contactAmbition(person)].filter(Boolean).join(' '),
-          action:()=>visit('self','overview',person.name,'circle-person-'+person.id)});
-      }
-    }
-    const actionTab = (group:string,view:string):PrimaryTabId=>{
-      if(view==='lore_codex'||view==='codex') return (s.age<13||s.prison)&&!all?'self':'galaxy';
-      if(view==='play') return 'self';
-      if(group==='Story'||view==='saga_crawl') return 'chronicle';
-      if(group==='Galaxy'||view==='holomap'||view==='timeline'||view==='senate'||view==='wars')return 'galaxy';
-      if(group==='Work'||view==='fleet_covert'||view==='racing_guild'||view==='duty')return 'path';
-      if(group==='Money'||['gear','crime','shop','ships'].includes(view))return 'assets';
-      return 'self';
+    const profile=getLifeStageProfile(s,all),jedi=catalogReady&&isActiveJediYouthApprentice(s,c);
+    // Old list callbacks/pins may survive a render. Re-resolving requires the
+    // exact current source snapshot; no stale year/slot/catalog action can fire.
+    const safe=(readiness:DirectoryReadiness,action:()=>void)=>()=>{
+      const live=latest.current;if(live.s!==s||live.c!==c||live.all!==all||live.catalogReady!==catalogReady||live.isCurrent?.()===false||!canNavigateDirectory(readiness.status))return;action();
     };
-    for (const id of ALL_GAME_ACTION_IDS) {
-      const m = GAME_ACTION_CATALOG[id];
-      items.push({
-        id: 'jump-' + id,
-        actionId: id,
-        category: actionLocations[id][0],
-        tab: actionTab(actionLocations[id][0],actionLocations[id][1]), view:actionLocations[id][1],
-        label: m.title,
-        hint: m.hint,
-        keywords: m.keywords,
-        locked:
-          getActionLockTag(id, s) ??
-          (['planet_travel', 'ship_quarters'].includes(id) &&
-          !profile.visibleSelfSubTabs.includes('travel_fleet')
-            ? `Age ${AGE_GATES.SOLO_TRAVEL}+`
-            : ['black_market_auction', 'smuggling_runs', 'galactic_exchange'].includes(id)
-              ? shopLock
-              : id === 'personal_stories' && s.prison
-                ? 'In prison'
-                : undefined),
-        action: () => select(id),
-      });
-    }
-    items.push({
-      id: 'jump-notes',
-      category: 'Settings',
-      tab:'menu',view:'updates',
-      label: 'What’s new',
-      hint: 'Read the latest release notes',
-      keywords: 'version changelog updates',
-      action: notes,
+    const items:QuickJumpDestination[]=routes.map(route=>{
+      const [key,category,label]=route,r=resolveDirectoryRoute(s,c,route,all,catalogReady);
+      const sub=r.tab==='menu'?'Menu':profile.tabLabels[r.tab];
+      const caption=r.tab==='menu'?'Menu':r.tab==='path'&&r.view==='duty'&&jedi?'Temple':getCanonicalSubTabLabel(r.tab,r.view,s,all);
+      return {id:'jump-'+key,category,tab:r.tab,view:r.view,label,hint:(r.tab==='menu'?'Menu':sub+' › '+caption)+' · '+r.hint,
+        keywords:[sub,r.tab==='assets'?'assets empire':r.tab==='chronicle'?'story chronicle':'',r.view,key,r.hint,key==='apex'||key==='command'?'sovereign emperor chancellor ruler command room treasury council':key==='jobs'?'army navy officer rank soldier recruit':key==='bacta'?'heal vitals critical injury hospital medbay clinic treatment bacteria tank':''].join(' '),
+        readiness:r.readiness,locked:blocked(r.readiness),action:safe(r.readiness,()=>visit(r.tab,r.view,label,r.anchor))};
     });
-    const seen=new Set<string>();
-    return items.filter(item=>{if(seen.has(item.id))return false;seen.add(item.id);return true;});
-  }, [s, c, all, select, visit, notes]);
-}
-
-// Simple mode unmounts closed sections. Open only navigation controls, never game actions.
-const careerConsoles = new Map([
-  ['service', 'service'],
-  ['frontlines', 'frontlines'],
-  ['shadows', 'affairs'],
-  ['ascendancy', 'affairs'],
-]);
-
-function openContainers(key: string) {
-  const overviewLens = resolveOverviewLensForAnchor(key);
-  if (overviewLens) {
-    document.dispatchEvent(
-      new CustomEvent('overview-select-lens', {
-        detail: { lens: overviewLens, category: overviewLens === 'archives' ? 'all' : undefined },
-      }),
-    );
-    document
-      .querySelector<HTMLButtonElement>(`[data-testid="overview-lens-${overviewLens}"][aria-selected="false"]`)
-      ?.click();
-    if (overviewLens === 'archives') {
-      document
-        .querySelector<HTMLButtonElement>('[data-testid="drawer-filter-all"][aria-pressed="false"]')
-        ?.click();
-    }
-  }
-
-  if (key.startsWith('circle-person-')) {
-    const drawer = document.getElementById('galaxy-alive-people') as HTMLDetailsElement | null;
-    if (drawer && !drawer.open) drawer.open = true;
-    if (document.getElementById(key)?.hidden) document.dispatchEvent(new CustomEvent('circle-find'));
-  }
-
-  // Adventures now have their own My Life tile; reveal the exact console, not just its container.
-  const adventureConsole =
-    key === 'living-galaxy'
-      ? 'living_galaxy'
-      : key === 'expansion-packs-desk'
-        ? 'expansion_packs'
-        : null;
-  if (adventureConsole) {
-    document
-      .querySelector<HTMLButtonElement>('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]')
-      ?.click();
-    document
-      .querySelector<HTMLButtonElement>(
-        '[data-testid="chronicle-story-consoles-tab-' + adventureConsole + '"][aria-selected="false"]',
-      )
-      ?.click();
-  }
-
-  const lifeTarget = resolveLifeConsoleTargetForAnchor(key);
-  if (lifeTarget) {
-    document
-      .getElementById(lifeTarget.drawerId)
-      ?.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')
-      ?.click();
-    document
-      .querySelector<HTMLButtonElement>(
-        `[data-testid="${lifeTarget.consolePrefix}-toggle"][aria-expanded="false"]`,
-      )
-      ?.click();
-    document
-      .querySelector<HTMLButtonElement>(
-        `[data-testid="${lifeTarget.consolePrefix}-tab-${lifeTarget.tabId}"][aria-selected="false"]`,
-      )
-      ?.click();
-  }
-
-  const careerTab = careerConsoles.get(key);
-  if (careerTab) {
-    document
-      .querySelector<HTMLButtonElement>('[data-testid="career-duty-consoles-toggle"][aria-expanded="false"]')
-      ?.click();
-    document
-      .querySelector<HTMLButtonElement>(
-        '[data-testid="career-duty-consoles-tab-' + careerTab + '"][aria-selected="false"]',
-      )
-      ?.click();
-  }
-}
-
-// Wait for lazy panels and React's scroll reset. Only declared launchers can open dialogs.
-const launchers = new Set(['lives','lookout','shadows','ascendancy','butterfly','horizons','frontlines','bloodlines', 'odyssey', 'galaxy-pulse', 'destinies', 'legends', 'farshore', 'letters', 'living-galaxy', 'trade-winds']);
-export function revealSection(key: string, canLaunch: boolean, onMissing: () => void) {
-  let frame = 0;
-  const deadline = performance.now() + 4000;
-  function seek() {
-    const el =
-      document.getElementById(key) ??
-      document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
-    if (el) {
-      revealLifeTools(el);
-      if (key === 'youth-crew-section') {
-        el.querySelector<HTMLButtonElement>('button[aria-controls="youth-crew-options"][aria-expanded="false"]')?.click();
-      }
-      if(key.startsWith('circle-person-')) openContainers(key);
-      if (['chronicle-log','story-saga-holocron'].includes(key)) {
-        el.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]')?.click();
+    const shop=items.find(entry=>entry.id==='jump-market')?.readiness??{status:'absent' as const,reason:'No inventory surface.'};
+    if(catalogReady){
+      for(const asset of c.life.assets){const owned=s.ownedAssetIds.includes(asset.id),readiness:DirectoryReadiness=canNavigateDirectory(shop.status)?{status:'review',reason:owned?'Owned item · inspect equipment or resale terms.':'Catalogue item · open the exact purchase quote.'}:shop;
+        items.push({id:'item-'+asset.id,label:asset.name,category:'Items',tab:'assets',view:'wealth',keywords:asset.type,hint:asset.type+' · '+(owned?'Owned':asset.price.toLocaleString()+' cr catalogue price')+' · Assets › Wealth',readiness,locked:blocked(readiness),action:safe(readiness,()=>visit('assets','wealth',asset.name,'life-shop',{itemId:asset.id}))});}
+      if(s.alive&&!s.prison&&s.sandboxRules?.challenge==null){
+        const people=s.relationships.filter(p=>p.alive!==false||p.autonomousLife),ids=new Map<string,number>(),keys=new Map<string,number>();
+        for(const p of s.relationships){ids.set(p.id,(ids.get(p.id)??0)+1);const key=identityFor(p).key;keys.set(key,(keys.get(key)??0)+1);}
+        for(const person of people){if(ids.get(person.id)!==1||keys.get(identityFor(person).key)!==1)continue;const readiness:DirectoryReadiness={status:'review',reason:person.alive===false?'Historical contact · no living interaction.':'Inspect this actual person; contact and consent terms are separate.'};
+          items.push({id:'person-'+person.id,category:'People',tab:'self',view:'overview',label:person.name,hint:[profile.tabLabels.self+' › Your circle',person.role,person.occupation,person.currentHomeworld].filter(Boolean).join(' · '),keywords:[person.name,person.role,'relationship friend NPC contact',person.occupation,person.currentHomeworld,contactAmbition(person)].filter(Boolean).join(' '),readiness,action:safe(readiness,()=>visit('self','overview',person.name,'circle-person-'+person.id))});}
       }
     }
-    if (!el || !el.getClientRects().length) {
-      openContainers(key);
-      if (key === 'droid-workshop-section') {
-        document.querySelector<HTMLButtonElement>('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
+    const actionTab=(group:string,view:string):PrimaryTabId=>{
+      if(view==='lore_codex'||view==='codex')return (s.age<13||s.prison)&&!all?'self':'galaxy';if(view==='play')return 'self';
+      if(group==='Story'||view==='saga_crawl')return 'chronicle';if(group==='Galaxy'||['holomap','timeline','senate','wars'].includes(view))return 'galaxy';
+      if(group==='Work'||['fleet_covert','racing_guild','duty'].includes(view))return 'path';if(group==='Money'||['gear','crime','shop','ships'].includes(view))return 'assets';return 'self';
+    };
+    for(const id of ALL_GAME_ACTION_IDS){
+      const meta=GAME_ACTION_CATALOG[id],group=actionLocations[id][0],view=actionLocations[id][1],tab=resolveNavigationTarget(actionTab(group,view),view,s,all).tab;
+      let readiness:DirectoryReadiness;
+      if(!catalogReady)readiness={status:'loading',reason:'Loading the exact current era catalogue.'};
+      else {
+        const gate=id==='diplomatic_summit'?checkDiplomaticSummitAccess(s,c):undefined;
+        const lock=gate&&!gate.allowed?gate.reason??'No lawful diplomacy access':getActionLockTag(id,s)??
+          (['planet_travel','ship_quarters'].includes(id)&&!profile.visibleSelfSubTabs.includes('travel_fleet')?`Age ${AGE_GATES.SOLO_TRAVEL}+`:['black_market_auction','smuggling_runs','galactic_exchange'].includes(id)&&!canNavigateDirectory(shop.status)?shop.reason: id==='personal_stories'&&s.prison?'In prison':undefined);
+        readiness=lock?{status:'locked',reason:lock}:id==='diplomatic_summit'&&lifeDecisionBusy(s)?{status:'locked',reason:'Resolve the current life decision first.'}:
+          {status:'review',reason:'Open the existing view; actual choices, cost and eligibility are confirmed separately.'};
       }
-      if (key.startsWith('youth-')) {
-        document.querySelector<HTMLButtonElement>('[data-testid="youth-hub-card"][data-collapsed="true"] > button[aria-expanded="false"]')?.click();
-      }
-      // Focus Mode unmounts the drawer contents. Reveal it before seeking the lazy launcher.
-      if (['legends','letters','annual-routine-strip'].includes(key)) {
-        document.querySelector<HTMLButtonElement>('#story-focus-consoles[data-collapsed="true"] > button[aria-expanded="false"]')?.click();
-      }
-      if (performance.now() < deadline) frame = requestAnimationFrame(seek);
-      else onMissing();
-      return;
+      items.push({id:'jump-'+id,actionId:id,category:group,tab,view,label:meta.title,hint:meta.hint,keywords:meta.keywords,readiness,locked:blocked(readiness),action:safe(readiness,()=>select(id))});
     }
-    if (key === 'living-galaxy-5-panel') {
-      revealGalaxyChapter('now');
-      return;
-    }
-    focusPanel(el);
-    if (
-      (canLaunch || key !== 'living-galaxy') &&
-      launchers.has(key) &&
-      el.matches('button:not(:disabled)')
-    )
-      el.click();
-  }
-  frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(seek);
-    });
-  });
-  return () => cancelAnimationFrame(frame);
+    items.push({id:'jump-notes',category:'Settings',tab:'menu',view:'updates',label:'What’s new',hint:'Read the latest release notes',keywords:'version changelog updates',readiness:{status:'ready'},action:safe({status:'ready'},notes)});
+    const seen=new Set<string>();return items.filter(item=>{if(seen.has(item.id))return false;seen.add(item.id);return true;});
+  },[s,c,all,select,visit,notes,catalogReady]);
 }
 
-// Navigation, Find and resume can land inside the optional life archive.
-function revealLifeTools(el: HTMLElement) {
-  const tools = el.closest<HTMLDetailsElement>('details[data-life-tools]');
-  if (tools) tools.open = true;
+// Closed/lazy sections are revealed only through declared navigation controls.
+const careerConsoles=new Map([['service','service'],['frontlines','frontlines'],['shadows','affairs'],['ascendancy','affairs']]);
+type RevealStatus='loading'|'arrived'|'unavailable'|'cancelled';
+type RevealOptions={isCurrent?:()=>boolean;onStatus?:(status:RevealStatus)=>void};
+let activeReveal:(()=>void)|undefined;
+let activeFocus:(()=>void)|undefined;
+export function cancelActiveReveal(){activeReveal?.();activeReveal=undefined;activeFocus?.();activeFocus=undefined;}
+const byTest=(key:string)=>document.querySelector<HTMLElement>(`[data-testid="${CSS.escape(key)}"]`);
+const elementFor=(key:string)=>document.getElementById(key)??byTest(key);
+const visible=(el:HTMLElement|null):el is HTMLElement=>!!el&&el.isConnected&&el.getClientRects().length>0&&!el.closest('[hidden]');
+function clickNavOnce(selector:string,attempted:Set<string>){
+ const button=document.querySelector<HTMLButtonElement>(selector);
+ if(button&&!button.disabled&&!attempted.has(selector)){attempted.add(selector);button.click();}
+}
+function openContainers(key:string,attempted:Set<string>){
+ const lens=resolveOverviewLensForAnchor(key);
+ if(lens){
+  const intent='lens-event:'+lens;
+  if(!attempted.has(intent)){attempted.add(intent);document.dispatchEvent(new CustomEvent('overview-select-lens',{detail:{lens,category:lens==='archives'?'all':undefined}}));}
+  clickNavOnce(`[data-testid="overview-lens-${lens}"][aria-selected="false"]`,attempted);
+  if(lens==='archives')clickNavOnce('[data-testid="drawer-filter-all"][aria-pressed="false"]',attempted);
+ }
+ if(key.startsWith('circle-person-')){
+  const drawer=document.getElementById('galaxy-alive-people');if(drawer instanceof HTMLDetailsElement&&!drawer.open)drawer.open=true;
+  if(document.getElementById(key)?.hidden&&!attempted.has('circle-find')){attempted.add('circle-find');document.dispatchEvent(new CustomEvent('circle-find'));}
+ }
+ const adventure=key==='living-galaxy'?'living_galaxy':key==='expansion-packs-desk'?'expansion_packs':null;
+ if(adventure){clickNavOnce('[data-testid="chronicle-story-consoles-toggle"][aria-expanded="false"]',attempted);clickNavOnce(`[data-testid="chronicle-story-consoles-tab-${adventure}"][aria-selected="false"]`,attempted);}
+ const life=resolveLifeConsoleTargetForAnchor(key);
+ if(life){clickNavOnce(`#${CSS.escape(life.drawerId)} > button[aria-expanded="false"]`,attempted);clickNavOnce(`[data-testid="${life.consolePrefix}-toggle"][aria-expanded="false"]`,attempted);clickNavOnce(`[data-testid="${life.consolePrefix}-tab-${life.tabId}"][aria-selected="false"]`,attempted);}
+ const career=careerConsoles.get(key);if(career){clickNavOnce('[data-testid="career-duty-consoles-toggle"][aria-expanded="false"]',attempted);clickNavOnce(`[data-testid="career-duty-consoles-tab-${career}"][aria-selected="false"]`,attempted);}
+ if(key==='droid-workshop-section')clickNavOnce('#life-pets[data-collapsed="true"] > button[aria-expanded="false"]',attempted);
+ if(key.startsWith('youth-'))clickNavOnce('[data-testid="youth-hub-card"][data-collapsed="true"] > button[aria-expanded="false"]',attempted);
+ if(['legends','letters','annual-routine-strip'].includes(key))clickNavOnce('#story-focus-consoles[data-collapsed="true"] > button[aria-expanded="false"]',attempted);
+}
+/** A single cancelable route request waits for real DOM mount/visibility events.
+ * No fixed frame polling; timeout is a truthful incomplete destination, not a
+ * claim that its content is absent. Cancellation suppresses all late focus. */
+function observeRoute(attempt:(stillCurrent:()=>boolean,attempted:Set<string>)=>boolean,onMissing:()=>void,options:RevealOptions={}){
+ cancelActiveReveal();
+ if(typeof document==='undefined'||!document.body)return ()=>{};
+ let cancelled=false,waiting=true,frame=0,timer=0;
+ const attempted=new Set<string>();
+ const stillCurrent=()=>!cancelled&&(options.isCurrent?.()??true);
+ const stopWaiting=()=>{if(!waiting)return;waiting=false;observer.disconnect();if(frame)cancelAnimationFrame(frame);if(timer)window.clearTimeout(timer);};
+ const cancel=()=>{if(cancelled)return;cancelled=true;stopWaiting();options.onStatus?.('cancelled');};
+ const run=()=>{frame=0;if(!stillCurrent()){cancel();return;}if(attempt(stillCurrent,attempted)){stopWaiting();options.onStatus?.('arrived');}};
+ const schedule=()=>{if(waiting&&!frame&&stillCurrent())frame=requestAnimationFrame(run);};
+ const observer=new MutationObserver(schedule);
+ observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','style','class','aria-selected','aria-expanded','aria-pressed','data-collapsed','data-current-view']});
+ timer=window.setTimeout(()=>{if(!stillCurrent()){cancel();return;}stopWaiting();options.onStatus?.('unavailable');onMissing();},12000);
+ activeReveal=cancel;options.onStatus?.('loading');schedule();return cancel;
+}
+function revealLifeTools(el:HTMLElement){const tools=el.closest<HTMLDetailsElement>('details[data-life-tools]');if(tools)tools.open=true;}
+function chapterAttempt(tab:'now'|'people'|'why',stillCurrent:()=>boolean,attempted:Set<string>){
+ const panel=document.getElementById('living-galaxy-5-panel');if(!panel){openContainers('living-galaxy-5-panel',attempted);return false;}
+ revealLifeTools(panel);
+ const toggle=panel.querySelector<HTMLButtonElement>(':scope > div:first-child > button[aria-expanded="false"]');if(toggle&&!attempted.has('lg5-open')){attempted.add('lg5-open');toggle.click();return false;}
+ const button=panel.querySelector<HTMLButtonElement>(`[data-testid="lg5-tab-${tab}"]`);if(!visible(button))return false;
+ if(button.getAttribute('aria-selected')!=='true'){if(!attempted.has('lg5-tab:'+tab)){attempted.add('lg5-tab:'+tab);button.click();}return false;}
+ const decision=tab==='now'?panel.querySelector<HTMLElement>('[data-testid="lg5-active-beat"]'):null;focusPanel(visible(decision)?decision:panel,stillCurrent);return true;
+}
+export function revealSection(key:string,canLaunch:boolean,onMissing:()=>void,options:RevealOptions={}){
+ return observeRoute((stillCurrent,attempted)=>{
+  if(key==='living-galaxy-5-panel')return chapterAttempt('now',stillCurrent,attempted);
+  const el=elementFor(key);
+  if(el){revealLifeTools(el);if(key==='youth-crew-section')clickNavOnce('#youth-crew-section button[aria-controls="youth-crew-options"][aria-expanded="false"]',attempted);
+    if(key.startsWith('circle-person-'))openContainers(key,attempted);
+    if(['chronicle-log','story-saga-holocron'].includes(key)){const header=el.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]');if(header&&!attempted.has('archive:'+key)){attempted.add('archive:'+key);header.click();}}
+  }
+  if(!visible(el)){openContainers(key,attempted);return false;}
+  // A launch must be an explicit UI-only opener on this exact node. The
+  // optional Living Galaxy activation button is never annotated until active.
+  const launcher=el instanceof HTMLButtonElement&&el.dataset.wfLaunch===key&&!el.disabled&&(canLaunch||key!=='living-galaxy');
+  focusPanel(el,stillCurrent);
+  if(launcher&&stillCurrent()){activeFocus?.();activeFocus=undefined;el.click();}
+  return true;
+ },onMissing,options);
+}
+export function revealGalaxyChapter(tab:'now'|'people'|'why',options:RevealOptions={}){
+ return observeRoute((current,attempted)=>chapterAttempt(tab,current,attempted),()=>{},options);
+}
+export function focusPanel(el:HTMLElement,scope?:()=>boolean){
+ if(!scope)cancelActiveReveal();const stillCurrent=scope??(()=>true);
+ activeFocus?.();let cancelled=false,frame=0;const cancel=()=>{cancelled=true;if(frame)cancelAnimationFrame(frame);};activeFocus=cancel;
+ if(!stillCurrent()||!el.isConnected)return cancel;
+ revealLifeTools(el);let expanded=false;
+ if(el instanceof HTMLDetailsElement&&!el.open){el.open=true;expanded=true;}
+ let ancestor:HTMLElement|null=el.parentElement?.closest<HTMLElement>('[data-collapsed="true"]')??null;
+ while(ancestor){const header=ancestor.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]');if(header&&!header.disabled){header.click();expanded=true;}ancestor=ancestor.parentElement?.closest<HTMLElement>('[data-collapsed="true"]')??null;}
+ const header=el.matches('[data-collapsed]')?el.querySelector<HTMLButtonElement>(':scope > button[aria-expanded]'):el instanceof HTMLDetailsElement?el.querySelector<HTMLElement>(':scope > summary'):null;
+ if(header?.getAttribute('aria-expanded')==='false'){header.click();expanded=true;}
+ const position=()=>{if(!cancelled&&stillCurrent()&&visible(el))positionPanel(el,header);};
+ if(expanded)frame=requestAnimationFrame(position);else position();return cancel;
+}
+function positionPanel(el:HTMLElement,header:HTMLElement|null){
+ const focus=header??el;if(!focus.matches('button,input,select,a,summary,[tabindex]'))focus.tabIndex=-1;
+ focus.focus({preventScroll:true});el.scrollIntoView({block:'start',behavior:'instant'});el.classList.add('wf-arrived');window.setTimeout(()=>el.classList.remove('wf-arrived'),1500);
 }
 
-// A jump must reveal the requested chapter even after Hide or a previous visit to History.
-export function revealGalaxyChapter(tab: 'now' | 'people' | 'why') {
-  const deadline = performance.now() + 2400;
-  function reveal() {
-    const panel = document.getElementById('living-galaxy-5-panel');
-    if (!panel) {
-      openContainers('living-galaxy-5-panel');
-      if (
-        performance.now() < deadline &&
-        (document.querySelector('[data-life-tools]') || document.querySelector('[data-testid="overview-lens-archives"]'))
-      ) {
-        requestAnimationFrame(reveal);
-      }
-      return;
-    }
-    showChapter(panel, tab);
-  }
-  reveal();
+export type WayfinderFocusTarget={id?:string;testId?:string};
+let rememberedOrigin:WayfinderFocusTarget|undefined;
+export function captureWayfinderOrigin(el:Element|null):WayfinderFocusTarget|undefined{
+ if(!(el instanceof HTMLElement)||el===document.body||el.closest('dialog,[role="dialog"]'))return undefined;
+ const id=el.id||undefined,testId=el.dataset.testid||undefined;return id||testId?{id,testId}:undefined;
 }
-
-function showChapter(panel: HTMLElement, tab: 'now' | 'people' | 'why') {
-  revealLifeTools(panel);
-  panel.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
-  requestAnimationFrame(() => {
-    if (!panel.isConnected) return;
-    const button = panel.querySelector<HTMLButtonElement>('[data-testid="lg5-tab-' + tab + '"]');
-    if (button?.getAttribute('aria-selected') !== 'true') button?.click();
-    requestAnimationFrame(() => {
-      if (!panel.isConnected) return;
-      const decision = tab === 'now' && panel.querySelector<HTMLElement>('[data-testid="lg5-active-beat"]');
-      focusPanel(decision || panel);
-    });
-  });
-}
-
-export function focusPanel(el: HTMLElement) {
-  revealLifeTools(el);
-  let expandedAny = false;
-  if (el instanceof HTMLDetailsElement && !el.open) {
-    el.open = true;
-    expandedAny = true;
-  }
-  let ancestor: HTMLElement | null = el.parentElement?.closest<HTMLElement>('[data-collapsed="true"]') ?? null;
-  while (ancestor) {
-    const ancestorHeader = ancestor.querySelector<HTMLButtonElement>(':scope > button[aria-expanded="false"]');
-    if (ancestorHeader) {
-      ancestorHeader.click();
-      expandedAny = true;
-    }
-    ancestor = ancestor.parentElement?.closest<HTMLElement>('[data-collapsed="true"]') ?? null;
-  }
-  const header = el.matches('[data-collapsed]')
-    ? el.querySelector<HTMLButtonElement>('button[aria-expanded]')
-    : null;
-  if (header?.getAttribute('aria-expanded') === 'false') {
-    header.click();
-    expandedAny = true;
-  }
-  if (expandedAny) {
-    // Wait until the expanded content contributes to scroll height.
-    requestAnimationFrame(() => {
-      if (el.isConnected) positionPanel(el, header);
-    });
-    return;
-  }
-  positionPanel(el, header);
-}
-
-function positionPanel(el: HTMLElement, header: HTMLButtonElement | null) {
-  const focus = header ?? el;
-  if (!focus.matches('button,input,select,a,[tabindex]')) focus.tabIndex = -1;
-  focus.focus({ preventScroll: true });
-  el.scrollIntoView({ block: 'start', behavior: 'instant' });
-  el.classList.add('wf-arrived');
-  window.setTimeout(() => el.classList.remove('wf-arrived'), 1500);
+/** Called by the existing Find sheet with its real opener, not the transient result row. */
+export function rememberWayfinderOrigin(el:Element|null){const target=captureWayfinderOrigin(el);rememberedOrigin=target;queueMicrotask(()=>{if(rememberedOrigin===target)rememberedOrigin=undefined;});}
+export function takeWayfinderOrigin(){const target=rememberedOrigin??captureWayfinderOrigin(document.activeElement);rememberedOrigin=undefined;return target;}
+export function restoreWayfinderFocus(target:WayfinderFocusTarget,options:RevealOptions={}){
+ return observeRoute((current)=>{
+   const el=(target.id?document.getElementById(target.id):null)??(target.testId?byTest(target.testId):null);
+   if(!visible(el)||!current())return false;el.focus({preventScroll:true});return true;
+ },()=>{if(options.isCurrent?.()===false)return;const heading=document.querySelector<HTMLElement>('[data-testid="current-section"] h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}},options);
 }

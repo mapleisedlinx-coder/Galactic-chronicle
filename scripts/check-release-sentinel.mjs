@@ -99,6 +99,7 @@ const targeted=[
  'src/engine/navigation/releaseBriefing.test.ts',
  'src/engine/navigationAttention120.test.ts',
  'src/engine/catalogUnity120.test.ts',
+ 'src/engine/wayfinderUnity120.test.ts',
  'src/engine/offlinePack120.test.ts',
  'src/engine/appUpdater.test.ts',
  'src/engine/saveSlots.test.ts',

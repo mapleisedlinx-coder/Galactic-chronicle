@@ -31,7 +31,7 @@ export function Horizons(props:Props) {
   if(!here || !landmark(here.id)) return null;
   const due=horizonPriority(s);
   return <>
-    <button className="hz-open" type="button" data-testid="horizons" onClick={()=>{
+    <button className="hz-open" type="button" data-testid="horizons" data-wf-launch="horizons" onClick={()=>{
       setOpen(true);
       dialog.current?.showModal();
     }}>

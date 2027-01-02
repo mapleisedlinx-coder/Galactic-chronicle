@@ -54,7 +54,7 @@ export function Frontlines(props:Props) {
   const s=props.state;
   const f=s.frontlines;
   return <>
-    <button className="fl-open" type="button" data-testid="frontlines" onClick={open}>
+    <button className="fl-open" type="button" data-testid="frontlines" data-wf-launch="frontlines" onClick={open}>
       <Meridian stage={f?.stage??0}/>
       <span><small>Operation Meridian</small><strong>Frontlines</strong>
         {frontPriority(s)?.title ?? (f ? f.place+' · '+f.stage+'/3 secured' : 'Choose a squadmate and deploy')}

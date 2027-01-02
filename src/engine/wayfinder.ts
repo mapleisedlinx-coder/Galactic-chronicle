@@ -1,8 +1,9 @@
 import { readSafeJson, writeSafeJson } from './safeStorage';
 import type { PrimaryTabId } from './navigation';
+import type {CharacterState} from './types';
 
 export type Group = 'Story' | 'Life' | 'Work' | 'Travel' | 'Money' | 'Conflict' | 'Galaxy' | 'Settings';
-type Route = [
+export type Route = [
   key: string,
   group: Group,
   title: string,
@@ -486,6 +487,12 @@ export const routes: Route[] = [
   ['settings', 'Settings', 'Game menu', 'menu', 'quick-actions', 'Settings, shortcuts and controls'],
 ];
 
+export type DirectoryReadinessStatus = 'ready'|'review'|'locked'|'absent'|'loading';
+export type DirectoryReadiness = {status:DirectoryReadinessStatus;reason?:string};
+export function canNavigateDirectory(status:DirectoryReadinessStatus):boolean{return status==='ready'||status==='review';}
+/** A pending UI route belongs to one actual life, slot, era and year. */
+export function directoryRouteScope(state:Pick<CharacterState,'id'|'timeline'|'currentYear'|'eraId'>|null,slot:string|null|undefined):string{return JSON.stringify([slot??null,state?.id??null,state?.timeline?.id??state?.id??null,state?.eraId??null,state?.currentYear??null]);}
+
 export type Entry = {
   id: string;
   label: string;
@@ -493,6 +500,7 @@ export type Entry = {
   category: string;
   keywords: string;
   locked?: string;
+  readiness?:DirectoryReadiness;
 };
 const normal = (s: string) =>
   s
@@ -536,7 +544,7 @@ export function searchEntries<T extends Entry>(entries: readonly T[], query: str
     const {title,text,tokens}=indexed(entry);
     const matches=words.map(w=>text.includes(w));
     const score=(title===q?12:title.startsWith(q)?9:title.includes(q)?6:words.filter(w=>title.includes(w)).length)
-      -(entry.locked?2:0)-(entry.category==='Items'&&q!==title&&!title.startsWith(q)?2:0);
+      -(entry.readiness?.status==='review'?1:entry.locked?2:0)-(entry.category==='Items'&&q!==title&&!title.startsWith(q)?2:0);
     if(matches.every(Boolean)){exact.push({entry,score});continue;}
     if(matches.filter(x=>!x).length===1){
       const missing=words[matches.indexOf(false)];

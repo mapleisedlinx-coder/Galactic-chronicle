@@ -1,3 +1,4 @@
+import {takeWayfinderOrigin} from '../components/wayfinding';
 import { useCallback } from 'react';
 import { useGameState } from '../context/GameStateContext';
 import { loadHallOfFame } from '../engine/engine';
@@ -21,6 +22,7 @@ export function useGalacticActions(
     setNavStack,
     setInlineJumpLabel,
     handleSwitchTab,
+    cancelRoute,
     handleJumpToLifeSection,
     currentView,
   } = navigation;
@@ -62,6 +64,7 @@ export function useGalacticActions(
         }
       }
 
+      const focusReturn=takeWayfinderOrigin();cancelRoute();
       const wasHubOpen = galacticHubOpen;
       const originScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
       const originSubTab = currentView();
@@ -70,6 +73,7 @@ export function useGalacticActions(
         tab: activeTab,
         subTab: originSubTab,
         scrollY: originScrollY,
+        focusReturn,
         label: PRIMARY_TAB_LABELS[activeTab],
       });
       if (wasHubOpen) {
@@ -267,6 +271,7 @@ export function useGalacticActions(
       currentView,
       navStack,
       handleSwitchTab,
+      cancelRoute,
       handleJumpToLifeSection,
     ]
   );

@@ -71,7 +71,7 @@ export function Farshore(props: Props) {
   return (
     <>
       <button
-        data-testid="farshore"
+        data-testid="farshore" data-wf-launch="farshore"
         className="fs-launch"
         onClick={() => setOpen(true)}
         disabled={!!lock}
