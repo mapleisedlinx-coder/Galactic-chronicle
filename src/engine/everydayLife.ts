@@ -1,3 +1,4 @@
+import {propertyResidencePlanet,usablePropertyRecords,knownPropertyPlanet} from './propertyIntegrity';
 import {lifeDecisionBusy} from './lifeAvailability';
 import { financeQuote } from './familyRealism';
 import { isLivingSpouseRelationship, isAdultCompanion } from './personal/relationships';
@@ -170,8 +171,12 @@ export function selectHousingTier(
   }
   const tier = getHousingTierById(tierId);
   if(tier.id!==tierId)return {state,success:false,message:'Choose a valid housing tier.'};
-  if(lifeDecisionBusy(state))return {state,success:false,message:'Resolve the current decision before changing housing.'};
-  if ((state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth') === tier.id) {
+  if(lifeDecisionBusy(state)||state.pendingProceduralEvent||state.sandboxRules?.challenge!=null)return {state,success:false,message:'Resolve the current decision before changing housing.'};
+  const home=propertyResidencePlanet(state);
+  if(state.currentPlanetId!==home||!knownPropertyPlanet(home))return {state,success:false,message:'Return to your actual household world before changing local accommodation.'};
+  const designated=usablePropertyRecords(state).find(p=>p.id===state.realEstate?.primaryPropertyId&&p.planetId===home&&p.mode==='residence');
+  if(!Number.isFinite(state.credits))return {state,success:false,message:'Household balance is unavailable.'};
+  if ((state.realEstate?.accommodationTier??state.housingTierId??'spacer_berth') === tier.id&&!designated) {
     return { state, success: false, message: `You already reside in a ${tier.name}.` };
   }
   if (tier.minCreditsToLease > 0 && state.credits < tier.minCreditsToLease) {
@@ -188,7 +193,7 @@ export function selectHousingTier(
     age: state.age,
     type: 'life',
     title: `Relocated: ${tier.name}`,
-    body: `Moved into ${tier.name} (${tier.annualCost.toLocaleString()} cr/yr upkeep, ${tier.annualMoraleDelta >= 0 ? '+' : ''}${tier.annualMoraleDelta} Morale/yr).`,
+    body: `Selected ${tier.name} at the existing household address (${tier.annualCost.toLocaleString()} cr/yr tier rent, ${tier.annualMoraleDelta >= 0 ? '+' : ''}${tier.annualMoraleDelta} Morale/yr).${designated?' Vacated the occupied deed designation; existing deeds, leases and their upkeep remain.':''}`,
   };
   return {
     success: true,
@@ -196,7 +201,7 @@ export function selectHousingTier(
     state: {
       ...state,
       housingTierId: tier.id,
-      ...(state.realEstate?{realEstate:{...state.realEstate,accommodationTier:tier.id}}:{}),
+      ...(state.realEstate?{realEstate:{...state.realEstate,accommodationTier:tier.id,...(designated?{primaryPropertyId:null}:{})}}:{}),
       credits: state.credits - deposit,
       stats: {
         ...state.stats,

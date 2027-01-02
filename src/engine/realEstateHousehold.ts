@@ -1,9 +1,10 @@
-import {propertyIntegrityReason,restoreRealEstateState,deedSaleProceeds,usablePropertyRecords,propertyResidencePlanet,knownPropertyPlanet} from './propertyIntegrity';
+import {propertyIntegrityReason,restoreRealEstateState,deedSaleProceeds,usablePropertyRecords,propertyResidencePlanet,knownPropertyPlanet,habitableProperty} from './propertyIntegrity';
 import { beginThread } from './turningPoints/record';
 import type { RngFn } from './enginePrimitives';
 import { clampInteger as clamp } from './limits';
 import realEstateJson from '../data/real_estate.json';
 import { spendActionPoint, isOutOfActions } from './actionPoints';
+import { regionalCausesAt } from './regionalCauses';
 import { lifeDecisionBusy } from './lifeAvailability';
 import { checkIndependentHousingAccess } from './ageAndRoleGates';
 import { makeMonotonicChronicleId } from './chronicleIds';
@@ -115,6 +116,22 @@ export function restoreRentalProperty(state: CharacterState, quote: NonNullable<
   return { state: next, success: true, message: 'Restored ' + p.name + ': rent can resume next year.' };
 }
 
+export function privateHomeRepairQuote(state:CharacterState,id:string){
+ const p=usablePropertyRecords(state).find(v=>v.id===id);
+ if(!p||p.mode!=='residence'||p.ownership!=='owned'||p.condition>=85)return null;
+ const targetCondition=Math.min(85,p.condition+25),cost=Math.max(120,Math.round(p.annualUpkeep*.75+p.purchaseValue*(targetCondition-p.condition)*.0012));
+ const reason=propertyManagementLock(state)??(state.currentPlanetId!==p.planetId?'Return to the actual property to arrange repairs.':regionalCausesAt(state,p.planetId).some(v=>v.source==='siege')?'Repairs are unavailable during the active siege.':isOutOfActions(state)?'Requires 1 AP.':!Number.isFinite(state.credits)||state.credits<cost?'Insufficient credits.':'');
+ return {owner:state.id,route:state.timeline?.id??state.id,year:state.currentYear,planetId:p.planetId,propertyId:p.id,signature:JSON.stringify([p,state.credits,state.actionsRemaining]),condition:p.condition,targetCondition,cost,ap:state.sandboxRules?.unlimitedActions?0:1,reason};
+}
+export function repairPrivateHome(state:CharacterState,quote:NonNullable<ReturnType<typeof privateHomeRepairQuote>>){
+ const current=privateHomeRepairQuote(state,quote.propertyId);
+ if(!current||current.reason||JSON.stringify(current)!==JSON.stringify(quote))return {state,success:false,message:current?.reason||'This property repair quote is no longer available.'};
+ const spent=spendActionPoint(state,'private-home-repair');if(!spent.allowed)return {state,success:false,message:spent.message};
+ const re=ensureRealEstateState(state),p=re.properties.find(v=>v.id===current.propertyId)!;
+ const message='Paid '+current.cost.toLocaleString()+' cr for repairs to '+p.name+'; condition '+current.condition+' → '+current.targetCondition+'. '+(current.targetCondition>=45?'Habitable again if designated as the household home.':'Further repairs are needed before safe occupation.');
+ return {success:true,message,state:{...spent.state,credits:spent.state.credits-current.cost,realEstate:{...re,properties:re.properties.map(v=>v.id===p.id?{...v,condition:current.targetCondition}:v)},chronicle:appendPropertyChronicle(spent.state,'re_rebuild','Home repair',message)}};
+}
+
 export function getPropertyAnnualYieldAndBonuses(
   state: CharacterState
 ): {
@@ -130,10 +147,7 @@ export function getPropertyAnnualYieldAndBonuses(
   heatShield: number;
 } {
   const re = ensureRealEstateState(state);
-  const primaryHome =
-    re.properties.find((p) => p.id === re.primaryPropertyId && p.mode === 'residence' && p.planetId===(propertyResidencePlanet(state))) ??
-    re.properties.find((p) => p.mode === 'residence' && p.planetId===(propertyResidencePlanet(state))) ??
-    null;
+  const primaryHome = re.properties.find((p) => p.id === re.primaryPropertyId && p.mode === 'residence' && p.planetId===propertyResidencePlanet(state) && habitableProperty(p)) ?? null;
 
   let grossRent = 0;
   let annualUpkeepTotal = 0;
@@ -310,7 +324,7 @@ export function buyOrLeaseProperty(
 function propertyManagementLock(state: CharacterState): string | null {
   if (!state.alive) return 'Character is deceased.';
   if (state.prison) return 'Unavailable while detained.';
-  if(lifeDecisionBusy(state)||state.sandboxRules?.challenge!=null)return 'Resolve current decisions before changing housing or deeds.';
+  if(lifeDecisionBusy(state)||state.pendingProceduralEvent||state.sandboxRules?.challenge!=null)return 'Resolve current decisions before changing housing or deeds.';
   return checkIndependentHousingAccess(state.age).reason;
 }
 
@@ -323,6 +337,7 @@ export function setPrimaryResidence(
   const re = ensureRealEstateState(state);
   const target = re.properties.find((p) => p.id === propertyId);
   if (!target) return { state, success: false, message: 'Property not found.' };
+  if(!habitableProperty(target))return {state,success:false,message:'This property is not habitable. Arrange lawful repairs or another accommodation first.'};
   if(target.planetId!==(propertyResidencePlanet(state)))return {state,success:false,message:'Register your household on that world before designating an occupied primary home.'};
 
   const previous = re.properties.find(p=>p.id===re.primaryPropertyId);
@@ -372,8 +387,8 @@ export function togglePropertyRentalMode(
   const nextMode = target.mode === 'rental' ? 'residence' : 'rental';
   const nextPrimary =
     nextMode === 'rental' && re.primaryPropertyId === target.id
-      ? (re.properties.find((p) => p.id !== target.id && p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state))?.id ?? null)
-      : nextMode === 'residence' && !re.primaryPropertyId&&target.planetId===propertyResidencePlanet(state)
+      ? (re.properties.find((p) => p.id !== target.id && p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state)&&habitableProperty(p))?.id ?? null)
+      : nextMode === 'residence' && !re.primaryPropertyId&&target.planetId===propertyResidencePlanet(state)&&habitableProperty(target)
         ? target.id
         : re.primaryPropertyId;
 
@@ -468,7 +483,7 @@ export function sellOrTerminateProperty(
 
   const remaining = re.properties.filter((p) => p.id !== propertyId);
   const nextPrimary =
-    re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state))?.id ?? null) : re.primaryPropertyId;
+    re.primaryPropertyId === propertyId ? (remaining.find(p => p.mode === 'residence'&&p.planetId===propertyResidencePlanet(state)&&habitableProperty(p))?.id ?? null) : re.primaryPropertyId;
   const primaryObj = remaining.find((p) => p.id === nextPrimary);
   const linkedLegacyLease=prop.ownership==='leased'&&prop.id===`prop_migrated_${prop.listingId}`&&re.accommodationTier===mapTierToLegacyHousingId(prop.tier);
   const accommodationTier=linkedLegacyLease?'spacer_berth':re.accommodationTier??'spacer_berth';
@@ -503,31 +518,18 @@ export function sellOrTerminateProperty(
   };
 }
 
+export function householdActivityQuote(state:CharacterState,activityId:string){
+ const re=ensureRealEstateState(state),act=HOUSEHOLD_ACTIVITIES.find(a=>a.id===activityId),home=propertyResidencePlanet(state);
+ const primary=re.properties.find(p=>p.id===re.primaryPropertyId&&p.planetId===home&&p.mode==='residence');
+ const reason=propertyManagementLock(state)??(!act?'Household activity not found.':home!==state.currentPlanetId?'Return to your actual household before hosting a home activity.':primary&&!habitableProperty(primary)?'The designated home is uninhabitable. Repair it or choose independent accommodation first.':regionalCausesAt(state,home).some(v=>v.source==='siege')?'Home gatherings and routine repairs are unavailable during the active siege.':re.lastHouseholdActivityYear===state.currentYear?'You already hosted a household activity this year.':!Number.isFinite(state.credits)||act.costCredits>0&&state.credits<act.costCredits?'Need '+act.costCredits.toLocaleString()+' cr for '+act.name+'.':!state.sandboxRules?.unlimitedActions&&state.actionsRemaining<act.apCost?'Need '+act.apCost+' AP.':'');
+ return {eligible:!reason,reason,act,primary};
+}
 export function hostHouseholdActivity(
-  state: CharacterState,
-  activityId: string
-): { state: CharacterState; success: boolean; message: string } {
-  const lock = propertyManagementLock(state);
-  if (lock) return { state, success: false, message: lock };
-
-  if(propertyResidencePlanet(state)!==state.currentPlanetId)return {state,success:false,message:'Return to your actual household before hosting a home activity.'};
-  const re = ensureRealEstateState(state);
-  if (re.lastHouseholdActivityYear === state.currentYear) {
-    return {
-      state,
-      success: false,
-      message: 'You already hosted a household activity this year.',
-    };
-  }
-  const act = HOUSEHOLD_ACTIVITIES.find((a) => a.id === activityId);
-  if (!act) return { state, success: false, message: 'Household activity not found.' };
-  if (act.costCredits>0&&state.credits < act.costCredits) {
-    return {
-      state,
-      success: false,
-      message: `Need ${act.costCredits.toLocaleString()} cr for ${act.name}.`,
-    };
-  }
+ state:CharacterState,activityId:string
+):{state:CharacterState;success:boolean;message:string}{
+ const q=householdActivityQuote(state,activityId),act=q.act;
+ if(!q.eligible||!act)return {state,success:false,message:q.reason};
+ const re=ensureRealEstateState(state);
   const apSpend = spendActionPoint(state, `household:${act.id}`, act.apCost);
   if (!apSpend.allowed) {
     return { state, success: false, message: apSpend.message };
@@ -535,7 +537,7 @@ export function hostHouseholdActivity(
 
   const nextProps =
     act.id === 'chore_day'
-      ? re.properties.map((p) => p.planetId===state.currentPlanetId&&p.mode==='residence'?({
+      ? re.properties.map((p) => p.id===q.primary?.id&&habitableProperty(p)?({
           ...p,
           condition: clamp(p.condition + 22, 0, 100),
           tenantHappiness: clamp(p.tenantHappiness + 6, 0, 100),
@@ -612,7 +614,8 @@ export function annualPropertyQuote(state:CharacterState) {
   const fee = estateStewardAnnualFee(ensureRealEstateState(state));
   const steward=!!state.realEstate.stewardAutoCollect&&state.credits+info.netAnnualRent>=fee;
   const localHome=info.primaryHome?.mode==='residence'&&info.primaryHome.planetId===(propertyResidencePlanet(state));
-  return {net:info.netAnnualRent-(steward?fee:0),rent:Math.max(0,info.netAnnualRent),steward,localHome};
+  const siegeWear=usablePropertyRecords(state).slice(0,96).flatMap(p=>{const cause=regionalCausesAt(state,p.planetId).find(v=>v.source==='siege');return cause?[{propertyId:p.id,planetId:p.planetId,causeId:cause.id,label:cause.label,loss:Math.min(12,Math.max(6,Math.round(cause.severity/3)))}]:[];});
+  return {net:info.netAnnualRent-(steward?fee:0),rent:Math.max(0,info.netAnnualRent),steward,localHome,year:state.currentYear+1,siegeWear};
 }
 
 export function tickAnnualRealEstate(
@@ -630,11 +633,19 @@ export function tickAnnualRealEstate(
   const canPaySteward = state.credits + yieldInfo.netAnnualRent >= stewardMaintFee;
   const effectiveSteward = settled?.steward ?? (re.stewardAutoCollect && canPaySteward);
 
+  // Apply only the actual opening-year siege exposure passed by the annual
+  // settlement, never a news headline or player location. Direct standalone
+  // maintenance does not fabricate a settled regional episode.
+  const siegeWear=settled?.year===state.currentYear&&re.lastSiegeWear?.year!==state.currentYear?settled.siegeWear??[]:[];
+  const damage:NonNullable<RealEstateState['lastSiegeWear']>['entries']=[];
   const updatedProps = re.properties.map((p) => {
     const naturalWear = p.mode === 'rental' ? 5 : 2;
-    const nextCondition = effectiveSteward
-      ? clamp(p.condition + 10, 40, 100)
-      : clamp(p.condition - naturalWear, 25, 100);
+    const cause=siegeWear.find(v=>v.propertyId===p.id&&v.planetId===p.planetId);
+    const maintained=effectiveSteward&&!cause&&(p.mode==='rental'||habitableProperty(p));
+    const baseCondition=maintained?Math.min(100,p.condition+10):Math.max(Math.min(25,p.condition),p.condition-naturalWear);
+    const loss=cause?Math.min(Math.floor(baseCondition),cause.loss):0;
+    if(cause&&loss>0)damage.push({...cause,loss});
+    const nextCondition=baseCondition-loss;
     const moodDrift = nextCondition >= 75 ? 2 : -4;
     const nextMood = clamp(p.tenantHappiness + moodDrift + (rng() < 0.25 ? 2 : 0), 20, 100);
     return {
@@ -666,11 +677,14 @@ export function tickAnnualRealEstate(
     realEstate: {
       ...re,
       properties: updatedProps,
+      ...(damage.length?{lastSiegeWear:{year:state.currentYear,entries:damage}}:{}),
       totalRentCollected: re.totalRentCollected + rentEarnedThisYear,
     },
     chronicle: updatedProps.reduce((entries, prop, index) => {
       const previous = rentalCondition(re.properties[index]);
       const current = rentalCondition(prop);
+      const hit=damage.find(v=>v.propertyId===prop.id);
+      if(hit)entries=appendPropertyChronicle({...state,chronicle:entries},'re_siege','Siege damage at '+prop.name,hit.label+' on '+prop.planetName+' caused '+hit.loss+' additional condition loss. Deed, lease and upkeep remain. '+(prop.condition<45?'The property is not habitable until repaired.':'Review repair options when safe.'));
       if (propertyManagementLock(state) || state.sandboxRules?.challenge != null) return entries;
       if (current === 'vacant' && previous !== 'vacant')
         return appendPropertyChronicle({ ...state, chronicle: entries }, 're_vacant',
@@ -726,4 +740,15 @@ export function housingPressureQuote(state:CharacterState){
  const owned=usablePropertyRecords(state);
  return {owner:state.id,route:state.timeline?.id??state.id,year:r.year,planetId:propertyResidencePlanet(state),
    closingDebt:-r.closingCredits,rentalPaid,estateNet,propertyIds:owned.map(p=>p.id),message:'Housing obligations contributed to last year’s signed deficit. Review affordable accommodation, a lawful lease termination, rental repairs or sale. Your existing property rights remain intact.'};
+}
+
+/** Actual damaged home/recovery context only; no invented shelter or transfer. */
+export function housingRecoveryQuote(state:CharacterState){
+ const re=ensureRealEstateState(state),home=propertyResidencePlanet(state),p=re.properties.find(v=>v.id===re.primaryPropertyId&&v.planetId===home&&v.mode==='residence')??re.properties.find(v=>v.planetId===home&&v.mode==='residence'&&v.condition<85&&re.lastSiegeWear?.entries.some(e=>e.propertyId===v.id));
+ if(!p||!state.alive||state.age<16)return null;
+ const active=regionalCausesAt(state,p.planetId).find(v=>v.source==='siege');
+ const historical=re.lastSiegeWear?.entries.find(v=>v.propertyId===p.id&&v.planetId===p.planetId);
+ if(!active&&p.condition>=45&&(!historical||p.condition>=85))return null;
+ const regionalCause=active?{id:active.id,label:active.label}:historical?{id:historical.causeId,label:historical.label}:undefined;
+ return {propertyId:p.id,propertyName:p.name,planetId:p.planetId,condition:p.condition,habitable:habitableProperty(p),regionalCause,repair:privateHomeRepairQuote(state,p.id),sale:quotePropertyAction(state,'sell',p.id),message:habitableProperty(p)?'Your home is affected by a recorded siege. Actual deed and upkeep remain; arrange repairs when safe.':'This recorded home is not habitable; its deed or lease and upkeep remain, but no occupied-home bonuses are earned. Review affordable accommodation, paid repair or a lawful sale/lease termination.'};
 }

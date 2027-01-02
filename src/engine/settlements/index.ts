@@ -1,4 +1,4 @@
-import {deedHousingTier,restoreRealEstateState} from '../propertyIntegrity';
+import {deedHousingTier,restoreRealEstateState,habitableProperty} from '../propertyIntegrity';
 import { stewardProjectBonus } from '../unwritten/institutions';
 import type { CharacterState as Life, GameCatalog, PlanetData, RelationshipRecord } from '../types';
 import type { Story } from '../lifeStories';
@@ -152,7 +152,7 @@ export function actSettlement(s:Life,c:GameCatalog,t: SettlementTicket):Life {
  }
  else if(t.action==='experience'){const identity=v.identity.profile; b.identityExperienceYear=s.currentYear;const growth=applyScaledStatMods(next,{[identity.skill]:2}); next={...next,stats:growth.stats,statProgress:growth.statProgress,annualStatGains:growth.annualStatGains,forceLevel:growth.forceLevel}; const contact=v.experienceContact;if(contact&&s.age>=18){relationships=relationships.map(x=>x.id===contact.id?recordPersonInteraction(s,{...x,affinity:limit(x.affinity+2)},'listen','You shared a local community experience.'):x);}text='You completed a locally guided '+(s.age<18?'school project':'community shift')+' on '+v.planet.name+': '+o.label+'. '+identity.custom+' Local livelihoods: '+identity.industry+'.'+(contact?' '+contact.name+' shared the experience with you.':'');}
  else {const from=b.residence.planet;residence={planet:t.planet,since:s.currentYear,years:0,former:[...new Set([from,...b.residence.former])].slice(0,12),lastMoveYear:s.currentYear};if(t.action==='household'){const ids=new Set(v.members.map(x=>x.id));relationships=relationships.map(x=>ids.has(x.id)?{...x,currentPlanetId:t.planet,currentHomeworld:v.planet.name}:x);}const estate=restoreRealEstateState(s.realEstate,s.currentYear,s.housingTierId);
-   if(estate){const local=estate.properties.find(p=>p.id===estate.primaryPropertyId&&p.planetId===t.planet&&p.mode==='residence')??estate.properties.find(p=>p.planetId===t.planet&&p.mode==='residence');
+   if(estate){const local=estate.properties.find(p=>p.id===estate.primaryPropertyId&&p.planetId===t.planet&&p.mode==='residence'&&habitableProperty(p))??estate.properties.find(p=>p.planetId===t.planet&&p.mode==='residence'&&habitableProperty(p));
      next={...next,housingTierId:local?deedHousingTier(local.tier):'spacer_berth',realEstate:{...estate,accommodationTier:'spacer_berth',primaryPropertyId:local?.id??null}};
    }else next={...next,housingTierId:'spacer_berth'};
    const movedMembers=t.action==='household'?v.householdCandidates.filter(x=>x.eligible&&v.selectedMemberIds.includes(x.person.id)).map(x=>({id:x.person.id,identityKey:x.identityKey,name:x.person.name.slice(0,200),fare:x.fare})):[];
