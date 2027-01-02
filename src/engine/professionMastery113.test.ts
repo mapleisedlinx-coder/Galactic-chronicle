@@ -82,6 +82,10 @@ test('actual school source is unique and an available mentor is required only fo
  const teen={...project,age:17,currentYear:project.currentYear+10};
  const remote={...teen,relationships:teen.relationships.map(r=>r.id===mentor.id?{...r,currentPlanetId:'naboo'}:r)};
  assert.equal(chooseGraduation(remote,'scholarship'),remote);
+ const estranged={...teen,relationships:teen.relationships.map(r=>r.id===mentor.id?{...r,sharedLife:{owner:teen.id,moments:[],mail:{},estranged:true}}:r)};
+ assert.equal(chooseGraduation(estranged,'scholarship'),estranged);
+ const foreignHistory={...teen,relationships:teen.relationships.map(r=>r.id===mentor.id?{...r,sharedLife:{owner:'different-life',moments:[],mail:{},estranged:true}}:r)};
+ assert.notEqual(chooseGraduation(foreignHistory,'scholarship'),foreignHistory);
  const duplicate={...teen,relationships:[...teen.relationships,{...mentor,id:'alias',personality:identityFor(mentor)}]};
  assert.equal(chooseGraduation(duplicate,'scholarship'),duplicate);
  const written=chooseGraduation(teen,'scholarship');assert.notEqual(written,teen);assert.ok(hasSchoolRecommendation(written));

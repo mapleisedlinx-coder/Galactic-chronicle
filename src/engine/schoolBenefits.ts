@@ -1,6 +1,6 @@
 import type { CharacterState as Life } from './types';
 import { identityFor,personalBoundaryFor } from './people/personality';
-import {historyFor} from './sharedLife';
+import {historyFor} from './sharedLifeHistory';
 import {knownPropertyPlanet} from './propertyIntegrity';
 
 /** New recommendations are tied to the actual recorded mentor. Legacy focus
