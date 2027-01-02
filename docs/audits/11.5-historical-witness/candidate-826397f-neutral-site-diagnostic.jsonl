@@ -1,0 +1,570 @@
+{"gate":{"tier":15,"count":3,"required":2,"years":2,"requiredYears":2,"substantial":true},"forkGate":{"tier":15,"count":3,"required":2,"years":2,"requiredYears":2,"substantial":true},"beforeAppointment":{"job":{"id":"fo_fleet_admiral_t15","title":"Supreme Armada Executor of the Galaxy","era":["rise_of_first_order"],"faction":"first_order","rankTier":15,"rankLabel":"Tier XV · Supremacy","salary":156400,"risk_level":31,"promotion_path":"fo_fleet_admiral_t16","requirements":{"minAge":16,"min_age":16,"minFactionRep":85,"reputation":85,"education":"Field Certification","force_sensitivity":false,"minStats":{"intellect":72,"charisma":72},"force":{"requiredSensitive":false}},"promotionPath":{"nextJobId":"fo_fleet_admiral_t16","yearsRequired":3,"minFactionRep":85,"minPerformanceStats":{"intellect":70,"charisma":70}},"riskLevel":{"level":"moderate","annualInjuryChance":0.129,"annualFatalityChance":0.0115,"notes":"Standard operational hazards for this post."},"annualStatGrowth":{"intellect":7,"charisma":7,"factionRep":9},"description":"Unchallenged Ruler of Every Space Lane (Tier XV Sovereign Appointment of First Order Supreme Admiral)."},"station":{"job":{"id":"fo_fleet_admiral_t15","title":"Supreme Armada Executor of the Galaxy","era":["rise_of_first_order"],"faction":"first_order","rankTier":15,"rankLabel":"Tier XV · Supremacy","salary":156400,"risk_level":31,"promotion_path":"fo_fleet_admiral_t16","requirements":{"minAge":16,"min_age":16,"minFactionRep":85,"reputation":85,"education":"Field Certification","force_sensitivity":false,"minStats":{"intellect":72,"charisma":72},"force":{"requiredSensitive":false}},"promotionPath":{"nextJobId":"fo_fleet_admiral_t16","yearsRequired":3,"minFactionRep":85,"minPerformanceStats":{"intellect":70,"charisma":70}},"riskLevel":{"level":"moderate","annualInjuryChance":0.129,"annualFatalityChance":0.0115,"notes":"Standard operational hazards for this post."},"annualStatGrowth":{"intellect":7,"charisma":7,"factionRep":9},"description":"Unchallenged Ruler of Every Space Lane (Tier XV Sovereign Appointment of First Order Supreme Admiral)."},"employer":{"id":"first_order/hosnian_prime/service","planetId":"hosnian_prime","factionId":"first_order","specialty":"service","name":"First Order · Hosnian Prime Service Cooperative"},"historyIndex":1,"startedYear":34},"tier":15},"forkAppointment":{"job":{"id":"fo_fleet_admiral_t15","title":"Supreme Armada Executor of the Galaxy","era":["rise_of_first_order"],"faction":"first_order","rankTier":15,"rankLabel":"Tier XV · Supremacy","salary":156400,"risk_level":31,"promotion_path":"fo_fleet_admiral_t16","requirements":{"minAge":16,"min_age":16,"minFactionRep":85,"reputation":85,"education":"Field Certification","force_sensitivity":false,"minStats":{"intellect":72,"charisma":72},"force":{"requiredSensitive":false}},"promotionPath":{"nextJobId":"fo_fleet_admiral_t16","yearsRequired":3,"minFactionRep":85,"minPerformanceStats":{"intellect":70,"charisma":70}},"riskLevel":{"level":"moderate","annualInjuryChance":0.129,"annualFatalityChance":0.0115,"notes":"Standard operational hazards for this post."},"annualStatGrowth":{"intellect":7,"charisma":7,"factionRep":9},"description":"Unchallenged Ruler of Every Space Lane (Tier XV Sovereign Appointment of First Order Supreme Admiral)."},"station":{"job":{"id":"fo_fleet_admiral_t15","title":"Supreme Armada Executor of the Galaxy","era":["rise_of_first_order"],"faction":"first_order","rankTier":15,"rankLabel":"Tier XV · Supremacy","salary":156400,"risk_level":31,"promotion_path":"fo_fleet_admiral_t16","requirements":{"minAge":16,"min_age":16,"minFactionRep":85,"reputation":85,"education":"Field Certification","force_sensitivity":false,"minStats":{"intellect":72,"charisma":72},"force":{"requiredSensitive":false}},"promotionPath":{"nextJobId":"fo_fleet_admiral_t16","yearsRequired":3,"minFactionRep":85,"minPerformanceStats":{"intellect":70,"charisma":70}},"riskLevel":{"level":"moderate","annualInjuryChance":0.129,"annualFatalityChance":0.0115,"notes":"Standard operational hazards for this post."},"annualStatGrowth":{"intellect":7,"charisma":7,"factionRep":9},"description":"Unchallenged Ruler of Every Space Lane (Tier XV Sovereign Appointment of First Order Supreme Admiral)."},"employer":{"id":"first_order/hosnian_prime/service","planetId":"hosnian_prime","factionId":"first_order","specialty":"service","name":"First Order · Hosnian Prime Service Cooperative"},"historyIndex":1,"startedYear":34},"tier":15},"selected":{},"direct":{"before":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","year":35,"age":31,"era":"rise_of_first_order","planet":"hosnian_prime","job":"fo_fleet_admiral_t15","tenure":1,"credits":2459696,"ap":5,"proof":{"owner":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"outcomes":[{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":34,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_tactical","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_tactical","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_high_stakes","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_high_stakes","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":35,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":35,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}}]},"overrides":{},"power":{"first_order":92,"resistance":82,"new_republic":82,"mandalorians":80,"chiss_ascendancy":40,"corporate_sector_authority":32,"hutt_cartel":56,"bounty_hunters_guild":32,"independent_civilian":82},"charter":null,"alternate":null,"mode":"canonical","alive":true},"quote":{"unlocked":false,"cost":93800,"reward":0,"reason":"No verified controlled or contested founding site."},"success":false,"after":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","year":35,"age":31,"era":"rise_of_first_order","planet":"hosnian_prime","job":"fo_fleet_admiral_t15","tenure":1,"credits":2459696,"ap":5,"proof":{"owner":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"outcomes":[{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":34,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_tactical","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_tactical","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_high_stakes","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_high_stakes","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":35,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":35,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}}]},"overrides":{},"power":{"first_order":92,"resistance":82,"new_republic":82,"mandalorians":80,"chiss_ascendancy":40,"corporate_sector_authority":32,"hutt_cartel":56,"bounty_hunters_guild":32,"independent_civilian":82},"charter":null,"alternate":null,"mode":"canonical","alive":true},"message":"No verified controlled or contested founding site."},"proof":{"owner":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"outcomes":[{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":34,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_tactical","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_tactical","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_high_stakes","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_high_stakes","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":35,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":35,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}}]},"forkProof":{"owner":"char_1711156000000_6713","jobId":"fo_fleet_admiral_t15","startedYear":34,"outcomes":[{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":34,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"history-15-true-alt","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_tactical","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"history-15-true-alt","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_tactical","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_high_stakes","year":34,"substantial":true,"evidence":{"owner":"char_1711156000000_6713","route":"history-15-true-alt","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":34,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_high_stakes","usage":1}},{"kind":"field","id":"fo_fleet_admiral_t15__op_service_routine","year":35,"substantial":false,"evidence":{"owner":"char_1711156000000_6713","route":"history-15-true-alt","jobId":"fo_fleet_admiral_t15","startedYear":34,"year":35,"actionKey":"job_op:fo_fleet_admiral_t15__op_service_routine","usage":1}}]}}
+{
+  "source": {
+    "commit": "826397f0dd06f7749d2995e1cff7771650007f6d",
+    "tree": "b5c2963befb30b9e156a83e7cb488d3d1c7bd531"
+  },
+  "policy": {
+    "seed": 6,
+    "mode": "standard",
+    "controlled": "Actual legal current-grade rehire from zero-service prior-grade history; 2m initial assets, high capped stats and standing; no injected current merit/work/tenure",
+    "work": "two years 34–35 actual paid duties, each available operation fixed success RNG .01, age-ups .97. Actual Exegol boundary at36; passive same years no operations. Same seed same route command comparison; alternate distinct route and actual outcome."
+  },
+  "rows": [
+    {
+      "tier": 15,
+      "active": true,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t15",
+        "tenure": 0,
+        "credits": 2242400,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 93800,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 0,
+          "credits": 2242400,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 1,
+          "credits": 2459696,
+          "ap": 5,
+          "proof": {
+            "owner": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "outcomes": [
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_routine",
+                "year": 34,
+                "substantial": false,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_tactical",
+                "year": 34,
+                "substantial": true,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_tactical",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+                "year": 34,
+                "substantial": true,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_high_stakes",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_routine",
+                "year": 35,
+                "substantial": false,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 35,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                  "usage": 1
+                }
+              }
+            ]
+          },
+          "overrides": {},
+          "power": {
+            "first_order": 92,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 93800,
+          "reward": 0,
+          "reason": "No verified controlled or contested founding site."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 1,
+          "credits": 2459696,
+          "ap": 5,
+          "proof": {
+            "owner": "char_1711156000000_6713",
+            "jobId": "fo_fleet_admiral_t15",
+            "startedYear": 34,
+            "outcomes": [
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_routine",
+                "year": 34,
+                "substantial": false,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_tactical",
+                "year": 34,
+                "substantial": true,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_tactical",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+                "year": 34,
+                "substantial": true,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 34,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_high_stakes",
+                  "usage": 1
+                }
+              },
+              {
+                "kind": "field",
+                "id": "fo_fleet_admiral_t15__op_service_routine",
+                "year": 35,
+                "substantial": false,
+                "evidence": {
+                  "owner": "char_1711156000000_6713",
+                  "route": "char_1711156000000_6713",
+                  "jobId": "fo_fleet_admiral_t15",
+                  "startedYear": 34,
+                  "year": 35,
+                  "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                  "usage": 1
+                }
+              }
+            ]
+          },
+          "overrides": {},
+          "power": {
+            "first_order": 92,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "No verified controlled or contested founding site."
+      },
+      "ops": [
+        {
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 34,
+          "risk": "routine"
+        },
+        {
+          "id": "fo_fleet_admiral_t15__op_service_tactical",
+          "year": 34,
+          "risk": "tactical"
+        },
+        {
+          "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+          "year": 34,
+          "risk": "high_stakes"
+        },
+        {
+          "id": "fo_fleet_admiral_t15__op_service_routine",
+          "year": 35,
+          "risk": "routine"
+        },
+        {
+          "id": "fo_fleet_admiral_t15__op_service_tactical",
+          "year": 35,
+          "risk": "tactical"
+        },
+        {
+          "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+          "year": 35,
+          "risk": "high_stakes"
+        }
+      ],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2348439,
+          "closingCredits": 2353657,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 156400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 15000,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -110495,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -58537,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 4500,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2459696,
+          "closingCredits": 2471830,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 178296,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 15000,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -113833,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -65679,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t15",
+        "tenure": 2,
+        "credits": 2471830,
+        "ap": 8,
+        "proof": {
+          "owner": "char_1711156000000_6713",
+          "jobId": "fo_fleet_admiral_t15",
+          "startedYear": 34,
+          "outcomes": [
+            {
+              "kind": "field",
+              "id": "fo_fleet_admiral_t15__op_service_routine",
+              "year": 34,
+              "substantial": false,
+              "evidence": {
+                "owner": "char_1711156000000_6713",
+                "route": "char_1711156000000_6713",
+                "jobId": "fo_fleet_admiral_t15",
+                "startedYear": 34,
+                "year": 34,
+                "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                "usage": 1
+              }
+            },
+            {
+              "kind": "field",
+              "id": "fo_fleet_admiral_t15__op_service_tactical",
+              "year": 34,
+              "substantial": true,
+              "evidence": {
+                "owner": "char_1711156000000_6713",
+                "route": "char_1711156000000_6713",
+                "jobId": "fo_fleet_admiral_t15",
+                "startedYear": 34,
+                "year": 34,
+                "actionKey": "job_op:fo_fleet_admiral_t15__op_service_tactical",
+                "usage": 1
+              }
+            },
+            {
+              "kind": "field",
+              "id": "fo_fleet_admiral_t15__op_service_high_stakes",
+              "year": 34,
+              "substantial": true,
+              "evidence": {
+                "owner": "char_1711156000000_6713",
+                "route": "char_1711156000000_6713",
+                "jobId": "fo_fleet_admiral_t15",
+                "startedYear": 34,
+                "year": 34,
+                "actionKey": "job_op:fo_fleet_admiral_t15__op_service_high_stakes",
+                "usage": 1
+              }
+            },
+            {
+              "kind": "field",
+              "id": "fo_fleet_admiral_t15__op_service_routine",
+              "year": 35,
+              "substantial": false,
+              "evidence": {
+                "owner": "char_1711156000000_6713",
+                "route": "char_1711156000000_6713",
+                "jobId": "fo_fleet_admiral_t15",
+                "startedYear": 34,
+                "year": 35,
+                "actionKey": "job_op:fo_fleet_admiral_t15__op_service_routine",
+                "usage": 1
+              }
+            }
+          ]
+        },
+        "overrides": {},
+        "power": {
+          "first_order": 96,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-15-true-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "new_jedi_order_independent_civilian_tier12_sovereign_t14",
+          "tenure": 2,
+          "credits": 2471830,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 96,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    }
+  ],
+  "errors": []
+}

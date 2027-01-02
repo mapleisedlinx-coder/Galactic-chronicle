@@ -1,0 +1,1996 @@
+{
+  "source": {
+    "commit": "826397f0dd06f7749d2995e1cff7771650007f6d",
+    "tree": "b5c2963befb30b9e156a83e7cb488d3d1c7bd531"
+  },
+  "policy": {
+    "seed": 6,
+    "mode": "standard",
+    "controlled": "Actual legal current-grade rehire from zero-service prior-grade history; 2m initial assets, high capped stats and standing; no injected current merit/work/tenure",
+    "work": "two years 34–35 actual paid duties, each available operation fixed success RNG .01, age-ups .97. Actual Exegol boundary at36; passive same years no operations. Same seed same route command comparison; alternate distinct route and actual outcome."
+  },
+  "rows": [
+    {
+      "tier": 15,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t15",
+        "tenure": 0,
+        "credits": 2242400,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 93800,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 0,
+          "credits": 2242400,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 1,
+          "credits": 2252390,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 92,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 93800,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t15",
+          "tenure": 1,
+          "credits": 2252390,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 92,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2242400,
+          "closingCredits": 2252390,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 156400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 15000,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -107314,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -56946,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 4500,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2252390,
+          "closingCredits": 2273852,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 178296,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 15000,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -107614,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -62570,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t15",
+        "tenure": 2,
+        "credits": 2273852,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 96,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-15-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "new_jedi_order_independent_civilian_tier12_sovereign_t14",
+          "tenure": 2,
+          "credits": 2273852,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 96,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    },
+    {
+      "tier": 16,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t16",
+        "tenure": 0,
+        "credits": 2304800,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 112200,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t16",
+          "tenure": 0,
+          "credits": 2304800,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t16",
+          "tenure": 1,
+          "credits": 2323657,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 112200,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t16",
+          "tenure": 1,
+          "credits": 2323657,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2304800,
+          "closingCredits": 2323657,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 187000,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 22400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -128986,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -65532,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 5625,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2323657,
+          "closingCredits": 2355675,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 213180,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 22400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -129552,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -72360,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t16",
+        "tenure": 2,
+        "credits": 2355675,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 98,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-16-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "njo_civ_starport_tech",
+          "tenure": 0,
+          "credits": 2355675,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 98,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    },
+    {
+      "tier": 17,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t17",
+        "tenure": 0,
+        "credits": 2396400,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 139100,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t17",
+          "tenure": 0,
+          "credits": 2396400,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t17",
+          "tenure": 1,
+          "credits": 2428860,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 139100,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t17",
+          "tenure": 1,
+          "credits": 2428860,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/2 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2396400,
+          "closingCredits": 2428860,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 231800,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 28800,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -155134,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -78106,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 6750,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2428860,
+          "closingCredits": 2477448,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 264252,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 28800,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -156108,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -86706,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t17",
+        "tenure": 2,
+        "credits": 2477448,
+        "ap": 8,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 98,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-17-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "njo_civ_starport_tech",
+          "tenure": 0,
+          "credits": 2477448,
+          "ap": 8,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 98,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    },
+    {
+      "tier": 18,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t18",
+        "tenure": 0,
+        "credits": 2542550,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 181900,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t18",
+          "tenure": 0,
+          "credits": 2542550,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t18",
+          "tenure": 1,
+          "credits": 2602433,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 181900,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t18",
+          "tenure": 1,
+          "credits": 2602433,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 93,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2542550,
+          "closingCredits": 2602433,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 303100,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 35200,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -186519,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -98123,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 7875,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2602433,
+          "closingCredits": 2683572,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 345534,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 35200,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -188315,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -109630,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t18",
+        "tenure": 2,
+        "credits": 2683572,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 98,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-18-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "njo_civ_starport_tech",
+          "tenure": 0,
+          "credits": 2683572,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 98,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    },
+    {
+      "tier": 19,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t19",
+        "tenure": 0,
+        "credits": 2620100,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 199000,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t19",
+          "tenure": 0,
+          "credits": 2620100,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t19",
+          "tenure": 1,
+          "credits": 2672993,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 94,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 199000,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t19",
+          "tenure": 1,
+          "credits": 2672993,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 94,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2620100,
+          "closingCredits": 2672993,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 331600,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 39800,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -219445,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -106412,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 9000,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2672993,
+          "closingCredits": 2749324,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 378024,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 39800,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -221032,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -118811,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t19",
+        "tenure": 2,
+        "credits": 2749324,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 100,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-19-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "new_jedi_order_independent_civilian_tier12_sovereign_t19",
+          "tenure": 2,
+          "credits": 2749324,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 100,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    },
+    {
+      "tier": 20,
+      "active": false,
+      "initial": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 34,
+        "age": 30,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t20",
+        "tenure": 0,
+        "credits": 2778850,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 88,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "zero": {
+        "unlocked": false,
+        "cost": 239600,
+        "reward": 0,
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 34,
+          "age": 30,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t20",
+          "tenure": 0,
+          "credits": 2778850,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 88,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "direct": {
+        "before": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t20",
+          "tenure": 1,
+          "credits": 2850574,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 94,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "quote": {
+          "unlocked": false,
+          "cost": 239600,
+          "reward": 0,
+          "reason": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+        },
+        "success": false,
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "char_1711156000000_6713",
+          "year": 35,
+          "age": 31,
+          "era": "rise_of_first_order",
+          "planet": "hosnian_prime",
+          "job": "fo_fleet_admiral_t20",
+          "tenure": 1,
+          "credits": 2850574,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 94,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        },
+        "message": "Earn current-grade historical mandate work: 0/3 distinct successful outcomes, 0/2 separate service years, substantial work required; complete at least one service year."
+      },
+      "ops": [],
+      "receipts": [
+        {
+          "year": 35,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2778850,
+          "closingCredits": 2850574,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 399400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 48000,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -258408,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -125743,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "sovereign-tribute",
+              "reason": "Sovereign faction tribute or obligation",
+              "amount": 10125,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 35
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 35
+            }
+          ],
+          "revised": true
+        },
+        {
+          "year": 36,
+          "ownerId": "char_1711156000000_6713",
+          "openingCredits": 2850574,
+          "closingCredits": 2950883,
+          "lines": [
+            {
+              "sourceId": "salary",
+              "reason": "Employment wages or lawful owner compensation",
+              "amount": 455316,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "supremacy-stipend",
+              "reason": "Sovereign appointment stipend",
+              "amount": 48000,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "living-cost",
+              "reason": "Annual groceries, utilities and living costs",
+              "amount": -260559,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "sector-tax",
+              "reason": "Adjusted sector tax",
+              "amount": -140798,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "district",
+              "reason": "Neighborhood rent and annual effects",
+              "amount": -2400,
+              "owner": "household",
+              "year": 36
+            },
+            {
+              "sourceId": "era-dispatch",
+              "reason": "Era event dispatch",
+              "amount": 750,
+              "owner": "household",
+              "year": 36
+            }
+          ],
+          "revised": true
+        }
+      ],
+      "preChoice": {
+        "owner": "char_1711156000000_6713",
+        "route": "char_1711156000000_6713",
+        "year": 36,
+        "age": 32,
+        "era": "rise_of_first_order",
+        "planet": "hosnian_prime",
+        "job": "fo_fleet_admiral_t20",
+        "tenure": 2,
+        "credits": 2950883,
+        "ap": 9,
+        "proof": null,
+        "overrides": {},
+        "power": {
+          "first_order": 100,
+          "resistance": 82,
+          "new_republic": 82,
+          "mandalorians": 80,
+          "chiss_ascendancy": 40,
+          "corporate_sector_authority": 32,
+          "hutt_cartel": 56,
+          "bounty_hunters_guild": 32,
+          "independent_civilian": 82
+        },
+        "charter": null,
+        "alternate": null,
+        "mode": "canonical",
+        "alive": true
+      },
+      "ordinary": {
+        "id": "exg_fo_amnesty",
+        "after": {
+          "owner": "char_1711156000000_6713",
+          "route": "history-20-false-same",
+          "year": 36,
+          "age": 32,
+          "era": "new_jedi_order",
+          "planet": "hosnian_prime",
+          "job": "njo_civ_starport_tech",
+          "tenure": 0,
+          "credits": 2950883,
+          "ap": 9,
+          "proof": null,
+          "overrides": {},
+          "power": {
+            "first_order": 100,
+            "resistance": 82,
+            "new_republic": 82,
+            "mandalorians": 80,
+            "chiss_ascendancy": 40,
+            "corporate_sector_authority": 32,
+            "hutt_cartel": 56,
+            "bounty_hunters_guild": 32,
+            "independent_civilian": 82
+          },
+          "charter": null,
+          "alternate": null,
+          "mode": "canonical",
+          "alive": true
+        }
+      },
+      "found": {
+        "choice": null,
+        "success": false,
+        "after": null,
+        "reloaded": null,
+        "message": null
+      },
+      "choices": [
+        "high_tier_preserve_trans_36_aby_exegol_first_order",
+        "exg_fo_amnesty",
+        "exg_fo_bounty",
+        "personal_adaptation_trans_36_aby_exegol"
+      ],
+      "contrast": [],
+      "followup": null,
+      "heir": null
+    }
+  ],
+  "errors": [
+    {
+      "tier": 15,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "tier": 16,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "tier": 17,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "tier": 18,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "tier": 19,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    },
+    {
+      "tier": 20,
+      "active": true,
+      "error": "AssertionError [ERR_ASSERTION]: only earned active route may found\n\nfalse !== true\n\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:45:141\n    at timed (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:21:147)\n    at one (file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:33:34)\n    at file:///workspace/scratch/ce9d47afea45/gc115-history-candidate/scripts/audit-history115-apex-expanded.mjs:50:104\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)"
+    }
+  ]
+}
