@@ -1,3 +1,4 @@
+import {sovereignScenarioRecord} from '../engine/sovereignScenario/model';
 import {SovereignTreasuryActions} from './SovereignTreasuryActions';
 import {SovereignDiplomacyPanel} from './SovereignDiplomacyPanel';
 import {SovereignScenarioPanel} from './SovereignScenarioPanel';
@@ -529,4 +530,9 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
 };
 
 /** A scenario office uses its owning public account, never generic private rank powers. */
-export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = props=>props.state.sovereignScenario?<SovereignScenarioPanel state={props.state} catalog={props.catalog} commit={props.onCommitExpansionState} onSelectAction={props.onSelectAction}/>:<LegacySovereignCommandRoom {...props}/>;
+export const SovereignCommandRoom: React.FC<SovereignCommandRoomProps> = props=>{
+ const record=sovereignScenarioRecord(props.state),active=governingAppointment(props.state,props.catalog);
+ // Only a valid continuing scenario owns this current command room.
+ // A retained ended record is history even if the new earned ruler is away.
+ return record&&record.endedYear===undefined&&active?.source!=='earned'?<SovereignScenarioPanel state={props.state} catalog={props.catalog} commit={props.onCommitExpansionState} onSelectAction={props.onSelectAction}/>:<LegacySovereignCommandRoom {...props}/>;
+};

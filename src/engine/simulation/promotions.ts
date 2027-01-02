@@ -466,7 +466,7 @@ function evaluateSinglePromotionTarget(
     unlockedDutySummary,
     newlyUnlockedDirectivesCount
   );
-  const dilemma = buildPromotionDilemma(trackId, targetJob, state, currentJob.rankTier);
+  const dilemma = buildPromotionDilemma(trackId, targetJob, state, currentJob.rankTier, catalog);
 
   return {
     targetJob,
@@ -605,7 +605,7 @@ export function promoteCharacter(
   const trackProfile = getPromotionTrackProfile(trackId);
   const currentJob = getJobById(catalog, state.currentJobId);
   const dilemma =
-    preview?.dilemma ?? buildPromotionDilemma(trackId, nextJob, state, currentJob?.rankTier ?? 0);
+    preview?.dilemma ?? buildPromotionDilemma(trackId, nextJob, state, currentJob?.rankTier ?? 0, catalog);
   const chosenStance = resolveDilemmaChoice(dilemma, dilemmaChoiceId);
 
   const baseSigningBonus = preview?.signingBonusCredits ?? getTrackSigningBonus(trackId, nextJob);

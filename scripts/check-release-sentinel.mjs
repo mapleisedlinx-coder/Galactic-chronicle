@@ -94,6 +94,8 @@ const targeted=[
  'src/engine/sovereignCouncil116.test.ts',
  'src/engine/sovereignAgenda.test.ts',
  'src/engine/authorityFreeActions.test.ts',
+ 'src/engine/bandThresholdDilemmas.test.ts',
+ 'src/engine/vaultCharter116.test.ts',
  'src/engine/regimeDecreeAuthority113.test.ts',
 ];
 function run(argv,label){

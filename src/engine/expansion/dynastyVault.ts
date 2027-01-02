@@ -235,6 +235,7 @@ export function createHeirFromDynastyVault(
     highestRankTier: 1,
     retirement: null,
     careerHistory: [],
+    swornBandCharters: undefined,
     activeEducation: null,
     completedEducationIds: [],
     youthTrackId: null,

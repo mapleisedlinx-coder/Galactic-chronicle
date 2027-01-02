@@ -1,3 +1,4 @@
+import {buildReplayLaunchOptions} from './replay/setup';
 import {withFixtureAuthorityAppointment} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -118,46 +119,24 @@ test('getPromotionGapAnalysis reports exact missing gates and prep shortcuts', a
   assert.ok(gaps.gaps.some((g) => g.kind === 'tenure' && g.shortcut === 'age_up'));
 });
 
-test('getRegimeStabilitySummary and executeRegimeStabilityAction require Tier 6+ and boost hegemony/planet control', async () => {
+test('getRegimeStabilitySummary and executeRegimeStabilityAction require an actual lawful ruler, signed public reserve and local scope', async () => {
   const cwCatalog = await loadEraCatalogFromDisk('clone_wars');
-  const rookieJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 1)!;
-  const apexJob = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier >= 15)!;
-
-  let char = createCharacter(
-    cwCatalog,
-    {
-      name: 'Vane Tark',
-      eraId: 'clone_wars',
-      speciesId: 'human',
-      factionId: 'galactic_republic',
-      homeworld: 'Nar Shaddaa',
-      startingAge: 24,
-    },
-    () => 0.4
-  );
-  char = { ...char, credits: 25000, currentJobId: rookieJob.id };
-
-  const lockedSummary = getRegimeStabilitySummary(char, cwCatalog);
-  assert.equal(lockedSummary.canFortifySector, false);
-  const blocked = executeRegimeStabilityAction(char, cwCatalog, () => 0.5);
-  assert.equal(blocked.success, false);
-
-  const underageApex = withFixtureAuthorityAppointment({ ...char, age:getJobMinimumAge(apexJob)-1, currentJobId:apexJob.id },cwCatalog);
-  assert.equal(getRegimeStabilitySummary(underageApex,cwCatalog).canFortifySector,false);
-  assert.equal(executeRegimeStabilityAction(underageApex,cwCatalog,()=>0.5).state,underageApex);
-  const sovereignChar = withFixtureAuthorityAppointment({ ...char, age:Math.max(char.age,getJobMinimumAge(apexJob)), currentJobId: apexJob.id, currentPlanetId: 'nar_shaddaa' },cwCatalog);
-  const sovSummary = getRegimeStabilitySummary(sovereignChar, cwCatalog);
-  assert.equal(sovSummary.canFortifySector, true);
-  assert.equal(sovSummary.isSupremeSovereign, true);
-
-  const res = executeRegimeStabilityAction(sovereignChar, cwCatalog, () => 0.5);
-  assert.equal(res.success, true);
-  assert.ok(res.state.credits < sovereignChar.credits);
-  assert.ok(
-    (res.state.galacticState?.factionPowerBalance?.galactic_republic ?? 0) >
-      (sovSummary.hegemonyPct ?? 0)
-  );
-  assert.equal(res.state.galacticState?.planetControlOverrides?.nar_shaddaa, 'galactic_republic');
+  const rookieJob = cwCatalog.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier===1)!;
+  const apexJob = cwCatalog.jobs.find(j=>j.faction==='galactic_republic'&&j.rankTier>=15)!;
+  const base=createCharacter(cwCatalog,{name:'Vane Tark',eraId:'clone_wars',speciesId:'human',factionId:'galactic_republic',homeworld:'Nar Shaddaa',startingAge:24},()=>.4);
+  const rookie={...base,credits:25000,currentJobId:rookieJob.id};
+  const underage=withFixtureAuthorityAppointment({...rookie,age:getJobMinimumAge(apexJob)-1,currentJobId:apexJob.id},cwCatalog);
+  const unverified=withFixtureAuthorityAppointment({...rookie,age:Math.max(rookie.age,getJobMinimumAge(apexJob)),currentJobId:apexJob.id,currentPlanetId:'nar_shaddaa'},cwCatalog);
+  for(const n of [rookie,underage,unverified]){const summary=getRegimeStabilitySummary(n,cwCatalog);assert.equal(summary.canFortifySector,false);assert.strictEqual(executeRegimeStabilityAction(n,cwCatalog,()=>.5,summary.fortifySignature).state,n);}
+  // Actual constitutional ruler at the canonical seat, with a real opening public reserve.
+  const empire=await loadEraCatalogFromDisk('reign_of_empire'),options=buildReplayLaunchOptions('sovereign_emperor',481217,'standard','Vane Tark',{situation:'fragile'});assert.ok(options);
+  const ruler=createCharacter(empire,options,()=>.4),summary=getRegimeStabilitySummary(ruler,empire);
+  assert.ok(summary.canFortifySector,summary.fortifyLockReason??'');assert.equal(summary.isSupremeSovereign,true);assert.equal(summary.siteId,'coruscant');assert.equal(summary.fortifyCost,2500);
+  const remote={...ruler,currentPlanetId:'nar_shaddaa'};assert.equal(getRegimeStabilitySummary(remote,empire).canFortifySector,false);assert.strictEqual(executeRegimeStabilityAction(remote,empire,()=>.5,summary.fortifySignature).state,remote);
+  const res=executeRegimeStabilityAction(ruler,empire,()=>.5,summary.fortifySignature);assert.ok(res.success,res.message);
+  assert.equal(res.state.credits,ruler.credits);assert.equal(res.state.sovereignTreasury!.balance.cash,ruler.sovereignTreasury!.balance.cash-2500);assert.equal(res.state.actionsRemaining,ruler.actionsRemaining-1);
+  assert.equal(res.state.sovereignAgenda!.stabilityScore,Math.min(100,ruler.sovereignAgenda!.stabilityScore+8));assert.deepEqual(res.state.galacticState?.factionPowerBalance,ruler.galacticState?.factionPowerBalance);assert.deepEqual(res.state.galacticState?.planetControlOverrides,ruler.galacticState?.planetControlOverrides);
+  assert.strictEqual(executeRegimeStabilityAction(res.state,empire,()=>.5,summary.fortifySignature).state,res.state);
 });
 
 test('getPlanetDistrictExpeditions and explorePlanetDistrict work across all planet archetypes', async () => {

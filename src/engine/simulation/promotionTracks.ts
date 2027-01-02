@@ -4,6 +4,7 @@ import { getJobArchetype } from '../catalogIndex';
 import { clamp } from '../enginePrimitives';
 import type {
   CharacterState,
+  GameCatalog,
   JobData,
   PromotionDilemma,
   PromotionDilemmaChoice,
@@ -13,6 +14,7 @@ import { isUnderworldFaction } from '../underworldSmuggling';
 import {
   buildBandThresholdDilemmaForTrack,
   detectCrossedBandThreshold,
+  documentedBandTier,
 } from '../bandThresholdDilemmas';
 
 export interface PromotionTrackProfile {
@@ -454,19 +456,18 @@ export function buildPromotionDilemma(
   trackId: PromotionTrackId,
   targetJob: JobData,
   state: CharacterState,
-  previousTier?: number
+  previousTier?: number,
+  catalog?: GameCatalog
 ): PromotionDilemma {
   const tier = clamp(targetJob.rankTier, 1, 20);
   const darkLeaning = state.forceAlignment <= -20;
 
-  const crossedBand =
-    typeof previousTier === 'number'
-      ? detectCrossedBandThreshold(previousTier, tier, state.swornBandCharters)
-      : tier === 6 || tier === 14 || tier === 15
-        ? state.swornBandCharters?.[tier]
-          ? null
-          : tier
-        : null;
+  const priorBandTier = documentedBandTier(state, catalog?.jobs ?? [targetJob]);
+  const crossedBand = typeof previousTier === 'number'
+    ? detectCrossedBandThreshold(Math.max(previousTier, priorBandTier), tier, state.swornBandCharters)
+    : tier === 6 || tier === 14 || tier === 15
+      ? detectCrossedBandThreshold(Math.max(tier - 1, priorBandTier), tier, state.swornBandCharters)
+      : null;
 
   if (crossedBand) {
     return buildBandThresholdDilemmaForTrack(crossedBand, trackId, targetJob, state);
