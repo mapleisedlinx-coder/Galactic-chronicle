@@ -114,6 +114,7 @@ export interface CharacterState {
   storySaga?: import("../lifeSaga/model").StorySaga;
   storyDirector?: import("../storyDirector/model").DirectorBook;
   careerWork?: import("../careerWork/model").CareerWorkBook;
+  careerProject?: import("../careerWork/projectModel").CareerProjectBook;
   careerArcs?: import("../careerArcs/model").CareerArcBook;
   socialGalaxy?: import("../people/model").SocialGalaxy;
   interwoven?: import("../people/interwovenModel").InterwovenBook;

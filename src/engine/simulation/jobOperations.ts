@@ -26,6 +26,11 @@ import { evaluateStatCheck, getJobArchetype, getJobById } from '../catalogIndex'
 import { getMeritAssignments, meritRoleContext } from './jobMeritProfiles';
 import { recordMasteryFieldProof, withMasteryMerit } from '../professionMastery';
 
+function appointmentOperationLock(state:CharacterState,catalog:GameCatalog){
+  const attendance=careerAttendance(state,catalog);
+  if(state.age>=18&&state.sandboxRules?.challenge==null&&!attendance.station)return 'An actual current appointment and workplace must be recorded before adult duty.';
+  return attendance.dutyLock;
+}
 export function getAvailableJobOperations(
   state: CharacterState,
   catalog: GameCatalog
@@ -33,7 +38,7 @@ export function getAvailableJobOperations(
   catalog = catalogForCharacter(catalog,state);
   const job = getJobById(catalog, state.currentJobId);
   if (!job || isScenarioCurrentJob(state) || lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement || !job.era.includes(state.eraId) || !isJobAgeEligible(state.age, job)) return [];
-  if(careerAttendance(state,catalog).dutyLock)return [];
+  if(appointmentOperationLock(state,catalog))return [];
   if (isJediYounglingJob(job)) {
     return buildTempleYounglingDrills(job, state).map((drill, index) => {
       const coruscant = /^(cw_|lr_)/.test(job.id);
@@ -203,6 +208,20 @@ export function getAvailableJobOperations(
   });
 }
 
+export function quoteJobOperation(state:CharacterState,raw:GameCatalog,operationId:string):{operation?:JobOperationDef;lock?:string}{
+  const catalog=catalogForCharacter(raw,state);
+  if(!state.alive)return {lock:'Character is deceased.'};
+  if(state.prison)return {lock:'Unavailable while incarcerated.'};
+  if(lifeDecisionBusy(state)||state.pendingProceduralEvent||state.retirement)return {lock:'Resolve active alert first.'};
+  const job=getJobById(catalog,state.currentJobId);
+  if(!job||!job.era.includes(state.eraId)||isScenarioCurrentJob(state))return {lock:'No active career assignment in this era.'};
+  if(!isJobAgeEligible(state.age,job))return {lock:`Requires Age ${getJobMinimumAge(job)}+ for this assignment.`};
+  const dutyLock=appointmentOperationLock(state,catalog);if(dutyLock)return {lock:dutyLock};
+  const operation=getAvailableJobOperations(state,catalog).find(o=>o.id===operationId);
+  if(!operation)return {lock:'Career operation not found.'};
+  const ap=spendActionPoint(state,'job_op:'+operationId);
+  return {operation,...(!ap.allowed?{lock:ap.message}:{})};
+}
 export function executeJobOperation(
   state: CharacterState,
   operationId: string,
@@ -210,21 +229,12 @@ export function executeJobOperation(
   rng: RngFn = replayActionRng(state,"operation:"+operationId)
 ): { state: CharacterState; success: boolean; passed: boolean; message: string } {
   catalog = catalogForCharacter(catalog,state);
-  if (!state.alive) return { state, success: false, passed: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, passed: false, message: 'Unavailable while incarcerated.' };
-  if (lifeDecisionBusy(state) || state.pendingProceduralEvent || state.retirement) return { state, success: false, passed: false, message: 'Resolve active alert first.' };
-  const dutyLock=careerAttendance(state,catalog).dutyLock;if(dutyLock)return {state,success:false,passed:false,message:dutyLock};
-  const apJobOp = spendActionPoint(state, `job_op:${operationId}`);
-  if (!apJobOp.allowed) {
-    return { state, success: false, passed: false, message: apJobOp.message };
-  }
-  const job = getJobById(catalog, state.currentJobId);
-  if (!job || !job.era.includes(state.eraId)) return { state, success: false, passed: false, message: 'No active career assignment in this era.' };
-  if (!isJobAgeEligible(state.age, job)) return { state, success: false, passed: false, message: `Requires Age ${getJobMinimumAge(job)}+ for this assignment.` };
-
-  const ops = getAvailableJobOperations(state, catalog);
-  const op = ops.find((o) => o.id === operationId);
-  if (!op) return { state, success: false, passed: false, message: 'Career operation not found.' };
+  const quoted=quoteJobOperation(state,catalog,operationId);
+  if(quoted.lock||!quoted.operation)return {state,success:false,passed:false,message:quoted.lock??'Career operation not found.'};
+  const op=quoted.operation;
+  const job=getJobById(catalog,state.currentJobId)!;
+  const apJobOp=spendActionPoint(state,'job_op:'+operationId);
+  if(!apJobOp.allowed)return {state,success:false,passed:false,message:apJobOp.message};
 
   let passed = true;
   if (op.statCheck) {

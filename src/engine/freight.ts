@@ -193,7 +193,7 @@ export function advanceWinds(prev: Life, s: Life, c: GameCatalog): Life {
   winds.completed++;
   const title = `${names[m.mode]} · ${port?.name ?? m.to}`;
   const text = `Received ${credits(paid)} · Net ${signed(net)}. ${aid ? 'Families received emergency supplies.' : price?.def.name + ' arrived.'} ${r ? r.name + ' supply ' + r.supply + '/100 · Docks ' + r.docks + '/4.' : ''}`;
-  winds.reports = [{ year: s.currentYear, title, text, ...(m.heldCauseId?{causeId:m.heldCauseId}:{}), planetId:m.heldPlanetId??m.to,action:'delivered' as const, amount:paid,owner:s.id,route:s.timeline?.id??s.id,shipmentId:m.id }, ...old.reports].slice(0, 8);
+  winds.reports = [{ year: s.currentYear, title, text, ...(m.heldCauseId?{causeId:m.heldCauseId}:{}), planetId:m.heldPlanetId??m.to,action:'delivered' as const, amount:paid,owner:s.id,route:s.timeline?.id??s.id,shipmentId:m.id,delivery:{dispatchYear:m.year,from:m.from,to:m.to,item:m.item,mode:m.mode,cost:m.cost,paidNow:m.paidNow!,heldBasis:m.heldBasis!,gross:paid,margin:net} }, ...old.reports].slice(0, 8);
   next.chronicle = entry(s, title, text);
   if (s.world) {
     next.world = { ...s.world, news: [...s.world.news] };
