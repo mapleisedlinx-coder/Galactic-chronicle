@@ -514,14 +514,19 @@ test('Local AI Lore Master Strategic Forecast, What-If intent, yearly stat cap, 
   assert.equal(teenModes.divergence_oracle.allowed, false);
 
   // 3. Same-year stat anti-exploit protection on conductLocalLoreMasterHearing
+  const hearingOffice=loreOfficer(12);
+  // Controlled headroom to actually observe the single yearly stat benefit.
+  const hearingStart={...hearingOffice,stats:{...hearingOffice.stats,charisma:75,morale:80}};
   const firstHearing = conductLocalLoreMasterHearing(
-    loreOfficer(12),
+    hearingStart,
     loreCatalog,
     'senate_floor',
     'We demand a constitutional peace charter across Frontier worlds'
   );
   assert.equal(firstHearing.success, true);
   assert.equal(firstHearing.yearlyInsightGranted, true);
+  assert.equal(firstHearing.state.stats.charisma,hearingStart.stats.charisma+1);
+  assert.equal(firstHearing.state.stats.morale,hearingStart.stats.morale+2);
   const chaAfterFirst = firstHearing.state.stats.charisma;
   const morAfterFirst = firstHearing.state.stats.morale;
 
