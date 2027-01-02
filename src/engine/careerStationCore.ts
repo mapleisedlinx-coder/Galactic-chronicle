@@ -6,6 +6,7 @@ import {getMeritSpecialty} from './simulation/jobMeritProfiles';
 import {isJobAgeEligible} from './ageAndRoleGates';
 import {isScenarioCurrentJob} from './sovereignScenario/model';
 import {getBusinessTierFromJobId} from './businessCareer';
+import {heldOfficeJurisdictionLock} from './elections/jurisdiction';
 
 export type CareerStation={job:JobData;employer:Employer;historyIndex:number;startedYear:number};
 /** A pure employer identity: display name and player location do not confer a posting. */
@@ -48,4 +49,18 @@ export function careerAttendanceForJob(s:Life,c:GameCatalog,job:JobData|undefine
  const unpaidAway=physical&&!here;
  const name=station&&c.planets.find(p=>p.id===station.employer.planetId)?.name;
  return {station,here,unpaidAway,dutyLock:unpaidAway?'Return to your documented workplace on '+(name??station!.employer.planetId)+' to perform duties. Ordinary wages and service years are paused while away.':undefined};
+}
+
+/** Ordinary adult payroll/service requires the actual open role. Historical
+ * valid career history remains sufficient even when a legacy employer has yet
+ * to be recovered; real owner, elected and scenario records keep their own
+ * source-specific accounting. A title alone is not an institution. */
+export function careerPayrollSupported(s:Life,c:GameCatalog,job:JobData|undefined):boolean{
+ if(!job||job.id!==s.currentJobId||s.age<18||s.sandboxRules?.challenge!=null)return true;
+ if(verifiedOpenCareerRow(s,job)||isScenarioCurrentJob(s))return true;
+ const office=s.electionState?.heldOffice;
+ if(office?.inductedAsJob&&office.linkedJobId===job.id&&job.id.startsWith('elected_')&&!heldOfficeJurisdictionLock(s,c,office))return true;
+ const company=s.businessEmpire;
+ return getBusinessTierFromJobId(job.id)>0&&!!company&&!!company.companyName&&Number.isSafeInteger(company.foundedYear)&&company.foundedYear<=s.currentYear&&
+  company.peakTier>=getBusinessTierFromJobId(job.id)&&Array.isArray(company.branches)&&company.branches.some(b=>b.isHeadquarters&&c.planets.some(p=>p.id===b.planetId));
 }

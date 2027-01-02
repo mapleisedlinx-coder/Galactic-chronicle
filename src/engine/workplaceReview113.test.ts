@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,applyForJob,checkJobEligibility,checkPromotionEligibility,promoteCharacter,ageUpYear,migrateCharacterState} from './engine';
+import {createCharacter,applyForJob,checkJobEligibility,checkPromotionEligibility,promoteCharacter,ageUpYear,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
 import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
 import {getPromotionReviewSummary,conductPromotionReview} from './workplace/review';
 import {meetWorkplaceTeam} from './workplace/team';
@@ -85,4 +85,17 @@ test('a genuine assigned clone service establishes a verified physical station i
  assert.equal(syncServicePosting(clone,catalog),clone);
  const raw={...clone,serviceObligation:undefined,careerNetwork:undefined,careerHistory:[]};
  assert.equal(actualCareerStation(raw,catalog),undefined);assert.equal(syncCareerNetwork(raw,catalog).careerNetwork?.active,undefined);
+ assert.ok(getAnnualEconomyBreakdown(clone,catalog,true).salary>0);assert.equal(getAnnualEconomyBreakdown(raw,catalog,true).salary,0);
+});
+
+test('an adult raw current title cannot settle a salary or service year, but an actual legacy open appointment retains earned payroll',()=>{
+ const {s,job}=employed(),raw={...s,careerNetwork:undefined,careerHistory:[],yearsInCurrentJob:0,promotionMerit:0};
+ const forecast=getAnnualEconomyBreakdown(raw,c,true);assert.equal(forecast.salary,0);
+ const advanced=ageUpYear(raw,c,()=>.99);
+ assert.equal(advanced.lastBudget?.receipt?.lines.find(l=>l.sourceId==='salary')?.amount??0,0);
+ assert.equal(advanced.yearsInCurrentJob,0);assert.equal(advanced.careerHistory.length,0);
+ assert.equal(advanced.apexPromotionProof,undefined);
+ const legacy={...s,careerNetwork:undefined};
+ assert.equal(getAnnualEconomyBreakdown(legacy,c,true).salary,getAnnualEconomyBreakdown(s,c,true).salary);
+ assert.ok(actualCareerStation(syncCareerNetwork(legacy,c),c));
 });
