@@ -7,7 +7,8 @@ import { getProfessionMastery, resolveProfessionMastery, masteryMeritBonus } fro
 import { getMasteryCase } from './professionMasteryCases';
 import { getJobMinimumAge } from './ageAndRoleGates';
 import { interviewBrief, activeEmployer, careerNetwork,syncCareerNetwork } from './careerNetwork';
-import { getJobById, checkJobMinigameEligibility,getRequiredPlanetsForJob } from './catalogIndex';
+import { getJobById, checkJobMinigameEligibility } from './catalogIndex';
+import {getRequiredPlanetsForJob} from './jobLocation';
 import type { CharacterState } from './types';
 
 const catalog=buildCatalogForEra('clone_wars');

@@ -5,7 +5,8 @@ import {createCharacter,applyForJob,getAvailableJobOperations,executeJobOperatio
 import {getProfessionMastery,resolveProfessionMastery,credentialReadiness,masteryMeritBonus} from './professionMastery';
 import {getMasteryCase,masterySpecialties} from './professionMasteryCases';
 import {getMeritSpecialty} from './simulation/jobMeritProfiles';
-import {getJobArchetype,getRequiredPlanetsForJob} from './catalogIndex';
+import {getJobArchetype} from './catalogIndex';
+import {getRequiredPlanetsForJob} from './jobLocation';
 import {actualCareerStation} from './careerNetwork';
 import {forkLife,present} from './butterfly';
 import {SAVE_SLOT_IDS} from './saveSlots';
