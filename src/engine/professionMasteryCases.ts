@@ -1,5 +1,5 @@
 import type { MeritSpecialty } from './simulation/jobMeritProfiles';
-type MasteryCase={situation:string;review:string;demonstration:string};
+type MasteryCase={situation:string;review:string;demonstration:string;reviewEvidence:string;demonstrationEvidence:string};
 // Five independent rank bands: trainee, practiced specialist, team lead,
 // regional steward, institution-level authority. These are fictional
 // professional judgment cases, not instructions for real-world operations.
@@ -217,9 +217,15 @@ const tracks={
   ['Future employees and clients need trustworthy institutional commitments.','Publish durable service accountability principles','Present a landmark independently reviewed service achievement'],
  ]
 } satisfies Record<MeritSpecialty,CaseTrack>;
+// Actual specialty records, not a generic merit score. These describe the
+// evidence used by the existing duty system, not an additional activity quota.
+const evidenceFocus={
+ infantry:'a completed service and personnel-readiness assignment',recon:'verified observations and a resolved report',navy:'a fleet drill and documented service result',pilot:'a flight qualification and actual safe assignment',racing:'a practice result and accountable performance record',logistics:'a documented delivery or supply assignment',engineering:'a completed repair or reliability assessment',droids:'a tested equipment service assignment',forging:'a quality-tested fabrication and craft record',medicine:'a documented supervised clinical or continuity-of-care assignment',research:'verified observations and a documented research assignment',agriculture:'a completed resource stewardship or seasonal production assignment',salvage:'a documented recovery and provenance assignment',media:'a verified report or editorial correction',hospitality:'a completed guest-service or event obligation',finance:'a documented accounting and financial review',trade:'a completed customer or commercial obligation',governance:'a documented public service or accountability assignment',diplomacy:'a documented negotiated or constituent service case',intelligence:'a verified information assessment',justice:'a documented fair case assessment',force:'an actual permitted Force practice or stewardship assignment',jedi:'a supervised lesson or service assignment',sith:'a documented supervised or lawful institutional assignment',relic:'a documented archival or custodial assignment',bounty:'a documented authorized service outcome',smuggling:'an actual freight or legal-consequence record',syndicate:'a documented assignment and actual consequence',mandalorian:'a documented clan service or stewardship assignment',service:'a completed client or household service obligation'
+} satisfies Record<MeritSpecialty,string>;
 export const masterySpecialties=Object.keys(tracks) as MeritSpecialty[];
 export function getMasteryCase(specialty:MeritSpecialty,band:number):MasteryCase {
  const i=Math.max(0,Math.min(4,Math.floor(band)));
  const [situation,review,demonstration]=(tracks[specialty]??tracks.service)[i];
- return {situation,review,demonstration};
+ const focus=evidenceFocus[specialty]??evidenceFocus.service;
+ return {situation,review,demonstration,reviewEvidence:'Use prior earned evidence of '+focus+'; the portfolio may be reviewed away from the work site.',demonstrationEvidence:'Use actual on-site evidence of '+focus+' in the current appointment; a practical assessment cannot substitute for a new lawful role.'};
 }

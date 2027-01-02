@@ -344,7 +344,7 @@ export function executeJobOperation(
       );
     }
 
-    nextState = recordApexOutcome(recordMasteryFieldProof(nextState,job,op),job.rankTier,'field',op.id,op.riskTier!=='routine',catalog,job);
+    nextState = recordApexOutcome(recordMasteryFieldProof(nextState,job,op,catalog),job.rankTier,'field',op.id,op.riskTier!=='routine',catalog,job);
 
     return {
       success: true,
