@@ -39,6 +39,7 @@ import {
 import { generatePreservedRegimeAlternateEra, generateProceduralAlternateEra } from './alternateEras';
 import { quoteSovereignPublicExpense,spendSovereignPublicExpense } from '../sovereignScenario/treasury';
 import { lifeDecisionBusy } from '../lifeAvailability';
+import {recordSovereignRatifiedDoctrine} from '../sovereignScenario/treasuryModel';
 
 /**
  * Executes a tier-scaled Galactic Command & Sovereignty Directive.
@@ -631,7 +632,7 @@ export function executeGalacticDirective(
       outcome: 'success',
       triggeredCrisisEventId: pyrrhicEventId,
       message: `Ratified "${chosenDoc.title}" (${fiscalText}).${swapText}${pyrrhicNote ? ' Regime Scrutiny sparked a Crisis!' : ''}`,
-      state: {
+      state: recordSovereignRatifiedDoctrine({
         ...apDir.state,
         credits: postCostCredits,
         factionRep: workingRep,
@@ -649,7 +650,7 @@ export function executeGalacticDirective(
         },
         galacticState: postGalacticState,
         chronicle: prependChronicle(okEntry, workingChronicle),
-      },
+      },decreeRecord),
     };
   }
 

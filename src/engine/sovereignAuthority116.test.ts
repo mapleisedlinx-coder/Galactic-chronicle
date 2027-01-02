@@ -4,7 +4,7 @@ import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,getAvailableJobOperations,migrateCharacterState} from './engine';
 import {buildReplayLaunchOptions} from './replay/setup';
 import {governingAppointment,governingSiteIds,governingContestedSiteIds,isGoverningRuler,historicalApexGate} from './governance/historicalAuthority';
-import {getGalacticDirectivesForCharacter} from './governance/directives';
+import {getGalacticDirectivesForCharacter,getAvailableDecreeDoctrines} from './governance/directives';
 import {executeGalacticDirective} from './governance/executeDirective';
 import {getMythicSovereignActions,executeMythicSovereignAction} from './governance/sovereignActions';
 import {getAlternateEraCrisisBlockReason} from './governance/crisis';
@@ -52,4 +52,24 @@ test('organic current office requires a verified local appointment, not lifetime
  const annual=stepProceduralGalacticYear(s,c,s.currentYear+1,s.age+1,()=>0);assert.deepEqual(annual.galacticState.planetControlOverrides,s.galacticState?.planetControlOverrides);assert.deepEqual(annual.galacticState.factionPowerBalance,s.galacticState?.factionPowerBalance);
  const ack=applySupremacyAscensionAck(s,c,()=>0);assert.equal(ack.state.credits,s.credits);assert.equal(ack.state.heirAppointedTier,s.heirAppointedTier);assert.deepEqual(ack.state.galacticState,s.galacticState);assert.equal(ack.reaction?.tributeDelta??0,0);
  const away={...s,currentPlanetId:'naboo'};assert.equal(governingAppointment(away,c),undefined);assert.strictEqual(executeMythicSovereignAction(away,'multi_system_concord',c).state,away);
+});
+
+
+test('annual political cabinet effects require a successful funded current mandate, not a failed receipt, raw decree or lost office',()=>{
+ const c=buildCatalogForEra('new_republic'),options=buildReplayLaunchOptions('sovereign_chancellor',11604,'casual','Public cabinet',{situation:'established'})!;
+ const base=createCharacter(c,options,makeSeededRng(11604));
+ const s={...base,stats:{...base.stats,intellect:95,charisma:95,combat:95},factionRep:{...base.factionRep,[base.factionId]:90}};
+ const d=getAvailableDecreeDoctrines(s,c).find(x=>x.id==='doc_nr_galactic_concordance');assert.ok(d?.unlocked,d?.lockReasons.join(';'));
+ const paid=executeGalacticDirective(s,'supreme_decree',c,()=>0,{doctrineId:d.id});assert.ok(paid.success&&paid.outcome==='success',paid.message);
+ const record=paid.state.galacticState!.activeGalacticDecrees[0];assert.ok(record.publicMandate);assert.equal(paid.state.credits,s.credits);
+ const project=(n:CharacterState)=>stepProceduralGalacticYear(n,c,n.currentYear+1,n.age+1,()=>.99);
+ const valid=project(paid.state);assert.equal(valid.annualHeatDelta,d.annualHeatDelta);assert.equal(valid.annualCorruptionDelta,d.annualCorruptionDelta);assert.equal(valid.annualStabilityDelta,d.annualStabilityDelta);
+ assert.deepEqual(valid.galacticState.factionPowerBalance,paid.state.galacticState!.factionPowerBalance);
+ const altered={...paid.state,galacticState:{...paid.state.galacticState!,activeGalacticDecrees:[{...record,annualHeatDelta:99,annualCorruptionDelta:99,annualStabilityDelta:99}]}};
+ const canonical=project(altered);assert.equal(canonical.annualHeatDelta,d.annualHeatDelta);assert.equal(canonical.annualCorruptionDelta,d.annualCorruptionDelta);assert.equal(canonical.annualStabilityDelta,d.annualStabilityDelta);
+ const failed=executeGalacticDirective(s,'supreme_decree',c,()=>.99,{doctrineId:d.id});assert.equal(failed.outcome,'fail');assert.ok(failed.state.sovereignTreasury!.history.some(r=>r.kind==='expense'));
+ const fabricated={...failed.state,galacticState:{...failed.state.galacticState!,activeGalacticDecrees:[record]}};
+ for(const invalid of [{...s,galacticState:{...s.galacticState!,activeGalacticDecrees:[record]}},fabricated,{...paid.state,currentJobId:null},{...paid.state,currentPlanetId:'naboo'}]){
+  const projected=project(invalid);assert.equal(projected.annualHeatDelta,0);assert.equal(projected.annualCorruptionDelta,0);assert.equal(projected.annualStabilityDelta,0);assert.deepEqual(projected.galacticState.factionPowerBalance,invalid.galacticState!.factionPowerBalance);assert.equal(projected.triggeredAnnualCrisisEvent,undefined);
+ }
 });
