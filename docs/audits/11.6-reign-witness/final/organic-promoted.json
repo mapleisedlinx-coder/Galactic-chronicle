@@ -1,0 +1,780 @@
+{
+  "source": {
+    "commit": "8d797ca465fa23fe998fb42e2d426369459cb00a",
+    "tree": "3441d3a072e044bf11358138eadfdab5d4d735f7"
+  },
+  "policy": "Controlled dated T14 historical rehire, actual current-grade duties and paid service, actual T14→T15 promotion (not a T15 rehire), actual fresh T15 proof and legal local founding charge; not full birth-to-apex claim.",
+  "years": 7,
+  "work": [
+    {
+      "year": -24980,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24980,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24979,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24979,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24978,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24978,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24977,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24977,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24976,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24976,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24975,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24975,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24974,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_routine"
+    },
+    {
+      "year": -24974,
+      "job": "doj_rep_first_chancellor_t14",
+      "id": "doj_rep_first_chancellor_t14__op_diplomacy_tactical"
+    },
+    {
+      "year": -24973,
+      "job": "doj_rep_first_chancellor_t15",
+      "id": "doj_rep_first_chancellor_t15__op_diplomacy_routine"
+    },
+    {
+      "year": -24973,
+      "job": "doj_rep_first_chancellor_t15",
+      "id": "doj_rep_first_chancellor_t15__op_diplomacy_tactical"
+    },
+    {
+      "year": -24972,
+      "job": "doj_rep_first_chancellor_t15",
+      "id": "doj_rep_first_chancellor_t15__op_diplomacy_routine"
+    },
+    {
+      "year": -24972,
+      "job": "doj_rep_first_chancellor_t15",
+      "id": "doj_rep_first_chancellor_t15__op_diplomacy_tactical"
+    }
+  ],
+  "annual": [
+    {
+      "year": -24979,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2258318,
+      "closingCredits": 2241733,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 127100,
+          "owner": "household",
+          "year": -24979
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -91030,
+          "owner": "household",
+          "year": -24979
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -51005,
+          "owner": "household",
+          "year": -24979
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24979
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24979
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24978,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2285201,
+      "closingCredits": 2281642,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 144894,
+          "owner": "household",
+          "year": -24978
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -91836,
+          "owner": "household",
+          "year": -24978
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -54967,
+          "owner": "household",
+          "year": -24978
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24978
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24978
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24977,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2325110,
+      "closingCredits": 2319755,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 144894,
+          "owner": "household",
+          "year": -24977
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -93033,
+          "owner": "household",
+          "year": -24977
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -55566,
+          "owner": "household",
+          "year": -24977
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24977
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24977
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24976,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2363223,
+      "closingCredits": 2356153,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 144894,
+          "owner": "household",
+          "year": -24976
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -94177,
+          "owner": "household",
+          "year": -24976
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -56137,
+          "owner": "household",
+          "year": -24976
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24976
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24976
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24975,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2399621,
+      "closingCredits": 2395594,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 150690,
+          "owner": "household",
+          "year": -24975,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24976,
+              "channel": "wage",
+              "percent": 4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -95190,
+          "owner": "household",
+          "year": -24975,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24976,
+              "channel": "cost",
+              "percent": -4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -57877,
+          "owner": "household",
+          "year": -24975
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24975
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24975
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24974,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2439062,
+      "closingCredits": 2433260,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 150690,
+          "owner": "household",
+          "year": -24974,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24975,
+              "channel": "wage",
+              "percent": 4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -96373,
+          "owner": "household",
+          "year": -24974,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24975,
+              "channel": "cost",
+              "percent": -4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -58469,
+          "owner": "household",
+          "year": -24974
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24974
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24974
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24973,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2476728,
+      "closingCredits": 2469231,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 150690,
+          "owner": "household",
+          "year": -24973,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24974,
+              "channel": "wage",
+              "percent": 4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -97503,
+          "owner": "household",
+          "year": -24973,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24974,
+              "channel": "cost",
+              "percent": -4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -59034,
+          "owner": "household",
+          "year": -24973
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24973
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24973
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24972,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2832874,
+      "closingCredits": 2843007,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 192897,
+          "owner": "household",
+          "year": -24972,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24973,
+              "channel": "wage",
+              "percent": 4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "milestone-stipends",
+          "reason": "Career and milestone stipends",
+          "amount": 18200,
+          "owner": "household",
+          "year": -24972
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -124387,
+          "owner": "household",
+          "year": -24972,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/rip_diplomatic_reform_-24976_1",
+              "label": "Emergency Mandate Preserved",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24973,
+              "channel": "cost",
+              "percent": -4.0000000000000036,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -74927,
+          "owner": "household",
+          "year": -24972
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24972
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24972
+        }
+      ],
+      "revised": true
+    },
+    {
+      "year": -24971,
+      "ownerId": "char_1711168000000_6713",
+      "openingCredits": 2801050,
+      "closingCredits": 2942382,
+      "lines": [
+        {
+          "sourceId": "salary",
+          "reason": "Employment wages or lawful owner compensation",
+          "amount": 365763,
+          "owner": "household",
+          "year": -24971,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/founding/alt_era_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713",
+              "label": "Je'daii Hegemony founding market settlement",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24972,
+              "channel": "wage",
+              "percent": 35.999999999999986,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "milestone-stipends",
+          "reason": "Career and milestone stipends",
+          "amount": 18200,
+          "owner": "household",
+          "year": -24971
+        },
+        {
+          "sourceId": "living-cost",
+          "reason": "Annual groceries, utilities and living costs",
+          "amount": -123314,
+          "owner": "household",
+          "year": -24971,
+          "causes": [
+            {
+              "planetId": "coruscant",
+              "sourceId": "timeline/founding/alt_era_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713",
+              "label": "Je'daii Hegemony founding market settlement",
+              "eraId": "dawn_of_jedi",
+              "openingYear": -24972,
+              "channel": "cost",
+              "percent": -9.999999999999998,
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "sourceId": "sector-tax",
+          "reason": "Adjusted sector tax",
+          "amount": -117667,
+          "owner": "household",
+          "year": -24971
+        },
+        {
+          "sourceId": "district",
+          "reason": "Neighborhood rent and annual effects",
+          "amount": -2400,
+          "owner": "household",
+          "year": -24971
+        },
+        {
+          "sourceId": "era-dispatch",
+          "reason": "Era event dispatch",
+          "amount": 750,
+          "owner": "household",
+          "year": -24971
+        }
+      ],
+      "revised": true
+    }
+  ],
+  "events": [
+    {
+      "year": -24976,
+      "event": "proc_div_fork_diplomatic_reform_-24976",
+      "choice": "div_fork_stabilize::diplomatic_reform"
+    }
+  ],
+  "promoted": {
+    "year": -24973,
+    "job": "doj_rep_first_chancellor_t15",
+    "priorYears": 7,
+    "history": [
+      {
+        "jobId": "doj_rep_first_chancellor_t14",
+        "title": "Constitutional High Chancellor",
+        "factionId": "galactic_republic",
+        "rankTier": 14,
+        "startYear": -24980,
+        "endYear": -24980,
+        "yearsServed": 0
+      },
+      {
+        "promoted": false,
+        "jobId": "doj_rep_first_chancellor_t14",
+        "title": "Constitutional High Chancellor",
+        "factionId": "galactic_republic",
+        "rankTier": 14,
+        "startYear": -24980,
+        "endYear": -24973,
+        "yearsServed": 7
+      },
+      {
+        "promoted": true,
+        "jobId": "doj_rep_first_chancellor_t15",
+        "title": "Grand Protector of the Galactic Republic",
+        "factionId": "galactic_republic",
+        "rankTier": 15,
+        "startYear": -24973,
+        "endYear": null,
+        "yearsServed": 0
+      }
+    ],
+    "station": {
+      "id": "galactic_republic/coruscant/diplomacy",
+      "planetId": "coruscant",
+      "factionId": "galactic_republic",
+      "specialty": "diplomacy",
+      "name": "Republic · Coruscant Delegation Office"
+    }
+  },
+  "founded": {
+    "job": "alt_sovereign_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713",
+    "cost": 97600,
+    "private": 2801050,
+    "view": {
+      "source": "earned",
+      "active": true,
+      "cash": 0,
+      "arrears": 0,
+      "serviceArrears": 0,
+      "salaryArrears": 0,
+      "restitutionDue": 0,
+      "archivedRestitutionDue": 0,
+      "initialCash": 0,
+      "reserveFloor": 5500,
+      "spendable": 0,
+      "annual": {
+        "kind": "annual",
+        "year": -24971,
+        "opening": {
+          "cash": 0,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "closing": {
+          "cash": 20000,
+          "serviceArrears": 0,
+          "salaryArrears": 0,
+          "restitutionDue": 0
+        },
+        "revenue": 75000,
+        "mandatory": 55000,
+        "serviceDue": 55000,
+        "servicePaid": 55000,
+        "salaryDue": 0,
+        "salaryPaid": 0,
+        "discretionary": 0,
+        "detained": false,
+        "cabinet": [],
+        "cabinetRevenue": 0,
+        "cabinetUpkeep": 0
+      },
+      "actions": [
+        {
+          "owner": "char_1711168000000_6713",
+          "route": "char_1711168000000_6713",
+          "year": -24972,
+          "office": "alt_sovereign_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713",
+          "id": "fiscal-reform",
+          "label": "Adopt emergency fiscal reform",
+          "reason": "Insufficient uncommitted public reserve or no outstanding obligation.",
+          "eligible": false,
+          "cost": 0,
+          "privateDelta": 0,
+          "approved": 0,
+          "serviceEffect": 0,
+          "publicDelta": 0,
+          "restitutionDelta": 0,
+          "corruptionDelta": 0,
+          "standingDelta": -12,
+          "stabilityDelta": -10,
+          "ap": 0,
+          "signature": "[0,{\"cash\":0,\"serviceArrears\":0,\"salaryArrears\":0,\"restitutionDue\":0},2801050,0,100,97,[],null,67,true]"
+        }
+      ]
+    },
+    "agenda": {
+      "unlocked": true,
+      "choice": {
+        "id": "open_council_study",
+        "label": "Authorize Joint Archival Study",
+        "stance": "Measured Stewardship",
+        "detail": "Send senior loremasters to document the vergence without provoking local rulers.",
+        "creditDelta": 0,
+        "stabilityDelta": 3,
+        "hegemonyDelta": 0,
+        "repDelta": 0,
+        "heatDelta": 0,
+        "moraleDelta": 0,
+        "affordable": true,
+        "actionCost": 1,
+        "signature": "[\"char_1711168000000_6713\",\"char_1711168000000_6713\",-24972,\"[\\\"earned\\\",\\\"alt_sovereign_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713\\\",\\\"galactic_republic\\\",\\\"coruscant\\\",-24972]\",\"force_sanctuary_mandate\",\"open_council_study\",97,100,0,100,\"[-24972,0,{\\\"cash\\\":0,\\\"serviceArrears\\\":0,\\\"salaryArrears\\\":0,\\\"restitutionDue\\\":0},\\\"alt_sovereign_dawn_of_jedi_galactic_republic_1_char%5F1711168000000%5F6713\\\",\\\"coruscant\\\",\\\"coruscant\\\",\\\"galactic_republic\\\",true,false,0,-24972,\\\"agenda:open_council_study\\\"]\",1]",
+        "previewParts": [
+          "+3 Stability"
+        ]
+      },
+      "success": true,
+      "personalBefore": 2801050,
+      "personalAfter": 2801050
+    },
+    "afterPublic": {
+      "cash": 20000,
+      "serviceArrears": 0,
+      "salaryArrears": 0,
+      "restitutionDue": 0
+    }
+  }
+}
