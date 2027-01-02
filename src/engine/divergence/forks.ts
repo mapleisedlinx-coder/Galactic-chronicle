@@ -1,3 +1,4 @@
+import {historicalApexGate} from '../governance/historicalAuthority';
 import {spendActionPoint} from '../actionPoints';
 import { clampRange as clamp } from '../limits';
 import { AGE_GATES } from '../ageAndRoleGates';
@@ -36,6 +37,8 @@ export function previewReactiveApexFork(state:CharacterState,catalog:GameCatalog
   const again=active?active.enactedYear+cooldown:null;
   let blocked:string|null=null;
   if(!state.alive||state.prison||state.age<AGE_GATES.SENATE_FLOOR_POLITICS)blocked='No active adult authority.';
+  else if(historicalApexGate(state,catalog).lock)blocked=historicalApexGate(state,catalog).lock!;
+  else if(!worldIds.length)blocked='No actual polity-controlled or contested region supports this mandate.';
   else if(!target||!threadExistsInEra(threadId,state.eraId))blocked='Thread unavailable in this era.';
   else if(target.progress<65)blocked='Requires 65% causal pressure.';
   else if(target.forkChoice===forkChoice)blocked='Already settled in this direction.';

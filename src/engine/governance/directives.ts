@@ -1,3 +1,5 @@
+import {historicalAppointment,historicalApexGate,historicalThroneCost} from './historicalAuthority';
+import {historicalWorldIsInScope} from '../divergence/apex';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { prependChronicle } from '../chronicle/entries';
 import { clampInteger as clamp } from '../limits';
@@ -798,6 +800,16 @@ export function getGalacticDirectivesForCharacter(
     },
   ];
   return directives.map(d => {
+    if(d.id==='diverge_timeline'){
+      const gate=historicalApexGate(state,catalog);
+      const scope=historicalWorldIsInScope(state,catalog,state.currentPlanetId)||state.galacticState?.activeCrises?.some(cr=>cr.worldsAtStake.some(w=>historicalWorldIsInScope(state,catalog,w.planetId)));
+      const used=(state.annualApLedger?.actionUsage?.['directive:diverge_timeline']??0)>0;
+      const reason=!isAgeInRange(state.age,AGE_GATES.SOVEREIGN_DIVERGENCE)?'Requires Age '+AGE_GATES.SOVEREIGN_DIVERGENCE+'+':gate.lock??(used?'One sovereign settlement per year.':!scope?'No verified controlled or contested founding site.':undefined);
+      return {...d,unlocked:!reason,lockReason:reason??null,costCredits:historicalThroneCost(job),rewardCredits:0,
+        subtitle:d.subtitle+' Actual implementation cost; no private dividend or earned work in a new appointment.'};
+    }
+    if(d.id==='preserve_faction_regime'&&!historicalAppointment(state,catalog))return {...d,unlocked:false,lockReason:'A verified current institutional appointment is required for faction preservation.'};
+    if(rawTier>=14&&!historicalAppointment(state,catalog))return {...d,unlocked:false,lockReason:'A verified current institutional appointment is required for galactic command.'};
     if(job?.civilianInstitution)return {...d,unlocked:false,lockReason:'Civilian employment does not grant galactic command. Use profession duties in your career station.'};
     const minAge = d.id === 'diverge_timeline' ? AGE_GATES.SOVEREIGN_DIVERGENCE :
       d.id === 'field_operation' || d.id === 'special_assignment' ? AGE_GATES.FRONT_LINE_OP : AGE_GATES.SENATE_FLOOR_POLITICS;

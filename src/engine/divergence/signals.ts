@@ -1,3 +1,4 @@
+import {historicalApexGate} from '../governance/historicalAuthority';
 import {spendActionPoint} from '../actionPoints';
 import {apexMandate} from './apex';
 import { clampRange as clamp } from '../limits';
@@ -563,6 +564,8 @@ export function steerDivergenceThread(
   const current = ensureReactiveDivergenceState(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apex=apexMandate(rankTier);
+  const apexLock=apex?historicalApexGate(state,catalog).lock:undefined;
+  if(apexLock)return {state,success:false,message:apexLock};
   if ((!unlimited||apex) && current.lastManeuverYear === state.currentYear) {
     return {
       state,
