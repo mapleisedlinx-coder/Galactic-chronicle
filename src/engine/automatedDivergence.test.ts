@@ -270,7 +270,7 @@ describe('Automated Hands-Free Divergence Engine', () => {
     const aor=buildCatalogForEra('age_of_rebellion'),post=aor.jobs.find(j=>j.rankTier===14&&j.faction==='rebel_alliance'&&!j.civilianInstitution)!;
     assert.ok(post);
     const citizenBase=makeLeader('age_of_rebellion','rebel_alliance','Cassian Andor',14);
-    let citizen=withFixtureCurrentAppointment({...citizenBase,currentJobId:post.id,age:Math.max(citizenBase.age,getJobMinimumAge(post)),currentPlanetId:'mon_cala'},aor);
+    let citizen:CharacterState=withFixtureCurrentAppointment({...citizenBase,currentJobId:post.id,age:Math.max(citizenBase.age,getJobMinimumAge(post)),currentPlanetId:'mon_cala'},aor);
     citizen = recordGameplayDivergenceSignal(
       citizen,
       {
