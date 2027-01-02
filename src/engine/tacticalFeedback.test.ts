@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BASE_CATALOG } from './catalog';
 import { createCharacter } from './engine';
+import { makeSeededRng } from './testCatalog';
 import type { PlanetData } from './types';
 import {
   createDefaultNavigationPrefs,
@@ -163,9 +164,16 @@ describe('Tactical feedback, readiness, arbitrage & family check-in', () => {
   });
 
   it('finds positive-spread trade routes sorted by projected net trip margin', () => {
-    const richTrader = { ...baseState, credits: 25000 };
+    // Use the ordinary creation path at a known lawful Core Worlds origin;
+    // isolated or unfunded random starting worlds need not offer a profitable trip.
+    const richTrader = {...createCharacter(catalog,{name:'Auren Vos',eraId:'clone_wars',factionId:'galactic_republic',startingAge:22,forceSensitive:true,speciesId:'human',homeworld:'Coruscant'},makeSeededRng(481216)),credits:25000};
+    assert.equal(richTrader.currentPlanetId,'coruscant');
     const routes = computeTopArbitrageRoutes(richTrader, catalog, 3);
     assert.ok(routes.length > 0);
+    assert.ok(routes.every(r=>r.canAffordJump&&r.projectedUnits>0&&r.projectedNet>0&&!r.lockReason));
+    const isolated={...createCharacter(catalog,{name:'Isolated merchant',eraId:'clone_wars',factionId:'galactic_republic',startingAge:22,forceSensitive:true,speciesId:'chiss',homeworld:'Csilla'},makeSeededRng(481216)),credits:25000};
+    assert.equal(isolated.currentPlanetId,'csilla');
+    assert.deepEqual(computeTopArbitrageRoutes(isolated,catalog,3),[],'An actual isolated Unknown Regions origin without lawful range has no available trip, despite cash.');
     for (let i = 0; i < routes.length; i++) {
       assert.ok(routes[i].profitPerUnit >= 200);
       assert.notEqual(routes[i].sellPlanetId, richTrader.currentPlanetId);

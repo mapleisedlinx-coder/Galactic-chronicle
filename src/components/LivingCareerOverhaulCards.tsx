@@ -286,7 +286,8 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
   const handleRegimeDecree = (decreeId: RegimeDecreeId) => {
     const latest=latestStateRef.current;
     if(!latest||latest!==state){setDecreeFeedback('The office or decision changed; review the current terms.');return;}
-    const res = executeRegimeDecree(latest, decreeId, catalog);
+    const terms=regime.choices.find(q=>q.decree.id===decreeId);
+    const res = executeRegimeDecree(latest, decreeId, catalog, Math.random, terms?.signature);
     setDecreeFeedback(res.message);
     playDatapadTone(res.ok ? 'confirm' : 'alert');
     if(res.ok)onCommitExpansionState(res.state, res.message);
@@ -388,7 +389,7 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
         >
           <div className="p-3.5 space-y-2.5">
             <div className="font-mono-tabular text-[11px] text-[#CBD5E1]">
-              Decrees use no AP; displayed household fees and possible coup losses are personal costs. This legacy route does not pay private public-treasury rewards. Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
+              Decrees use 1 AP and actual public appropriations. Household savings are not used or credited. Regime: <strong className="text-[#E0A43E]">{ovh.regimeTitle}</strong> · Authority{' '}
               <strong>{ovh.regimeAuthority}</strong> · Coup Risk{' '}
               <strong className={ovh.regimeCoupRisk >= 50 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
                 {ovh.regimeCoupRisk}%
@@ -411,7 +412,7 @@ export const MilitaryAndRegimeOverhaulCard: React.FC<CareerOverhaulProps> = ({
                     <div className="flex items-center justify-between gap-2 text-xs font-semibold text-white">
                       <span className="min-w-0 break-words text-left">{dec.title}</span>
                       <span className="font-mono-tabular text-[10px] text-[#E0A43E] shrink-0">
-                        {canEnact?`${dec.costCredits.toLocaleString()} cr fee · 0 AP`:'Unavailable'}
+                        {canEnact?`${dec.costCredits.toLocaleString()} cr public · 1 AP`:'Unavailable'}
                       </span>
                     </div>
                     <div className="font-mono-tabular text-[10px] text-[#CBD5E1] mt-0.5">{dec.summary}</div>{reason&&regime.office.eligible&&<p className="mt-1 text-[11px] text-[#F4D18C] whitespace-normal break-words">{reason}</p>}

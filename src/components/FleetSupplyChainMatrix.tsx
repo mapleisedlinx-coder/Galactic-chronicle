@@ -1,3 +1,4 @@
+import {useGameState} from '../context/GameStateContext';
 import React, { useMemo, useState } from 'react';
 import { Search, Shield, Ship, Handshake, Wrench, Anchor, Play } from 'lucide-react';
 import type {
@@ -17,7 +18,7 @@ import {
 } from '../engine/fleetSupplyChain';
 import { setFleetPatrolDirective } from '../engine/fleetExpansion';
 import { restoreFleetCombatReadiness, toggleFleetMothball } from '../engine/chronicleSystems';
-import { executeFactionDiplomacy } from '../engine/engine';
+import { executeFactionDiplomacy,getFactionDiplomacyOptions } from '../engine/engine';
 import type { ExpansionCommitFn } from './ExpansionPanels';
 
 type MatrixViewId = 'routes' | 'standings' | 'escorts';
@@ -95,6 +96,7 @@ function readinessBarClass(band: EscortReadinessBand): string {
 
 export const FleetSupplyChainMatrix: React.FC<FleetSupplyChainMatrixProps> = React.memo(
   ({ state, catalog, onCommitState, onLaunchHyperlaneConvoy }) => {
+    const {latestStateRef}=useGameState();
     const [activeView, setActiveView] = useState<MatrixViewId>('routes');
     const [searchQuery, setSearchQuery] = useState('');
     const [routeFilter, setRouteFilter] = useState<'all' | 'safe' | 'contested'>('all');
@@ -139,9 +141,10 @@ export const FleetSupplyChainMatrix: React.FC<FleetSupplyChainMatrixProps> = Rea
       onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
     };
 
-    const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId) => {
+    const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId,signature?:string) => {
       if (!onCommitState) return;
-      const res = executeFactionDiplomacy(state, targetFactionId, actionId, catalog);
+      const latest=latestStateRef.current;if(!latest||!signature)return;
+      const res = executeFactionDiplomacy(latest,targetFactionId,actionId,catalog,undefined,signature);
       onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
     };
 
@@ -569,12 +572,12 @@ export const FleetSupplyChainMatrix: React.FC<FleetSupplyChainMatrixProps> = Rea
                             type="button"
                             data-testid={`supply-diplomacy-${row.factionId}`}
                             onClick={() =>
-                              handleDiplomacyAction(row.factionId, row.recommendedActionId!)
+                              handleDiplomacyAction(row.factionId,row.recommendedActionId!,getFactionDiplomacyOptions(state,row.factionId,catalog).find(q=>q.id===row.recommendedActionId)?.signature)
                             }
-                            disabled={state.credits < row.recommendedActionCost}
+                            disabled={!getFactionDiplomacyOptions(state,row.factionId,catalog).find(q=>q.id===row.recommendedActionId&&q.signature&&q.unlocked)}
                             className="min-h-[36px] px-3 py-1.5 rounded-md border border-[#3FA372]/45 bg-[#13261F] text-[#7BE0AD] text-xs font-medium hover:bg-[#193329] disabled:opacity-45 disabled:cursor-not-allowed whitespace-nowrap shrink-0 transition-colors"
                           >
-                            {row.recommendedActionLabel} ({row.recommendedActionCost.toLocaleString()} cr)
+                            {row.recommendedActionLabel} · Public {row.recommendedActionCost.toLocaleString()} cr
                           </button>
                         ) : (
                           <span className="text-[11px] text-[#7D8B9D]">

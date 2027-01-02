@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildCatalogForEra,makeSeededRng} from './testCatalog';
-import {createCharacter,applyForJob,resignFromJob,getEventById,resolveEventChoice} from './engine';
+import {createCharacter,applyForJob,resignFromJob,getEventById,resolveEventChoice,ageUpYear} from './engine';
 import {buildReplayLaunchOptions} from './replay';
 import {getTierAuthorityProfile} from './governance/authority';
+import {governingAppointment,isGoverningRuler} from './governance/historicalAuthority';
 import {actualCareerStation} from './careerNetwork';
 import {getJobMinimumAge} from './ageAndRoleGates';
 import {getRequiredPlanetsForJob} from './jobLocation';
@@ -19,55 +20,48 @@ import type {CharacterState,JobData,RegimeDecreeId,HeldPoliticalOffice} from './
 const c=buildCatalogForEra('reign_of_empire');
 const quote=(s:CharacterState,id:RegimeDecreeId)=>getRegimeDecreeOverview(s,c).choices.find(q=>q.decree.id===id)!;
 function qualified(job:JobData){
- const b=createCharacter(c,{name:'Executive QA',eraId:'reign_of_empire',speciesId:'human',factionId:job.faction,homeworld:getRequiredPlanetsForJob(job,c)[0]?.name??'Coruscant',startingAge:30},makeSeededRng(113));
+ const b=createCharacter(c,{name:'Executive QA',eraId:'reign_of_empire',speciesId:'human',factionId:job.faction,homeworld:getRequiredPlanetsForJob(job,c)[0]?.name??'Coruscant',startingAge:30,sandboxRules:{instability:0}},makeSeededRng(113));
  // Explicit previously qualified reapplication control; normal custom launch
  // is age-capped at 30. No claim of earning the historical appointment here.
  return withPreviouslyHeldJob({...b,age:Math.max(44,getJobMinimumAge(job)),credits:100000,stats:{health:95,morale:95,intellect:95,combat:95,charisma:95},factionRep:{...b.factionRep,[job.faction]:98},forceLevel:90},job);
 }
 
-test('a genuinely reappointed political office can perform actual fee-paid executive actions; former/current forged scopes cannot',()=>{
- const job=c.jobs.find(j=>j.faction==='galactic_empire'&&j.rankTier>=16&&isPoliticalCatalogJob(j)&&!j.civilianInstitution&&checkJobEligibility(qualified(j),j,c).eligible);
- assert.ok(job,'Expected a real catalog reappointment opportunity');
- const hired=applyForJob(qualified(job),job.id,c);assert.ok(hired.success,hired.message);
- let s=acknowledgeCareerCeremony(hired.state,c);
- // High-office reapplication can trigger its real appointment ceremony/event;
- // resolve the authored choice rather than removing a legitimate modal gate.
- if(s.pendingEventId){
-   const event=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;
-   assert.ok(event);
-   let resolved=false;
-   for(const o of event.choices){const result=resolveEventChoice(s,o.id,c,()=>.999);if(result.success||!result.state.pendingEventId){s=result.state;resolved=true;break;}}
-   assert.ok(resolved,'Resolve an actual available appointment event choice');
+test('genuine reappointment earns a finite public budget; private cash and retired or forged rank cannot fund decrees',()=>{
+ let incumbent:CharacterState|undefined;
+ for(const job of c.jobs.filter(j=>j.faction==='galactic_empire'&&j.rankTier>=16&&isPoliticalCatalogJob(j)&&!j.civilianInstitution)){
+   const initial=qualified(job);if(!checkJobEligibility(initial,job,c).eligible)continue;
+   const hired=applyForJob(initial,job.id,c);if(!hired.success)continue;
+   let s=acknowledgeCareerCeremony(hired.state,c);
+   if(s.pendingEventId){
+     const event=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;
+     if(!event)continue;
+     for(const o of event.choices){const result=resolveEventChoice(s,o.id,c,()=>.999);if(result.success||!result.state.pendingEventId){s=result.state;break;}}
+   }
+   if(!s.pendingEventId&&actualCareerStation(s,c)&&governingAppointment(s,c)&&isGoverningRuler(s,c)){incumbent=s;break;}
  }
- assert.equal(s.pendingEventId,null);
- assert.ok(actualCareerStation(s,c),'actual job and station from the real reapplication');
- assert.ok(getTierAuthorityProfile(s,c).effectiveAuthorityTier>=16);
- const emergency=quote(s,'declare_emergency_powers');assert.ok(emergency.eligible,emergency.reason??'');
- const n=executeRegimeDecree(s,'declare_emergency_powers',c,()=>.999);assert.ok(n.ok,n.message);
- assert.equal(n.state.credits,s.credits-emergency.decree.costCredits);assert.equal(n.state.actionsRemaining,s.actionsRemaining);
+ assert.ok(incumbent,'Expected a genuine political reappointment at its lawful seat');
+ let s=incumbent;
+ assert.equal(getSovereignTreasuryView(s,c)?.cash,0);
+ assert.equal(quote(s,'declare_emergency_powers').eligible,false);
+ assert.equal(executeRegimeDecree(s,'declare_emergency_powers',c,()=>.999).state,s);
+ for(let i=0;i<3&&!quote(s,'declare_emergency_powers').eligible;i++){
+   s=ageUpYear(s,c,makeSeededRng(113+i));
+   if(s.pendingEventId){const e=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;if(e)for(const o of e.choices){const r=resolveEventChoice(s,o.id,c,()=>.999);if(r.success||!r.state.pendingEventId){s=r.state;break;}}}
+ }
+ const emergency=quote(s,'declare_emergency_powers');assert.ok(emergency.eligible,emergency.reason??'');const publicBefore=getSovereignTreasuryView(s,c)!;
+ const n=executeRegimeDecree(s,'declare_emergency_powers',c,()=>.999,emergency.signature);assert.ok(n.ok,n.message);
+ assert.equal(n.state.credits,s.credits);assert.equal(n.state.actionsRemaining,s.actionsRemaining-1);
+ assert.equal(getSovereignTreasuryView(n.state,c)?.cash,publicBefore.cash-emergency.decree.costCredits);
  assert.equal(n.state.livingOverhaul?.lastDecreeYear,s.currentYear);
  assert.equal(executeRegimeDecree(n.state,'declare_emergency_powers',c,()=>.999).state,n.state);
- const former=resignFromJob(s,c);assert.equal(former.currentJobId,null);assert.ok((former.highestRankTier??0)>=12);
- const noRecord={...s,careerHistory:[]};
- const busy={...s,pendingEventId:'controlled-required-event'};
- const dead={...s,alive:false};
- for(const v of [former,noRecord,busy,dead])for(const id of ['declare_emergency_powers','siphon_sector_treasury'] as const){
-  assert.equal(quote(v,id).eligible,false);assert.equal(executeRegimeDecree(v,id,c,()=>.999).state,v);
+ const former=resignFromJob(s,c);assert.equal(former.currentJobId,null);
+ for(const v of [former,{...s,careerHistory:[]},{...s,pendingEventId:'controlled-required-event'},{...s,alive:false}])for(const q of getRegimeDecreeOverview(v,c).choices){
+   assert.equal(q.eligible,false);assert.equal(executeRegimeDecree(v,q.decree.id,c,()=>.999).state,v);
  }
  assert.equal(quote(s,'siphon_sector_treasury').eligible,false);
- assert.equal(executeRegimeDecree(s,'siphon_sector_treasury',c,()=>.999).state,s);
- assert.match(quote(s,'siphon_sector_treasury').reason??'',/No public treasury/);
- // Independent alternatives from the same actual appointment. Former
- // levy/tribute cash is not silently awarded by lawful nonfinancial choices.
- for(const id of ['suspend_elections','purge_political_rival','proclaim_sovereign_mandate'] as const){
-  const terms=quote(s,id);assert.ok(terms.eligible,terms.reason??'');
-  const changed=executeRegimeDecree(s,id,c,()=>.999);assert.ok(changed.ok,changed.message);
-  assert.equal(changed.state.credits,s.credits-terms.decree.costCredits);
-  assert.equal(changed.state.actionsRemaining,s.actionsRemaining);
- }
 });
 
-test('a lawful current supreme elected term remains eligible only at its actual defined tier and jurisdiction',()=>{
+test('a controlled elected title without a real appointment station and public election record cannot authorize public spending',()=>{
  const base=createCharacter(c,{name:'Elected term QA',eraId:'reign_of_empire',speciesId:'human',factionId:'galactic_empire',homeworld:'Coruscant',startingAge:30,sandboxRules:{instability:0}},makeSeededRng(114));
  const tier=getElectionCatalog(c).tiers.find(t=>t.id==='supreme')!;
  const regime=resolveElectionRegimeMode(base.factionId,c);
@@ -78,9 +72,8 @@ test('a lawful current supreme elected term remains eligible only at its actual 
  const job=buildJobDataForHeldOffice(held,c);
  const s:CharacterState={...base,age:44,credits:100000,currentJobId:job.id,highestRankTier:job.rankTier,electionState:{...base.electionState!,heldOffice:held},careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]};
  assert.equal(heldOfficeJurisdictionLock(s,c,held),'');
- assert.equal(getRegimeDecreeOverview(s,c).office.rankTier,tier.unlockedPoliticalRankTier);
- assert.equal(quote(s,'declare_emergency_powers').eligible,true);
- const n=executeRegimeDecree(s,'declare_emergency_powers',c,()=>.999);assert.ok(n.ok,n.message);assert.equal(n.state.credits,s.credits-6000);
+ assert.equal(quote(s,'declare_emergency_powers').eligible,false);
+ assert.equal(executeRegimeDecree(s,'declare_emergency_powers',c,()=>.999).state,s);
  assert.equal(quote(s,'suspend_elections').eligible,false,'tier XII office does not authorize a tier XIII decree');
  const expired={...s,electionState:{...s.electionState!,heldOffice:{...held,termYearsLeft:0}}};
  assert.equal(executeRegimeDecree(expired,'declare_emergency_powers',c,()=>.999).state,expired);

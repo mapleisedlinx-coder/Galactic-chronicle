@@ -268,10 +268,11 @@ export const DynastyVaultAndBioModal: React.FC<DynastyVaultAndBioModalProps> = (
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tabular text-xs">
                   <div className="rounded-lg border border-[#1A2636] bg-[#0B121D] p-2.5">
-                    <div className="text-[10px] text-[#64748B]">Credits ({preview.inheritedCreditPct}%)</div>
+                    <div className="text-[10px] text-[#64748B]">Net credits ({preview.inheritedCreditPct}%)</div>
                     <div className="text-sm font-bold text-[#86EFAC] mt-0.5">
                       {preview.inheritedCredits.toLocaleString()} cr
                     </div>
+                    {preview.reservedLiabilities>0&&<p className="text-[10px] text-[#94A3B8]">{preview.reservedLiabilities.toLocaleString()} cr reserved liabilities{preview.publicRestitution>0?` incl. ${preview.publicRestitution.toLocaleString()} cr public restitution`:``}</p>}
                   </div>
                   <div className="rounded-lg border border-[#1A2636] bg-[#0B121D] p-2.5">
                     <div className="text-[10px] text-[#64748B]">Faction Rep ({preview.inheritedRepPct}%)</div>

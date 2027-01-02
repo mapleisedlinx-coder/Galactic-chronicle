@@ -1,3 +1,4 @@
+import {useGameState} from '../context/GameStateContext';
 import { actionCostLabel } from '../engine/actionCostLabel';
 import { getActionRepeatPreview, isOutOfActions } from '../engine/actionPoints';
 import { Farshore, TradeWinds } from './LazyConsoles';
@@ -187,6 +188,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
     onSelectAction,
     onOpenRunForOffice,
   }) => {
+    const {latestStateRef}=useGameState();
     const senateUnlocked = useMemo(
       () => isGalaxySenateUnlocked(state, catalog, showAllUnlocked),
       [state, catalog, showAllUnlocked]
@@ -291,9 +293,10 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
       onCommitState(synced, res.message, res.success ? 'promote' : 'alert');
     };
 
-    const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId) => {
+    const handleDiplomacyAction = (targetFactionId: string, actionId: FactionDiplomacyActionId,signature?:string) => {
       if (!onCommitState) return;
-      const res = executeFactionDiplomacy(state, targetFactionId, actionId, catalog);
+      const latest=latestStateRef.current;if(!latest||!signature)return;
+      const res = executeFactionDiplomacy(latest,targetFactionId,actionId,catalog,undefined,signature);
       onCommitState(res.state, res.message, res.success ? 'promote' : 'alert');
     };
 
@@ -994,10 +997,7 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                                 </div>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                   {diplomacyOptions.map((opt) => {
-                                    const disabled =
-                                      !opt.unlocked ||
-                                      siegeActionsLocked ||
-                                      state.credits < opt.costCredits;
+                                    const disabled=!opt.unlocked||!opt.signature;
                                     const shortLabel =
                                       opt.id === 'trade_pact'
                                         ? 'Trade Pact'
@@ -1012,14 +1012,14 @@ export const FactionsPanel: React.FC<FactionsPanelProps> = React.memo(
                                         type="button"
                                         disabled={disabled}
                                         title={opt.lockReason ?? opt.description}
-                                        onClick={() => handleDiplomacyAction(fac.id, opt.id)}
-                                        className={`min-h-[40px] rounded border px-2 text-[11px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                                        onClick={() => handleDiplomacyAction(fac.id,opt.id,opt.signature)}
+                                        className={`min-h-[44px] rounded border px-2 text-[11px] font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
                                           opt.id === 'declare_war'
                                             ? 'border-[#DC4C4C]/45 bg-[#211115] text-[#F5A3A3] hover:border-[#DC4C4C]'
                                             : 'border-white/[0.12] bg-[#0D1117] text-[#ECEFF4] hover:border-[#6BA8D9]'
                                         }`}
                                       >
-                                        {shortLabel} ({opt.costCredits.toLocaleString()} cr)
+                                        {shortLabel} · Public {opt.costCredits.toLocaleString()} cr
                                       </button>
                                     );
                                   })}

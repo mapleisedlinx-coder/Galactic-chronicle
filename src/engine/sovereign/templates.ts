@@ -5,7 +5,7 @@ interface AgendaTemplateChoice {
   label: string;
   stance: string;
   detail: string;
-  baseCredits: number; // negative = cost, positive = treasury gain
+  baseCredits: number; // legacy negative public expense; no positive payout is booked
   stabilityDelta: number;
   hegemonyDelta: number;
   repDelta: number;
@@ -851,3 +851,13 @@ export const TRACK_AGENDAS: Record<CareerAuthorityTrack, AgendaTemplate[]> = {
     },
   ],
 };
+
+/** Exact authored public expenditure for the existing docket. Positive legacy
+ * policy examples do not create a signed revenue transaction. */
+export function agendaPublicCost(sourceId:string):number|undefined {
+  if(sourceId==='agenda:defer')return 0;
+  if(!sourceId.startsWith('agenda:'))return undefined;
+  const id=sourceId.slice('agenda:'.length);
+  const choice=[...EMERGENCY_AGENDAS,...Object.values(TRACK_AGENDAS).flat()].flatMap(t=>t.choices).find(c=>c.id===id);
+  return choice?Math.max(0,-choice.baseCredits):undefined;
+}

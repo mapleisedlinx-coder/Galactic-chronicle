@@ -134,7 +134,7 @@ export function getPlanetCommodityQuotes(
       multiplier *= 1.18;
     }
 
-    const warEcon = getWarAndDiplomacyEconomyModifiers(state);
+    const warEcon = getWarAndDiplomacyEconomyModifiers(state,planetId,catalog);
     if (def.contraband) {
       multiplier *= warEcon.contrabandPriceMultiplier;
     } else {

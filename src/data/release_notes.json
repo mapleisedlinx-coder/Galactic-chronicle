@@ -1,21 +1,45 @@
 {
-  "version": "11.5.0",
-  "codename": "Historical Crossroads",
-  "releasedLabel": "Version 11.5.0",
-  "summary": "Live through real changes in galactic history. Your lawful role, earned work, actual local conditions and choices determine your part in a historical crossroads. Ordinary lives retain meaningful responses, and alternate histories remain distinct from earlier lives.",
+  "version": "11.6.0",
+  "codename": "Sovereign Mode",
+  "releasedLabel": "Version 11.6.0",
+  "summary": "Take the optional throne or earn a real ruling appointment. Govern with finite public funds, real advisers, scoped authority and personal consequences; your household and private inheritance remain separate from the government.",
   "roadmap": [
-    {
-      "version": "11.6",
-      "title": "Sovereign Mode",
-      "goal": "Deepen the optional ruler start with finite public budgets, era-appropriate lawful offices, real cabinet and personal/dynasty life, accountability and meaningful failure."
-    },
     {
       "version": "12.0",
       "title": "Player’s Galaxy: Unity",
       "goal": "Integrate existing navigation and dependable offline expansion access without replacing natural life or adding unnecessary feature clutter."
+    },
+    {
+      "version": "12.1",
+      "title": "Scenario Studio",
+      "goal": "Create validated local data-only scenarios and stories using existing life systems."
     }
   ],
   "highlights": [
+    {
+      "id": "v116_ruler",
+      "category": "life",
+      "title": "Rule a polity, live a life",
+      "metric": "Optional direct start · natural birth stays primary",
+      "summary": "Choose the established, fragile or inherited-crisis reign of the Emperor or Chancellor, or govern through a lawful appointment earned in an ordinary life.",
+      "jumpTarget": "life"
+    },
+    {
+      "id": "v116_public",
+      "category": "careers",
+      "title": "Every public credit has a purpose",
+      "metric": "Public budget · obligations · signed receipts",
+      "summary": "Keep public reserve, services and salary obligations separate from household funds. Read actual appropriations and recover through difficult fiscal choices rather than invented private tribute.",
+      "jumpTarget": "career"
+    },
+    {
+      "id": "v116_council",
+      "category": "life",
+      "title": "Governing is a relationship",
+      "metric": "Actual council · decisions · accountability",
+      "summary": "Work with real local advisers and decide what your government prioritizes. Continue your personal life, relinquish the office or face real loss of authority. Office and public reserves are never privately inherited. Reapplying for a grade already held does not award another accession bonus, and heirs never inherit a predecessor’s personal career charter.",
+      "jumpTarget": "life"
+    },
     {
       "id": "v115_history",
       "category": "life",

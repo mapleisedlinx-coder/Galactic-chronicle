@@ -1,20 +1,27 @@
 import {withFixtureCareerProof,withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {buildCatalogForEra,makeSeededRng} from './testCatalog';
+import {enforceAttributeHardCaps} from './statGrowth';
+import {actualCareerStation} from './careerNetwork';
+import {forkLife,present} from './butterfly';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import {
   BAND_THRESHOLD_TIERS,
   ageUpYear,
   applyForJob,
+  resignFromJob,
   buildBandThresholdDilemmaForTrack,
   buildSwornBandCharterRecord,
   computeBandCharterAnnualEffects,
   continueAsChild,
   createCharacter,
+  migrateCharacterState,
   detectCrossedBandThreshold,
   getDirectJobBandDilemma,
   getPromotionOptions,
+  getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,
   getSwornBandChartersList,
   hydrateCatalogForEra,
   promoteCharacter,
@@ -137,6 +144,13 @@ test('detectCrossedBandThreshold handles exact crossings, skipped tiers, and alr
   assert.equal(detectCrossedBandThreshold(5, 7, sworn6), null);
   assert.equal(detectCrossedBandThreshold(13, 14, sworn6), 14);
   assert.equal(detectCrossedBandThreshold(13, 15, sworn6), 15);
+  const highChoice=buildBandThresholdDilemmaForTrack(15,'military',makeDummyJob('m15',15),{forceAlignment:0,factionId:'galactic_republic'}).choices[0];
+  const sworn15=recordSwornBandCharter(undefined,buildSwornBandCharterRecord(15,'military',highChoice,'Admiral','galactic_republic',-21));
+  for(const target of [6,14,15,20])assert.equal(detectCrossedBandThreshold(0,target,sworn15),null);
+  const midChoice=buildBandThresholdDilemmaForTrack(14,'military',makeDummyJob('m14',14),{forceAlignment:0,factionId:'galactic_republic'}).choices[0];
+  const sworn14=recordSwornBandCharter(undefined,buildSwornBandCharterRecord(14,'military',midChoice,'Admiral','galactic_republic',-21));
+  assert.equal(detectCrossedBandThreshold(0,14,sworn14),null);
+  assert.equal(detectCrossedBandThreshold(14,15,sworn14),15);
 });
 
 test('promoteCharacter persists swornBandCharters, shifts stability and hegemony, and does not repeat sworn bands', async () => {
@@ -255,7 +269,7 @@ test('promoteCharacter persists swornBandCharters, shifts stability and hegemony
   assert.equal(agg.annualRepDelta, 1);
 });
 
-test('direct job application crossing a band threshold triggers Band Dilemma and records charter', async () => {
+test('direct reappointment to a previously held grade never creates a band or accession grant', async () => {
   const baseCatalog = await hydrateCatalogForEra(BASE_CATALOG, 'clone_wars', {
     fetcher: createLocalFileFetcher(),
   });
@@ -291,17 +305,65 @@ test('direct job application crossing a band threshold triggers Band Dilemma and
 
   assert.equal(getDirectJobBandDilemma(state,directSenateT14.id,catalog),null,'A global rank number is not reappointment evidence');
   state=withPreviouslyHeldJob(state,directSenateT14);
-  const ctx = getDirectJobBandDilemma(state, directSenateT14.id, catalog);
-  assert.ok(ctx, 'Direct application from unassigned to Tier 14 should detect Band 14');
-  assert.equal(ctx!.dilemma.bandThresholdTier, 14);
-  assert.equal(ctx!.dilemma.trackId, 'senate');
+  assert.equal(getDirectJobBandDilemma(state,directSenateT14.id,catalog),null);
+  const forged={...state,careerHistory:state.careerHistory.map(r=>({...r,title:"Wrong title"}))};
+  const denied=applyForJob(forged,directSenateT14.id,catalog);assert.strictEqual(denied.state,forged);assert.equal(denied.success,false);
+  const openingCredits=state.credits,openingAgenda=state.sovereignAgenda,openingCharters=state.swornBandCharters;
+  for(let i=0;i<4;i++){
+    const applied=applyForJob(state,directSenateT14.id,catalog,'b14_senate_sector_coalition');
+    assert.ok(applied.success,applied.message);
+    assert.equal(applied.state.credits,openingCredits);
+    assert.deepEqual(applied.state.swornBandCharters,openingCharters);
+    assert.deepEqual(applied.state.sovereignAgenda,openingAgenda);
+    assert.doesNotMatch(applied.state.chronicle[0].body,/Accession grant|Sworn Band Charter/);
+    const exited=resignFromJob(acknowledgeCareerCeremony(applied.state,catalog),catalog);
+    assert.equal(exited.currentJobId,null);
+    state=exited;
+  }
+  assert.equal(state.careerHistory.filter(r=>r.jobId===directSenateT14.id&&r.endYear!==null).length,5);
+});
 
-  const applied = applyForJob(state, directSenateT14.id, catalog, 'b14_senate_sector_coalition');
-  assert.equal(applied.success, true);
-  assert.equal(applied.state.swornBandCharters?.[14]?.title, 'Grand Sector Coalition');
-  assert.equal(applied.state.sovereignAgenda?.stabilityScore, 67);
-  assert.ok(applied.state.credits > state.credits, 'Accession signing grant should be awarded');
-  assert.match(applied.state.chronicle[0].body, /Grand Sector Coalition/);
+test('real First Order T20 rehire cycles, migrated saves and same-life forks cannot claim old accession bands',()=>{
+  const c=buildCatalogForEra('rise_of_first_order');
+  const job=c.jobs.find(j=>j.id==='fo_fleet_admiral_t20')!;
+  const created=createCharacter(c,{name:'Prior admiral',speciesId:'human',eraId:'rise_of_first_order',factionId:job.faction,homeworld:'Corellia',startingAge:30,startingYear:34,sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+  let state=withPreviouslyHeldJob(enforceAttributeHardCaps({...created,credits:2e6,stats:{...created.stats,intellect:100,charisma:100,combat:100,health:100,morale:100},factionRep:{...created.factionRep,[job.faction]:100}}),job);
+  const opening=state.credits, year=state.currentYear;
+  for(let i=0;i<4;i++){
+    assert.equal(getDirectJobBandDilemma(state,job.id,c),null);
+    const hired=applyForJob(state,job.id,c);assert.ok(hired.success,hired.message);assert.ok(actualCareerStation(hired.state,c));
+    assert.equal(hired.state.credits,opening);assert.equal(hired.state.highestRankTier,20);assert.equal(hired.state.swornBandCharters,undefined);
+    assert.equal(hired.state.currentYear,year);assert.equal(hired.state.yearsInCurrentJob,0);
+    assert.doesNotMatch(hired.state.chronicle[0].body,/Accession grant|Sworn Band Charter/);
+    state=resignFromJob(acknowledgeCareerCeremony(hired.state,c),c);assert.equal(state.currentJobId,null);
+    if(i===0){const loaded=migrateCharacterState(JSON.parse(JSON.stringify(state)));assert.ok(loaded);state=loaded;}
+    if(i===1){const branch=forkLife(state,'slot_1',present(state),'Same life rehire',{history:'adaptive'},'old-band-fork');assert.ok(branch);state=branch;}
+  }
+  assert.equal(state.careerHistory.filter(r=>r.jobId===job.id&&r.endYear!==null).length,5);
+});
+
+test('real work after a lower reappointment can earn promotion but cannot re-swear a previously held band',()=>{
+  const c=buildCatalogForEra('old_republic');
+  const former=c.jobs.find(j=>j.id==='or_rep_supreme_admiral_t20')!;
+  const lower=c.jobs.find(j=>j.id==='or_rep_cruiser_captain')!;
+  const target=c.jobs.find(j=>j.id==='or_rep_navy_commodore')!;
+  const created=createCharacter(c,{name:'Returning commodore',speciesId:'human',eraId:'old_republic',factionId:former.faction,homeworld:'Coruscant',startingAge:30,startingYear:-3675,sandboxRules:{difficulty:'standard',instability:0}},makeSeededRng(6));
+  let s=withPreviouslyHeldJob(withPreviouslyHeldJob(enforceAttributeHardCaps({...created,credits:2e6,stats:{...created.stats,intellect:100,charisma:100,combat:100,health:100,morale:100},factionRep:{...created.factionRep,[former.faction]:100}}),former),lower);
+  const hired=applyForJob(s,lower.id,c);assert.ok(hired.success,hired.message);s=acknowledgeCareerCeremony(hired.state,c);
+  assert.equal(promoteCharacter(s,c,target.id).success,false);
+  for(let y=0;y<2;y++){
+    for(const op of getAvailableJobOperations(s,c)){
+      const result=executeJobOperation(s,op.id,c,()=>.01);assert.ok(result.success&&result.passed,result.message);s=result.state;
+    }
+    const next=ageUpYear(s,c,()=>.97);assert.equal(next.currentYear,s.currentYear+1);assert.equal(next.currentJobId,lower.id);s=acknowledgeCareerCeremony(next,c);
+    if(s.pendingEventId){const event=getEventById(c,s.pendingEventId,s)??s.pendingProceduralEvent;assert.ok(event);const choice=event.choices.find(x=>x.id.startsWith('div_fp_canon::'))??event.choices[0];const settled=resolveEventChoice(s,choice.id,c,()=>.97);assert.ok(settled.success);s=settled.state;}
+  }
+  const promotion=getPromotionOptions(s,c).find(o=>o.targetJob.id===target.id);assert.ok(promotion?.eligible,promotion?.reasons.join('; '));
+  assert.equal(promotion.rewardPreview?.dilemma?.bandThresholdTier,undefined);
+  const promoted=promoteCharacter(s,c,target.id);assert.ok(promoted.success,promoted.message);assert.equal(promoted.state.currentJobId,target.id);
+  assert.ok(promoted.state.credits>s.credits,'ordinary earned promotion award remains');
+  assert.equal(promoted.state.swornBandCharters,undefined);
+  assert.doesNotMatch(promoted.state.chronicle[0].body,/Sworn Band Charter|Accession grant/);
 });
 
 test('readSwornBandCharters sanitizes save payloads, advanceYear applies annual charter stability, and heir succession resets charters', async () => {

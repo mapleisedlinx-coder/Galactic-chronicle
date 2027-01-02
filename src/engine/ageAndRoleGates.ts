@@ -1,4 +1,4 @@
-import {isScenarioCurrentJob} from './sovereignScenario/model';
+import {isScenarioCurrentJob,sovereignAppointment} from './sovereignScenario/model';
 import { heldOfficeJurisdictionLock } from './elections/jurisdiction';
 import { ADULT_AGE, isChildRelationship } from './enginePrimitives';
 import type {
@@ -461,7 +461,7 @@ export function checkDiplomaticSummitAccess(
   state: CharacterState,
   catalog?: GameCatalog
 ): GateCheckResult {
-  if(isScenarioCurrentJob(state))return {allowed:false,reason:'Use the scenario public office decisions; private legislative and diplomatic rewards are not available.'};
+  if(isScenarioCurrentJob(state))return catalog&&sovereignAppointment(state,catalog)?{allowed:true,reason:null}:{allowed:false,reason:'A verified current local scenario appointment is required for public diplomatic hosting.'};
   if (!state.alive) {
     return { allowed: false, reason: 'Character is deceased.' };
   }

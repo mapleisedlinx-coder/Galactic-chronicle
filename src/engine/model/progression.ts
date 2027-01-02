@@ -295,6 +295,9 @@ export interface MythicSovereignActionOption {
   usedThisYear: boolean;
   lockReason: string | null;
   rewardSummary: string;
+  affectedSiteIds?: string[];
+  actionCost?: 1;
+  publicExpenseSignature?: string;
 }
 
 export type DynasticSuccessionLawId =

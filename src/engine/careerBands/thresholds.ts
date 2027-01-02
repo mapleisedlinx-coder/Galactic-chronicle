@@ -1,6 +1,7 @@
 import type {
   BandThresholdTier,
   CharacterState,
+  CareerHistoryEntry,
   JobData,
   PromotionDilemma,
   PromotionTrackId,
@@ -53,6 +54,27 @@ export const BAND_THRESHOLD_META: Record<
   },
 };
 
+/** A band is an organic life achievement, not a new job signing opportunity.
+ * Dated prior appointments include zero-service roles: resignation in the same
+ * year never erases the fact that a grade was already held. Scenario offices
+ * and a cached lifetime rank label are not organic career history. */
+export function documentedCareerRowMatches(state: Pick<CharacterState, 'currentYear' | 'currentJobId'>, row: CareerHistoryEntry, job: JobData): boolean {
+  return row.source !== 'sovereign-scenario' && row.jobId === job.id &&
+    row.rankTier === job.rankTier && row.title === job.title && row.factionId === job.faction &&
+    Number.isInteger(row.rankTier) && row.rankTier >= 1 && row.rankTier <= 20 &&
+    Number.isSafeInteger(row.startYear) && row.startYear <= state.currentYear &&
+    (row.endYear === null ? state.currentJobId === row.jobId :
+      Number.isSafeInteger(row.endYear) && row.endYear >= row.startYear && row.endYear <= state.currentYear);
+}
+
+export function documentedBandTier(state: Pick<CharacterState, 'careerHistory' | 'currentYear' | 'currentJobId'>, knownJobs: readonly JobData[]): number {
+  return (state.careerHistory ?? []).reduce((highest, row) => {
+    if (row.rankTier <= highest) return highest;
+    const job = knownJobs.find(j => j.id === row.jobId);
+    return job && documentedCareerRowMatches(state, row, job) ? Math.max(highest, row.rankTier) : highest;
+  }, 0);
+}
+
 /**
  * Detects the highest unsworn band threshold crossed when advancing from previousTier
  * to targetTier. Handles skipped-tier promotions, direct high-tier commissions, and offers.
@@ -63,7 +85,15 @@ export function detectCrossedBandThreshold(
   targetTier: number,
   swornBandCharters?: SwornBandChartersMap | null
 ): BandThresholdTier | null {
-  const prev = Math.max(0, Math.floor(previousTier));
+  // A genuine higher charter consumes every lower skipped threshold; later
+  // demotion/reappointment must not resolve them retroactively (even when an
+  // older era's catalog is no longer loaded after save/reload).
+  const swornFloor = BAND_THRESHOLD_TIERS.reduce<number>((highest, tier) => {
+    const charter = swornBandCharters?.[tier];
+    return charter?.bandTier === tier && typeof charter.choiceId === 'string' && charter.choiceId.length > 0 &&
+      typeof charter.title === 'string' && charter.title.length > 0 ? Math.max(highest, tier) : highest;
+  }, 0);
+  const prev = Math.max(0, Math.floor(previousTier), swornFloor);
   const next = Math.max(0, Math.floor(targetTier));
   if (next < 6 || next <= prev) return null;
 

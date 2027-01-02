@@ -1,3 +1,7 @@
+import {buildCatalogForEra} from './testCatalog';
+import {buildReplayLaunchOptions} from './replay/setup';
+import {createDiplomaticSummitSession,autoResolveDiplomaticSummit,commitDiplomaticSummitOutcome} from './diplomaticSummit';
+import {getFactionDiplomacyOptions,executeFactionDiplomacy} from './governance/diplomacy';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -53,7 +57,7 @@ test('regional shocks are reproducible across saves and keep only eight years', 
     next = step(s);
   }
 });
-test('a blockade depresses supply while trade pacts help restock warehouses', () => {
+test('a blockade depresses supply while an actual signed local trade pact only restocks its verified port', () => {
   const s = make();
   s.winds = opening(s, c);
   s.activeSieges = [{ id:'qa-freight-siege',planetId:to,planetName:'Tatooine',eraId:s.eraId,startedYear:s.currentYear,yearsActive:1,attackerFactionId:'sith_empire',defenderFactionId:'independent_civilian',warfrontProgress:40,intensity:3,blockadeActive:true } satisfies SectorSiegeRecord];
@@ -68,7 +72,18 @@ test('a blockade depresses supply while trade pacts help restock warehouses', ()
       s.winds!,
     ).regions;
   const war = policy('war');
-  assert.ok(policy('trade_pact').every((r, i) => r.supply > war[i].supply && r.jobs > war[i].jobs));
+  assert.deepEqual(policy('trade_pact'),war,'Raw unrelated diplomatic labels cannot affect warehouses.');
+  const catalog=buildCatalogForEra('reign_of_empire'),options=buildReplayLaunchOptions('sovereign_emperor',421987,'standard','Warehouse consent witness',{situation:'established'});assert.ok(options);
+  const ruler=createCharacter(catalog,options,()=>.44),target=catalog.eras.find(e=>e.id===ruler.eraId)!.activeFactions.find(id=>id!==ruler.factionId&&id!=='independent_civilian'&&catalog.factions.some(f=>f.id===id))!;assert.ok(target);
+  const started=createDiplomaticSummitSession(ruler,catalog,target,'hyperlane_free_trade_accord',[],()=>.75);assert.ok(started.session,started.error??'');
+  const consent=commitDiplomaticSummitOutcome(ruler,catalog,autoResolveDiplomaticSummit(started.session,ruler,catalog,()=>.99),()=>.99);assert.ok(consent.success,consent.message);
+  const q=getFactionDiplomacyOptions(consent.state,target,catalog).find(o=>o.id==='trade_pact')!;assert.ok(q.unlocked,q.lockReason??'');
+  const implemented=executeFactionDiplomacy(consent.state,target,'trade_pact',catalog,undefined,q.signature);assert.ok(implemented.success,implemented.message);
+  const inventory=opening(ruler,catalog),before=tickRegions(consent.state,catalog,inventory).regions,after=tickRegions(implemented.state,catalog,inventory).regions;
+  const port=ruler.currentPlanetId,index=before.findIndex(r=>r.port===port);assert.ok(index>=0);
+  assert.ok(after[index].supply>before[index].supply);assert.ok(after[index].jobs>before[index].jobs);
+  for(const [i,row] of before.entries())if(i!==index){assert.equal(after[i].supply,row.supply);assert.equal(after[i].jobs,row.jobs);}
+
 });
 test('old saves open on neutral prices and damaged freight data is discarded', () => {
   const old = migrateCharacterState({ ...make(), winds: undefined })!;

@@ -593,7 +593,7 @@ export const DynastyFamilyTreeSvg: React.FC<DynastyFamilyTreeSvgProps> = ({
             <p>{formatGalacticYear(state.handoffReceipt.year)} · {state.handoffReceipt.mode==='early'?'Living retirement':'After death'} · {state.handoffReceipt.willDirectiveId.replaceAll('_',' ')}</p>
             <div className="grid grid-cols-2 gap-2">
               <p>Gross parent credits<br/><b>{state.handoffReceipt.grossCredits.toLocaleString()} cr</b></p>
-              <p>Estate note principal<br/><b>{state.handoffReceipt.inheritance.debt.toLocaleString()} cr</b></p>
+              <p>Outstanding estate liabilities<br/><b>{state.handoffReceipt.inheritance.debt.toLocaleString()} cr</b></p>
               <p>Calculated share<br/><b>{state.handoffReceipt.inheritance.creditsShare.toLocaleString()} cr</b></p>
               <p>Heir starting credits<br/><b>{state.handoffReceipt.transferredCredits.toLocaleString()} cr</b></p>
             </div>

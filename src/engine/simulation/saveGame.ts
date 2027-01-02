@@ -1,3 +1,4 @@
+import {sanitizeSovereignCouncil} from '../sovereignCouncilModel';
 import {readHistoricalCrossroads} from '../historicalCrossroadsModel';
 import {restoreCareerDisruptions} from '../careerDisruptionRecords';
 import { readPromotionGoal } from '../promotionGoal';
@@ -485,7 +486,8 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
     restored.highestRankTier=Math.max(1,...restored.careerHistory.filter(h=>h.source!=='sovereign-scenario').map(h=>h.rankTier));
     const treasury=readSovereignTreasury(parsed.sovereignTreasury,restored);if(!treasury)return null;
     restored.sovereignTreasury=treasury;
-  }else if(parsed.sovereignTreasury!==undefined||restored.careerHistory.some(h=>h.source==='sovereign-scenario')||(['sovereign_emperor','sovereign_chancellor'].includes(restored.replay?.templateId??'')&&restored.replay?.mode!=='free'))return null;
+  }else if(restored.careerHistory.some(h=>h.source==='sovereign-scenario')||(['sovereign_emperor','sovereign_chancellor'].includes(restored.replay?.templateId??'')&&restored.replay?.mode!=='free'))return null;
+  else if(parsed.sovereignTreasury!==undefined){const treasury=readSovereignTreasury(parsed.sovereignTreasury,restored);if(!treasury||treasury.source!=='earned')return null;restored.sovereignTreasury=treasury;}
   if(parsed.youthJourney)restored.youthJourney=ensureYouthJourneyState(restored);
   restored.spouseCareer = getSpouseCareerInfo(restored);
   const sanitizedAp = sanitizeApStateForLoad(restored);
@@ -500,6 +502,7 @@ function migrateValidatedCharacterState(parsed: Partial<CharacterState>, registe
   const aligned = alignArchiveAfterChronicleDedupe(restored,dedupeChronicleEntries(restored.chronicle));
   const safe = restoreGuardianRescue(sanitizePendingMobility(captureMilestoneArchive(enforceAttributeHardCaps({...aligned.state,guardianRescueReceipts:readGuardianReceipts(parsed.guardianRescueReceipts,aligned.state)}),undefined,aligned.discarded)));
   safe.historicalCrossroads=readHistoricalCrossroads(safe);
+  safe.sovereignCouncil=sanitizeSovereignCouncil(safe);
   if (register) {
     registerProceduralStateContent(safe);
     registerElectedOfficeJobFromState(safe);

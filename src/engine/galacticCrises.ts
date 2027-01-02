@@ -1,3 +1,4 @@
+import {ratifiedPoliticalPosture} from './governance/diplomaticScope';
 import {resolvePlanetFactionController} from './planetController';
 export {resolvePlanetFactionController} from './planetController';
 import { recentChronicle } from './chronicle/entries';
@@ -467,8 +468,9 @@ export function stepAnnualGalacticCrises(
     const chPower = nextBalance[crisis.challengerFactionId] ?? 50;
     const defPower = nextBalance[crisis.defenderFactionId] ?? 50;
     const powerSkew = clamp(Math.round((chPower - defPower) / 6), -6, 6);
-    const pactToChallenger = gState.diplomaticPacts?.[crisis.challengerFactionId];
-    const pactSkew = pactToChallenger === 'war' ? 2 : pactToChallenger === 'ceasefire' ? -2 : 0;
+    const counterpart=crisis.challengerFactionId===state.factionId?crisis.defenderFactionId:crisis.defenderFactionId===state.factionId?crisis.challengerFactionId:undefined;
+    const pact=counterpart?ratifiedPoliticalPosture(state,catalog,counterpart,nextYear):undefined;
+    const pactSkew=pact==='ceasefire'||pact==='allied'?-2:0;
     const drift = Math.round((rng() - 0.48) * 14) + powerSkew + pactSkew;
 
     const updated: GalacticCrisisRecord = {

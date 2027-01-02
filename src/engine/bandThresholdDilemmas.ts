@@ -2,6 +2,8 @@ export {
   BAND_THRESHOLD_TIERS,
   BAND_THRESHOLD_META,
   detectCrossedBandThreshold,
+  documentedBandTier,
+  documentedCareerRowMatches,
   buildBandThresholdDilemmaForTrack,
 } from './careerBands/thresholds';
 export {

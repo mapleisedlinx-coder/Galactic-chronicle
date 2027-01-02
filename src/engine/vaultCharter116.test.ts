@@ -1,0 +1,21 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildCatalogForEra} from './testCatalog';
+import {createCharacter,applyForJob,ageUpYear,getPromotionOptions,promoteCharacter,getAvailableJobOperations,executeJobOperation,getEventById,resolveEventChoice,computeBandCharterAnnualEffects,continueAsChild,migrateCharacterState} from './engine';
+import {withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
+import {createHeirFromDynastyVault} from './expansion/dynastyVault';
+import {getRequiredPlanetsForJob} from './jobLocation';
+import {deferPromotionReminder} from './simulation/promotionOffer';
+import type {CharacterState,RelationshipRecord} from './types';
+test('11.6 genuine sworn career charter belongs to its actual predecessor, not ordinary or Vault successor',()=>{
+ const c=buildCatalogForEra('reign_of_empire'),j=c.jobs.find(x=>x.id==='re_imp_pol_subsector_prefect')!,next=c.jobs.find(x=>x.id==='re_imp_pol_minister_commerce')!;assert.ok(j&&next);assert.equal(j.rankTier,5);assert.equal(next.rankTier,6);
+ const base=createCharacter(c,{name:'Charter predecessor',eraId:'reign_of_empire',speciesId:'human',startingAge:40,startingYear:-15,homeworld:getRequiredPlanetsForJob(j,c)[0]?.name??'Coruscant',factionId:'galactic_empire',sandboxRules:{difficulty:'standard',instability:0}},()=>.5);
+ const qualified=withPreviouslyHeldJob({...base,credits:100000,stats:{health:95,morale:95,intellect:100,combat:100,charisma:100},factionRep:{...base.factionRep,galactic_empire:95},completedEducationIds:[j.requirements.education,next.requirements.education].filter((x):x is string=>!!x)},j);
+ const hired=applyForJob(qualified,j.id,c);assert.ok(hired.success,hired.message);let s=acknowledgeCareerCeremony(hired.state,c);
+ const resolve=(state:CharacterState)=>{state=acknowledgeCareerCeremony(state,c);if(state.pendingEventId){const event=getEventById(c,state.pendingEventId,state)??state.pendingProceduralEvent;if(event)for(const choice of event.choices){const r=resolveEventChoice(state,choice.id,c,()=>.99);if(r.success||!r.state.pendingEventId){state=r.state;break;}}}return deferPromotionReminder(state);};
+ for(let y=0;y<2;y++){s=resolve(s);for(const risk of ['routine','tactical'] as const){const op=getAvailableJobOperations(s,c).find(o=>o.riskTier===risk);assert.ok(op,'actual '+risk+' work available '+JSON.stringify({year:s.currentYear,job:s.currentJobId,pending:s.pendingEventId,ceremony:s.pendingCareerMilestoneId,turn:s.pendingTurningPoint,ap:s.actionsRemaining,network:s.careerNetwork,ops:getAvailableJobOperations(s,c).map(o=>({id:o.id,risk:o.riskTier}))}));const worked=executeJobOperation(s,op.id,c,()=>0);assert.ok(worked.success&&worked.passed,worked.message);s=worked.state;}s=ageUpYear(s,c,()=>.97);}
+ s=resolve(s);const options=getPromotionOptions(s,c),option=options.find(o=>o.targetJob.id===next.id);assert.ok(option,JSON.stringify(options.map(o=>o.targetJob.id)));const choice=option.rewardPreview?.dilemma?.choices[0];assert.ok(choice);const promoted=promoteCharacter(s,c,next.id,choice.id);assert.ok(promoted.success,promoted.message);const p=acknowledgeCareerCeremony(promoted.state,c);assert.equal(p.currentJobId,next.id);assert.equal(p.swornBandCharters?.[6]?.choiceId,choice.id);assert.equal(computeBandCharterAnnualEffects(p).activeCount,1);assert.ok(getPromotionOptions(p,c).every(x=>x.targetJob.id!==next.id));
+ const child:RelationshipRecord={id:'child',name:'Actual child',role:'Child',isChild:true,age:15,species:'Human',speciesId:'human',alive:true,affinity:80,birthPlanetId:p.currentPlanetId,currentPlanetId:p.currentPlanetId,currentHomeworld:p.homeworld};
+ const parent={...p,alive:false,relationships:[...p.relationships,child]};const ordinary=continueAsChild(parent,child.id,c,()=>.5);assert.ok(ordinary.success,ordinary.message);
+ for(const heir of [ordinary.state,createHeirFromDynastyVault(parent,c,'Vault child')]){assert.equal(heir.currentJobId,null);assert.equal(heir.highestRankTier,1);assert.equal(heir.swornBandCharters,undefined);assert.equal(computeBandCharterAnnualEffects(heir).activeCount,0);const loaded=migrateCharacterState(JSON.parse(JSON.stringify(heir)))!;assert.ok(loaded);assert.equal(computeBandCharterAnnualEffects(loaded).activeCount,0);}
+ assert.equal(computeBandCharterAnnualEffects(parent).activeCount,1);
+});

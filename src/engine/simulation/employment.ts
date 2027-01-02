@@ -19,6 +19,8 @@ import {
   buildBandThresholdDilemmaForTrack,
   buildSwornBandCharterRecord,
   detectCrossedBandThreshold,
+  documentedBandTier,
+  documentedCareerRowMatches,
   recordSwornBandCharter,
 } from '../bandThresholdDilemmas';
 import { redeemReference } from '../fieldNotes';
@@ -132,7 +134,7 @@ function inspectJobEligibility(
     `Requires Tier ${job.rankTier} (Current Tier: ${playerTier}) — earn higher tiers through promotion`,`Need +${job.rankTier-playerTier} tier via promotion`);
   const current=getJobById(catalog,state.currentJobId);
   const earnedEquivalent=!isScenarioCurrentJob(state)&&job.rankTier<15&&current&&current.rankTier>=job.rankTier&&current.faction===job.faction&&resolvePromotionTrack(current)===resolvePromotionTrack(job)&&getMeritSpecialty(current,getJobArchetype(current))===getMeritSpecialty(job,getJobArchetype(job));
-  if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>r.source!=='sovereign-scenario'&&r.jobId===job.id && r.rankTier>=job.rankTier)){
+  if(job.rankTier>1 && !isDirectJediPadawanEntry && !earnedEquivalent && !state.careerHistory.some(r=>documentedCareerRowMatches(state,r,job))){
     add('apex_appointment','Earned appointment','Not previously held','Earn this appointment',false,'This rank belongs to a specific career ladder. Earn it through promotion; a past title in an unrelated career cannot grant it.');
   }
   const workReview=careerWorkDismissalLock(state,job.id);
@@ -252,7 +254,7 @@ export function getDirectJobBandDilemma(
   if (!check.eligible) return null;
 
   const currentJob = getJobById(catalog, state.currentJobId);
-  const prevTier = currentJob?.rankTier ?? 0;
+  const prevTier = Math.max(currentJob?.rankTier ?? 0, documentedBandTier(state, catalog.jobs));
   const crossedBand = detectCrossedBandThreshold(
     prevTier,
     job.rankTier,
@@ -291,7 +293,7 @@ export function applyForJob(
   }
 
   const currentJob = getJobById(catalog, state.currentJobId);
-  const prevTier = currentJob?.rankTier ?? 0;
+  const prevTier = Math.max(currentJob?.rankTier ?? 0, documentedBandTier(state, catalog.jobs));
   const crossedBand = detectCrossedBandThreshold(
     prevTier,
     job.rankTier,

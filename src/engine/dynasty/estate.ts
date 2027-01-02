@@ -1,5 +1,14 @@
 import {mentorDynastyChildLock} from './mentorship';
 import {estateBalanceDisclosure} from './estateBalance';
+import {sovereignRestitutionDue} from '../sovereignScenario/treasuryModel';
+
+/** Outstanding verified liabilities are reserved once before liquid estate allocation. */
+export function estateLiabilities(parent:CharacterState){
+ const loanPrincipal=(parent.debtState?.activeLoans??[]).reduce((sum,loan)=>sum+Math.max(0,loan.principalRemaining),0);
+ const publicRestitution=sovereignRestitutionDue(parent);
+ const total=loanPrincipal+publicRestitution;
+ return {loanPrincipal,publicRestitution,total,netCash:Math.max(0,parent.credits-total)};
+}
 import {usablePropertyRecords} from '../propertyIntegrity';
 import { treasuryNet, treasuryOf } from '../businessTreasury';
 import { getConsortiumValuation } from '../simulation/tycoon/valuation';
@@ -276,11 +285,9 @@ export function calculateChildInheritance(
   const target = childId ?? beneficiaryId;
   const primary = target === beneficiaryId;
   const orderedChildIds = getOrderedDistributionChildIds(children, beneficiaryId);
-  const debt = (parent.debtState?.activeLoans ?? []).reduce(
-    (n, l) => n + Math.max(0, l.principalRemaining),
-    0
-  );
-  const estate = Math.max(0, parent.credits - debt);
+  const liability=estateLiabilities(parent);
+  const debt=liability.total;
+  const estate=liability.netCash;
   const gift =
     isPosthumous && reconciled.grantsInstitutionEndowment
       ? Math.min(10000, estate)
@@ -394,11 +401,9 @@ export function getSuccessionReadinessPreview(
 
   const parentBalance=estateBalanceDisclosure(parent);
   const grossCredits = Math.max(0, parentBalance.signedCredits);
-  const totalDebt = (parent.debtState?.activeLoans ?? []).reduce(
-    (sum, loan) => sum + Math.max(0, loan.principalRemaining),
-    0
-  );
-  const netEstate = Math.max(0, grossCredits - totalDebt);
+  const liability=estateLiabilities(parent);
+  const totalDebt=liability.total;
+  const netEstate=liability.netCash;
   const institutionEndowmentGift = reconciledWill.grantsInstitutionEndowment
     ? Math.min(10000, netEstate)
     : 0;
@@ -499,6 +504,7 @@ export function getSuccessionReadinessPreview(
     grossCredits,
     parentBalance,
     totalDebt,
+    publicRestitution:liability.publicRestitution,
     netEstate,
     institutionEndowmentGift,
     institutionName: parent.legacyInstitution?.name ?? null,

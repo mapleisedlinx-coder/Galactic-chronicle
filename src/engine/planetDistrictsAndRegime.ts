@@ -1,10 +1,12 @@
 import { prependChronicle } from './chronicle/entries';
-import { scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
-import { AGE_GATES, checkSurfaceDistrictAccess } from './ageAndRoleGates';
+import { hasActionPoints,scaleRewardByMultiplier, spendActionPoint } from './actionPoints';
+import { checkSurfaceDistrictAccess } from './ageAndRoleGates';
 import { getCurrentPlanet, getFactionById } from './catalogIndex';
 import { clamp, makeLogId, type RngFn } from './enginePrimitives';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './governance/timeline';
-import { getTierAuthorityProfile } from './governance/authority';
+import { governingAppointment,isGoverningRuler } from './governance/historicalAuthority';
+import {lifeDecisionBusy} from './lifeAvailability';
+import {quoteSovereignPublicExpense,spendSovereignPublicExpense} from './sovereignScenario/treasury';
 import { applyRegimeStabilityBoost } from './sovereignAgenda';
 import { applyScaledStatMods } from './statGrowth';
 import type {
@@ -25,20 +27,17 @@ export function getRegimeStabilitySummary(
   catalog: GameCatalog
 ): RegimeStabilitySummary {
   const planets = catalog.planets ?? [];
-  const controlledPlanetsCount = planets.filter(
-    (p) => getEffectivePlanetController(state, p.id, catalog) === state.factionId
-  ).length;
+  const controlledPlanetsCount = planets.filter(p=>Object.hasOwn(p.controlling_faction_by_era??{},state.eraId)||Object.hasOwn(state.galacticState?.planetControlOverrides??{},p.id)).filter(p=>getEffectivePlanetController(state,p.id,catalog)===state.factionId).length;
   const gState = ensureGalacticTimelineState(state, catalog);
-  const profile = getTierAuthorityProfile(state, catalog);
-  const altEra =
-    gState.timelineMode === 'divergent' ? gState.activeAlternateEra ?? null : null;
-  const isPreservedRegime = Boolean(altEra);
-  const isSupremeSovereign = Boolean(
-    profile.rankTier >= 12 || profile.isTrackApex || (altEra && altEra.sovereignClaimed !== false)
-  );
-  const rankTier = Math.max(profile.rankTier, profile.effectiveAuthorityTier);
-  const canFortifySector = rankTier >= 6 || isPreservedRegime || isSupremeSovereign;
-  const fortifyCost = isSupremeSovereign ? 2500 : 1200;
+  const a=governingAppointment(state,catalog),ruler=isGoverningRuler(state,catalog);
+  const alt=gState.timelineMode==='divergent'?gState.activeAlternateEra:null;
+  const isPreservedRegime=!!a&&!!alt&&alt.rulingFactionId===a.polity&&alt.preservedOnly===true;
+  const isSupremeSovereign=ruler;
+  const rankTier=a?.tier??0,fortifyCost=2500;
+  const q=quoteSovereignPublicExpense(state,catalog,'regime-fortify:local');
+  const fortifyLockReason=!a||!ruler?'Requires a current lawful governing ruler at the verified seat.':lifeDecisionBusy(state)?'Resolve the pending life decision first.':!hasActionPoints(state)?'No annual actions remaining.':!q?.eligible?q?.reason??'No verified public account.':undefined;
+  const canFortifySector=!fortifyLockReason;
+  const fortifySignature=JSON.stringify([state.id,state.timeline?.id??state.id,state.currentYear,a?.job.id,a?.station.startedYear,a?.siteId,q?.signature,state.sovereignAgenda?.stabilityScore]);
   const activePoliciesCount = state.commandState?.activePolicyIds?.length ?? 0;
 
   return {
@@ -50,7 +49,7 @@ export function getRegimeStabilitySummary(
     canFortifySector,
     fortifyCost,
     activePoliciesCount,
-    rankTier: profile.rankTier,
+    rankTier,siteId:a?.siteId,fortifySignature,fortifyLockReason,
   };
 }
 
@@ -58,101 +57,17 @@ export function getRegimeStabilitySummary(
  * Tier 6+ / Sovereign action to fortify sector garrisons, reinforce hegemony,
  * and stabilize contested worlds across the galaxy.
  */
-export function executeRegimeStabilityAction(
-  state: CharacterState,
-  catalog: GameCatalog,
-  _rng: RngFn = Math.random
-): { state: CharacterState; success: boolean; message: string } {
-  if (!state.alive) return { state, success: false, message: 'Character is deceased.' };
-  if (state.prison) return { state, success: false, message: 'Unavailable while incarcerated.' };
-  if (state.age < AGE_GATES.SENATE_FLOOR_POLITICS) {
-    return {
-      state,
-      success: false,
-      message: `Sector fortification requires Age ${AGE_GATES.SENATE_FLOOR_POLITICS}+.`,
-    };
-  }
-  const summary = getRegimeStabilitySummary(state, catalog);
-  if (!summary.canFortifySector) {
-    return {
-      state,
-      success: false,
-      message: 'Requires Rank Tier VI+ or Preserved Regime leadership to fortify sectors.',
-    };
-  }
-  if (state.credits < summary.fortifyCost) {
-    return {
-      state,
-      success: false,
-      message: `Requires ${summary.fortifyCost.toLocaleString()} credits to deploy sector garrisons.`,
-    };
-  }
-  const apFortify = spendActionPoint(state, 'regime:fortify_sector');
-  if (!apFortify.allowed) {
-    return { state, success: false, message: apFortify.message };
-  }
-
-  const gState = ensureGalacticTimelineState(state, catalog);
-  const hegemonyBoost = summary.isSupremeSovereign ? 9 : 6;
-  const repBoost = summary.isSupremeSovereign ? 7 : 5;
-  const meritBoost = state.currentJobId ? 8 : 0;
-
-  const nextPower = {
-    ...gState.factionPowerBalance,
-    [state.factionId]: clamp((gState.factionPowerBalance[state.factionId] ?? 50) + hegemonyBoost, 5, 100),
-  };
-
-  // If stationed on a planet not currently held by our faction and Tier 12+, bring it under garrison charter
-  const curPlanet = getCurrentPlanet(state, catalog);
-  const nextPlanetControllers = { ...(gState.planetControlOverrides ?? {}) };
-  let garrisonPlanetNote = '';
-  if (
-    state.sandboxRules?.history !== 'fixed' &&
-    curPlanet &&
-    getEffectivePlanetController(state, curPlanet.id, catalog) !== state.factionId &&
-    summary.isSupremeSovereign
-  ) {
-    nextPlanetControllers[curPlanet.id] = state.factionId;
-    garrisonPlanetNote = ` Brought ${curPlanet.name} under loyal garrison control.`;
-  }
-
-  const nextCredits = state.credits - summary.fortifyCost;
-  const factionName = getFactionById(catalog, state.factionId)?.name ?? state.factionId;
-  const nextRep = {
-    ...state.factionRep,
-    [state.factionId]: clamp((state.factionRep[state.factionId] ?? 0) + repBoost, -100, 100),
-  };
-
-  const entry: ChronicleEntry = {
-    id: makeLogId('regime', state.currentYear, state.age, state.chronicle.length + 1),
-    year: state.currentYear,
-    age: state.age,
-    type: 'faction',
-    title: `Sector Stability Fortified (${factionName})`,
-    body: `Deployed ${summary.fortifyCost.toLocaleString()} credits to reinforce regional garrisons and supply corridors (+${hegemonyBoost}% ${factionName} Hegemony, +${repBoost} Standing).${garrisonPlanetNote}`,
-  };
-
-  return {
-    success: true,
-    message: `Sector fortified (+${hegemonyBoost}% Hegemony, +${repBoost} Standing).${garrisonPlanetNote}`,
-    state: {
-      ...apFortify.state,
-      credits: nextCredits,
-      promotionMerit: clamp((state.promotionMerit ?? 0) + meritBoost, 0, 100),
-      factionRep: nextRep,
-      stats: {
-        ...apFortify.state.stats,
-        morale: clamp(apFortify.state.stats.morale + 4, 0, 100),
-      },
-      galacticState: {
-        ...gState,
-        factionPowerBalance: nextPower,
-        planetControlOverrides: nextPlanetControllers,
-      },
-      sovereignAgenda: applyRegimeStabilityBoost(state, catalog, 8),
-      chronicle: prependChronicle(entry, state.chronicle),
-    },
-  };
+export function executeRegimeStabilityAction(state:CharacterState,catalog:GameCatalog,_rng:RngFn=Math.random,signature?:string):{state:CharacterState;success:boolean;message:string}{
+ const summary=getRegimeStabilitySummary(state,catalog);
+ if(!summary.canFortifySector||!signature||signature!==summary.fortifySignature)return {state,success:false,message:summary.fortifyLockReason??'Fortification terms changed. Review the current public quote.'};
+ const q=quoteSovereignPublicExpense(state,catalog,'regime-fortify:local');
+ if(!q?.eligible)return {state,success:false,message:q?.reason??'No verified public account.'};
+ const paid=spendSovereignPublicExpense(state,catalog,q);if(!paid.success)return {state,success:false,message:paid.message};
+ const ap=spendActionPoint(paid.state,'regime:fortify_sector');if(!ap.allowed)return {state,success:false,message:ap.message};
+ const next=applyRegimeStabilityBoost(ap.state,catalog,8),site=catalog.planets.find(p=>p.id===summary.siteId);
+ const message=`Funded ${site?.name??summary.siteId} local security and supply readiness for ${q.cost.toLocaleString()} public credits; stability ${next.stabilityScore}%. No territorial claim or household transfer.`;
+ const entry:ChronicleEntry={id:makeLogId('regime',state.currentYear,state.age,ap.state.chronicle.length+1),year:state.currentYear,age:state.age,type:'faction',title:'Local regime stability strengthened',body:message};
+ return {state:{...ap.state,sovereignAgenda:next,chronicle:prependChronicle(entry,ap.state.chronicle)},success:true,message};
 }
 
 /**

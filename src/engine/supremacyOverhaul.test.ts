@@ -3,6 +3,8 @@ import test from 'node:test';
 import { createLocalFileFetcher } from '../testing/catalogFetcher';
 import { BASE_CATALOG } from './catalog';
 import { calculateYearlyApCapacity } from './actionPoints';
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
+import {governingAppointment} from './governance/historicalAuthority';
 import {
   SUPREMACY_THRESHOLD_TIER,
   SUPREMACY_TIER,
@@ -18,7 +20,7 @@ import {
   getTierImpactPercentage,
   hydrateCatalogForEra,
 } from './engine';
-import type { CharacterState, GameCatalog, JobData } from './types';
+import type { CharacterState, GameCatalog } from './types';
 
 async function getHydratedCatalog(eraId = 'clone_wars'): Promise<GameCatalog> {
   return hydrateCatalogForEra(BASE_CATALOG, eraId, {
@@ -26,57 +28,12 @@ async function getHydratedCatalog(eraId = 'clone_wars'): Promise<GameCatalog> {
   });
 }
 
-function makeMockJob(id: string, title: string, faction: string, rankTier: number): JobData {
-  return {
-    id,
-    title,
-    era: ['clone_wars'],
-    faction,
-    rankTier,
-    rankLabel: `Tier ${rankTier}`,
-    salary: 25000 + rankTier * 5000,
-    requirements: {
-      minAge: 18,
-      minStats: {},
-      reputation: 0,
-      force: { requiredSensitive: false, minForceLevel: 0 },
-    },
-    promotionPath: { nextJobId: null, branchJobIds: [], yearsRequired: 3 },
-    riskLevel: { level: 'low', annualInjuryChance: 0, annualFatalityChance: 0, notes: 'Test office' },
-    annualStatGrowth: {},
-    description: `${title} test office.`,
-  };
-}
-
-function makeStateAtTier(catalog: GameCatalog, tier: number, faction = 'galactic_republic', title = 'Test Office'): {
-  state: CharacterState;
-  catalog: GameCatalog;
-} {
-  const job = makeMockJob(`job_sup_test_t${tier}_${faction}`, title, faction, tier);
-  const nextCatalog: GameCatalog = { ...catalog, jobs: [...catalog.jobs, job] };
-  const base = createCharacter(
-    nextCatalog,
-    {
-      name: 'Aurelia Vance',
-      eraId: 'clone_wars',
-      speciesId: 'human',
-      factionId: faction,
-      startingAge: 34,
-    },
-    () => 0.42
-  );
-  return {
-    catalog: nextCatalog,
-    state: {
-      ...base,
-      currentJobId: tier > 0 ? job.id : null,
-      careerHistory:tier>0?[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:base.currentYear,endYear:null,yearsServed:0}]:[],
-      highestRankTier: Math.max(1, tier),
-      credits: 20000,
-      peakCredits: 20000,
-      stats: { ...base.stats, health: 92, morale: 85, intellect: 80, combat: 78, charisma: 82 },
-    },
-  };
+function makeStateAtTier(catalog:GameCatalog,tier:number,faction='galactic_republic',title='Test Office'):{state:CharacterState;catalog:GameCatalog}{
+ const id=faction==='jedi_order'?'clone_wars_jedi_mythic_whills_grand_master':faction==='hutt_cartel'?'clone_wars_hutt_cartel_tier12_sovereign_t15':title==='Grand Marshal'?'clone_wars_rep_mythic_supreme_armada_marshal':`cw_rep_supreme_chancellor_t${tier}`;
+ const job=catalog.jobs.find(j=>j.id===id);assert.ok(job&&job.rankTier===tier);
+ const base=createCharacter(catalog,{name:'Aurelia Vance',eraId:'clone_wars',speciesId:'human',factionId:faction,startingAge:30,homeworld:faction==='jedi_order'?'Tython':faction==='hutt_cartel'?'Nar Shaddaa':'Coruscant',forceSensitive:faction==='jedi_order'},()=>.42);
+ const state=withFixtureCurrentAppointment({...base,age:45,currentJobId:job.id,highestRankTier:tier,credits:20000,peakCredits:20000,forceLevel:faction==='jedi_order'?100:0,stats:{...base.stats,health:92,morale:85,intellect:95,combat:95,charisma:95}},catalog);
+ assert.ok(governingAppointment(state,catalog),'actual local office '+id);return {state,catalog};
 }
 
 test('Tier 14 Threshold and Tier 15 True Supremacy impact curve & role stages', async () => {
@@ -118,7 +75,7 @@ test('Tier 14 Threshold and Tier 15 True Supremacy impact curve & role stages', 
   assert.equal(card20.impactPct, 100);
 });
 
-test('track-specific Throne Perks give distinct stipends, AP bonuses, and titles', async () => {
+test('track-specific actual appointments keep duty AP but no private stipend or hereditary office', async () => {
   const baseCatalog = await getHydratedCatalog();
   const senate = makeStateAtTier(baseCatalog, 15, 'galactic_republic', 'Supreme Chancellor');
   const military = makeStateAtTier(baseCatalog, 15, 'galactic_republic', 'Grand Marshal');
@@ -130,19 +87,15 @@ test('track-specific Throne Perks give distinct stipends, AP bonuses, and titles
   const pJedi = getSupremacyThronePerks(jedi.state, jedi.catalog);
   const pSyn = getSupremacyThronePerks(syndicate.state, syndicate.catalog);
 
-  assert.equal(pSenate.stipendName, 'Chancellery Treasury Grant');
-  assert.equal(pMil.stipendName, 'Admiralty War Levy');
-  assert.equal(pJedi.stipendName, 'Sanctum Endowment');
-  assert.equal(pSyn.stipendName, 'Kajidic Tribute Cut');
-  assert.ok(pSyn.annualStipendCredits > pSenate.annualStipendCredits);
-  assert.equal(pSenate.bonusAp, 1);
-
-  assert.equal(calculateYearlyApCapacity({ age: 34, highestRankTier: 14, currentJobId: null }, baseCatalog), 7);
-  assert.equal(calculateYearlyApCapacity({ age: 34, highestRankTier: 15, currentJobId: null }, baseCatalog), 8);
-  assert.equal(calculateYearlyApCapacity({ age: 34, highestRankTier: 18, currentJobId: null }, baseCatalog), 9);
+  for(const p of [pSenate,pMil,pJedi,pSyn]){assert.equal(p.annualStipendCredits,0);assert.equal(p.heirStartingTier,1);assert.equal(p.heirTitle,null);assert.equal(p.bonusAp,1);assert.ok(p.isActive);}
+  assert.notEqual(buildSupremacyRoleCard(senate.state,baseCatalog).trackLabel,buildSupremacyRoleCard(military.state,baseCatalog).trackLabel);
+  const raw={...senate.state,careerHistory:[],careerNetwork:undefined};assert.equal(getSupremacyThronePerks(raw,baseCatalog).isActive,false);assert.equal(getSupremacyThronePerks(raw,baseCatalog).bonusAp,0);
+  assert.equal(calculateYearlyApCapacity(makeStateAtTier(baseCatalog,14).state,baseCatalog),7);
+  assert.equal(calculateYearlyApCapacity(senate.state,baseCatalog),8);
+  assert.equal(calculateYearlyApCapacity(makeStateAtTier(baseCatalog,18).state,baseCatalog),9);
 });
 
-test('Ascension modal fires once per milestone (15, 16, 18, 20) and records Galaxy Reaction + Heir Title', async () => {
+test('Ascension records a genuine current career milestone once without private tribute or heir rank', async () => {
   const baseCatalog = await getHydratedCatalog();
   const t15 = makeStateAtTier(baseCatalog, 15, 'galactic_republic', 'Supreme Chancellor');
   const stateWithChild: CharacterState = {
@@ -159,19 +112,11 @@ test('Ascension modal fires once per milestone (15, 16, 18, 20) and records Gala
   assert.ok(ack15.reaction && ack15.reaction.rivalFactionId.length > 0);
   assert.ok(ack15.state.lastGalaxyReaction);
   assert.equal(getPendingSupremacyAscensionTier(ack15.state, t15.catalog), null);
-  assert.match(ack15.state.relationships[0].loreBio ?? '', /Heir to the Chancellery/);
-
-  // Annual tick updates Galaxy Reaction live and grants Throne stipend
-  const reactionCheck = evaluateSupremacyGalaxyReaction(ack15.state, t15.catalog, 'annual', ack15.state.currentYear + 1, () => 0.8);
-  assert.ok(reactionCheck && reactionCheck.year === ack15.state.currentYear + 1);
-  const aged = ageUpYear(ack15.state, t15.catalog, () => 0.85);
-  assert.ok(aged.lastGalaxyReaction);
-  assert.equal(aged.maxActionsPerYear, 8);
-  assert.ok(aged.credits > ack15.state.credits);
-
-  // Continuing as child inherits prestige title and boosted starting tier (5 at T15)
-  const heir = continueAsChild({ ...ack15.state, alive: false }, 'child_1', t15.catalog, () => 0.5);
-  assert.equal(heir.success, true);
-  assert.equal(heir.state.inheritedSupremacyTitle, 'Heir to the Chancellery');
-  assert.ok((heir.state.highestRankTier ?? 1) >= 5);
+  assert.deepEqual(ack15.state.relationships,stateWithChild.relationships);
+  assert.equal(ack15.state.credits,stateWithChild.credits);assert.equal(ack15.state.heirAppointedTier,stateWithChild.heirAppointedTier);assert.equal(ack15.reaction?.tributeDelta,0);assert.deepEqual(ack15.state.galacticState,stateWithChild.galacticState);
+  assert.strictEqual(applySupremacyAscensionAck(ack15.state,t15.catalog,()=>{throw Error('duplicate ascension')}).state,ack15.state);
+  for(const tier of [16,18,20]){const later=makeStateAtTier(baseCatalog,tier);assert.equal(getPendingSupremacyAscensionTier(later.state,later.catalog),tier);const ack=applySupremacyAscensionAck(later.state,later.catalog,()=>.8);assert.equal(ack.state.acknowledgedSupremacyTier,tier);assert.equal(ack.state.credits,later.state.credits);assert.strictEqual(applySupremacyAscensionAck(ack.state,later.catalog).state,ack.state);}
+  const reactionCheck=evaluateSupremacyGalaxyReaction(ack15.state,t15.catalog,'annual',ack15.state.currentYear+1,()=>.8);assert.ok(reactionCheck&&reactionCheck.year===ack15.state.currentYear+1);assert.equal(reactionCheck.tributeDelta,0);
+  const aged=ageUpYear(ack15.state,t15.catalog,()=>.85);assert.equal(aged.currentYear,ack15.state.currentYear+1);assert.ok(!aged.lastBudget?.receipt?.lines.some(l=>l.sourceId==='supremacy-stipend'));assert.equal(aged.lastGalaxyReaction?.tributeDelta??0,0);
+  const heir=continueAsChild({...ack15.state,alive:false},'child_1',t15.catalog,()=>.5);assert.ok(heir.success);assert.equal(heir.state.highestRankTier,1);assert.equal(heir.state.currentJobId,null);assert.equal(heir.state.inheritedSupremacyTitle,'Heir to the Chancellery','historical title only');
 });
