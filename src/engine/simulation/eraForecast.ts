@@ -1,6 +1,7 @@
 import type { CharacterState, EraHorizonForecast, GameCatalog } from '../types';
 import { getEffectiveEraData } from '../governance/timeline';
 import { getTierAuthorityProfile } from '../governance/authority';
+import {historicalBoundaryAt} from '../governance/historicalBoundary';
 import { getEraById, getFactionById } from '../catalogIndex';
 
 /**
@@ -25,9 +26,8 @@ export function getEraHorizonForecast(
     : (catalog.transitions ?? [])
         .filter(
           (tr) =>
-            !state.triggeredTransitions.includes(tr.id) &&
             tr.trigger_year >= state.currentYear &&
-            (tr.from_era === state.eraId || tr.to_era !== state.eraId)
+            historicalBoundaryAt(state,tr,tr.trigger_year)
         )
         .sort((a, b) => a.trigger_year - b.trigger_year);
 

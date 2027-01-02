@@ -6,6 +6,7 @@ import { getBlueOptionsForEvent } from '../chronicle/blueOptions';
 import { getCareerMilestoneById, getEventById, getTransitionById } from '../catalogIndex';
 import { findEventInStateOrCatalog } from '../governance/events';
 import { isSavedEventData } from './importSave';
+import {historicalBoundaryAt} from '../governance/historicalBoundary';
 
 /** A matching persisted event is authoritative, even after a cold load. */
 export function pendingEventForState(state: CharacterState, catalog: GameCatalog): EventData | undefined {
@@ -69,9 +70,12 @@ export function recoverPendingDecisions(state: CharacterState, catalog: GameCata
       reasons.push('Promotion choices were refreshed to reflect current earned qualifications.');
     }
   }
-  if (state.pendingTransitionId && !getTransitionById(catalog, state.pendingTransitionId)) {
-    changes.pendingTransitionId = null;
-    reasons.push('An obsolete era-transition prompt was dismissed without changing your era.');
+  if (state.pendingTransitionId) {
+    const transition=getTransitionById(catalog,state.pendingTransitionId);
+    if(!transition||!historicalBoundaryAt(state,transition)){
+      changes.pendingTransitionId = null;
+      reasons.push('An obsolete era-transition prompt was dismissed without changing your era.');
+    }
   }
   if (state.pendingCareerMilestoneId && !getCareerMilestoneById(catalog, state.pendingCareerMilestoneId)) {
     changes.pendingCareerMilestoneId = null;
