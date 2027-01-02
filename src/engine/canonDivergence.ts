@@ -1,3 +1,6 @@
+import {historicalApexGate} from './governance/historicalAuthority';
+import {historicalWorldIsInScope} from './divergence/apex';
+import {hasActionPoints,spendActionPoint} from './actionPoints';
 import {previewReactiveApexFork} from './divergence/forks';
 import { latestCatalyst,threadExistsInEra,factionCurrent } from './divergence/context';
 import { prependChronicle } from './chronicle/entries';
@@ -133,12 +136,16 @@ export function getCanonFlashpointsForCharacter(
     if (rankTier < requiredTier) {
       unmetReasons.push(`Requires Apex Rank Tier ${requiredTier}+ to alter galactic canon (Current: Tier ${rankTier})`);
     }
+    if(catalog&&rankTier>=requiredTier){const gate=historicalApexGate(state,catalog);if(gate.lock)unmetReasons.push(gate.lock);
+      if(!(FLASHPOINT_WORLDS[def.id]??[]).some(id=>historicalWorldIsInScope(state,catalog,id)))unmetReasons.push('No actual polity-controlled or contested affected world supports this flashpoint.');
+    }
+    if(!hasActionPoints(state))unmetReasons.push('Requires 1 Action Point to commit the historical mandate.');
     const statVal = state.stats[def.minStat.stat] ?? 0;
     if (statVal < def.minStat.threshold) {
       const label = def.minStat.stat[0].toUpperCase() + def.minStat.stat.slice(1);
       unmetReasons.push(`Requires ${label} ${def.minStat.threshold}+ (Current: ${statVal})`);
     }
-    if (state.credits < def.costCredits) {
+    if (!Number.isFinite(state.credits)||!Number.isFinite(def.costCredits)||state.credits < def.costCredits) {
       unmetReasons.push(`Need ${def.costCredits.toLocaleString()} cr`);
     }
 
@@ -180,7 +187,8 @@ export function triggerCanonDivergence(
   }
 
   const def = target.def;
-  const affected=(FLASHPOINT_WORLDS[def.id]??[]).filter(id=>catalog.planets.some(p=>p.id===id));
+  const paid=spendActionPoint(state,'history:flashpoint:'+def.id);if(!paid.allowed)return {state,success:false,message:paid.message};
+  const affected=(FLASHPOINT_WORLDS[def.id]??[]).filter(id=>historicalWorldIsInScope(state,catalog,id));
   const affectedPlanet=catalog.planets.find(p=>p.id===affected[0])??catalog.planets.find(p=>p.id===state.currentPlanetId);
   const currentJob = catalog.jobs.find((j) => j.id === state.currentJobId);
   const titleLabel = currentJob?.title ?? 'Galactic Figure';
@@ -200,7 +208,7 @@ export function triggerCanonDivergence(
     enactedEraId: state.eraId,
     enactedByName: state.name,
     enactedByGeneration: state.generation ?? 1,
-    annualCreditDividend: def.annualCreditDividend,
+    annualCreditDividend: 0,
     butterflyEffects: [...def.butterflyEffects],
     holoNetBureau: def.holoNetBureau,
     holoNetHeadline: filledHeadline,
@@ -225,7 +233,7 @@ export function triggerCanonDivergence(
     relatedLoreId: def.id,
   };
 
-  const nextCredits = Math.max(0, state.credits - def.costCredits);
+  const nextCredits = state.credits - def.costCredits;
   const nextCanonDivergences = [record, ...(state.canonDivergences ?? [])];
   const nextGalacticState = state.galacticState
     ? {
@@ -239,10 +247,10 @@ export function triggerCanonDivergence(
     : undefined;
 
   let nextState: CharacterState = {
-    ...state,
+    ...paid.state,
     credits: nextCredits,
     factionRep: nextRep,
-    promotionMerit: clamp((state.promotionMerit ?? 0) + def.meritBonus, 0, 100),
+    promotionMerit: state.promotionMerit,
     stats: {
       ...state.stats,
       morale: clamp(state.stats.morale + 10, 0, 100),
@@ -257,7 +265,7 @@ export function triggerCanonDivergence(
         age: state.age,
         type: 'milestone' as const,
         title: `Canon Rewritten: ${def.shortLabel}`,
-        body: `${filledSummary} Permanent ripple: ${def.butterflyEffects[0]}. (+${def.annualCreditDividend.toLocaleString()} cr/yr timeline dividend, +${def.meritBonus} Duty Merit)`,
+        body: `${filledSummary} Permanent ripple: ${def.butterflyEffects[0]}. (${def.costCredits.toLocaleString()} cr personal implementation; no private dividend or new career merit)`,
       }, state.chronicle),
   };
 
@@ -309,7 +317,7 @@ export function getCanonDivergenceBonusSummary(state: CharacterState): {
   activeLabels: string[];
 } {
   const list = state.canonDivergences ?? [];
-  const annualDividend = list.reduce((sum, r) => sum + (r.annualCreditDividend ?? 0), 0);
+  const annualDividend = 0; // Institutional history cannot create recurring household transfers.
   const hasShadowDirectorate = list.some((r) => r.flashpointId === 'shadow_syndicate_supremacy');
   const hasRimLeague = list.some((r) => r.flashpointId === 'hutt_rim_trade_federation');
   const smugglingYieldBonusPct = (hasShadowDirectorate ? 25 : 0) + (hasRimLeague ? 12 : 0);
@@ -398,13 +406,13 @@ export function evaluateAutomatedDivergenceTurningPointEvent(
       choices: [
         {
           id: `div_fp_enact::${def.id}`,
-          label: `Rewrite Galactic Canon: ${def.title} (-${def.costCredits.toLocaleString()} cr, +${def.annualCreditDividend.toLocaleString()} cr/yr)`,
+          label: `Rewrite Galactic Canon: ${def.title} (-${def.costCredits.toLocaleString()} cr, 1 AP; no private dividend)`,
           outcomeText: `You seized the turning point and enacted "${def.title}", permanently branching galactic history!`,
           effects: {},
         },
         {
           id: `div_fp_shadow::${def.id}`,
-          label: `Broker a Shadow Compromise (Push ${linkedThread?.label ?? 'Timeline'} Momentum)`,
+          label: `Broker a Shadow Compromise (1 AP · Push ${linkedThread?.label ?? 'Timeline'} Momentum)`,
           outcomeText: `You worked behind closed doors to reshape ${def.shortLabel} without open upheaval (up to +18% timeline pressure).`,
           effects: {
             intellect: 1,
@@ -562,9 +570,10 @@ export function applyAutomatedDivergenceEventChoice(
   if (choice.id.startsWith('div_fp_shadow::')) {
     const flashpointId = choice.id.slice('div_fp_shadow::'.length);
     const def = FLASHPOINTS.find((f) => f.id === flashpointId);
-    if (def) {
+    if (def&&event.id===`proc_div_flashpoint_${def.id}_${state.currentYear}`&&getCanonFlashpointsForCharacter(state,catalog).some(x=>x.def.id===def.id&&x.eligible)&&!(state.annualApLedger?.actionUsage?.['history:flashpoint:shadow']??0)) {
+      const paid=spendActionPoint(state,'history:flashpoint:shadow');if(!paid.allowed)return {state,overrideMessage:paid.message};
       const next = recordDivergenceInput(
-        state,
+        paid.state,
         {
           source: 'event',
           threadId: resolveFlashpointThreadId(def),

@@ -154,7 +154,7 @@ describe('Unified Divergence Engine Overhaul', () => {
 
     const worldFx = computeActiveDivergenceWorldEffects(compactRes.state);
     assert.equal(worldFx.regionalCompactCount, 1);
-    assert.ok(worldFx.annualRippleDividend >= 350, 'Regional Compact contributes dividend');
+    assert.equal(worldFx.annualRippleDividend,0,'A public Regional Compact does not create private household income');
   });
 
   it('builds counter-thread backlash on opposing threads and lets Regional steering ease tension', () => {

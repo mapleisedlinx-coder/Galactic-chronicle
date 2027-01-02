@@ -1,3 +1,5 @@
+import {historicalAppointment,historicalApexGate} from './historicalAuthority';
+import {recordCareerPromotion} from '../careerNetwork';
 import {GEAR_STIPEND} from '../gearStipendTerms';
 import { AGE_GATES, isAgeInRange } from '../ageAndRoleGates';
 import { recordApexOutcome } from './apexProof';
@@ -30,7 +32,7 @@ import type {
 import { formatYear } from './rules';
 import type { RngFn } from './rules';
 import { getTierAuthorityProfile } from './authority';
-import { findJobInStateOrCatalog } from './registry';
+import { findJobInStateOrCatalog,catalogForCharacter } from './registry';
 import { ensureGalacticTimelineState, getEffectivePlanetController } from './timeline';
 import {
   TRACK_DIRECTIVE_TEMPLATES,
@@ -124,7 +126,7 @@ export function executeGalacticDirective(
 
   // Tier 6+ Faction Preservation: keeps faction alive without claiming Emperor / Sovereign Throne
   if (directiveId === 'preserve_faction_regime') {
-    if (profile.rankTier < 6) {
+    if (profile.rankTier < 6||!historicalAppointment(state,catalog)||(state.annualApLedger?.actionUsage?.['directive:preserve_faction_regime']??0)>0) {
       return {
         state,
         success: false,
@@ -145,7 +147,7 @@ export function executeGalacticDirective(
       100
     );
     nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 18, -100, 100);
-    const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
+    const netCredits = state.credits - directive.costCredits;
     const nextLoreEntry: LoreEntry = {
       id: `lore_pres_${state.currentYear}_${nextLoreLog.length + 1}`,
       title: `${preservedEra.shortName} Defense Charter (${formatYear(state.currentYear)})`,
@@ -186,7 +188,7 @@ export function executeGalacticDirective(
         credits: netCredits,
         peakCredits: Math.max(state.peakCredits, netCredits),
         factionRep: nextRep,
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 25, 0, 100),
+        promotionMerit: state.promotionMerit,
         galacticState: {
           ...gState,
           timelineMode: 'divergent',
@@ -204,7 +206,7 @@ export function executeGalacticDirective(
 
   // Special Case: Sovereign Timeline Divergence & Throne Claim strictly at Tier 15+
   if (directiveId === 'diverge_timeline') {
-    if (profile.rankTier < 15) {
+    if (profile.rankTier < 15||historicalApexGate(state,catalog).lock||(state.annualApLedger?.actionUsage?.['directive:diverge_timeline']??0)>0) {
       return {
         state,
         success: false,
@@ -221,50 +223,16 @@ export function executeGalacticDirective(
       !options?.scenarioId
     ) {
       const activeEra = gState.activeAlternateEra;
-      nextPower[state.factionId] = clamp(
-        (nextPower[state.factionId] ?? 65) + Math.max(10, directive.factionPowerShift),
-        10,
-        100
-      );
-      const consolidatedWorlds: string[] = [];
-      for (const p of catalog.planets) {
-        if (consolidatedWorlds.length >= 2) break;
-        const ctrl = getEffectivePlanetController(state, p.id, catalog);
-        if (ctrl !== state.factionId) {
-          nextOverrides[p.id] = state.factionId;
-          consolidatedWorlds.push(p.name);
-        }
-      }
-      const dividend = Math.max(8500, directive.rewardCredits - directive.costCredits);
-      const nextCredits = state.credits + dividend;
-      nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 15, -100, 100);
-      const consEntry: ChronicleEntry = {
-        id: makeUniqueChronicleId('chron_cons', state.currentYear, state.chronicle),
-        year: state.currentYear,
-        age: state.age,
-        type: 'milestone',
-        title: `Sovereign Consolidation: ${activeEra.name}`,
-        body: `You fortified ${activeEra.name} without overwriting your timeline—bringing ${consolidatedWorlds.length > 0 ? consolidatedWorlds.join(' and ') : 'outer border relays'} into alignment (+${dividend.toLocaleString()} cr treasury dividend).`,
-      };
-      return {
-        success: true,
-        outcome: 'success',
-        divergedTimeline: false,
-        message: `Consolidated ${activeEra.name}! ${consolidatedWorlds.length > 0 ? `Aligned ${consolidatedWorlds.join(' & ')} and ` : ''}secured +${dividend.toLocaleString()} cr.`,
-        state: {
-          ...apDir.state,
-          credits: nextCredits,
-          peakCredits: Math.max(state.peakCredits, nextCredits),
-          factionRep: nextRep,
-          galacticState: {
-            ...gState,
-            galacticStability: clamp(gState.galacticStability + 10, 0, 100),
-            planetControlOverrides: nextOverrides,
-            factionPowerBalance: nextPower,
-          },
-          chronicle: prependChronicle(consEntry, state.chronicle),
-        },
-      };
+      const scope=(activeEra as typeof activeEra&{foundingScope?:{worldIds:string[]}}).foundingScope;
+      const retained=(scope?.worldIds??[]).filter(id=>catalog.planets.some(p=>p.id===id)&&getEffectivePlanetController(state,id,catalog)===state.factionId);
+      if(!retained.length)return {state,success:false,outcome:'blocked',message:'No verified already settled world remains available for consolidation.'};
+      nextPower[state.factionId]=clamp((nextPower[state.factionId]??65)+Math.max(10,directive.factionPowerShift),10,100);
+      const nextCredits=state.credits-directive.costCredits;
+      const consEntry:ChronicleEntry={id:makeUniqueChronicleId('chron_cons',state.currentYear,state.chronicle),year:state.currentYear,age:state.age,type:'milestone',
+        title:'Sovereign Consolidation: '+activeEra.name,body:'Reinforced '+retained.length+' already controlled charter worlds. Personal implementation cost '+directive.costCredits+' cr; no new territory or private dividend.'};
+      return {success:true,outcome:'success',divergedTimeline:false,message:'Consolidated '+activeEra.name+' within '+retained.length+' existing worlds.',
+        state:{...apDir.state,credits:nextCredits,galacticState:{...gState,galacticStability:clamp(gState.galacticStability+10,0,100),factionPowerBalance:nextPower},
+          chronicle:prependChronicle(consEntry,state.chronicle)}};
     }
 
     const generatedEra = generateProceduralAlternateEra(
@@ -274,9 +242,10 @@ export function executeGalacticDirective(
       rng
     );
     const founding=foundingImpact(state,catalog,generatedEra,profile.rankTier);
-    const altEra=founding.alt;
+    const altEra=founding.alt,scope=(altEra as typeof altEra&{foundingScope?:{worldIds:string[]}}).foundingScope;
+    if(!scope?.worldIds.length)return {state,success:false,outcome:'blocked',message:'No verified controlled or contested founding site.'};
     nextPower[state.factionId]=clamp((nextPower[state.factionId]??50)+founding.power,10,100);
-    for(const p of founding.worlds) nextOverrides[p.id]=state.factionId;
+    for(const id of scope.worldIds) nextOverrides[id]=state.factionId;
     const flippedNames=founding.names;
 
     const sovereignJob = altEra.proceduralJobs[0];
@@ -305,14 +274,14 @@ export function executeGalacticDirective(
       rankTier: Math.max(profile.rankTier, sovereignTier),
       impactPct: founding.impactPct,
       summary: founding.summary,
-      annualCreditModifier: founding.annual,
+      annualCreditModifier: 0,
       statBonus: { charisma: 4, intellect: 4, combat: 3, morale: 12 },
     };
     // Founding charters replace prior founding fiscal commitments; the history remains in lore.
     nextDecrees=nextDecrees.filter(d=>!d.id.startsWith('decree_div_')&&!d.id.startsWith('dec_trans_'));
     nextDecrees.unshift(newDecree);
 
-    const netCredits = state.credits - directive.costCredits + directive.rewardCredits;
+    const netCredits = state.credits - directive.costCredits;
     nextRep[state.factionId] = clamp((nextRep[state.factionId] ?? 0) + 25, -100, 100);
 
     // Promote player to the newly created Tier 15 Sovereign role of their alternate timeline
@@ -362,12 +331,8 @@ export function executeGalacticDirective(
       combat: 3,
       morale: 15,
     });
-    return {
-      success: true,
-      outcome: 'success',
-      divergedTimeline: true,
-      message: `Timeline Diverged! You founded ${altEra.name} as ${sovereignJob?.title ?? currentJob?.title}, flipping ${flippedNames.join(', ')} and breaking predetermined history!`,
-      state: settleBusinessCareerExit(state,{
+    const founded:CharacterState={
+
         ...apDir.state,
         ...divStatPatch,
         currentJobId: assignSovereignId,
@@ -378,13 +343,15 @@ export function executeGalacticDirective(
         credits: netCredits,
         peakCredits: Math.max(state.peakCredits, netCredits),
         factionRep: nextRep,
-        politicalCorruption: 0,
-        galactic_heat: 0,
-        promotionMerit: clamp((state.promotionMerit ?? 0) + 35, 0, 100),
+        promotionMerit: 0,
+        workplace:state.workplace?{...state.workplace,salaryBonusPct:0}:undefined,
         galacticState: nextGalacticState,
         chronicle: prependChronicle(entry, state.chronicle),
-      },catalog),
     };
+    const appointed=sovereignJob?recordCareerPromotion(state,founded,catalogForCharacter(catalog,founded),sovereignJob):founded;
+    return {success:true,outcome:'success',divergedTimeline:true,
+      message:`Timeline Diverged! You founded ${altEra.name} as ${sovereignJob?.title??currentJob?.title}, within ${scope.worldIds.length} verified charter worlds.`,
+      state:settleBusinessCareerExit(state,appointed,catalog)};
   }
 
   // Special Case: Sovereign Doctrine Cabinet Ratification & Trade-Offs (Tier 7+)

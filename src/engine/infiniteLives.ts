@@ -49,7 +49,7 @@ export function readLine(raw?: LifeLine, owner?: string, age?: number): LifeLine
     const crossroads=readAncestorCrossroads(item.crossroads,year);
     history.push({name:name.slice(0,96),title:title.slice(0,120),year,age,generation,
       ...(typeof item.promise==='string'?{promise:item.promise.slice(0,240)}:{}),
-      ...(crossroads?{crossroads}:{}),
+      ...(crossroads&&crossroads.sourceOwner!==owner?{crossroads}:{}),
       ...(validGoal(goal) ? {goal,reward:settlement(reward)} : {})});
   }
   const day = raw.lastActivity;

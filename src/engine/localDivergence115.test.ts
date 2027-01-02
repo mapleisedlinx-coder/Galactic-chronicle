@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildCatalogForEra} from './testCatalog';
+import {createCharacter,applyForJob,ageUpYear,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
+import {foundingImpact} from './governance/divergenceImpact';
+import {generateProceduralAlternateEra} from './governance/alternateEras';
+import {ensureGalacticTimelineState,getEffectivePlanetController} from './governance/timeline';
+import {foundingMarketShock} from './divergence/foundingScope';
+import {localTimelineShock} from './divergence/context';
+import {computeActiveDivergenceWorldEffects,ensureReactiveDivergenceState} from './divergence/threads';
+import {regionalCausesAt} from './regionalCauses';
+import {planetEconomy} from './regions';
+import {evaluateBorderShiftImpact} from './borderShiftImpact';
+import {annualRates} from './simulation/annualEconomy';
+import type {CharacterState as Life,GalacticCrisisRecord,ReactiveDivergenceRipple} from './types';
+const c=buildCatalogForEra('clone_wars');
+const base=(homeworld='Coruscant',factionId='galactic_republic')=>createCharacter(c,{name:'Historical local witness',eraId:'clone_wars',speciesId:'human',factionId,startingAge:30,homeworld,sandboxRules:{instability:0,history:'adaptive'}},()=>.44);
+function foundingFixture(){
+ const founder=base(),gs=ensureGalacticTimelineState(founder,c),target=c.planets.find(p=>p.id==='tatooine')!;
+ assert.notEqual(getEffectivePlanetController(founder,target.id,c),founder.factionId);
+ const crisis:GalacticCrisisRecord={id:'actual-faction-dispute',templateId:'controlled',title:'Controlled local jurisdiction dispute',summary:'Independent local test source',category:'annexation',eraId:founder.eraId,startedYear:founder.currentYear,yearsElapsed:0,totalYears:3,challengerFactionId:founder.factionId,defenderFactionId:getEffectivePlanetController(founder,target.id,c),worldsAtStake:[{planetId:target.id,planetName:target.name}],escalation:20,playerStanceTakenThisYear:null,playerInterventionCount:0};
+ const state={...founder,galacticState:{...gs,activeCrises:[crisis]}},alt=generateProceduralAlternateEra(state,c,undefined,()=>.44);
+ return {state,alt,target};
+}
+test('bounded actual founding only captures the documented contested world; old, lost, expired and unrelated markets have no alternate multiplier',()=>{
+ const {state,alt,target}=foundingFixture(),peace=foundingImpact(state,c,{...alt,wartimeIntensity:'peacetime_golden_age'},15),war=foundingImpact(state,c,{...alt,wartimeIntensity:'total_galactic_war'},20);
+ assert.deepEqual(peace.worlds.map(p=>p.id),[target.id]);assert.deepEqual(peace.alt.foundingScope!.worldIds,[state.currentPlanetId,target.id]);assert.equal(peace.annual,0);assert.equal(war.annual,0);assert.ok(war.stability<peace.stability);assert.ok(war.alt.foundingScope!.endsYear>peace.alt.foundingScope!.endsYear);
+ const settle=(a:typeof peace.alt)=>({...state,galacticState:{...state.galacticState!,timelineMode:'divergent' as const,activeCrises:[],activeAlternateEra:a,planetControlOverrides:Object.fromEntries(a.foundingScope!.worldIds.map(id=>[id,state.factionId]))}});
+ const good=settle(peace.alt),bad=settle(war.alt),other=c.planets.find(p=>!peace.alt.foundingScope!.worldIds.includes(p.id))!,local=foundingMarketShock(good,target.id)!;
+ assert.ok(local);assert.ok(regionalCausesAt(good,target.id).some(x=>x.id===local.id));assert.equal(foundingMarketShock(good,other.id),undefined);assert.equal(foundingMarketShock({...good,currentYear:peace.alt.foundingScope!.endsYear},target.id),undefined);assert.ok(foundingMarketShock(bad,target.id)!.cost>=local.cost);
+ assert.equal(foundingMarketShock({...good,galacticState:{...good.galacticState!,planetControlOverrides:{...good.galacticState!.planetControlOverrides,[target.id]:'hutt_cartel'}}},target.id),undefined);
+ const old={...good,galacticState:{...good.galacticState!,activeAlternateEra:{...peace.alt,foundingScope:undefined}}};assert.equal(foundingMarketShock(old,target.id),undefined);
+ const clean={...state,galacticState:{...state.galacticState!,activeCrises:[]}};assert.equal(planetEconomy(good,c,other.id).controller,planetEconomy(clean,c,other.id).controller);assert.equal(planetEconomy(good,c,other.id).pay,planetEconomy(clean,c,other.id).pay);assert.equal(planetEconomy(good,c,other.id).cost,planetEconomy(clean,c,other.id).cost);
+ const reload=migrateCharacterState(JSON.parse(JSON.stringify(good)))!;assert.deepEqual(reload.galacticState!.activeAlternateEra!.foundingScope,peace.alt.foundingScope);assert.deepEqual(foundingMarketShock(reload,target.id),local);
+ const fixed={...good,sandboxRules:{...good.sandboxRules!,history:'fixed' as const}};
+ assert.equal(evaluateBorderShiftImpact(fixed,c,'unknown-world').controllerFactionId,'independent_civilian');assert.equal(evaluateBorderShiftImpact(fixed,c,'unknown-world').planetName,'Unresolved world');
+ const visiting={...state,currentPlanetId:other.id,galacticState:{...state.galacticState!,activeCrises:[],planetControlOverrides:{[other.id]:'hutt_cartel'}}};assert.equal(foundingImpact(visiting,c,alt,20).alt.foundingScope!.worldIds.length,0);
+});
+test('actual local hires receive scoped working-site wages and household costs; signed annual ledger links the source with no unrelated multiplier',()=>{
+ const {state,alt,target}=foundingFixture(),f=foundingImpact(state,c,{...alt,wartimeIntensity:'peacetime_golden_age'},15).alt,job=c.jobs.find(j=>j.id==='cw_ind_moisture_farmer')!;
+ function worker(home:string){const s=base(home,'independent_civilian'),h=applyForJob({...s,credits:10000,factionRep:{...s.factionRep,independent_civilian:80},stats:{...s.stats,intellect:80,charisma:80}},job.id,c);assert.ok(h.success,h.message);return h.state;}
+ const attach=(s:Life):Life=>({...s,galacticState:{...ensureGalacticTimelineState(s,c),timelineMode:'divergent',activeAlternateEra:f,planetControlOverrides:Object.fromEntries(f.foundingScope!.worldIds.map(id=>[id,f.rulingFactionId]))}});
+ const affected=worker(target.name),neutral=worker('Naboo');assert.ok(!f.foundingScope!.worldIds.includes(neutral.currentPlanetId));
+ const a=attach(affected),n=attach(neutral),rate=(s:Life)=>annualRates(s,c,job.salary,false,s.eraId,1200);
+ assert.ok(rate(a).salary>rate(affected).salary);assert.notEqual(rate(a).livingCost,rate(affected).livingCost);assert.equal(rate(n).salary,rate(neutral).salary);assert.equal(rate(n).livingCost,rate(neutral).livingCost);
+ const before=getAnnualEconomyBreakdown(a,c,true).receipt,end=ageUpYear(a,c,()=>.97),actual=end.lastBudget!.receipt!;
+ assert.equal(actual.closingCredits,end.credits);assert.equal(actual.lines.find(l=>l.sourceId==='salary')?.amount,before.lines.find(l=>l.sourceId==='salary')?.amount);
+ assert.ok(actual.lines.find(l=>l.sourceId==='salary')?.causes?.some(v=>v.sourceId==='timeline/founding/'+f.id&&v.planetId===target.id));assert.ok(end.regionalCauses?.effects.some(v=>v.causeId==='timeline/founding/'+f.id&&v.planet===target.id));
+});
+test('explicit ripple scope cannot expand to display world, other era, future, expired or duplicated scope or create private dividends',()=>{
+ const s=base(),r:ReactiveDivergenceRipple={id:'actual-recorded-local',threadId:'diplomatic_reform',forkChoice:'fracture_open',title:'Recorded local accord',summary:'Known source',enactedYear:s.currentYear,enactedByGeneration:1,active:true,automated:true,planetId:'coruscant',affectedPlanetIds:['naboo'],eraId:s.eraId,actorFactionId:'galactic_republic'};
+ const withRipple=(v:ReactiveDivergenceRipple):Life=>({...s,divergenceEngine:{...ensureReactiveDivergenceState(s),ripples:[v]}});
+ assert.ok(localTimelineShock(withRipple(r),'naboo'));assert.equal(localTimelineShock(withRipple(r),'coruscant'),undefined);
+ for(const malformed of [{...r,eraId:'old_republic'},{...r,eraId:undefined},{...r,enactedYear:s.currentYear+1},{...r,affectedPlanetIds:['naboo','naboo']},{...r,affectedPlanetIds:[]}])assert.equal(localTimelineShock(withRipple(malformed),'naboo'),undefined);
+ const ownerless=withRipple({...r,automated:false,actorId:undefined});assert.equal(computeActiveDivergenceWorldEffects(ownerless).annualRippleDividend,0);assert.equal(localTimelineShock({...ownerless,currentYear:s.currentYear+12},'naboo'),undefined);
+});

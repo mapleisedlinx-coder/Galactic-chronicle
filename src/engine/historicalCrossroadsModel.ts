@@ -11,6 +11,7 @@ const route=(s:Life)=>s.timeline?.id??s.id;
 const choice=(v:unknown):v is CrossroadsChoice=>v==='remember'||v==='talk'||v==='decline';
 const nullableId=(v:unknown)=>v===null||word(v);
 const bounded=16;
+export const HISTORICAL_CROSSROADS_AP_KEY='historical-crossroads';
 export function historicalCrossroadsReceipts(s:Life,c?:GameCatalog):HistoricalCrossroadsReceipt[]{
  const b=s.historicalCrossroads;if(!b||b.version!==1||b.owner!==s.id||b.route!==route(s)||!Array.isArray(b.records)||!b.records.length)return [];
  const chronicle=archiveAndRecentChronicle(s),seen=new Set<string>(),rows:HistoricalCrossroadsReceipt[]=[];
@@ -20,8 +21,8 @@ export function historicalCrossroadsReceipts(s:Life,c?:GameCatalog):HistoricalCr
   const source=chronicle.filter(e=>e.year===r.year&&e.age===r.age&&e.title===r.sourceTitle&&['milestone','death'].includes(e.type));
   if(source.length!==1||source[0].id!==r.sourceChronicleId)continue;
   const p=r.response;
-  if(p!==undefined&&(!p||!choice(p.choice)||!integer(p.year)||p.year<r.year||p.year>r.expiresYear||p.year>s.currentYear||!integer(p.age)||p.age<r.age||p.age>s.age||!integer(p.ap)||p.ap<0||p.ap>1||!word(p.entryId)||!chronicle.some(e=>e.id===p.entryId&&e.year===p.year&&e.age===p.age&&e.title==='Historical crossroads · '+r.title)||p.choice==='talk'&&(!word(p.actorId)||!word(p.actorKey)||!word(p.actorName)||!integer(p.affinityDelta)||p.affinityDelta<0||p.affinityDelta>3)||p.choice!=='talk'&&(p.ap!==0||p.actorId!==undefined||p.actorKey!==undefined||p.actorName!==undefined||p.affinityDelta!==undefined)))continue;
-  seen.add(r.transitionId);rows.push(r);
+  if(p!==undefined&&(!p||!choice(p.choice)||!integer(p.year)||p.year<r.year||p.year>r.expiresYear||p.year>s.currentYear||!integer(p.age)||p.age<r.age||p.age>s.age||!integer(p.ap)||p.ap<0||p.ap>1||!word(p.entryId)||!chronicle.some(e=>e.id===p.entryId&&e.year===p.year&&e.age===p.age&&e.title==='Historical crossroads · '+r.title&&e.type==='milestone')||p.choice==='talk'&&(!word(p.actorId)||!word(p.actorKey)||!word(p.actorName)||!integer(p.affinityDelta)||p.affinityDelta<0||p.affinityDelta>3)||p.year===s.currentYear&&s.annualApLedger?.actionUsage?.[HISTORICAL_CROSSROADS_AP_KEY]!==1||p.choice!=='talk'&&(p.ap!==0||p.actorId!==undefined||p.actorKey!==undefined||p.actorName!==undefined||p.affinityDelta!==undefined)))continue;
+  seen.add(r.transitionId);rows.push({owner:r.owner,route:r.route,earnedRoute:r.earnedRoute,transitionId:r.transitionId,choiceId:r.choiceId,title:r.title,choiceLabel:r.choiceLabel,sourceChronicleId:r.sourceChronicleId,sourceTitle:r.sourceTitle,year:r.year,age:r.age,fromEraId:r.fromEraId,toEraId:r.toEraId,fromFactionId:r.fromFactionId,toFactionId:r.toFactionId,planetId:r.planetId,fromJobId:r.fromJobId,toJobId:r.toJobId,expiresYear:r.expiresYear,...(p?{response:{choice:p.choice,year:p.year,age:p.age,ap:p.ap,entryId:p.entryId,...(p.choice==='talk'?{actorId:p.actorId,actorKey:p.actorKey,actorName:p.actorName,affinityDelta:p.affinityDelta}:{})}}:{})});
  }
  return rows;
 }

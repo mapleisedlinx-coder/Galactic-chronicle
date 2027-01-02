@@ -31,9 +31,18 @@ export function mandateLocalImpact(threadId:DivergenceThreadId,choice:Divergence
   else base={pay:5,cost:-3,business:6,cargo:-2};
   return {pay:Math.round(base.pay*scale),cost:Math.round(base.cost*scale),business:Math.round(base.business*scale),cargo:Math.round(base.cargo*scale)};
 }
+export function historicalWorldIsInScope(s:CharacterState,c:GameCatalog,planetId:string):boolean{
+  const p=c.planets.find(w=>w.id===planetId);
+  if(!p||(!Object.hasOwn(p.controlling_faction_by_era??{},s.eraId)&&!Object.hasOwn(s.galacticState?.planetControlOverrides??{},p.id)))return false;
+  const controller=resolvePlanetFactionController(p,s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides);
+  if(controller===s.factionId)return true;
+  return !!s.galacticState?.activeCrises?.some(cr=>cr.eraId===s.eraId&&Number.isSafeInteger(cr.startedYear)&&Number.isSafeInteger(cr.totalYears)&&
+    cr.startedYear<=s.currentYear&&cr.startedYear+cr.totalYears>s.currentYear&&
+    (cr.challengerFactionId===s.factionId||cr.defenderFactionId===s.factionId)&&cr.worldsAtStake.some(w=>w.planetId===planetId));
+}
 export function mandateWorlds(s:CharacterState,c:GameCatalog,anchorId:string|undefined,rank:number){
   const m=apexMandate(rank);if(!m)return [];
-  const available=c.planets.filter(p=>Object.hasOwn(p.controlling_faction_by_era??{},s.eraId)||Object.hasOwn(s.galacticState?.planetControlOverrides??{},p.id));
+  const available=c.planets.filter(p=>historicalWorldIsInScope(s,c,p.id));
   const anchor=available.find(p=>p.id===anchorId)??available.find(p=>p.id===s.currentPlanetId);
   const controller=(p:GameCatalog['planets'][number])=>resolvePlanetFactionController(p,s.eraId,s.galacticState?.planetControlOverrides);
   return [...available].sort((a,b)=>Number(b.id===anchor?.id)-Number(a.id===anchor?.id)||Number(controller(b)===s.factionId)-Number(controller(a)===s.factionId)||Number(b.region===anchor?.region)-Number(a.region===anchor?.region)||a.id.localeCompare(b.id))

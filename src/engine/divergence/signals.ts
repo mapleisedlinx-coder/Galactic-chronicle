@@ -1,3 +1,4 @@
+import {historicalApexGate} from '../governance/historicalAuthority';
 import {spendActionPoint} from '../actionPoints';
 import {apexMandate} from './apex';
 import { clampRange as clamp } from '../limits';
@@ -563,6 +564,8 @@ export function steerDivergenceThread(
   const current = ensureReactiveDivergenceState(state);
   const unlimited = Boolean(state.sandboxRules?.unlimitedActions);
   const apex=apexMandate(rankTier);
+  const apexLock=apex?historicalApexGate(state,catalog).lock:undefined;
+  if(apexLock)return {state,success:false,message:apexLock};
   if ((!unlimited||apex) && current.lastManeuverYear === state.currentYear) {
     return {
       state,
@@ -694,15 +697,17 @@ export function enactRegionalCompact(
   }
 
   const meta = getThreadMeta(threadId);
+  if(!catalog.planets.some(p=>p.id===state.currentPlanetId))return {state,success:false,message:'A documented local jurisdiction is required for a Regional Compact.'};
   const hw = resolveValidSplinterHomeworld([state.currentPlanetId], state, catalog);
   const compact: DivergenceRegionalCompact = {
     id: `cmp_${threadId}_${state.currentYear}`,
     threadId,
     title: `${hw.name} ${meta.label} Compact`,
-    summary: `Regional coalition backing ${meta.label} across ${hw.name} (+350 cr/yr dividend, +1 standing sway).`,
+    summary: `Regional coalition backing ${meta.label} on ${hw.name} (local standing sway; no private household dividend).`,
     enactedYear: state.currentYear,
     homeworldName: hw.name,
-    annualDividend: 350,
+    annualDividend: 0,
+    eraId:state.eraId,planetId:hw.id,
     active: true,
     ownerId:state.id,
   };
@@ -789,6 +794,6 @@ export function enactRegionalCompact(
   return {
     state: nextState,
     success: true,
-    message: `Signed ${compact.title}! (+350 cr/yr dividend and allied regional network).`,
+    message: `Signed ${compact.title}! (local allied network; no household dividend).`,
   };
 }

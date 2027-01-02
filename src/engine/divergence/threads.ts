@@ -1,3 +1,5 @@
+import {currentRippleScope} from './rippleScope';
+import {historicalAppointment,historicalApexGate} from '../governance/historicalAuthority';
 import {isScenarioCurrentJob} from '../sovereignScenario/model';
 import { clampRange as clamp } from '../limits';
 import {apexMandate,rippleMandate,mandateIsEnforced,mandateYearEffects} from './apex';
@@ -184,7 +186,8 @@ export function getEffectiveDivergenceRankTier(
   // an actual term whose rank is supported by the election definition.
   const officeDef=officeIsCurrent?getElectionCatalog(catalog??undefined).tiers.find(t=>t.id===office!.tierId&&t.tierNumber===office!.tierNumber):undefined;
   const provenOfficeRank=officeDef&&office!.electedYear<=state.currentYear&&office!.termYearsLeft<=office!.termYears?Math.min(oldOfficeRank,officeDef.unlockedPoliticalRankTier):0;
-  const officeRank=oldOfficeRank>=GALACTIC_CANON_IMPACT_MIN_TIER?Math.max(Math.min(oldOfficeRank,GALACTIC_CANON_IMPACT_MIN_TIER-1),provenOfficeRank):oldOfficeRank;
+  // Ordinary civic appointments in the catalog never confer a sovereign apex from cached rank.
+  const officeRank=Math.min(oldOfficeRank,GALACTIC_SECTOR_IMPACT_MIN_TIER-1);
 
   const activeJob=state.currentJobId&&catalog?findJobInStateOrCatalog(state,catalog,state.currentJobId):undefined;
   if(activeJob){
@@ -196,7 +199,7 @@ export function getEffectiveDivergenceRankTier(
     const elected=isElectedOfficeJobId(activeJob.id);
     const rank=activeJob.rankTier;
     const actualAppointment=state.careerHistory.some(h=>h.source!=='sovereign-scenario'&&h.jobId===activeJob.id&&h.factionId===activeJob.faction&&h.rankTier===rank&&h.endYear===null&&Number.isSafeInteger(h.startYear)&&h.startYear<=state.currentYear);
-    const apexJobValid=!state.retirement&&eraValid&&factionValid&&isJobAgeEligible(state.age,activeJob)&&(elected?officeIsCurrent&&provenOfficeRank>=GALACTIC_SECTOR_IMPACT_MIN_TIER:actualAppointment);
+    const apexJobValid=!!catalog&&historicalAppointment(state,catalog)?.job.id===activeJob.id&&!state.retirement&&eraValid&&factionValid&&isJobAgeEligible(state.age,activeJob)&&(elected?officeIsCurrent&&provenOfficeRank>=GALACTIC_SECTOR_IMPACT_MIN_TIER:actualAppointment);
     const activeRank=rank>=GALACTIC_SECTOR_IMPACT_MIN_TIER?(apexJobValid?(elected?Math.min(rank,provenOfficeRank):rank):GALACTIC_SECTOR_IMPACT_MIN_TIER-1):rank;
     return clamp(Math.max(activeRank,officeRank),0,20);
   }
@@ -206,7 +209,7 @@ export function getEffectiveDivergenceRankTier(
   // Older fixture/save histories can contain a rank without a corresponding
   // appointment. Keep their historical rank intact, but never authorize apex
   // mandates or Tier 15+ forks solely from that cached record.
-  return clamp(Math.max(Math.min(state.highestRankTier??1,GALACTIC_CANON_IMPACT_MIN_TIER-1),officeRank),0,20);
+  return clamp(Math.max(Math.min(state.highestRankTier??1,GALACTIC_SECTOR_IMPACT_MIN_TIER-1),officeRank),0,20);
 }
 
 export function getReactiveDivergenceGateSummary(
@@ -214,6 +217,7 @@ export function getReactiveDivergenceGateSummary(
   catalog?: GameCatalog | null
 ): ReactiveDivergenceGateSummary {
   const rankTier = getEffectiveDivergenceRankTier(state, catalog);
+  const apexLock=rankTier>=GALACTIC_CANON_IMPACT_MIN_TIER&&catalog?historicalApexGate(state,catalog).lock:undefined;
   const scopeInfo = getDecisionImpactScope(rankTier);
   const alive = state.alive;
   const inPrison = Boolean(state.prison);
@@ -229,7 +233,7 @@ export function getReactiveDivergenceGateSummary(
     alive &&
     !inPrison &&
     ageOk &&
-    rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER &&
+    rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER && !apexLock &&
     maxStat >= 65 &&
     rep >= 35;
 
@@ -260,6 +264,7 @@ export function getReactiveDivergenceGateSummary(
     if(mandate)authorityNotice=`Tier ${rankTier} · ${mandate.label}: up to ${mandate.worlds} worlds, ${mandate.years} years of bounded economic and political consequences; one mandate per year. Implementation consumes credits and actions; settlement reversal cools off for ${mandate.cooldown} years.`;
   }
 
+  if(apexLock)authorityNotice=apexLock;
   return {
     alive,
     inPrison,
@@ -269,20 +274,20 @@ export function getReactiveDivergenceGateSummary(
     scopeLabel: scopeInfo.label,
     authorityTierLabel,
     canConsultOracle: alive && !inPrison && ageOk,
-    canSteerRegionalThreads: alive && !inPrison && ageOk && rankTier >= REGIONAL_INFLUENCE_MIN_TIER,
+    canSteerRegionalThreads: alive && !inPrison && ageOk && rankTier >= REGIONAL_INFLUENCE_MIN_TIER&&!apexLock,
     canEnactRegionalCompact:
       alive &&
       !inPrison &&
       ageOk &&
       rankTier >= REGIONAL_INFLUENCE_MIN_TIER &&
       state.sandboxRules?.history !== 'fixed',
-    canSteerSectorThreads: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
-    canStabilizeFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER,
+    canSteerSectorThreads: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER&&!apexLock,
+    canStabilizeFork: alive && !inPrison && ageOk && rankTier >= GALACTIC_SECTOR_IMPACT_MIN_TIER&&!apexLock,
     canEnactCanonFork:
       alive &&
       !inPrison &&
       ageOk &&
-      rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER &&
+      rankTier >= GALACTIC_CANON_IMPACT_MIN_TIER && !apexLock &&
       state.sandboxRules?.history !== 'fixed',
     eraDivergenceReady,
     eraReadinessSummary: `Tier ${rankTier}/${GALACTIC_SECTOR_IMPACT_MIN_TIER} · Peak Stat ${maxStat}/65 · Standing ${rep}/35`,
@@ -360,28 +365,21 @@ export function computeActiveDivergenceWorldEffects(
   state: CharacterState
 ): ActiveDivergenceWorldEffects {
   const current = ensureReactiveDivergenceState(state);
-  const activeRipples = current.ripples.filter((r) => r.active !== false);
+  const activeRipples = current.ripples.filter(r=>currentRippleScope(state,r).length>0);
   const openFractures = activeRipples.filter((r) => r.forkChoice === 'fracture_open');
   const compromises = activeRipples.filter((r) => r.forkChoice === 'shadow_compromise');
   const stabilized = activeRipples.filter((r) => r.forkChoice === 'stabilize_canon');
   const activeCompacts = (current.regionalCompacts ?? []).filter((c) => c.active !== false);
-  const activeSplinters = current.splinters ?? [];
+  const activeSplinters = (current.splinters ?? []).filter(sp=>sp.activeEraId===state.eraId&&Number.isSafeInteger(sp.foundedYear)&&sp.foundedYear<=state.currentYear&&sp.strength>=40);
   const counterTensionCount = current.threads.filter((t) => (t.counterPressure ?? 0) >= 35).length;
 
-  const fundedRipples=activeRipples.filter(r=>!rippleMandate(r)&&!r.automated&&!r.id.startsWith('canon/')&&(!r.actorId||r.actorId===state.id)&&state.age>=18);
-  const relevantCompacts=state.age>=18?activeCompacts.filter(c=>!c.ownerId||c.ownerId===state.id):[];
-  const compactDividend = Math.min(
-    1500,
-    relevantCompacts.reduce((sum, c) => sum + (c.annualDividend || 350), 0)
-  );
+  // A public historical accord, splinter conversation or compact is not a
+  // private income contract. None of these legacy records settles a funded,
+  // owner/route-bound private entitlement. Preserve history, not free dividends.
+  const annualRippleDividend=0;
+  const relevantCompacts=state.age>=18?activeCompacts.filter(c=>c.ownerId===state.id&&c.eraId===state.eraId&&c.planetId===state.currentPlanetId&&Number.isSafeInteger(c.enactedYear)&&c.enactedYear<=state.currentYear&&state.currentYear-c.enactedYear<12):[];
   const alliedSplinters = activeSplinters.filter((s) => s.posture === 'allied');
   const hostileSplinters = activeSplinters.filter((s) => s.posture === 'hostile');
-  const splinterDividend = state.age>=18?Math.min(1600,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length*400):0;
-
-  const annualRippleDividend = Math.min(
-    7500,
-    fundedRipples.filter(r=>r.forkChoice==='fracture_open').length * 900 + fundedRipples.filter(r=>r.forkChoice==='shadow_compromise').length * 550 + compactDividend + splinterDividend
-  );
 
   let annualHeatDrift = 0;
   let stabilityAnnualDrift = 0;
@@ -389,8 +387,8 @@ export function computeActiveDivergenceWorldEffects(
 
   const enforcingMandates=activeRipples.filter(r=>mandateIsEnforced(state,r));
   for (const r of activeRipples) {
-    const relevant=state.age>=18&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId||!r.actorFactionId&&!r.automated);
-    const exposed=r.planetId===state.currentPlanetId||r.affectedPlanetIds?.includes(state.currentPlanetId)||relevant;
+    const exposed=currentRippleScope(state,r).includes(state.currentPlanetId);
+    const relevant=state.age>=18&&exposed&&(r.actorId===state.id||!!r.actorFactionId&&r.actorFactionId===state.factionId);
     const mandate=rippleMandate(r);
     if(mandate){
       if(!mandateIsEnforced(state,r))continue;
@@ -431,9 +429,6 @@ export function computeActiveDivergenceWorldEffects(
 
   if (relevantCompacts.length > 0) {
     repSwayBonus += Math.min(2, relevantCompacts.length);
-  }
-  if (alliedSplinters.length > 0) {
-    repSwayBonus += state.age>=18?Math.min(2,alliedSplinters.filter(sp=>sp.lastInteractedYear!=null).length):0;
   }
   if (hostileSplinters.length > 0) {
     annualHeatDrift += Math.min(2,hostileSplinters.filter(sp=>sp.homeworldId===state.currentPlanetId).length);

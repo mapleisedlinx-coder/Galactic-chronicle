@@ -95,7 +95,7 @@ export function planetEconomy(s: Life, c: GameCatalog, planetId: string) {
   const planet = c.planets.find(p => p.id === planetId);
   const region = regionAt(s, planet?.region);
   const base = adjustment(region);
-  const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides, s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.activeAlternateEra?.rulingFactionId) : 'independent_civilian';
+  const controller = planet ? resolvePlanetFactionController(planet, s.eraId,s.sandboxRules?.history==='fixed'?undefined:s.galacticState?.planetControlOverrides) : 'independent_civilian';
   const selected = activeRegionalCause(s, planetId);
   const strain = selected ? undefined : regionalBaselineCause(s, planetId, planet?.region, base);
   // Direct incidents and severe inventory strain take precedence. The regional

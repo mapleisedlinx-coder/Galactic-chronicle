@@ -149,9 +149,6 @@ export function resolvePlanetControllerId(
   if (planet?.controlling_faction_by_era?.[state.eraId]) {
     return planet.controlling_faction_by_era[state.eraId];
   }
-  if (state.sandboxRules?.history!=='fixed'&&state.galacticState?.activeAlternateEra?.rulingFactionId) {
-    return state.galacticState.activeAlternateEra.rulingFactionId;
-  }
   return 'independent';
 }
 

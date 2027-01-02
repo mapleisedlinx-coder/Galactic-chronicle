@@ -1,3 +1,4 @@
+import {currentRippleScope,rippleScopeWorldIds} from './divergence/rippleScope';
 import { threadExistsInEra } from './divergence/context';
 import type {
   CharacterState,
@@ -305,7 +306,7 @@ export function buildLiveRippleTrace(
   } else if (previewFlashpoint) {
     const fpThreadId = resolveFlashpointThreadId(previewFlashpoint.def);
     threadDeltaMap.set(fpThreadId, 28);
-    actionPreviewText = `Flashpoint preview: "${previewFlashpoint.def.shortLabel}" surges ${getThreadMeta(fpThreadId).label} (+28%), adds +${previewFlashpoint.def.annualCreditDividend.toLocaleString()} cr/yr, and spawns a linked splinter movement.`;
+    actionPreviewText = `Flashpoint preview: "${previewFlashpoint.def.shortLabel}" surges ${getThreadMeta(fpThreadId).label} (+28%), records a scoped historical change and linked splinter movement; no household treasury dividend is promised.`;
   } else if (options.previewAction) {
     const targetThread = divState.threads.find((t) => t.id === chosenId);
     const curProg = targetThread?.progress ?? 0;
@@ -321,7 +322,7 @@ export function buildLiveRippleTrace(
       actionPreviewText = `Steer preview: ${chosenMeta.label} +${d}% (to ${Math.min(cap, curProg + 12)}%) and dampens opposing counter-tension.`;
     } else if (options.previewAction === 'compact') {
       threadDeltaMap.set(chosenId, 8);
-      actionPreviewText = `Regional Compact preview: anchors an allied splinter on a real world and adds +350+ cr/yr dividend.`;
+      actionPreviewText = `Regional Compact preview: anchors a local coalition on a recorded world; no private household dividend.`;
     } else if (options.previewAction === 'stabilize') {
       actionPreviewText = `Stabilize Canon preview: seals ${chosenMeta.label} into "${chosenMeta.stabilizeTitle}", easing galactic heat and counter-backlash.`;
     } else if (options.previewAction === 'compromise') {
@@ -524,7 +525,7 @@ export function buildLiveRippleTrace(
       column: 'outcome',
       kind: 'ripple',
       label: rip.title,
-      sublabel: rip.forkChoice.replace('_', ' '),
+      sublabel: `${rip.forkChoice.replace('_', ' ')} · ${currentRippleScope(state,rip).length?currentRippleScope(state,rip).length+' affected worlds':'archived or unverified scope'}`,
       accentHex: rip.forkChoice === 'stabilize_canon' ? '#4EBA87' : '#38BDF8',
       threadId: rip.threadId,
     });
@@ -739,7 +740,7 @@ export function buildLiveRippleTrace(
       detail: fp.butterflyEffects[0] ?? fp.holoNetHeadline,
       threadId: tId,
       accentHex: '#E0A43E',
-      deltaLabel: `+${fp.annualCreditDividend.toLocaleString()} cr/yr`,
+      deltaLabel: 'Historical record; no new household dividend',
     });
   }
 
@@ -750,7 +751,7 @@ export function buildLiveRippleTrace(
       year: rip.enactedYear,
       sourceLabel: rip.forkChoice.replace('_', ' '),
       title: rip.title,
-      detail: rip.summary,
+      detail: `${rip.summary} ${currentRippleScope(state,rip).length?'Currently recorded markets: '+currentRippleScope(state,rip).map(id=>catalog?.planets.find(p=>p.id===id)?.name??id).join(', ')+'.':rippleScopeWorldIds(rip).length?'Historical scope retained; no current local market effect.':'No verified market jurisdiction.'}`,
       threadId: rip.threadId,
       accentHex: rip.forkChoice === 'stabilize_canon' ? '#4EBA87' : '#38BDF8',
     });
@@ -766,7 +767,7 @@ export function buildLiveRippleTrace(
       detail: `${cmp.homeworldName} · ${cmp.summary}`,
       threadId: cmp.threadId,
       accentHex: '#38BDF8',
-      deltaLabel: `+${cmp.annualDividend.toLocaleString()} cr/yr`,
+      deltaLabel: 'Local public compact; no household dividend',
     });
   }
 

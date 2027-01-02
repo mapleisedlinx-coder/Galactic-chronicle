@@ -1,4 +1,6 @@
 import type { CharacterState, DivergenceThreadId, DivergenceCausalThread, DivergenceForkChoice, GameCatalog, DivergenceInputRecord, ReactiveDivergenceRipple } from '../types';
+import {currentRippleScope} from './rippleScope';
+import {namedWorldIdentity} from '../planetIdentityLore';
 import { getThreadMeta } from './threads';
 import {mandateLocalImpact,rippleMandate} from './apex';
 import { resolvePlanetFactionController } from '../galacticCrises';
@@ -80,12 +82,13 @@ export function rippleLocalImpact(r:ReactiveDivergenceRipple) {
 // news does not automatically change every household's rent or wages.
 export function localTimelineShock(s:CharacterState,planetId:string) {
   if(s.sandboxRules?.history==='fixed'||s.sandboxRules?.challenge!=null)return;
+  if(!Object.hasOwn(namedWorldIdentity,planetId))return;
   const div=s.divergenceEngine;
-  const candidates=(div?.ripples??[]).filter(r=>r.active&&(r.planetId===planetId||r.affectedPlanetIds?.includes(planetId))&&r.enactedYear<=s.currentYear&&s.currentYear-r.enactedYear<(rippleMandate(r)?.years??12))
+  const candidates=(div?.ripples??[]).filter(r=>threadExistsInEra(r.threadId,s.eraId)&&currentRippleScope(s,r).includes(planetId))
     .sort((a,b)=>b.enactedYear-a.enactedYear||a.id.localeCompare(b.id));
   const r=candidates[0];
   if(r){const fx=rippleLocalImpact(r);return {id:'timeline/'+r.id,label:r.title,...fx,severity:Math.abs(fx.business)+Math.max(0,fx.cost)};}
-  const movement=(div?.splinters??[]).find(m=>m.homeworldId===planetId&&m.activeEraId===s.eraId&&m.strength>=40);
+  const movement=(div?.splinters??[]).find(m=>m.homeworldId===planetId&&m.activeEraId===s.eraId&&Number.isSafeInteger(m.foundedYear)&&m.foundedYear<=s.currentYear&&threadExistsInEra(m.linkedThreadId,s.eraId)&&Number.isFinite(m.strength)&&m.strength>=40);
   if(movement){
     const hostile=movement.posture==='hostile',allied=movement.posture==='allied';
     return {id:'movement/'+movement.id,label:movement.name,pay:hostile?-4:allied?3:0,cost:hostile?6:allied?-2:2,business:hostile?-6:allied?4:1,cargo:hostile?4:allied?-1:2,severity:hostile?12:5};

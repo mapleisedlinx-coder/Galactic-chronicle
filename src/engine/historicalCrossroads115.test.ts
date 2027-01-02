@@ -45,6 +45,7 @@ test('11.5 no fabricated meeting, neutral no reward and stale future/fork/owner 
 });
 test('11.5 actual source/response survive feed truncation and both successor modes carry only factual ancestor account',()=>{
  const {s}=cross(),ready=clear(s),v=historicalCrossroadsView(ready,c)!,settled=resolveHistoricalCrossroads(ready,c,v.ticket,'remember');const source=historicalCrossroadsReceipts(settled,c)[0];
+ const removedMarker=reload({...settled,annualApLedger:createEmptyAnnualApLedger()});assert.equal(historicalCrossroadsReceipts(removedMarker,c).length,0);assert.equal(historicalCrossroadsView(removedMarker,c),undefined);
  const retained=reload({...settled,chronicle:[]});assert.equal(historicalCrossroadsReceipts(retained,c)[0].response?.choice,'remember');assert.ok(archiveAndRecentChronicle(retained).some(e=>e.id===source.sourceChronicleId));
  const unverified=reload({...settled,chronicle:[],milestoneArchive:undefined});assert.equal(historicalCrossroadsReceipts(unverified,c).length,0);assert.equal(historicalCrossroadsView(unverified,c),undefined);
  const child:Person={...kin('Child'),id:'heir',name:'Actual child',age:12,isChild:true,currentPlanetId:'pasaana',birthPlanetId:'pasaana'};
