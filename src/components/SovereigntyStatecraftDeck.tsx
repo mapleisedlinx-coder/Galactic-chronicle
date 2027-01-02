@@ -135,7 +135,7 @@ export const SovereigntyStatecraftDeck: React.FC<SovereigntyStatecraftDeckProps>
             return (
               <article
                 key={opt.id}
-                data-testid={`sovereignty-statecraft-card-${opt.id}`}
+                data-testid={`sovereignty-statecraft-card-${opt.id}`} data-public-cost={opt.publicCostCredits} data-action-cost={opt.actionCost}
                 className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-colors ${
                   opt.unlocked
                     ? 'border-[#28394E] bg-[#101824]'

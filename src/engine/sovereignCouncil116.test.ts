@@ -8,9 +8,11 @@ import {historicalCouncilApprovalValid,readSovereignCouncil} from './sovereignCo
 import {sovereignOfficeExitQuote,leaveSovereignOffice,reconcileSovereignAppointment} from './sovereignScenario/exit';
 import {governingAppointment,isGoverningRuler} from './governance/historicalAuthority';
 import {getDynasticSuccessionLaws,enactDynasticSuccessionLaw} from './governance/succession';
-import {identityFor,bondFor} from './people/personality';
+import {identityFor,bondFor,rememberPersonalBoundary} from './people/personality';
 import {forkLife,present} from './butterfly';
 import {continueAsChild} from './dynastySuccession';
+import {getSuccessionReadinessPreview} from './dynasty/estate';
+import {getSovereignTreasuryView,executeSovereignTreasuryAction,sovereignRestitutionDue} from './sovereignScenario/treasury';
 import {createHeirFromDynastyVault,getDynastyInheritancePreview} from './expansion/dynastyVault';
 import {meetLocalNeighbor} from './daily/household';
 import {acknowledgeCareerCeremony,withPreviouslyHeldJob} from '../testing/careerProofFixture';
@@ -69,4 +71,25 @@ test('11.6 scenario actual departure and removal close council yet preserve hist
  for(const heir of [childResult.state,createHeirFromDynastyVault(parent,emp,'Vault child')]){assert.equal(heir.highestRankTier,1);assert.equal(heir.currentJobId,null);assert.equal(heir.sovereignScenario,undefined);assert.equal(heir.sovereignTreasury,undefined);assert.equal(heir.sovereignCouncil,undefined);assert.equal(governingAppointment(heir,emp),undefined);assert.ok(heir.credits<=parent.credits);}
  const rich={...s,credits:100000};const law=getDynasticSuccessionLaws(rich,emp).find(q=>q.id==='syndicate_bloodline_pact')!;assert.ok(law.unlocked,law.lockReason??'');assert.equal(law.guaranteedHeirTier,1);
  const ratified=enactDynasticSuccessionLaw(rich,law.id,emp);assert.ok(ratified.success,ratified.message);assert.equal(ratified.state.credits,rich.credits-law.costCredits);assert.equal(ratified.state.actionsRemaining,rich.actionsRemaining-1);assert.equal(ratified.state.heirAppointedTier,1);assert.deepEqual(ratified.state.stats,rich.stats);assert.deepEqual(ratified.state.sovereignTreasury,rich.sovereignTreasury);assert.equal(getDynastyInheritancePreview(ratified.state,emp).inheritedCredits<=ratified.state.credits,true);
+});
+
+test('11.6 duplicate stable identity and contact boundary deny actual public approval; archived restitution is reserved exactly once for both heirs',()=>{
+ const s=launch(),proof=sovereignCouncilApproval(s,emp)!;const [a,b]=s.sovereignScenario!.councilIds.map(id=>s.relationships.find(p=>p.id===id)!);
+ for(const p of [{...b,personality:identityFor(a)},rememberPersonalBoundary(s,b,'contact','Please respect my personal space')]){
+  const altered=replacePerson(s,b.id,()=>p);assert.equal(sovereignCouncilApproval(altered,emp),undefined);assert.equal(getSovereignTreasuryView(altered,emp)!.actions.find(q=>q.id==='approve-compensation')!.eligible,false);
+ }
+ const q=getSovereignTreasuryView(s,emp)!.actions.find(q=>q.id==='divert')!;const diverted=executeSovereignTreasuryAction(s,emp,q);assert.ok(diverted.success,diverted.message);assert.equal(q.privateDelta,2000);
+ const departure=leaveSovereignOffice(diverted.state,emp,sovereignOfficeExitQuote(diverted.state,emp)!.ticket);assert.ok(departure.success);
+ const restored=reload(departure.state),fork=forkLife(restored,'slot_1',present(restored),'Archived liability',{history:'adaptive'},'archived-liability')!;
+ for(const life of [departure.state,restored,fork]){assert.equal(sovereignRestitutionDue(life),q.privateDelta);assert.ok(historicalCouncilApprovalValid(life,proof,s.currentYear));assert.equal(getSovereignTreasuryView(life,emp)!.active,false);}
+ const child:Person={id:'estate-heir',name:'Actual child',role:'Child',isChild:true,age:15,species:'Human',speciesId:'human',alive:true,affinity:80,birthPlanetId:'coruscant',currentPlanetId:'coruscant',currentHomeworld:'Coruscant'};
+ function check(life:Life,due:number){
+  const parent={...life,alive:false,relationships:[...life.relationships,child]};const net=Math.max(0,parent.credits-due);
+  const preview=getSuccessionReadinessPreview(parent,emp);assert.equal(preview.grossCredits,Math.max(0,parent.credits));assert.equal(preview.publicRestitution,due);assert.equal(preview.totalDebt,due);assert.equal(preview.netEstate,net);
+  const actual=continueAsChild(parent,child.id,emp,()=>.5);assert.ok(actual.success,actual.message);assert.equal(actual.inheritedCredits,net);assert.equal(actual.state.handoffReceipt?.inheritance.debt,due);assert.equal(reload(actual.state).handoffReceipt?.inheritance.debt,due);
+  const v=getDynastyInheritancePreview(parent,emp),heir=createHeirFromDynastyVault(parent,emp,'Vault child');assert.equal(v.publicRestitution,due);assert.equal(v.inheritedCredits,Math.round(net*v.inheritedCreditPct/100));assert.equal(heir.credits,v.inheritedCredits);
+  for(const h of [actual.state,heir]){assert.equal(h.sovereignTreasury,undefined);assert.equal(h.sovereignCouncil,undefined);assert.equal(h.currentJobId,null);assert.equal(h.highestRankTier,1);assert.equal(sovereignRestitutionDue(h),0);}
+ }
+ check(restored,2000);check(fork,2000);check({...restored,credits:500},2000);
+ const pay=getSovereignTreasuryView(restored,emp)!.actions.find(q=>q.id==='restitute')!;const paid=executeSovereignTreasuryAction(restored,emp,pay);assert.ok(paid.success,paid.message);assert.equal(paid.state.credits,restored.credits-2000);assert.equal(sovereignRestitutionDue(paid.state),0);check(reload(paid.state),0);
 });

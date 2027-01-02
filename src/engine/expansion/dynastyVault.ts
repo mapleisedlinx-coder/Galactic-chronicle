@@ -1,3 +1,4 @@
+import {estateLiabilities} from '../dynasty/estate';
 import {successorReplay,isReplayLife,uniqueReplayOwner} from '../replay/model';
 import { inheritCareerArcs } from '../careerArcs';
 import { captureMilestoneArchive } from '../chronicle/milestoneArchive';
@@ -41,8 +42,9 @@ export function getDynastyInheritancePreview(
             : 0;
   const inheritedCreditPct = Math.min(95, 60 + lawVaultBonus);
   const inheritedRepPct = 50;
-  const rawInheritedCredits = Math.round(Math.max(0, state.credits) * (inheritedCreditPct / 100));
-  const inheritedCredits = Math.min(Math.max(0,state.credits),rawInheritedCredits);
+  const liability=estateLiabilities(state);
+  const rawInheritedCredits = Math.round(liability.netCash * (inheritedCreditPct / 100));
+  const inheritedCredits = Math.min(liability.netCash,rawInheritedCredits);
 
   const inheritedItems = exp.forgedArsenal.filter((item) => item.vaultedAsHeirloom);
   const flagshipId = (exp.dynastyVault.vaultedFlagshipId&&state.ownedStarshipIds.includes(exp.dynastyVault.vaultedFlagshipId)?exp.dynastyVault.vaultedFlagshipId:state.ownedStarshipIds?.[0])??null;
@@ -57,6 +59,8 @@ export function getDynastyInheritancePreview(
     dynastyName: exp.dynastyVault.dynastyName,
     nextGeneration: (state.generation ?? exp.dynastyVault.generationNumber) + 1,
     inheritedCredits,
+    reservedLiabilities:liability.total,
+    publicRestitution:liability.publicRestitution,
     inheritedCreditPct,
     inheritedRepPct,
     carriedFactionCount,
@@ -146,7 +150,7 @@ export function createHeirFromDynastyVault(
   const willPlan = parentState.everydayExpanded?.estateWillPlan;
   const eldestBonus =
     willPlan === 'eldest_heir_vault' ? Math.round(preview.inheritedCredits * 0.15) : 0;
-  const finalCredits = Math.min(Math.max(0,parentState.credits),preview.inheritedCredits + eldestBonus);
+  const finalCredits = Math.min(estateLiabilities(parentState).netCash,preview.inheritedCredits + eldestBonus);
   const inheritedInst = (() => {
     const base = inheritLegacyInstitutionForHeir(parentState);
     if (!base) return undefined;

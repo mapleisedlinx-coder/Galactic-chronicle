@@ -101,7 +101,7 @@ export function getYearlySovereignAgenda(
   if(lockReason){
     const unlockReason=lockReason;
     return {
-      unlocked: false,
+      unlocked: false,actionable:false,
       unlockReason,
       effectiveTier,
       stabilityScore: agendaState.stabilityScore,
@@ -155,7 +155,7 @@ export function getYearlySovereignAgenda(
   });
 
   return {
-    unlocked: true,
+    unlocked: true,actionable:!resolvedThisYear&&choices.some(q=>q.affordable),
     unlockReason: null,
     effectiveTier,siteId:actual?.siteId,termId:term,publicBalance:treasury?.cash,deadlineYear:state.currentYear,
     stabilityScore: agendaState.stabilityScore,

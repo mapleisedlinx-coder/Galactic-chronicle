@@ -9,8 +9,8 @@ import {ensureGalacticTimelineState} from './governance/timeline';
 import {getEffectiveCommandTier, recruitSubordinate, toggleCommandPolicy, instigateGalacticConflict, tickCommandHierarchyYear, COMMAND_POLICY_CATALOG, CONFLICT_INSTIGATION_CATALOG} from './commandHierarchy';
 import type {CharacterState, SectorSiegeRecord, SovereigntyStatecraftActionId} from './types';
 
-const launch=(id:'sovereign_emperor'|'sovereign_chancellor'='sovereign_emperor', situation:'established'|'inherited-crisis'='established')=>{
-  const opts=buildReplayLaunchOptions(id,481210,'standard','Statecraft QA',{situation})!;
+const launch=(id:'sovereign_emperor'|'sovereign_chancellor'='sovereign_emperor', situation:'established'|'inherited-crisis'='established',difficulty:'standard'|'survival'='standard')=>{
+  const opts=buildReplayLaunchOptions(id,481210,difficulty,'Statecraft QA',{situation})!;
   const c=buildCatalogForEra(opts.eraId!);
   return {s:createCharacter(c,opts,makeSeededRng(481210)),c};
 };
@@ -59,7 +59,7 @@ test('failed paid policy still records actual public outlay with unchanged perso
   assert.equal(failed.outcome,'fail');assert.equal(failed.state.credits,s.credits);
   assert.equal(getSovereignTreasuryView(failed.state,c)!.cash,getSovereignTreasuryView(s,c)!.cash-q.publicCostCredits);
   assert.equal(failed.state.chronicle[0].type,'warning');
-  const crisis=launch('sovereign_chancellor','inherited-crisis');
+  const crisis=launch('sovereign_chancellor','inherited-crisis','survival');
   const rich={...crisis.s,credits:100000000};
   const expensive=getSovereigntyStatecraftOptions(rich,crisis.c).find(x=>x.id==='proclaim_constitutional_amnesty')!;
   assert.equal(expensive.unlocked,false);
@@ -72,9 +72,15 @@ test('actual local siege only, no automatic rival loss, territory transfer or pr
   const remote={...siege,id:'test_remote',planetId:'tatooine',planetName:'Tatooine'};
   const future={...siege,id:'test_future',startedYear:base.currentYear+1};
   const s={...base,galacticState:timeline,activeSieges:[siege,remote,future]};
-  const a=executeSovereigntyStatecraftAction(s,'commission_orbital_defense',c,()=>0);
+  const q=getSovereigntyStatecraftOptions(s,c).find(o=>o.id==='commission_orbital_defense')!;
+  const changed={...s,activeSieges:[{...siege,warfrontProgress:69},remote,future]};
+  assert.equal(executeSovereigntyStatecraftAction(changed,q.id,c,()=>{throw Error('stale local siege drew RNG')},q.signature).state,changed);
+  const a=executeSovereigntyStatecraftAction(s,'commission_orbital_defense',c,()=>0,q.signature);
   assert.ok(a.success,a.message);assert.equal(a.state.activeSieges?.[0]?.warfrontProgress,50);
   assert.deepEqual(a.state.activeSieges?.slice(1),[remote,future]);
+  const duplicated={...s,activeSieges:[siege,{...remote,id:siege.id},future]};
+  const d=executeSovereigntyStatecraftAction(duplicated,q.id,c,()=>0);
+  assert.ok(d.success);assert.deepEqual(d.state.activeSieges,duplicated.activeSieges);
   assert.deepEqual(a.state.galacticState?.planetControlOverrides,timeline.planetControlOverrides);
   assert.equal(a.state.credits,s.credits);
   const b=executeSovereigntyStatecraftAction(s,'dispatch_sovereign_envoy',c,()=>0);

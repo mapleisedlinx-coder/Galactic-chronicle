@@ -1,5 +1,5 @@
 import {governingAppointment,governingContestedSiteIds} from '../engine/governance/historicalAuthority';
-import {publicDirective} from '../engine/governance/directives';
+import {publicDirective,getDirectivePublicExpenseSignature} from '../engine/governance/directives';
 import {getMythicSovereignActions} from '../engine/engine';
 import {useGameState} from '../context/GameStateContext';
 import { AGE_GATES } from '../engine/ageAndRoleGates';
@@ -821,6 +821,7 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                     onExecuteDirective('supreme_decree', {
                       doctrineId: activeDoctrine.id,
                       replaceDecreeId: doctrineCabinet.isFull ? activeReplaceDecreeId : undefined,
+                      publicExpenseSignature:getDirectivePublicExpenseSignature(state,catalog,'supreme_decree',{doctrineId:activeDoctrine.id,replaceDecreeId:doctrineCabinet.isFull?activeReplaceDecreeId:undefined}),
                     })
                   }
                   className="min-h-[44px] w-full rounded-lg bg-[#E0A43E] px-4 py-2 text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] disabled:bg-[#1A212B] disabled:text-[#64748B] disabled:cursor-not-allowed"
@@ -1213,17 +1214,11 @@ export const CareerSovereigntySection: React.FC<CareerSovereigntySectionProps> =
                             onMythicAction(item.mythicActionId,mythicQuote?.publicExpenseSignature);
                             return;
                           }
-                          onExecuteDirective((item.directiveId ?? item.id) as GalacticDirectiveId, {
-                            targetPlanetId:
-                              item.id === 'annex_planet' ? activeAnnexPlanetId : undefined,
-                            doctrineId: isSupremeDecree ? activeDoctrineId : undefined,
-                            replaceDecreeId:
-                              isSupremeDecree && doctrineCabinet.isFull
-                                ? activeReplaceDecreeId
-                                : undefined,
-                            scenarioId:
-                              item.id === 'diverge_timeline' ? activeScenarioId : undefined,
-                          });
+                          const id=(item.directiveId??item.id) as GalacticDirectiveId;
+                          const terms:GalacticDirectiveExecutionOptions={targetPlanetId:item.id==='annex_planet'?activeAnnexPlanetId:undefined,doctrineId:isSupremeDecree?activeDoctrineId:undefined,replaceDecreeId:isSupremeDecree&&doctrineCabinet.isFull?activeReplaceDecreeId:undefined,scenarioId:item.id==='diverge_timeline'?activeScenarioId:undefined};
+                          if(publicMoney)terms.publicExpenseSignature=getDirectivePublicExpenseSignature(state,catalog,id,terms);
+                          if(publicMoney&&!terms.publicExpenseSignature)return;
+                          onExecuteDirective(id,terms);
                         }}
                         className="min-h-[44px] rounded border border-[#E0A43E]/50 bg-[#E0A43E]/15 px-2.5 py-1 font-mono-tabular text-[10px] font-bold text-[#E0A43E] hover:bg-[#E0A43E] hover:text-[#090D12] disabled:cursor-not-allowed disabled:opacity-40"
                       >

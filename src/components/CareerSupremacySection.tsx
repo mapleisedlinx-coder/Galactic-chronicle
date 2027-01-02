@@ -1,4 +1,5 @@
 import {SovereignPublicMandates} from './SovereignPublicMandates';
+import {getAlternateEraCrisisSignature} from '../engine/governance/crisis';
 import {quoteSovereignPublicExpense} from '../engine/sovereignScenario/treasury';
 import {checkDiplomaticSummitAccess} from '../engine/ageAndRoleGates';
 import {useGameState} from '../context/GameStateContext';
@@ -699,7 +700,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
               type="button"
               data-testid="career-open-diplomatic-summit-btn"
               disabled={!checkDiplomaticSummitAccess(state,catalog).allowed}
-              title={checkDiplomaticSummitAccess(state,catalog).reason}
+              title={checkDiplomaticSummitAccess(state,catalog).reason??undefined}
               onClick={() => onSelectAction('diplomatic_summit')}
               className="min-h-[44px] px-4 rounded-lg bg-[#E0A43E] text-xs font-bold text-[#090D12] hover:bg-[#EBBA61] whitespace-nowrap shrink-0 transition-colors"
             >
@@ -851,7 +852,8 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                 const alt=galacticState.activeAlternateEra!;
                 const crisisQuote=quoteSovereignPublicExpense(state,catalog,'crisis:'+alt.id+':stage:'+nextStage);
                 const crisisBlockReason = getAlternateEraCrisisBlockReason(state, catalog);
-                const busy=Boolean(crisisBlockReason)||!crisisQuote?.eligible;
+                const crisisSignature=getAlternateEraCrisisSignature(state,catalog);
+                const busy=Boolean(crisisBlockReason)||!crisisQuote?.eligible||!crisisSignature;
                 return (
                   <div
                     data-testid="alternate-era-crisis-campaign"
@@ -882,7 +884,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => handleCrisisStrike('military',crisisQuote?.signature)}
+                          onClick={() => handleCrisisStrike('military',crisisSignature)}
                           className="min-h-[44px] rounded-lg border border-[#5A2D35] bg-[#211318] px-3 text-xs font-semibold text-[#FCA5A5] hover:border-[#F87171] disabled:opacity-40"
                         >
                           Military Strike (CBM)
@@ -890,7 +892,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => handleCrisisStrike('diplomatic',crisisQuote?.signature)}
+                          onClick={() => handleCrisisStrike('diplomatic',crisisSignature)}
                           className="min-h-[44px] rounded-lg border border-[#3B526E] bg-[#122030] px-3 text-xs font-semibold text-[#93C5FD] hover:border-[#38BDF8] disabled:opacity-40"
                         >
                           Coalition Accord (CHR)
@@ -898,7 +900,7 @@ export const CareerSupremacySection: React.FC<CareerSupremacySectionProps> = ({
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => handleCrisisStrike('covert',crisisQuote?.signature)}
+                          onClick={() => handleCrisisStrike('covert',crisisSignature)}
                           className="min-h-[44px] rounded-lg border border-[#4E4224] bg-[#1E190E] px-3 text-xs font-semibold text-[#F4D18C] hover:border-[#E0A43E] disabled:opacity-40"
                         >
                           Covert Sabotage (INT)

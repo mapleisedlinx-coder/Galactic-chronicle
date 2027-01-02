@@ -142,7 +142,7 @@ const LegacySovereignCommandRoom: React.FC<SovereignCommandRoomProps> = ({
   const stabilityStyle = STABILITY_TONE_STYLES[agendaSnapshot.stabilityBand.tone];
 
   const authority=governingAppointment(state,catalog),sites=authority?governingSiteIds(state,catalog):[];
-  const agendaPending=agendaSnapshot.unlocked&&!agendaSnapshot.resolvedThisYear&&!!agendaSnapshot.agenda?.choices.some(q=>q.affordable&&!q.lockReason);
+  const agendaPending=agendaSnapshot.actionable;
 
   const lenses: Array<{
     id: SovereignLensId;

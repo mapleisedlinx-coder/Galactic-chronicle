@@ -118,3 +118,28 @@ test('temporary absence suspends actual ruler compensation, not the public insti
  assert.deepEqual(actual,forecast);assert.equal(next.lastBudget!.receipt!.lines.find(l=>l.sourceId==='salary')?.amount??0,0);
  const restored=migrateCharacterState(JSON.parse(JSON.stringify(next)),false);assert.ok(restored);assert.ok(readSovereignTreasury(restored.sovereignTreasury,restored));
 });
+
+test('source receipt guard independently rejects unauthorised rank, disabled and territorial spending before any debit',()=>{
+ const s=launch(nr,'sovereign_chancellor','standard','established');
+ const valid=quoteSovereignPublicExpense(s,nr,'sovereignty:convene_sector_assembly');assert.ok(valid?.eligible);
+ for(const sourceId of ['mythic:transcendent_eternal_pax','mythic:dynastic_heir_investiture','directive:annex_planet','directive:theater_offensive','regime-decree:suspend_elections','sovereignty:proclaim_eternal_hegemony','mythic:__proto__','sovereignty:convene_sector_assembly:extra']){
+   assert.equal(quoteSovereignPublicExpense(s,nr,sourceId),undefined,sourceId);
+   assert.equal(spendSovereignPublicExpense(s,nr,{...valid,sourceId}).state,s,sourceId);
+ }
+ const emperor=launch(empire,'sovereign_emperor');
+ for(const sourceId of ['mythic:dynastic_heir_investiture','directive:annex_planet','directive:theater_offensive','mythic:galactic_armada_mobilization','mythic:superweapon_orbital_deterrence'])assert.equal(quoteSovereignPublicExpense(emperor,empire,sourceId),undefined,sourceId);
+ const siege={id:'scope-siege',eraId:emperor.eraId,planetId:'coruscant',planetName:'Coruscant',attackerFactionId:'rebel_alliance',defenderFactionId:emperor.factionId,warfrontProgress:60,intensity:50,blockadeActive:true,startedYear:emperor.currentYear,yearsActive:0};
+ assert.ok(quoteSovereignPublicExpense({...emperor,activeSieges:[siege]},empire,'mythic:galactic_armada_mobilization')?.eligible);
+ assert.equal(quoteSovereignPublicExpense({...emperor,activeSieges:[siege,{...siege,planetId:'naboo',planetName:'Naboo'}]},empire,'mythic:galactic_armada_mobilization'),undefined);
+ const legitimate=quoteSovereignPublicExpense(emperor,empire,'mythic:transcendent_eternal_pax');assert.ok(legitimate?.eligible,legitimate?.reason);
+ const success=spendSovereignPublicExpense(emperor,empire,legitimate);assert.ok(success.success);
+ assert.ok(readSovereignTreasury(success.state.sovereignTreasury,success.state));
+ const forged=structuredClone(success.state.sovereignTreasury!);
+ const receipt=forged.history.at(-1)!;assert.equal(receipt.kind,'expense');
+ if(receipt.kind==='expense'){receipt.sourceId='mythic:dynastic_heir_investiture';receipt.publicDebit=12000;receipt.closing.cash=receipt.opening.cash-12000;forged.balance=receipt.closing;}
+ assert.equal(readSovereignTreasury(forged,success.state),undefined,'even arithmetic-correct disabled receipt is invalid');
+ const low=structuredClone(s.sovereignTreasury!);
+ const opening=structuredClone(low.balance),closing={...opening,cash:opening.cash-30000};
+ low.officeSalary=governingAppointment(s,nr)!.job.salary;low.history=[{kind:'expense',year:s.currentYear,sourceId:'mythic:transcendent_eternal_pax',publicDebit:30000,opening,closing}];low.balance=closing;
+ assert.equal(readSovereignTreasury(low,s),undefined,'even arithmetic-correct unsupported rank receipt is invalid');
+});

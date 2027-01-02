@@ -46,7 +46,8 @@
     "check-story-rhythm-credit113",
     "check-distinct-careers113",
     "check-recovery-rebuilding114",
-    "check-historical-crossroads115"
+    "check-historical-crossroads115",
+    "check-sovereign-mode116"
   ],
   "shards": {
     "reimagined": [
@@ -77,7 +78,8 @@
       "check-many-ways-to-live",
       "check-mobility-arrival111",
       "check-replay-journeys-sovereign",
-      "check-recovery-rebuilding114"
+      "check-recovery-rebuilding114",
+      "check-sovereign-mode116"
     ],
     "journeys-core": [
       "check-chronicle-navigation",

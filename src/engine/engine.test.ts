@@ -1,3 +1,4 @@
+import {withFixtureCurrentAppointment} from '../testing/careerProofFixture';
 import {getMeritSpecialty} from './simulation/jobMeritProfiles';
 import {doCareerOperation,withFixtureTenure,withFixtureCareerProof,withPreviouslyHeldJob,acknowledgeCareerCeremony} from '../testing/careerProofFixture';
 import test from 'node:test';
@@ -3031,14 +3032,17 @@ test('Subordinate Delegation (Tier 3+), Policy Charters (Tier 6+), and Conflict 
     },
     fixedRng(0.4)
   );
-  commander = {
+  commander = withFixtureCurrentAppointment({
     ...commander,
     currentJobId: tier7Job.id,
     highestRankTier: 7,
     credits: 10000,
     actionsRemaining: 3,
     promotionMerit: 20,
-  };
+  },empCatalog);
+
+  const falseTitle={...commander,careerHistory:[]};
+  assert.equal(recruitSubordinate(falseTitle,empCatalog,'duty_merit',fixedRng(0.3)).state,falseTitle);
 
   // 1. Recruit a subordinate
   const recRes = recruitSubordinate(commander, empCatalog, 'duty_merit', fixedRng(0.3));

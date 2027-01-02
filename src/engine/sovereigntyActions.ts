@@ -61,6 +61,17 @@ function classifyRegimePosture(state: CharacterState): RegimePosture {
   return 'civic';
 }
 
+/** Only real, unique, current crises inside the exact governing jurisdiction. */
+function scopedSieges(state:CharacterState,catalog:GameCatalog,sites:readonly string[]):SectorSiegeRecord[]{
+  const records=Array.isArray(state.activeSieges)?state.activeSieges:[];
+  const counts=new Map<string,number>();
+  for(const record of records) counts.set(record.id,(counts.get(record.id)??0)+1);
+  const active=catalog.eras.find(e=>e.id===state.eraId)?.activeFactions??[];
+  return records.filter(s=>counts.get(s.id)===1&&sites.includes(s.planetId)&&s.defenderFactionId===state.factionId&&
+    s.attackerFactionId!==s.defenderFactionId&&active.includes(s.attackerFactionId)&&active.includes(s.defenderFactionId)&&
+    (!s.eraId||s.eraId===state.eraId)&&Number.isSafeInteger(s.startedYear)&&s.startedYear<=state.currentYear&&
+    Number.isFinite(s.warfrontProgress)&&s.warfrontProgress>=0&&s.warfrontProgress<=100);
+}
 function computeActionSuccessOdds(
   def: SovereigntyStatecraftActionDef,
   state: CharacterState,
@@ -142,8 +153,10 @@ export function getSovereigntyStatecraftOptions(
       lockReason = ap.message;
     else if (!quote?.eligible)
       lockReason = quote?.reason || 'No available public appropriation.';
+    const localSieges=def.siegeReductionPct ? scopedSieges(state,catalog,affectedSiteIds).map(s=>[s.id,s.planetId,s.attackerFactionId,s.defenderFactionId,s.startedYear,s.warfrontProgress]) : [];
     const signature = JSON.stringify([state.id,state.timeline?.id??state.id,state.currentYear,appointment?.job.id,
-      affectedSiteIds,def.id,quote?.signature,state.actionsRemaining,usedThisYear,cooldownUntil,successChance,lockReason]);
+      affectedSiteIds,localSieges,def.trimsDoctrineCooldownYears?state.galacticState?.decreeCooldownUntilYear:null,
+      def.id,quote?.signature,state.actionsRemaining,usedThisYear,cooldownUntil,successChance,lockReason]);
 
     return {
       id: def.id,
@@ -220,9 +233,9 @@ export function executeSovereigntyStatecraftAction(
   let siegeNote = '';
   if (passed && def.siegeReductionPct && def.siegeReductionPct > 0 && Array.isArray(state.activeSieges) && state.activeSieges.length > 0) {
     let pushedBack = 0;
+    const valid=new Set(scopedSieges(state,catalog,opt.affectedSiteIds).map(s=>s.id));
     nextSieges = state.activeSieges.map((s) => {
-      if (s.defenderFactionId === state.factionId && opt.affectedSiteIds.includes(s.planetId) &&
-          (!s.eraId || s.eraId === state.eraId) && s.startedYear <= state.currentYear) {
+      if (valid.has(s.id)) {
         pushedBack += 1;
         return {
           ...s,

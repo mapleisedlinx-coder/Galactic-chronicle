@@ -1,7 +1,7 @@
 import type {CharacterState,GameCatalog,DiplomaticPosture,RatifiedTreatyRecord} from '../types';
 import type {LocalDiplomaticReceipt} from '../model/sovereignty';
 import summitData from '../../data/diplomatic_summits.json';
-import {hasSovereignPublicExpenseReceipt} from '../sovereignScenario/treasury';
+import {hasSovereignPublicExpenseReceipt} from '../sovereignScenario/treasuryModel';
 import {getEffectivePlanetController} from './timeline';
 
 const cost={trade_pact:1800,ceasefire:2500,coalition:5500,declare_war:3500} as const;
@@ -15,8 +15,10 @@ export const localDiplomaticPosture=(id:keyof typeof posture)=>posture[id];
 export function ratifiedConsent(s:CharacterState,c:GameCatalog,target:string,needed:'trade_pact'|'allied'|'ceasefire',expectedId?:string):RatifiedTreatyRecord|undefined {
  return s.diplomaticSummitState?.activeTreaties.find(t=>{
   if(!t||expectedId&&t.id!==expectedId||t.inherited||t.targetFactionId!==target||!c.eras.find(e=>e.id===s.eraId)?.activeFactions.includes(target)||!Number.isSafeInteger(t.signedYear)||t.signedYear>s.currentYear||t.expiresYear!==null&&(!Number.isSafeInteger(t.expiresYear)||t.expiresYear<=s.currentYear)||!['ratified','historic_accord'].includes(t.grade))return false;
-  const blueprint=summitData.treaties.find(b=>b.id===t.treatyId),venue=summitData.venues.find(v=>v.name===t.venueName&&v.eraIds.includes(s.eraId));
-  if(!blueprint||blueprint.postureUpgrade!==t.postureGranted||blueprint.title!==t.title||!venue)return false;
+  const blueprint=summitData.treaties.find(b=>b.id===t.treatyId),publicSource=t.publicSource;
+  const publicSeat=publicSource?c.planets.find(p=>p.id===publicSource.siteId):undefined;
+  const venueValid=publicSource?!!publicSeat&&publicSource.owner===s.id&&publicSource.route===(s.timeline?.id??s.id)&&publicSource.eraId===s.eraId&&publicSource.polity===s.factionId&&publicSource.year===t.signedYear&&publicSource.sourceId===`summit:${t.treatyId}:${target}`&&t.venueName===`${publicSeat.name} governing chamber`&&hasSovereignPublicExpenseReceipt(s,publicSource.sourceId,publicSource.year,publicSource.siteId):summitData.venues.some(v=>v.name===t.venueName&&v.eraIds.includes(s.eraId));
+  if(!blueprint||blueprint.postureUpgrade!==t.postureGranted||blueprint.title!==t.title||!venueValid)return false;
   if(!s.diplomaticSummitState?.history.some(h=>t.id===`treaty_${h.id}`&&h.year===t.signedYear&&h.targetFactionId===target&&h.treatyTitle===t.title&&h.grade===t.grade&&Number.isFinite(h.finalConsensus)&&Number.isFinite(h.targetConsensus)&&h.finalConsensus>=h.targetConsensus))return false;
   return t.postureGranted===needed||t.postureGranted==='allied';
  });
@@ -44,7 +46,7 @@ export function localDiplomaticPacts(s:CharacterState,siteId:string,c?:GameCatal
  if(c){
   const site=c.planets.find(p=>p.id===siteId);
   for(const t of s.diplomaticSummitState?.activeTreaties??[]){
-   if(!site||Object.hasOwn(out,t.targetFactionId)||!['trade_pact','allied','ceasefire'].includes(t.postureGranted))continue;
+   if(!site||t.publicSource||Object.hasOwn(out,t.targetFactionId)||!['trade_pact','allied','ceasefire'].includes(t.postureGranted))continue;
    const venue=summitData.venues.find(v=>v.name===t.venueName&&v.eraIds.includes(s.eraId)&&v.planetName===site.name);
    if(venue&&ratifiedConsent(s,c,t.targetFactionId,t.postureGranted as 'trade_pact'|'allied'|'ceasefire',t.id)?.id===t.id)out[t.targetFactionId]=t.postureGranted;
   }

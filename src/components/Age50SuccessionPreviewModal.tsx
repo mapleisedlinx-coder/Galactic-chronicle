@@ -240,7 +240,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
               </div>
             </div>
             <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5">
-              <div className="text-[10px] text-[#94A3B8]">Active note principal</div>
+              <div className="text-[10px] text-[#94A3B8]">Outstanding estate liabilities</div>
               <div
                 className={`text-sm font-bold mt-0.5 ${
                   preview.totalDebt > 0 ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'
@@ -248,6 +248,7 @@ export const Age50SuccessionPreviewModal: React.FC<Age50SuccessionPreviewModalPr
               >
                 -{preview.totalDebt.toLocaleString()} cr
               </div>
+              {preview.publicRestitution>0&&<p className="text-[10px] text-[#94A3B8]">Includes {preview.publicRestitution.toLocaleString()} cr public restitution</p>}
             </div>
             <div className="rounded-lg border border-white/10 bg-[#0B111A] p-2.5">
               <div className="text-[10px] text-[#94A3B8]">Net Liquid Estate</div>
