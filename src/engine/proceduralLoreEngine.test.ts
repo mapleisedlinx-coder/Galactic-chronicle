@@ -975,6 +975,9 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers CANNOT claim Emperor/S
 
 test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, ladder previews, and action shortcuts accurately', async () => {
   const gcwCatalog = await loadFullEraCatalog('age_of_rebellion');
+  const {withFixtureCurrentAppointment,doCareerOperation}=await import('../testing/careerProofFixture');
+  const {deferPromotionReminder}=await import('./simulation/promotionOffer');
+  const {historicalApexGate}=await import('./governance/historicalAuthority');
 
   // 1. Unassigned adult citizen -> Tier 0, Next Milestone = Tier 1, shortcut opens Job Board
   const unassigned = createCharacter(gcwCatalog, {
@@ -983,7 +986,7 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
     speciesId: 'human',
     factionId: 'galactic_empire',
     startingAge: 20,
-  });
+  },()=>.5);
   const path0 = getCareerPathSummary({ ...unassigned, age: 20 }, gcwCatalog);
   assert.equal(path0.currentTier, 0);
   assert.equal(path0.maxTier, 20);
@@ -994,7 +997,7 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
   assert.equal(path0.milestones[0].shortcutType, 'open_jobs');
 
   // 2. Tier 9 Imperial Commodore -> T1/T3/T6 reached, T10 is current_goal, T6 offers preserve_faction
-  const commodore = {
+  const commodore = withFixtureCurrentAppointment({
     ...unassigned,
     age: 42,
     credits: 350000,
@@ -1005,10 +1008,12 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
     promotionMerit: 95,
     stats: { health: 90, morale: 90, intellect: 90, combat: 90, charisma: 92 },
     factionRep: { galactic_empire: 95 },
-  };
+    currentPlanetId:'coruscant',
+  },gcwCatalog);
   const passivePath=getCareerPathSummary(commodore,gcwCatalog);
   assert.notEqual(passivePath.milestones.find(m=>m.tier===10)?.shortcutType,'promote_next');
-  const path9 = getCareerPathSummary(withFixtureCareerProof(commodore,10,gcwCatalog), gcwCatalog);
+  const worked=doCareerOperation(doCareerOperation(commodore,gcwCatalog,'routine'),gcwCatalog,'tactical');
+  const path9 = getCareerPathSummary(worked, gcwCatalog);
   assert.equal(path9.currentTier, 9);
   assert.equal(path9.progressPct, 45);
   assert.equal(path9.nextMilestoneTier, 10);
@@ -1038,27 +1043,32 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
   );
 
   // 3. Tier 15+ True Supremacy Officer -> T15 reached, T18 is next milestone (or claim_throne shortcut before divergence)
-  const tier14Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 14)!;
-  const tier15Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 15)!;
+  const tier14Job = gcwCatalog.jobs.find(j=>j.id==='gcw_imp_grand_admiral')!;
+  const tier15Job = gcwCatalog.jobs.find(j=>j.id==='age_of_rebellion_imp_mythic_supreme_lord_admiral')!;
   assert.ok(tier14Job && tier15Job);
-  const apexChar = withFixtureAuthorityAppointment({
+  const apexChar = withFixtureCurrentAppointment({
     ...preserved.state,
     currentJobId: tier15Job.id,
     highestRankTier: tier15Job.rankTier,
-    actionsRemaining: 4,
+    actionsRemaining: 6,
+    yearsInCurrentJob:0,apexPromotionProof:undefined,
     credits: 500000,
     pendingCareerMilestoneId: null,
     pendingEventId: null,
     pendingTransitionId: null,
   },gcwCatalog);
-  const path14 = getCareerPathSummary(withFixtureAuthorityAppointment({ ...apexChar, currentJobId: tier14Job.id, highestRankTier: 14 },gcwCatalog), gcwCatalog);
+  const path14 = getCareerPathSummary(withFixtureCurrentAppointment({ ...apexChar, currentJobId: tier14Job.id, highestRankTier: 14 },gcwCatalog), gcwCatalog);
   assert.equal(path14.currentTier, 14);
   assert.equal(path14.nextMilestoneTier, 15);
   const m15Path14 = path14.milestones.find((m) => m.tier === 15)!;
   assert.equal(m15Path14.status, 'current_goal');
 
   // 4. Tier 15 Sovereign -> T15 reached, T18 is next milestone (75%)
-  const crowned = executeGalacticDirective(apexChar, 'diverge_timeline', gcwCatalog, () => 0.1);
+  let earned=doCareerOperation(doCareerOperation(apexChar,gcwCatalog,'routine'),gcwCatalog,'tactical');
+  earned=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(earned,gcwCatalog,()=>.97),gcwCatalog));
+  earned=doCareerOperation(earned,gcwCatalog,'routine');
+  assert.equal(historicalApexGate(earned,gcwCatalog).lock,undefined);
+  const crowned = executeGalacticDirective(earned, 'diverge_timeline', gcwCatalog, () => 0.1);
   assert.equal(crowned.success, true, crowned.message);
   const path15 = getCareerPathSummary(crowned.state, gcwCatalog);
   assert.equal(path15.currentTier, 15);
@@ -1067,10 +1077,10 @@ test('getCareerPathSummary projects stepped Tier 1-20 milestones, requirements, 
   assert.equal(path15.nextMilestoneTier, 18);
 
   // 5. Tier 20 Cosmic Apex -> 100%, all 8 milestones reached, nextMilestoneTier === null
-  const tier20Job = gcwCatalog.jobs.find((j) => j.faction === 'galactic_empire' && j.rankTier === 20)!;
+  const tier20Job = gcwCatalog.jobs.find(j=>j.id==='age_of_rebellion_imp_mythic_supreme_lord_admiral_t20')!;
   assert.ok(tier20Job);
   const path20 = getCareerPathSummary(
-    withFixtureAuthorityAppointment({ ...apexChar, currentJobId: tier20Job.id, highestRankTier: 20 },gcwCatalog),
+    withFixtureCurrentAppointment({ ...apexChar, currentJobId: tier20Job.id, highestRankTier: 20 },gcwCatalog),
     gcwCatalog
   );
   assert.equal(path20.currentTier, 20);
@@ -1264,18 +1274,20 @@ test('Doctrine Chamber: faction/era tailoring, gear-assisted gates, slot caps, i
 
 test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma with impeachment, world seizure, and legacy migration', async () => {
   const cwCatalog = await loadFullEraCatalog('clone_wars');
+  const {withFixtureCurrentAppointment}=await import('../testing/careerProofFixture');
   const chancellorJob = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15')!;
-  const chancellor = {
+  const chancellor = withFixtureCurrentAppointment({
     ...createCharacter(cwCatalog, {
       name: 'Chancellor Vex',
       speciesId: 'human',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 30,
-    }),
+      startingAge: 30, startingYear:-20,homeworld:'Coruscant',
+    },()=>.5),
     age: 46,
     currentJobId: chancellorJob.id,
     highestRankTier: chancellorJob.rankTier,
+    yearsInCurrentJob:2,
     careerHistory: [
       {
         jobId: chancellorJob.id,
@@ -1291,7 +1303,7 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
     credits: 300000,
     actionsRemaining: 4,
     stats: { health: 90, morale: 90, intellect: 80, combat: 45, charisma: 72 },
-  };
+  },cwCatalog);
 
   // Force ratification roll failure (rng = 0.99 > 92% max odds) using Emergency Executive Powers (crisisTheme: senate_coup)
   const failedAttempt = executeGalacticDirective(
@@ -1301,7 +1313,7 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
     () => 0.99,
     { doctrineId: 'doc_rep_emergency_executive' }
   );
-  assert.equal(failedAttempt.outcome, 'fail');
+  assert.equal(failedAttempt.outcome, 'fail',failedAttempt.message);
   assert.ok(failedAttempt.triggeredCrisisEventId?.startsWith('proc_decree_crisis__senate_coup__'));
   assert.equal(failedAttempt.state.pendingEventId, failedAttempt.triggeredCrisisEventId);
 
@@ -1374,8 +1386,11 @@ test('Doctrine Chamber: ratification failure spawns interactive Crisis Dilemma w
 
 test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 16-20 divergence preserves rank, and Policy Charters scale 2-6 slots', async () => {
   const cwCatalog = await loadFullEraCatalog('clone_wars');
+  const {withFixtureCurrentAppointment,doCareerOperation}=await import('../testing/careerProofFixture');
+  const {deferPromotionReminder}=await import('./simulation/promotionOffer');
+  const {historicalApexGate}=await import('./governance/historicalAuthority');
   const repTier12 = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor')!;
-  const repTier18 = cwCatalog.jobs.find((j) => j.faction === 'galactic_republic' && j.rankTier === 18)!;
+  const repTier18 = cwCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t18')!;
   assert.ok(repTier12 && repTier18);
 
   const base = {
@@ -1383,24 +1398,35 @@ test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 
       name: 'Bail Antilles',
       eraId: 'clone_wars',
       factionId: 'galactic_republic',
-      startingAge: 30,
-    }),
+      startingAge: 30,startingYear:-22,homeworld:'Coruscant',
+    },()=>.5),
     age: Math.max(50,getJobMinimumAge(repTier18),getJobMinimumAge(repTier12)),
     credits: 350000,
-    actionsRemaining: 5,
-    stats: { health: 92, morale: 90, intellect: 92, combat: 88, charisma: 94 },
+    actionsRemaining: 6,
+    yearsInCurrentJob:0,
+    stats: { health: 100, morale: 95, intellect: 100, combat: 100, charisma: 100 },
     factionRep: { galactic_republic: 95 },
   };
 
   // Diverging at Tier 15 creates Tier 15 Sovereign + procedural Tier 16..20 promotion ladder
-  const repTier15 = cwCatalog.jobs.find((j) => j.id === 'cw_rep_supreme_chancellor_t15')!;
+  const repTier15 = cwCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t15')!;
+  const earn=(job:typeof repTier15)=>{
+    let n:ReturnType<typeof createCharacter>=withFixtureCurrentAppointment({...base,currentJobId:job.id,highestRankTier:job.rankTier},cwCatalog);
+    n=doCareerOperation(doCareerOperation(n,cwCatalog,'routine'),cwCatalog,'tactical');
+    const duty=getMinigamesForJob(job,cwCatalog)[0];assert.ok(duty);
+    const won=applyMinigameOutcome(n,{mode:'job',id:duty.id,title:duty.title,score:95,won:true},cwCatalog,()=>.1);
+    assert.ok(won.success,won.message);n=won.state;
+    n=deferPromotionReminder(acknowledgeCareerCeremony(ageUpYear(n,cwCatalog,()=>.97),cwCatalog));
+    n=doCareerOperation(n,cwCatalog,'routine');
+    assert.equal(historicalApexGate(n,cwCatalog).lock,undefined);return n;
+  };
   const div15 = executeGalacticDirective(
-    withFixtureAuthorityAppointment({ ...base, currentJobId: repTier15.id, highestRankTier: 15 },cwCatalog),
+    earn(repTier15),
     'diverge_timeline',
     cwCatalog,
     () => 0.1
   );
-  assert.equal(div15.success, true);
+  assert.equal(div15.success, true,div15.message);
   const altJobs15 = div15.state.galacticState!.activeAlternateEra!.proceduralJobs;
   assert.equal(altJobs15[0].rankTier, 15);
   assert.ok(altJobs15[0].promotionPath.nextJobId?.startsWith('alt_hegemon_'));
@@ -1408,23 +1434,23 @@ test('20-Tier Strategic Alignment: Alternate-Era ladders climb to Tier 20, Tier 
 
   // Diverging at Tier 18 preserves Tier 18 rank and chains to Tiers 19-20
   const div18 = executeGalacticDirective(
-    withFixtureAuthorityAppointment({ ...base, currentJobId: repTier18.id, highestRankTier: 18 },cwCatalog),
+    earn(repTier18),
     'diverge_timeline',
     cwCatalog,
     () => 0.1
   );
-  assert.equal(div18.success, true);
+  assert.equal(div18.success, true,div18.message);
   const altJobs18 = div18.state.galacticState!.activeAlternateEra!.proceduralJobs;
   assert.equal(altJobs18[0].rankTier, 18);
   assert.equal(div18.state.highestRankTier, 18);
   assert.equal(altJobs18[altJobs18.length - 1].rankTier, 20);
 
   // Policy Charter slots scale across Tiers 6 -> 20
-  const t6Job = cwCatalog.jobs.find((j) => j.rankTier === 6)!;
-  const t16Job = cwCatalog.jobs.find((j) => j.rankTier === 16)!;
-  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: t6Job.id }, cwCatalog).maxPolicies, 2);
-  assert.equal(getEffectiveCommandTier({ ...base, currentJobId: repTier12.id }, cwCatalog).maxPolicies, 4);
-  assert.equal(getEffectiveCommandTier(withFixtureAuthorityAppointment({ ...base, currentJobId: t16Job.id },cwCatalog), cwCatalog).maxPolicies, 5);
-  assert.equal(getEffectiveCommandTier(withFixtureAuthorityAppointment({ ...base, currentJobId: repTier18.id },cwCatalog), cwCatalog).maxPolicies, 6);
+  const t6Job = cwCatalog.jobs.find(j=>j.id==='cw_rep_navy_cmdr')!;
+  const t16Job = cwCatalog.jobs.find(j=>j.id==='v314_clone_wars_rep_arm_t8_army_t16')!;
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: t6Job.id },cwCatalog), cwCatalog).maxPolicies, 2);
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: repTier12.id },cwCatalog), cwCatalog).maxPolicies, 4);
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: t16Job.id },cwCatalog), cwCatalog).maxPolicies, 5);
+  assert.equal(getEffectiveCommandTier(withFixtureCurrentAppointment({ ...base, currentJobId: repTier18.id },cwCatalog), cwCatalog).maxPolicies, 6);
 });
 
