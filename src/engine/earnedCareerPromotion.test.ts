@@ -7,6 +7,8 @@ import { getEarnedCareerPromotionGate,readApexProof } from './governance/apexPro
 import { recoverPendingDecisions } from './saves/pendingDecisions';
 import { isOrganicPromotionTarget } from './simulation/pulse/career';
 import type { CharacterState,GameCatalog,JobData } from './types';
+import { actualCareerStation,syncCareerNetwork } from './careerNetwork';
+import { getRequiredPlanetsForJob } from './jobLocation';
 const c=buildCatalogForEra('clone_wars');
 function qualified(catalog:GameCatalog,job:JobData,age=45):CharacterState{
  const base=createCharacter(catalog,{name:'Earned QA',startingAge:age,eraId:job.era[0],factionId:job.faction,forceSensitive:true},()=>.6);
@@ -33,8 +35,10 @@ test('actual bare Next Year cannot generate work or career promotion in ordinary
 });
 test('real qualified work opens ordinary and sustained mid-career gates, repeats do not duplicate breadth, promotion resets',()=>{
  const job=c.jobs.find(j=>j.faction==='independent_civilian'&&j.rankTier===10&&j.promotionPath.nextJobId&&!j.requirements.species?.length)!;
- let s=qualified(c,job);
- const ops=getAvailableJobOperations(s,c);
+ const prior=qualified(c,job),site=getRequiredPlanetsForJob(job,c)[0]?.id??prior.currentPlanetId;
+ let s=syncCareerNetwork({...prior,currentPlanetId:site,careerHistory:[{jobId:job.id,title:job.title,factionId:job.faction,rankTier:job.rankTier,startYear:prior.currentYear-prior.yearsInCurrentJob,yearsServed:prior.yearsInCurrentJob}]},c);
+ assert.equal(actualCareerStation(s,c)?.employer.planetId,site,'controlled appointment must have an actual verified workplace');
+ const ops=getAvailableJobOperations(s,c);assert.ok(ops.length>=3);
  for(const op of ops.slice(0,3)){
   const r=executeJobOperation({...s,stats:qualified(c,job).stats},op.id,c,()=>0);assert.ok(r.success&&r.passed);s=r.state;
   const repeat=executeJobOperation({...s,stats:qualified(c,job).stats},op.id,c,()=>0);
