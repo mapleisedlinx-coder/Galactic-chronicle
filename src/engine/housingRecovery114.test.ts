@@ -15,8 +15,9 @@ function fixture(){
  const visit=noteSettlementArrival(acquired.state,{...acquired.state,currentPlanetId:'naboo'},c);
  const remote=buyOrLeaseProperty(visit,'outer_rim_hab_unit','owned');assert.ok(remote.success,remote.message);
  const s=noteSettlementArrival(remote.state,{...remote.state,currentPlanetId:'coruscant'},c);
- const child:RelationshipRecord={id:'dependent-child',name:'Dependent child',role:'Child',age:9,affinity:80,species:'Human',speciesId:'human',alive:true,isChild:true,custody:'primary',currentPlanetId:'coruscant',currentHomeworld:'Coruscant',birthPlanetId:'coruscant'};
- return {...s,relationships:[child]};
+ const child:RelationshipRecord={id:'dependent-child',name:'Dependent child',role:'Child',age:9,affinity:80,species:'Human',speciesId:'human',alive:true,isChild:true,coParentId:'co-parent',custody:{coParentId:'co-parent',plan:'primary',agreedYear:s.currentYear},currentPlanetId:'coruscant',currentHomeworld:'Coruscant',birthPlanetId:'coruscant'};
+ const coParent:RelationshipRecord={id:'co-parent',name:'Other parent',role:'Former Spouse',age:30,affinity:70,species:'Human',speciesId:'human',alive:true,currentPlanetId:'coruscant',currentHomeworld:'Coruscant'};
+ return {...s,relationships:[child,coParent]};
 }
 const siege=(s:Life)=>({id:'actual-qa-siege',startedYear:s.currentYear,eraId:s.eraId,planetId:'coruscant',planetName:'Coruscant',attackerFactionId:'sith_empire',defenderFactionId:'old_republic',yearsActive:1,warfrontProgress:4,intensity:2,blockadeActive:true} as NonNullable<Life['activeSieges']>[number]);
 const property=(s:Life,id:string)=>s.realEstate!.properties.find(v=>v.id===id)!;
@@ -26,7 +27,7 @@ test('actual siege annual settlement damages only affected deed, retains signed 
  s={...s,credits:-741.25,realEstate:{...s.realEstate!,properties:s.realEstate!.properties.map(v=>v.id===p.id?{...v,condition:48}:v)},activeSieges:[siege(s)]};
  const quote=annualPropertyQuote(s)!;assert.equal(quote.siegeWear.length,1);assert.equal(quote.siegeWear[0].propertyId,p.id);assert.ok(quote.siegeWear[0].loss>=6&&quote.siegeWear[0].loss<=12);assert.equal(quote.siegeWear[0].causeId,'siege/actual-qa-siege');
  const end=ageUpYear(s,c,()=>.97);assert.equal(end.currentYear,s.currentYear+1);assert.equal(property(end,p.id).condition,48-2-quote.siegeWear[0].loss);assert.equal(property(end,remote.id).condition,remote.condition-5);assert.equal(end.realEstate!.properties.length,2);
- assert.equal(end.relationships.find(r=>r.id==='dependent-child')!.currentPlanetId,'coruscant');assert.equal(end.settlements?.residence.planet,s.settlements?.residence.planet);assert.equal(end.lastBudget!.receipt!.lines.find(v=>v.sourceId==='property-net')?.amount,quote.net);
+ assert.equal(end.relationships.find(r=>r.id==='dependent-child')!.currentPlanetId,'coruscant');assert.equal(end.relationships.find(r=>r.id==='dependent-child')!.custody?.plan,'primary');assert.equal(end.settlements?.residence.planet,s.settlements?.residence.planet);assert.equal(end.lastBudget!.receipt!.lines.find(v=>v.sourceId==='property-net')?.amount,quote.net);
  assert.equal(end.realEstate!.lastSiegeWear!.entries[0].causeId,'siege/actual-qa-siege');assert.equal(end.realEstate!.lastSiegeWear!.year,end.currentYear);assert.equal(getPropertyAnnualYieldAndBonuses(end).primaryHome,null);assert.equal(getPropertyAnnualYieldAndBonuses(end).moraleBonus,0);
  assert.equal(setPrimaryResidence(end,p.id).success,false);assert.equal(housingRecoveryQuote(end)?.habitable,false);
  const reloaded=migrateCharacterState(JSON.parse(JSON.stringify(end)))!;assert.deepEqual(reloaded.realEstate!.lastSiegeWear,end.realEstate!.lastSiegeWear);assert.equal(reloaded.credits,end.credits);
