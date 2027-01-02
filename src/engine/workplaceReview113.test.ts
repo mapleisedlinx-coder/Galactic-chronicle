@@ -4,7 +4,7 @@ import {buildCatalogForEra,makeSeededRng} from './testCatalog';
 import {createCharacter,applyForJob,checkJobEligibility,checkPromotionEligibility,promoteCharacter,ageUpYear,migrateCharacterState,getAnnualEconomyBreakdown} from './engine';
 import {actualCareerStation,syncCareerNetwork} from './careerNetwork';
 import {getPromotionReviewSummary,conductPromotionReview} from './workplace/review';
-import {meetWorkplaceTeam} from './workplace/team';
+import {getLocalWorkplaceRoster,meetWorkplaceTeam} from './workplace/team';
 import {getJobArchetype} from './careerCategories';
 import {getMeritSpecialty} from './simulation/jobMeritProfiles';
 import {getJobById} from './catalogIndex';
@@ -17,7 +17,10 @@ import {identityFor,rememberPersonalBoundary} from './people/personality';
 import {syncServicePosting} from './serviceObligations';
 import type {CharacterState as Life} from './types';
 const c=buildCatalogForEra('old_republic');
-const base=():Life=>{const s=createCharacter(c,{name:'Work review test',eraId:'old_republic',startingAge:30,speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant'},makeSeededRng(1234));return {...s,credits:50000,actionsRemaining:6,stats:{health:90,morale:95,intellect:90,combat:90,charisma:90},factionRep:{...s.factionRep,independent_civilian:100},pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,livingGalaxy5:undefined,activeSieges:[]};};
+// Character identity includes wall-clock time; seeded regional outcomes can depend on that owner.
+// Pin this synchronous fixture only, including the actual observed workplace relocation path.
+function withFixtureClock<T>(run:()=>T):T{const prior=Date.now;Date.now=()=>1800000000013;try{return run();}finally{Date.now=prior;}}
+const base=():Life=>withFixtureClock(()=>{const s=createCharacter(c,{name:'Work review test',eraId:'old_republic',startingAge:30,speciesId:'human',factionId:'independent_civilian',homeworld:'Coruscant'},makeSeededRng(1234));return {...s,credits:50000,actionsRemaining:6,stats:{health:90,morale:95,intellect:90,combat:90,charisma:90},factionRep:{...s.factionRep,independent_civilian:100},pendingEventId:null,pendingProceduralEvent:null,pendingTransitionId:null,pendingCareerMilestoneId:null,pendingPromotionOffer:null,pendingTurningPoint:null,livingGalaxy5:undefined,activeSieges:[]};});
 function employed(){
  const s=base();
  const job=c.jobs.find(j=>{const next=getJobById(c,j.promotionPath.nextJobId);return j.faction==='independent_civilian'&&j.rankTier===1&&!getBusinessTierFromJobId(j.id)&&!getRequiredPlanetsForJob(j,c).length&&next&&next.faction===j.faction&&next.civilianInstitution?.lineId===j.civilianInstitution?.lineId&&getMeritSpecialty(j,getJobArchetype(j))===getMeritSpecialty(next,getJobArchetype(next))&&!getRequiredPlanetsForJob(next,c).length&&checkJobEligibility(s,j,c).eligible;})!;
@@ -27,8 +30,9 @@ function employed(){
  assert.ok(actualCareerStation(ready,c));
  return {s:ready,job};
 }
-function earned(){
+function earned(){return withFixtureClock(()=>{
  let {s,job}=employed();
+ const initialBoss=getLocalWorkplaceRoster(s,c).boss!;assert.ok(initialBoss);
  for(let i=0;i<8;i++){
   for(const op of getAvailableJobOperations(s,c).filter(o=>o.riskTier!=='high_stakes')){
    const result=executeJobOperation(s,op.id,c,()=>.99);assert.ok(result.success&&result.passed,result.message);s=result.state;
@@ -37,10 +41,30 @@ function earned(){
   s=acknowledgeCareerCeremony(ageUpYear(s,c,()=>.99),c);
   assert.equal(s.currentJobId,job.id);
  }
+ // This exact lawful annual outcome sends the real supervisor away; don't fabricate their
+ // return or suppress NPC autonomy just to exercise a positive optional review.
+ const before=getPromotionReviewSummary(s,c,job.promotionPath.nextJobId!);
+ assert.ok(before.eligible,before.reasons.join('; '));
+ assert.match(before.approaches.find(v=>v.id==='negotiate')?.lock??'',/No documented, available local supervisor/);
+ const moved=s.relationships.find(r=>r.id===initialBoss.id)!;assert.ok(moved);assert.equal(moved.currentPlanetId,'alderaan');
+ assert.ok(moved.autonomousLife?.history.some(h=>h.kind==='move'&&h.text.includes('paying 859 cr')));
+ assert.equal(conductPromotionReview(s,c,'negotiate',job.promotionPath.nextJobId!,undefined,()=>{throw Error('remote supervisor drew RNG')}).state,s);
+ const record=before.approaches.find(v=>v.id==='record')!;assert.equal(record.lock,undefined);assert.equal(record.ap,0);
+ const freePromotion=conductPromotionReview(s,c,'record',job.promotionPath.nextJobId!,undefined,()=>{throw Error('free record drew RNG')},record.ticket);
+ assert.ok(freePromotion.success,freePromotion.message);assert.equal(freePromotion.state.actionsRemaining,s.actionsRemaining);
+ assert.equal(freePromotion.state.currentJobId,job.promotionPath.nextJobId);
+ // Explicitly meet the new available local supervisor at the real employer, free of AP,
+ // cash and earned career proof. The former supervisor stays on Alderaan.
+ const met=meetWorkplaceTeam(s,c);assert.ok(met.success,met.message);
+ assert.equal(met.state.actionsRemaining,s.actionsRemaining);assert.equal(met.state.credits,s.credits);
+ assert.deepEqual(readApexProof(met.state,c,job),readApexProof(s,c,job));s=met.state;
+ assert.equal(s.relationships.find(r=>r.id===initialBoss.id)?.currentPlanetId,'alderaan');
+ const currentBoss=getLocalWorkplaceRoster(s,c).boss;assert.ok(currentBoss);assert.notEqual(currentBoss.id,initialBoss.id);
  const summary=getPromotionReviewSummary(s,c,job.promotionPath.nextJobId!);
  assert.ok(summary.eligible,summary.reasons.join('; '));assert.ok(readApexProof(s,c,job)?.outcomes.length);
+ assert.equal(summary.approaches.find(v=>v.id==='negotiate')?.actorId,currentBoss.id);
  return {s,job,summary};
-}
+});}
 test('workplace projects the exact branch and earned outcome gates, not a parallel prestige checklist',()=>{
  const {s,job}=employed();
  for(const difficulty of ['standard','hard','survival'] as const){
