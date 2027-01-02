@@ -647,7 +647,7 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20; catalog 
           factionId: supJob.faction,
           startingAge: 30,
           forceSensitive: Boolean(supJob.requirements.force.requiredSensitive),
-        }),
+        },()=>.44),
         age: Math.max(38,getJobMinimumAge(supJob)),
         currentJobId: supJob.id,
         highestRankTier: supJob.rankTier,
@@ -670,7 +670,8 @@ test('All Supreme and Track-Apex jobs across all 15 eras reach Tier 20; catalog 
         `Expected ${supJob.id} to have 100% Galactic Impact, got ${profile.impactPct}%`
       );
 
-      const directives = getGalacticDirectivesForCharacter(charState, catalog);
+      const rawTitle={...charState,careerHistory:[],careerNetwork:undefined,yearsInCurrentJob:0};
+      const directives = getGalacticDirectivesForCharacter(rawTitle, catalog);
       assert.equal(directives.length, 13);
       assert.ok(directives.every(d=>!d.unlocked),`Raw terminal title ${supJob.id} must not grant actual command`);
       assert.equal(directives.find(d=>d.id==='diverge_timeline')?.unlocked,false);
@@ -961,7 +962,7 @@ test('Imperial Commodore (Tier 9) and Tier 10-11 officers cannot claim throne; v
           startingAge: 30,
           speciesId:tier6Job.requirements.species?.[0]??'human',originId:tier6Job.requirements.originId as CharacterState['originId'],
           forceSensitive: Boolean(tier6Job.requirements.force.requiredSensitive||tier6Job.requirements.force_sensitivity),
-        }),
+        },()=>.44),
         age:Math.max(45,getJobMinimumAge(tier6Job)),currentJobId: tier6Job.id,
         highestRankTier: tier6Job.rankTier,
         yearsInCurrentJob: 4,
